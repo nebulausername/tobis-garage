@@ -1087,9 +1087,11 @@ html.paused *, html.paused *::before, html.paused *::after { animation-play-stat
 
 /* ---------- Toast ---------- */
 .toast { bottom: calc(var(--bnav) + var(--safe-b) + 22px); z-index: 120; }
-.toast.on { pointer-events: auto; }
+.toast, .toast.on { pointer-events: none; }
+.toast.on .t-act { pointer-events: auto; }
 .toast .t-act { margin-left: 4px; min-height: 36px; padding: 0 12px; border-radius: var(--r-pill); background: rgba(255, 220, 69, .16); color: var(--yellow); font-weight: 800; font-size: .84rem; white-space: nowrap; }
 .toast .t-act:active { background: rgba(255, 220, 69, .3); }
+.toast { width: max-content; max-width: min(calc(100vw - 32px), 440px); }
 .toast span { min-width: 0; }
 
 /* ---------- Mikrointeraktionen ---------- */
@@ -1134,7 +1136,7 @@ dialog.rwfx { position: fixed; inset: 0; width: 100%; height: 100%; max-width: n
 dialog.rwfx::backdrop { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; animation: none; }
 .rwfx-cv { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
 .rwfx-in { position: absolute; inset: 0; display: grid; place-items: center; overflow-y: auto; padding: calc(var(--safe-t) + 56px) 20px calc(var(--safe-b) + 24px); }
-.rwfx-dim { position: fixed; inset: 0; background: radial-gradient(80% 60% at 50% 38%, rgba(60, 22, 120, .9), rgba(14, 4, 10, .96)); }
+.rwfx-dim { position: fixed; inset: 0; background: radial-gradient(80% 60% at 50% 38%, rgba(64, 24, 128, .975), rgba(14, 4, 10, .985)); }
 .rwfx-skip { position: fixed; z-index: 5; top: calc(var(--safe-t) + 12px); right: 12px; min-height: 44px; padding: 0 16px; border-radius: var(--r-pill); background: rgba(255, 248, 236, .12); color: var(--cream); font-weight: 800; font-size: .86rem; }
 .rwfx-in.done .rwfx-skip { visibility: hidden; }
 .rwfx-stage { position: relative; z-index: 2; width: min(86vw, 380px); display: grid; gap: 14px; justify-items: center; text-align: center; }
@@ -1164,6 +1166,17 @@ dialog.rwfx::backdrop { background: transparent; -webkit-backdrop-filter: none; 
 .rwfx-act .btn-g-l { color: var(--cream); }
 .replay .rwfx-act [data-rw-pick] { display: none; }
 @media (max-height: 640px) { .rwfx-stage { width: min(78vw, 300px); gap: 10px; } .rwfx-h { font-size: 2.4rem; } }
+@media (max-height: 520px) and (min-aspect-ratio: 4/3) {
+  .rwfx-in { padding: calc(var(--safe-t) + 14px) 64px calc(var(--safe-b) + 14px); }
+  .rwfx-stage { width: 100%; max-width: 780px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 28px; row-gap: 8px; align-items: center; }
+  .rwfx-card { grid-column: 1; grid-row: 1 / span 4; }
+  .rwfx-stage > :not(.rwfx-card) { grid-column: 2; }
+  .rwfx-h { font-size: 2.3rem; margin: 0; }
+  .rwfx-p { font-size: .95rem; }
+  .rwfx-act { grid-template-columns: 1fr 1fr; }
+  .rwfx-act .btn { min-height: 46px; font-size: .88rem; padding: 0 .8rem; }
+  .vc-l { padding: 10px 14px; } .vc-l b { font-size: 1.3rem; }
+}
 
 /* ---------- Prämienauswahl ---------- */
 .rw-lead { font-size: .9rem; color: var(--muted); margin-bottom: 12px; }
@@ -2681,7 +2694,12 @@ function toast(msg, ic = 'check', action) {
   tAct = action ? action.fn : null;
   t.classList.toggle('has-act', !!action);
   if (t.classList.contains('on') && !RM()) t.animate([{ transform: 'translate(-50%,0) scale(.96)' }, { transform: 'translate(-50%,0) scale(1)' }], { duration: 180, easing: 'cubic-bezier(.22,1,.36,1)' });
-  t.classList.add('on'); clearTimeout(tT); tT = setTimeout(hideToast, action ? 5200 : 2600);
+  topToast(t); t.classList.add('on'); clearTimeout(tT); tT = setTimeout(hideToast, action ? 5200 : 2600);
+}
+/* Toast in der Top-Layer-Ebene halten – auch über offenen Sheets/Dialogen sichtbar und bedienbar */
+function topToast(t) {
+  const ds = [...document.querySelectorAll('dialog[open]')].filter((d) => d.matches(':modal')), host = ds.length ? ds[ds.length - 1] : document.body;
+  if (t.parentNode !== host) host.appendChild(t);
 }
 function hideToast() { const t = $('#toast'); if (t) t.classList.remove('on'); tAct = null; }
 function wireToast() { $('#toast').addEventListener('click', (e) => { if (e.target.closest('.t-act') && tAct) { const f = tAct; hideToast(); f(); } }); }
@@ -4539,7 +4557,7 @@ function wireClicks() {
     if ((b = c('[data-open]'))) { const id = b.dataset.open; if (c('#dlgFav')) { closeDlg($('#dlgFav'), () => openProduct(id)); return; } openProduct(id, b); return; }
     if ((b = c('[data-rel]'))) { openProduct(b.dataset.rel); return; }
     if ((b = c('[data-add]'))) { const id = b.dataset.add, p = prod(id); if (add(id)) { fly(b, p); toast('Zur Tüte hinzugefügt · ' + p.name, 'bag', { label: 'Ansehen', fn: () => openCart(1) }); } return; }
-    if ((b = c('[data-inc]'))) { const id = b.dataset.inc, p = prod(id), q = qtyOf(id); if (add(id)) { if (b.closest('.pc')) fly(b, p); announce(q ? p.name + ': ' + (q + 1) + ' Stück' : p.name + ' in der Tüte'); } return; }
+    if ((b = c('[data-inc]'))) { const id = b.dataset.inc, p = prod(id), q = qtyOf(id); if (add(id)) { if (b.closest('.pc')) fly(b, p); if (q) announce(p.name + ': ' + (q + 1) + ' Stück'); else toast('Zur Tüte hinzugefügt · ' + p.name, 'bag', { label: 'Ansehen', fn: () => openCart(1) }); } return; }
     if ((b = c('[data-dec]'))) { const id = b.dataset.dec, p = prod(id), q = qtyOf(id); if (q > 0) { setQty(id, q - 1); if (q - 1) announce(p.name + ': ' + (q - 1) + ' Stück'); else toast('Artikel entfernt · ' + p.name, 'trash', { label: 'Rückgängig', fn: () => { if (!qtyOf(id)) { add(id, q); announce(p.name + ' wieder in der Tüte'); } } }); } return; }
     if ((b = c('[data-fav]'))) { const added = toggleFav(b.dataset.fav); const p = prod(b.dataset.fav); $$(`[data-fav="${b.dataset.fav}"]`).forEach((x) => x.setAttribute('aria-pressed', String(added))); if (added && !RM()) { b.classList.remove('fav-pop'); void b.offsetWidth; b.classList.add('fav-pop'); sparks(b, 3); } toast(added ? p.name + ' gemerkt' : p.name + ' aus Favoriten entfernt', 'heart'); return; }
     if ((b = c('[data-cat]'))) { if (F.cat === b.dataset.cat) return; F.cat = b.dataset.cat; $$('[data-cat]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); b.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: RM() ? 'auto' : 'smooth' }); renderGrid(true); return; }

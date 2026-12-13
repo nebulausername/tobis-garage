@@ -43,7 +43,7 @@ Bilder sind beschriftete Illustrationen („Entwurf“), keine Fotos. Die Stando
 - **Akzentwörter** wie „Erfurt.“ oder „AM“ erscheinen im Chrom-Verlauf. Labels sind eisblau.
 - Alle Design-Tokens stehen am Anfang der Design-System-Schicht (`--grad`, `--glow`, Schriftgrößen).
 
-## DOM DROPS 3.0 · `DOM-DROPS-3.html` (eigenständiger Prototyp)
+## DOM DROPS 3.5 · `DOM-DROPS-3.html` (eigenständiger Prototyp)
 
 Native wirkende, horizontal wischbare Mobile-App „DOM DROPS – Dein Mix. Dein Dom.“ als eine einzige Datei ohne externe Abhängigkeiten (Vanilla HTML/CSS/JS, Inline-SVG, eingebettete Schriften, `localStorage` mit In-Memory-Fallback). Erreichbar unter `/DOM-DROPS-3`; `/DOM-DROPS-2` liefert dieselbe Version aus.
 
@@ -51,9 +51,11 @@ Native wirkende, horizontal wischbare Mobile-App „DOM DROPS – Dein Mix. Dein
 - Entdecken (Tüten-Szene), Shop (Suche, Chips, Filter, Sortierung, Favoriten, Plus→Mengenregler, Produktdetail mit View Transition), Mix Studio (Geschmack, Budget, sperren/tauschen/speichern), Club (holografische Karte mit Tilt/Flip, Stempel), Mein Bereich (aktive Abholkarte, Tracking, Storno, Nachbestellen)
 - Tüte & Checkout: Tüte → Abholung → Bestätigung → Abholkarte mit lokal erzeugtem QR-Code
 - Regeln: 10 % Abholrabatt ab 15 € Warenwert, Pfand 0,25 € nie rabattiert, Stempel ab 10 € erst nach bestätigter Abholung (max. einer pro Bestellung), Integer-Cent, Reservierung bis Abholung/Storno
-- DOM DROPS BUSINESS (`#admin` oder „Händler-Demo öffnen“): Übersicht mit Zeiträumen und Diagrammen, Bestellungen (Karten/Kanban/Tabelle, Code-Prüfung), Produkte & Lager, Kundenclub, Einstellungen, Präsentationsmodus mit Szenarien A–E und Reset
+- DOM DROPS BUSINESS (`#admin` oder „Händler-Demo öffnen“): Übersicht mit Zeiträumen und Diagrammen, Bestellungen (Karten/Kanban/Tabelle, Code-Prüfung), Produkte & Lager, Kundenclub, Einstellungen, „Heute im Überblick“ und „Als Nächstes zu erledigen“ (klickbare Filter), FLIP-Statuswechsel
 - Kennzahlen stammen aus einem reproduzierbar generierten Datensatz („Demodaten · Beispielgeschäft“), Öffnungszeiten sind Beispielwerte
 - Selbsttest in der Browser-Konsole: `DD.selfTest()`
+- 3.5: Swipe-Engine als Zustandsmaschine (IDLE/PENDING/DRAGGING/SETTLING/CANCELLED), Swipe-Hinweis auf Entdecken, Gutschein-Modell für die Club-Prämie (Erzeugung, Stempel, Feier und Einlösung getrennt; Storno behält die Prämie), Sechster-Stempel-Feier mit Canvas-Konfetti und Reduced-Motion-Variante, Prämienauswahl als eigene Warenkorbposition, Undo-Toasts, adaptive Qualitätsstufe (gemessen, nicht per User-Agent), Lazy-Rendering verdeckter Seiten
+- Live-Demo („Live-Demo starten“): 6 Szenarien + „Celebration erneut ansehen“; die Demo läuft auf einer Kopie des Ausgangszustands, Reset/Beenden stellt ihn wieder her
 - Quellen in `dom-drops-src/v3/` (+ `svg.js`, `data.js`, `qr.js`), Build: `node dom-drops-src/build.mjs`
 
 Alle Daten sind Beispieldaten. Es gibt keine Serververbindung, keine echte Zugriffskontrolle, keine echten Bestellungen oder Zahlungen. Altersbeschränkte Produkte werden nur sachlich erwähnt und sind von Bestellung, Rabatten und Stempelkarte ausgeschlossen.

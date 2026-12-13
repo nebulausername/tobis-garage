@@ -9,7 +9,12 @@ function toast(msg, ic = 'check', action) {
   tAct = action ? action.fn : null;
   t.classList.toggle('has-act', !!action);
   if (t.classList.contains('on') && !RM()) t.animate([{ transform: 'translate(-50%,0) scale(.96)' }, { transform: 'translate(-50%,0) scale(1)' }], { duration: 180, easing: 'cubic-bezier(.22,1,.36,1)' });
-  t.classList.add('on'); clearTimeout(tT); tT = setTimeout(hideToast, action ? 5200 : 2600);
+  topToast(t); t.classList.add('on'); clearTimeout(tT); tT = setTimeout(hideToast, action ? 5200 : 2600);
+}
+/* Toast in der Top-Layer-Ebene halten – auch über offenen Sheets/Dialogen sichtbar und bedienbar */
+function topToast(t) {
+  const ds = [...document.querySelectorAll('dialog[open]')].filter((d) => d.matches(':modal')), host = ds.length ? ds[ds.length - 1] : document.body;
+  if (t.parentNode !== host) host.appendChild(t);
 }
 function hideToast() { const t = $('#toast'); if (t) t.classList.remove('on'); tAct = null; }
 function wireToast() { $('#toast').addEventListener('click', (e) => { if (e.target.closest('.t-act') && tAct) { const f = tAct; hideToast(); f(); } }); }
