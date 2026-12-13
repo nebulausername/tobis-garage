@@ -43,7 +43,7 @@ Bilder sind beschriftete Illustrationen („Entwurf“), keine Fotos. Die Stando
 - **Akzentwörter** wie „Erfurt.“ oder „AM“ erscheinen im Chrom-Verlauf. Labels sind eisblau.
 - Alle Design-Tokens stehen am Anfang der Design-System-Schicht (`--grad`, `--glow`, Schriftgrößen).
 
-## DOM DROPS 3.5 · `DOM-DROPS-3.html` (eigenständiger Prototyp)
+## DOM DROPS 3.6 · `DOM-DROPS-3.html` (eigenständiger Prototyp)
 
 Native wirkende, horizontal wischbare Mobile-App „DOM DROPS – Dein Mix. Dein Dom.“ als eine einzige Datei ohne externe Abhängigkeiten (Vanilla HTML/CSS/JS, Inline-SVG, eingebettete Schriften, `localStorage` mit In-Memory-Fallback). Erreichbar unter `/DOM-DROPS-3`; `/DOM-DROPS-2` liefert dieselbe Version aus.
 
@@ -55,7 +55,10 @@ Native wirkende, horizontal wischbare Mobile-App „DOM DROPS – Dein Mix. Dein
 - Kennzahlen stammen aus einem reproduzierbar generierten Datensatz („Demodaten · Beispielgeschäft“), Öffnungszeiten sind Beispielwerte
 - Selbsttest in der Browser-Konsole: `DD.selfTest()`
 - 3.5: Swipe-Engine als Zustandsmaschine (IDLE/PENDING/DRAGGING/SETTLING/CANCELLED), Swipe-Hinweis auf Entdecken, Gutschein-Modell für die Club-Prämie (Erzeugung, Stempel, Feier und Einlösung getrennt; Storno behält die Prämie), Sechster-Stempel-Feier mit Canvas-Konfetti und Reduced-Motion-Variante, Prämienauswahl als eigene Warenkorbposition, Undo-Toasts, adaptive Qualitätsstufe (gemessen, nicht per User-Agent), Lazy-Rendering verdeckter Seiten
+- 3.6: „Wisch mich“-Pille oben mittig auf Entdecken mit kurzer Seiten-Vorschau (Peek), die anzeigt, dass man wischen kann; Swipe schneller ansprechend (8 px Aktivierung), Start rendert nur die aktuelle Seite ±1, verdeckte Seiten mit `content-visibility`
+- 3.6 Mix Studio: Schnellstart-Stimmungen (Kinoabend, Sauer-Attacke, Feuerprobe, Weltreise, Party-Box), neuer Geschmack „Salzig“, Schätzung „≈ X Teile“ fürs Budget, bewertete Zusammenstellung (Geschmackstreffer, Abwechslung bei Kategorie und Herkunft), Geschmacksprofil, Herkunfts-Chips, aufbauende Animation, Teilen (Share-Sheet oder Zwischenablage)
+- 3.6 Vape (Beispielsortiment ohne echte Marken): eigene Kategorie „Vape 18+“ im Shop hinter einer Selbstauskunft „Ich bin 18 oder älter“ (das ist keine Altersprüfung – geprüft wird der Ausweis bei der Abholung, im Business-Bereich muss „Ausweis geprüft“ bestätigt werden), Nikotin-Warnhinweis, nicht auf der Startseite, nicht im Mix Studio, kein Abholrabatt, zählt nicht zur Rabattschwelle und bringt keine Stempel
 - Live-Demo („Live-Demo starten“): 6 Szenarien + „Celebration erneut ansehen“; die Demo läuft auf einer Kopie des Ausgangszustands, Reset/Beenden stellt ihn wieder her
 - Quellen in `dom-drops-src/v3/` (+ `svg.js`, `data.js`, `qr.js`), Build: `node dom-drops-src/build.mjs`
 
-Alle Daten sind Beispieldaten. Es gibt keine Serververbindung, keine echte Zugriffskontrolle, keine echten Bestellungen oder Zahlungen. Altersbeschränkte Produkte werden nur sachlich erwähnt und sind von Bestellung, Rabatten und Stempelkarte ausgeschlossen.
+Alle Daten sind Beispieldaten. Es gibt keine Serververbindung, keine echte Zugriffskontrolle, keine echten Bestellungen oder Zahlungen. Vape-Produkte sind nur zur Abholung nach Ausweiskontrolle vorgesehen und von Rabatten, Stempelkarte, Prämien und Mix Studio ausgeschlossen. Vor einem echten Einsatz sind die rechtlichen Vorgaben (u. a. JuSchG, TabakerzG, Warnhinweise) fachlich zu prüfen.

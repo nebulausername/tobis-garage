@@ -18,7 +18,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const int = (v, d = 0) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? n : d; };
 const MAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const ROUTE = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent('Marktstraße 5, 99084 Erfurt');
-const CATL = { candy: 'Candy', drinks: 'Drinks', snacks: 'Snacks' };
+const CATL = { candy: 'Candy', drinks: 'Drinks', snacks: 'Snacks', vape: 'Vape · 18+' };
 const PAGES = ['entdecken', 'shop', 'mix', 'club', 'profil'];
 const PAGE_L = ['Entdecken', 'Shop', 'Mix Studio', 'Club', 'Mein Bereich'];
 const ACC = ['#D91E3A', '#E07A00', '#6236E8', '#8A4DFF', '#1F8F55'];
@@ -61,6 +61,7 @@ const ICON = {
   plus: I('<path d="M12 5v14M5 12h14"/>'), minus: I('<path d="M5 12h14"/>'),
   trash: I('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'),
   swap: I('<path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>'),
+  share: I('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>'),
   save: I('<path d="M6 3h10l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M8 3v5h7M8 21v-7h8v7"/>'),
   refresh: I('<path d="M20 11a8 8 0 0 0-14.6-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.6 4.5L20 16M20 20v-4h-4"/>'),
   logout: I('<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 16l-4-4 4-4M6 12h10"/>'),
@@ -136,9 +137,10 @@ const Store = (() => {
 /* ==========================================================================
    STATE · zentral, versioniert, validiert
    ========================================================================== */
-const base = (id) => CATALOG.find((p) => p.id === id);
+const ALLP = CATALOG.concat(VAPE);
+const base = (id) => ALLP.find((p) => p.id === id);
 const SEED_STOCK = { 'melon-soda': 24, 'honey-butter-chips': 6, 'korean-strawberry-soda': 9, 'wasabi-crunch': 7, 'sour-apple-cubes': 8 };
-const SKU_C = { candy: 'CA', drinks: 'DR', snacks: 'SN' };
+const SKU_C = { candy: 'CA', drinks: 'DR', snacks: 'SN', vape: 'VP' };
 function defaultSettings() {
   return { name: 'DOM DROPS', address: 'Marktstraße 5, 99084 Erfurt', hours: 'Mo–Sa 12–20 Uhr', open: 720, close: 1200, prep: 20, pct: 10, threshold: 1500, stampMin: 1000, stampsReq: 6, rewardMax: 300 };
 }
@@ -182,7 +184,7 @@ function defaults() {
     me: 'c-darius', mixes: [], searchHist: [], log: [], notifs: [{ id: 'n0', t: Date.now() - 6 * 60000, ic: 'receipt', txt: 'Neue Abholung · DOM-4829', sub: 'Leon · 7 Produkte', read: false }],
     seq: 5841, users: [], session: null, votes: {}, pending: 0, demo: null,
     vouchers: [{ id: 'RW-SEED-MIA', cust: 'c-mia', src: 'seed', at: Date.now() - 86400000 * 3, status: 'available', item: null, order: null, celebrated: true }],
-    ui: { hintSeen: false, page: 0, rm: false, notify: true, haptic: false }
+    ui: { hintSeen: false, page: 0, rm: false, notify: true, haptic: false, adult: false }
   };
 }
 function validate(s) {
@@ -239,8 +241,8 @@ let _P = null;
 const dirty = () => { _P = null; };
 function products() {
   if (_P) return _P;
-  const list = CATALOG.map((p, i) => Object.assign({}, p, {
-    sku: 'DD-' + SKU_C[p.category] + '-' + String(101 + i), stock: SEED_STOCK[p.id] ?? p.stock, min: p.category === 'drinks' ? 10 : 8,
+  const list = ALLP.map((p, i) => Object.assign({}, p, {
+    sku: 'DD-' + SKU_C[p.category] + '-' + String(101 + i), stock: SEED_STOCK[p.id] ?? p.stock, min: p.category === 'drinks' ? 10 : p.category === 'vape' ? 4 : 8,
     cost: Math.round(p.priceInCents * .52), custom: false
   }, S.prod[p.id] || {}));
   S.custom.forEach((c) => list.push(Object.assign({}, c, S.prod[c.id] || {}, { custom: true })));
@@ -248,6 +250,9 @@ function products() {
 }
 const prod = (id) => products().find((p) => p.id === id);
 const live = () => products().filter((p) => p.active);
+/* Kundensicht: Vape (18+) nur nach Selbstauskunft und nur in der eigenen Kategorie */
+const shopLive = () => live().filter((p) => !p.adult);
+const adultLive = () => (S.ui.adult ? live().filter((p) => p.adult) : []);
 function setProd(id, patch) { S.prod[id] = Object.assign({}, S.prod[id] || {}, patch); dirty(); }
 /* Reservierung: abgeleitet aus offenen Bestellungen → konsistent per Konstruktion */
 function reservedMap() {
@@ -266,18 +271,21 @@ function lowList() { const r = reservedMap(); return products().filter((p) => is
    ========================================================================== */
 function price(lines, set = S.settings) {
   let sub = 0, dep = 0, items = 0;
-  lines.forEach((l) => { const q = Math.max(0, int(l.qty)); sub += int(l.price) * q; dep += int(l.dep) * q; items += q; });
-  const discount = set.pct > 0 && sub >= set.threshold && sub > 0 ? Math.floor((sub * set.pct + 50) / 100) : 0;
-  return { sub, dep, discount, total: sub - discount + dep, eligible: sub - discount, items, pct: set.pct, threshold: set.threshold };
+  let ex = 0;   // ausgeschlossene Positionen (Vape 18+): zählen zum Preis, aber nicht zu Rabatt und Stempel
+  lines.forEach((l) => { const q = Math.max(0, int(l.qty)); sub += int(l.price) * q; dep += int(l.dep) * q; items += q; if (l.ex) ex += int(l.price) * q; });
+  const base = sub - ex;
+  const discount = set.pct > 0 && base >= set.threshold && base > 0 ? Math.floor((base * set.pct + 50) / 100) : 0;
+  return { sub, dep, discount, total: sub - discount + dep, eligible: base - discount, items, ex, pct: set.pct, threshold: set.threshold };
 }
-const cartLines = () => S.cart.map((l) => { const p = prod(l.id); return p && p.active ? { id: p.id, name: p.name, qty: l.qty, price: p.priceInCents, dep: p.depositInCents } : null; }).filter(Boolean);
+const cartLines = () => S.cart.map((l) => { const p = prod(l.id); return p && p.active ? { id: p.id, name: p.name, qty: l.qty, price: p.priceInCents, dep: p.depositInCents, ex: !!p.adult } : null; }).filter(Boolean);
+const cartAdult = () => S.cart.some((l) => { const p = prod(l.id); return p && p.adult; });
 const totals = () => price(cartLines());
 const cartCount = () => S.cart.reduce((a, l) => a + l.qty, 0) + (S.reward ? 1 : 0);
 function progMsg(t, set = S.settings) {
   if (!t.items) return ['Deine Tüte ist noch leer.', 'Ab ' + eur(set.threshold) + ' Warenwert gibt’s ' + set.pct + ' % bei Abholung.'];
   if (!set.pct) return ['Abholung am Dom – bezahlt wird im Laden.', ''];
   if (t.discount) return ['Du sparst heute ' + eur(t.discount) + '.', set.pct + ' % Abholrabatt aktiv · Pfand wird nicht rabattiert.'];
-  return ['Noch ' + eur(set.threshold - t.sub) + ' bis zu ' + set.pct + ' % Rabatt.', 'Rabatt gilt auf den Warenwert, nicht aufs Pfand.'];
+  return ['Noch ' + eur(set.threshold - (t.sub - (t.ex || 0))) + ' bis zu ' + set.pct + ' % Rabatt.', 'Rabatt gilt auf den Warenwert, nicht aufs Pfand.'];
 }
 
 /* ---------- Warenkorb ---------- */
@@ -346,13 +354,13 @@ function placeOrder({ lines, reward, pickup, name, custId, src = 'shop', code })
   if (!clean.length && !reward) throw new Error('empty');
   const need = {}; clean.forEach((l) => (need[l.id] = (need[l.id] || 0) + l.qty)); if (reward) need[reward] = (need[reward] || 0) + 1;
   for (const id in need) { const p = prod(id); if (!p || !p.active) throw new Error('inactive:' + id); if (avail(id) < need[id]) throw new Error('stock:' + id); }
-  const L = clean.map((l) => { const p = prod(l.id); return { id: p.id, name: p.name, qty: l.qty, price: p.priceInCents, dep: p.depositInCents }; });
+  const L = clean.map((l) => { const p = prod(l.id); return { id: p.id, name: p.name, qty: l.qty, price: p.priceInCents, dep: p.depositInCents, ex: !!p.adult }; });
   const t = price(L), now = Date.now(), c = code && !S.orders.some((o) => o.code === code) ? code : newCode();
   const rp = reward ? prod(reward) : null;
   const vch = rp ? openVoucher(custId || S.me) : null;
   if (rp && !vch) throw new Error('voucher');
   if (rp && !rewardOptions().some((p) => p.id === rp.id)) throw new Error('voucher');
-  const o = { id: c, code: c, cust: custId || S.me, name: name || meName(), lines: L, reward: rp ? { id: rp.id, name: rp.name } : null, totals: t, snap: { pct: S.settings.pct, threshold: S.settings.threshold }, pickup, status: 'new', history: [{ s: 'new', t: now }], createdAt: now, stamp: false, src, voucher: vch ? vch.id : null };
+  const o = { id: c, code: c, cust: custId || S.me, name: name || meName(), lines: L, reward: rp ? { id: rp.id, name: rp.name } : null, totals: t, snap: { pct: S.settings.pct, threshold: S.settings.threshold }, pickup, status: 'new', history: [{ s: 'new', t: now }], createdAt: now, stamp: false, src, voucher: vch ? vch.id : null, adult: L.some((l) => l.ex) };
   if (vch) { vch.status = 'reserved'; vch.order = c; vch.item = rp.id; }
   S.orders.unshift(o);
   notify('Neue Abholung · ' + o.code, o.name + ' · ' + (t.items + (rp ? 1 : 0)) + ' Produkte · ' + eur(t.total));

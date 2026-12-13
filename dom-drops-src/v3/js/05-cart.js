@@ -17,6 +17,7 @@ function totHTML(t) {
   return `<div class="tot"><div><span>Warenwert</span><span>${eur(t.sub)}</span></div>
     <div class="${t.discount ? 'neg' : ''}"><span>Abholrabatt ${t.pct} %${t.discount ? '' : ' <small>(ab ' + eur(t.threshold) + ')</small>'}</span><span>${t.discount ? '− ' + eur(t.discount) : '—'}</span></div>
     <div><span>Pfand <small>(nicht rabattiert)</small></span><span>${eur(t.dep)}</span></div>
+    ${t.ex ? `<div class="exline"><span>davon Vape 18+ <small>(ohne Rabatt &amp; Stempel)</small></span><span>${eur(t.ex)}</span></div>` : ''}
     ${t.rw ? `<div class="rwline"><span>Club-Prämie <small>(${esc(t.rw.name)}, zählt nicht zum Rabatt)</small></span><span>0,00 €</span></div>` : ''}
     <div class="grand"><span>Endbetrag <small>· vor Ort zahlen</small></span><span>${eur(t.total)}</span></div></div>`;
 }
@@ -24,14 +25,14 @@ function totHTML(t) {
 function cartMotion(t) {
   const q = {}; $$('#cartBody output[data-qid]').forEach((o) => { const id = o.dataset.qid, v = int(o.textContent); q[id] = v; const old = CO.lastQ && CO.lastQ[id]; if (old !== undefined && old !== v && !RM()) { const sp = o.querySelector('.rn'); if (sp) sp.animate([{ transform: 'translate3d(0,' + (v > old ? 80 : -80) + '%,0)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: 'cubic-bezier(.22,1,.36,1)' }); } });
   CO.lastQ = q;
-  const bar = $('#cartProg .prog-bar i'), pc = t.threshold ? Math.min(100, t.sub / t.threshold * 100) : 100;
+  const bar = $('#cartProg .prog-bar i'), pc = t.threshold ? Math.min(100, (t.sub - (t.ex || 0)) / t.threshold * 100) : 100;
   if (bar && CO.lastPc !== undefined && Math.abs(CO.lastPc - pc) > .5 && !RM()) bar.animate([{ width: CO.lastPc.toFixed(1) + '%' }, { width: pc.toFixed(1) + '%' }], { duration: 420, easing: 'cubic-bezier(.22,1,.36,1)' });
   CO.lastPc = pc;
   if (CO.lastDisc === 0 && t.discount > 0 && $('#cartProg')) { const pr = $('#cartProg'); pr.classList.add('unlock'); sparks(pr, 8); announce('Abholrabatt freigeschaltet: Du sparst ' + eur(t.discount) + '.'); }
   CO.lastDisc = t.discount;
 }
 function progHTML(t) {
-  const [a, b] = progMsg(t), pc = t.threshold ? Math.min(100, t.sub / t.threshold * 100) : 100;
+  const [a, b] = progMsg(t), pc = t.threshold ? Math.min(100, (t.sub - (t.ex || 0)) / t.threshold * 100) : 100;
   return `<div class="prog${t.discount ? ' ok' : ''}" id="cartProg"><p>${esc(a)}${b ? '<small>' + esc(b) + '</small>' : ''}</p><div class="prog-bar" aria-hidden="true"><i style="width:${pc.toFixed(1)}%"></i></div></div>`;
 }
 function renderCart() {
@@ -53,6 +54,7 @@ function renderCart() {
     body.innerHTML = `<div class="cart-top"><div class="bv" id="cartBag"></div>${progHTML(t)}</div>
       <div class="lines">${L.map((l) => lineHTML(l)).join('')}${rw ? lineHTML({ id: rw.id, qty: 1 }, { reward: true }) : ''}</div>
       <div class="cart-tools"><span class="muted" style="font-size:.86rem">${n} Artikel</span><button class="link" type="button" data-clear>Tüte leeren</button></div>
+      ${cartAdult() ? '<p class="adult adult-cart">' + ICON.info + '<span><b>Ausweis mitbringen.</b> Vape-Produkte gibt’s nur ab 18 nach Ausweiskontrolle bei Abholung. Kein Abholrabatt, keine Stempel darauf.</span></p>' : ''}
       ${rewardState().full && !rw ? `<div class="prog ok rw-hint" style="margin-top:10px"><p>Dein Gratis-Snack ist bereit!<small>Er kommt als eigene Position kostenlos in diese Bestellung.</small></p><button class="btn btn-sm btn-y" type="button" data-rw-open>${ICON.gift}Prämie wählen</button></div>` : ''}`;
     renderBag($('#cartBag'), L.concat(rw ? [{ id: rw.id, qty: 1 }] : []), { anim: false });
     foot.innerHTML = totHTML(Object.assign({}, t, { rw })) + `<button class="btn btn-p btn-wide" type="button" data-step="2" style="margin-top:10px">Weiter zur Abholung</button>`;
@@ -76,6 +78,7 @@ function renderCart() {
         <div class="sum-row"><span>Zeit</span><b>${D.name}, ${esc(D.label)} · ${esc(CO.time)} Uhr</b></div>
         <div class="sum-row"><span>Ort</span><b>${esc(S.settings.name)} · ${esc(S.settings.address)}</b></div>
         <div class="sum-row"><span>Name</span><b>${esc(CO.name)}</b></div>
+        ${cartAdult() ? '<div class="sum-row"><span>Ausweis</span><b>Für Vape-Produkte (18+) bei Abholung vorzeigen</b></div>' : ''}
         <div class="sum-row"><span>Bezahlung</span><b>Bei Abholung im Laden</b></div>
         <div class="sum-row"><span>Club</span><b>${t.eligible >= S.settings.stampMin ? '+1 Stempel nach Abholung' : 'Stempel ab ' + eur(S.settings.stampMin) + ' Warenwert'}</b></div></div>
       <p class="err" id="coErr" role="alert"></p>
@@ -153,7 +156,7 @@ function renderLoc() {
       <div class="store-card"><i>${ICON.pin}</i><div><b>${esc(set.name)}</b><small>${esc(set.address)}</small></div></div>
       <div class="store-card"><i>${ICON.clock}</i><div><b>${esc(set.hours)}</b><small>Beispiel-Öffnungszeiten · Abholung ${hm(set.open)}–${hm(set.close)} Uhr</small></div></div>
       <a class="btn btn-p btn-wide" href="${ROUTE}" target="_blank" rel="noopener noreferrer">${ICON.route}Route in Karten öffnen</a>
-      <p class="adult">Hinweis: Im Laden gibt es zusätzlich ein separates Sortiment für Erwachsene (nur ab 18, Ausweis). Es ist nicht online bestellbar und von Rabatt, Stempeln und Mix Studio ausgeschlossen.</p>
+      <p class="adult">Vape-Produkte (nur ab 18) werden ausschließlich bei Abholung nach Ausweiskontrolle ausgegeben.</p>
     </div>`;
 }
 

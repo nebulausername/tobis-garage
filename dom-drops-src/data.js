@@ -53,6 +53,22 @@ const CATS = [
 const FLAVORS = [
   { id: 'sweet', label: 'Süß' }, { id: 'sour', label: 'Sauer' }, { id: 'spicy', label: 'Scharf' }, { id: 'fruity', label: 'Fruchtig' }, { id: 'surprise', label: 'Überraschung' }
 ];
+/* Vape · nur ab 18. Beispielsortiment ohne echte Marken, EU-konforme Größen (Kartusche ≤ 2 ml, Flasche 10 ml, ≤ 20 mg/ml).
+   Eigene Kategorie: nicht im Mix Studio, nicht auf der Startseite, kein Abholrabatt, keine Stempel, keine Prämie. */
+const VAPE = (() => {
+  const V = (id, name, description, priceInCents, weight, flavor, nic, color, c1, c2, label, stock, tags) =>
+    ({ id, name, category: 'vape', country: 'EU', description, priceInCents, depositInCents: 0, weight, flavor, nic, color, illustration: { type: 'box', c1, c2, label, nic }, stock, isNew: false, isFeatured: false, tags, active: true, adult: true });
+  return [
+    V('vape-pod-tabak', 'Pod-Kartuschen Tabak', 'Zwei Wechselkartuschen für das Pod-System Basic. Klassische Tabaknote.', 699, '2 × 2 ml', 'Tabak', '20 mg/ml', '#ECE6E0', '#3F3833', '#D9CEC3', ['POD', 'TABAK'], 20, ['pod']),
+    V('vape-pod-menthol', 'Pod-Kartuschen Menthol', 'Zwei Wechselkartuschen für das Pod-System Basic. Kühle Mentholnote.', 699, '2 × 2 ml', 'Menthol', '20 mg/ml', '#E0EDEC', '#21524F', '#BCD8D4', ['POD', 'MENTHOL'], 18, ['pod']),
+    V('vape-liquid-tabak', 'Liquid Tabak 10 ml', 'Nachfüll-Liquid in kindergesicherter 10-ml-Flasche.', 499, '10 ml', 'Tabak', '12 mg/ml', '#EFE7DD', '#5A4632', '#E2D2BE', ['LIQUID', 'TABAK'], 16, ['liquid']),
+    V('vape-liquid-minze', 'Liquid Minze 10 ml', 'Nachfüll-Liquid in kindergesicherter 10-ml-Flasche.', 499, '10 ml', 'Minze', '6 mg/ml', '#E3F0E8', '#2D5B45', '#C3E0CF', ['LIQUID', 'MINZE'], 14, ['liquid']),
+    V('vape-liquid-zero', 'Liquid Minze nikotinfrei', 'Nachfüll-Liquid ohne Nikotin in kindergesicherter 10-ml-Flasche.', 449, '10 ml', 'Minze', '0 mg/ml', '#E9EEF2', '#3D4E5C', '#CFDAE3', ['LIQUID', '0 MG'], 12, ['liquid', 'zero']),
+    V('vape-device-basic', 'Pod-System Basic', 'Wiederaufladbares Pod-Gerät mit USB-C-Ladebuchse. Kartuschen separat.', 1999, '1 Gerät', 'Zubehör', '', '#E7E5EE', '#2C2A3A', '#CFCBE0', ['POD', 'SYSTEM'], 9, ['device'])
+  ];
+})();
+const NIC_WARN = 'Dieses Produkt enthält Nikotin, einen Stoff, der sehr stark abhängig macht. Es wird nicht empfohlen, dass Nichtraucher es verwenden.';
+const hasNic = (p) => !!(p && p.adult && p.nic && !/^0\b/.test(p.nic));
 const DOM_MIX = ['sour-ribbons', 'melon-soda', 'chili-crunch', 'peach-rings', 'corn-bites'];
 const REWARDS = ['peach-rings', 'corn-bites', 'strawberry-twists'];
 const HERO = ['melon-soda', 'peach-rings', 'bbq-monster-chips', 'blue-raspberry-gummies', 'japanese-peach-soda'];

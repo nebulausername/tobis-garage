@@ -143,9 +143,26 @@ const ART = (() => {
     </svg>`;
   }
 
+  /* schlichte Faltschachtel (Vape, 18+): bewusst nüchtern, ohne Süßigkeiten-Motive */
+  function box(p) {
+    const I = p.illustration, id = uid('x'), [w1, w2] = I.label, fs1 = fit(w1, 56, 15), fs2 = fit(w2, 56, 12);
+    return `<svg class="art art-box" viewBox="0 0 140 180" role="img" aria-label="${esc(p.name)}"><defs><linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient></defs>
+      <ellipse cx="70" cy="170" rx="40" ry="5" fill="url(#ddShadow)"/>
+      <path d="M38 26l8-8h56l-8 8z" fill="${I.c2}" stroke="#000" stroke-opacity=".18"/>
+      <path d="M102 18v136l-8 8V26z" fill="${I.c1}" opacity=".8"/>
+      <rect x="38" y="26" width="56" height="136" rx="3" fill="${I.c2}"/>
+      <rect x="38" y="26" width="56" height="78" rx="3" fill="${I.c1}"/>
+      <text x="66" y="${58 + fs1 * .2}" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="${fs1.toFixed(1)}" fill="#fff" letter-spacing=".5">${esc(w1)}</text>
+      <text x="66" y="${76 + fs2 * .2}" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="${fs2.toFixed(1)}" fill="#fff" opacity=".85">${esc(w2)}</text>
+      <rect x="48" y="86" width="36" height="10" rx="2" fill="#fff" opacity=".16"/><text x="66" y="93.6" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="700" font-size="6" fill="#fff">${esc(I.nic || 'ZUBEHÖR')}</text>
+      <rect x="42" y="112" width="48" height="24" rx="2" fill="#fff" stroke="#111" stroke-width="1.2"/><text x="66" y="122" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="800" font-size="5.2" fill="#111">${I.nic && !/^0/.test(I.nic) ? 'ENTHÄLT NIKOTIN' : 'NUR AB 18'}</text><text x="66" y="130.5" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="4.4" fill="#111">${I.nic && !/^0/.test(I.nic) ? 'macht stark abhängig' : 'Altersprüfung'}</text>
+      <circle cx="82" cy="150" r="8" fill="#111"/><text x="82" y="152.6" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="800" font-size="7" fill="#fff">18+</text>
+      <rect x="38" y="26" width="56" height="136" rx="3" fill="url(#${id})"/>
+    </svg>`;
+  }
   function product(p, o) {
     const t = p.illustration && p.illustration.type;
-    return t === 'can' ? can(p, o) : t === 'bag' ? bag(p) : pouch(p);
+    return t === 'can' ? can(p, o) : t === 'bag' ? bag(p) : t === 'box' ? box(p) : pouch(p);
   }
 
   /* ---------- Dom-Silhouette (Domstufen, Kirchenschiff, drei Turmspitzen) ---------- */

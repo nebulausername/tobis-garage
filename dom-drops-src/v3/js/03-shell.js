@@ -147,7 +147,7 @@ function renderBag(el, lines, o = {}) {
    ========================================================================== */
 const Pager = (() => {
   const ST = { IDLE: 'IDLE', PENDING: 'PENDING', DRAGGING: 'DRAGGING', SETTLING: 'SETTLING', CANCELLED: 'CANCELLED' };
-  const CFG = { activate: 10, lockRatio: 1.2, dist: .23, vel: .45, minFlick: 24, edge: 16, sMin: 220, sMax: 380, scale: .025, fade: .06 };
+  const CFG = { activate: 8, lockRatio: 1.15, dist: .27, vel: .38, minFlick: 20, edge: 16, sMin: 220, sMax: 380, scale: .025, fade: .06 };
   const EDGE_BG = ['#FFF8EC', '#FFF8EC', '#2C1180', '#1B0B33', '#F4FCF6'];
   let state = ST.IDLE, pages = [], vp, ind, hdr, nav, W = 1, pos = 0, cur = 0, target = 0, raf = 0, fq = 0;
   let centers = [], indW = 0, g = null, suppressClick = false, px = [], pxOn = [];
@@ -310,7 +310,23 @@ const Pager = (() => {
     });
     measure();
   }
-  return { init, go, measure, cur: () => cur, pos: () => pos, target: () => target, page: (i) => pages[i], busy: () => state !== ST.IDLE, state: () => state };
+  /* Peek: Startseite gleitet kurz nach links und gibt den Shop frei – zeigt, dass man wischen kann.
+     Unterbrechbar: ein Fingerdruck übernimmt sofort (Zustand SETTLING, Ziel = aktuelle Seite). */
+  function peek(amt = .16) {
+    if (state !== ST.IDLE || cur !== 0 || RM() || anyOpen() || document.visibilityState !== 'visible') return false;
+    state = ST.SETTLING; target = 0; const t0 = performance.now(), T = 1150;
+    const step = (now) => {
+      if (state !== ST.SETTLING || target !== 0) return;
+      const s = Math.min(1, (now - t0) / T);
+      /* raus: easeOutCubic bis 38 %, zurück: gedämpfte Feder */
+      const k = s < .38 ? 1 - Math.pow(1 - s / .38, 3) : Math.exp(-6 * (s - .38) / .62) * Math.cos((s - .38) / .62 * Math.PI * 1.5);
+      pos = amt * k;
+      if (s >= 1) { settle(0, false); return; }
+      apply(); raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step); return true;
+  }
+  return { init, go, peek, measure, cur: () => cur, pos: () => pos, target: () => target, page: (i) => pages[i], busy: () => state !== ST.IDLE, state: () => state };
 })();
 
 /* ---------- Router · Hash-Routen mit sauberer History ---------- */
@@ -356,7 +372,7 @@ function remember(q) { q = q.trim(); if (q.length < 2) return; S.searchHist = [q
 function renderSearch() {
   const q = $('#sq').value.trim(), box = $('#sres');
   if (!q) {
-    const rec = S.searchHist, sug = live().filter((p) => p.isFeatured || p.isNew).slice(0, 5);
+    const rec = S.searchHist, sug = shopLive().filter((p) => p.isFeatured || p.isNew).slice(0, 5);
     box.innerHTML = (rec.length ? `<div class="s-sec"><h3>Zuletzt gesucht <button type="button" data-sclear>Verlauf löschen</button></h3><div class="s-chips">${rec.map((x) => `<button class="s-chip" type="button" data-sq="${esc(x)}">${ICON.clock}${esc(x)}</button>`).join('')}</div></div>` : '') +
       `<div class="s-sec"><h3>Beliebt in Erfurt</h3><div class="s-chips">${POPULAR.map((x) => `<button class="s-chip" type="button" data-sq="${esc(x)}">${ICON.search}${esc(x)}</button>`).join('')}</div></div>
        <div class="s-sec"><h3>Vorschläge</h3><div class="s-res">${sug.map(resRow).join('')}</div></div>`;

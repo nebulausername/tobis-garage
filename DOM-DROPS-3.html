@@ -513,7 +513,7 @@ dialog.auth[open] { display: grid; place-items: center; }
 /* ---------- Viewport & Seiten ---------- */
 .vp { position: relative; overflow: hidden; min-height: 0; background: #14070E; isolation: isolate; touch-action: pan-y; overscroll-behavior-x: none; }
 .page { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; will-change: transform; transform-origin: 50% 40%; contain: layout paint; background: var(--pg-bg, var(--cream)); }
-.page.off { visibility: hidden; }
+.page.off { visibility: hidden; content-visibility: hidden; }
 .page.idle * { animation-play-state: paused !important; }
 .pg { position: relative; max-width: var(--max); margin: 0 auto; padding: clamp(14px, 3vh, 28px) calc(var(--pad) + var(--safe-r)) calc(var(--bnav) + var(--safe-b) + 28px) calc(var(--pad) + var(--safe-l)); min-height: 100%; }
 .pg-h { font-family: var(--f-d); font-weight: 400; text-transform: uppercase; line-height: .9; font-size: clamp(2.5rem, 1.6rem + 4.6vw, 4.6rem); letter-spacing: .003em; }
@@ -561,6 +561,7 @@ dialog.auth[open] { display: grid; place-items: center; }
 .p-home { --pg-bg: radial-gradient(120% 70% at 70% 30%, #FFD3E2 0, #FFE8EF 38%, var(--cream) 72%); }
 .p-home::before { content: ''; position: absolute; inset: 0; background-image: var(--grain); pointer-events: none; }
 .home { display: grid; grid-template-rows: auto auto minmax(190px, 1fr) auto; gap: clamp(6px, 1.4vh, 16px); flex: 1; min-height: 540px; grid-template-columns: minmax(0, 1fr); }
+.home > .rv:nth-child(1) { grid-row: 1; } .home > .rv:nth-child(2) { grid-row: 2; } .home > .scene { grid-row: 3; grid-column: 1; } .home > .rv:nth-child(4) { grid-row: 4; }
 #pg-entdecken > .pg { min-height: 100%; display: flex; flex-direction: column; }
 .loc-chip { justify-self: start; display: inline-flex; align-items: center; gap: .5rem; min-height: 36px; padding: 0 12px 0 8px; border-radius: 999px; background: rgba(255, 255, 255, .7); border: 1.5px solid var(--line-2); font-size: .7rem; font-weight: 800; letter-spacing: .14em; }
 .loc-chip svg { width: 18px; height: 18px; color: var(--cherry); }
@@ -670,7 +671,8 @@ dialog.auth[open] { display: grid; place-items: center; }
 .mx-step { display: flex; align-items: center; gap: 10px; font-weight: 800; margin-bottom: 12px; font-size: .95rem; }
 .mx-step b { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--yellow); color: var(--ink); font-size: .85rem; flex: none; }
 .mx-step small { margin-left: auto; font-weight: 700; opacity: .7; font-size: .76rem; }
-.fl-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.fl-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 560px) { .fl-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 .fl { hyphens: manual; overflow-wrap: anywhere; text-align: center; line-height: 1.1; display: grid; justify-items: center; gap: 6px; padding: 10px 4px 9px; border-radius: 18px; background: rgba(255, 248, 236, .08); border: 2px solid rgba(255, 248, 236, .16); font-size: .74rem; font-weight: 800; transition: background-color var(--d-btn) var(--ease), border-color var(--d-btn) var(--ease), transform var(--d-btn) var(--ease-x), color var(--d-btn) var(--ease); min-height: 48px; }
 .fl i { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--fc); box-shadow: inset 0 -4px 8px rgba(0, 0, 0, .18), inset 0 3px 4px rgba(255, 255, 255, .5); transition: transform 420ms var(--ease-x); }
 .fl i svg { width: 28px; height: 28px; }
@@ -722,7 +724,7 @@ dialog.auth[open] { display: grid; place-items: center; }
 .mx-saved li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid rgba(255, 248, 236, .14); }
 .mx-saved li span { flex: 1; font-weight: 700; font-size: .9rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mx-saved .btn-sm { box-shadow: none; }
-@media (min-width: 900px) { .mx-wrap { grid-template-columns: .95fr 1.05fr; align-items: start; } .mx-res-col { grid-row: 1 / span 3; grid-column: 2; } }
+@media (min-width: 900px) { .mx-wrap { grid-template-columns: .95fr 1.05fr; align-items: start; } .mx-res-col { grid-row: 1 / span 4; grid-column: 2; } }
 
 /* ==========================================================================
    PAGE 04 · CLUB
@@ -999,7 +1001,7 @@ dialog.auth[open] { display: grid; place-items: center; }
   .pc-name { font-size: .86rem; }
   .pc.inbag .pm { width: 100px; }
   .pm button { width: 36px; }
-  .fl { font-size: .66rem; } .fl i { width: 36px; height: 36px; } .fl i svg { width: 24px; height: 24px; }
+  .fl { font-size: .74rem; } .fl i { width: 36px; height: 36px; } .fl i svg { width: 24px; height: 24px; }
   .nav-it { font-size: .6rem; }
   .ticket-body { grid-template-columns: 1fr; } .qr { justify-self: center; }
   .home-cta { grid-template-columns: 1fr; }
@@ -1086,6 +1088,93 @@ html.paused *, html.paused *::before, html.paused *::after { animation-play-stat
 .hint.compact.in .hint-btn svg { animation: none; }
 
 /* ---------- Toast ---------- */
+/* ---------- „Wisch mich“ · oben mittig über der Szene ---------- */
+.home { position: relative; }
+.swipe-me { grid-column: 1; grid-row: 3; align-self: start; justify-self: center; position: relative; z-index: 4; margin-top: -10px;
+  display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 5px 5px 5px 14px; border-radius: var(--r-pill);
+  background: var(--ink); color: var(--cream); box-shadow: 0 14px 28px -14px rgba(34, 14, 24, .7), 0 0 0 4px rgba(255, 248, 236, .55);
+  opacity: 0; transform: translate3d(0, -8px, 0) scale(.94); transition: opacity 360ms var(--ease), transform 460ms var(--ease-x); touch-action: pan-y; }
+.swipe-me.in { opacity: 1; transform: none; }
+.swipe-me:active { transform: scale(.96); }
+.sm-hand { width: 30px; height: 24px; color: var(--yellow); display: grid; place-items: center; }
+.sm-hand .hint-finger { width: 30px; height: 24px; }
+.sm-tx { display: grid; line-height: 1.05; text-align: left; }
+.sm-tx b { font-family: var(--f-d); font-weight: 400; text-transform: uppercase; font-size: 1.25rem; letter-spacing: .02em; }
+.sm-tx small { font-size: .7rem; font-weight: 700; opacity: .7; }
+.swipe-me .hint-btn { width: 46px; height: 46px; background: var(--cherry); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3); }
+.swipe-me.in .hint-btn svg { animation: hintNudge 1100ms var(--ease-io) 300ms infinite; }
+.swipe-me.demo .hint-finger { animation: fingerSwipe 1400ms var(--ease-io) 200ms 2 both; }
+.swipe-me.demo .hf-trail { animation: trail 1400ms var(--ease-io) 200ms 2 both; }
+.swipe-me.in::after { content: ''; position: absolute; inset: -4px; border-radius: inherit; border: 2px solid var(--cherry); opacity: 0; animation: smRing 2.4s var(--ease) 1.2s infinite; pointer-events: none; }
+@keyframes smRing { 0% { opacity: .7; transform: scale(1); } 70%, 100% { opacity: 0; transform: scale(1.18, 1.5); } }
+.swipe-me.compact { min-height: 46px; padding-left: 12px; box-shadow: 0 10px 22px -14px rgba(34, 14, 24, .6); }
+.swipe-me.compact .sm-tx small, .swipe-me.compact .sm-hand { display: none; }
+.swipe-me.compact .sm-tx b { font-size: 1.05rem; }
+.swipe-me.compact.in::after { animation: none; }
+.swipe-me.compact .hint-btn { width: 38px; height: 38px; }
+.swipe-me.compact.in .hint-btn svg { animation: hintNudge 1100ms var(--ease-io) 400ms 2 both; }
+@media (min-width: 900px) { .home > .swipe-me { grid-column: 2; grid-row: 1; align-self: start; margin-top: 8px; } }
+@media (orientation: landscape) and (max-height: 500px) { .home > .swipe-me { grid-column: 2; grid-row: 1; margin-top: 0; } }
+.rm .swipe-me, .rm .swipe-me * { animation: none !important; } .rm .swipe-me { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .swipe-me, .swipe-me * { animation: none !important; } .swipe-me { opacity: 1; transform: none; } }
+
+
+/* Mix Studio · Experten-Ausbau */
+.fl { hyphens: none; overflow-wrap: normal; word-break: keep-all; }
+.fl span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mx-step b i svg, .mx-step b svg { width: 16px; height: 16px; }
+.mood-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.mood-grid .mood:last-child:nth-child(odd) { grid-column: 1 / -1; }
+@media (min-width: 560px) { .mood-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } .mood-grid .mood:last-child:nth-child(odd) { grid-column: auto; } }
+.mood { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 12px 8px 8px; border-radius: 18px; background: rgba(255, 248, 236, .08); border: 2px solid rgba(255, 248, 236, .18); color: inherit; text-align: left; transition: transform 200ms var(--ease-x), background-color 200ms, border-color 200ms; }
+.mood i { width: 40px; height: 40px; flex: none; border-radius: 14px; display: grid; place-items: center; background: var(--fc); box-shadow: inset 0 -4px 8px rgba(0, 0, 0, .16), inset 0 3px 4px rgba(255, 255, 255, .5); transition: transform 300ms var(--ease-x); }
+.mood i svg { width: 26px; height: 26px; }
+.mood span { display: grid; min-width: 0; line-height: 1.15; }
+.mood b { font-size: .86rem; overflow-wrap: normal; }
+.mood small { font-size: .72rem; font-weight: 700; opacity: .7; }
+.mood[aria-pressed="true"] { background: var(--cream); color: var(--ink); border-color: var(--yellow); box-shadow: 0 0 0 2px var(--yellow); }
+.mood[aria-pressed="true"] i { transform: rotate(-10deg) scale(1.06); }
+.mood:active { transform: scale(.96); }
+.bud-est { display: grid; justify-items: end; text-align: right; font-size: .82rem; font-weight: 700; line-height: 1.25; }
+.bud-est b { font-size: 1.05rem; color: var(--yellow); font-variant-numeric: tabular-nums; }
+.bud-est small { opacity: .7; font-size: .74rem; }
+.mx-prof { display: grid; gap: 6px; padding: 10px 12px; border-radius: 16px; background: rgba(255, 248, 236, .08); }
+.mp { display: grid; grid-template-columns: 74px 1fr 38px; align-items: center; gap: 8px; font-size: .78rem; font-weight: 700; }
+.mp b { text-align: right; font-variant-numeric: tabular-nums; opacity: .85; }
+.mp-bar { height: 8px; border-radius: 4px; background: rgba(255, 248, 236, .14); overflow: hidden; }
+.mp-bar i { display: block; height: 100%; width: var(--w); border-radius: inherit; background: var(--fc); transform-origin: left; animation: mpGrow 700ms var(--ease-x) both; }
+@keyframes mpGrow { from { transform: scaleX(0); } }
+.mx-ctr { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.mx-ctr small { font-size: .7rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; opacity: .7; margin-right: 2px; }
+.mx-ctr span { padding: 4px 10px; border-radius: 999px; background: rgba(255, 248, 236, .12); font-size: .78rem; font-weight: 700; }
+.mx-ctr span b { color: var(--yellow); margin-left: 2px; }
+.mx-list.build .mrow { animation: mrowIn 460ms var(--ease-x) both; animation-delay: calc(var(--i) * 70ms + 120ms); }
+@keyframes mrowIn { from { opacity: 0; transform: translateY(14px) scale(.96); } }
+.mx-tip { display: flex; gap: 8px; align-items: center; font-size: .78rem; opacity: .78; margin: 0; }
+.mx-tip svg { width: 15px; height: 15px; flex: none; }
+@media (max-width: 899px) { .mx-wrap { grid-template-columns: minmax(0, 1fr); } }
+.mx-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.mx-actions #mxTake { grid-column: 1 / -1; }
+@media (min-width: 1100px) { .mx-actions { grid-template-columns: 1fr auto auto auto; } .mx-actions #mxTake { grid-column: auto; } .mx-actions .btn-g { padding-inline: 14px; } }
+@media (max-width: 559px) { .mrow { grid-template-columns: 50px minmax(0, 1fr); grid-template-areas: "a t" "a m"; row-gap: 6px; } .mrow .ma { grid-area: a; align-self: start; } .mrow .mt { grid-area: t; } .mrow .mact { grid-area: m; justify-content: space-between; } }
+@media (max-width: 380px) { .mrow { grid-template-areas: "a t" "m m"; } .mrow .ma { align-self: center; } }
+.mx-empty b { font-size: 1.05rem; }
+.mx-empty span { opacity: .8; font-size: .88rem; max-width: 30ch; }
+.mx-empty-art { display: flex; gap: 6px; margin-bottom: 4px; }
+.mx-empty-art svg { width: 34px; height: 34px; animation: mxBob 2.4s ease-in-out infinite; animation-delay: calc(var(--i) * 180ms); }
+@keyframes mxBob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-6px) rotate(-8deg); } }
+@media (prefers-reduced-motion: reduce) { .mx-empty-art svg, .mp-bar i, .mx-list.build .mrow { animation: none; } }
+@media (max-width: 360px) { .mood { padding: 8px 6px; gap: 6px; } .mood i { width: 30px; height: 30px; border-radius: 10px; } .mood i svg { width: 21px; height: 21px; } .mood b { font-size: .76rem; } .mx-actions .btn-g { padding-inline: 10px; } }
+
+/* Vape · 18+ */
+.tag-18 { background: var(--ink); color: var(--yellow); font-weight: 900; letter-spacing: .02em; }
+.pd-adult { display: grid; gap: 8px; margin: 12px 0; }
+.nic-warn { border: 3px solid var(--ink); background: #fff; color: var(--ink); padding: 10px 12px; font-weight: 800; font-size: .86rem; line-height: 1.3; border-radius: 6px; }
+.pd-adult p { font-size: .82rem; color: var(--muted); margin: 0; }
+.exline { font-size: .78rem; color: var(--muted); }
+.adult-cart { display: flex; gap: 8px; align-items: center; padding: 10px 12px; border-radius: 14px; background: var(--ink); color: var(--cream); font-size: .84rem; font-weight: 700; margin: 8px 0; }
+.cfm-small { font-size: .82rem; color: var(--muted); }
+.adult-cart svg { width: 18px; height: 18px; flex: none; }
 .toast { bottom: calc(var(--bnav) + var(--safe-b) + 22px); z-index: 120; }
 .toast, .toast.on { pointer-events: none; }
 .toast.on .t-act { pointer-events: auto; }
@@ -1209,6 +1298,17 @@ dialog.rwfx::backdrop { background: transparent; -webkit-backdrop-filter: none; 
 @media (prefers-reduced-motion: reduce) { .hint, .hint * { animation: none !important; transition: none !important; } .hint { opacity: 1; transform: none; } }
 .rm .hint, .rm .hint * { animation: none !important; transition: none !important; }
 .rm .hint { opacity: 1; transform: none; }
+@media (max-height: 640px) and (max-width: 899px) {
+  .swipe-me { margin-top: 6px; min-height: 44px; padding: 3px 3px 3px 10px; gap: 8px; }
+  .swipe-me .sm-tx b { font-size: 1.02rem; } .swipe-me .sm-tx small { display: none; }
+  .swipe-me .hint-btn { width: 38px; height: 38px; }
+}
+
+/* Touch: kein Doppeltipp-Zoom-Verzug, klares Druck-Feedback */
+button, a, [role="button"], .pc-art, .cat, .fl { touch-action: manipulation; }
+.pc { transition: transform 160ms var(--ease); }
+.pc:active { transform: scale(.985); }
+.cat:active, .fl:active, .nav-it:active { transform: scale(.94); }
 
 /* ==========================================================================
    DOM DROPS BUSINESS · Händler-Dashboard
@@ -1443,6 +1543,8 @@ select.b-inp { padding-right: 6px; }
 .nx em svg { width: 15px; height: 15px; }
 .nx-empty { color: var(--b-mut); font-size: .9rem; }
 .oc.moved { box-shadow: 0 0 0 2px var(--b-ok, #15935A), 0 12px 24px -14px rgba(0, 0, 0, .4); transition: box-shadow 600ms ease; }
+
+.b18 { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; background: var(--ink); color: var(--yellow); font-size: .72rem; font-weight: 900; }
 </style>
 </head>
 <body>
@@ -1491,12 +1593,14 @@ select.b-inp { padding-right: 6px; }
           </div>
           <div class="home-foot">
             <button class="home-loc" type="button" data-open-loc>Standort &amp; Route</button>
-            <div class="hint" id="swipeHint">
-              <span class="hint-tx"><b>Weiter zum Shop →</b><span class="hint-sub"><svg class="hint-finger" viewBox="0 0 32 24" aria-hidden="true"><path class="hf-trail" d="M27 8h4M25.5 12h5.5"/><path d="M10 12.5V5.8a1.6 1.6 0 0 1 3.2 0v5.4m0-1.2a1.6 1.6 0 0 1 3.2 0v1.4m0-.4a1.6 1.6 0 0 1 3.2 0v1.2m0 .3a1.6 1.6 0 0 1 3.2 0v3.6a6.4 6.4 0 0 1-6.4 6.4h-1.3a5.4 5.4 0 0 1-4.3-2.1l-3.5-4.6a1.6 1.6 0 0 1 2.5-2l1.4 1.6"/></svg>Nach links wischen</span></span>
-              <button class="hint-btn" type="button" data-go="shop" aria-label="Weiter zum Shop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12h13.2"/><path d="M12.6 6.2 18.4 12l-5.8 5.8"/></svg></button>
-            </div>
+
           </div>
         </div>
+        <button class="swipe-me" id="swipeHint" type="button" data-go="shop" aria-label="Wisch mich – weiter zum Shop">
+          <span class="sm-hand" aria-hidden="true"><svg class="hint-finger" viewBox="0 0 32 24"><path class="hf-trail" d="M27 8h4M25.5 12h5.5"/><path d="M10 12.5V5.8a1.6 1.6 0 0 1 3.2 0v5.4m0-1.2a1.6 1.6 0 0 1 3.2 0v1.4m0-.4a1.6 1.6 0 0 1 3.2 0v1.2m0 .3a1.6 1.6 0 0 1 3.2 0v3.6a6.4 6.4 0 0 1-6.4 6.4h-1.3a5.4 5.4 0 0 1-4.3-2.1l-3.5-4.6a1.6 1.6 0 0 1 2.5-2l1.4 1.6"/></svg></span>
+          <span class="sm-tx"><b>Wisch mich</b><small>zum Shop</small></span>
+          <span class="hint-btn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 12h13.2"/><path d="M12.6 6.2 18.4 12l-5.8 5.8"/></svg></span>
+        </button>
       </div></div>
     </section>
 
@@ -1519,11 +1623,12 @@ select.b-inp { padding-right: 6px; }
 
     <section class="page p-mix" id="pg-mix" data-page="2" aria-label="Mix Studio">
       <div class="pg">
-        <div class="pg-head" data-px="head"><span class="eb" style="color:var(--yellow)">Mix Studio</span><h2 class="pg-h">Was ist dein Geschmack?</h2><p>Drei Schritte – wir packen dir eine Tüte, die ins Budget passt. Pfand und Abholrabatt sind schon eingerechnet.</p></div>
+        <div class="pg-head" data-px="head"><span class="eb" style="color:var(--yellow)">Mix Studio</span><h2 class="pg-h">Was ist dein Geschmack?</h2><p>Stimmung antippen oder selbst mischen – wir packen dir eine Tüte, die ins Budget passt. Pfand und Abholrabatt sind schon eingerechnet.</p></div>
         <div class="mx-wrap">
-          <div class="mx-card"><div class="mx-step"><b>1</b>Geschmack<small>Mehrfachauswahl</small></div><div class="fl-grid" id="mxFlavor" role="group" aria-label="Geschmacksrichtungen"></div></div>
+          <div class="mx-card mx-moods"><div class="mx-step"><b><i data-i="sparkle"></i></b>Schnellstart<small>Ein Tipp, fertiger Mix</small></div><div class="mood-grid" id="mxMood" role="group" aria-label="Stimmungen"></div></div>
+          <div class="mx-card"><div class="mx-step"><b>1</b>Geschmack<small id="mxFlN">Mehrfachauswahl</small></div><div class="fl-grid" id="mxFlavor" role="group" aria-label="Geschmacksrichtungen"></div></div>
           <div class="mx-card budget"><div class="mx-step"><b>2</b>Budget</div>
-            <div class="bud-top"><output class="bud-val" id="budVal" for="budRange">15,00 €</output><span style="font-size:.8rem;font-weight:700;opacity:.75">inkl. Pfand</span></div>
+            <div class="bud-top"><output class="bud-val" id="budVal" for="budRange">15,00 €</output><span class="bud-est"><span id="budEst"></span><small>inkl. Pfand</small></span></div>
             <label class="sr" for="budRange">Budget</label><input class="range" id="budRange" type="range" min="500" max="3000" step="50" value="1500" data-noswipe>
             <div class="bud-q" id="budQ" data-noswipe></div>
             <button class="btn btn-y mx-go" type="button" id="mxGo"><i data-i="sparkle"></i>Mix erstellen</button>
@@ -1902,9 +2007,26 @@ const ART = (() => {
     </svg>`;
   }
 
+  /* schlichte Faltschachtel (Vape, 18+): bewusst nüchtern, ohne Süßigkeiten-Motive */
+  function box(p) {
+    const I = p.illustration, id = uid('x'), [w1, w2] = I.label, fs1 = fit(w1, 56, 15), fs2 = fit(w2, 56, 12);
+    return `<svg class="art art-box" viewBox="0 0 140 180" role="img" aria-label="${esc(p.name)}"><defs><linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient></defs>
+      <ellipse cx="70" cy="170" rx="40" ry="5" fill="url(#ddShadow)"/>
+      <path d="M38 26l8-8h56l-8 8z" fill="${I.c2}" stroke="#000" stroke-opacity=".18"/>
+      <path d="M102 18v136l-8 8V26z" fill="${I.c1}" opacity=".8"/>
+      <rect x="38" y="26" width="56" height="136" rx="3" fill="${I.c2}"/>
+      <rect x="38" y="26" width="56" height="78" rx="3" fill="${I.c1}"/>
+      <text x="66" y="${58 + fs1 * .2}" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="${fs1.toFixed(1)}" fill="#fff" letter-spacing=".5">${esc(w1)}</text>
+      <text x="66" y="${76 + fs2 * .2}" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="${fs2.toFixed(1)}" fill="#fff" opacity=".85">${esc(w2)}</text>
+      <rect x="48" y="86" width="36" height="10" rx="2" fill="#fff" opacity=".16"/><text x="66" y="93.6" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="700" font-size="6" fill="#fff">${esc(I.nic || 'ZUBEHÖR')}</text>
+      <rect x="42" y="112" width="48" height="24" rx="2" fill="#fff" stroke="#111" stroke-width="1.2"/><text x="66" y="122" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="800" font-size="5.2" fill="#111">${I.nic && !/^0/.test(I.nic) ? 'ENTHÄLT NIKOTIN' : 'NUR AB 18'}</text><text x="66" y="130.5" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="4.4" fill="#111">${I.nic && !/^0/.test(I.nic) ? 'macht stark abhängig' : 'Altersprüfung'}</text>
+      <circle cx="82" cy="150" r="8" fill="#111"/><text x="82" y="152.6" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="800" font-size="7" fill="#fff">18+</text>
+      <rect x="38" y="26" width="56" height="136" rx="3" fill="url(#${id})"/>
+    </svg>`;
+  }
   function product(p, o) {
     const t = p.illustration && p.illustration.type;
-    return t === 'can' ? can(p, o) : t === 'bag' ? bag(p) : pouch(p);
+    return t === 'can' ? can(p, o) : t === 'bag' ? bag(p) : t === 'box' ? box(p) : pouch(p);
   }
 
   /* ---------- Dom-Silhouette (Domstufen, Kirchenschiff, drei Turmspitzen) ---------- */
@@ -2033,6 +2155,22 @@ const CATS = [
 const FLAVORS = [
   { id: 'sweet', label: 'Süß' }, { id: 'sour', label: 'Sauer' }, { id: 'spicy', label: 'Scharf' }, { id: 'fruity', label: 'Fruchtig' }, { id: 'surprise', label: 'Überraschung' }
 ];
+/* Vape · nur ab 18. Beispielsortiment ohne echte Marken, EU-konforme Größen (Kartusche ≤ 2 ml, Flasche 10 ml, ≤ 20 mg/ml).
+   Eigene Kategorie: nicht im Mix Studio, nicht auf der Startseite, kein Abholrabatt, keine Stempel, keine Prämie. */
+const VAPE = (() => {
+  const V = (id, name, description, priceInCents, weight, flavor, nic, color, c1, c2, label, stock, tags) =>
+    ({ id, name, category: 'vape', country: 'EU', description, priceInCents, depositInCents: 0, weight, flavor, nic, color, illustration: { type: 'box', c1, c2, label, nic }, stock, isNew: false, isFeatured: false, tags, active: true, adult: true });
+  return [
+    V('vape-pod-tabak', 'Pod-Kartuschen Tabak', 'Zwei Wechselkartuschen für das Pod-System Basic. Klassische Tabaknote.', 699, '2 × 2 ml', 'Tabak', '20 mg/ml', '#ECE6E0', '#3F3833', '#D9CEC3', ['POD', 'TABAK'], 20, ['pod']),
+    V('vape-pod-menthol', 'Pod-Kartuschen Menthol', 'Zwei Wechselkartuschen für das Pod-System Basic. Kühle Mentholnote.', 699, '2 × 2 ml', 'Menthol', '20 mg/ml', '#E0EDEC', '#21524F', '#BCD8D4', ['POD', 'MENTHOL'], 18, ['pod']),
+    V('vape-liquid-tabak', 'Liquid Tabak 10 ml', 'Nachfüll-Liquid in kindergesicherter 10-ml-Flasche.', 499, '10 ml', 'Tabak', '12 mg/ml', '#EFE7DD', '#5A4632', '#E2D2BE', ['LIQUID', 'TABAK'], 16, ['liquid']),
+    V('vape-liquid-minze', 'Liquid Minze 10 ml', 'Nachfüll-Liquid in kindergesicherter 10-ml-Flasche.', 499, '10 ml', 'Minze', '6 mg/ml', '#E3F0E8', '#2D5B45', '#C3E0CF', ['LIQUID', 'MINZE'], 14, ['liquid']),
+    V('vape-liquid-zero', 'Liquid Minze nikotinfrei', 'Nachfüll-Liquid ohne Nikotin in kindergesicherter 10-ml-Flasche.', 449, '10 ml', 'Minze', '0 mg/ml', '#E9EEF2', '#3D4E5C', '#CFDAE3', ['LIQUID', '0 MG'], 12, ['liquid', 'zero']),
+    V('vape-device-basic', 'Pod-System Basic', 'Wiederaufladbares Pod-Gerät mit USB-C-Ladebuchse. Kartuschen separat.', 1999, '1 Gerät', 'Zubehör', '', '#E7E5EE', '#2C2A3A', '#CFCBE0', ['POD', 'SYSTEM'], 9, ['device'])
+  ];
+})();
+const NIC_WARN = 'Dieses Produkt enthält Nikotin, einen Stoff, der sehr stark abhängig macht. Es wird nicht empfohlen, dass Nichtraucher es verwenden.';
+const hasNic = (p) => !!(p && p.adult && p.nic && !/^0\b/.test(p.nic));
 const DOM_MIX = ['sour-ribbons', 'melon-soda', 'chili-crunch', 'peach-rings', 'corn-bites'];
 const REWARDS = ['peach-rings', 'corn-bites', 'strawberry-twists'];
 const HERO = ['melon-soda', 'peach-rings', 'bbq-monster-chips', 'blue-raspberry-gummies', 'japanese-peach-soda'];
@@ -2162,7 +2300,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const int = (v, d = 0) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? n : d; };
 const MAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const ROUTE = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent('Marktstraße 5, 99084 Erfurt');
-const CATL = { candy: 'Candy', drinks: 'Drinks', snacks: 'Snacks' };
+const CATL = { candy: 'Candy', drinks: 'Drinks', snacks: 'Snacks', vape: 'Vape · 18+' };
 const PAGES = ['entdecken', 'shop', 'mix', 'club', 'profil'];
 const PAGE_L = ['Entdecken', 'Shop', 'Mix Studio', 'Club', 'Mein Bereich'];
 const ACC = ['#D91E3A', '#E07A00', '#6236E8', '#8A4DFF', '#1F8F55'];
@@ -2205,6 +2343,7 @@ const ICON = {
   plus: I('<path d="M12 5v14M5 12h14"/>'), minus: I('<path d="M5 12h14"/>'),
   trash: I('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'),
   swap: I('<path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>'),
+  share: I('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>'),
   save: I('<path d="M6 3h10l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M8 3v5h7M8 21v-7h8v7"/>'),
   refresh: I('<path d="M20 11a8 8 0 0 0-14.6-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.6 4.5L20 16M20 20v-4h-4"/>'),
   logout: I('<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 16l-4-4 4-4M6 12h10"/>'),
@@ -2280,9 +2419,10 @@ const Store = (() => {
 /* ==========================================================================
    STATE · zentral, versioniert, validiert
    ========================================================================== */
-const base = (id) => CATALOG.find((p) => p.id === id);
+const ALLP = CATALOG.concat(VAPE);
+const base = (id) => ALLP.find((p) => p.id === id);
 const SEED_STOCK = { 'melon-soda': 24, 'honey-butter-chips': 6, 'korean-strawberry-soda': 9, 'wasabi-crunch': 7, 'sour-apple-cubes': 8 };
-const SKU_C = { candy: 'CA', drinks: 'DR', snacks: 'SN' };
+const SKU_C = { candy: 'CA', drinks: 'DR', snacks: 'SN', vape: 'VP' };
 function defaultSettings() {
   return { name: 'DOM DROPS', address: 'Marktstraße 5, 99084 Erfurt', hours: 'Mo–Sa 12–20 Uhr', open: 720, close: 1200, prep: 20, pct: 10, threshold: 1500, stampMin: 1000, stampsReq: 6, rewardMax: 300 };
 }
@@ -2326,7 +2466,7 @@ function defaults() {
     me: 'c-darius', mixes: [], searchHist: [], log: [], notifs: [{ id: 'n0', t: Date.now() - 6 * 60000, ic: 'receipt', txt: 'Neue Abholung · DOM-4829', sub: 'Leon · 7 Produkte', read: false }],
     seq: 5841, users: [], session: null, votes: {}, pending: 0, demo: null,
     vouchers: [{ id: 'RW-SEED-MIA', cust: 'c-mia', src: 'seed', at: Date.now() - 86400000 * 3, status: 'available', item: null, order: null, celebrated: true }],
-    ui: { hintSeen: false, page: 0, rm: false, notify: true, haptic: false }
+    ui: { hintSeen: false, page: 0, rm: false, notify: true, haptic: false, adult: false }
   };
 }
 function validate(s) {
@@ -2383,8 +2523,8 @@ let _P = null;
 const dirty = () => { _P = null; };
 function products() {
   if (_P) return _P;
-  const list = CATALOG.map((p, i) => Object.assign({}, p, {
-    sku: 'DD-' + SKU_C[p.category] + '-' + String(101 + i), stock: SEED_STOCK[p.id] ?? p.stock, min: p.category === 'drinks' ? 10 : 8,
+  const list = ALLP.map((p, i) => Object.assign({}, p, {
+    sku: 'DD-' + SKU_C[p.category] + '-' + String(101 + i), stock: SEED_STOCK[p.id] ?? p.stock, min: p.category === 'drinks' ? 10 : p.category === 'vape' ? 4 : 8,
     cost: Math.round(p.priceInCents * .52), custom: false
   }, S.prod[p.id] || {}));
   S.custom.forEach((c) => list.push(Object.assign({}, c, S.prod[c.id] || {}, { custom: true })));
@@ -2392,6 +2532,9 @@ function products() {
 }
 const prod = (id) => products().find((p) => p.id === id);
 const live = () => products().filter((p) => p.active);
+/* Kundensicht: Vape (18+) nur nach Selbstauskunft und nur in der eigenen Kategorie */
+const shopLive = () => live().filter((p) => !p.adult);
+const adultLive = () => (S.ui.adult ? live().filter((p) => p.adult) : []);
 function setProd(id, patch) { S.prod[id] = Object.assign({}, S.prod[id] || {}, patch); dirty(); }
 /* Reservierung: abgeleitet aus offenen Bestellungen → konsistent per Konstruktion */
 function reservedMap() {
@@ -2410,18 +2553,21 @@ function lowList() { const r = reservedMap(); return products().filter((p) => is
    ========================================================================== */
 function price(lines, set = S.settings) {
   let sub = 0, dep = 0, items = 0;
-  lines.forEach((l) => { const q = Math.max(0, int(l.qty)); sub += int(l.price) * q; dep += int(l.dep) * q; items += q; });
-  const discount = set.pct > 0 && sub >= set.threshold && sub > 0 ? Math.floor((sub * set.pct + 50) / 100) : 0;
-  return { sub, dep, discount, total: sub - discount + dep, eligible: sub - discount, items, pct: set.pct, threshold: set.threshold };
+  let ex = 0;   // ausgeschlossene Positionen (Vape 18+): zählen zum Preis, aber nicht zu Rabatt und Stempel
+  lines.forEach((l) => { const q = Math.max(0, int(l.qty)); sub += int(l.price) * q; dep += int(l.dep) * q; items += q; if (l.ex) ex += int(l.price) * q; });
+  const base = sub - ex;
+  const discount = set.pct > 0 && base >= set.threshold && base > 0 ? Math.floor((base * set.pct + 50) / 100) : 0;
+  return { sub, dep, discount, total: sub - discount + dep, eligible: base - discount, items, ex, pct: set.pct, threshold: set.threshold };
 }
-const cartLines = () => S.cart.map((l) => { const p = prod(l.id); return p && p.active ? { id: p.id, name: p.name, qty: l.qty, price: p.priceInCents, dep: p.depositInCents } : null; }).filter(Boolean);
+const cartLines = () => S.cart.map((l) => { const p = prod(l.id); return p && p.active ? { id: p.id, name: p.name, qty: l.qty, price: p.priceInCents, dep: p.depositInCents, ex: !!p.adult } : null; }).filter(Boolean);
+const cartAdult = () => S.cart.some((l) => { const p = prod(l.id); return p && p.adult; });
 const totals = () => price(cartLines());
 const cartCount = () => S.cart.reduce((a, l) => a + l.qty, 0) + (S.reward ? 1 : 0);
 function progMsg(t, set = S.settings) {
   if (!t.items) return ['Deine Tüte ist noch leer.', 'Ab ' + eur(set.threshold) + ' Warenwert gibt’s ' + set.pct + ' % bei Abholung.'];
   if (!set.pct) return ['Abholung am Dom – bezahlt wird im Laden.', ''];
   if (t.discount) return ['Du sparst heute ' + eur(t.discount) + '.', set.pct + ' % Abholrabatt aktiv · Pfand wird nicht rabattiert.'];
-  return ['Noch ' + eur(set.threshold - t.sub) + ' bis zu ' + set.pct + ' % Rabatt.', 'Rabatt gilt auf den Warenwert, nicht aufs Pfand.'];
+  return ['Noch ' + eur(set.threshold - (t.sub - (t.ex || 0))) + ' bis zu ' + set.pct + ' % Rabatt.', 'Rabatt gilt auf den Warenwert, nicht aufs Pfand.'];
 }
 
 /* ---------- Warenkorb ---------- */
@@ -2490,13 +2636,13 @@ function placeOrder({ lines, reward, pickup, name, custId, src = 'shop', code })
   if (!clean.length && !reward) throw new Error('empty');
   const need = {}; clean.forEach((l) => (need[l.id] = (need[l.id] || 0) + l.qty)); if (reward) need[reward] = (need[reward] || 0) + 1;
   for (const id in need) { const p = prod(id); if (!p || !p.active) throw new Error('inactive:' + id); if (avail(id) < need[id]) throw new Error('stock:' + id); }
-  const L = clean.map((l) => { const p = prod(l.id); return { id: p.id, name: p.name, qty: l.qty, price: p.priceInCents, dep: p.depositInCents }; });
+  const L = clean.map((l) => { const p = prod(l.id); return { id: p.id, name: p.name, qty: l.qty, price: p.priceInCents, dep: p.depositInCents, ex: !!p.adult }; });
   const t = price(L), now = Date.now(), c = code && !S.orders.some((o) => o.code === code) ? code : newCode();
   const rp = reward ? prod(reward) : null;
   const vch = rp ? openVoucher(custId || S.me) : null;
   if (rp && !vch) throw new Error('voucher');
   if (rp && !rewardOptions().some((p) => p.id === rp.id)) throw new Error('voucher');
-  const o = { id: c, code: c, cust: custId || S.me, name: name || meName(), lines: L, reward: rp ? { id: rp.id, name: rp.name } : null, totals: t, snap: { pct: S.settings.pct, threshold: S.settings.threshold }, pickup, status: 'new', history: [{ s: 'new', t: now }], createdAt: now, stamp: false, src, voucher: vch ? vch.id : null };
+  const o = { id: c, code: c, cust: custId || S.me, name: name || meName(), lines: L, reward: rp ? { id: rp.id, name: rp.name } : null, totals: t, snap: { pct: S.settings.pct, threshold: S.settings.threshold }, pickup, status: 'new', history: [{ s: 'new', t: now }], createdAt: now, stamp: false, src, voucher: vch ? vch.id : null, adult: L.some((l) => l.ex) };
   if (vch) { vch.status = 'reserved'; vch.order = c; vch.item = rp.id; }
   S.orders.unshift(o);
   notify('Neue Abholung · ' + o.code, o.name + ' · ' + (t.items + (rp ? 1 : 0)) + ' Produkte · ' + eur(t.total));
@@ -2832,7 +2978,7 @@ function renderBag(el, lines, o = {}) {
    ========================================================================== */
 const Pager = (() => {
   const ST = { IDLE: 'IDLE', PENDING: 'PENDING', DRAGGING: 'DRAGGING', SETTLING: 'SETTLING', CANCELLED: 'CANCELLED' };
-  const CFG = { activate: 10, lockRatio: 1.2, dist: .23, vel: .45, minFlick: 24, edge: 16, sMin: 220, sMax: 380, scale: .025, fade: .06 };
+  const CFG = { activate: 8, lockRatio: 1.15, dist: .27, vel: .38, minFlick: 20, edge: 16, sMin: 220, sMax: 380, scale: .025, fade: .06 };
   const EDGE_BG = ['#FFF8EC', '#FFF8EC', '#2C1180', '#1B0B33', '#F4FCF6'];
   let state = ST.IDLE, pages = [], vp, ind, hdr, nav, W = 1, pos = 0, cur = 0, target = 0, raf = 0, fq = 0;
   let centers = [], indW = 0, g = null, suppressClick = false, px = [], pxOn = [];
@@ -2995,7 +3141,23 @@ const Pager = (() => {
     });
     measure();
   }
-  return { init, go, measure, cur: () => cur, pos: () => pos, target: () => target, page: (i) => pages[i], busy: () => state !== ST.IDLE, state: () => state };
+  /* Peek: Startseite gleitet kurz nach links und gibt den Shop frei – zeigt, dass man wischen kann.
+     Unterbrechbar: ein Fingerdruck übernimmt sofort (Zustand SETTLING, Ziel = aktuelle Seite). */
+  function peek(amt = .16) {
+    if (state !== ST.IDLE || cur !== 0 || RM() || anyOpen() || document.visibilityState !== 'visible') return false;
+    state = ST.SETTLING; target = 0; const t0 = performance.now(), T = 1150;
+    const step = (now) => {
+      if (state !== ST.SETTLING || target !== 0) return;
+      const s = Math.min(1, (now - t0) / T);
+      /* raus: easeOutCubic bis 38 %, zurück: gedämpfte Feder */
+      const k = s < .38 ? 1 - Math.pow(1 - s / .38, 3) : Math.exp(-6 * (s - .38) / .62) * Math.cos((s - .38) / .62 * Math.PI * 1.5);
+      pos = amt * k;
+      if (s >= 1) { settle(0, false); return; }
+      apply(); raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step); return true;
+  }
+  return { init, go, peek, measure, cur: () => cur, pos: () => pos, target: () => target, page: (i) => pages[i], busy: () => state !== ST.IDLE, state: () => state };
 })();
 
 /* ---------- Router · Hash-Routen mit sauberer History ---------- */
@@ -3041,7 +3203,7 @@ function remember(q) { q = q.trim(); if (q.length < 2) return; S.searchHist = [q
 function renderSearch() {
   const q = $('#sq').value.trim(), box = $('#sres');
   if (!q) {
-    const rec = S.searchHist, sug = live().filter((p) => p.isFeatured || p.isNew).slice(0, 5);
+    const rec = S.searchHist, sug = shopLive().filter((p) => p.isFeatured || p.isNew).slice(0, 5);
     box.innerHTML = (rec.length ? `<div class="s-sec"><h3>Zuletzt gesucht <button type="button" data-sclear>Verlauf löschen</button></h3><div class="s-chips">${rec.map((x) => `<button class="s-chip" type="button" data-sq="${esc(x)}">${ICON.clock}${esc(x)}</button>`).join('')}</div></div>` : '') +
       `<div class="s-sec"><h3>Beliebt in Erfurt</h3><div class="s-chips">${POPULAR.map((x) => `<button class="s-chip" type="button" data-sq="${esc(x)}">${ICON.search}${esc(x)}</button>`).join('')}</div></div>
        <div class="s-sec"><h3>Vorschläge</h3><div class="s-res">${sug.map(resRow).join('')}</div></div>`;
@@ -3092,9 +3254,9 @@ function sceneParallax() {
 /* ---------- 02 · SHOP ---------- */
 const F = { cat: 'all', q: '', max: 0, country: '', sort: 'feat', inStock: false };
 const norm = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss');
-const WORDS = { sour: 'sauer sour', spicy: 'scharf spicy hot', sweet: 'suss suess sweet', fruity: 'fruchtig fruit frucht', salty: 'salzig salty', candy: 'sussigkeiten candy gummi fruchtgummi', drinks: 'getranke drink drinks soda limo dose limonade', snacks: 'chips snack snacks knabber' };
+const WORDS = { vape: 'vape e-zigarette liquid pod nikotin dampfen', sour: 'sauer sour', spicy: 'scharf spicy hot', sweet: 'suss suess sweet', fruity: 'fruchtig fruit frucht', salty: 'salzig salty', candy: 'sussigkeiten candy gummi fruchtgummi', drinks: 'getranke drink drinks soda limo dose limonade', snacks: 'chips snack snacks knabber' };
 const hay = (p) => norm([p.name, p.country, p.flavor, p.description, p.weight, WORDS[p.category], (p.tags || []).map((t) => WORDS[t] || t).join(' '), p.country === 'Südkorea' ? 'korea' : '', p.isNew ? 'neu neuheit' : ''].join(' '));
-function searchList(q) { const n = norm(q).split(/\s+/).filter(Boolean); return live().filter((p) => n.every((w) => hay(p).includes(w))); }
+function searchList(q, adult) { const n = norm(q).split(/\s+/).filter(Boolean); return (adult ? adultLive() : shopLive()).filter((p) => n.every((w) => hay(p).includes(w))); }
 const CI = (inner, bg) => ({ svg: `<svg viewBox="0 0 32 32" aria-hidden="true">${inner}</svg>`, bg });
 const CATS3 = [
   { id: 'all', label: 'Alle', test: () => true, ...CI(ART.motif('star', 16, 16, .95), '#FFE9A8') },
@@ -3105,11 +3267,13 @@ const CATS3 = [
   { id: 'usa', label: 'USA', test: (p) => p.country === 'USA', ...CI('<rect x="4" y="8" width="24" height="16" rx="3" fill="#fff" stroke="#220E18" stroke-width="1.6"/><path d="M4.8 12h22.4M4.8 16h22.4M4.8 20h22.4" stroke="#D91E3A" stroke-width="1.8"/><rect x="4.8" y="8.8" width="10" height="7.2" fill="#2F5BFF"/>', '#E2E9FF') },
   { id: 'sour', label: 'Sauer', test: (p) => (p.tags || []).includes('sour'), ...CI(ART.motif('lemon', 16, 16, .82), '#FFF5B8') },
   { id: 'spicy', label: 'Scharf', test: (p) => (p.tags || []).includes('spicy'), ...CI(ART.motif('chili', 16, 16, .9), '#FFDCCF') },
+  { id: 'vape', label: 'Vape 18+', adult: true, test: (p) => p.adult, ...CI('<rect x="11" y="4" width="10" height="24" rx="3" fill="#3F3833" stroke="#220E18" stroke-width="1.4"/><rect x="13" y="7" width="6" height="5" rx="1" fill="#D9CEC3"/><text x="16" y="24" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="5.6" fill="#fff">18+</text>', '#E7E2DD') },
   { id: 'new', label: 'Neu', test: (p) => p.isNew, ...CI(ART.motif('star', 16, 16, .7) + '<path d="M26 4l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="#D91E3A"/>', '#EADFFF') }
 ];
 function filtered() {
   const c = CATS3.find((x) => x.id === F.cat) || CATS3[0];
-  let L = (F.q ? searchList(F.q) : live()).filter((p) => c.test(p) && (!F.max || p.priceInCents <= F.max) && (!F.country || p.country === F.country) && (!F.inStock || avail(p.id) > 0));
+  const ad = !!c.adult;
+  let L = (F.q ? searchList(F.q, ad) : ad ? adultLive() : shopLive()).filter((p) => c.test(p) && (!F.max || p.priceInCents <= F.max) && (!F.country || p.country === F.country) && (!F.inStock || avail(p.id) > 0));
   const s = { feat: (a, b) => (b.isFeatured - a.isFeatured) || (b.isNew - a.isNew), new: (a, b) => (b.isNew - a.isNew), asc: (a, b) => a.priceInCents - b.priceInCents, desc: (a, b) => b.priceInCents - a.priceInCents }[F.sort];
   return L.slice().sort(s);
 }
@@ -3119,14 +3283,14 @@ function renderCats() {
 function card(p, i) {
   const q = qtyOf(p.id), fav = S.favs.includes(p.id), av = avail(p.id), out = av <= 0, nm = esc(p.name);
   return `<article class="pc${q ? ' inbag' : ''}${out ? ' out' : ''}" data-id="${p.id}" style="--bg:${p.color};--i:${Math.min(i, 14)}">
-    <div class="pc-tags">${p.isNew ? '<span class="tag tag-new">Neu</span>' : ''}${out ? '<span class="tag tag-out">Ausverkauft</span>' : av < 5 ? '<span class="tag tag-low">Nur noch ' + av + '</span>' : ''}</div>
+    <div class="pc-tags">${p.adult ? '<span class="tag tag-18">18+</span>' : ''}${p.isNew ? '<span class="tag tag-new">Neu</span>' : ''}${out ? '<span class="tag tag-out">Ausverkauft</span>' : av < 5 ? '<span class="tag tag-low">Nur noch ' + av + '</span>' : ''}</div>
     <button class="pc-fav" type="button" data-fav="${p.id}" aria-pressed="${fav}" aria-label="${nm} als Favorit merken">${ICON.heart}</button>
     <button class="pc-art" type="button" data-open="${p.id}" aria-label="Details zu ${nm}">${ART.product(p)}</button>
     <div class="pc-body">
       <span class="pc-meta">${esc(p.country)} · ${esc(p.weight)}</span>
       <h3 class="pc-name"><button type="button" data-open="${p.id}">${nm}</button></h3>
       <div class="pc-buy">
-        <span class="pc-price"><b>${eur(p.priceInCents)}</b><small>${p.depositInCents ? '+ ' + eur(p.depositInCents) + ' Pfand' : esc(CATL[p.category] || '')}</small></span>
+        <span class="pc-price"><b>${eur(p.priceInCents)}</b><small>${p.depositInCents ? '+ ' + eur(p.depositInCents) + ' Pfand' : p.adult ? esc(p.nic || 'Zubehör') : esc(CATL[p.category] || '')}</small></span>
         <div class="pm" role="group" aria-label="Menge ${nm}"><button class="m" type="button" data-dec="${p.id}" aria-label="Eins weniger ${nm}"${q ? '' : ' tabindex="-1" aria-hidden="true"'}>${ICON.minus}</button><output aria-live="off"${q ? '' : ' aria-hidden="true"'}>${q}</output><button type="button" data-inc="${p.id}" aria-label="${q ? 'Eins mehr ' + nm : nm + ' in die Tüte'}"${out || q >= av ? ' disabled' : ''}>${ICON.plus}</button></div>
       </div>
     </div></article>`;
@@ -3159,8 +3323,8 @@ function syncCards() {
 }
 function resetFilters() { Object.assign(F, { cat: 'all', q: '', max: 0, country: '', inStock: false, sort: 'feat' }); $('#fSort').value = 'feat'; renderCats(); renderGrid(true); }
 function renderFilter() {
-  const countries = Array.from(new Set(live().map((p) => p.country))).sort((a, b) => a.localeCompare(b, 'de'));
-  const mx = Math.max(...live().map((p) => p.priceInCents)), cur = F.max || mx;
+  const countries = Array.from(new Set(shopLive().map((p) => p.country))).sort((a, b) => a.localeCompare(b, 'de'));
+  const mx = Math.max(...shopLive().map((p) => p.priceInCents)), cur = F.max || mx;
   $('#filtBody').innerHTML = `<div class="fgrid">
     <div class="co-sec" style="margin:0"><h3>Herkunft</h3><div class="seg" data-noswipe><button type="button" data-fc="" aria-pressed="${!F.country}">Alle Länder</button>${countries.map((c) => `<button type="button" data-fc="${esc(c)}" aria-pressed="${F.country === c}">${esc(c)}</button>`).join('')}</div></div>
     <div class="co-sec" style="margin:0"><h3>Preis bis <output id="fMaxV">${eur(cur)}</output></h3><input class="frange" id="fMax" type="range" min="200" max="${mx}" step="10" value="${cur}" style="--v:${((cur - 200) / (mx - 200) * 100).toFixed(1)}%" aria-label="Höchstpreis"></div>
@@ -3172,7 +3336,7 @@ function renderFilter() {
 
 /* ---------- Produktdetail mit Shared-Element-Übergang ---------- */
 let PD = { id: null, qty: 1 };
-function related(p) { return live().filter((x) => x.id !== p.id && avail(x.id) > 0).map((x) => [x, (x.category === p.category ? 2 : 0) + (x.tags || []).filter((t) => (p.tags || []).includes(t)).length + (x.country === p.country ? 1 : 0)]).sort((a, b) => b[1] - a[1]).slice(0, 3).map((x) => x[0]); }
+function related(p) { return (p.adult ? adultLive() : shopLive()).filter((x) => x.id !== p.id && avail(x.id) > 0).map((x) => [x, (x.category === p.category ? 2 : 0) + (x.tags || []).filter((t) => (p.tags || []).includes(t)).length + (x.country === p.country ? 1 : 0)]).sort((a, b) => b[1] - a[1]).slice(0, 3).map((x) => x[0]); }
 function pdHTML(p) {
   const isCan = p.illustration.type === 'can', av = avail(p.id);
   return `<div class="pd">
@@ -3181,6 +3345,7 @@ function pdHTML(p) {
       <h2 id="pdTitle">${esc(p.name)}</h2>
       <div class="pd-meta"><span>Herkunft: ${esc(p.country)}</span><span>${esc(p.flavor || '')}</span><span>Inhalt: ${esc(p.weight)}</span>${p.isNew ? '<span>Neu</span>' : ''}</div>
       <p class="pd-desc">${esc(p.description || '')}</p>
+      ${p.adult ? `<div class="pd-adult">${hasNic(p) ? `<p class="nic-warn">${esc(NIC_WARN)}</p>` : ''}<p><b>Nur ab 18.</b> Abgabe ausschließlich bei Abholung nach Ausweiskontrolle. Kein Abholrabatt, keine Club-Stempel.${p.nic ? ' Nikotingehalt: ' + esc(p.nic) + '.' : ''}</p></div>` : ''}
       <div class="pd-price"><b>${eur(p.priceInCents)}</b>${p.depositInCents ? '<small>zzgl. ' + eur(p.depositInCents) + ' Pfand</small>' : ''}<small>${av <= 0 ? 'Ausverkauft' : av < 5 ? 'Nur noch ' + av + ' verfügbar' : 'Verfügbar zur Abholung'}</small></div>
       <div class="pd-buy">
         <span class="qty" role="group" aria-label="Menge"><button type="button" data-pdq="-1" aria-label="Weniger">${ICON.minus}</button><output id="pdQ">1</output><button type="button" data-pdq="1" aria-label="Mehr">${ICON.plus}</button></span>
@@ -3229,39 +3394,75 @@ function canSpin(stage) {
 /* ---------- 03 · MIX STUDIO ---------- */
 const FLV = [
   { id: 'sweet', label: 'Süß', c: '#FFBDD5', m: 'peach' }, { id: 'sour', label: 'Sauer', c: '#FFF07A', m: 'lemon' }, { id: 'fruity', label: 'Fruchtig', c: '#BDF5D0', m: 'strawberry' },
-  { id: 'spicy', label: 'Scharf', c: '#FFB59E', m: 'chili' }, { id: 'surprise', label: 'Über\u00ADraschung', c: '#D9CCFF', m: 'star' }
+  { id: 'spicy', label: 'Scharf', c: '#FFB59E', m: 'chili' }, { id: 'salty', label: 'Salzig', c: '#D6E4FF', m: 'potato' }, { id: 'surprise', label: 'Zufall', c: '#D9CCFF', m: 'star' }
 ];
-const MX = { fl: ['sweet'], budget: 1500, lines: [], made: false, name: '', sub: '' };
+/* Stimmungen: ein Tipp = fertiger Mix. Jede Stimmung steuert Geschmack, Budget und Gewichtung. */
+const MOODS = [
+  { id: 'kino', label: 'Kinoabend', sub: 'Salzig & süß fürs Sofa', fl: ['salty', 'sweet'], budget: 1500, m: 'corn', c: '#FFE08A', w: { cat: { snacks: 2.2, drinks: 1.2 } } },
+  { id: 'sauer', label: 'Sauer-Attacke', sub: 'Sauer bis zum letzten Biss', fl: ['sour'], budget: 1000, m: 'lemon', c: '#FFF07A', w: {} },
+  { id: 'feuer', label: 'Feuerprobe', sub: 'Nur für Hartgesottene', fl: ['spicy'], budget: 1500, m: 'flame', c: '#FFB59E', w: { drinks: 1 } },
+  { id: 'welt', label: 'Weltreise', sub: 'Einmal um den Globus', fl: ['surprise'], budget: 2500, m: 'rainbow', c: '#BDF5D0', w: { country: 3 } },
+  { id: 'party', label: 'Party-Box', sub: 'Genug für die ganze Crew', fl: ['surprise'], budget: 3000, m: 'watermelon', c: '#FFBDD5', w: { max: 12, qty: 4 } }
+];
+const MX = { fl: ['sweet'], budget: 1500, lines: [], made: false, name: '', sub: '', mood: '', seq: 0 };
+const mood = () => MOODS.find((m) => m.id === MX.mood) || null;
 const mixLines = () => MX.lines.map((l) => { const p = prod(l.id); return p ? { id: p.id, name: p.name, qty: l.qty, price: p.priceInCents, dep: p.depositInCents, lock: l.lock } : null; }).filter(Boolean);
 const mixTot = () => price(mixLines());
 function mixPool(exclude) {
   const fl = MX.fl, any = !fl.length || fl.includes('surprise');
-  return live().filter((p) => !exclude.has(p.id) && avail(p.id) - qtyOf(p.id) > 0 && (any || fl.some((f) => (p.tags || []).includes(f))));
+  return shopLive().filter((p) => !exclude.has(p.id) && avail(p.id) - qtyOf(p.id) > 0 && (any || fl.some((f) => (p.tags || []).includes(f))));
 }
 function fits(lines) { return price(lines).total <= MX.budget; }
+/* Schätzung „≈ X Teile“ aus dem Durchschnittspreis des passenden Sortiments */
+function mixEstimate() {
+  const pool = mixPool(new Set()); if (!pool.length) return 0;
+  const avg = pool.reduce((a, p) => a + p.priceInCents + p.depositInCents, 0) / pool.length;
+  return Math.max(0, Math.floor(MX.budget / (avg * (1 - (S.settings.pct || 0) / 200))));
+}
 function nameMix(L) {
+  const md = mood(); if (md) return [md.label, md.sub];
   const ps = L.map((l) => prod(l.id)).filter(Boolean), n = ps.length || 1;
   const c = (f) => ps.filter(f).length / n;
   if (MX.fl.includes('sour') && c((p) => (p.tags || []).includes('sour')) >= .5) return ['Sour Attack', 'Sauer bis zum letzten Biss'];
+  if (MX.fl.includes('spicy') && c((p) => (p.tags || []).includes('spicy')) >= .5) return ['Hot Stuff', 'Scharf, schärfer, Dom'];
   if (c((p) => p.country === 'Japan') >= .4) return ['Tokyo Nights', 'Neon-Snacks aus Japan'];
+  if (c((p) => p.country === 'Südkorea') >= .4) return ['Seoul Food', 'K-Snacks mit Wumms'];
   if (c((p) => p.country === 'USA') >= .55) return ['American Dream', 'Der Klassiker-Mix aus den USA'];
+  if (new Set(ps.map((p) => p.country)).size >= 4) return ['Globetrotter', ps.length + ' Snacks, ' + new Set(ps.map((p) => p.country)).size + ' Länder'];
   if (c((p) => p.category === 'snacks') >= .5) return ['Crunch Club', 'Knusprig, würzig, laut'];
   if (MX.fl.length === 1 && MX.fl[0] === 'sweet') return ['Sweet Escape', 'Zuckerwatte-Laune'];
   return ['Erfurt Special', 'Einmal quer durchs Regal am Dom'];
 }
+/* Greedy mit Bewertung: Geschmackstreffer, Abwechslung bei Kategorie & Herkunft, etwas Zufall. */
 function buildMix() {
+  const md = mood(), w = (md && md.w) || {}, maxN = w.max || 9, maxQ = w.qty || 3;
   const locked = MX.lines.filter((l) => l.lock && prod(l.id));
   const L = locked.map((l) => ({ id: l.id, qty: l.qty, lock: true }));
   const toLines = () => L.map((l) => { const p = prod(l.id); return { qty: l.qty, price: p.priceInCents, dep: p.depositInCents }; });
-  let pool = mixPool(new Set(L.map((l) => l.id))).sort(() => Math.random() - .5), guard = 0;
-  while (pool.length && guard++ < 60) {
-    const p = pool.shift(), test = toLines().concat([{ qty: 1, price: p.priceInCents, dep: p.depositInCents }]);
-    if (price(test).total <= MX.budget) L.push({ id: p.id, qty: 1, lock: false });
-    if (L.length >= 9) break;
+  const pool = mixPool(new Set(L.map((l) => l.id))), rnd = new Map(pool.map((p) => [p.id, Math.random()]));
+  const want = MX.fl.filter((f) => f !== 'surprise');
+  const score = (p) => {
+    const ps = L.map((l) => prod(l.id)), cats = ps.filter((x) => x.category === p.category).length, ctr = ps.filter((x) => x.country === p.country).length;
+    const hit = want.filter((f) => (p.tags || []).includes(f)).length;
+    const origin = ctr ? -ctr * (w.country ? .9 : .15) : (w.country || .5);
+    return rnd.get(p.id) * 1.6 + hit * .8 - cats * .55 + origin + ((w.cat && w.cat[p.category]) || 0) * .6 + (w.drinks && p.category === 'drinks' && !cats ? w.drinks : 0);
+  };
+  const left = pool.slice();
+  while (left.length && L.length < maxN) {
+    left.sort((a, b) => score(b) - score(a));
+    const i = left.findIndex((p) => price(toLines().concat([{ qty: 1, price: p.priceInCents, dep: p.depositInCents }])).total <= MX.budget);
+    if (i < 0) break;
+    const p = left.splice(i, 1)[0]; L.push({ id: p.id, qty: 1, lock: false });
   }
-  /* übrig gebliebenes Budget: Lieblingsstücke verdoppeln, ohne die Grenze zu reißen */
-  for (let pass = 0; pass < 2; pass++) L.forEach((l) => { const p = prod(l.id); const test = toLines(); const i = L.indexOf(l); test[i] = Object.assign({}, test[i], { qty: l.qty + 1 }); if (!l.lock && l.qty < 3 && avail(l.id) - qtyOf(l.id) > l.qty && price(test).total <= MX.budget - 150) l.qty++; });
-  MX.lines = L; MX.made = true; [MX.name, MX.sub] = nameMix(L);
+  /* Restbudget: Lieblingsstücke verdoppeln, ohne die Grenze zu reißen */
+  for (let pass = 0; pass < maxQ - 1; pass++) L.forEach((l, i) => { const test = toLines(); test[i] = Object.assign({}, test[i], { qty: l.qty + 1 }); if (!l.lock && l.qty < maxQ && avail(l.id) - qtyOf(l.id) > l.qty && price(test).total <= MX.budget - 150) l.qty++; });
+  MX.lines = L; MX.made = true; MX.seq++; [MX.name, MX.sub] = nameMix(L);
+}
+/* Geschmacksprofil & Herkunft des aktuellen Mixes (stückgewichtet) */
+function mixProfile(L) {
+  const units = L.reduce((a, l) => a + l.qty, 0) || 1, fl = {}, ctr = {};
+  L.forEach((l) => { const p = prod(l.id); if (!p) return; (p.tags || []).forEach((t) => (fl[t] = (fl[t] || 0) + l.qty)); ctr[p.country] = (ctr[p.country] || 0) + l.qty; });
+  return { units, fl: FLV.filter((f) => f.id !== 'surprise').map((f) => ({ f, v: (fl[f.id] || 0) / units })), ctr: Object.entries(ctr).sort((a, b) => b[1] - a[1]) };
 }
 function mixEdit(kind, i) {
   const l = MX.lines[i]; if (!l) return;
@@ -3277,30 +3478,45 @@ function mixEdit(kind, i) {
     const pick = cands[Math.floor(Math.random() * Math.min(3, cands.length))];
     MX.lines[i] = { id: pick.id, qty: 1, lock: false };
   }
-  [MX.name, MX.sub] = nameMix(MX.lines); renderMix();
+  [MX.name, MX.sub] = nameMix(MX.lines); renderMix(true);
 }
 function renderMixCtl() {
-  $('#mxFlavor').innerHTML = FLV.map((f) => `<button class="fl" type="button" data-fl="${f.id}" aria-pressed="${MX.fl.includes(f.id)}" style="--fc:${f.c}"><i><svg viewBox="-16 -16 32 32" aria-hidden="true">${ART.motif(f.m, 0, 0, 1)}</svg></i>${f.label}</button>`).join('');
+  $('#mxMood').innerHTML = MOODS.map((m) => `<button class="mood" type="button" data-mood="${m.id}" aria-pressed="${MX.mood === m.id}" style="--fc:${m.c}"><i><svg viewBox="-16 -16 32 32" aria-hidden="true">${ART.motif(m.m, 0, 0, 1)}</svg></i><span><b>${m.label}</b><small>${eur(m.budget).replace(',00', '')}</small></span></button>`).join('');
+  $('#mxFlavor').innerHTML = FLV.map((f) => `<button class="fl" type="button" data-fl="${f.id}" aria-pressed="${MX.fl.includes(f.id)}" style="--fc:${f.c}"><i><svg viewBox="-16 -16 32 32" aria-hidden="true">${ART.motif(f.m, 0, 0, 1)}</svg></i><span>${f.label}</span></button>`).join('');
+  $('#mxFlN').textContent = MX.fl.includes('surprise') ? 'Alles erlaubt' : MX.fl.length ? MX.fl.length + ' gewählt' : 'Mehrfachauswahl';
   $('#budQ').innerHTML = [1000, 1500, 2000, 2500, 3000].map((v) => `<button type="button" data-bq="${v}" aria-pressed="${MX.budget === v}">${v / 100} €</button>`).join('');
   const r = $('#budRange'); r.value = MX.budget; r.style.setProperty('--v', ((MX.budget - 500) / 2500 * 100).toFixed(1) + '%');
   tween($('#budVal'), MX.budget, eur);
+  const n = mixEstimate(); $('#budEst').innerHTML = n ? `≈ <b>${n}</b> Teile drin` : 'Wähl einen Geschmack';
 }
-function renderMix() {
+function renderMix(quiet) {
   const res = $('#mxRes'), L = mixLines();
-  $('#mxCount').textContent = MX.made ? L.reduce((a, l) => a + l.qty, 0) + ' Teile' : '';
+  $('#mxCount').textContent = MX.made && L.length ? L.reduce((a, l) => a + l.qty, 0) + ' Teile' : '';
   if (!MX.made || !L.length) {
-    res.innerHTML = `<div class="mx-empty">${ICON.sparkle}<b>${MX.made ? 'Dein Mix ist leer.' : 'Noch kein Mix.'}</b><span style="opacity:.8;font-size:.88rem">Geschmack wählen, Budget setzen, „Mix erstellen“ tippen.</span></div>`;
+    res.innerHTML = `<div class="mx-empty"><div class="mx-empty-art" aria-hidden="true">${['peach', 'lemon', 'chili', 'potato'].map((m, i) => `<svg viewBox="-16 -16 32 32" style="--i:${i}">${ART.motif(m, 0, 0, 1)}</svg>`).join('')}</div><b>${MX.made ? 'Dein Mix ist leer.' : 'Deine Tüte wartet.'}</b><span>Tipp oben eine Stimmung an – oder wähl Geschmack und Budget selbst und tippe „Mix erstellen“.</span></div>`;
     renderSaved(); return;
   }
-  const t = mixTot(), left = MX.budget - t.total;
-  res.innerHTML = `<div class="mx-stage"><div class="bv" id="mxBag"></div><div class="mx-title"><small>${esc(MX.sub)}</small><b>${esc(MX.name)}</b><span class="mx-total" id="mxTotal">${eur(t.total)}</span><div class="bbar" aria-hidden="true"><i style="width:${Math.min(100, t.total / MX.budget * 100).toFixed(1)}%"></i></div><small style="letter-spacing:0;text-transform:none;font-size:.78rem">Endbetrag inkl. Pfand · Restbudget ${eur(left)} von ${eur(MX.budget)}</small></div></div>
+  const t = mixTot(), left = MX.budget - t.total, pr = mixProfile(L), anim = !quiet && !RM();
+  res.innerHTML = `<div class="mx-stage"><div class="bv" id="mxBag"></div><div class="mx-title"><small>${esc(MX.sub)}</small><b>${esc(MX.name)}</b><span class="mx-total" id="mxTotal">${eur(t.total)}</span><div class="bbar" aria-hidden="true"><i style="width:${Math.min(100, t.total / MX.budget * 100).toFixed(1)}%"></i></div><small style="letter-spacing:0;text-transform:none;font-size:.78rem">Endbetrag inkl. Pfand · Rest ${eur(left)} von ${eur(MX.budget)}</small></div></div>
+    <div class="mx-prof" aria-label="Geschmacksprofil">${pr.fl.map(({ f, v }) => `<div class="mp"><span>${f.label}</span><span class="mp-bar"><i style="--w:${(v * 100).toFixed(0)}%;--fc:${f.c}"></i></span><b>${Math.round(v * 100)}%</b></div>`).join('')}</div>
+    <div class="mx-ctr"><small>Herkunft</small>${pr.ctr.map(([c, q]) => `<span>${esc(c)} <b>${q}</b></span>`).join('')}</div>
     <div class="mx-calc"><div><small>Warenwert</small><b>${eur(t.sub)}</b></div><div><small>Ersparnis</small><b>${t.discount ? '− ' + eur(t.discount) : '—'}</b></div><div><small>Pfand</small><b>${eur(t.dep)}</b></div></div>
-    <ul class="mx-list">${L.map((l, i) => { const p = prod(l.id); return `<li class="mrow${l.lock ? ' lock' : ''}"><span class="ma" style="--bg:${p.color}">${ART.product(p, { plain: true })}</span><span class="mt"><b>${esc(p.name)}</b><small>${eur(p.priceInCents)}${p.depositInCents ? ' + Pfand' : ''}${l.lock ? ' · fixiert' : ''}</small></span>
+    <ul class="mx-list${anim ? ' build' : ''}">${L.map((l, i) => { const p = prod(l.id); return `<li class="mrow${l.lock ? ' lock' : ''}" style="--i:${i}"><span class="ma" style="--bg:${p.color}">${ART.product(p, { plain: true })}</span><span class="mt"><b>${esc(p.name)}</b><small>${eur(p.priceInCents)}${p.depositInCents ? ' + Pfand' : ''} · ${esc(p.country)}${l.lock ? ' · fixiert' : ''}</small></span>
       <span class="mact"><span class="qty" role="group" aria-label="Menge ${esc(p.name)}"><button type="button" data-mx="dec|${i}" aria-label="Weniger ${esc(p.name)}">${ICON.minus}</button><output>${l.qty}</output><button type="button" data-mx="inc|${i}" aria-label="Mehr ${esc(p.name)}">${ICON.plus}</button></span>
       <button class="mini-b" type="button" data-mx="lock|${i}" aria-pressed="${!!l.lock}" aria-label="${esc(p.name)} ${l.lock ? 'lösen' : 'fixieren'}">${l.lock ? ICON.lock : ICON.unlock}</button><button class="mini-b" type="button" data-mx="swap|${i}" aria-label="${esc(p.name)} tauschen">${ICON.swap}</button><button class="mini-b" type="button" data-mx="rm|${i}" aria-label="${esc(p.name)} entfernen">${ICON.trash}</button></span></li>`; }).join('')}</ul>
-    <div class="mx-actions"><button class="btn btn-y" type="button" id="mxTake">${ICON.bag}In die Tüte · ${eur(t.total)}</button><button class="btn btn-g" type="button" id="mxAgain" aria-label="Neu mischen (fixierte bleiben)">${ICON.refresh}</button><button class="btn btn-g" type="button" id="mxSave" aria-label="Mix speichern">${ICON.save}</button></div>`;
+    <p class="mx-tip">${ICON.lock}<span>Fixier deine Favoriten – „Neu mischen“ tauscht nur den Rest.</span></p>
+    <div class="mx-actions"><button class="btn btn-y" type="button" id="mxTake">${ICON.bag}In die Tüte · ${eur(t.total)}</button><button class="btn btn-g" type="button" id="mxAgain" aria-label="Neu mischen (fixierte bleiben)">${ICON.refresh}</button><button class="btn btn-g" type="button" id="mxSave" aria-label="Mix speichern">${ICON.save}</button><button class="btn btn-g" type="button" id="mxShare" aria-label="Mix teilen">${ICON.share}</button></div>`;
   renderBag($('#mxBag'), L, { max: 5 });
+  if (anim) { const el = $('#mxTotal'); el._v = 0; tween(el, t.total, eur, 700); }
   renderSaved();
+}
+async function shareMix() {
+  const L = mixLines(); if (!L.length) return;
+  const text = `Mein DOM DROPS Mix „${MX.name}“: ${L.map((l) => l.qty + '× ' + l.name).join(', ')} – ${eur(mixTot().total)} inkl. Pfand.`;
+  try {
+    if (navigator.share) { await navigator.share({ title: MX.name, text }); return; }
+    await navigator.clipboard.writeText(text); toast('Mix kopiert – jetzt einfügen und teilen.', 'save');
+  } catch (e) { if (e && e.name === 'AbortError') return; toast('Teilen nicht möglich.', 'info'); }
 }
 function renderSaved() {
   const card = $('#mxSavedCard'); card.hidden = !S.mixes.length;
@@ -3692,6 +3908,7 @@ function totHTML(t) {
   return `<div class="tot"><div><span>Warenwert</span><span>${eur(t.sub)}</span></div>
     <div class="${t.discount ? 'neg' : ''}"><span>Abholrabatt ${t.pct} %${t.discount ? '' : ' <small>(ab ' + eur(t.threshold) + ')</small>'}</span><span>${t.discount ? '− ' + eur(t.discount) : '—'}</span></div>
     <div><span>Pfand <small>(nicht rabattiert)</small></span><span>${eur(t.dep)}</span></div>
+    ${t.ex ? `<div class="exline"><span>davon Vape 18+ <small>(ohne Rabatt &amp; Stempel)</small></span><span>${eur(t.ex)}</span></div>` : ''}
     ${t.rw ? `<div class="rwline"><span>Club-Prämie <small>(${esc(t.rw.name)}, zählt nicht zum Rabatt)</small></span><span>0,00 €</span></div>` : ''}
     <div class="grand"><span>Endbetrag <small>· vor Ort zahlen</small></span><span>${eur(t.total)}</span></div></div>`;
 }
@@ -3699,14 +3916,14 @@ function totHTML(t) {
 function cartMotion(t) {
   const q = {}; $$('#cartBody output[data-qid]').forEach((o) => { const id = o.dataset.qid, v = int(o.textContent); q[id] = v; const old = CO.lastQ && CO.lastQ[id]; if (old !== undefined && old !== v && !RM()) { const sp = o.querySelector('.rn'); if (sp) sp.animate([{ transform: 'translate3d(0,' + (v > old ? 80 : -80) + '%,0)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: 'cubic-bezier(.22,1,.36,1)' }); } });
   CO.lastQ = q;
-  const bar = $('#cartProg .prog-bar i'), pc = t.threshold ? Math.min(100, t.sub / t.threshold * 100) : 100;
+  const bar = $('#cartProg .prog-bar i'), pc = t.threshold ? Math.min(100, (t.sub - (t.ex || 0)) / t.threshold * 100) : 100;
   if (bar && CO.lastPc !== undefined && Math.abs(CO.lastPc - pc) > .5 && !RM()) bar.animate([{ width: CO.lastPc.toFixed(1) + '%' }, { width: pc.toFixed(1) + '%' }], { duration: 420, easing: 'cubic-bezier(.22,1,.36,1)' });
   CO.lastPc = pc;
   if (CO.lastDisc === 0 && t.discount > 0 && $('#cartProg')) { const pr = $('#cartProg'); pr.classList.add('unlock'); sparks(pr, 8); announce('Abholrabatt freigeschaltet: Du sparst ' + eur(t.discount) + '.'); }
   CO.lastDisc = t.discount;
 }
 function progHTML(t) {
-  const [a, b] = progMsg(t), pc = t.threshold ? Math.min(100, t.sub / t.threshold * 100) : 100;
+  const [a, b] = progMsg(t), pc = t.threshold ? Math.min(100, (t.sub - (t.ex || 0)) / t.threshold * 100) : 100;
   return `<div class="prog${t.discount ? ' ok' : ''}" id="cartProg"><p>${esc(a)}${b ? '<small>' + esc(b) + '</small>' : ''}</p><div class="prog-bar" aria-hidden="true"><i style="width:${pc.toFixed(1)}%"></i></div></div>`;
 }
 function renderCart() {
@@ -3728,6 +3945,7 @@ function renderCart() {
     body.innerHTML = `<div class="cart-top"><div class="bv" id="cartBag"></div>${progHTML(t)}</div>
       <div class="lines">${L.map((l) => lineHTML(l)).join('')}${rw ? lineHTML({ id: rw.id, qty: 1 }, { reward: true }) : ''}</div>
       <div class="cart-tools"><span class="muted" style="font-size:.86rem">${n} Artikel</span><button class="link" type="button" data-clear>Tüte leeren</button></div>
+      ${cartAdult() ? '<p class="adult adult-cart">' + ICON.info + '<span><b>Ausweis mitbringen.</b> Vape-Produkte gibt’s nur ab 18 nach Ausweiskontrolle bei Abholung. Kein Abholrabatt, keine Stempel darauf.</span></p>' : ''}
       ${rewardState().full && !rw ? `<div class="prog ok rw-hint" style="margin-top:10px"><p>Dein Gratis-Snack ist bereit!<small>Er kommt als eigene Position kostenlos in diese Bestellung.</small></p><button class="btn btn-sm btn-y" type="button" data-rw-open>${ICON.gift}Prämie wählen</button></div>` : ''}`;
     renderBag($('#cartBag'), L.concat(rw ? [{ id: rw.id, qty: 1 }] : []), { anim: false });
     foot.innerHTML = totHTML(Object.assign({}, t, { rw })) + `<button class="btn btn-p btn-wide" type="button" data-step="2" style="margin-top:10px">Weiter zur Abholung</button>`;
@@ -3751,6 +3969,7 @@ function renderCart() {
         <div class="sum-row"><span>Zeit</span><b>${D.name}, ${esc(D.label)} · ${esc(CO.time)} Uhr</b></div>
         <div class="sum-row"><span>Ort</span><b>${esc(S.settings.name)} · ${esc(S.settings.address)}</b></div>
         <div class="sum-row"><span>Name</span><b>${esc(CO.name)}</b></div>
+        ${cartAdult() ? '<div class="sum-row"><span>Ausweis</span><b>Für Vape-Produkte (18+) bei Abholung vorzeigen</b></div>' : ''}
         <div class="sum-row"><span>Bezahlung</span><b>Bei Abholung im Laden</b></div>
         <div class="sum-row"><span>Club</span><b>${t.eligible >= S.settings.stampMin ? '+1 Stempel nach Abholung' : 'Stempel ab ' + eur(S.settings.stampMin) + ' Warenwert'}</b></div></div>
       <p class="err" id="coErr" role="alert"></p>
@@ -3828,7 +4047,7 @@ function renderLoc() {
       <div class="store-card"><i>${ICON.pin}</i><div><b>${esc(set.name)}</b><small>${esc(set.address)}</small></div></div>
       <div class="store-card"><i>${ICON.clock}</i><div><b>${esc(set.hours)}</b><small>Beispiel-Öffnungszeiten · Abholung ${hm(set.open)}–${hm(set.close)} Uhr</small></div></div>
       <a class="btn btn-p btn-wide" href="${ROUTE}" target="_blank" rel="noopener noreferrer">${ICON.route}Route in Karten öffnen</a>
-      <p class="adult">Hinweis: Im Laden gibt es zusätzlich ein separates Sortiment für Erwachsene (nur ab 18, Ausweis). Es ist nicht online bestellbar und von Rabatt, Stempeln und Mix Studio ausgeschlossen.</p>
+      <p class="adult">Vape-Produkte (nur ab 18) werden ausschließlich bei Abholung nach Ausweiskontrolle ausgegeben.</p>
     </div>`;
 }
 
@@ -4163,7 +4382,7 @@ const Biz = (() => {
   function oc(o) {
     const n = o.totals.items + (o.reward ? 1 : 0);
     return `<article class="oc${V.hit === o.id ? ' hit' : ''}" id="oc-${o.id}"><div class="oc-h"><code>${esc(o.code)}</code>${pill(o.status)}<span class="sp"></span><b>${eur(o.totals.total)}</b></div>
-      <div class="oc-m"><span>${esc(o.name)}</span><span>${ICON.clock.replace('<svg', '<svg width="13" height="13" style="display:inline;vertical-align:-2px"')} ${esc(o.pickup.label)}</span><span>${n} Produkte</span>${o.src === 'pres' ? '<span>Präsentation</span>' : ''}</div>
+      <div class="oc-m"><span>${esc(o.name)}</span><span>${ICON.clock.replace('<svg', '<svg width="13" height="13" style="display:inline;vertical-align:-2px"')} ${esc(o.pickup.label)}</span><span>${n} Produkte</span>${o.adult ? '<span class="b18">18+ · Ausweis prüfen</span>' : ''}${o.src === 'pres' ? '<span>Präsentation</span>' : ''}</div>
       <div class="oc-a">${acts(o)}</div></article>`;
   }
   function orders() {
@@ -4200,6 +4419,7 @@ const Biz = (() => {
   }
   async function status(id, s) {
     const o = order(id); if (!o) return;
+    if (s === 'done' && o.adult) { const k = await confirmDlg({ title: 'Ausweis geprüft?', html: `<p>${esc(o.code)} enthält Vape-Produkte (nur ab 18). Gib die Bestellung erst nach Ausweiskontrolle heraus.</p>`, actions: [{ k: 'y', label: 'Ausweis geprüft · 18+', cls: 'btn-k' }, { k: 'n', label: 'Abbrechen', cls: 'btn-g' }] }); if (k !== 'y') { render(); return; } }
     if (s === 'cancelled') { const k = await confirmDlg({ title: o.code + ' stornieren?', html: `<p>Die Reservierung wird freigegeben, der Bestand steht sofort wieder zur Verfügung.</p>`, actions: [{ k: 'y', label: 'Stornieren', cls: 'btn-p' }, { k: 'n', label: 'Abbrechen', cls: 'btn-g' }] }); if (k !== 'y') return; }
     const el0 = $('#oc-' + id), r0 = el0 && !RM() ? el0.getBoundingClientRect() : null;
     const r = setStatus(id, s);
@@ -4523,17 +4743,32 @@ function wireBus() {
   on('orders', demoWatch);
 }
 
+/* ---------- Altersfreigabe (Selbstauskunft) – echte Prüfung erfolgt bei der Abholung ---------- */
+async function ageGate(btn) {
+  const k = await confirmDlg({ title: 'Nur ab 18 Jahren', html: `<p>Im Bereich <b>Vape</b> findest du nikotinhaltige Produkte und Zubehör. Bitte bestätige, dass du mindestens 18 Jahre alt bist.</p><p class="cfm-small">Die Abgabe erfolgt nur bei Abholung im Laden nach Ausweiskontrolle. Ohne gültigen Ausweis keine Herausgabe. Vape-Produkte sind vom Abholrabatt, den Club-Stempeln und dem Mix Studio ausgeschlossen.</p>`, actions: [{ k: 'y', label: 'Ich bin 18 oder älter', cls: 'btn-k' }, { k: 'n', label: 'Zurück', cls: 'btn-g' }] });
+  if (k !== 'y') return;
+  S.ui.adult = true; save();
+  F.cat = 'vape'; $$('[data-cat]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.cat === 'vape'))); renderGrid(true);
+  if (btn) btn.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: RM() ? 'auto' : 'smooth' });
+}
+
 /* ---------- Swipe-Hinweis auf Entdecken ---------- */
 const Hint = (() => {
-  let t1 = 0;
+  let t1 = 0, t2 = 0, peeks = 0;
   const el = () => $('#swipeHint');
+  /* Wer noch nie gewischt hat: Peek nach dem Erscheinen, danach höchstens zweimal bei Untätigkeit */
+  function idlePeek(ms) {
+    clearTimeout(t2); if (S.ui.hintSeen || peeks >= 3) return;
+    t2 = setTimeout(() => { if (Pager.cur() === 0 && !S.ui.hintSeen && Pager.peek()) { peeks++; const h = el(); if (h) { h.classList.remove('demo'); void h.offsetWidth; h.classList.add('demo'); } } idlePeek(7000); }, ms);
+  }
   function init() {
     const h = el(); if (!h) return;
     h.classList.toggle('compact', !!S.ui.hintSeen);
     clearTimeout(t1);
     t1 = setTimeout(() => { h.classList.add('in'); if (!S.ui.hintSeen && !RM()) h.classList.add('demo'); }, RM() ? 0 : 900);
+    if (!S.ui.hintSeen && !RM()) { idlePeek(2100); ['pointerdown', 'keydown', 'wheel'].forEach((ev) => addEventListener(ev, () => { if (!S.ui.hintSeen) idlePeek(7000); }, { passive: true })); }
   }
-  function compact() { const h = el(); if (h) { h.classList.remove('demo'); h.classList.add('compact'); } }
+  function compact() { clearTimeout(t2); const h = el(); if (h) { h.classList.remove('demo'); h.classList.add('compact'); } }
   return { init, compact };
 })();
 /* Unsichtbarer Tab: Animationen & Canvas pausieren */
@@ -4560,7 +4795,7 @@ function wireClicks() {
     if ((b = c('[data-inc]'))) { const id = b.dataset.inc, p = prod(id), q = qtyOf(id); if (add(id)) { if (b.closest('.pc')) fly(b, p); if (q) announce(p.name + ': ' + (q + 1) + ' Stück'); else toast('Zur Tüte hinzugefügt · ' + p.name, 'bag', { label: 'Ansehen', fn: () => openCart(1) }); } return; }
     if ((b = c('[data-dec]'))) { const id = b.dataset.dec, p = prod(id), q = qtyOf(id); if (q > 0) { setQty(id, q - 1); if (q - 1) announce(p.name + ': ' + (q - 1) + ' Stück'); else toast('Artikel entfernt · ' + p.name, 'trash', { label: 'Rückgängig', fn: () => { if (!qtyOf(id)) { add(id, q); announce(p.name + ' wieder in der Tüte'); } } }); } return; }
     if ((b = c('[data-fav]'))) { const added = toggleFav(b.dataset.fav); const p = prod(b.dataset.fav); $$(`[data-fav="${b.dataset.fav}"]`).forEach((x) => x.setAttribute('aria-pressed', String(added))); if (added && !RM()) { b.classList.remove('fav-pop'); void b.offsetWidth; b.classList.add('fav-pop'); sparks(b, 3); } toast(added ? p.name + ' gemerkt' : p.name + ' aus Favoriten entfernt', 'heart'); return; }
-    if ((b = c('[data-cat]'))) { if (F.cat === b.dataset.cat) return; F.cat = b.dataset.cat; $$('[data-cat]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); b.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: RM() ? 'auto' : 'smooth' }); renderGrid(true); return; }
+    if ((b = c('[data-cat]'))) { if (F.cat === b.dataset.cat) return; if (b.dataset.cat === 'vape' && !S.ui.adult) { ageGate(b); return; } F.cat = b.dataset.cat; $$('[data-cat]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); b.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: RM() ? 'auto' : 'smooth' }); renderGrid(true); return; }
     if ((b = c('#btnSearch, #shopSearch'))) { openSearch(b); return; }
     if (c('#btnBag') || c('[data-bag]')) { if ($('#dlgBiz').open) return; $$('dialog[open]').forEach((d) => d.id !== 'dlgCart' && closeDlg(d)); openCart(1); return; }
     if (c('#btnFilter')) { renderFilter(); openDlg($('#dlgFilter')); return; }
@@ -4574,14 +4809,16 @@ function wireClicks() {
     if ((b = c('[data-pdq]'))) { pdQty(int(b.dataset.pdq)); return; }
     if ((b = c('#pdAdd'))) { const p = prod(PD.id), got = add(PD.id, PD.qty); if (got) { fly(b, p); toast(got + '× ' + p.name + ' in der Tüte', 'bag'); setTimeout(() => closeDlg($('#dlgProd')), RM() ? 0 : 380); } return; }
     /* Mix Studio */
-    if ((b = c('[data-fl]'))) { const f = b.dataset.fl; if (f === 'surprise') MX.fl = MX.fl.includes('surprise') ? [] : ['surprise']; else { MX.fl = MX.fl.filter((x) => x !== 'surprise'); MX.fl = MX.fl.includes(f) ? MX.fl.filter((x) => x !== f) : MX.fl.concat(f); } renderMixCtl(); keepFocus($('#mxFlavor'), () => {}); const n = $(`[data-fl="${f}"]`); if (n) n.focus({ preventScroll: true }); return; }
+    if ((b = c('[data-mood]'))) { const m = MOODS.find((x) => x.id === b.dataset.mood); if (!m) return; Object.assign(MX, { mood: m.id, fl: m.fl.slice(), budget: m.budget, lines: MX.lines.filter((l) => l.lock) }); renderMixCtl(); buildMix(); renderMix(); const n = $(`[data-mood="${m.id}"]`); if (n) n.focus({ preventScroll: true }); if (mixLines().length) { const r = $('#mxRes'); if (r && !desk()) r.scrollIntoView({ block: 'nearest', behavior: RM() ? 'auto' : 'smooth' }); announce('Mix erstellt: ' + MX.name + ', ' + eur(mixTot().total)); } return; }
+    if ((b = c('[data-fl]'))) { MX.mood = ''; const f = b.dataset.fl; if (f === 'surprise') MX.fl = MX.fl.includes('surprise') ? [] : ['surprise']; else { MX.fl = MX.fl.filter((x) => x !== 'surprise'); MX.fl = MX.fl.includes(f) ? MX.fl.filter((x) => x !== f) : MX.fl.concat(f); } renderMixCtl(); keepFocus($('#mxFlavor'), () => {}); const n = $(`[data-fl="${f}"]`); if (n) n.focus({ preventScroll: true }); return; }
     if ((b = c('[data-bq]'))) { MX.budget = int(b.dataset.bq); renderMixCtl(); const n = $(`[data-bq="${MX.budget}"]`); if (n) n.focus({ preventScroll: true }); if (MX.made) { buildMix(); renderMix(); } return; }
     if (c('#mxGo')) { if (!MX.fl.length) { toast('Wähl mindestens einen Geschmack.', 'info'); return; } buildMix(); renderMix(); if (!mixLines().length) toast('Für dieses Budget passt gerade nichts – erhöhe es ein wenig.', 'info'); else { const r = $('#mxRes'); if (r && !desk()) r.scrollIntoView({ block: 'nearest', behavior: RM() ? 'auto' : 'smooth' }); announce('Mix erstellt: ' + MX.name + ', ' + eur(mixTot().total)); } return; }
     if ((b = c('[data-mx]'))) { const [k, i] = b.dataset.mx.split('|'); mixEdit(k, int(i)); const n = $(`[data-mx="${b.dataset.mx}"]`); if (n) n.focus({ preventScroll: true }); return; }
     if (c('#mxAgain')) { buildMix(); renderMix(); return; }
-    if (c('#mxSave')) { if (S.mixes.length >= 8) S.mixes.pop(); S.mixes.unshift({ name: MX.name, sub: MX.sub, budget: MX.budget, fl: MX.fl.slice(), lines: MX.lines.map((l) => ({ id: l.id, qty: l.qty })), at: Date.now() }); commit('mixes'); renderSaved(); toast('Mix gespeichert · „' + MX.name + '“', 'save'); return; }
+    if (c('#mxShare')) { shareMix(); return; }
+    if (c('#mxSave')) { if (S.mixes.length >= 8) S.mixes.pop(); S.mixes.unshift({ name: MX.name, sub: MX.sub, budget: MX.budget, fl: MX.fl.slice(), mood: MX.mood, lines: MX.lines.map((l) => ({ id: l.id, qty: l.qty })), at: Date.now() }); commit('mixes'); renderSaved(); toast('Mix gespeichert · „' + MX.name + '“', 'save'); return; }
     if (c('#mxTake')) { const L = mixLines(); if (!L.length) return; const miss = addMany(L.map((l) => ({ id: l.id, qty: l.qty }))); toast(miss ? 'Mix übernommen – ' + miss + ' Teil(e) nicht verfügbar.' : MX.name + ' ist in deiner Tüte.', 'bag'); bump(); setTimeout(() => openCart(1), RM() ? 0 : 300); return; }
-    if ((b = c('[data-mload]'))) { const m = S.mixes[int(b.dataset.mload)]; if (!m) return; Object.assign(MX, { budget: m.budget, fl: m.fl || MX.fl, lines: m.lines.filter((l) => prod(l.id)).map((l) => ({ id: l.id, qty: l.qty, lock: false })), made: true, name: m.name, sub: m.sub || '' }); renderMixCtl(); renderMix(); toast('„' + m.name + '“ geladen', 'save'); return; }
+    if ((b = c('[data-mload]'))) { const m = S.mixes[int(b.dataset.mload)]; if (!m) return; Object.assign(MX, { budget: m.budget, fl: m.fl || MX.fl, mood: m.mood || '', lines: m.lines.filter((l) => prod(l.id)).map((l) => ({ id: l.id, qty: l.qty, lock: false })), made: true, name: m.name, sub: m.sub || '' }); renderMixCtl(); renderMix(); toast('„' + m.name + '“ geladen', 'save'); return; }
     if ((b = c('[data-mdel]'))) { S.mixes.splice(int(b.dataset.mdel), 1); commit('mixes'); renderSaved(); renderMeK(); return; }
     /* Club & Profil */
     if (c('[data-rw-open]')) { if (c('#dlgCart')) closeDlg($('#dlgCart'), () => Reward.openPicker()); else Reward.openPicker(); return; }
@@ -4757,7 +4994,7 @@ async function askReset() {
 function resetDemo() {
   const keep = { users: S.users, session: S.session, ui: Object.assign({}, S.ui, { page: 0 }) };
   S = Object.assign(defaults(), keep); Store.del(DEMO_KEY); dirty(); invalidateCust(); gridSig = ''; scDone.clear(); DEMO.await = null;
-  Object.assign(MX, { fl: ['sweet'], budget: 1500, lines: [], made: false, name: '', sub: '' });
+  Object.assign(MX, { fl: ['sweet'], budget: 1500, lines: [], made: false, name: '', sub: '', mood: '' });
   Object.assign(F, { cat: 'all', q: '', max: 0, country: '', sort: 'feat', inStock: false }); $('#fSort').value = 'feat';
   save();
   if (Biz.isOpen()) Biz.close();
@@ -4837,6 +5074,12 @@ function selfTest() {
     S.settings.pct = 10;
     MX.fl = ['sour']; MX.budget = 1000; MX.lines = []; buildMix(); ok('Mix bleibt im Budget (10 €)', mixLines().length > 0 && mixTot().total <= 1000, eur(mixTot().total));
     MX.fl = ['surprise']; MX.budget = 3000; MX.lines = []; buildMix(); ok('Mix bleibt im Budget (30 €)', mixTot().total <= 3000, eur(mixTot().total));
+    MX.fl = ['salty']; MX.budget = 1500; MX.lines = []; buildMix(); ok('Mix „Salzig“ nur salzige Produkte', mixLines().length > 0 && mixLines().every((l) => prod(l.id).tags.includes('salty')));
+    MOODS.forEach((m) => { Object.assign(MX, { mood: m.id, fl: m.fl.slice(), budget: m.budget, lines: [] }); buildMix(); ok('Stimmung ' + m.label + ' im Budget', mixLines().length > 0 && mixTot().total <= m.budget && MX.name === m.label, eur(mixTot().total)); });
+    Object.assign(MX, { mood: 'welt', fl: ['surprise'], budget: 2500, lines: [] }); buildMix(); ok('Weltreise: ≥ 4 Länder', new Set(mixLines().map((l) => prod(l.id).country)).size >= 4);
+    MX.mood = ''; ok('Kein Vape im Mix-Pool', mixPool(new Set()).every((p) => !p.adult) && shopLive().every((p) => !p.adult));
+    ok('Vape ohne Rabatt', (() => { const v = prod('vape-liquid-tabak'), t = price([{ qty: 1, price: 1600, dep: 0 }, { qty: 1, price: v.priceInCents, dep: 0, ex: true }]); return t.discount === 160 && t.ex === v.priceInCents; })());
+    ok('Vape zählt nicht zur Rabattschwelle', price([{ qty: 1, price: 1000, dep: 0 }, { qty: 1, price: 1999, dep: 0, ex: true }]).discount === 0);
     const k = kpis(range('30')), near = (v, g, tol) => Math.abs(v - g) / g <= tol;
     ok('KPI Umsatz ≈ 12.480 €', near(k.revenue, 1248000, .06), eur(k.revenue)); ok('KPI Bestellungen ≈ 684', near(k.orders, 684, .06), k.orders);
     ok('KPI Ø Warenkorb ≈ 18,25 €', near(k.avg, 1825, .05), eur(k.avg)); ok('KPI Wiederkehrende ≈ 38 %', near(k.returning, .38, .12), (k.returning * 100).toFixed(1));
@@ -4856,7 +5099,14 @@ function init() {
   $('#logoMark').innerHTML = wordmark(); $('#mixBtn').innerHTML = MIXSVG;
   wireDialogs(); wireToast(); Biz.wire(); Reward.wire(); wireBus(); wireClicks(); wireSync(); wireVis();
   Pager.init();
-  renderHome(); renderCats(); renderGrid(); renderMixCtl(); renderMix(); renderClub(); tiltCard(); renderMe(); renderHeader(); sceneParallax();
+  /* Start: nur sichtbare Seite ±1 sofort zeichnen, Rest im Leerlauf – kürzerer erster Long Task */
+  const p0 = PAGES.indexOf((location.hash || '').slice(1)), c0 = p0 >= 0 ? p0 : 0, near = (i) => Math.abs(i - c0) <= 1;
+  LZF[2] = () => { renderMixCtl(); renderMix(); };
+  renderHome(); renderCats(); renderGrid(); renderHeader(); tiltCard(); sceneParallax();
+  [[2, LZF[2]], [3, renderClub], [4, renderMe]].forEach(([i, fn]) => { if (near(i)) fn(); else LZ.dirty.add(i); });
+  if (LZ.dirty.size) LZ.idle = ric(() => { LZ.idle = 0; flushLazy(true); });
+  const goRaw = Pager.go; Pager.go = (i, o) => { if (LZ.dirty.size) flushLazy(true); goRaw(i, o); };
+  on('drag', () => { if (LZ.dirty.size) flushLazy(true); });
   initRouter();
   requestAnimationFrame(() => requestAnimationFrame(() => { $('#app').classList.add('ready'); Hint.init(); }));
   setTimeout(() => FX.probe(), 1400);

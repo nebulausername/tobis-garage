@@ -159,7 +159,7 @@ const Biz = (() => {
   function oc(o) {
     const n = o.totals.items + (o.reward ? 1 : 0);
     return `<article class="oc${V.hit === o.id ? ' hit' : ''}" id="oc-${o.id}"><div class="oc-h"><code>${esc(o.code)}</code>${pill(o.status)}<span class="sp"></span><b>${eur(o.totals.total)}</b></div>
-      <div class="oc-m"><span>${esc(o.name)}</span><span>${ICON.clock.replace('<svg', '<svg width="13" height="13" style="display:inline;vertical-align:-2px"')} ${esc(o.pickup.label)}</span><span>${n} Produkte</span>${o.src === 'pres' ? '<span>Präsentation</span>' : ''}</div>
+      <div class="oc-m"><span>${esc(o.name)}</span><span>${ICON.clock.replace('<svg', '<svg width="13" height="13" style="display:inline;vertical-align:-2px"')} ${esc(o.pickup.label)}</span><span>${n} Produkte</span>${o.adult ? '<span class="b18">18+ · Ausweis prüfen</span>' : ''}${o.src === 'pres' ? '<span>Präsentation</span>' : ''}</div>
       <div class="oc-a">${acts(o)}</div></article>`;
   }
   function orders() {
@@ -196,6 +196,7 @@ const Biz = (() => {
   }
   async function status(id, s) {
     const o = order(id); if (!o) return;
+    if (s === 'done' && o.adult) { const k = await confirmDlg({ title: 'Ausweis geprüft?', html: `<p>${esc(o.code)} enthält Vape-Produkte (nur ab 18). Gib die Bestellung erst nach Ausweiskontrolle heraus.</p>`, actions: [{ k: 'y', label: 'Ausweis geprüft · 18+', cls: 'btn-k' }, { k: 'n', label: 'Abbrechen', cls: 'btn-g' }] }); if (k !== 'y') { render(); return; } }
     if (s === 'cancelled') { const k = await confirmDlg({ title: o.code + ' stornieren?', html: `<p>Die Reservierung wird freigegeben, der Bestand steht sofort wieder zur Verfügung.</p>`, actions: [{ k: 'y', label: 'Stornieren', cls: 'btn-p' }, { k: 'n', label: 'Abbrechen', cls: 'btn-g' }] }); if (k !== 'y') return; }
     const el0 = $('#oc-' + id), r0 = el0 && !RM() ? el0.getBoundingClientRect() : null;
     const r = setStatus(id, s);

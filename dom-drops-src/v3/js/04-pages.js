@@ -30,9 +30,9 @@ function sceneParallax() {
 /* ---------- 02 · SHOP ---------- */
 const F = { cat: 'all', q: '', max: 0, country: '', sort: 'feat', inStock: false };
 const norm = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss');
-const WORDS = { sour: 'sauer sour', spicy: 'scharf spicy hot', sweet: 'suss suess sweet', fruity: 'fruchtig fruit frucht', salty: 'salzig salty', candy: 'sussigkeiten candy gummi fruchtgummi', drinks: 'getranke drink drinks soda limo dose limonade', snacks: 'chips snack snacks knabber' };
+const WORDS = { vape: 'vape e-zigarette liquid pod nikotin dampfen', sour: 'sauer sour', spicy: 'scharf spicy hot', sweet: 'suss suess sweet', fruity: 'fruchtig fruit frucht', salty: 'salzig salty', candy: 'sussigkeiten candy gummi fruchtgummi', drinks: 'getranke drink drinks soda limo dose limonade', snacks: 'chips snack snacks knabber' };
 const hay = (p) => norm([p.name, p.country, p.flavor, p.description, p.weight, WORDS[p.category], (p.tags || []).map((t) => WORDS[t] || t).join(' '), p.country === 'Südkorea' ? 'korea' : '', p.isNew ? 'neu neuheit' : ''].join(' '));
-function searchList(q) { const n = norm(q).split(/\s+/).filter(Boolean); return live().filter((p) => n.every((w) => hay(p).includes(w))); }
+function searchList(q, adult) { const n = norm(q).split(/\s+/).filter(Boolean); return (adult ? adultLive() : shopLive()).filter((p) => n.every((w) => hay(p).includes(w))); }
 const CI = (inner, bg) => ({ svg: `<svg viewBox="0 0 32 32" aria-hidden="true">${inner}</svg>`, bg });
 const CATS3 = [
   { id: 'all', label: 'Alle', test: () => true, ...CI(ART.motif('star', 16, 16, .95), '#FFE9A8') },
@@ -43,11 +43,13 @@ const CATS3 = [
   { id: 'usa', label: 'USA', test: (p) => p.country === 'USA', ...CI('<rect x="4" y="8" width="24" height="16" rx="3" fill="#fff" stroke="#220E18" stroke-width="1.6"/><path d="M4.8 12h22.4M4.8 16h22.4M4.8 20h22.4" stroke="#D91E3A" stroke-width="1.8"/><rect x="4.8" y="8.8" width="10" height="7.2" fill="#2F5BFF"/>', '#E2E9FF') },
   { id: 'sour', label: 'Sauer', test: (p) => (p.tags || []).includes('sour'), ...CI(ART.motif('lemon', 16, 16, .82), '#FFF5B8') },
   { id: 'spicy', label: 'Scharf', test: (p) => (p.tags || []).includes('spicy'), ...CI(ART.motif('chili', 16, 16, .9), '#FFDCCF') },
+  { id: 'vape', label: 'Vape 18+', adult: true, test: (p) => p.adult, ...CI('<rect x="11" y="4" width="10" height="24" rx="3" fill="#3F3833" stroke="#220E18" stroke-width="1.4"/><rect x="13" y="7" width="6" height="5" rx="1" fill="#D9CEC3"/><text x="16" y="24" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="5.6" fill="#fff">18+</text>', '#E7E2DD') },
   { id: 'new', label: 'Neu', test: (p) => p.isNew, ...CI(ART.motif('star', 16, 16, .7) + '<path d="M26 4l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="#D91E3A"/>', '#EADFFF') }
 ];
 function filtered() {
   const c = CATS3.find((x) => x.id === F.cat) || CATS3[0];
-  let L = (F.q ? searchList(F.q) : live()).filter((p) => c.test(p) && (!F.max || p.priceInCents <= F.max) && (!F.country || p.country === F.country) && (!F.inStock || avail(p.id) > 0));
+  const ad = !!c.adult;
+  let L = (F.q ? searchList(F.q, ad) : ad ? adultLive() : shopLive()).filter((p) => c.test(p) && (!F.max || p.priceInCents <= F.max) && (!F.country || p.country === F.country) && (!F.inStock || avail(p.id) > 0));
   const s = { feat: (a, b) => (b.isFeatured - a.isFeatured) || (b.isNew - a.isNew), new: (a, b) => (b.isNew - a.isNew), asc: (a, b) => a.priceInCents - b.priceInCents, desc: (a, b) => b.priceInCents - a.priceInCents }[F.sort];
   return L.slice().sort(s);
 }
@@ -57,14 +59,14 @@ function renderCats() {
 function card(p, i) {
   const q = qtyOf(p.id), fav = S.favs.includes(p.id), av = avail(p.id), out = av <= 0, nm = esc(p.name);
   return `<article class="pc${q ? ' inbag' : ''}${out ? ' out' : ''}" data-id="${p.id}" style="--bg:${p.color};--i:${Math.min(i, 14)}">
-    <div class="pc-tags">${p.isNew ? '<span class="tag tag-new">Neu</span>' : ''}${out ? '<span class="tag tag-out">Ausverkauft</span>' : av < 5 ? '<span class="tag tag-low">Nur noch ' + av + '</span>' : ''}</div>
+    <div class="pc-tags">${p.adult ? '<span class="tag tag-18">18+</span>' : ''}${p.isNew ? '<span class="tag tag-new">Neu</span>' : ''}${out ? '<span class="tag tag-out">Ausverkauft</span>' : av < 5 ? '<span class="tag tag-low">Nur noch ' + av + '</span>' : ''}</div>
     <button class="pc-fav" type="button" data-fav="${p.id}" aria-pressed="${fav}" aria-label="${nm} als Favorit merken">${ICON.heart}</button>
     <button class="pc-art" type="button" data-open="${p.id}" aria-label="Details zu ${nm}">${ART.product(p)}</button>
     <div class="pc-body">
       <span class="pc-meta">${esc(p.country)} · ${esc(p.weight)}</span>
       <h3 class="pc-name"><button type="button" data-open="${p.id}">${nm}</button></h3>
       <div class="pc-buy">
-        <span class="pc-price"><b>${eur(p.priceInCents)}</b><small>${p.depositInCents ? '+ ' + eur(p.depositInCents) + ' Pfand' : esc(CATL[p.category] || '')}</small></span>
+        <span class="pc-price"><b>${eur(p.priceInCents)}</b><small>${p.depositInCents ? '+ ' + eur(p.depositInCents) + ' Pfand' : p.adult ? esc(p.nic || 'Zubehör') : esc(CATL[p.category] || '')}</small></span>
         <div class="pm" role="group" aria-label="Menge ${nm}"><button class="m" type="button" data-dec="${p.id}" aria-label="Eins weniger ${nm}"${q ? '' : ' tabindex="-1" aria-hidden="true"'}>${ICON.minus}</button><output aria-live="off"${q ? '' : ' aria-hidden="true"'}>${q}</output><button type="button" data-inc="${p.id}" aria-label="${q ? 'Eins mehr ' + nm : nm + ' in die Tüte'}"${out || q >= av ? ' disabled' : ''}>${ICON.plus}</button></div>
       </div>
     </div></article>`;
@@ -97,8 +99,8 @@ function syncCards() {
 }
 function resetFilters() { Object.assign(F, { cat: 'all', q: '', max: 0, country: '', inStock: false, sort: 'feat' }); $('#fSort').value = 'feat'; renderCats(); renderGrid(true); }
 function renderFilter() {
-  const countries = Array.from(new Set(live().map((p) => p.country))).sort((a, b) => a.localeCompare(b, 'de'));
-  const mx = Math.max(...live().map((p) => p.priceInCents)), cur = F.max || mx;
+  const countries = Array.from(new Set(shopLive().map((p) => p.country))).sort((a, b) => a.localeCompare(b, 'de'));
+  const mx = Math.max(...shopLive().map((p) => p.priceInCents)), cur = F.max || mx;
   $('#filtBody').innerHTML = `<div class="fgrid">
     <div class="co-sec" style="margin:0"><h3>Herkunft</h3><div class="seg" data-noswipe><button type="button" data-fc="" aria-pressed="${!F.country}">Alle Länder</button>${countries.map((c) => `<button type="button" data-fc="${esc(c)}" aria-pressed="${F.country === c}">${esc(c)}</button>`).join('')}</div></div>
     <div class="co-sec" style="margin:0"><h3>Preis bis <output id="fMaxV">${eur(cur)}</output></h3><input class="frange" id="fMax" type="range" min="200" max="${mx}" step="10" value="${cur}" style="--v:${((cur - 200) / (mx - 200) * 100).toFixed(1)}%" aria-label="Höchstpreis"></div>
@@ -110,7 +112,7 @@ function renderFilter() {
 
 /* ---------- Produktdetail mit Shared-Element-Übergang ---------- */
 let PD = { id: null, qty: 1 };
-function related(p) { return live().filter((x) => x.id !== p.id && avail(x.id) > 0).map((x) => [x, (x.category === p.category ? 2 : 0) + (x.tags || []).filter((t) => (p.tags || []).includes(t)).length + (x.country === p.country ? 1 : 0)]).sort((a, b) => b[1] - a[1]).slice(0, 3).map((x) => x[0]); }
+function related(p) { return (p.adult ? adultLive() : shopLive()).filter((x) => x.id !== p.id && avail(x.id) > 0).map((x) => [x, (x.category === p.category ? 2 : 0) + (x.tags || []).filter((t) => (p.tags || []).includes(t)).length + (x.country === p.country ? 1 : 0)]).sort((a, b) => b[1] - a[1]).slice(0, 3).map((x) => x[0]); }
 function pdHTML(p) {
   const isCan = p.illustration.type === 'can', av = avail(p.id);
   return `<div class="pd">
@@ -119,6 +121,7 @@ function pdHTML(p) {
       <h2 id="pdTitle">${esc(p.name)}</h2>
       <div class="pd-meta"><span>Herkunft: ${esc(p.country)}</span><span>${esc(p.flavor || '')}</span><span>Inhalt: ${esc(p.weight)}</span>${p.isNew ? '<span>Neu</span>' : ''}</div>
       <p class="pd-desc">${esc(p.description || '')}</p>
+      ${p.adult ? `<div class="pd-adult">${hasNic(p) ? `<p class="nic-warn">${esc(NIC_WARN)}</p>` : ''}<p><b>Nur ab 18.</b> Abgabe ausschließlich bei Abholung nach Ausweiskontrolle. Kein Abholrabatt, keine Club-Stempel.${p.nic ? ' Nikotingehalt: ' + esc(p.nic) + '.' : ''}</p></div>` : ''}
       <div class="pd-price"><b>${eur(p.priceInCents)}</b>${p.depositInCents ? '<small>zzgl. ' + eur(p.depositInCents) + ' Pfand</small>' : ''}<small>${av <= 0 ? 'Ausverkauft' : av < 5 ? 'Nur noch ' + av + ' verfügbar' : 'Verfügbar zur Abholung'}</small></div>
       <div class="pd-buy">
         <span class="qty" role="group" aria-label="Menge"><button type="button" data-pdq="-1" aria-label="Weniger">${ICON.minus}</button><output id="pdQ">1</output><button type="button" data-pdq="1" aria-label="Mehr">${ICON.plus}</button></span>
@@ -167,39 +170,75 @@ function canSpin(stage) {
 /* ---------- 03 · MIX STUDIO ---------- */
 const FLV = [
   { id: 'sweet', label: 'Süß', c: '#FFBDD5', m: 'peach' }, { id: 'sour', label: 'Sauer', c: '#FFF07A', m: 'lemon' }, { id: 'fruity', label: 'Fruchtig', c: '#BDF5D0', m: 'strawberry' },
-  { id: 'spicy', label: 'Scharf', c: '#FFB59E', m: 'chili' }, { id: 'surprise', label: 'Über\u00ADraschung', c: '#D9CCFF', m: 'star' }
+  { id: 'spicy', label: 'Scharf', c: '#FFB59E', m: 'chili' }, { id: 'salty', label: 'Salzig', c: '#D6E4FF', m: 'potato' }, { id: 'surprise', label: 'Zufall', c: '#D9CCFF', m: 'star' }
 ];
-const MX = { fl: ['sweet'], budget: 1500, lines: [], made: false, name: '', sub: '' };
+/* Stimmungen: ein Tipp = fertiger Mix. Jede Stimmung steuert Geschmack, Budget und Gewichtung. */
+const MOODS = [
+  { id: 'kino', label: 'Kinoabend', sub: 'Salzig & süß fürs Sofa', fl: ['salty', 'sweet'], budget: 1500, m: 'corn', c: '#FFE08A', w: { cat: { snacks: 2.2, drinks: 1.2 } } },
+  { id: 'sauer', label: 'Sauer-Attacke', sub: 'Sauer bis zum letzten Biss', fl: ['sour'], budget: 1000, m: 'lemon', c: '#FFF07A', w: {} },
+  { id: 'feuer', label: 'Feuerprobe', sub: 'Nur für Hartgesottene', fl: ['spicy'], budget: 1500, m: 'flame', c: '#FFB59E', w: { drinks: 1 } },
+  { id: 'welt', label: 'Weltreise', sub: 'Einmal um den Globus', fl: ['surprise'], budget: 2500, m: 'rainbow', c: '#BDF5D0', w: { country: 3 } },
+  { id: 'party', label: 'Party-Box', sub: 'Genug für die ganze Crew', fl: ['surprise'], budget: 3000, m: 'watermelon', c: '#FFBDD5', w: { max: 12, qty: 4 } }
+];
+const MX = { fl: ['sweet'], budget: 1500, lines: [], made: false, name: '', sub: '', mood: '', seq: 0 };
+const mood = () => MOODS.find((m) => m.id === MX.mood) || null;
 const mixLines = () => MX.lines.map((l) => { const p = prod(l.id); return p ? { id: p.id, name: p.name, qty: l.qty, price: p.priceInCents, dep: p.depositInCents, lock: l.lock } : null; }).filter(Boolean);
 const mixTot = () => price(mixLines());
 function mixPool(exclude) {
   const fl = MX.fl, any = !fl.length || fl.includes('surprise');
-  return live().filter((p) => !exclude.has(p.id) && avail(p.id) - qtyOf(p.id) > 0 && (any || fl.some((f) => (p.tags || []).includes(f))));
+  return shopLive().filter((p) => !exclude.has(p.id) && avail(p.id) - qtyOf(p.id) > 0 && (any || fl.some((f) => (p.tags || []).includes(f))));
 }
 function fits(lines) { return price(lines).total <= MX.budget; }
+/* Schätzung „≈ X Teile“ aus dem Durchschnittspreis des passenden Sortiments */
+function mixEstimate() {
+  const pool = mixPool(new Set()); if (!pool.length) return 0;
+  const avg = pool.reduce((a, p) => a + p.priceInCents + p.depositInCents, 0) / pool.length;
+  return Math.max(0, Math.floor(MX.budget / (avg * (1 - (S.settings.pct || 0) / 200))));
+}
 function nameMix(L) {
+  const md = mood(); if (md) return [md.label, md.sub];
   const ps = L.map((l) => prod(l.id)).filter(Boolean), n = ps.length || 1;
   const c = (f) => ps.filter(f).length / n;
   if (MX.fl.includes('sour') && c((p) => (p.tags || []).includes('sour')) >= .5) return ['Sour Attack', 'Sauer bis zum letzten Biss'];
+  if (MX.fl.includes('spicy') && c((p) => (p.tags || []).includes('spicy')) >= .5) return ['Hot Stuff', 'Scharf, schärfer, Dom'];
   if (c((p) => p.country === 'Japan') >= .4) return ['Tokyo Nights', 'Neon-Snacks aus Japan'];
+  if (c((p) => p.country === 'Südkorea') >= .4) return ['Seoul Food', 'K-Snacks mit Wumms'];
   if (c((p) => p.country === 'USA') >= .55) return ['American Dream', 'Der Klassiker-Mix aus den USA'];
+  if (new Set(ps.map((p) => p.country)).size >= 4) return ['Globetrotter', ps.length + ' Snacks, ' + new Set(ps.map((p) => p.country)).size + ' Länder'];
   if (c((p) => p.category === 'snacks') >= .5) return ['Crunch Club', 'Knusprig, würzig, laut'];
   if (MX.fl.length === 1 && MX.fl[0] === 'sweet') return ['Sweet Escape', 'Zuckerwatte-Laune'];
   return ['Erfurt Special', 'Einmal quer durchs Regal am Dom'];
 }
+/* Greedy mit Bewertung: Geschmackstreffer, Abwechslung bei Kategorie & Herkunft, etwas Zufall. */
 function buildMix() {
+  const md = mood(), w = (md && md.w) || {}, maxN = w.max || 9, maxQ = w.qty || 3;
   const locked = MX.lines.filter((l) => l.lock && prod(l.id));
   const L = locked.map((l) => ({ id: l.id, qty: l.qty, lock: true }));
   const toLines = () => L.map((l) => { const p = prod(l.id); return { qty: l.qty, price: p.priceInCents, dep: p.depositInCents }; });
-  let pool = mixPool(new Set(L.map((l) => l.id))).sort(() => Math.random() - .5), guard = 0;
-  while (pool.length && guard++ < 60) {
-    const p = pool.shift(), test = toLines().concat([{ qty: 1, price: p.priceInCents, dep: p.depositInCents }]);
-    if (price(test).total <= MX.budget) L.push({ id: p.id, qty: 1, lock: false });
-    if (L.length >= 9) break;
+  const pool = mixPool(new Set(L.map((l) => l.id))), rnd = new Map(pool.map((p) => [p.id, Math.random()]));
+  const want = MX.fl.filter((f) => f !== 'surprise');
+  const score = (p) => {
+    const ps = L.map((l) => prod(l.id)), cats = ps.filter((x) => x.category === p.category).length, ctr = ps.filter((x) => x.country === p.country).length;
+    const hit = want.filter((f) => (p.tags || []).includes(f)).length;
+    const origin = ctr ? -ctr * (w.country ? .9 : .15) : (w.country || .5);
+    return rnd.get(p.id) * 1.6 + hit * .8 - cats * .55 + origin + ((w.cat && w.cat[p.category]) || 0) * .6 + (w.drinks && p.category === 'drinks' && !cats ? w.drinks : 0);
+  };
+  const left = pool.slice();
+  while (left.length && L.length < maxN) {
+    left.sort((a, b) => score(b) - score(a));
+    const i = left.findIndex((p) => price(toLines().concat([{ qty: 1, price: p.priceInCents, dep: p.depositInCents }])).total <= MX.budget);
+    if (i < 0) break;
+    const p = left.splice(i, 1)[0]; L.push({ id: p.id, qty: 1, lock: false });
   }
-  /* übrig gebliebenes Budget: Lieblingsstücke verdoppeln, ohne die Grenze zu reißen */
-  for (let pass = 0; pass < 2; pass++) L.forEach((l) => { const p = prod(l.id); const test = toLines(); const i = L.indexOf(l); test[i] = Object.assign({}, test[i], { qty: l.qty + 1 }); if (!l.lock && l.qty < 3 && avail(l.id) - qtyOf(l.id) > l.qty && price(test).total <= MX.budget - 150) l.qty++; });
-  MX.lines = L; MX.made = true; [MX.name, MX.sub] = nameMix(L);
+  /* Restbudget: Lieblingsstücke verdoppeln, ohne die Grenze zu reißen */
+  for (let pass = 0; pass < maxQ - 1; pass++) L.forEach((l, i) => { const test = toLines(); test[i] = Object.assign({}, test[i], { qty: l.qty + 1 }); if (!l.lock && l.qty < maxQ && avail(l.id) - qtyOf(l.id) > l.qty && price(test).total <= MX.budget - 150) l.qty++; });
+  MX.lines = L; MX.made = true; MX.seq++; [MX.name, MX.sub] = nameMix(L);
+}
+/* Geschmacksprofil & Herkunft des aktuellen Mixes (stückgewichtet) */
+function mixProfile(L) {
+  const units = L.reduce((a, l) => a + l.qty, 0) || 1, fl = {}, ctr = {};
+  L.forEach((l) => { const p = prod(l.id); if (!p) return; (p.tags || []).forEach((t) => (fl[t] = (fl[t] || 0) + l.qty)); ctr[p.country] = (ctr[p.country] || 0) + l.qty; });
+  return { units, fl: FLV.filter((f) => f.id !== 'surprise').map((f) => ({ f, v: (fl[f.id] || 0) / units })), ctr: Object.entries(ctr).sort((a, b) => b[1] - a[1]) };
 }
 function mixEdit(kind, i) {
   const l = MX.lines[i]; if (!l) return;
@@ -215,30 +254,45 @@ function mixEdit(kind, i) {
     const pick = cands[Math.floor(Math.random() * Math.min(3, cands.length))];
     MX.lines[i] = { id: pick.id, qty: 1, lock: false };
   }
-  [MX.name, MX.sub] = nameMix(MX.lines); renderMix();
+  [MX.name, MX.sub] = nameMix(MX.lines); renderMix(true);
 }
 function renderMixCtl() {
-  $('#mxFlavor').innerHTML = FLV.map((f) => `<button class="fl" type="button" data-fl="${f.id}" aria-pressed="${MX.fl.includes(f.id)}" style="--fc:${f.c}"><i><svg viewBox="-16 -16 32 32" aria-hidden="true">${ART.motif(f.m, 0, 0, 1)}</svg></i>${f.label}</button>`).join('');
+  $('#mxMood').innerHTML = MOODS.map((m) => `<button class="mood" type="button" data-mood="${m.id}" aria-pressed="${MX.mood === m.id}" style="--fc:${m.c}"><i><svg viewBox="-16 -16 32 32" aria-hidden="true">${ART.motif(m.m, 0, 0, 1)}</svg></i><span><b>${m.label}</b><small>${eur(m.budget).replace(',00', '')}</small></span></button>`).join('');
+  $('#mxFlavor').innerHTML = FLV.map((f) => `<button class="fl" type="button" data-fl="${f.id}" aria-pressed="${MX.fl.includes(f.id)}" style="--fc:${f.c}"><i><svg viewBox="-16 -16 32 32" aria-hidden="true">${ART.motif(f.m, 0, 0, 1)}</svg></i><span>${f.label}</span></button>`).join('');
+  $('#mxFlN').textContent = MX.fl.includes('surprise') ? 'Alles erlaubt' : MX.fl.length ? MX.fl.length + ' gewählt' : 'Mehrfachauswahl';
   $('#budQ').innerHTML = [1000, 1500, 2000, 2500, 3000].map((v) => `<button type="button" data-bq="${v}" aria-pressed="${MX.budget === v}">${v / 100} €</button>`).join('');
   const r = $('#budRange'); r.value = MX.budget; r.style.setProperty('--v', ((MX.budget - 500) / 2500 * 100).toFixed(1) + '%');
   tween($('#budVal'), MX.budget, eur);
+  const n = mixEstimate(); $('#budEst').innerHTML = n ? `≈ <b>${n}</b> Teile drin` : 'Wähl einen Geschmack';
 }
-function renderMix() {
+function renderMix(quiet) {
   const res = $('#mxRes'), L = mixLines();
-  $('#mxCount').textContent = MX.made ? L.reduce((a, l) => a + l.qty, 0) + ' Teile' : '';
+  $('#mxCount').textContent = MX.made && L.length ? L.reduce((a, l) => a + l.qty, 0) + ' Teile' : '';
   if (!MX.made || !L.length) {
-    res.innerHTML = `<div class="mx-empty">${ICON.sparkle}<b>${MX.made ? 'Dein Mix ist leer.' : 'Noch kein Mix.'}</b><span style="opacity:.8;font-size:.88rem">Geschmack wählen, Budget setzen, „Mix erstellen“ tippen.</span></div>`;
+    res.innerHTML = `<div class="mx-empty"><div class="mx-empty-art" aria-hidden="true">${['peach', 'lemon', 'chili', 'potato'].map((m, i) => `<svg viewBox="-16 -16 32 32" style="--i:${i}">${ART.motif(m, 0, 0, 1)}</svg>`).join('')}</div><b>${MX.made ? 'Dein Mix ist leer.' : 'Deine Tüte wartet.'}</b><span>Tipp oben eine Stimmung an – oder wähl Geschmack und Budget selbst und tippe „Mix erstellen“.</span></div>`;
     renderSaved(); return;
   }
-  const t = mixTot(), left = MX.budget - t.total;
-  res.innerHTML = `<div class="mx-stage"><div class="bv" id="mxBag"></div><div class="mx-title"><small>${esc(MX.sub)}</small><b>${esc(MX.name)}</b><span class="mx-total" id="mxTotal">${eur(t.total)}</span><div class="bbar" aria-hidden="true"><i style="width:${Math.min(100, t.total / MX.budget * 100).toFixed(1)}%"></i></div><small style="letter-spacing:0;text-transform:none;font-size:.78rem">Endbetrag inkl. Pfand · Restbudget ${eur(left)} von ${eur(MX.budget)}</small></div></div>
+  const t = mixTot(), left = MX.budget - t.total, pr = mixProfile(L), anim = !quiet && !RM();
+  res.innerHTML = `<div class="mx-stage"><div class="bv" id="mxBag"></div><div class="mx-title"><small>${esc(MX.sub)}</small><b>${esc(MX.name)}</b><span class="mx-total" id="mxTotal">${eur(t.total)}</span><div class="bbar" aria-hidden="true"><i style="width:${Math.min(100, t.total / MX.budget * 100).toFixed(1)}%"></i></div><small style="letter-spacing:0;text-transform:none;font-size:.78rem">Endbetrag inkl. Pfand · Rest ${eur(left)} von ${eur(MX.budget)}</small></div></div>
+    <div class="mx-prof" aria-label="Geschmacksprofil">${pr.fl.map(({ f, v }) => `<div class="mp"><span>${f.label}</span><span class="mp-bar"><i style="--w:${(v * 100).toFixed(0)}%;--fc:${f.c}"></i></span><b>${Math.round(v * 100)}%</b></div>`).join('')}</div>
+    <div class="mx-ctr"><small>Herkunft</small>${pr.ctr.map(([c, q]) => `<span>${esc(c)} <b>${q}</b></span>`).join('')}</div>
     <div class="mx-calc"><div><small>Warenwert</small><b>${eur(t.sub)}</b></div><div><small>Ersparnis</small><b>${t.discount ? '− ' + eur(t.discount) : '—'}</b></div><div><small>Pfand</small><b>${eur(t.dep)}</b></div></div>
-    <ul class="mx-list">${L.map((l, i) => { const p = prod(l.id); return `<li class="mrow${l.lock ? ' lock' : ''}"><span class="ma" style="--bg:${p.color}">${ART.product(p, { plain: true })}</span><span class="mt"><b>${esc(p.name)}</b><small>${eur(p.priceInCents)}${p.depositInCents ? ' + Pfand' : ''}${l.lock ? ' · fixiert' : ''}</small></span>
+    <ul class="mx-list${anim ? ' build' : ''}">${L.map((l, i) => { const p = prod(l.id); return `<li class="mrow${l.lock ? ' lock' : ''}" style="--i:${i}"><span class="ma" style="--bg:${p.color}">${ART.product(p, { plain: true })}</span><span class="mt"><b>${esc(p.name)}</b><small>${eur(p.priceInCents)}${p.depositInCents ? ' + Pfand' : ''} · ${esc(p.country)}${l.lock ? ' · fixiert' : ''}</small></span>
       <span class="mact"><span class="qty" role="group" aria-label="Menge ${esc(p.name)}"><button type="button" data-mx="dec|${i}" aria-label="Weniger ${esc(p.name)}">${ICON.minus}</button><output>${l.qty}</output><button type="button" data-mx="inc|${i}" aria-label="Mehr ${esc(p.name)}">${ICON.plus}</button></span>
       <button class="mini-b" type="button" data-mx="lock|${i}" aria-pressed="${!!l.lock}" aria-label="${esc(p.name)} ${l.lock ? 'lösen' : 'fixieren'}">${l.lock ? ICON.lock : ICON.unlock}</button><button class="mini-b" type="button" data-mx="swap|${i}" aria-label="${esc(p.name)} tauschen">${ICON.swap}</button><button class="mini-b" type="button" data-mx="rm|${i}" aria-label="${esc(p.name)} entfernen">${ICON.trash}</button></span></li>`; }).join('')}</ul>
-    <div class="mx-actions"><button class="btn btn-y" type="button" id="mxTake">${ICON.bag}In die Tüte · ${eur(t.total)}</button><button class="btn btn-g" type="button" id="mxAgain" aria-label="Neu mischen (fixierte bleiben)">${ICON.refresh}</button><button class="btn btn-g" type="button" id="mxSave" aria-label="Mix speichern">${ICON.save}</button></div>`;
+    <p class="mx-tip">${ICON.lock}<span>Fixier deine Favoriten – „Neu mischen“ tauscht nur den Rest.</span></p>
+    <div class="mx-actions"><button class="btn btn-y" type="button" id="mxTake">${ICON.bag}In die Tüte · ${eur(t.total)}</button><button class="btn btn-g" type="button" id="mxAgain" aria-label="Neu mischen (fixierte bleiben)">${ICON.refresh}</button><button class="btn btn-g" type="button" id="mxSave" aria-label="Mix speichern">${ICON.save}</button><button class="btn btn-g" type="button" id="mxShare" aria-label="Mix teilen">${ICON.share}</button></div>`;
   renderBag($('#mxBag'), L, { max: 5 });
+  if (anim) { const el = $('#mxTotal'); el._v = 0; tween(el, t.total, eur, 700); }
   renderSaved();
+}
+async function shareMix() {
+  const L = mixLines(); if (!L.length) return;
+  const text = `Mein DOM DROPS Mix „${MX.name}“: ${L.map((l) => l.qty + '× ' + l.name).join(', ')} – ${eur(mixTot().total)} inkl. Pfand.`;
+  try {
+    if (navigator.share) { await navigator.share({ title: MX.name, text }); return; }
+    await navigator.clipboard.writeText(text); toast('Mix kopiert – jetzt einfügen und teilen.', 'save');
+  } catch (e) { if (e && e.name === 'AbortError') return; toast('Teilen nicht möglich.', 'info'); }
 }
 function renderSaved() {
   const card = $('#mxSavedCard'); card.hidden = !S.mixes.length;

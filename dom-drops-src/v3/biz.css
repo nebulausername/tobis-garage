@@ -231,3 +231,5 @@ select.b-inp { padding-right: 6px; }
 .nx em svg { width: 15px; height: 15px; }
 .nx-empty { color: var(--b-mut); font-size: .9rem; }
 .oc.moved { box-shadow: 0 0 0 2px var(--b-ok, #15935A), 0 12px 24px -14px rgba(0, 0, 0, .4); transition: box-shadow 600ms ease; }
+
+.b18 { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; background: var(--ink); color: var(--yellow); font-size: .72rem; font-weight: 900; }
