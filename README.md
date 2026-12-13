@@ -36,9 +36,9 @@ Bilder sind beschriftete Illustrationen („Entwurf“), keine Fotos. Die Stando
 - **Sicherheit:** Kund:innen dürfen nur Name, Telefon und Werbe-Einwilligung selbst ändern. Spaltenrechte stehen in `supabase/schema.sql`.
 - Mit „Bewegung reduzieren“ fallen alle Animationen auf einfache Überblendungen zurück.
 
-## Design-System „Neon Night“ (v3)
+## Design-System „Ice Chrome“ (v4)
 
-- **Farben:** Blauschwarz `#07070D`, Flächen `#0D0D17` und `#161625`, Text `#F4F4FA`. Hauptfarbe ist elektrisches Violett (`#A78BFA` und `#8B5CF6`), Zweitfarbe Cyan `#22D3EE`. Der Signatur-Verlauf `#C4B5FD → #A78BFA → #22D3EE` liegt auf Buttons, Liquid-Panel, Akzentwörtern und Fortschrittsbalken.
+- **Farben:** Anthrazit `#08090B`, Flächen `#0E1013` und `#15181D`, Text `#F1F5F9`. Hauptfarbe ist Eisblau `#7DD3FC` (kräftig `#38BDF8`), Zweitfarbe Chrom-Silber `#CBD5E1`. Der metallische Signatur-Verlauf `#F0F9FF → #7DD3FC → #BAE6FD → #CBD5E1 → #F1F5F9` liegt auf Buttons, Liquid-Panel, Akzentwörtern und Fortschrittsbalken.
 - **Schrift:** *Bricolage Grotesque* für Überschriften, kräftig, schmal (Breite 76–92 %) und eng gesetzt. *Inter* für Fließtext. Beide sind auf Latein/Deutsch beschnitten und eingebettet, also ohne externe Anfragen und CSP-konform.
-- **Akzentwörter** wie „Erfurt.“ oder „AM“ erscheinen im Neon-Verlauf statt in Serif-Kursiv. Labels sind in Cyan gesetzt.
-- Alle Design-Tokens stehen am Anfang der Design-System-Schicht (`--grad`, `--glow`, `--violet`, `--cyan`, Schriftgrößen).
+- **Akzentwörter** wie „Erfurt.“ oder „AM“ erscheinen im Chrom-Verlauf. Labels sind eisblau.
+- Alle Design-Tokens stehen am Anfang der Design-System-Schicht (`--grad`, `--glow`, Schriftgrößen).
