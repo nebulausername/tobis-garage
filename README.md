@@ -42,3 +42,18 @@ Bilder sind beschriftete Illustrationen („Entwurf“), keine Fotos. Die Stando
 - **Schrift:** *Bricolage Grotesque* für Überschriften, kräftig, schmal (Breite 76–92 %) und eng gesetzt. *Inter* für Fließtext. Beide sind auf Latein/Deutsch beschnitten und eingebettet, also ohne externe Anfragen und CSP-konform.
 - **Akzentwörter** wie „Erfurt.“ oder „AM“ erscheinen im Chrom-Verlauf. Labels sind eisblau.
 - Alle Design-Tokens stehen am Anfang der Design-System-Schicht (`--grad`, `--glow`, Schriftgrößen).
+
+## DOM DROPS · `DOM-DROPS-2.html` (eigenständiger Prototyp)
+
+Interaktiver Click-&-Collect-Prototyp „DOM DROPS – Dein Mix. Dein Dom.“, eine einzige Datei ohne externe Abhängigkeiten (Vanilla HTML/CSS/JS, Inline-SVG, eingebettete Schriften, `localStorage` mit In-Memory-Fallback). Erreichbar unter `/DOM-DROPS-2`.
+
+- Shop mit 24 Beispielprodukten, Suche, Kategorien, Filter, Favoriten, Produktdetail mit drehbarer Dose
+- Interaktive Tüte (Flug-Animation, Live-Summe, Rabatt-Fortschritt), Mix-Builder mit Budget, DOM-MIX
+- Click & Collect in 4 Schritten (Zeitfenster Europe/Berlin, Abholcode, lokal erzeugter QR-Code, Status-Tracking)
+- Abholrabatt 10 % ab 15 € Warenwert, Pfand 0,25 € nie rabattiert; alle Preise in Integer-Cent
+- DOM DROPS CLUB: Stempelkarte (Stempel erst bei bestätigter Abholung, max. einer pro Bestellung), Gratis-Snack
+- Liquid-Anmeldung/Registrierung (lokal, Passwort-Hash), Kundenbereich
+- Händler-Demo (Footer „Demo für den Laden“ oder `#laden`): Übersicht, Bestellungen, Produkte, Lager, Club, Statistiken, Einstellungen inkl. Selbsttest
+- Quellen in `dom-drops-src/`, Build: `node dom-drops-src/build.mjs`
+
+Alle Daten sind Beispieldaten. Es werden keine echten Bestellungen, Zahlungen oder Datenübertragungen ausgeführt. Altersbeschränkte Produkte werden nur sachlich erwähnt und sind von Bestellung, Rabatten und Stempelkarte ausgeschlossen.

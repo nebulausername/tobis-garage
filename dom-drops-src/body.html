@@ -1,0 +1,395 @@
+<a class="skip" href="#main">Zum Inhalt springen</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs id="ddDefs">
+  <linearGradient id="ddCyl" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".42"/><stop offset=".1" stop-color="#000" stop-opacity=".14"/><stop offset=".24" stop-color="#fff" stop-opacity=".34"/><stop offset=".33" stop-color="#fff" stop-opacity=".06"/><stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset=".86" stop-color="#000" stop-opacity=".2"/><stop offset="1" stop-color="#000" stop-opacity=".46"/></linearGradient>
+  <linearGradient id="ddLid" x1="0" x2="1"><stop offset="0" stop-color="#7f858c"/><stop offset=".22" stop-color="#e9edf1"/><stop offset=".46" stop-color="#b3b9c0"/><stop offset=".7" stop-color="#f4f6f8"/><stop offset="1" stop-color="#7a8087"/></linearGradient>
+  <radialGradient id="ddPuff" cx=".36" cy=".3" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset=".78" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></radialGradient>
+  <linearGradient id="ddGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".3" stop-color="#fff" stop-opacity=".05"/><stop offset=".62" stop-color="#fff" stop-opacity=".22"/><stop offset=".7" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <radialGradient id="ddShadow"><stop offset="0" stop-color="#220E18" stop-opacity=".34"/><stop offset="1" stop-color="#220E18" stop-opacity="0"/></radialGradient>
+</defs></svg>
+
+<div class="intro" id="intro" aria-hidden="true"><div class="intro-in" id="introIn"></div></div>
+
+<header class="hdr" id="hdr">
+  <div class="hdr-in wrap">
+    <a class="logo" href="#top" id="logoTop" aria-label="DOM DROPS – zum Seitenanfang"></a>
+    <nav class="hdr-nav" aria-label="Hauptnavigation">
+      <a href="#shop" data-nav="shop">Shop</a><a href="#neu" data-nav="neu">Neuheiten</a><a href="#mix" data-nav="mix">Mix erstellen</a><a href="#club" data-nav="club">Stempelkarte</a><a href="#standort" data-nav="standort">Standort</a>
+    </nav>
+    <div class="hdr-act">
+      <button class="ib" type="button" id="btnSearch" aria-label="Suche öffnen" data-i="search"></button>
+      <button class="ib" type="button" id="btnFav" aria-label="Favoriten öffnen" data-i="heart"><span class="ib-n" id="favN" hidden>0</span></button>
+      <button class="ib" type="button" id="btnAcct" aria-label="Kundenkonto" data-i="user"><span class="acct-dot" id="acctDot" hidden></span></button>
+      <button class="ib ib-bag" type="button" id="btnBag" aria-label="Einkaufstüte öffnen" data-i="bag"><span class="ib-n" id="bagN">0</span></button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <!-- HERO -->
+  <section class="hero" id="top" aria-labelledby="heroH">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <a class="hero-loc hero-fade" href="#standort"><i data-i="pin"></i>Marktstraße 5 · Erfurt <span class="pulse" aria-hidden="true"></span></a>
+        <h1 class="hero-h" id="heroH"><span class="ln"><span>Dein Mix<b class="dot">.</b></span></span><span class="ln"><span>Dein Dom.</span></span></h1>
+        <p class="hero-p hero-fade d2">Entdecke internationale Süßigkeiten, exotische Getränke und Snacks aus aller Welt. Stell deine Tüte zusammen und hol sie direkt in Erfurt ab.</p>
+        <div class="hero-cta hero-fade d3">
+          <a class="btn btn-p" href="#shop" data-i-after="arrow">Jetzt Tüte packen</a>
+          <a class="btn" href="#mix">Mix entdecken</a>
+        </div>
+        <div class="hero-meta hero-fade d3"><span><i data-i="bag"></i>Click &amp; Collect am Dom</span><span><i data-i="tag"></i>10 % ab 15 € Warenwert</span><span><i data-i="star"></i>Stempelkarte</span></div>
+      </div>
+      <div class="stage hero-fade d2" id="stage" aria-roledescription="Produkt-Karussell" aria-label="Ausgewählte Produkte">
+        <div class="stage-blob"></div>
+        <span class="stage-sp" style="left:6%;top:16%;--d:-22;width:30px" data-sp></span>
+        <span class="stage-sp" style="left:80%;top:4%;--d:-30;width:22px;--dl:-1.2s" data-sp></span>
+        <span class="stage-sp" style="left:2%;top:62%;--d:-16;width:20px;--dl:-2s;color:var(--purple)" data-sp></span>
+        <span class="stage-sp" style="left:88%;top:58%;--d:-26;width:28px;--dl:-.6s;color:var(--cherry)" data-sp></span>
+        <div class="stage-bag" id="stageBag"><div class="hp-layer" id="hpLayer"></div></div>
+        <div class="stage-sticker" id="stageSticker"></div>
+        <div class="stage-dots" id="stageDots" aria-hidden="true"></div>
+        <span class="hint-swipe" aria-hidden="true"><i data-i="swipe"></i>Wischen</span>
+        <div class="stage-cap">
+          <button class="stage-nav" type="button" data-hero="-1" aria-label="Vorheriges Produkt" data-i="chevL"></button>
+          <button class="stage-label" type="button" id="stageLabel" aria-live="polite"><b></b><small></small></button>
+          <button class="stage-nav" type="button" data-hero="1" aria-label="Nächstes Produkt" data-i="chevR"></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="ticker" aria-hidden="true"><div class="ticker-tr" id="ticker"></div></div>
+
+  <!-- SHOP -->
+  <section class="sec shop" id="shop" aria-labelledby="shopH">
+    <div class="wrap">
+      <div class="sec-head" data-rv>
+        <span class="eb" style="color:var(--cherry)">Online-Shop · Click &amp; Collect</span>
+        <h2 class="h2" id="shopH">Was darf in<br>deine Tüte?</h2>
+        <p class="lead">Online stöbern, Tüte packen, im Laden am Dom abholen und vor Ort bezahlen. Ab 15 € Warenwert gibt’s automatisch 10 % Abholrabatt.</p>
+        <span class="demo-tag"><i data-i="info"></i>Sortiment, Preise und Verfügbarkeit sind Beispieldaten</span>
+      </div>
+      <div class="shop-bar" id="shopBar">
+        <div class="cats" id="cats" role="toolbar" aria-label="Kategorien"></div>
+        <div class="shop-tools">
+          <label class="search"><span class="sr">Produkte durchsuchen</span><i data-i="search"></i><input class="inp" id="q" type="search" placeholder="Suche: Melone, scharf, Japan …" autocomplete="off" enterkeyhint="search"><button class="clr" type="button" id="qClr" aria-label="Suche leeren" data-i="x" hidden></button></label>
+          <button class="btn-filter" type="button" id="btnFilter" aria-expanded="false" aria-controls="filters"><i data-i="sliders"></i><span>Filter</span><span class="fdot" id="fDot" hidden></span></button>
+        </div>
+        <div class="filters" id="filters" hidden>
+          <div class="field"><label for="fPrice">Preis bis</label><div class="range-row"><input type="range" id="fPrice" min="200" max="500" step="10" value="500"><output id="fPriceO" for="fPrice">5,00 €</output></div></div>
+          <div class="field"><label for="fCountry">Herkunft</label><select class="inp" id="fCountry"><option value="">Alle Länder</option></select></div>
+          <div class="field"><label for="fSort">Sortierung</label><select class="inp" id="fSort"><option value="feat">Empfohlen</option><option value="new">Neuheiten zuerst</option><option value="asc">Preis aufsteigend</option><option value="desc">Preis absteigend</option></select></div>
+          <button class="btn btn-sm btn-g f-reset" type="button" id="fReset">Filter zurücksetzen</button>
+        </div>
+      </div>
+      <div class="shop-info"><span id="count" aria-live="polite"></span><button class="link" type="button" id="resetAll" hidden>Alles zurücksetzen</button></div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <!-- NEUHEITEN -->
+  <section class="sec neu" id="neu" aria-labelledby="neuH">
+    <div class="wrap">
+      <div class="neu-head sec-head" data-rv>
+        <div style="display:grid;gap:1rem"><span class="eb">Neuheiten</span><h2 class="h2" id="neuH">Frisch am Dom<br>gelandet.</h2></div>
+        <div class="car-nav"><button type="button" data-car="-1" aria-label="Zurück" data-i="chevL"></button><button type="button" data-car="1" aria-label="Weiter" data-i="chevR"></button></div>
+      </div>
+      <div class="car" id="car" tabindex="0" aria-label="Neuheiten-Karussell"></div>
+      <div class="car-prog" aria-hidden="true"><i id="carProg"></i></div>
+    </div>
+  </section>
+
+  <!-- MIX -->
+  <section class="sec mix" id="mix" aria-labelledby="mixH">
+    <div class="wrap">
+      <div class="sec-head" data-rv>
+        <span class="eb" style="color:var(--yellow)">Mix-Builder</span>
+        <h2 class="h2" id="mixH">Deine Tüte.<br>Deine Regeln.</h2>
+        <p class="lead">Geschmack wählen, Budget festlegen – wir stellen einen passenden Mix aus dem Sortiment zusammen. Pfand und Abholrabatt sind schon eingerechnet.</p>
+      </div>
+      <div class="mix-grid">
+        <div class="mx-card" data-rv>
+          <div class="mx-step"><h3><i>1</i>Wähle deine Geschmacksrichtung</h3><div class="opt-row" id="mxFlavor" role="radiogroup" aria-label="Geschmacksrichtung"></div></div>
+          <div class="mx-step"><h3><i>2</i>Wähle dein Budget</h3>
+            <div class="opt-row" id="mxBudget" role="radiogroup" aria-label="Budget">
+              <button type="button" class="opt" role="radio" data-b="1000">10 €</button><button type="button" class="opt" role="radio" data-b="1500">15 €</button><button type="button" class="opt" role="radio" data-b="2000">20 €</button><button type="button" class="opt" role="radio" data-b="2500">25 €</button>
+              <label class="opt-custom"><span class="sr">Individueller Betrag in Euro</span><input id="mxCustom" type="number" inputmode="decimal" min="5" max="100" step="1" placeholder="Eigener"><span>€</span></label>
+            </div>
+          </div>
+          <div class="mx-step"><h3><i>3</i>Erstelle deinen Mix</h3>
+            <div class="mx-actions"><button class="btn btn-p" type="button" id="mxGo"><i data-i="sparkle"></i>Mix erstellen</button><button class="btn btn-g" type="button" id="mxLoadDom">DOM-MIX laden</button></div>
+          </div>
+          <div class="mx-res" id="mxRes" style="margin-top:1.4rem"></div>
+        </div>
+        <div class="mix-side">
+          <div class="mx-card dommix" data-rv style="--i:1">
+            <div class="dommix-h"><span class="eb" style="color:var(--cherry)">Vorbereiteter Mix</span><span class="tag">Beispiel</span></div>
+            <h3 class="h3" style="margin-top:.6rem">Der DOM-MIX</h3>
+            <div class="dommix-row" id="domRow"></div>
+            <div class="calc" id="domCalc"></div>
+            <div class="mx-actions" style="margin-top:1rem"><button class="btn btn-k" type="button" id="domTake">DOM-MIX übernehmen</button></div>
+          </div>
+          <div class="mx-card" id="mxSavedCard" data-rv style="--i:2" hidden>
+            <h3 style="font-weight:800;margin-bottom:.7rem">Gespeicherte Mixe</h3>
+            <ul class="mx-saved" id="mxSaved"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLUB -->
+  <section class="sec club" id="club" aria-labelledby="clubH">
+    <div class="wrap">
+      <div class="club-grid">
+        <div class="club-info" data-rv>
+          <span class="eb" style="color:var(--pink)">DOM DROPS CLUB</span>
+          <h2 class="h2" id="clubH">Sammeln.<br>Genießen.<br>Wiederkommen.</h2>
+          <p class="lead">Deine digitale Stempelkarte: Für jede abgeholte Bestellung ab 10 € Warenwert gibt’s einen Stempel. Nach sechs Stempeln wartet ein Gratis-Snack auf dich.</p>
+          <ul class="rules">
+            <li><i data-i="bag"></i><div><b>Ab 10 € ein Stempel</b><small>Zählt der Warenwert vor Abholrabatt, ohne Pfand – maximal ein Stempel pro Bestellung.</small></div></li>
+            <li><i data-i="check"></i><div><b>Erst bei Abholung</b><small>Der Stempel kommt, wenn der Laden die Abholung bestätigt – nicht schon bei der Reservierung.</small></div></li>
+            <li><i data-i="gift"></i><div><b>6 Stempel = Gratis-Snack</b><small>Wähle einen Snack bis 3 € und lös ihn bei deiner nächsten Abholung ein.</small></div></li>
+          </ul>
+          <div class="club-cta"><button class="btn btn-y" type="button" id="clubJoin">Club-Konto anlegen</button><button class="btn btn-g" type="button" id="clubShop">Zum Shop</button></div>
+        </div>
+        <div style="display:grid;gap:18px;--i:1" data-rv>
+          <div class="wallet"><div class="card3d" id="card3d"></div></div>
+          <div class="reward" id="reward" hidden></div>
+        </div>
+      </div>
+      <div class="again" id="again" hidden>
+        <h3 class="h3">Nochmal das Gleiche?</h3>
+        <p class="muted">Deine abgeholten Demo-Bestellungen – mit einem Klick wieder in der Tüte.</p>
+        <div class="again-list" id="againList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WUNSCHPRODUKTE -->
+  <section class="sec vote" id="wunsch" aria-labelledby="voteH">
+    <div class="wrap">
+      <div class="sec-head" data-rv>
+        <span class="eb" style="color:var(--purple)">Wunschprodukte</span>
+        <h2 class="h2" id="voteH">Was sollen wir als<br>Nächstes holen?</h2>
+        <p class="lead">Stimm ab, welcher Snack als Nächstes ins Regal am Dom soll. Eine Stimme pro Gerät.</p>
+      </div>
+      <div class="vote-grid" id="vote" role="group" aria-label="Abstimmung"></div>
+      <div class="vote-foot"><span id="voteTotal"></span><span class="demo-tag"><i data-i="info"></i>Abstimmungsergebnisse sind Demodaten</span></div>
+    </div>
+  </section>
+
+  <!-- STANDORT -->
+  <section class="sec loc" id="standort" aria-labelledby="locH">
+    <div class="wrap loc-grid">
+      <div class="map" data-rv id="map">
+        <svg class="ill" id="mapIll" viewBox="0 0 480 400" aria-hidden="true"></svg>
+        <div class="pin" id="pin">
+          <button class="pin-b" type="button" id="pinBtn" aria-expanded="false" aria-controls="pinTip" aria-label="Standort Vape am Dom anzeigen"></button>
+          <span class="pin-sh" aria-hidden="true"></span>
+          <div class="pin-tip" id="pinTip" role="tooltip"><b>Vape am Dom</b>Marktstraße 5 · 99084 Erfurt<br><a class="link" style="color:var(--yellow);min-height:36px" data-route target="_blank" rel="noopener noreferrer">Route öffnen →</a></div>
+        </div>
+      </div>
+      <div class="loc-card" data-rv style="--i:1">
+        <span class="eb" style="color:var(--cherry)">Standort &amp; Abholung</span>
+        <h2 class="h2" id="locH">Mitten in Erfurt.<br>Direkt am Dom.</h2>
+        <address class="addr">Vape am Dom<br>Marktstraße 5<br>99084 Erfurt</address>
+        <div class="hero-cta"><a class="btn btn-p" data-route target="_blank" rel="noopener noreferrer"><i data-i="route"></i>Route öffnen</a><a class="btn" href="#shop">Tüte packen</a></div>
+        <ul class="facts">
+          <li><i data-i="bag"></i><div><b>Click &amp; Collect</b><small>Online reservieren, Zeitfenster wählen, im Laden abholen.</small></div></li>
+          <li><i data-i="wallet"></i><div><b>Bezahlung vor Ort</b><small>Online wird nichts bezahlt – du zahlst bei der Abholung.</small></div></li>
+          <li><i data-i="qr"></i><div><b>Abholcode zeigen</b><small>Code oder QR auf deiner digitalen Abholkarte vorzeigen.</small></div></li>
+          <li><i data-i="clock"></i><div><b>Beispiel-Zeitfenster</b><small>Die Demo zeigt Abholzeiten von 12 bis 20 Uhr – keine echten Öffnungszeiten.</small></div></li>
+        </ul>
+        <div class="adult" role="note">
+          <h3><span>18+</span>Weiteres Sortiment vor Ort</h3>
+          <p>Vapes und alkoholischer Glühwein sind ausschließlich im Laden erhältlich. Abgabe nur an Personen ab 18 Jahren nach Altersprüfung mit Ausweis. Diese Artikel sind nicht online bestellbar und von Rabatten, Stempelkarte und Aktionen ausgeschlossen.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="ftr">
+  <div class="wrap">
+    <div class="ftr-big" aria-hidden="true">Dom <span>Drops</span></div>
+    <div class="ftr-grid">
+      <div><h4>Dein Mix. Dein Dom.</h4><p style="color:rgba(255,248,236,.72);max-width:28rem">DOM DROPS ist das Snack- und Getränke-Sortiment von Vape am Dom, Marktstraße 5, 99084 Erfurt. Internationale Süßigkeiten, exotische Drinks und Snacks – online reservieren, am Dom abholen.</p>
+        <button class="btn btn-shop" type="button" id="openAdmin"><i data-i="store"></i>Demo für den Laden</button></div>
+      <div><h4>Shop</h4><ul><li><a href="#shop">Alle Produkte</a></li><li><a href="#neu">Neuheiten</a></li><li><a href="#mix">Mix erstellen</a></li><li><a href="#club">Stempelkarte</a></li></ul></div>
+      <div><h4>Service</h4><ul><li><a href="#standort">Standort &amp; Abholung</a></li><li><button class="fb" type="button" data-open-acct>Kundenkonto</button></li><li><a data-route target="_blank" rel="noopener noreferrer">Route öffnen</a></li><li><a href="#wunsch">Wunschprodukte</a></li></ul></div>
+    </div>
+    <div class="ftr-note"><span>Präsentations-Prototyp · keine echten Bestellungen oder Zahlungen · alle Daten bleiben lokal auf diesem Gerät.</span><span>Sortiment, Preise und Bestände sind Beispieldaten.</span></div>
+  </div>
+</footer>
+
+<!-- Mobile Navigation -->
+<nav class="bnav" id="bnav" aria-label="Schnellnavigation">
+  <button class="bn" type="button" data-go="top" aria-current="true"><i data-i="home"></i>Start</button>
+  <button class="bn" type="button" data-go="shop"><i data-i="grid"></i>Shop</button>
+  <button class="bn" type="button" data-go="mix"><i data-i="sparkle"></i>Mix</button>
+  <button class="bn" type="button" data-go="club"><i data-i="star"></i>Club</button>
+  <button class="bn bn-bag" type="button" id="bnBag" aria-label="Tüte öffnen"><i data-i="bag"></i>Tüte<span class="ib-n" id="bnN" hidden>0</span></button>
+</nav>
+<div class="mbar" id="mbar" aria-hidden="true">
+  <i class="mbar-prog" id="mbarProg"></i>
+  <div class="mbar-thumbs" id="mbarThumbs"></div>
+  <div class="mbar-txt"><b id="mbarTot"></b><small id="mbarMsg"></small></div>
+  <button class="btn btn-p" type="button" id="mbarGo" tabindex="-1">Zur Tüte</button>
+</div>
+<button class="dock" type="button" id="dock" aria-label="Einkaufstüte öffnen">
+  <div class="bv" id="dockBag"></div>
+  <div class="dock-txt"><b id="dockTot"></b><small id="dockMsg"></small><span class="dock-bar"><i id="dockBar"></i></span></div>
+</button>
+
+<div class="sr" aria-live="polite" id="live"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- Produktdetail -->
+<dialog class="sheet" id="dlgProd" aria-labelledby="pdTitle">
+  <div class="sheet-in"><div class="grab" data-grab aria-hidden="true"></div>
+    <div class="sh-head" data-grab><span class="eb" id="pdKick" style="color:var(--cherry)"></span><button class="x" type="button" data-close aria-label="Schließen" data-i="x"></button></div>
+    <div class="sh-body" id="pdBody"></div>
+  </div>
+</dialog>
+
+<!-- Tüte & Checkout -->
+<dialog class="sheet side" id="dlgCart" aria-labelledby="cartTitle">
+  <div class="sheet-in"><div class="grab" data-grab aria-hidden="true"></div>
+    <div class="sh-head" data-grab><h2 id="cartTitle">Deine Tüte</h2><button class="x" type="button" data-close aria-label="Schließen" data-i="x"></button></div>
+    <ol class="steps" id="steps" aria-label="Bestellschritte"><li>Tüte</li><li>Abholung</li><li>Übersicht</li><li>Fertig</li></ol>
+    <div class="sh-body" id="cartBody"></div>
+    <div class="sh-foot" id="cartFoot"></div>
+  </div>
+</dialog>
+
+<!-- Favoriten -->
+<dialog class="sheet side" id="dlgFav" aria-labelledby="favTitle">
+  <div class="sheet-in"><div class="grab" data-grab aria-hidden="true"></div>
+    <div class="sh-head" data-grab><h2 id="favTitle">Favoriten</h2><button class="x" type="button" data-close aria-label="Schließen" data-i="x"></button></div>
+    <div class="sh-body" id="favBody"></div>
+    <div class="sh-foot" id="favFoot"></div>
+  </div>
+</dialog>
+
+<!-- Suche -->
+<dialog class="sheet srch" id="dlgSearch" aria-labelledby="srchTitle">
+  <div class="sheet-in"><div class="grab" data-grab aria-hidden="true"></div>
+    <div class="sh-head" data-grab><h2 id="srchTitle">Suche</h2><button class="x" type="button" data-close aria-label="Schließen" data-i="x"></button></div>
+    <div class="sh-body">
+      <label class="srch-in"><span class="sr">Suchbegriff</span><i data-i="search"></i><input class="inp" id="sq" type="search" placeholder="Was suchst du?" autocomplete="off" enterkeyhint="search"></label>
+      <div class="srch-res" id="sres" aria-live="polite"></div>
+    </div>
+  </div>
+</dialog>
+
+<!-- Bestätigung -->
+<dialog class="sheet cfm" id="dlgCfm" aria-labelledby="cfmTitle">
+  <div class="sheet-in"><div class="grab" data-grab aria-hidden="true"></div>
+    <div class="sh-head" data-grab><h2 id="cfmTitle">Bestätigen</h2><button class="x" type="button" data-close aria-label="Schließen" data-i="x"></button></div>
+    <div class="sh-body" id="cfmBody"></div>
+    <div class="sh-foot" id="cfmFoot"></div>
+  </div>
+</dialog>
+
+<!-- LIQUID-ANMELDUNG -->
+<dialog class="auth" id="dlgAuth" aria-labelledby="authTitle">
+  <div class="auth-shell" id="authShell" data-mode="login">
+    <button class="auth-x" type="button" data-close aria-label="Schließen" data-i="x"></button>
+    <div class="liq" id="liq">
+      <svg class="liq-svg" id="liqSvg" viewBox="0 0 140 100" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="lqA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF5C7A"/><stop offset=".5" stop-color="#D91E3A"/><stop offset="1" stop-color="#9B0F2B"/></linearGradient>
+          <radialGradient id="lqB" cx=".3" cy=".2" r=".9"><stop offset="0" stop-color="#FFBDD5" stop-opacity=".55"/><stop offset=".6" stop-color="#FFBDD5" stop-opacity="0"/></radialGradient>
+        </defs>
+        <path id="liqPath" fill="url(#lqA)"/><path id="liqGloss" fill="url(#lqB)"/>
+      </svg>
+      <div class="liq-balls" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <span class="liq-brand" id="liqBrand" aria-hidden="true"></span>
+      <div class="liq-copy" data-for="login">
+        <span class="liq-kicker">Neu im DOM DROPS CLUB?</span>
+        <h3>Konto <em>erstellen.</em></h3>
+        <p>Stempel sammeln, Bestellungen verfolgen und deine Lieblingssnacks mit einem Tipp nachbestellen.</p>
+        <button class="liq-btn" type="button" data-switch="reg">Konto erstellen <i data-i="arrow"></i></button>
+      </div>
+      <div class="liq-copy" data-for="reg">
+        <span class="liq-kicker">Schon dabei?</span>
+        <h3>Willkommen <em>zurück.</em></h3>
+        <p>Melde dich an – deine Stempelkarte und Abholcodes warten schon.</p>
+        <button class="liq-btn" type="button" data-switch="login"><i data-i="arrowL"></i> Zur Anmeldung</button>
+      </div>
+      <div class="liq-mhead" aria-hidden="true"><span class="liq-kicker" id="mKick">Schon dabei?</span><b id="mHead">Schön, dich zu sehen.</b></div>
+    </div>
+    <div class="auth-panes">
+      <section class="auth-pane" data-pane="login" aria-labelledby="authTitle">
+        <h2 id="authTitle" class="auth-h">Anmelden</h2>
+        <p class="auth-sub">Mit E-Mail und Passwort deines Demo-Kontos.</p>
+        <form class="form" id="formLogin" novalidate>
+          <div class="fl"><input id="liMail" type="email" autocomplete="email" inputmode="email" placeholder=" " required><label for="liMail">E-Mail-Adresse</label></div>
+          <div class="fl"><input id="liPw" type="password" autocomplete="current-password" placeholder=" " required><label for="liPw">Passwort</label><button class="eye" type="button" data-eye="liPw" aria-label="Passwort anzeigen" aria-pressed="false" data-i="eye"></button></div>
+          <p class="err" id="liErr" role="alert"></p>
+          <button class="btn btn-p btn-wide" type="submit">Anmelden</button>
+        </form>
+        <div class="or">oder</div>
+        <div class="demo-login"><span>Schnell vorführen: fertiges Demo-Konto mit Beispiel-Bestellungen.</span><button class="btn btn-sm" type="button" id="demoLogin">Demo-Konto</button></div>
+        <p class="auth-alt">Noch kein Konto? <button type="button" data-switch="reg">Jetzt registrieren</button></p>
+      </section>
+      <section class="auth-pane" data-pane="reg" aria-labelledby="authTitleReg">
+        <h2 id="authTitleReg" class="auth-h">Konto erstellen</h2>
+        <p class="auth-sub">In 30 Sekunden im Club. Gespeichert wird nur lokal auf diesem Gerät.</p>
+        <form class="form" id="formReg" novalidate>
+          <div class="fl"><input id="rgName" type="text" autocomplete="name" placeholder=" " maxlength="60" required><label for="rgName">Vor- und Nachname</label></div>
+          <div class="fl"><input id="rgMail" type="email" autocomplete="email" inputmode="email" placeholder=" " maxlength="120" required><label for="rgMail">E-Mail-Adresse</label></div>
+          <div class="fl"><input id="rgTel" type="tel" autocomplete="tel" inputmode="tel" placeholder=" " maxlength="24"><label for="rgTel">Handynummer (optional)</label></div>
+          <div class="fl"><input id="rgPw" type="password" autocomplete="new-password" placeholder=" " minlength="8" required><label for="rgPw">Passwort (mind. 8 Zeichen)</label><button class="eye" type="button" data-eye="rgPw" aria-label="Passwort anzeigen" aria-pressed="false" data-i="eye"></button></div>
+          <div class="pw-meter" aria-hidden="true"><i id="pwBar"></i></div><p class="pw-hint" id="pwHint" aria-live="polite"></p>
+          <label class="check"><input type="checkbox" id="rgPriv" required><span>Mir ist klar, dass dies eine Demo ist und meine Angaben nur lokal in diesem Browser gespeichert werden.</span></label>
+          <p class="err" id="rgErr" role="alert"></p>
+          <button class="btn btn-p btn-wide" type="submit">Konto erstellen</button>
+        </form>
+        <p class="auth-alt">Schon registriert? <button type="button" data-switch="login">Zur Anmeldung</button></p>
+      </section>
+    </div>
+  </div>
+  <svg class="flood" id="flood" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path id="floodPath" fill="url(#lqA)"/></svg>
+</dialog>
+
+<!-- Erfolg -->
+<div class="cele" id="cele" hidden role="status" aria-live="assertive">
+  <canvas id="celeFx" aria-hidden="true"></canvas>
+  <div class="cele-in">
+    <svg class="cele-check" viewBox="0 0 120 120" aria-hidden="true"><circle class="c1" cx="60" cy="60" r="52"/><circle class="c2" cx="60" cy="60" r="52"/><path class="ck" d="M38 62l15 15 30-33"/></svg>
+    <span class="cele-kick" id="celeKick"></span>
+    <h2 class="cele-h" id="celeH"></h2>
+    <p class="cele-p" id="celeP"></p>
+    <button class="btn btn-k" type="button" id="celeGo"><span>Weiter</span></button>
+  </div>
+</div>
+
+<!-- Kundenbereich -->
+<dialog class="acct" id="dlgAcct" aria-labelledby="acTitle">
+  <div class="acct-in">
+    <div class="ac-head"><span class="ac-av" id="acAv">D</span><div class="ac-t"><small id="acKick">DOM DROPS CLUB</small><b id="acTitle">Hallo!</b></div><button class="x" type="button" data-close aria-label="Schließen" data-i="x"></button></div>
+    <nav class="ac-nav" aria-label="Kundenbereich">
+      <button type="button" data-av="home" aria-current="true"><i data-i="home"></i>Übersicht</button>
+      <button type="button" data-av="orders"><i data-i="receipt"></i>Bestellungen<span class="ib-n" id="acOrdN" hidden></span></button>
+      <button type="button" data-av="favs"><i data-i="heart"></i>Favoriten</button>
+      <button type="button" data-av="profile"><i data-i="user"></i>Profil</button>
+    </nav>
+    <div class="ac-body" id="acBody"></div>
+  </div>
+</dialog>
+
+<!-- Händler-Dashboard -->
+<dialog class="adm" id="dlgAdm" aria-label="Händler-Dashboard">
+  <div class="adm-top"><span class="logo" id="admLogo"></span><span class="badge">Laden-Demo</span><span class="sp"></span><button class="btn" type="button" id="admBack"><i data-i="arrowL"></i>Zurück zum Shop</button></div>
+  <nav class="adm-side" id="admSide" aria-label="Dashboard-Navigation">
+    <button type="button" data-ap="overview" aria-current="true"><i data-i="grid"></i>Übersicht</button>
+    <button type="button" data-ap="orders"><i data-i="receipt"></i>Bestellungen<span class="ib-n" id="admOrdN" hidden></span></button>
+    <button type="button" data-ap="products"><i data-i="tag"></i>Produkte</button>
+    <button type="button" data-ap="stock"><i data-i="box"></i>Lagerbestand</button>
+    <button type="button" data-ap="club"><i data-i="star"></i>Kundenclub</button>
+    <button type="button" data-ap="stats"><i data-i="chart"></i>Statistiken</button>
+    <button type="button" data-ap="settings"><i data-i="gear"></i>Einstellungen</button>
+  </nav>
+  <div class="adm-main" id="admMain"></div>
+</dialog>
