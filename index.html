@@ -559,6 +559,82 @@ dialog.legal[open] { display: flex; flex-direction: column; animation: fade var(
 .arch > .ill, .st-small > .ill { will-change: transform; transform: scale(1.16); }
 img.ill { display: block; width: 100%; height: 100%; object-fit: cover; }
 
+/* ==========================================================================
+   SHOP · Sortiment, Warenkorb, Konto
+   ========================================================================== */
+.acct { position: relative; width: 44px; height: 44px; border-radius: 50%; display: inline-grid; place-items: center; border: 1px solid var(--line-strong); color: var(--ivory); background: rgba(9, 10, 12, .45); transition: border-color var(--d-ui) var(--ease-out), color var(--d-ui) var(--ease-out), transform 340ms var(--ease-expo); -webkit-tap-highlight-color: transparent; touch-action: manipulation; flex: none; }
+.acct svg { width: 20px; height: 20px; }
+.acct[data-in="1"] { color: var(--gold); border-color: rgba(197, 166, 117, .55); }
+.acct[data-in="1"]::after { content: ''; position: absolute; top: 8px; right: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 2px var(--obsidian); }
+@media (hover: hover) { .acct:hover { border-color: var(--gold); color: var(--gold); } }
+.topbar-right { gap: .8rem; }
+@media (min-width: 900px) { .topbar-right { gap: 1.2rem; } .nav-links { gap: 1.7rem; } }
+
+.sortiment { background: radial-gradient(120% 80% at 80% 0%, rgba(197, 166, 117, .07), transparent 60%), var(--obsidian); }
+.perk { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.4rem; padding: 1.1rem 1.4rem; border: 1px solid rgba(197, 166, 117, .4); border-radius: 14px; background: linear-gradient(90deg, rgba(197, 166, 117, .12), rgba(197, 166, 117, .03)); margin-bottom: clamp(1.4rem, 3vw, 2.2rem); }
+.perk b { font-family: var(--f-serif); font-style: italic; font-weight: 400; font-size: clamp(2rem, 5vw, 3rem); line-height: 1; color: var(--gold); }
+.perk p { color: #e4dfd2; font-size: .95rem; max-width: 40rem; }
+.chips { display: flex; gap: .5rem; overflow-x: auto; scrollbar-width: none; margin: 0 calc(var(--pad) * -1) clamp(1.2rem, 3vw, 2rem); padding: 2px var(--pad); }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex: none; min-height: 44px; padding: 0 1.1rem; border-radius: 999px; border: 1px solid var(--line-strong); font-size: .86rem; font-weight: 600; color: var(--silver); transition: all var(--d-ui) var(--ease-out); -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.chip[aria-pressed="true"] { background: var(--ivory); color: var(--obsidian); border-color: var(--ivory); }
+@media (hover: hover) { .chip:not([aria-pressed="true"]):hover { border-color: var(--gold); color: var(--gold); } }
+.shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: clamp(.8rem, 1.6vw, 1.2rem); }
+.pcard { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: .7rem; padding: 1.3rem; border: 1px solid var(--line); border-radius: 10px; background: var(--graphite); min-height: 210px; transition: border-color var(--d-ui) var(--ease-out), transform 520ms var(--ease-expo); }
+@media (hover: hover) { .pcard:hover { border-color: rgba(197, 166, 117, .45); transform: translateY(-3px); } }
+.pcard .cat { font-size: .66rem; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); font-weight: 600; }
+.pcard h3 { font-size: 1.25rem; line-height: 1.15; letter-spacing: -.02em; font-weight: 700; }
+.pcard p { color: var(--silver); font-size: .9rem; flex: 1; }
+.pcard .row { display: flex; align-items: center; justify-content: space-between; gap: .8rem; margin-top: auto; }
+.price { font-weight: 800; font-size: 1.15rem; letter-spacing: -.02em; }
+.btn-sm { min-height: 44px; padding: 0 1.1rem; font-size: .88rem; }
+.shop-empty { display: grid; gap: 1.2rem; }
+.cat-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: .8rem; }
+.cat-cards li { padding: 1.2rem 1.3rem; border: 1px solid var(--line); border-radius: 10px; background: var(--graphite); font-family: var(--f-serif); font-style: italic; font-size: 1.5rem; line-height: 1.15; }
+.age-tag { font-size: .62rem; letter-spacing: .14em; border: 1px solid var(--line-strong); border-radius: 999px; padding: .15rem .5rem; color: var(--silver); font-weight: 700; }
+
+.cart-fab { position: fixed; z-index: 65; right: 14px; bottom: calc(var(--tab-h) + var(--safe-b) + 26px); display: inline-flex; align-items: center; gap: .7rem; min-height: 54px; padding: 0 1.2rem 0 1rem; border-radius: 999px; background: var(--gold); color: var(--obsidian); font-weight: 700; font-size: .92rem; box-shadow: 0 18px 36px -12px rgba(0, 0, 0, .75), 0 0 0 1px rgba(9, 10, 12, .4); transform: translate3d(0, 0, 0); transition: transform 520ms var(--ease-expo), opacity var(--d-ui) var(--ease-out); -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.cart-fab[hidden] { display: none; }
+.cart-fab svg { width: 20px; height: 20px; }
+.cart-fab .n { min-width: 1.5rem; height: 1.5rem; padding: 0 .35rem; border-radius: 999px; background: var(--obsidian); color: var(--gold); display: inline-grid; place-items: center; font-size: .78rem; }
+.cart-fab.bump { animation: bump 520ms var(--ease-expo); }
+@keyframes bump { 0% { transform: scale(1); } 35% { transform: scale(1.12); } 100% { transform: scale(1); } }
+@media (min-width: 900px) { .cart-fab { right: 28px; bottom: 28px; } }
+
+dialog.shop-dlg { width: min(560px, calc(100% - 1.4rem)); }
+.form { display: grid; gap: 1rem; }
+.field { display: grid; gap: .4rem; }
+.field label, .field .lbl { font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; color: var(--silver); font-weight: 600; }
+.field input, .field select, .field textarea { width: 100%; min-height: 50px; padding: .8rem 1rem; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--obsidian); color: var(--ivory); font: inherit; font-size: 1rem; transition: border-color var(--d-ui) var(--ease-out), box-shadow var(--d-ui) var(--ease-out); }
+.field textarea { min-height: 84px; resize: vertical; }
+.field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(197, 166, 117, .22); }
+.check { display: grid; grid-template-columns: auto 1fr; gap: .8rem; align-items: start; font-size: .88rem; color: #d9d5cb; }
+.check input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--gold); }
+.check a, .check button { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 14px; background: var(--obsidian); border: 1px solid var(--line); }
+.seg button { min-height: 44px; border-radius: 11px; font-weight: 600; font-size: .9rem; color: var(--silver); transition: all var(--d-ui) var(--ease-out); }
+.seg button[aria-selected="true"] { background: var(--graphite); color: var(--ivory); box-shadow: inset 0 0 0 1px rgba(197, 166, 117, .35); }
+.err { color: #f0a79b; font-size: .9rem; min-height: 1.2em; }
+.ok { color: #8fd0a5; font-size: .9rem; }
+.cart-line { display: grid; grid-template-columns: 1fr auto; gap: .2rem 1rem; padding: .9rem 0; border-bottom: 1px solid var(--line); align-items: center; }
+.cart-line b { font-weight: 600; }
+.qty { display: inline-flex; align-items: center; gap: .2rem; border: 1px solid var(--line-strong); border-radius: 999px; }
+.qty button { width: 40px; height: 40px; font-size: 1.2rem; display: grid; place-items: center; border-radius: 50%; }
+.qty span { min-width: 1.6rem; text-align: center; font-weight: 700; }
+.sum { display: grid; gap: .45rem; padding-top: 1rem; font-size: .95rem; }
+.sum div { display: flex; justify-content: space-between; gap: 1rem; color: #d9d5cb; }
+.sum .disc { color: var(--gold); }
+.sum .tot { color: var(--ivory); font-size: 1.25rem; font-weight: 800; letter-spacing: -.02em; padding-top: .6rem; border-top: 1px solid var(--line); }
+.ord { padding: 1rem 0; border-bottom: 1px solid var(--line); display: grid; gap: .35rem; }
+.ord .h { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font-weight: 700; }
+.badge { display: inline-flex; align-items: center; min-height: 26px; padding: 0 .7rem; border-radius: 999px; font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; border: 1px solid var(--line-strong); color: var(--silver); }
+.badge[data-s="neu"] { color: var(--gold); border-color: rgba(197, 166, 117, .5); }
+.badge[data-s="freigegeben"], .badge[data-s="bereit"] { color: #8fd0a5; border-color: rgba(143, 208, 165, .5); }
+.badge[data-s="abgelehnt"], .badge[data-s="storniert"] { color: #f0a79b; border-color: rgba(240, 167, 155, .45); }
+.legal-b .muted { color: var(--silver); }
+.linkbtn { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; font-weight: 600; min-height: 44px; }
+
+@media (max-width: 379px) { .status--top { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   html.js { scroll-behavior: auto; }
   .js .rv, .js .mask .ln > span, .js .clip, [data-hero], .layer { transition: none !important; transform: none !important; opacity: 1 !important; clip-path: none !important; }
@@ -599,11 +675,13 @@ img.ill { display: block; width: 100%; height: 100%; object-fit: cover; }
           <li><a href="#standort" data-nav="standort">Standort</a></li>
           <li><a href="#einblicke" data-nav="einblicke">Einblicke</a></li>
           <li><a href="#kiosk" data-nav="kiosk">Kiosk</a></li>
+          <li><a href="#sortiment" data-nav="sortiment">Sortiment</a></li>
           <li><a href="#zeiten" data-nav="zeiten">Öffnungszeiten</a></li>
           <li><a href="#anfahrt" data-nav="anfahrt">Anfahrt</a></li>
         </ul>
       </nav>
       <span class="clock clock--top" aria-hidden="true">Erfurt <b data-clock>––:––</b></span>
+      <button class="acct" id="acctBtn" type="button" data-press aria-label="Konto – anmelden oder registrieren" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20c.9-3.6 3.9-5.4 7.5-5.4s6.6 1.8 7.5 5.4"/></svg></button>
       <button class="status status--top" type="button" data-open-hours data-press data-state="closed" aria-label="Öffnungszeiten anzeigen"><span class="dot" aria-hidden="true"></span><span class="st-long" data-status-text>Öffnungszeiten</span><span class="st-short" data-status-short>Zeiten</span></button>
     </div>
   </div>
@@ -1010,11 +1088,28 @@ img.ill { display: block; width: 100%; height: 100%; object-fit: cover; }
   </div>
 </section>
 
-<!-- SECTION 05 · ÖFFNUNGSZEITEN -->
+<!-- SECTION 06 · SORTIMENT -->
+<section id="sortiment" class="sec sortiment" aria-labelledby="h-sort">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <span class="eyebrow rv">06 — Sortiment</span>
+        <h2 class="h2 mask" id="h-sort"><span class="ln"><span style="--i:0">Vorbestellen, <em>abholen.</em></span></span></h2>
+      </div>
+      <p class="lead rv" style="--d:140;max-width:30rem">Online vorbestellen, im Laden in der Marktstraße 5 abholen und bezahlen. Mit Konto geht es besonders schnell.</p>
+    </div>
+    <div class="perk rv" id="perk" hidden><b id="perkPct">10 %</b><p>Abholrabatt auf Kiosk-Artikel bei Online-Vorbestellung. Bezahlung vor Ort. Altersbeschränkte Artikel sind vom Rabatt ausgenommen.</p></div>
+    <div class="chips rv" id="chips" role="group" aria-label="Kategorie filtern" hidden></div>
+    <div id="shopGrid" class="shop-grid" aria-live="polite"></div>
+  </div>
+</section>
+
+
+<!-- SECTION 07 · ÖFFNUNGSZEITEN -->
 <section id="zeiten" class="sec zeiten" aria-labelledby="h-zeiten">
   <div class="wrap h-grid">
     <div class="h-now">
-      <span class="eyebrow rv">06 — Öffnungszeiten</span>
+      <span class="eyebrow rv">07 — Öffnungszeiten</span>
       <h2 class="h2 rv" id="h-zeiten" style="--d:80"><span class="state" data-hours-title>Öffnungs&shy;<em>zeiten</em></span></h2>
       <p class="h-next rv" style="--d:140" data-hours-next aria-live="polite">Die aktuellen Öffnungszeiten findest du in der Liste.</p>
       <div class="tl rv" style="--d:200" aria-hidden="true">
@@ -1035,7 +1130,7 @@ img.ill { display: block; width: 100%; height: 100%; object-fit: cover; }
 <!-- SECTION 06 · INTERAKTIVER STANDORT -->
 <section id="anfahrt" class="sec anfahrt" aria-labelledby="h-anf">
   <div class="wrap">
-    <span class="eyebrow rv">07 — Anfahrt</span>
+    <span class="eyebrow rv">08 — Anfahrt</span>
     <h2 class="h2 mask" id="h-anf" style="margin:1.2rem 0 clamp(2rem,4vw,3.4rem)"><span class="ln"><span style="--i:0">So findest du <em>uns.</em></span></span></h2>
     <div class="map-wrap rv" id="mapWrap" data-fit-root>
       <div data-fit="plan" data-focus="800 800" data-shift="0 0" data-shift-p="0 0" style="position:absolute;inset:0"><svg class="plan mapplan" viewBox="0 0 1600 1600" preserveAspectRatio="none" aria-hidden="true" focusable="false">
@@ -1093,6 +1188,47 @@ img.ill { display: block; width: 100%; height: 100%; object-fit: cover; }
   <a class="tab" href="#anfahrt" data-tab="3" data-press><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c-4-5-6.5-8-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 13 16 16 12 21z"/><circle cx="12" cy="9.8" r="2.3"/></svg><span>Standort</span></a>
 </nav>
 
+<!-- SHOP: Warenkorb, Anmeldung, Konto -->
+<button class="cart-fab" id="cartFab" type="button" hidden data-press aria-haspopup="dialog">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11H6.2zM9 8V6.5a3 3 0 0 1 6 0V8"/></svg>
+  <span>Warenkorb</span><span class="n" id="cartN">0</span><span id="cartSum"></span>
+</button>
+
+<dialog class="legal shop-dlg" id="dlgCart" aria-labelledby="tCart">
+  <div class="legal-h"><h2 id="tCart">Warenkorb</h2><button class="round" type="button" data-close aria-label="Schließen" data-press><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div>
+  <div class="legal-b" id="cartBody"></div>
+</dialog>
+
+<dialog class="legal shop-dlg" id="dlgAuth" aria-labelledby="tAuth">
+  <div class="legal-h"><h2 id="tAuth">Konto</h2><button class="round" type="button" data-close aria-label="Schließen" data-press><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div>
+  <div class="legal-b">
+    <div class="seg" role="tablist" aria-label="Anmelden oder registrieren"><button type="button" role="tab" id="tabLogin" aria-selected="true" data-press>Anmelden</button><button type="button" role="tab" id="tabReg" aria-selected="false" data-press>Registrieren</button></div>
+    <form class="form" id="formLogin" novalidate>
+      <div class="field"><label for="liMail">E-Mail</label><input id="liMail" type="email" autocomplete="email" inputmode="email" required></div>
+      <div class="field"><label for="liPw">Passwort</label><input id="liPw" type="password" autocomplete="current-password" required></div>
+      <p class="err" id="liErr" role="alert"></p>
+      <button class="btn btn-gold" type="submit" data-press>Anmelden</button>
+    </form>
+    <form class="form" id="formReg" novalidate hidden>
+      <div class="field"><label for="rgName">Name</label><input id="rgName" type="text" autocomplete="name" required maxlength="80"></div>
+      <div class="field"><label for="rgMail">E-Mail</label><input id="rgMail" type="email" autocomplete="email" inputmode="email" required></div>
+      <div class="field"><label for="rgTel">Telefonnummer</label><input id="rgTel" type="tel" autocomplete="tel" inputmode="tel" placeholder="+49 …" required></div>
+      <div class="field"><label for="rgPw">Passwort (mindestens 8 Zeichen)</label><input id="rgPw" type="password" autocomplete="new-password" minlength="8" required></div>
+      <label class="check"><input type="checkbox" id="rgAge"><span>Ich bin mindestens 18 Jahre alt. (Nur nötig für altersbeschränkte Artikel; der Ausweis wird bei Abholung geprüft.)</span></label>
+      <label class="check"><input type="checkbox" id="rgPriv" required><span>Ich habe die <button type="button" data-legal-open="datenschutz">Datenschutzhinweise</button> gelesen. Meine Daten werden zur Bestellabwicklung gespeichert.</span></label>
+      <label class="check"><input type="checkbox" id="rgMk"><span>Optional: Ich möchte Infos zu Aktionen per E-Mail oder SMS erhalten. Widerruf jederzeit möglich.</span></label>
+      <p class="err" id="rgErr" role="alert"></p>
+      <button class="btn btn-gold" type="submit" data-press>Konto erstellen</button>
+    </form>
+  </div>
+</dialog>
+
+<dialog class="legal shop-dlg" id="dlgAcct" aria-labelledby="tAcct">
+  <div class="legal-h"><h2 id="tAcct">Mein Konto</h2><button class="round" type="button" data-close aria-label="Schließen" data-press><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div>
+  <div class="legal-b" id="acctBody"></div>
+</dialog>
+
+
 <!-- BOTTOM SHEET -->
 <div class="scrim" id="scrim" aria-hidden="true"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1">
@@ -1132,7 +1268,7 @@ img.ill { display: block; width: 100%; height: 100%; object-fit: cover; }
 <dialog class="legal" id="dlgDatenschutz" aria-labelledby="tDs">
   <div class="legal-h"><h2 id="tDs">Datenschutz</h2><button class="round" type="button" data-close aria-label="Schließen" data-press><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div>
   <div class="legal-b">
-    <p>Diese Seite lädt keine externen Ressourcen, setzt keine Cookies und verwendet keine Analyse- oder Tracking-Dienste. Im Browser wird lediglich lokal gespeichert, ob die kurze Intro-Animation bereits gezeigt wurde.</p>
+    <p>Diese Seite setzt keine Cookies und verwendet keine Analyse- oder Tracking-Dienste. Im lokalen Speicher des Browsers werden nur technisch notwendige Angaben abgelegt: ob die Intro-Animation gezeigt wurde, der Warenkorb und – nach Anmeldung – die Sitzung.</p><p><b>Konto und Vorbestellung.</b> Bei der Registrierung speichern wir Name, E-Mail-Adresse, Telefonnummer, optional die Altersangabe und die Einwilligung zu Aktionsinfos sowie deine Bestellungen, um Vorbestellungen abzuwickeln und dich über den Bestellstatus (E-Mail/SMS) zu informieren. Die Daten werden in einer Datenbank bei Supabase (Region EU, Frankfurt) verarbeitet. Aktionsinfos erhältst du nur mit deiner Einwilligung, Widerruf jederzeit.</p>
     <p>Beim Öffnen externer Links (Google Maps, Apple Maps, Instagram, Google-Unternehmensprofil) gelten die Datenschutzbestimmungen der jeweiligen Anbieter.</p>
     <span class="todo">Vor Veröffentlichung zu ergänzen: verantwortliche Stelle, Kontaktdaten, Hosting-Anbieter, Betroffenenrechte und ggf. Datenschutzbeauftragte.</span>
   </div>
@@ -1623,7 +1759,7 @@ const Scroll = (() => {
    ========================================================================== */
 const Nav = (() => {
   let tabbar, ind, topbar, tabs = [], links = [], secs = [], active = -1, hideAcc = 0, offsets = [], idleT = 0;
-  const MAP = [['start', 0], ['reise', 0], ['standort', 0], ['einblicke', 1], ['kiosk', 1], ['zeiten', 2], ['anfahrt', 3], ['footer', 3]];
+  const MAP = [['start', 0], ['reise', 0], ['standort', 0], ['einblicke', 1], ['kiosk', 1], ['sortiment', 1], ['zeiten', 2], ['anfahrt', 3], ['footer', 3]];
   function init() {
     tabbar = $('#tabbar'); ind = $('#tabInd'); topbar = $('#topbar');
     tabs = $$('.tab'); links = $$('.nav-links a');
@@ -2112,6 +2248,248 @@ const Fx = (() => {
   return { init, update };
 })();
 
+/* Schlanker Supabase-Client (REST + Auth), ohne Bibliothek. Der Schlüssel ist der öffentliche Anon-Key; Zugriff regelt Row Level Security. */
+const VADB = (() => {
+  const URL_ = 'https://ausqirgaghwsnupfoeuv.supabase.co';
+  const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF1c3FpcmdhZ2h3c251cGZvZXV2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNTU5OTQsImV4cCI6MjExMjczMTk5NH0.jZYdZWiQqlUX9PZUEKopVz-nfYQJIhYAg3gVYpCmOaM';
+  const LS = 'vad-auth-v1';
+  let sess = null; try { sess = JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) {}
+  const subs = new Set();
+  const save = (s) => { sess = s; try { if (s) localStorage.setItem(LS, JSON.stringify(s)); else localStorage.removeItem(LS); } catch (e) {} subs.forEach((f) => f(sess)); };
+  const DE = [
+    [/invalid login credentials/i, 'E-Mail oder Passwort stimmt nicht.'],
+    [/already registered|already been registered/i, 'Diese E-Mail ist bereits registriert. Bitte anmelden.'],
+    [/password should be at least|weak password/i, 'Das Passwort ist zu kurz (mindestens 8 Zeichen).'],
+    [/unable to validate email|invalid.*email/i, 'Bitte eine gültige E-Mail-Adresse eingeben.'],
+    [/rate limit|too many/i, 'Zu viele Versuche. Bitte kurz warten.'],
+    [/Failed to fetch|NetworkError|Load failed/i, 'Keine Verbindung. Bitte später erneut versuchen.']
+  ];
+  const nice = (m) => { for (const [re, t] of DE) if (re.test(m)) return t; return m || 'Unbekannter Fehler.'; };
+  async function raw(path, opt = {}) {
+    const h = { apikey: KEY, 'Content-Type': 'application/json', ...(opt.headers || {}) };
+    h.Authorization = 'Bearer ' + (opt.anon ? KEY : (await token()) || KEY);
+    let res;
+    try { res = await fetch(URL_ + path, { method: opt.method || 'GET', headers: h, body: opt.body === undefined ? undefined : JSON.stringify(opt.body) }); }
+    catch (e) { throw new Error(nice(String(e && e.message || e))); }
+    const txt = await res.text(); let data = null; try { data = txt ? JSON.parse(txt) : null; } catch (e) { data = txt; }
+    if (!res.ok) throw new Error(nice((data && (data.message || data.msg || data.error_description || data.error)) || res.statusText));
+    return data;
+  }
+  async function refresh() {
+    if (!sess || !sess.refresh_token) { save(null); return; }
+    try {
+      const d = await raw('/auth/v1/token?grant_type=refresh_token', { method: 'POST', anon: true, body: { refresh_token: sess.refresh_token } });
+      save({ access_token: d.access_token, refresh_token: d.refresh_token, expires_at: d.expires_at || Math.floor(Date.now() / 1000) + d.expires_in, user: d.user });
+    } catch (e) { save(null); }
+  }
+  async function token() { if (!sess) return null; if (sess.expires_at * 1000 - Date.now() < 60000) await refresh(); return sess ? sess.access_token : null; }
+  const keep = (d) => { if (!d || !d.access_token) return d; save({ access_token: d.access_token, refresh_token: d.refresh_token, expires_at: d.expires_at || Math.floor(Date.now() / 1000) + d.expires_in, user: d.user }); return d; };
+  return {
+    get user() { return sess ? sess.user : null; },
+    get signedIn() { return !!sess; },
+    onChange(f) { subs.add(f); return () => subs.delete(f); },
+    async signUp(email, password, data) { const d = await raw('/auth/v1/signup', { method: 'POST', anon: true, body: { email, password, data } }); if (!d.access_token) throw new Error('Registrierung angelegt – bitte E-Mail bestätigen und anmelden.'); return keep(d); },
+    async signIn(email, password) { return keep(await raw('/auth/v1/token?grant_type=password', { method: 'POST', anon: true, body: { email, password } })); },
+    async signOut() { try { await raw('/auth/v1/logout', { method: 'POST' }); } catch (e) {} save(null); },
+    select(table, query = '') { return raw('/rest/v1/' + table + (query ? '?' + query : '')); },
+    insert(table, row) { return raw('/rest/v1/' + table, { method: 'POST', headers: { Prefer: 'return=representation' }, body: row }); },
+    patch(table, query, row) { return raw('/rest/v1/' + table + '?' + query, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: row }); },
+    remove(table, query) { return raw('/rest/v1/' + table + '?' + query, { method: 'DELETE' }); },
+    rpc(name, args = {}) { return raw('/rest/v1/rpc/' + name, { method: 'POST', body: args }); },
+    fn(name, body = {}) { return raw('/functions/v1/' + name, { method: 'POST', body }); }
+  };
+})();
+
+/* ==========================================================================
+   SHOP · Katalog, Warenkorb, Konto, Bestellung (Backend: Supabase, siehe VADB)
+   ========================================================================== */
+const Shop = (() => {
+  const eur = (c) => (c / 100).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const CAT = { eis: 'Eis', softeis: 'Softeis', getraenke: 'Getränke', snacks: 'Snacks', sonstiges: 'Weiteres' };
+  const STATUS = { neu: 'In Prüfung', freigegeben: 'Bestätigt', bereit: 'Abholbereit', abgeholt: 'Abgeholt', abgelehnt: 'Abgelehnt', storniert: 'Storniert' };
+  const PHONE = /^\+?[0-9][0-9 ()/.-]{5,19}$/;
+  let settings = { pickup_discount_percent: 0, restricted_enabled: false, shop_open: true, min_prep_minutes: 20 };
+  let products = [], cart = {}, filter = 'alle', loaded = false, after = null, isAdmin = false, lastOrder = null;
+  const LSC = 'vad-cart-v1';
+  try { cart = JSON.parse(localStorage.getItem(LSC) || '{}') || {}; } catch (e) { cart = {}; }
+  const saveCart = () => { try { localStorage.setItem(LSC, JSON.stringify(cart)); } catch (e) {} };
+  const byId = (id) => products.find((p) => p.id === id);
+  const lines = () => Object.entries(cart).map(([id, q]) => ({ p: byId(id), q })).filter((l) => l.p && l.q > 0);
+  function totals() {
+    const L = lines(); let sub = 0, subD = 0;
+    L.forEach(({ p, q }) => { sub += p.price_cents * q; if (!p.restricted) subD += p.price_cents * q; });
+    const disc = Math.round(subD * (Number(settings.pickup_discount_percent) || 0) / 100);
+    return { sub, disc, total: sub - disc, count: L.reduce((a, l) => a + l.q, 0), restricted: L.some((l) => l.p.restricted) };
+  }
+
+  /* ---------- Dialoge ---------- */
+  function open(d) {
+    $$('dialog.shop-dlg[open]').forEach((x) => { if (x !== d) x.close(); });
+    if (d.open) return;
+    Lock.on(); d.showModal();
+    d.addEventListener('close', () => Lock.off(), { once: true });
+  }
+  const close = (d) => { if (d.open) d.close(); };
+
+  /* ---------- Katalog ---------- */
+  function renderPerk() {
+    const pct = Number(settings.pickup_discount_percent) || 0;
+    const perk = $('#perk'); perk.hidden = pct <= 0 || !products.length;
+    $('#perkPct').textContent = String(pct).replace('.', ',') + ' %';
+  }
+  function renderCatalog() {
+    const grid = $('#shopGrid'), chips = $('#chips');
+    renderPerk();
+    if (!products.length) {
+      chips.hidden = true;
+      grid.innerHTML = '<div class="shop-empty"><ul class="cat-cards"><li>Italienisches Eis</li><li>Softeis</li><li>Kalte Mixgetränke</li><li>Amerikanische Drinks</li><li>Internationale Snacks</li></ul><p class="muted">' + (loaded ? 'Die Online-Vorbestellung startet, sobald Artikel und Preise freigegeben sind. Bis dahin: einfach im Laden vorbeikommen.' : 'Sortiment wird geladen …') + '</p></div>';
+      return;
+    }
+    const cats = ['alle', ...new Set(products.map((p) => p.category))];
+    chips.hidden = cats.length < 3;
+    chips.innerHTML = cats.map((c) => `<button type="button" class="chip" data-cat="${c}" aria-pressed="${c === filter}">${c === 'alle' ? 'Alle' : CAT[c] || c}</button>`).join('');
+    const list = products.filter((p) => filter === 'alle' || p.category === filter);
+    grid.innerHTML = list.map((p) => `<article class="pcard rv is-in"><span class="cat">${esc(CAT[p.category] || p.category)}${p.restricted ? ' <span class="age-tag">AB 18</span>' : ''}</span><h3>${esc(p.name)}</h3><p>${esc(p.description || '')}</p><div class="row"><span class="price">${eur(p.price_cents)}</span><button class="btn btn-ghost btn-sm" type="button" data-add="${p.id}" data-press aria-label="${esc(p.name)} in den Warenkorb">Hinzufügen</button></div></article>`).join('');
+  }
+  async function loadCatalog() {
+    try {
+      const [st, pr] = await Promise.all([VADB.select('settings'), VADB.select('products', 'select=id,name,description,category,price_cents,restricted&order=sort.asc,name.asc')]);
+      st.forEach((r) => { settings[r.key] = r.value; });
+      products = pr; loaded = true;
+      Object.keys(cart).forEach((id) => { if (!byId(id)) delete cart[id]; });
+      saveCart();
+    } catch (e) { loaded = true; }
+    renderCatalog(); renderFab();
+  }
+
+  /* ---------- Warenkorb ---------- */
+  function renderFab() {
+    const t = totals(), fab = $('#cartFab');
+    fab.hidden = t.count === 0;
+    $('#cartN').textContent = t.count; $('#cartSum').textContent = eur(t.total);
+  }
+  function add(id) {
+    cart[id] = Math.min(20, (cart[id] || 0) + 1); saveCart(); renderFab();
+    const f = $('#cartFab'); f.classList.remove('bump'); void f.offsetWidth; f.classList.add('bump');
+    Toast.show('Zum Warenkorb hinzugefügt');
+  }
+  function slots() {
+    const prep = Number(settings.min_prep_minutes) || 20, out = [];
+    const start = new Date(Date.now() + prep * 60000); start.setSeconds(0, 0);
+    start.setMinutes(Math.ceil(start.getMinutes() / 15) * 15);
+    const fmt = new Intl.DateTimeFormat('de-DE', { timeZone: CONFIG.timezone, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+    for (let t = start.getTime(); out.length < 16 && t < Date.now() + 48 * 3600000; t += 30 * 60000) {
+      const st = Hours.status(new Date(t));
+      if (st.open && st.closesIn >= 15) out.push({ v: new Date(t).toISOString(), l: fmt.format(new Date(t)) + ' Uhr' });
+    }
+    return out;
+  }
+  function renderCart() {
+    const body = $('#cartBody'), L = lines(), t = totals();
+    if (!L.length) { body.innerHTML = '<p class="muted">Dein Warenkorb ist leer.</p><button class="btn btn-ghost" type="button" data-close-cart data-press>Zum Sortiment</button>'; return; }
+    const pct = Number(settings.pickup_discount_percent) || 0, sl = slots();
+    body.innerHTML = L.map(({ p, q }) => `<div class="cart-line"><b>${esc(p.name)}</b><span class="price">${eur(p.price_cents * q)}</span><span class="muted">${eur(p.price_cents)} je Stück${p.restricted ? ' · ab 18' : ''}</span><span class="qty"><button type="button" data-dec="${p.id}" aria-label="Weniger">−</button><span>${q}</span><button type="button" data-inc="${p.id}" aria-label="Mehr">+</button></span></div>`).join('')
+      + `<div class="sum"><div><span>Zwischensumme</span><span>${eur(t.sub)}</span></div>${t.disc > 0 ? `<div class="disc"><span>Abholrabatt ${String(pct).replace('.', ',')} %</span><span>−${eur(t.disc)}</span></div>` : ''}<div class="tot"><span>Gesamt (Zahlung bei Abholung)</span><span>${eur(t.total)}</span></div></div>`
+      + `<form class="form" id="formOrder" novalidate><div class="field"><label for="ordTime">Abholzeit</label><select id="ordTime"><option value="">So schnell wie möglich (ca. ${Number(settings.min_prep_minutes) || 20} Min.)</option>${sl.map((s) => `<option value="${s.v}">${esc(s.l)}</option>`).join('')}</select></div><div class="field"><label for="ordNote">Anmerkung (optional)</label><textarea id="ordNote" maxlength="300"></textarea></div>${t.restricted ? '<p class="muted">Enthält altersbeschränkte Artikel: Bitte Ausweis zur Abholung mitbringen (ab 18).</p>' : ''}<p class="err" id="ordErr" role="alert"></p><button class="btn btn-gold" type="submit" data-press>${VADB.signedIn ? 'Verbindlich vorbestellen' : 'Anmelden und vorbestellen'}</button><p class="muted small">Wir prüfen deine Bestellung und bestätigen sie per E-Mail und SMS. Erst dann ist sie verbindlich angenommen.</p></form>`;
+  }
+  function openCart() { renderCart(); open($('#dlgCart')); }
+  async function placeOrder(e) {
+    e.preventDefault();
+    if (!VADB.signedIn) { after = openCart; openAuth('reg'); return; }
+    const btn = e.target.querySelector('button[type=submit]'), err = $('#ordErr'); btn.disabled = true; err.textContent = '';
+    try {
+      const items = lines().map((l) => ({ product_id: l.p.id, qty: l.q }));
+      const t = $('#ordTime').value || null, note = $('#ordNote').value.trim() || null;
+      await VADB.rpc('place_order', { p_items: items, p_pickup_at: t, p_note: note });
+      cart = {}; saveCart(); renderFab(); close($('#dlgCart'));
+      lastOrder = true; Toast.show('Bestellung eingegangen'); openAccount();
+    } catch (ex) { err.textContent = ex.message; btn.disabled = false; }
+  }
+
+  /* ---------- Anmeldung ---------- */
+  function openAuth(mode) { setMode(mode || 'login'); open($('#dlgAuth')); }
+  function setMode(m) {
+    const reg = m === 'reg';
+    $('#formLogin').hidden = reg; $('#formReg').hidden = !reg;
+    $('#tabLogin').setAttribute('aria-selected', String(!reg)); $('#tabReg').setAttribute('aria-selected', String(reg));
+    $('#liErr').textContent = ''; $('#rgErr').textContent = '';
+  }
+  async function afterLogin() {
+    close($('#dlgAuth'));
+    const cb = after; after = null; refreshUI();
+    if (cb) cb(); else openAccount();
+  }
+  async function doLogin(e) {
+    e.preventDefault(); const err = $('#liErr'); err.textContent = '';
+    const mail = $('#liMail').value.trim(), pw = $('#liPw').value;
+    if (!mail || !pw) { err.textContent = 'Bitte E-Mail und Passwort eingeben.'; return; }
+    const b = e.target.querySelector('button[type=submit]'); b.disabled = true;
+    try { await VADB.signIn(mail, pw); await afterLogin(); } catch (ex) { err.textContent = ex.message; } finally { b.disabled = false; }
+  }
+  async function doReg(e) {
+    e.preventDefault(); const err = $('#rgErr'); err.textContent = '';
+    const name = $('#rgName').value.trim(), mail = $('#rgMail').value.trim(), tel = $('#rgTel').value.trim(), pw = $('#rgPw').value;
+    if (name.length < 2) { err.textContent = 'Bitte deinen Namen eingeben.'; return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) { err.textContent = 'Bitte eine gültige E-Mail-Adresse eingeben.'; return; }
+    if (!PHONE.test(tel)) { err.textContent = 'Bitte eine gültige Telefonnummer eingeben (z. B. +49 361 1234567).'; return; }
+    if (pw.length < 8) { err.textContent = 'Das Passwort braucht mindestens 8 Zeichen.'; return; }
+    if (!$('#rgPriv').checked) { err.textContent = 'Bitte bestätige die Datenschutzhinweise.'; return; }
+    const b = e.target.querySelector('button[type=submit]'); b.disabled = true;
+    try { await VADB.signUp(mail, pw, { full_name: name, phone: tel, age_confirmed: $('#rgAge').checked, marketing_ok: $('#rgMk').checked }); await afterLogin(); }
+    catch (ex) { err.textContent = ex.message; } finally { b.disabled = false; }
+  }
+
+  /* ---------- Konto ---------- */
+  async function openAccount() {
+    if (!VADB.signedIn) { after = null; openAuth('login'); return; }
+    const body = $('#acctBody'); body.innerHTML = '<p class="muted">Lädt …</p>'; open($('#dlgAcct'));
+    try {
+      const [prof, ords, adm] = await Promise.all([
+        VADB.select('profiles', 'select=full_name,phone,email,marketing_ok&limit=1'),
+        VADB.select('orders', 'select=id,number,status,total_cents,discount_cents,pickup_at,created_at,order_items(name,qty)&order=created_at.desc&limit=20'),
+        VADB.rpc('is_admin').catch(() => false)
+      ]);
+      isAdmin = adm === true; const p = prof[0] || {};
+      const fmt = new Intl.DateTimeFormat('de-DE', { timeZone: CONFIG.timezone, dateStyle: 'medium', timeStyle: 'short' });
+      body.innerHTML = `<div><b>${esc(p.full_name || '')}</b><br><span class="muted">${esc(p.email || '')} · ${esc(p.phone || '')}</span></div>`
+        + (lastOrder ? '<p class="ok" role="status">Danke! Wir prüfen deine Bestellung und melden uns per E-Mail und SMS, sobald sie bestätigt ist.</p>' : '')
+        + '<h3>Meine Bestellungen</h3>'
+        + (ords.length ? ords.map((o) => `<div class="ord"><div class="h"><span>#${o.number}</span><span class="badge" data-s="${o.status}">${STATUS[o.status] || o.status}</span></div><span class="muted">${(o.order_items || []).map((i) => i.qty + '× ' + esc(i.name)).join(', ')}</span><span>${eur(o.total_cents)}${o.discount_cents ? ' · inkl. Abholrabatt' : ''} · Abholung ${o.pickup_at ? fmt.format(new Date(o.pickup_at)) : '–'}</span>${o.status === 'neu' ? `<button class="linkbtn" type="button" data-cancel="${o.id}">Bestellung stornieren</button>` : ''}</div>`).join('') : '<p class="muted">Noch keine Bestellungen.</p>')
+        + `<div style="display:flex;gap:.8rem;flex-wrap:wrap">${isAdmin ? '<a class="btn btn-ghost btn-sm" href="/admin">Admin-Dashboard</a>' : ''}<button class="btn btn-ghost btn-sm" type="button" id="btnOut" data-press>Abmelden</button></div>`;
+      lastOrder = false;
+    } catch (ex) { body.innerHTML = '<p class="err">' + esc(ex.message) + '</p>'; }
+  }
+  function refreshUI() { const a = $('#acctBtn'); if (a) a.dataset.in = VADB.signedIn ? '1' : '0'; }
+
+  function init() {
+    VADB.onChange(refreshUI); refreshUI();
+    $('#acctBtn').addEventListener('click', () => (VADB.signedIn ? openAccount() : openAuth('login')));
+    $('#cartFab').addEventListener('click', openCart);
+    $$('dialog.shop-dlg').forEach((d) => {
+      $('[data-close]', d).addEventListener('click', () => d.close());
+      d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+    });
+    $('#tabLogin').addEventListener('click', () => setMode('login')); $('#tabReg').addEventListener('click', () => setMode('reg'));
+    $('#formLogin').addEventListener('submit', doLogin); $('#formReg').addEventListener('submit', doReg);
+    $$('[data-legal-open]').forEach((b) => b.addEventListener('click', () => { const d = $('#dlgDatenschutz'); Lock.on(); d.showModal(); d.addEventListener('close', () => Lock.off(), { once: true }); }));
+    document.addEventListener('click', async (e) => {
+      const t = e.target.closest('[data-add],[data-inc],[data-dec],[data-cat],[data-cancel],[data-close-cart],#btnOut'); if (!t) return;
+      if (t.dataset.add) add(t.dataset.add);
+      else if (t.dataset.inc) { cart[t.dataset.inc] = Math.min(20, (cart[t.dataset.inc] || 0) + 1); saveCart(); renderFab(); renderCart(); }
+      else if (t.dataset.dec) { cart[t.dataset.dec] = (cart[t.dataset.dec] || 0) - 1; if (cart[t.dataset.dec] <= 0) delete cart[t.dataset.dec]; saveCart(); renderFab(); renderCart(); }
+      else if (t.dataset.cat) { filter = t.dataset.cat; renderCatalog(); }
+      else if (t.dataset.closeCart !== undefined) { close($('#dlgCart')); }
+      else if (t.dataset.cancel) { try { await VADB.rpc('cancel_order', { p_order: t.dataset.cancel }); Toast.show('Bestellung storniert'); openAccount(); } catch (ex) { Toast.show(ex.message); } }
+      else if (t.id === 'btnOut') { await VADB.signOut(); close($('#dlgAcct')); Toast.show('Abgemeldet'); }
+    });
+    document.addEventListener('submit', (e) => { if (e.target.id === 'formOrder') placeOrder(e); });
+    loadCatalog();
+  }
+  return { init };
+})();
+
+
 /* ==========================================================================
    10 · INITIALISIERUNG
    ========================================================================== */
@@ -2125,6 +2503,7 @@ function boot() {
   Reveal.init(); Gallery.init();
   if ('requestIdleCallback' in window) requestIdleCallback(() => Fx.init(), { timeout: 2000 }); else setTimeout(() => Fx.init(), 600); Kiosk.init(); Sheet.init(); Press.init(); Actions.init(); Perf.init();
   Intro.init();
+  try { Shop.init(); } catch (e) { console.warn('Shop', e); }
   if (location.hash && location.hash.length > 1) { const t = document.getElementById(location.hash.slice(1)); if (t) setTimeout(() => t.scrollIntoView(), 50); }
   window.VAD = { CONFIG, Hours, version: '1.1' };
 }

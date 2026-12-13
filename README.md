@@ -2,12 +2,16 @@
 
 **Status: interner Prototyp, nicht veröffentlichen.** Freigabe (rechtlich + inhaltlich) steht aus.
 
-- Öffnen: `index.html` direkt im Browser (kein Build, kein Backend, keine externen Ressourcen, keine API-Keys).
+- Öffnen: `index.html` im Browser. Die Seite ist statisch; Konto, Vorbestellung und Admin nutzen ein Supabase-Projekt (`vape-am-dom`, Frankfurt) per öffentlichem Anon-Key. Ohne Verbindung bleibt die restliche Seite voll nutzbar.
 - Eine einzige Datei (~360 KB, ~116 KB mit Brotli): HTML, CSS, JS, Schriften (Manrope, Instrument Serif, eingebettet) und alle SVG-Illustrationen.
 - Konfiguration (Adresse, Links, Öffnungszeiten, Sonderöffnungszeiten, Galerie-Texte) steht oben im Skript unter `CONFIG`.
   Sonderzeiten: `CONFIG.special['JJJJ-MM-TT'] = { open: '10:00', close: '14:00', note: 'Heiligabend' }` bzw. `{ closed: true, note: '…' }`.
 - Echte Fotos: in `CONFIG.photos` Pfade eintragen (z. B. `img/aussen.jpg`, Dateien in den Ordner `img/` legen) – sie ersetzen die Illustrationen automatisch, inkl. Lightbox. `img-src 'self'` ist in `vercel.json` bereits erlaubt.
 - Google-Bewertungen: `CONFIG.rating` und `CONFIG.reviews` nur mit echten, geprüften Einträgen füllen (Text wird sicher als Text gerendert). Solange beides leer ist, zeigt der Bereich einen Platzhalter mit Link zum Google-Profil.
+- **Sortiment & Vorbestellung:** Artikel und Preise legt der Admin unter `/admin` an (nichts ist vorbelegt). Abholrabatt, Vorlaufzeit und Shop-Schalter stehen in den Einstellungen. Preise und Rabatt werden serverseitig berechnet (`place_order`). Altersbeschränkte Artikel sind standardmäßig **nicht** online sichtbar/bestellbar und nie rabattiert; der Schalter bleibt aus, bis die rechtliche Prüfung vorliegt.
+- **Konto:** Registrierung mit Name, E-Mail, Telefon, Passwort (E-Mail-Bestätigung ist im Prototyp aus – vor Livegang eigenen SMTP-Dienst einrichten und Bestätigung aktivieren).
+- **Admin (`/admin`):** Bestellungen freigeben/ablehnen/bereit melden, Kunden, Produkte, Nachrichten, Einstellungen. Bei jeder Statusänderung werden E-Mail- und SMS-Texte automatisch vorbereitet; die Edge Function `send-messages` sendet sie, sobald Secrets gesetzt sind (`RESEND_API_KEY`+`MAIL_FROM`, `TWILIO_SID`+`TWILIO_TOKEN`+`TWILIO_FROM`). Ohne Secrets: Versand per Ein-Klick-Link (mailto/sms) und „Erledigt“.
+- Backend-Quellen: `supabase/schema.sql` (Tabellen, RLS, Funktionen) und `supabase/functions/send-messages/index.ts`.
 - Testhilfen per URL: `?intro` (Intro erzwingen), `?lite` / `?full` (Performance-Modus erzwingen).
 
 ## Nicht erfunden / nicht enthalten
@@ -15,6 +19,7 @@ Keine Bewertungen, Preise, Telefonnummern, Auszeichnungen, Rabatte, Kauf-Buttons
 Bilder sind beschriftete Illustrationen („Entwurf“), keine Fotos. Die Standortgrafik ist schematisch, keine echte Karte.
 
 ## Vor Veröffentlichung
+0. Datenschutz um Verantwortlichen, Auftragsverarbeitung (Supabase, Vercel), Speicherdauer und Rechte ergänzen; Preisangaben-/Fernabsatz-Hinweise prüfen; E-Mail-Bestätigung und eigenen SMTP aktivieren; Supabase-Token rotieren.
 1. Impressum und Datenschutz vervollständigen (Felder mit „Vor Veröffentlichung zu ergänzen“) und rechtlich prüfen lassen.
 2. Inhalte auf rechtliche Vorgaben für altersbeschränkte Produkte prüfen lassen.
 3. Öffnungszeiten gegen das Google-Profil prüfen; Sonderzeiten pflegen.
