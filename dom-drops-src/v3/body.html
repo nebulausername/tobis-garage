@@ -1,0 +1,220 @@
+<a class="skip" href="#vp">Zum Inhalt springen</a>
+%%DEFS%%
+<div class="app" id="app">
+  <!-- A · Global Header -->
+  <header class="hdr" id="hdr">
+    <div class="hdr-in">
+      <a class="logo" href="#entdecken" id="logoTop" aria-label="DOM DROPS – zur Startseite"><span id="logoMark"></span><span class="logo-sub">Erfurt<br>Am Dom</span></a>
+      <button class="hb" type="button" id="btnSearch" aria-label="Suche öffnen" aria-haspopup="dialog" data-i="search"></button>
+      <button class="bagbtn" type="button" id="btnBag" aria-label="Einkaufstüte öffnen, 0 Artikel" aria-haspopup="dialog">
+        <span class="bag-ic"><i data-i="bag"></i><span class="bag-n" id="bagN" hidden>0</span></span><span class="bag-t" id="bagT" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- B · Dynamischer Page Viewport -->
+  <main class="vp" id="vp" aria-roledescription="Seitenkarussell" tabindex="-1">
+    <section class="page p-home" id="pg-entdecken" data-page="0" aria-label="Entdecken">
+      <div class="pg"><div class="home">
+        <span class="loc-chip rv" style="--i:0"><i data-i="pin"></i>ERFURT · MARKTSTRASSE 5<span class="dot" aria-hidden="true"></span></span>
+        <div class="rv" style="--i:1">
+          <h1 class="home-h" id="homeH"><span>Dein Mix.</span><span>Dein Dom.</span></h1>
+          <p class="home-sub">Snacks aus aller Welt. Direkt am Dom.</p>
+        </div>
+        <div class="scene" id="scene" aria-hidden="true">
+          <div class="scene-bg"></div><div class="scene-ring"></div>
+          <div id="sceneBack"></div>
+          <div class="scene-bag" id="sceneBag"></div>
+          <div id="sceneFront"></div>
+          <div class="scene-sticker" id="sceneSticker"></div>
+          <span class="scene-sp" style="left:6%;top:20%" data-sp></span><span class="scene-sp" style="right:12%;bottom:30%;width:5%" data-sp></span><span class="scene-sp" style="left:16%;bottom:16%;width:4%" data-sp></span>
+        </div>
+        <div class="rv" style="--i:3">
+          <div class="home-cta">
+            <button class="btn btn-p" type="button" data-go="shop" data-i-after="arrow">Jetzt entdecken</button>
+            <button class="btn btn-g" type="button" data-go="mix">Eigenen Mix erstellen</button>
+          </div>
+          <div class="home-foot">
+            <span class="swipe-hint" id="swipeHint" hidden>Weiter zum Shop<i data-i="arrow"></i></span>
+            <button class="home-loc" type="button" data-open-loc>Standort &amp; Route</button>
+          </div>
+        </div>
+      </div></div>
+    </section>
+
+    <section class="page p-shop" id="pg-shop" data-page="1" aria-label="Shop">
+      <div class="pg">
+        <div class="pg-head"><span class="eb pg-k">Shop · Click &amp; Collect</span><h2 class="pg-h">Finde deinen Geschmack.</h2></div>
+        <div class="shop-top" id="shopTop">
+          <div class="tools">
+            <button class="sfield" type="button" id="shopSearch" aria-haspopup="dialog"><i data-i="search"></i><span id="shopQ">Suche: Melone, sauer, Japan …</span></button>
+            <button class="tb" type="button" id="btnFilter" aria-label="Filter und Sortierung" aria-haspopup="dialog"><i data-i="sliders"></i><span class="dot" id="fDot" hidden></span></button>
+            <button class="tb" type="button" id="btnFavs" aria-label="Favoriten" aria-haspopup="dialog"><i data-i="heart"></i><span class="dot" id="favDot" hidden></span></button>
+          </div>
+          <div class="cats" id="cats" role="toolbar" aria-label="Kategorien" data-noswipe></div>
+        </div>
+        <div class="shop-meta"><span id="count" aria-live="polite"></span><label><span class="sr">Sortierung</span><select id="fSort"><option value="feat">Empfohlen</option><option value="new">Neu zuerst</option><option value="asc">Preis aufsteigend</option><option value="desc">Preis absteigend</option></select></label></div>
+        <div class="grid" id="grid"></div>
+        <p class="demo-tag" style="margin-top:16px"><i data-i="info"></i>Sortiment, Preise und Bestand sind Beispieldaten</p>
+      </div>
+    </section>
+
+    <section class="page p-mix" id="pg-mix" data-page="2" aria-label="Mix Studio">
+      <div class="pg">
+        <div class="pg-head"><span class="eb" style="color:var(--yellow)">Mix Studio</span><h2 class="pg-h">Was ist dein Geschmack?</h2><p>Drei Schritte – wir packen dir eine Tüte, die ins Budget passt. Pfand und Abholrabatt sind schon eingerechnet.</p></div>
+        <div class="mx-wrap">
+          <div class="mx-card"><div class="mx-step"><b>1</b>Geschmack<small>Mehrfachauswahl</small></div><div class="fl-grid" id="mxFlavor" role="group" aria-label="Geschmacksrichtungen"></div></div>
+          <div class="mx-card budget"><div class="mx-step"><b>2</b>Budget</div>
+            <div class="bud-top"><output class="bud-val" id="budVal" for="budRange">15,00 €</output><span style="font-size:.8rem;font-weight:700;opacity:.75">inkl. Pfand</span></div>
+            <label class="sr" for="budRange">Budget</label><input class="range" id="budRange" type="range" min="500" max="3000" step="50" value="1500" data-noswipe>
+            <div class="bud-q" id="budQ" data-noswipe></div>
+            <button class="btn btn-y mx-go" type="button" id="mxGo"><i data-i="sparkle"></i>Mix erstellen</button>
+          </div>
+          <div class="mx-res-col"><div class="mx-card"><div class="mx-step"><b>3</b>Dein Mix<small id="mxCount"></small></div><div class="mx-res" id="mxRes" aria-live="polite"></div></div>
+            <div class="mx-card mx-saved" id="mxSavedCard" hidden style="margin-top:14px"><div class="mx-step" style="margin-bottom:6px"><i data-i="save"></i>Gespeicherte Mixe</div><ul id="mxSaved"></ul></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page p-club" id="pg-club" data-page="3" aria-label="Club">
+      <div class="pg">
+        <div class="pg-head"><span class="eb" style="color:var(--yellow)">DOM DROPS Club</span><h2 class="pg-h">Sammeln. Genießen. Wiederkommen.</h2></div>
+        <div class="club-grid">
+          <div class="club-left">
+            <div class="mc-wrap"><div class="mcard" id="mcard" role="button" tabindex="0" aria-label="Mitgliedskarte – zum Umdrehen tippen"><div class="face front" id="mcFront"></div><div class="face back" id="mcBack"></div></div></div>
+            <p class="mc-hint"><i data-i="rotate"></i>Tippen zum Umdrehen</p>
+            <div class="cprog" id="cprog" style="margin-top:14px"></div>
+          </div>
+          <div style="display:grid;gap:16px">
+            <div class="reward" id="reward" hidden></div>
+            <div class="c-sec"><h3>Deine Vorteile</h3><div class="benefits" id="benefits"></div></div>
+            <div class="c-sec" id="again" hidden><h3>Vergangene Einkäufe</h3><div id="againList"></div></div>
+            <div class="c-sec"><h3>Wunschprodukt der Woche</h3><div id="vote"></div><p id="voteTotal" style="font-size:.76rem;opacity:.7;margin-top:6px"></p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page p-me" id="pg-profil" data-page="4" aria-label="Mein Bereich">
+      <div class="pg" id="meBody"></div>
+    </section>
+
+    <button class="pg-arrow l" type="button" id="pgPrev" aria-label="Vorherige Seite" data-i="chevL"></button>
+    <button class="pg-arrow r" type="button" id="pgNext" aria-label="Nächste Seite" data-i="chevR"></button>
+  </main>
+
+  <!-- C · Floating Bottom Navigation -->
+  <nav class="nav" id="nav" aria-label="Hauptnavigation">
+    <span class="nav-ind" id="navInd" aria-hidden="true"></span>
+    <a class="nav-it" href="#entdecken" data-nav="0"><i data-i="compass"></i><span class="lbl">Entdecken</span></a>
+    <a class="nav-it" href="#shop" data-nav="1"><i data-i="grid"></i><span class="lbl">Shop</span></a>
+    <a class="nav-it nav-mix" href="#mix" data-nav="2"><span class="mixbtn" id="mixBtn" aria-hidden="true"></span><span class="lbl">Mix</span></a>
+    <a class="nav-it" href="#club" data-nav="3"><i data-i="card"></i><span class="lbl">Club</span></a>
+    <a class="nav-it" href="#profil" data-nav="4"><i data-i="user"></i><span class="lbl">Profil</span></a>
+  </nav>
+</div>
+
+<div class="sr" id="live" aria-live="polite"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<!-- Produktdetail -->
+<dialog class="sheet" id="dlgProd" aria-labelledby="pdTitle"><div class="sheet-in">
+  <div class="grab" data-grab aria-hidden="true"></div>
+  <div class="sh-head" data-grab><span class="eb" id="pdKick" style="color:var(--cherry)"></span><button class="x" type="button" data-close aria-label="Schließen" data-i="x"></button></div>
+  <div class="sh-body" id="pdBody"></div>
+</div></dialog>
+
+<!-- Warenkorb & Checkout -->
+<dialog class="sheet tall" id="dlgCart" aria-labelledby="cartTitle"><div class="sheet-in">
+  <div class="grab" data-grab aria-hidden="true"></div>
+  <div class="sh-head" data-grab><h2 id="cartTitle">Deine Tüte</h2><button class="x" type="button" data-close aria-label="Schließen" data-i="x"></button></div>
+  <ol class="steps" id="steps" aria-label="Fortschritt"><li>Tüte</li><li>Abholung</li><li>Bestätigung</li></ol>
+  <div class="sh-body" id="cartBody"></div>
+  <div class="sh-foot" id="cartFoot"></div>
+</div></dialog>
+
+<!-- Favoriten -->
+<dialog class="sheet" id="dlgFav" aria-labelledby="favTitle"><div class="sheet-in">
+  <div class="grab" data-grab aria-hidden="true"></div>
+  <div class="sh-head" data-grab><h2 id="favTitle">Favoriten</h2><button class="x" type="button" data-close aria-label="Schließen" data-i="x"></button></div>
+  <div class="sh-body" id="favBody"></div><div class="sh-foot" id="favFoot"></div>
+</div></dialog>
+
+<!-- Filter -->
+<dialog class="sheet" id="dlgFilter" aria-labelledby="filtTitle"><div class="sheet-in">
+  <div class="grab" data-grab aria-hidden="true"></div>
+  <div class="sh-head" data-grab><h2 id="filtTitle">Filter</h2><button class="x" type="button" data-close aria-label="Schließen" data-i="x"></button></div>
+  <div class="sh-body" id="filtBody"></div>
+  <div class="sh-foot"><div style="display:grid;grid-template-columns:auto 1fr;gap:10px"><button class="btn btn-g" type="button" id="fReset">Zurücksetzen</button><button class="btn btn-k" type="button" data-close id="fApply">Ergebnisse zeigen</button></div></div>
+</div></dialog>
+
+<!-- Standort -->
+<dialog class="sheet" id="dlgLoc" aria-labelledby="locTitle"><div class="sheet-in">
+  <div class="grab" data-grab aria-hidden="true"></div>
+  <div class="sh-head" data-grab><h2 id="locTitle">Mitten in Erfurt.</h2><button class="x" type="button" data-close aria-label="Schließen" data-i="x"></button></div>
+  <div class="sh-body" id="locBody"></div>
+</div></dialog>
+
+<!-- Suche -->
+<dialog class="srch" id="dlgSearch" aria-label="Produktsuche"><div class="srch-in">
+  <div class="srch-bar"><label class="srch-f"><i data-i="search"></i><span class="sr">Suchbegriff</span><input id="sq" type="search" placeholder="Wonach ist dir?" autocomplete="off" enterkeyhint="search"></label><button class="x" type="button" data-close aria-label="Suche schließen" data-i="x"></button></div>
+  <div class="srch-body" id="sres"></div>
+</div></dialog>
+
+<!-- Bestätigung -->
+<dialog class="sheet cfm" id="dlgCfm" aria-labelledby="cfmTitle"><div class="sheet-in">
+  <div class="grab" aria-hidden="true"></div>
+  <div class="sh-head"><h2 id="cfmTitle"></h2></div>
+  <div class="sh-body" id="cfmBody"></div><div class="sh-foot" id="cfmFoot"></div>
+</div></dialog>
+
+<!-- Präsentationsmodus -->
+<dialog class="sheet pres" id="dlgPres" aria-labelledby="presTitle"><div class="sheet-in">
+  <div class="grab" data-grab aria-hidden="true"></div>
+  <div class="sh-head" data-grab><h2 id="presTitle">Präsentation</h2><button class="x" type="button" data-close aria-label="Schließen" data-i="x"></button></div>
+  <div class="sh-body" id="presBody"></div>
+</div></dialog>
+
+%%AUTH%%
+
+<!-- DOM DROPS BUSINESS -->
+<dialog class="biz" id="dlgBiz" aria-label="DOM DROPS Business – Händler-Demo">
+  <div class="biz-app">
+    <aside class="biz-side" id="bizSide" aria-label="Händler-Navigation">
+      <div class="bz-logo" id="bzLogo"></div>
+      <nav class="bz-nav" id="bzNav">
+        <button type="button" data-bp="overview"><i data-i="chart"></i>Übersicht</button>
+        <button type="button" data-bp="orders"><i data-i="receipt"></i>Bestellungen<span class="n" id="bzOrdN" hidden></span></button>
+        <button type="button" data-bp="products"><i data-i="box"></i>Produkte &amp; Lager<span class="n" id="bzLowN" hidden></span></button>
+        <button type="button" data-bp="customers"><i data-i="users"></i>Kundenclub</button>
+        <button type="button" data-bp="settings"><i data-i="gear"></i>Einstellungen</button>
+      </nav>
+      <div class="bz-sfoot">
+        <button type="button" class="pres-b" data-pres><i data-i="play"></i>Präsentationsmodus</button>
+        <button type="button" data-biz-close><i data-i="arrowL"></i>Zurück zum Shop</button>
+      </div>
+    </aside>
+    <div class="biz-scrim" id="bizScrim"></div>
+    <header class="biz-top">
+      <button class="bz-ib bz-menu" type="button" id="bzMenu" aria-label="Navigation öffnen" aria-expanded="false" data-i="menu"></button>
+      <h1 id="bzTitle"><span>Übersicht</span></h1>
+      <span class="bz-demo">Demo-Modus</span>
+      <button class="bz-ib" type="button" id="bzBell" aria-label="Benachrichtigungen" aria-expanded="false"><i data-i="bell"></i><span class="n" id="bzBellN" hidden></span></button>
+      <button class="bz-ib" type="button" data-pres aria-label="Präsentationsmodus" data-i="play"></button>
+      <button class="bz-shop" type="button" data-biz-close><i data-i="store"></i>Zum Shop</button>
+      <button class="bz-ib" type="button" data-biz-close aria-label="Händler-Demo schließen" data-i="x" style="margin-right:-6px"></button>
+    </header>
+    <main class="biz-body" id="bizBody"></main>
+    <nav class="biz-bnav" id="bizBnav" aria-label="Schnellzugriff">
+      <button type="button" data-bp="overview"><i data-i="chart"></i>Übersicht</button>
+      <button type="button" data-bp="orders"><i data-i="receipt"></i>Bestellungen</button>
+      <button type="button" data-bp="products"><i data-i="box"></i>Lager</button>
+      <button type="button" data-bp="customers"><i data-i="users"></i>Kunden</button>
+      <button type="button" data-bp="settings"><i data-i="gear"></i>Mehr</button>
+    </nav>
+    <ul class="notif" id="bzNotif" hidden></ul>
+    <section class="bz-drawer" id="bzDrawer" aria-labelledby="bzDT" role="region"><div class="bz-dh"><h3 id="bzDT"></h3><button class="bz-ib" type="button" id="bzDClose" aria-label="Schließen" data-i="x"></button></div><div class="bz-db" id="bzDB"></div></section>
+    <div class="bz-toast" id="bzToast" role="status"></div>
+  </div>
+</dialog>

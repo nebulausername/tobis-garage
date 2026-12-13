@@ -1,0 +1,73 @@
+<!-- LIQUID-ANMELDUNG -->
+<dialog class="auth" id="dlgAuth" aria-labelledby="authTitle">
+  <div class="auth-shell" id="authShell" data-mode="login">
+    <button class="auth-x" type="button" data-close aria-label="Schließen" data-i="x"></button>
+    <div class="liq" id="liq">
+      <svg class="liq-svg" id="liqSvg" viewBox="0 0 140 100" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="lqA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF5C7A"/><stop offset=".5" stop-color="#D91E3A"/><stop offset="1" stop-color="#9B0F2B"/></linearGradient>
+          <radialGradient id="lqB" cx=".3" cy=".2" r=".9"><stop offset="0" stop-color="#FFBDD5" stop-opacity=".55"/><stop offset=".6" stop-color="#FFBDD5" stop-opacity="0"/></radialGradient>
+        </defs>
+        <path id="liqPath" fill="url(#lqA)"/><path id="liqGloss" fill="url(#lqB)"/>
+      </svg>
+      <div class="liq-balls" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <span class="liq-brand" id="liqBrand" aria-hidden="true"></span>
+      <div class="liq-copy" data-for="login">
+        <span class="liq-kicker">Neu im DOM DROPS CLUB?</span>
+        <h3>Konto <em>erstellen.</em></h3>
+        <p>Stempel sammeln, Bestellungen verfolgen und deine Lieblingssnacks mit einem Tipp nachbestellen.</p>
+        <button class="liq-btn" type="button" data-switch="reg">Konto erstellen <i data-i="arrow"></i></button>
+      </div>
+      <div class="liq-copy" data-for="reg">
+        <span class="liq-kicker">Schon dabei?</span>
+        <h3>Willkommen <em>zurück.</em></h3>
+        <p>Melde dich an – deine Stempelkarte und Abholcodes warten schon.</p>
+        <button class="liq-btn" type="button" data-switch="login"><i data-i="arrowL"></i> Zur Anmeldung</button>
+      </div>
+      <div class="liq-mhead" aria-hidden="true"><span class="liq-kicker" id="mKick">Schon dabei?</span><b id="mHead">Schön, dich zu sehen.</b></div>
+    </div>
+    <div class="auth-panes">
+      <section class="auth-pane" data-pane="login" aria-labelledby="authTitle">
+        <h2 id="authTitle" class="auth-h">Anmelden</h2>
+        <p class="auth-sub">Mit E-Mail und Passwort deines Demo-Kontos.</p>
+        <form class="form" id="formLogin" novalidate>
+          <div class="fl"><input id="liMail" type="email" autocomplete="email" inputmode="email" placeholder=" " required><label for="liMail">E-Mail-Adresse</label></div>
+          <div class="fl"><input id="liPw" type="password" autocomplete="current-password" placeholder=" " required><label for="liPw">Passwort</label><button class="eye" type="button" data-eye="liPw" aria-label="Passwort anzeigen" aria-pressed="false" data-i="eye"></button></div>
+          <p class="err" id="liErr" role="alert"></p>
+          <button class="btn btn-p btn-wide" type="submit">Anmelden</button>
+        </form>
+        <div class="or">oder</div>
+        <div class="demo-login"><span>Schnell vorführen: fertiges Demo-Konto mit Beispiel-Bestellungen.</span><button class="btn btn-sm" type="button" id="demoLogin">Demo-Konto</button></div>
+        <p class="auth-alt">Noch kein Konto? <button type="button" data-switch="reg">Jetzt registrieren</button></p>
+      </section>
+      <section class="auth-pane" data-pane="reg" aria-labelledby="authTitleReg">
+        <h2 id="authTitleReg" class="auth-h">Konto erstellen</h2>
+        <p class="auth-sub">In 30 Sekunden im Club. Gespeichert wird nur lokal auf diesem Gerät.</p>
+        <form class="form" id="formReg" novalidate>
+          <div class="fl"><input id="rgName" type="text" autocomplete="name" placeholder=" " maxlength="60" required><label for="rgName">Vor- und Nachname</label></div>
+          <div class="fl"><input id="rgMail" type="email" autocomplete="email" inputmode="email" placeholder=" " maxlength="120" required><label for="rgMail">E-Mail-Adresse</label></div>
+          <div class="fl"><input id="rgTel" type="tel" autocomplete="tel" inputmode="tel" placeholder=" " maxlength="24"><label for="rgTel">Handynummer (optional)</label></div>
+          <div class="fl"><input id="rgPw" type="password" autocomplete="new-password" placeholder=" " minlength="8" required><label for="rgPw">Passwort (mind. 8 Zeichen)</label><button class="eye" type="button" data-eye="rgPw" aria-label="Passwort anzeigen" aria-pressed="false" data-i="eye"></button></div>
+          <div class="pw-meter" aria-hidden="true"><i id="pwBar"></i></div><p class="pw-hint" id="pwHint" aria-live="polite"></p>
+          <label class="check"><input type="checkbox" id="rgPriv" required><span>Mir ist klar, dass dies eine Demo ist und meine Angaben nur lokal in diesem Browser gespeichert werden.</span></label>
+          <p class="err" id="rgErr" role="alert"></p>
+          <button class="btn btn-p btn-wide" type="submit">Konto erstellen</button>
+        </form>
+        <p class="auth-alt">Schon registriert? <button type="button" data-switch="login">Zur Anmeldung</button></p>
+      </section>
+    </div>
+  </div>
+  <svg class="flood" id="flood" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path id="floodPath" fill="url(#lqA)"/></svg>
+</dialog>
+
+<!-- Erfolg -->
+<div class="cele" id="cele" hidden role="status" aria-live="assertive">
+  <canvas id="celeFx" aria-hidden="true"></canvas>
+  <div class="cele-in">
+    <svg class="cele-check" viewBox="0 0 120 120" aria-hidden="true"><circle class="c1" cx="60" cy="60" r="52"/><circle class="c2" cx="60" cy="60" r="52"/><path class="ck" d="M38 62l15 15 30-33"/></svg>
+    <span class="cele-kick" id="celeKick"></span>
+    <h2 class="cele-h" id="celeH"></h2>
+    <p class="cele-p" id="celeP"></p>
+    <button class="btn btn-k" type="button" id="celeGo"><span>Weiter</span></button>
+  </div>
+</div>

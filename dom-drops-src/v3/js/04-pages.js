@@ -1,0 +1,346 @@
+/* ==========================================================================
+   SEITEN · Entdecken · Shop · Produktdetail · Mix Studio · Club · Mein Bereich
+   ========================================================================== */
+
+/* ---------- 01 · ENTDECKEN ---------- */
+const HSLOT = [[50, 10, -6, 1.18, 4, 'melon-soda'], [6, 44, -14, .96, 3, 'peach-rings'], [80, 42, 12, .98, 3, 'bbq-monster-chips'], [18, 2, 8, .8, 1, 'blue-raspberry-gummies'], [74, 0, -9, .82, 1, 'japanese-peach-soda']];
+function renderHome() {
+  $('#sceneBack').innerHTML = ''; $('#sceneFront').innerHTML = '';
+  $('#sceneBag').innerHTML = ART.bagBack({ cls: 'bb' }) + ART.bagFront({ big: true, cls: 'bf' });
+  HSLOT.forEach(([x, y, r, s, dp, id], i) => {
+    const p = prod(id) || base(id); if (!p) return;
+    const el = document.createElement('div'); el.className = 'sp'; el.style.cssText = `left:${x}%;top:${y}%;width:${(19 * s).toFixed(1)}%;--r:${r}deg;--dp:${dp * 6};--i:${i};--fd:${(i * .7).toFixed(1)}s`;
+    el.innerHTML = '<div>' + ART.product(p, { plain: true }) + '</div>';
+    (i < 3 ? $('#sceneFront') : $('#sceneBack')).appendChild(el);
+  });
+  $$('[data-sp]').forEach((s) => (s.innerHTML = ART.SP));
+  renderSticker();
+  $('#swipeHint').hidden = !!S.ui.hintSeen;
+}
+function renderSticker() { $('#sceneSticker').innerHTML = stickerSVG(S.settings.pct, S.settings.threshold); }
+/* Parallax: Finger/Maus bewegt die Ebenen leicht */
+function sceneParallax() {
+  const sc = $('#scene'); let tx = 0, ty = 0, cx = 0, cy = 0, run = false;
+  const loop = () => { cx += (tx - cx) * .08; cy += (ty - cy) * .08; sc.style.setProperty('--px', cx.toFixed(3)); sc.style.setProperty('--py', cy.toFixed(3)); if (Math.abs(tx - cx) + Math.abs(ty - cy) > .002) requestAnimationFrame(loop); else run = false; };
+  const set = (x, y) => { if (RM()) return; tx = x; ty = y; if (!run) { run = true; requestAnimationFrame(loop); } };
+  $('#pg-entdecken').addEventListener('pointermove', (e) => { const r = sc.getBoundingClientRect(); set(clamp((e.clientX - r.left - r.width / 2) / r.width, -.8, .8), clamp((e.clientY - r.top - r.height / 2) / r.height, -.8, .8)); }, { passive: true });
+  $('#pg-entdecken').addEventListener('pointerleave', () => set(0, 0));
+}
+
+/* ---------- 02 · SHOP ---------- */
+const F = { cat: 'all', q: '', max: 0, country: '', sort: 'feat', inStock: false };
+const norm = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss');
+const WORDS = { sour: 'sauer sour', spicy: 'scharf spicy hot', sweet: 'suss suess sweet', fruity: 'fruchtig fruit frucht', salty: 'salzig salty', candy: 'sussigkeiten candy gummi fruchtgummi', drinks: 'getranke drink drinks soda limo dose limonade', snacks: 'chips snack snacks knabber' };
+const hay = (p) => norm([p.name, p.country, p.flavor, p.description, p.weight, WORDS[p.category], (p.tags || []).map((t) => WORDS[t] || t).join(' '), p.country === 'Südkorea' ? 'korea' : '', p.isNew ? 'neu neuheit' : ''].join(' '));
+function searchList(q) { const n = norm(q).split(/\s+/).filter(Boolean); return live().filter((p) => n.every((w) => hay(p).includes(w))); }
+const CI = (inner, bg) => ({ svg: `<svg viewBox="0 0 32 32" aria-hidden="true">${inner}</svg>`, bg });
+const CATS3 = [
+  { id: 'all', label: 'Alle', test: () => true, ...CI(ART.motif('star', 16, 16, .95), '#FFE9A8') },
+  { id: 'candy', label: 'Candy', test: (p) => p.category === 'candy', ...CI(ART.motif('strawberry', 16, 16, .9), '#FFD3DD') },
+  { id: 'drinks', label: 'Drinks', test: (p) => p.category === 'drinks', ...CI('<rect x="10" y="5" width="12" height="22" rx="3" fill="#3FBF5A" stroke="#220E18" stroke-width="1.6"/><rect x="10" y="12" width="12" height="7" fill="#FFF8EC"/><rect x="12" y="3.5" width="8" height="2.5" rx="1" fill="#B9B4BE" stroke="#220E18" stroke-width="1.2"/>', '#D6F5DD') },
+  { id: 'snacks', label: 'Snacks', test: (p) => p.category === 'snacks', ...CI(ART.motif('corn', 16, 16, .9), '#FFEFC2') },
+  { id: 'japan', label: 'Japan', test: (p) => p.country === 'Japan', ...CI('<rect x="4" y="8" width="24" height="16" rx="3" fill="#fff" stroke="#220E18" stroke-width="1.6"/><circle cx="16" cy="16" r="4.6" fill="#D91E3A"/>', '#FFE4E8') },
+  { id: 'usa', label: 'USA', test: (p) => p.country === 'USA', ...CI('<rect x="4" y="8" width="24" height="16" rx="3" fill="#fff" stroke="#220E18" stroke-width="1.6"/><path d="M4.8 12h22.4M4.8 16h22.4M4.8 20h22.4" stroke="#D91E3A" stroke-width="1.8"/><rect x="4.8" y="8.8" width="10" height="7.2" fill="#2F5BFF"/>', '#E2E9FF') },
+  { id: 'sour', label: 'Sauer', test: (p) => (p.tags || []).includes('sour'), ...CI(ART.motif('lemon', 16, 16, .82), '#FFF5B8') },
+  { id: 'spicy', label: 'Scharf', test: (p) => (p.tags || []).includes('spicy'), ...CI(ART.motif('chili', 16, 16, .9), '#FFDCCF') },
+  { id: 'new', label: 'Neu', test: (p) => p.isNew, ...CI(ART.motif('star', 16, 16, .7) + '<path d="M26 4l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="#D91E3A"/>', '#EADFFF') }
+];
+function filtered() {
+  const c = CATS3.find((x) => x.id === F.cat) || CATS3[0];
+  let L = (F.q ? searchList(F.q) : live()).filter((p) => c.test(p) && (!F.max || p.priceInCents <= F.max) && (!F.country || p.country === F.country) && (!F.inStock || avail(p.id) > 0));
+  const s = { feat: (a, b) => (b.isFeatured - a.isFeatured) || (b.isNew - a.isNew), new: (a, b) => (b.isNew - a.isNew), asc: (a, b) => a.priceInCents - b.priceInCents, desc: (a, b) => b.priceInCents - a.priceInCents }[F.sort];
+  return L.slice().sort(s);
+}
+function renderCats() {
+  $('#cats').innerHTML = CATS3.map((c) => `<button class="cat" type="button" data-cat="${c.id}" aria-pressed="${F.cat === c.id}" style="--c:${c.bg}"><i>${c.svg}</i>${c.label}</button>`).join('');
+}
+function card(p, i) {
+  const q = qtyOf(p.id), fav = S.favs.includes(p.id), av = avail(p.id), out = av <= 0, nm = esc(p.name);
+  return `<article class="pc${q ? ' inbag' : ''}${out ? ' out' : ''}" data-id="${p.id}" style="--bg:${p.color};--i:${Math.min(i, 14)}">
+    <div class="pc-tags">${p.isNew ? '<span class="tag tag-new">Neu</span>' : ''}${out ? '<span class="tag tag-out">Ausverkauft</span>' : av < 5 ? '<span class="tag tag-low">Nur noch ' + av + '</span>' : ''}</div>
+    <button class="pc-fav" type="button" data-fav="${p.id}" aria-pressed="${fav}" aria-label="${nm} als Favorit merken">${ICON.heart}</button>
+    <button class="pc-art" type="button" data-open="${p.id}" aria-label="Details zu ${nm}">${ART.product(p)}</button>
+    <div class="pc-body">
+      <span class="pc-meta">${esc(p.country)} · ${esc(p.weight)}</span>
+      <h3 class="pc-name"><button type="button" data-open="${p.id}">${nm}</button></h3>
+      <div class="pc-buy">
+        <span class="pc-price"><b>${eur(p.priceInCents)}</b><small>${p.depositInCents ? '+ ' + eur(p.depositInCents) + ' Pfand' : esc(CATL[p.category] || '')}</small></span>
+        <div class="pm" role="group" aria-label="Menge ${nm}"><button class="m" type="button" data-dec="${p.id}" aria-label="Eins weniger ${nm}"${q ? '' : ' tabindex="-1" aria-hidden="true"'}>${ICON.minus}</button><output aria-live="off"${q ? '' : ' aria-hidden="true"'}>${q}</output><button type="button" data-inc="${p.id}" aria-label="${q ? 'Eins mehr ' + nm : nm + ' in die Tüte'}"${out || q >= av ? ' disabled' : ''}>${ICON.plus}</button></div>
+      </div>
+    </div></article>`;
+}
+let gridSig = '';
+function renderGrid(anim) {
+  const L = filtered(), g = $('#grid');
+  $('#count').textContent = L.length + (L.length === 1 ? ' Produkt' : ' Produkte') + (F.q ? ' für „' + F.q + '“' : '');
+  $('#shopQ').textContent = F.q || 'Suche: Melone, sauer, Japan …';
+  $('#fDot').hidden = !(F.max || F.country || F.inStock);
+  $('#favDot').hidden = !S.favs.length;
+  const sig = L.map((p) => p.id + p.priceInCents + p.name + p.isNew).join();
+  if (sig === gridSig && !anim) { syncCards(); return; }
+  gridSig = sig;
+  g.classList.remove('anim');
+  g.innerHTML = L.length ? L.map(card).join('') : `<div class="empty">${ART.bagFront({})}<h3>Nichts gefunden</h3><p class="muted">Andere Kategorie oder weniger Filter probieren.</p><button class="btn btn-k btn-sm" type="button" data-freset>Filter zurücksetzen</button></div>`;
+  if (anim && !RM()) { void g.offsetWidth; g.classList.add('anim'); setTimeout(() => g.classList.remove('anim'), 1100); }
+}
+/* Mengen-Morph ohne Neuaufbau (behält Fokus und Scrollposition) */
+function syncCards() {
+  $$('#grid .pc').forEach((c) => {
+    const id = c.dataset.id, p = prod(id); if (!p) return;
+    const q = qtyOf(id), av = avail(id), nm = p.name, pm = c.querySelector('.pm'); if (!pm) return;
+    c.classList.toggle('inbag', q > 0); c.classList.toggle('out', av <= 0);
+    const [m, , pl] = pm.children, o = pm.querySelector('output');
+    o.textContent = q; if (q) { m.removeAttribute('tabindex'); m.removeAttribute('aria-hidden'); o.removeAttribute('aria-hidden'); } else { m.setAttribute('tabindex', '-1'); m.setAttribute('aria-hidden', 'true'); o.setAttribute('aria-hidden', 'true'); if (document.activeElement === m) pl.focus({ preventScroll: true }); }
+    pl.disabled = av <= 0 || q >= av; pl.setAttribute('aria-label', q ? 'Eins mehr ' + nm : nm + ' in die Tüte');
+    const f = c.querySelector('.pc-fav'); f.setAttribute('aria-pressed', String(S.favs.includes(id)));
+  });
+}
+function resetFilters() { Object.assign(F, { cat: 'all', q: '', max: 0, country: '', inStock: false, sort: 'feat' }); $('#fSort').value = 'feat'; renderCats(); renderGrid(true); }
+function renderFilter() {
+  const countries = Array.from(new Set(live().map((p) => p.country))).sort((a, b) => a.localeCompare(b, 'de'));
+  const mx = Math.max(...live().map((p) => p.priceInCents)), cur = F.max || mx;
+  $('#filtBody').innerHTML = `<div class="fgrid">
+    <div class="co-sec" style="margin:0"><h3>Herkunft</h3><div class="seg" data-noswipe><button type="button" data-fc="" aria-pressed="${!F.country}">Alle Länder</button>${countries.map((c) => `<button type="button" data-fc="${esc(c)}" aria-pressed="${F.country === c}">${esc(c)}</button>`).join('')}</div></div>
+    <div class="co-sec" style="margin:0"><h3>Preis bis <output id="fMaxV">${eur(cur)}</output></h3><input class="frange" id="fMax" type="range" min="200" max="${mx}" step="10" value="${cur}" style="--v:${((cur - 200) / (mx - 200) * 100).toFixed(1)}%" aria-label="Höchstpreis"></div>
+    <div class="co-sec" style="margin:0"><h3>Sortierung</h3><div class="seg">${[['feat', 'Empfohlen'], ['new', 'Neu zuerst'], ['asc', 'Preis ↑'], ['desc', 'Preis ↓']].map(([k, l]) => `<button type="button" data-fs="${k}" aria-pressed="${F.sort === k}">${l}</button>`).join('')}</div></div>
+    <label class="store-card" style="justify-content:space-between;cursor:pointer"><span><b>Nur verfügbare Produkte</b><small>Ausverkauftes ausblenden</small></span><button class="tgl" type="button" role="switch" id="fStock" aria-checked="${F.inStock}" aria-label="Nur verfügbare Produkte"></button></label>
+  </div>`;
+  $('#fApply').textContent = filtered().length + ' Ergebnisse zeigen';
+}
+
+/* ---------- Produktdetail mit Shared-Element-Übergang ---------- */
+let PD = { id: null, qty: 1 };
+function related(p) { return live().filter((x) => x.id !== p.id && avail(x.id) > 0).map((x) => [x, (x.category === p.category ? 2 : 0) + (x.tags || []).filter((t) => (p.tags || []).includes(t)).length + (x.country === p.country ? 1 : 0)]).sort((a, b) => b[1] - a[1]).slice(0, 3).map((x) => x[0]); }
+function pdHTML(p) {
+  const isCan = p.illustration.type === 'can', av = avail(p.id);
+  return `<div class="pd">
+    <div class="pd-stage${isCan ? ' spin' : ''}" style="--bg:${p.color}" ${isCan ? 'tabindex="0" role="slider" aria-label="Dose drehen" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0"' : ''}>${ART.product(p)}${isCan ? '<span class="pd-hint">' + ICON.rotate + 'Zum Drehen wischen</span>' : ''}<button class="pd-fav" type="button" data-fav="${p.id}" aria-pressed="${S.favs.includes(p.id)}" aria-label="${esc(p.name)} als Favorit merken">${ICON.heart}</button></div>
+    <div class="pd-info">
+      <h2 id="pdTitle">${esc(p.name)}</h2>
+      <div class="pd-meta"><span>Herkunft: ${esc(p.country)}</span><span>${esc(p.flavor || '')}</span><span>Inhalt: ${esc(p.weight)}</span>${p.isNew ? '<span>Neu</span>' : ''}</div>
+      <p class="pd-desc">${esc(p.description || '')}</p>
+      <div class="pd-price"><b>${eur(p.priceInCents)}</b>${p.depositInCents ? '<small>zzgl. ' + eur(p.depositInCents) + ' Pfand</small>' : ''}<small>${av <= 0 ? 'Ausverkauft' : av < 5 ? 'Nur noch ' + av + ' verfügbar' : 'Verfügbar zur Abholung'}</small></div>
+      <div class="pd-buy">
+        <span class="qty" role="group" aria-label="Menge"><button type="button" data-pdq="-1" aria-label="Weniger">${ICON.minus}</button><output id="pdQ">1</output><button type="button" data-pdq="1" aria-label="Mehr">${ICON.plus}</button></span>
+        <button class="btn btn-p" type="button" id="pdAdd"${av - qtyOf(p.id) <= 0 ? ' disabled' : ''}>${ICON.bag}<span id="pdAddT">In die Tüte · ${eur(p.priceInCents)}</span></button>
+      </div>
+      <span class="demo-tag">${ICON.info}Beispieldaten · Preis und Bestand sind Demo-Werte</span>
+      <div class="pd-rel"><h3>Passt dazu</h3><div class="pd-rel-row">${related(p).map((r) => `<button class="rel" type="button" data-rel="${r.id}" style="--bg:${r.color}">${ART.product(r, { plain: true })}${esc(r.name)}<small>${eur(r.priceInCents)}</small></button>`).join('')}</div></div>
+    </div></div>`;
+}
+function openProduct(id, srcEl) {
+  const p = prod(id); if (!p) return;
+  PD = { id, qty: 1 };
+  const d = $('#dlgProd'), fill = () => { $('#pdKick').textContent = (CATL[p.category] || '') + ' · ' + p.country; $('#pdBody').innerHTML = pdHTML(p); };
+  const art = srcEl && srcEl.closest('.pc') ? srcEl.closest('.pc').querySelector('.pc-art svg') : null;
+  const canVT = document.startViewTransition && !RM() && art && !d.open;
+  if (canVT) {
+    art.style.viewTransitionName = 'dd-art';
+    try {
+      const vt = document.startViewTransition(() => { art.style.viewTransitionName = ''; fill(); const s = $('#pdBody .pd-stage > svg'); if (s) s.style.viewTransitionName = 'dd-art'; openDlg(d); });
+      vt.finished.finally(() => { const s = $('#pdBody .pd-stage > svg'); if (s) s.style.viewTransitionName = ''; art.style.viewTransitionName = ''; if (p.illustration.type === 'can') canSpin($('#pdBody .pd-stage')); });
+      return;
+    } catch (e) { art.style.viewTransitionName = ''; }
+  }
+  fill(); if (d.open) $('#pdBody').scrollTop = 0; else openDlg(d);
+  if (p.illustration.type === 'can') canSpin($('#pdBody .pd-stage'));
+}
+function pdQty(dl) {
+  const p = prod(PD.id); if (!p) return;
+  PD.qty = clamp(PD.qty + dl, 1, Math.max(1, Math.min(avail(p.id) - qtyOf(p.id), 20)));
+  $('#pdQ').textContent = PD.qty; $('#pdAddT').textContent = 'In die Tüte · ' + eur(p.priceInCents * PD.qty);
+}
+function canSpin(stage) {
+  if (!stage || stage._spin) return; const mv = stage.querySelector('.lbl-mv'); if (!mv) return; stage._spin = 1;
+  let off = 0, v = 0, drag = false, lx = 0, lt = 0, raf = 0;
+  const W = 60, sc = () => (stage.querySelector('svg').getBoundingClientRect().width || 200) / 140;
+  const draw = () => { const t = ((off % W) + W) % W; mv.setAttribute('transform', `translate(${t.toFixed(2)} 0)`); stage.setAttribute('aria-valuenow', String(Math.round(t / W * 360))); };
+  const coast = () => { v *= .94; off += v; draw(); if (Math.abs(v) > .05 && !drag) raf = requestAnimationFrame(coast); };
+  stage.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) return; drag = true; lx = e.clientX; lt = performance.now(); v = 0; cancelAnimationFrame(raf); stage.classList.add('grabbing'); stage.setPointerCapture(e.pointerId); const h = stage.querySelector('.pd-hint'); if (h) h.style.opacity = 0; });
+  stage.addEventListener('pointermove', (e) => { if (!drag) return; const dx = (e.clientX - lx) / sc() * .8; off += dx; const now = performance.now(); v = dx / Math.max(1, now - lt) * 16; lx = e.clientX; lt = now; draw(); });
+  const up = () => { if (!drag) return; drag = false; stage.classList.remove('grabbing'); if (!RM()) raf = requestAnimationFrame(coast); };
+  stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+  stage.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); off += e.key === 'ArrowRight' ? 6 : -6; draw(); } });
+  if (!RM()) { const t0 = performance.now() + 380; const intro = (now) => { const k = clamp((now - t0) / 1300, 0, 1); off = (1 - Math.pow(1 - k, 3)) * 60; draw(); if (k < 1 && !drag) requestAnimationFrame(intro); }; requestAnimationFrame(intro); }
+}
+
+/* ---------- 03 · MIX STUDIO ---------- */
+const FLV = [
+  { id: 'sweet', label: 'Süß', c: '#FFBDD5', m: 'peach' }, { id: 'sour', label: 'Sauer', c: '#FFF07A', m: 'lemon' }, { id: 'fruity', label: 'Fruchtig', c: '#BDF5D0', m: 'strawberry' },
+  { id: 'spicy', label: 'Scharf', c: '#FFB59E', m: 'chili' }, { id: 'surprise', label: 'Über\u00ADraschung', c: '#D9CCFF', m: 'star' }
+];
+const MX = { fl: ['sweet'], budget: 1500, lines: [], made: false, name: '', sub: '' };
+const mixLines = () => MX.lines.map((l) => { const p = prod(l.id); return p ? { id: p.id, name: p.name, qty: l.qty, price: p.priceInCents, dep: p.depositInCents, lock: l.lock } : null; }).filter(Boolean);
+const mixTot = () => price(mixLines());
+function mixPool(exclude) {
+  const fl = MX.fl, any = !fl.length || fl.includes('surprise');
+  return live().filter((p) => !exclude.has(p.id) && avail(p.id) - qtyOf(p.id) > 0 && (any || fl.some((f) => (p.tags || []).includes(f))));
+}
+function fits(lines) { return price(lines).total <= MX.budget; }
+function nameMix(L) {
+  const ps = L.map((l) => prod(l.id)).filter(Boolean), n = ps.length || 1;
+  const c = (f) => ps.filter(f).length / n;
+  if (MX.fl.includes('sour') && c((p) => (p.tags || []).includes('sour')) >= .5) return ['Sour Attack', 'Sauer bis zum letzten Biss'];
+  if (c((p) => p.country === 'Japan') >= .4) return ['Tokyo Nights', 'Neon-Snacks aus Japan'];
+  if (c((p) => p.country === 'USA') >= .55) return ['American Dream', 'Der Klassiker-Mix aus den USA'];
+  if (c((p) => p.category === 'snacks') >= .5) return ['Crunch Club', 'Knusprig, würzig, laut'];
+  if (MX.fl.length === 1 && MX.fl[0] === 'sweet') return ['Sweet Escape', 'Zuckerwatte-Laune'];
+  return ['Erfurt Special', 'Einmal quer durchs Regal am Dom'];
+}
+function buildMix() {
+  const locked = MX.lines.filter((l) => l.lock && prod(l.id));
+  const L = locked.map((l) => ({ id: l.id, qty: l.qty, lock: true }));
+  const toLines = () => L.map((l) => { const p = prod(l.id); return { qty: l.qty, price: p.priceInCents, dep: p.depositInCents }; });
+  let pool = mixPool(new Set(L.map((l) => l.id))).sort(() => Math.random() - .5), guard = 0;
+  while (pool.length && guard++ < 60) {
+    const p = pool.shift(), test = toLines().concat([{ qty: 1, price: p.priceInCents, dep: p.depositInCents }]);
+    if (price(test).total <= MX.budget) L.push({ id: p.id, qty: 1, lock: false });
+    if (L.length >= 9) break;
+  }
+  /* übrig gebliebenes Budget: Lieblingsstücke verdoppeln, ohne die Grenze zu reißen */
+  for (let pass = 0; pass < 2; pass++) L.forEach((l) => { const p = prod(l.id); const test = toLines(); const i = L.indexOf(l); test[i] = Object.assign({}, test[i], { qty: l.qty + 1 }); if (!l.lock && l.qty < 3 && avail(l.id) - qtyOf(l.id) > l.qty && price(test).total <= MX.budget - 150) l.qty++; });
+  MX.lines = L; MX.made = true; [MX.name, MX.sub] = nameMix(L);
+}
+function mixEdit(kind, i) {
+  const l = MX.lines[i]; if (!l) return;
+  const asLines = (arr) => arr.map((x) => { const p = prod(x.id); return { qty: x.qty, price: p.priceInCents, dep: p.depositInCents }; });
+  if (kind === 'rm') MX.lines.splice(i, 1);
+  else if (kind === 'lock') l.lock = !l.lock;
+  else if (kind === 'inc') { const t = MX.lines.slice(); t[i] = Object.assign({}, l, { qty: l.qty + 1 }); if (!fits(asLines(t))) return toast('Das sprengt dein Budget von ' + eur(MX.budget) + '.', 'info'); if (avail(l.id) - qtyOf(l.id) <= l.qty) return toast('Nicht mehr verfügbar.', 'info'); l.qty++; }
+  else if (kind === 'dec') { if (l.qty > 1) l.qty--; else MX.lines.splice(i, 1); }
+  else if (kind === 'swap') {
+    const cur = prod(l.id), used = new Set(MX.lines.map((x) => x.id));
+    const cands = mixPool(used).filter((p) => { const t = MX.lines.slice(); t[i] = { id: p.id, qty: 1 }; return fits(asLines(t)); }).sort((a, b) => Math.abs(a.priceInCents - cur.priceInCents) - Math.abs(b.priceInCents - cur.priceInCents));
+    if (!cands.length) return toast('Kein passender Tausch im Budget.', 'info');
+    const pick = cands[Math.floor(Math.random() * Math.min(3, cands.length))];
+    MX.lines[i] = { id: pick.id, qty: 1, lock: false };
+  }
+  [MX.name, MX.sub] = nameMix(MX.lines); renderMix();
+}
+function renderMixCtl() {
+  $('#mxFlavor').innerHTML = FLV.map((f) => `<button class="fl" type="button" data-fl="${f.id}" aria-pressed="${MX.fl.includes(f.id)}" style="--fc:${f.c}"><i><svg viewBox="-16 -16 32 32" aria-hidden="true">${ART.motif(f.m, 0, 0, 1)}</svg></i>${f.label}</button>`).join('');
+  $('#budQ').innerHTML = [1000, 1500, 2000, 2500, 3000].map((v) => `<button type="button" data-bq="${v}" aria-pressed="${MX.budget === v}">${v / 100} €</button>`).join('');
+  const r = $('#budRange'); r.value = MX.budget; r.style.setProperty('--v', ((MX.budget - 500) / 2500 * 100).toFixed(1) + '%');
+  tween($('#budVal'), MX.budget, eur);
+}
+function renderMix() {
+  const res = $('#mxRes'), L = mixLines();
+  $('#mxCount').textContent = MX.made ? L.reduce((a, l) => a + l.qty, 0) + ' Teile' : '';
+  if (!MX.made || !L.length) {
+    res.innerHTML = `<div class="mx-empty">${ICON.sparkle}<b>${MX.made ? 'Dein Mix ist leer.' : 'Noch kein Mix.'}</b><span style="opacity:.8;font-size:.88rem">Geschmack wählen, Budget setzen, „Mix erstellen“ tippen.</span></div>`;
+    renderSaved(); return;
+  }
+  const t = mixTot(), left = MX.budget - t.total;
+  res.innerHTML = `<div class="mx-stage"><div class="bv" id="mxBag"></div><div class="mx-title"><small>${esc(MX.sub)}</small><b>${esc(MX.name)}</b><span class="mx-total" id="mxTotal">${eur(t.total)}</span><div class="bbar" aria-hidden="true"><i style="width:${Math.min(100, t.total / MX.budget * 100).toFixed(1)}%"></i></div><small style="letter-spacing:0;text-transform:none;font-size:.78rem">Restbudget ${eur(left)} von ${eur(MX.budget)}</small></div></div>
+    <div class="mx-calc"><div><small>Warenwert</small><b>${eur(t.sub)}</b></div><div><small>Ersparnis</small><b>${t.discount ? '− ' + eur(t.discount) : '—'}</b></div><div><small>Pfand</small><b>${eur(t.dep)}</b></div></div>
+    <ul class="mx-list">${L.map((l, i) => { const p = prod(l.id); return `<li class="mrow${l.lock ? ' lock' : ''}"><span class="ma" style="--bg:${p.color}">${ART.product(p, { plain: true })}</span><span class="mt"><b>${esc(p.name)}</b><small>${eur(p.priceInCents)}${p.depositInCents ? ' + Pfand' : ''}${l.lock ? ' · fixiert' : ''}</small></span>
+      <span class="mact"><span class="qty" role="group" aria-label="Menge ${esc(p.name)}"><button type="button" data-mx="dec|${i}" aria-label="Weniger ${esc(p.name)}">${ICON.minus}</button><output>${l.qty}</output><button type="button" data-mx="inc|${i}" aria-label="Mehr ${esc(p.name)}">${ICON.plus}</button></span>
+      <button class="mini-b" type="button" data-mx="lock|${i}" aria-pressed="${!!l.lock}" aria-label="${esc(p.name)} ${l.lock ? 'lösen' : 'fixieren'}">${l.lock ? ICON.lock : ICON.unlock}</button><button class="mini-b" type="button" data-mx="swap|${i}" aria-label="${esc(p.name)} tauschen">${ICON.swap}</button><button class="mini-b" type="button" data-mx="rm|${i}" aria-label="${esc(p.name)} entfernen">${ICON.trash}</button></span></li>`; }).join('')}</ul>
+    <div class="mx-actions"><button class="btn btn-y" type="button" id="mxTake">${ICON.bag}In die Tüte · ${eur(t.total)}</button><button class="btn btn-g" type="button" id="mxAgain" aria-label="Neu mischen (fixierte bleiben)">${ICON.refresh}</button><button class="btn btn-g" type="button" id="mxSave" aria-label="Mix speichern">${ICON.save}</button></div>`;
+  renderBag($('#mxBag'), L, { max: 5 });
+  renderSaved();
+}
+function renderSaved() {
+  const card = $('#mxSavedCard'); card.hidden = !S.mixes.length;
+  $('#mxSaved').innerHTML = S.mixes.map((m, i) => `<li><span>${esc(m.name)} · ${m.lines.reduce((a, l) => a + l.qty, 0)} Teile</span><button class="btn btn-sm btn-y" type="button" data-mload="${i}">Laden</button><button class="mini-b" type="button" data-mdel="${i}" aria-label="${esc(m.name)} löschen" style="background:rgba(255,248,236,.12);color:var(--cream)">${ICON.trash}</button></li>`).join('');
+}
+
+/* ---------- 04 · CLUB ---------- */
+const ROTS = [-12, 8, -5, 14, -9, 6, -3, 11, -7, 4, -10, 9];
+function cardFront(m) {
+  const req = S.settings.stampsReq;
+  return `<div class="f-top">${wordmark({ fg: '#FFF8EC', acc: '#FFDC45', label: 'DOM DROPS Club' })}<span class="f-tag">CLUB MEMBER<br>ERFURT · AM DOM</span></div>
+    <div class="stamps" style="grid-template-columns:repeat(${Math.min(req, 6)},1fr)">${Array.from({ length: req }, (_, i) => { const on = i < m.stamps, last = i === req - 1; return `<span class="st${on ? ' on' : ''}${last && !on ? ' gift' : ''}" style="--rot:${ROTS[i]}deg">${ART.stampMark('#FFDC45')}${last && !on ? ICON.gift.replace('<svg', '<svg class="g"') : '<span>' + (i + 1) + '</span>'}</span>`; }).join('')}</div>
+    <div class="f-bot"><div><small>Mitglied</small><b>${esc(meName())} · ${esc(m.no)}</b></div><span class="f-prog">${m.stamps}/${req}</span></div>`;
+}
+function cardBack(m) {
+  const set = S.settings;
+  return `<div style="display:grid;gap:8px;align-content:start;position:relative;z-index:1"><span class="f-k">So funktioniert’s</span>
+    <ul><li><b>1 Stempel</b> pro abgeholter Bestellung ab ${eur(set.stampMin)} Warenwert</li><li><b>${set.stampsReq} Stempel</b> = Gratis-Snack bis ${eur(set.rewardMax)}</li><li><b>${set.pct} %</b> bei Abholung ab ${eur(set.threshold)}</li><li>Status: <b>${m.stamps >= set.stampsReq ? 'Prämie bereit' : 'Aktiv · ' + m.stamps + '/' + set.stampsReq}</b></li></ul></div>
+    <div class="qrbox">${QR.svg('DOM DROPS CLUB ' + m.no, 'Kundencode ' + m.no)}</div>
+    <div style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:end;position:relative;z-index:1"><span class="f-k" style="color:var(--ink)">Kundencode<br><b style="font-size:.9rem;letter-spacing:.12em">${esc(m.no)}</b></span><span style="font-size:.6rem;font-weight:700;opacity:.6">Demo-Karte · nur lokal</span></div>`;
+}
+let shownStamps = null;
+function renderClub() {
+  const m = me(), req = S.settings.stampsReq, left = Math.max(0, req - m.stamps);
+  const pend = S.pending && Pager.cur() !== 3 ? Math.min(S.pending, m.stamps) : 0;
+  $('#mcFront').innerHTML = cardFront(pend ? Object.assign({}, m, { stamps: m.stamps - pend }) : m); $('#mcBack').innerHTML = cardBack(m);
+  $('#cprog').innerHTML = `<b>${left ? 'Noch ' + left + ' Stempel bis zu deinem Gratis-Snack.' : 'Dein Gratis-Snack ist bereit!'}</b><div class="dots" aria-hidden="true">${Array.from({ length: req }, (_, i) => `<i class="${i < m.stamps ? 'on' : ''}"></i>`).join('')}</div><span style="font-size:.78rem;opacity:.7">Stempel gibt’s erst nach bestätigter Abholung – einer pro Bestellung.</span>`;
+  const rs = rewardState(), rw = $('#reward');
+  rw.hidden = !rs.full;
+  if (rs.full) rw.innerHTML = `<h3>Prämie freigeschaltet!</h3><p style="font-weight:600;font-size:.9rem">Such dir einen Gratis-Snack bis ${eur(S.settings.rewardMax)} aus – er landet kostenlos in deiner nächsten Abholung.</p><div class="rw-opts" role="radiogroup" aria-label="Prämie wählen">${rs.opts.map((p) => `<button class="rw" type="button" role="radio" aria-checked="${S.reward === p.id}" data-rw="${p.id}">${ART.product(p, { plain: true })}${esc(p.name)}</button>`).join('') || '<p>Gerade keine Prämie vorrätig.</p>'}</div>${S.reward ? '<button class="btn btn-k btn-sm" type="button" data-bag style="justify-self:start">Zur Tüte</button>' : ''}`;
+  const set = S.settings;
+  $('#benefits').innerHTML = [['tag', set.pct + ' % bei Abholung', 'ab ' + eur(set.threshold) + ' Warenwert · Pfand ausgenommen'], ['star', 'Stempel sammeln', '1 pro Abholung ab ' + eur(set.stampMin)], ['gift', 'Gratis-Snack', 'nach ' + set.stampsReq + ' Stempeln · bis ' + eur(set.rewardMax)], ['sparkle', 'Neuheiten zuerst', 'Wunschprodukt der Woche mitbestimmen']].map(([i, b, s]) => `<div class="ben"><i>${ICON[i]}</i><span><b>${b}</b><small>${s}</small></span></div>`).join('');
+  const past = S.orders.filter((o) => o.cust === S.me && o.status === 'done').slice(0, 3);
+  $('#again').hidden = !past.length;
+  $('#againList').innerHTML = past.map((o) => `<div class="again-it"><span class="th">${o.lines.slice(0, 4).map((l) => { const p = prod(l.id) || base(l.id); return p ? '<span>' + ART.product(p, { plain: true }) + '</span>' : ''; }).join('')}</span><span class="tx"><b>${esc(o.code)} · ${eur(o.totals.total)}</b><small>${o.lines.map((l) => l.qty + '× ' + l.name).join(', ')}</small></span><button class="btn btn-sm btn-y" type="button" data-reorder="${o.id}">Nochmal</button></div>`).join('');
+  renderVote();
+}
+/* Stempel-Animation, sobald der Club sichtbar ist */
+function stampWhenVisible() {
+  if (!S.pending || Pager.cur() !== 3 || Pager.busy()) return;
+  const m = me(), n = Math.min(S.pending, m.stamps); S.pending = 0; save();
+  if (!n) return;
+  $('#mcFront').innerHTML = cardFront(m);
+  const slots = $$('#mcFront .st'), from = m.stamps - n;
+  for (let k = 0; k < n; k++) { const s = slots[from + k]; if (!s) continue; s.classList.remove('on'); setTimeout(() => { s.classList.add('on', 'press'); sparks(s, 6); }, 260 + k * 380); }
+  setTimeout(() => { announce('Neuer Stempel! ' + m.stamps + ' von ' + S.settings.stampsReq + '.'); if (m.stamps >= S.settings.stampsReq) toast('Prämie freigeschaltet – such dir deinen Gratis-Snack aus!', 'gift'); else toast('Neuer Stempel! ' + m.stamps + ' von ' + S.settings.stampsReq + '.', 'star'); }, 300 + n * 380);
+}
+function tiltCard() {
+  const c = $('#mcard');
+  const move = (e) => { if (RM() || e.pointerType !== 'mouse') return; const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; c.classList.add('tilting'); c.style.setProperty('--ry', ((x - .5) * 16).toFixed(2) + 'deg'); c.style.setProperty('--rx', ((.5 - y) * 12).toFixed(2) + 'deg'); c.style.setProperty('--gx', (x * 100).toFixed(1) + '%'); c.style.setProperty('--gy', (y * 100).toFixed(1) + '%'); };
+  const reset = () => { c.classList.remove('tilting'); c.style.setProperty('--rx', '0deg'); c.style.setProperty('--ry', '0deg'); };
+  c.addEventListener('pointermove', move); c.addEventListener('pointerleave', reset);
+  /* Touch: sanftes Kippen beim Halten, Tippen dreht die Karte */
+  let t0 = null;
+  c.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') return; t0 = { x: e.clientX, y: e.clientY }; });
+  c.addEventListener('pointermove', (e) => { if (!t0 || e.pointerType === 'mouse' || RM()) return; const r = c.getBoundingClientRect(); c.classList.add('tilting'); c.style.setProperty('--ry', clamp((e.clientX - t0.x) / r.width * 30, -14, 14).toFixed(2) + 'deg'); c.style.setProperty('--rx', clamp((t0.y - e.clientY) / r.height * 24, -10, 10).toFixed(2) + 'deg'); c.style.setProperty('--gx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%'); });
+  const end = () => { t0 = null; reset(); };
+  c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
+  const flip = () => { c.classList.toggle('flip'); c.setAttribute('aria-label', c.classList.contains('flip') ? 'Mitgliedskarte Rückseite – zum Umdrehen tippen' : 'Mitgliedskarte Vorderseite – zum Umdrehen tippen'); };
+  c.addEventListener('click', flip);
+  c.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
+}
+function renderVote() {
+  const v = S.votes[POLL.id], tot = POLL.options.reduce((a, o) => a + o.base + (v === o.id ? 1 : 0), 0);
+  $('#vote').innerHTML = `<p style="font-weight:700;margin-bottom:8px">${esc(POLL.q)}</p><div style="display:grid;gap:6px">${POLL.options.map((o) => { const n = o.base + (v === o.id ? 1 : 0), pc = n / tot * 100; return `<button type="button" data-vote="${o.id}" aria-pressed="${v === o.id}" style="display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:8px 10px;border-radius:14px;background:rgba(255,248,236,${v === o.id ? '.2' : '.07'});text-align:left;position:relative;overflow:hidden;min-height:52px"><span style="width:30px;height:40px">${ART.product(o.art, { plain: true })}</span><span style="min-width:0"><b style="display:block;font-size:.88rem">${esc(o.name)}</b><small style="opacity:.7;font-size:.74rem">${esc(o.sub)}</small></span><b style="font-variant-numeric:tabular-nums">${v ? Math.round(pc) + ' %' : ''}</b>${v ? `<i style="position:absolute;left:0;bottom:0;height:3px;width:${pc.toFixed(1)}%;background:var(--yellow)"></i>` : ''}</button>`; }).join('')}</div>`;
+  $('#voteTotal').textContent = v ? tot + ' Stimmen · Demo-Startwerte' : 'Tippe auf deinen Favoriten · Demo-Abstimmung';
+}
+
+/* ---------- 05 · MEIN BEREICH ---------- */
+function myOrders() { return S.orders.filter((o) => o.cust === S.me); }
+function activeTicket() { return myOrders().find((o) => OPEN.includes(o.status)) || null; }
+function tkHTML(o, mini) {
+  const ti = trackIdx(o.status);
+  return `<div class="tk"><div class="tk-top"><small>Abholcode${o.status === 'cancelled' ? ' · storniert' : ''}</small><span class="tk-code">${esc(o.code)}</span><span class="tk-st status-pill s-${o.status}">${STATUS[o.status]}</span></div>
+    <div class="tk-mid"><div><small>Abholung</small><b>${esc(o.pickup.label)}</b></div><div><small>Produkte</small><b>${o.totals.items + (o.reward ? 1 : 0)}</b></div><div><small>Betrag</small><b>${eur(o.totals.total)}</b></div></div>
+    ${o.status === 'cancelled' ? '' : `<ol class="tk-track" aria-label="Status">${TRACK.map((l, i) => `<li class="${i < ti || o.status === 'done' ? 'done' : i === ti ? 'cur' : ''}"${i === ti ? ' aria-current="step"' : ''}>${l}</li>`).join('')}</ol>`}
+    ${mini ? '' : `<div class="tk-act"><button class="btn btn-sm btn-y" type="button" data-ticket="${o.id}">${ICON.qr}Code zeigen</button><button class="btn btn-sm btn-g" type="button" data-open-loc>${ICON.route}Route</button>${['new', 'accepted', 'preparing'].includes(o.status) ? `<button class="btn btn-sm btn-g" type="button" data-ocancel="${o.id}">Stornieren</button>` : ''}</div>`}</div>`;
+}
+function renderMe() {
+  const m = me(), u = user(), mine = myOrders(), act = activeTicket(), done = mine.filter((o) => o.status === 'done');
+  const saved = done.reduce((a, o) => a + o.totals.discount, 0), favs = S.favs.map(prod).filter(Boolean);
+  const set = S.settings;
+  $('#meBody').innerHTML = `
+    <div class="me-head"><span class="me-av" aria-hidden="true">${esc((meName()[0] || 'D').toUpperCase())}</span><div><h1>Hallo, ${esc(meName())}!</h1><p><span class="badge">${ICON.star.replace('<svg', '<svg width="12" height="12"')}DOM DROPS Club-Mitglied</span><span>Nr. ${esc(m.no)}</span>${u ? '' : '<span>· Demo-Profil</span>'}</p></div></div>
+    <div class="me-grid">
+      <div style="display:grid;gap:14px">
+        <section class="card" aria-labelledby="hTk"><h2 id="hTk">Aktive Abholung ${act ? '<span class="status-pill s-' + act.status + '">' + STATUS[act.status] + '</span>' : ''}</h2>${act ? tkHTML(act) : `<div class="emp">Gerade keine offene Abholung.<button class="btn btn-sm btn-p" type="button" data-go="shop">Tüte packen</button></div>`}</section>
+        <section class="card" aria-labelledby="hOrd"><h2 id="hOrd">Bestellungen <span>${mine.length}</span></h2>${mine.length ? mine.slice(0, 6).map((o) => `<div class="ord"><div class="ord-h"><b>${esc(o.code)}</b><span class="status-pill s-${o.status}">${STATUS[o.status]}</span></div><div class="ord-h"><span class="ord-th">${o.lines.slice(0, 5).map((l) => { const p = prod(l.id) || base(l.id); return p ? `<span>${ART.product(p, { plain: true })}</span>` : ''; }).join('')}</span><b>${eur(o.totals.total)}</b></div><small>${esc(o.pickup.label)} · ${o.totals.items} Artikel${o.stamp ? ' · Stempel erhalten' : ''}</small><div class="ord-act"><button class="btn btn-sm" type="button" data-ticket="${o.id}">${ICON.eye}Ansehen</button>${o.status === 'done' || o.status === 'cancelled' ? `<button class="btn btn-sm" type="button" data-reorder="${o.id}">${ICON.refresh}Erneut bestellen</button>` : ''}</div></div>`).join('') : '<div class="emp">Noch keine Bestellungen.</div>'}</section>
+      </div>
+      <div style="display:grid;gap:14px">
+        <section class="card" aria-labelledby="hBen"><h2 id="hBen">Deine Vorteile</h2><div class="kpis"><div class="kpi"><b>${m.stamps}/${set.stampsReq}</b><small>Stempel</small></div><div class="kpi"><b>${done.length}</b><small>Abholungen</small></div><div class="kpi"><b>${eur(saved).replace(/\s?€/, '')}<span style="font-size:.55em"> €</span></b><small>gespart</small></div></div>
+          <div class="mlist" style="margin-top:10px"><button class="mrow2" type="button" data-go="club"><i>${ICON.card}</i><span><b>Stempelkarte</b><small>${m.stamps >= set.stampsReq ? 'Prämie bereit – jetzt auswählen' : 'Noch ' + (set.stampsReq - m.stamps) + ' bis zum Gratis-Snack'}</small></span>${ICON.chevR}</button>
+          <button class="mrow2" type="button" id="meFavs"><i>${ICON.heart}</i><span><b>Favoriten</b><small>${favs.length ? favs.map((p) => p.name).slice(0, 3).join(', ') : 'Noch keine – tippe im Shop aufs Herz'}</small></span>${ICON.chevR}</button>
+          <button class="mrow2" type="button" data-go="mix"><i>${ICON.save}</i><span><b>Gespeicherte Mixe</b><small>${S.mixes.length ? S.mixes.map((x) => x.name).slice(0, 2).join(', ') : 'Im Mix Studio speichern'}</small></span>${ICON.chevR}</button>
+          <button class="mrow2" type="button" data-open-loc><i>${ICON.pin}</i><span><b>Standort &amp; Route</b><small>${esc(set.address)}</small></span>${ICON.chevR}</button></div></section>
+        <section class="card" aria-labelledby="hSet"><h2 id="hSet">Einstellungen</h2><div class="mlist">
+          <div class="mrow2"><i>${ICON.sparkle}</i><span><b>Weniger Bewegung</b><small>Animationen reduzieren</small></span><button class="tgl" type="button" role="switch" data-uset="rm" aria-checked="${!!S.ui.rm}" aria-label="Weniger Bewegung"></button></div>
+          <div class="mrow2"><i>${ICON.bell}</i><span><b>Abhol-Hinweise</b><small>Toast, wenn deine Tüte bereit ist</small></span><button class="tgl" type="button" role="switch" data-uset="notify" aria-checked="${!!S.ui.notify}" aria-label="Abhol-Hinweise"></button></div>
+          ${u ? `<button class="mrow2" type="button" id="meLogout"><i>${ICON.logout}</i><span><b>Abmelden</b><small>${esc(u.email)}</small></span>${ICON.chevR}</button>` : `<button class="mrow2" type="button" id="meLogin"><i>${ICON.user}</i><span><b>Mit Konto anmelden</b><small>Lokales Demo-Konto · Liquid-Login</small></span>${ICON.chevR}</button>`}
+        </div></section>
+      </div>
+    </div>
+    <div class="me-links"><button type="button" data-biz-open>Händler-Demo öffnen</button><button type="button" data-pres>Präsentationsmodus</button><button type="button" data-reset>Demo zurücksetzen</button></div>
+    <p class="demo-tag" style="justify-content:center;display:flex;margin-top:4px">${ICON.info}Demo-Prototyp · keine echte Anmeldung, kein Server · Daten nur in diesem Browser</p>`;
+}

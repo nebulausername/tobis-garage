@@ -1,0 +1,437 @@
+/* ==========================================================================
+   DOM DROPS BUSINESS · Händler-Dashboard (Demo, lokal, ohne Server)
+   ========================================================================== */
+const Biz = (() => {
+  const V = { page: 'overview', period: '30', custom: null, cmp: true, ov: null, of: 'open', oq: '', pf: 'all', pq: '', cq: '', cn: 40, drawer: null, hit: null, pushed: false, draft: null };
+  const TITLES = { overview: 'Übersicht', orders: 'Bestellungen', products: 'Produkte & Lager', customers: 'Kundenclub', settings: 'Einstellungen' };
+  const body = () => $('#bizBody');
+  const isOpen = () => $('#dlgBiz').open;
+  let tT2 = 0;
+  function bzToast(msg, ic = 'check') { const t = $('#bzToast'); t.innerHTML = (ICON[ic] || '') + '<span>' + esc(msg) + '</span>'; t.classList.add('on'); clearTimeout(tT2); tT2 = setTimeout(() => t.classList.remove('on'), 2800); }
+  const short = (c) => c >= 100000 ? (c / 100000).toLocaleString('de-DE', { maximumFractionDigits: 1 }) + ' Tsd. €' : eur(c).replace(',00', '');
+  const pct = (x) => (x * 100).toLocaleString('de-DE', { maximumFractionDigits: 0 }) + ' %';
+  const delta = (a, b) => { if (!b) return '<span class="delta eq">neu</span>'; const d = (a - b) / b; const cls = Math.abs(d) < .005 ? 'eq' : d > 0 ? 'up' : 'dn'; return `<span class="delta ${cls}">${d > 0 ? '▲' : d < 0 ? '▼' : '•'} ${Math.abs(d * 100).toLocaleString('de-DE', { maximumFractionDigits: 1 })} %</span>`; };
+  const fmtT = (t) => new Date(t).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  const pill = (s) => `<span class="status-pill s-${s}">${STATUS[s]}</span>`;
+  const parseEur = (v) => { const s = String(v).trim().replace(/\s|€/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'); if (!/^\d+(\.\d{1,2})?$/.test(s)) return NaN; return Math.round(parseFloat(s) * 100); };
+  const eurIn = (c) => (c / 100).toFixed(2).replace('.', ',');
+
+  /* ---------- Öffnen/Schließen mit sauberer History ---------- */
+  function open(fromRoute) {
+    if (isOpen()) return;
+    V.pushed = !fromRoute; if (!fromRoute) history.pushState({ admin: 1 }, '', '#admin');
+    V.ov = V.ov || (wide() ? 'table' : 'cards');
+    render(); openDlg($('#dlgBiz'));
+  }
+  function close(fromPop) {
+    if (!isOpen()) return;
+    closeDrawer(); side(false); $('#bzNotif').hidden = true;
+    if (!fromPop && V.pushed && location.hash === '#admin') { V.pushed = false; history.back(); return; }
+    closeDlg($('#dlgBiz'));
+    if (location.hash === '#admin') history.replaceState({ p: Pager.cur() }, '', '#' + PAGES[Pager.cur()]);
+    V.pushed = false;
+  }
+  function side(on) { $('#bizSide').classList.toggle('open', on); $('#bizScrim').classList.toggle('on', on); $('#bzMenu').setAttribute('aria-expanded', String(on)); }
+  function go(p) { V.page = p; V.drawer = null; closeDrawer(); side(false); render(); body().scrollTop = 0; }
+
+  /* ---------- Shell ---------- */
+  function chrome() {
+    $$('[data-bp]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.bp === V.page)));
+    $('#bzTitle').innerHTML = `<span>${TITLES[V.page]}</span>`;
+    const openN = S.orders.filter((o) => ['new', 'accepted', 'preparing', 'ready'].includes(o.status)).length, lowN = lowList().length, unread = S.notifs.filter((n) => !n.read).length;
+    $('#bzOrdN').textContent = openN; $('#bzOrdN').hidden = !openN;
+    $('#bzLowN').textContent = lowN; $('#bzLowN').hidden = !lowN;
+    $('#bzBellN').textContent = unread; $('#bzBellN').hidden = !unread;
+    $('#bzBell').setAttribute('aria-label', 'Benachrichtigungen' + (unread ? ', ' + unread + ' neu' : ''));
+  }
+  function render() {
+    if (!$('#bzLogo').innerHTML) $('#bzLogo').innerHTML = wordmark({ fg: '#FFF8EC', acc: '#FFDC45', label: 'DOM DROPS Business' }) + '<small>BUSINESS</small>';
+    chrome();
+    const R = { overview, orders, products, customers, settings }[V.page];
+    body().innerHTML = '<div class="bz-wrap">' + R() + '</div>';
+    if (V.page === 'overview') wireChart();
+    if (V.drawer) drawer(V.drawer.type, V.drawer.id, true);
+  }
+
+  /* ==========================================================================
+     ÜBERSICHT
+     ========================================================================== */
+  function overview() {
+    const R = range(V.period, V.custom), P = prevRange(R), k = kpis(R), p = kpis(P), b = breakdown(R), low = lowList();
+    const today = new Date(dayStart(0)), iso = (ago) => new Date(dayStart(ago)).toISOString().slice(0, 10);
+    const card = (ic, l, v, d) => `<div class="bkpi"><small>${ICON[ic]}${l}</small><b>${v}</b>${d}</div>`;
+    const catMax = Math.max(1, ...Object.values(b.cat)), hMax = Math.max(1, ...b.hours), top = b.top.slice(0, 5);
+    const ring = (v, col, big, sub) => { const C = 2 * Math.PI * 34; return `<div class="ring"><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="34" fill="none" stroke="#EEE9F2" stroke-width="10"/><circle cx="42" cy="42" r="34" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(C * clamp(v, 0, 1)).toFixed(1)} ${C.toFixed(1)}"/></svg><div><b>${big}</b><p>${sub}</p></div></div>`; };
+    return `<div class="bz-h"><div><h2>Guten Tag, Erfurt.</h2><p>Hier ist dein Geschäft im Überblick.</p></div><span class="bz-flag">${ICON.info.replace('<svg', '<svg width="14" height="14"')}Demodaten · Beispielgeschäft</span></div>
+      <div class="periods" role="group" aria-label="Zeitraum">${PERIODS.map(([id, l]) => `<button type="button" data-per="${id}" aria-pressed="${V.period === id}">${l}</button>`).join('')}</div>
+      ${V.period === 'custom' ? `<div class="custom-range"><label>Von <input class="b-inp" type="date" id="crA" min="${iso(GEN.days - 1)}" max="${iso(0)}" value="${iso(R.b)}"></label><label>Bis <input class="b-inp" type="date" id="crB" min="${iso(GEN.days - 1)}" max="${iso(0)}" value="${iso(R.a)}"></label><span style="color:var(--b-mut)">${R.b - R.a + 1} Tage · Vergleich mit den ${R.b - R.a + 1} Tagen davor</span></div>` : ''}
+      ${low.length ? `<button class="alert" type="button" data-bz-low>${ICON.alert}<span>${low.length} Produkte erreichen ihren Mindestbestand.</span><em>Anzeigen</em></button>` : ''}
+      <div class="bk">
+        ${card('euro', 'Umsatz', Math.round(k.revenue / 100).toLocaleString('de-DE') + ' €', delta(k.revenue, p.revenue))}
+        ${card('receipt', 'Bestellungen', num(k.orders), delta(k.orders, p.orders))}
+        ${card('bag', 'Ø Warenkorb', eur(k.avg), delta(k.avg, p.avg))}
+        ${card('repeat', 'Wiederkehrende', pct(k.returning), delta(k.returning, p.returning))}
+        ${card('users', 'Club-Mitglieder', num(k.members), `<span class="delta up">+${k.fresh} neu</span>`)}
+        ${card('star', 'Vergebene Stempel', num(k.stamps), delta(k.stamps, p.stamps))}
+        ${card('gift', 'Eingelöste Prämien', num(k.rewards), delta(k.rewards, p.rewards))}
+      </div>
+      <div class="bgrid two">
+        <section class="bcard"><h3>Umsatzverlauf <small>${R.label} · ${R.hourly ? 'pro Stunde' : 'pro Tag'}</small></h3>
+          <div class="legend" style="margin:-4px 0 8px"><span><i></i>${R.label}</span>${V.cmp ? '<span><i class="c"></i>Vorperiode</span>' : ''}<label class="sw" style="margin-left:auto">Vergleich<button class="tgl" type="button" role="switch" id="bzCmp" aria-checked="${V.cmp}" aria-label="Mit Vorperiode vergleichen"></button></label></div>
+          <div class="chart draw" id="bzChart">${chartSVG(series(R), V.cmp ? series(P) : null)}<div class="tip" id="bzTip" hidden></div></div></section>
+        <section class="bcard"><h3>Umsatz nach Kategorie <small>Warenwert</small></h3><div class="hbars">${Object.entries(b.cat).map(([c, v]) => `<div><span>${CATL[c]}</span><i style="width:${(v / catMax * 100).toFixed(1)}%;background:${{ candy: '#D91E3A', drinks: '#6236E8', snacks: '#E5A800' }[c]}"></i><b>${short(v)}</b></div>`).join('')}</div>
+          <div style="margin-top:18px">${ring(k.orders ? k.discN / k.orders : 0, '#15935A', pct(k.orders ? k.discN / k.orders : 0), 'der Bestellungen mit Abholrabatt · ' + short(k.disc) + ' gewährt')}</div></section>
+      </div>
+      <div class="bgrid three">
+        <section class="bcard"><h3>Bestellungen nach Uhrzeit <small>${num(k.orders)} gesamt</small></h3><div class="vbars">${b.hours.map((v, i) => `<div title="${12 + i} Uhr: ${v}"><i style="height:${(v / hMax * 100).toFixed(1)}%"></i><small>${12 + i}</small></div>`).join('')}</div></section>
+        <section class="bcard"><h3>Top-Produkte <small>Umsatz</small></h3>${top.map((t) => { const p2 = prod(t.id) || base(t.id); return `<div class="toprow"><span class="art">${ART.product(p2, { plain: true })}</span><span><b>${esc(p2.name)}</b><small>${t.q}× verkauft</small></span><em>${short(t.rev)}</em></div>`; }).join('')}</section>
+        <section class="bcard"><h3>Kundschaft <small>${num(k.uniq)} Kund:innen</small></h3>${ring(k.returning, '#6236E8', pct(k.returning), 'kommen im Zeitraum mehrfach')}<div style="height:12px"></div>${ring(k.memOrders / Math.max(1, k.orders), '#D91E3A', pct(k.memOrders / Math.max(1, k.orders)), 'der Bestellungen von Club-Mitgliedern · ' + num(k.rewards) + ' Prämien')}</section>
+      </div>
+      <p style="font-size:.78rem;color:var(--b-mut)">Alle Kennzahlen werden live aus einem reproduzierbaren Beispieldatensatz (180 Tage) plus den Bestellungen dieser Demo berechnet. Keine echten Geschäftszahlen.</p>`;
+  }
+  function chartSVG(s, c) {
+    const W = 640, H = 230, L = 50, Rr = 8, T = 12, B = 26, n = s.length;
+    const max = Math.max(1, ...s.map((x) => x.v), ...(c || []).map((x) => x.v)) * 1.1;
+    const X = (i) => L + (n > 1 ? i / (n - 1) : .5) * (W - L - Rr), Y = (v) => T + (1 - v / max) * (H - T - B);
+    const line = (arr) => arr.map((x, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(x.v).toFixed(1)).join('');
+    const len = (arr) => { let l = 0; for (let i = 1; i < arr.length; i++) l += Math.hypot(X(i) - X(i - 1), Y(arr[i].v) - Y(arr[i - 1].v)); return Math.ceil(l) + 2; };
+    const grid = [0, .25, .5, .75, 1].map((f) => { const v = max * f, y = Y(v); return `<line class="gl" x1="${L}" x2="${W - Rr}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/><text x="${L - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end">${short(Math.round(v / 100) * 100).replace(' €', '')}</text>`; }).join('');
+    const ticks = n > 1 ? [0, Math.floor((n - 1) / 2), n - 1].map((i) => `<text x="${X(i).toFixed(1)}" y="${H - 6}" text-anchor="${i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}">${esc(s[i].l)}</text>`).join('') : '';
+    const cc = c ? c.slice(0, n) : null;
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Umsatzverlauf, ${n} Datenpunkte, Summe ${eur(s.reduce((a, x) => a + x.v, 0))}"><defs><linearGradient id="bzGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6236E8" stop-opacity=".28"/><stop offset="1" stop-color="#6236E8" stop-opacity="0"/></linearGradient></defs>
+      ${grid}${ticks}
+      ${cc && cc.length > 1 ? `<path class="ln2" d="${line(cc)}" style="--len:${len(cc)}"/>` : ''}
+      ${n > 1 ? `<path class="ar" d="${line(s)}L${X(n - 1).toFixed(1)} ${H - B}L${L} ${H - B}Z"/><path class="ln" d="${line(s)}" style="--len:${len(s)}"/>` : `<circle class="dot" cx="${X(0)}" cy="${Y(s[0].v)}" r="5"/>`}
+      <line class="cur" id="bzCur" x1="0" x2="0" y1="${T}" y2="${H - B}" visibility="hidden"/><circle class="dot" id="bzDot" r="5" cx="0" cy="0" visibility="hidden"/></svg>`;
+  }
+  function wireChart() {
+    const box = $('#bzChart'); if (!box) return;
+    const R = range(V.period, V.custom), s = series(R), c = V.cmp ? series(prevRange(R)) : null, n = s.length;
+    const svg = box.querySelector('svg'), tip = $('#bzTip'), cur = $('#bzCur'), dot = $('#bzDot');
+    const W = 640, H = 230, L = 50, Rr = 8, T = 12, B = 26, max = Math.max(1, ...s.map((x) => x.v), ...(c || []).map((x) => x.v)) * 1.1;
+    const show = (e) => {
+      const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W;
+      const i = clamp(Math.round((x - L) / (W - L - Rr) * (n - 1)), 0, n - 1);
+      const px = L + (n > 1 ? i / (n - 1) : .5) * (W - L - Rr), py = T + (1 - s[i].v / max) * (H - T - B);
+      cur.setAttribute('x1', px); cur.setAttribute('x2', px); cur.setAttribute('visibility', 'visible');
+      dot.setAttribute('cx', px); dot.setAttribute('cy', py); dot.setAttribute('visibility', 'visible');
+      tip.hidden = false; tip.innerHTML = `${esc(s[i].l)}<b>${eur(s[i].v)}</b>${c && c[i] ? '<span style="opacity:.7">Vorperiode ' + eur(c[i].v) + '</span>' : ''}`;
+      const bw = box.clientWidth; tip.style.left = clamp(px / W * bw, 70, bw - 70) + 'px'; tip.style.top = (py / H * box.clientHeight) + 'px';
+    };
+    const hide = () => { tip.hidden = true; cur.setAttribute('visibility', 'hidden'); dot.setAttribute('visibility', 'hidden'); };
+    box.addEventListener('pointermove', show); box.addEventListener('pointerdown', show); box.addEventListener('pointerleave', hide);
+    box.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') setTimeout(hide, 1600); });
+    if (RM()) box.classList.remove('draw'); else setTimeout(() => box.classList.remove('draw'), 1000);
+  }
+
+  /* ==========================================================================
+     BESTELLUNGEN
+     ========================================================================== */
+  const OF = [['open', 'Offen', (o) => OPEN.includes(o.status)], ['new', 'Neu', (o) => o.status === 'new'], ['accepted', 'Angenommen', (o) => o.status === 'accepted'], ['preparing', 'In Vorbereitung', (o) => o.status === 'preparing'], ['ready', 'Abholbereit', (o) => o.status === 'ready'], ['done', 'Abgeschlossen', (o) => o.status === 'done'], ['cancelled', 'Storniert', (o) => o.status === 'cancelled'], ['all', 'Alle', () => true]];
+  function acts(o, compact) {
+    const A = { new: [['accepted', 'Annehmen', 'pri']], accepted: [['preparing', 'Vorbereitung starten', 'pri']], preparing: [['ready', 'Abholbereit', 'ok']], ready: [['check', 'Code prüfen', 'dark'], ['done', 'Bezahlt & abgeholt', 'ok']] }[o.status] || [];
+    const b = A.map(([s, l, c]) => s === 'check' ? `<button class="bbtn ${c}" type="button" data-ocheck="${o.id}">${ICON.qr}${l}</button>` : `<button class="bbtn ${c}" type="button" data-os="${o.id}|${s}">${s === 'done' ? ICON.check : ''}${l}</button>`).join('');
+    return b + (OPEN.includes(o.status) && !compact ? `<button class="bbtn warn" type="button" data-os="${o.id}|cancelled">Stornieren</button>` : '') + `<button class="bbtn" type="button" data-od="${o.id}">Details</button>`;
+  }
+  function oc(o) {
+    const n = o.totals.items + (o.reward ? 1 : 0);
+    return `<article class="oc${V.hit === o.id ? ' hit' : ''}" id="oc-${o.id}"><div class="oc-h"><code>${esc(o.code)}</code>${pill(o.status)}<span class="sp"></span><b>${eur(o.totals.total)}</b></div>
+      <div class="oc-m"><span>${esc(o.name)}</span><span>${ICON.clock.replace('<svg', '<svg width="13" height="13" style="display:inline;vertical-align:-2px"')} ${esc(o.pickup.label)}</span><span>${n} Produkte</span>${o.src === 'pres' ? '<span>Präsentation</span>' : ''}</div>
+      <div class="oc-a">${acts(o)}</div></article>`;
+  }
+  function orders() {
+    const list = S.orders.filter((o) => (OF.find((f) => f[0] === V.of) || OF[0])[2](o) && (!V.oq || norm(o.code + ' ' + o.name).includes(norm(V.oq))));
+    const view = V.ov;
+    let content;
+    if (!list.length && view !== 'kanban') content = `<div class="bcard" style="text-align:center;color:var(--b-mut)">Keine Bestellungen in dieser Ansicht.</div>`;
+    else if (view === 'table') content = `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Code</th><th>Kunde</th><th>Abholung</th><th class="num">Produkte</th><th class="num">Betrag</th><th>Status</th><th>Nächster Schritt</th></tr></thead><tbody>${list.map((o) => `<tr class="rowlink${o.status === 'cancelled' ? ' off' : ''}" data-od="${o.id}"><td><b>${esc(o.code)}</b></td><td>${esc(o.name)}</td><td>${esc(o.pickup.label)}</td><td class="num">${o.totals.items + (o.reward ? 1 : 0)}</td><td class="num">${eur(o.totals.total)}</td><td>${pill(o.status)}</td><td><div class="oc-a">${acts(o, true).replace(/<button class="bbtn" type="button" data-od="[^"]+">Details<\/button>/, '')}</div></td></tr>`).join('')}</tbody></table></div>`;
+    else if (view === 'kanban') {
+      const cols = [['Neu', ['new', 'accepted']], ['In Vorbereitung', ['preparing']], ['Abholbereit', ['ready']], ['Abgeschlossen', ['done']]];
+      content = `<div class="kanban">${cols.map(([l, ss]) => { const L2 = S.orders.filter((o) => ss.includes(o.status) && (!V.oq || norm(o.code + ' ' + o.name).includes(norm(V.oq)))).slice(0, 12); return `<section class="kcol" aria-label="${l}"><h4>${l}<span>${L2.length}</span></h4>${L2.map(oc).join('') || '<p style="font-size:.8rem;color:var(--b-mut);padding:6px">Leer</p>'}</section>`; }).join('')}</div>`;
+    } else content = `<div class="ocards${wide() ? ' grid2' : ''}">${list.map(oc).join('')}</div>`;
+    return `<div class="bz-h"><div><h2>Bestellungen</h2><p>Annehmen, vorbereiten, Code prüfen, übergeben – jeder Schritt genau einmal.</p></div></div>
+      <form class="bcard" id="bzCode" style="display:grid;gap:8px"><h3 style="margin:0">Abholcode prüfen</h3><div class="bz-bar"><label class="sr" for="bzCodeIn">Abholcode</label><input class="b-inp" id="bzCodeIn" placeholder="z. B. DOM-4828 oder 4828" autocomplete="off" autocapitalize="characters"><button class="bbtn pri" type="submit">${ICON.search}Prüfen</button></div><p id="bzCodeRes" aria-live="polite" style="font-weight:700;font-size:.9rem"></p></form>
+      <div class="bz-bar"><label class="sr" for="bzOq">Bestellungen durchsuchen</label><input class="b-inp" id="bzOq" type="search" placeholder="Code oder Name suchen" value="${esc(V.oq)}"><div class="segb" role="group" aria-label="Ansicht">${[['cards', 'Karten', 'list'], ['table', 'Tabelle', 'table'], ['kanban', 'Board', 'kanban']].map(([k, l, i]) => `<button type="button" data-ov="${k}" aria-pressed="${view === k}">${ICON[i]}${l}</button>`).join('')}</div></div>
+      ${view === 'kanban' ? '' : `<div class="ftabs" role="group" aria-label="Status filtern">${OF.map(([k, l, f]) => `<button type="button" data-of="${k}" aria-pressed="${V.of === k}">${l}<span>${S.orders.filter(f).length}</span></button>`).join('')}</div>`}
+      ${content}`;
+  }
+  function orderDrawer(o) {
+    const t = o.totals, snap = o.snap || { pct: t.pct };
+    return `<div class="dl"><div><span>Abholcode</span><b>${esc(o.code)}</b></div><div><span>Status</span><b>${pill(o.status)}</b></div><div><span>Kunde</span><b>${esc(o.name)}</b></div><div><span>Abholung</span><b>${esc(o.pickup.label)} Uhr</b></div><div><span>Eingegangen</span><b>${fmtT(o.createdAt)}</b></div><div><span>Club-Stempel</span><b>${o.stamp ? 'vergeben' : o.status === 'done' ? 'nicht berechtigt' : t.eligible >= S.settings.stampMin ? 'nach Abholung' : 'unter ' + eur(S.settings.stampMin)}</b></div></div>
+      <div class="olines">${o.lines.map((l) => `<div><span>${l.qty}× ${esc(l.name)}</span><span>${eur(l.price * l.qty)}</span></div>`).join('')}${o.reward ? `<div><span>1× ${esc(o.reward.name)} (Prämie)</span><span>0,00 €</span></div>` : ''}
+        <div class="m"><span>Warenwert</span><span>${eur(t.sub)}</span></div><div class="m"><span>Abholrabatt ${snap.pct} %</span><span>${t.discount ? '− ' + eur(t.discount) : '—'}</span></div><div class="m"><span>Pfand</span><span>${eur(t.dep)}</span></div><div class="t"><span>Zu zahlen</span><span>${eur(t.total)}</span></div></div>
+      ${o.status === 'ready' ? `<form class="bcard" id="bzVerify" style="display:grid;gap:8px;background:#F7F5F9"><b style="font-size:.9rem">Code der Kundschaft prüfen</b><div class="bz-bar"><label class="sr" for="bzVIn">Genannter Code</label><input class="b-inp" id="bzVIn" placeholder="${esc(o.code)}" autocomplete="off"><button class="bbtn dark" type="submit">Prüfen</button></div><p id="bzVRes" aria-live="polite" style="font-weight:700;font-size:.88rem"></p></form>` : ''}
+      <div class="oc-a">${acts(o).replace(/<button class="bbtn" type="button" data-od="[^"]+">Details<\/button>/, '')}</div>
+      <div><b style="font-size:.84rem">Verlauf</b><ul class="log" style="margin-top:6px">${o.history.slice().reverse().map((h) => `<li><b>${STATUS[h.s]}</b> · ${fmtT(h.t)}</li>`).join('')}</ul></div>`;
+  }
+  function checkCode(raw) {
+    let c = String(raw || '').trim().toUpperCase().replace(/\s/g, ''); if (/^\d{3,5}$/.test(c)) c = 'DOM-' + c; if (/^DOM\d/.test(c)) c = c.replace('DOM', 'DOM-');
+    const o = S.orders.find((x) => x.code === c);
+    if (!o) return { ok: false, msg: c ? 'Kein Auftrag mit dem Code ' + c + '.' : 'Bitte einen Code eingeben.' };
+    const msg = { ready: '✓ ' + o.code + ' ist abholbereit · ' + o.name + ' · ' + eur(o.totals.total) + ' kassieren.', done: o.code + ' wurde bereits abgeholt.', cancelled: o.code + ' ist storniert – nicht ausgeben.', new: o.code + ' ist noch nicht angenommen.', accepted: o.code + ' ist angenommen, aber noch nicht vorbereitet.', preparing: o.code + ' ist noch in Vorbereitung.' }[o.status];
+    return { ok: o.status === 'ready', msg, o };
+  }
+  async function status(id, s) {
+    const o = order(id); if (!o) return;
+    if (s === 'cancelled') { const k = await confirmDlg({ title: o.code + ' stornieren?', html: `<p>Die Reservierung wird freigegeben, der Bestand steht sofort wieder zur Verfügung.</p>`, actions: [{ k: 'y', label: 'Stornieren', cls: 'btn-p' }, { k: 'n', label: 'Abbrechen', cls: 'btn-g' }] }); if (k !== 'y') return; }
+    const r = setStatus(id, s);
+    if (!r.ok) { bzToast(r.why === 'same' ? 'Bereits erledigt.' : 'Dieser Schritt ist für ' + o.code + ' nicht mehr möglich.', 'info'); render(); return; }
+    invalidateCust(); commit('orders', 'stock', 'club');
+    bzToast(o.code + ' · ' + STATUS[s] + (r.stamped ? ' · Stempel vergeben' : ''), s === 'cancelled' ? 'info' : 'check');
+    if (s === 'ready' && o.cust === S.me && S.ui.notify) toast('Deine Tüte ' + o.code + ' ist abholbereit!', 'bag');
+  }
+
+  /* ==========================================================================
+     PRODUKTE & LAGER
+     ========================================================================== */
+  const PF = [['all', 'Alle'], ['low', 'Mindestbestand'], ['out', 'Ausverkauft'], ['off', 'Inaktiv'], ['new', 'Neu']];
+  function pFilter(p, f, r) { const av = Math.max(0, p.stock - (r[p.id] || 0)); return f === 'all' || (f === 'low' && isLow(p, r)) || (f === 'out' && av <= 0 && p.active) || (f === 'off' && !p.active) || (f === 'new' && p.isNew); }
+  function stk(p, r) { const av = Math.max(0, p.stock - (r[p.id] || 0)); if (!p.active) return '<span class="stk off">Inaktiv</span>'; if (av <= 0) return '<span class="stk out">Ausverkauft</span>'; if (av <= p.min) return '<span class="stk low">Niedrig</span>'; return '<span class="stk ok">OK</span>'; }
+  function products() {
+    const r = reservedMap(), low = lowList();
+    const list = products_().filter((p) => pFilter(p, V.pf, r) && (!V.pq || norm(p.name + ' ' + p.sku + ' ' + p.country).includes(norm(V.pq))));
+    const tbl = `<div class="tbl-wrap"><table class="tbl"><thead><tr><th></th><th>Produkt</th><th>SKU</th><th>Kategorie</th><th>Herkunft</th><th class="num">Preis</th><th class="num">EK (Bsp.)</th><th class="num">Pfand</th><th class="num">Bestand</th><th class="num">Reserviert</th><th class="num">Verfügbar</th><th class="num">Min.</th><th>Status</th></tr></thead><tbody>${list.map((p) => `<tr class="rowlink${p.active ? '' : ' off'}" data-pe="${p.id}" tabindex="0"><td><span class="art" style="display:block">${ART.product(p, { plain: true })}</span></td><td><b>${esc(p.name)}</b>${p.isNew ? ' <span class="stk ok" style="background:#EADFFF;color:#5126D8">Neu</span>' : ''}</td><td>${esc(p.sku)}</td><td>${CATL[p.category]}</td><td>${esc(p.country)}</td><td class="num">${eur(p.priceInCents)}</td><td class="num">${eur(p.cost)}</td><td class="num">${eur(p.depositInCents)}</td><td class="num">${p.stock}</td><td class="num">${r[p.id] || 0}</td><td class="num"><b>${Math.max(0, p.stock - (r[p.id] || 0))}</b></td><td class="num">${p.min}</td><td>${stk(p, r)}</td></tr>`).join('')}</tbody></table></div>`;
+    const cards = `<div class="pcards">${list.map((p) => `<button class="pcard" type="button" data-pe="${p.id}"><span class="art">${ART.product(p, { plain: true })}</span><span style="min-width:0"><b>${esc(p.name)}</b><small>${esc(p.sku)} · ${CATL[p.category]} · ${eur(p.priceInCents)}</small><small>Bestand ${p.stock} · reserviert ${r[p.id] || 0} · Min. ${p.min}</small></span><span class="r"><b style="font-size:1.1rem">${Math.max(0, p.stock - (r[p.id] || 0))}</b>${stk(p, r)}</span></button>`).join('')}</div>`;
+    return `<div class="bz-h"><div><h2>Produkte &amp; Lager</h2><p>Reservierungen senken den verfügbaren Bestand, Stornos geben ihn frei, Abholungen buchen ab.</p></div><button class="bbtn pri" type="button" data-padd>${ICON.plus}Produkt hinzufügen</button></div>
+      ${low.length && V.pf !== 'low' ? `<button class="alert" type="button" data-bz-low>${ICON.alert}<span>${low.length} Produkte erreichen ihren Mindestbestand.</span><em>Filtern</em></button>` : ''}
+      <div class="bz-bar"><label class="sr" for="bzPq">Produkte durchsuchen</label><input class="b-inp" id="bzPq" type="search" placeholder="Name, SKU oder Herkunft" value="${esc(V.pq)}"></div>
+      <div class="ftabs" role="group" aria-label="Produkte filtern">${PF.map(([k, l]) => `<button type="button" data-pf="${k}" aria-pressed="${V.pf === k}">${l}<span>${products_().filter((p) => pFilter(p, k, r)).length}</span></button>`).join('')}</div>
+      ${list.length ? (mq('(min-width: 900px)') ? tbl : cards) : '<div class="bcard" style="text-align:center;color:var(--b-mut)">Keine Produkte in diesem Filter.</div>'}`;
+  }
+  const products_ = () => products$();
+  function prodDrawer(p) {
+    const r = reserved(p.id), av = Math.max(0, p.stock - r), st = prodStats(p.id), m = p.priceInCents - p.cost;
+    return `<div style="display:flex;gap:14px;align-items:center"><span style="width:62px;height:76px;flex:none;background:${p.color};border-radius:14px;display:grid;place-items:center;padding:6px">${ART.product(p, { plain: true })}</span><div><b style="font-size:1.05rem">${esc(p.name)}</b><div style="color:var(--b-mut);font-size:.82rem">${esc(p.sku)} · ${CATL[p.category]} · ${esc(p.country)}</div>${stk(p, reservedMap())}</div></div>
+      <div class="dl"><div><span>Bestand</span><b>${p.stock}</b></div><div><span>Reserviert</span><b>${r}</b></div><div><span>Verfügbar</span><b>${av}</b></div><div><span>Mindestbestand</span><b>${p.min}</b></div></div>
+      <div class="bcard" style="background:#F7F5F9;border:0"><h3 style="margin-bottom:8px">Letzte 30 Tage <small>Demodaten</small></h3><div class="dl" style="grid-template-columns:repeat(3,1fr)"><div style="background:#fff"><span>Verkauft</span><b>${st.q}×</b></div><div style="background:#fff"><span>Umsatz</span><b>${eur(st.rev)}</b></div><div style="background:#fff"><span>Marge (geschätzt)</span><b>${eur(m * st.q)}</b></div></div><p style="font-size:.76rem;color:var(--b-mut);margin-top:6px">Marge = (Preis − Beispiel-Einkaufspreis) × Menge · Schätzung, keine Buchhaltung.</p></div>
+      <form class="bform" id="bzPForm" data-id="${p.id}" novalidate>
+        <label class="full">Name<input class="b-inp" name="name" value="${esc(p.name)}" maxlength="40" required></label>
+        <label>Preis (€)<input class="b-inp" name="price" value="${eurIn(p.priceInCents)}" inputmode="decimal" required></label>
+        <label>EK Beispiel (€)<input class="b-inp" name="cost" value="${eurIn(p.cost)}" inputmode="decimal"></label>
+        <label>Mindestbestand<input class="b-inp" name="min" value="${p.min}" inputmode="numeric"></label>
+        <label>Bestand korrigieren<span style="display:flex;gap:6px"><button class="bbtn" type="button" data-sd="-1" aria-label="Bestand minus 1">${ICON.minus}</button><input class="b-inp" name="stock" value="${p.stock}" inputmode="numeric" style="text-align:center" aria-label="Bestand"><button class="bbtn" type="button" data-sd="1" aria-label="Bestand plus 1">${ICON.plus}</button></span></label>
+        <label class="full">Grund der Korrektur<select class="b-inp" name="why"><option>Wareneingang</option><option>Inventur</option><option>Bruch / MHD</option><option>Sonstiges</option></select></label>
+        <label class="chk full"><input type="checkbox" name="isNew"${p.isNew ? ' checked' : ''}> Als „Neu“ markieren</label>
+        <label class="chk full"><input type="checkbox" name="active"${p.active ? ' checked' : ''}> Im Shop aktiv</label>
+        <p class="full err" id="bzPErr" role="alert" style="color:var(--b-acc2);font-weight:700;font-size:.85rem"></p>
+        <button class="bbtn pri full" type="submit">${ICON.save}Speichern</button>
+        <button class="bbtn warn full" type="button" data-ptoggle="${p.id}">${p.active ? 'Deaktivieren' : 'Wieder aktivieren'}</button>
+      </form>`;
+  }
+  function addDrawer() {
+    return `<form class="bform" id="bzAdd" novalidate>
+      <label class="full">Name<input class="b-inp" name="name" required maxlength="40" placeholder="z. B. Lychee Soda"></label>
+      <label>Kategorie<select class="b-inp" name="category"><option value="candy">Candy</option><option value="drinks">Drinks (0,25 € Pfand)</option><option value="snacks">Snacks</option></select></label>
+      <label>Herkunft<input class="b-inp" name="country" required maxlength="24" placeholder="Japan"></label>
+      <label>Preis (€)<input class="b-inp" name="price" required inputmode="decimal" placeholder="3,49"></label>
+      <label>EK Beispiel (€)<input class="b-inp" name="cost" inputmode="decimal" placeholder="1,80"></label>
+      <label>Bestand<input class="b-inp" name="stock" inputmode="numeric" value="20"></label>
+      <label>Mindestbestand<input class="b-inp" name="min" inputmode="numeric" value="8"></label>
+      <label>Farbe<select class="b-inp" name="color"><option value="#D91E3A">Cherry</option><option value="#6236E8">Purple</option><option value="#FFDC45">Yellow</option><option value="#3FBF5A">Grün</option><option value="#FF8A5B">Pfirsich</option></select></label>
+      <label>Motiv<select class="b-inp" name="motif"><option value="star">Stern</option><option value="cherry">Kirsche</option><option value="lemon">Zitrone</option><option value="mango">Mango</option><option value="grape">Traube</option><option value="chili">Chili</option><option value="corn">Mais</option><option value="strawberry">Erdbeere</option></select></label>
+      <label class="chk full"><input type="checkbox" name="isNew" checked> Als „Neu“ markieren</label>
+      <p class="full" id="bzAErr" role="alert" style="color:var(--b-acc2);font-weight:700;font-size:.85rem"></p>
+      <button class="bbtn pri full" type="submit">${ICON.plus}Produkt anlegen</button></form>`;
+  }
+  function saveProd(f) {
+    const id = f.dataset.id, p = prod(id), fd = new FormData(f), err = $('#bzPErr');
+    const name = String(fd.get('name')).trim(), pr = parseEur(fd.get('price')), cost = fd.get('cost') ? parseEur(fd.get('cost')) : p.cost, min = int(fd.get('min'), -1), stock = int(fd.get('stock'), -1);
+    if (name.length < 2) return (err.textContent = 'Bitte einen Namen angeben.');
+    if (!(pr > 0 && pr <= 99999)) return (err.textContent = 'Preis bitte als Betrag angeben, z. B. 3,49.');
+    if (!(cost >= 0 && cost <= 99999)) return (err.textContent = 'Einkaufspreis ungültig.');
+    if (min < 0 || min > 999) return (err.textContent = 'Mindestbestand: ganze Zahl ab 0.');
+    if (stock < 0 || stock > 9999) return (err.textContent = 'Bestand: ganze Zahl ab 0.');
+    const ch = [];
+    if (pr !== p.priceInCents) ch.push('Preis ' + eur(p.priceInCents) + ' → ' + eur(pr));
+    if (stock !== p.stock) ch.push('Bestand ' + p.stock + ' → ' + stock + ' (' + fd.get('why') + ')');
+    if (name !== p.name) ch.push('Name → ' + name);
+    if (min !== p.min) ch.push('Mindestbestand → ' + min);
+    setProd(id, { name, priceInCents: pr, cost, min, stock, isNew: !!fd.get('isNew'), active: !!fd.get('active') });
+    addLog(p.name + ': ' + (ch.join(' · ') || 'gespeichert'));
+    if (stock < reserved(id)) bzToast('Achtung: Bestand liegt unter den Reservierungen.', 'alert'); else bzToast(name + ' gespeichert.');
+    if (stock !== p.stock) checkLow([id]);
+    commit('stock', 'products');
+  }
+  function addProd(f) {
+    const fd = new FormData(f), err = $('#bzAErr');
+    const name = String(fd.get('name')).trim(), country = String(fd.get('country')).trim(), cat = String(fd.get('category')), pr = parseEur(fd.get('price')), cost = fd.get('cost') ? parseEur(fd.get('cost')) : Math.round(pr * .52), stock = int(fd.get('stock'), -1), min = int(fd.get('min'), -1);
+    if (name.length < 2) return (err.textContent = 'Bitte einen Namen angeben.');
+    if (country.length < 2) return (err.textContent = 'Bitte die Herkunft angeben.');
+    if (!(pr > 0 && pr <= 99999)) return (err.textContent = 'Preis bitte als Betrag angeben, z. B. 3,49.');
+    if (stock < 0 || min < 0) return (err.textContent = 'Bestand und Mindestbestand: ganze Zahlen ab 0.');
+    if (products$().some((p) => norm(p.name) === norm(name))) return (err.textContent = 'Ein Produkt mit diesem Namen gibt es schon.');
+    const color = String(fd.get('color')), motif = String(fd.get('motif')), words = name.toUpperCase().split(/\s+/), lab = [words[0].slice(0, 10), words.slice(1).join(' ').slice(0, 12)];
+    const light = { '#D91E3A': '#FFD3DD', '#6236E8': '#E6DEFF', '#FFDC45': '#FFF3B8', '#3FBF5A': '#D6F5DD', '#FF8A5B': '#FFE0D2' }[color];
+    const ill = cat === 'drinks' ? { type: 'can', c1: color, c2: '#FFFFFF', motif, label: lab } : cat === 'snacks' ? { type: 'bag', c1: color, c2: '#FFDC45', motif, label: lab } : { type: 'pouch', c1: color, c2: '#FFFFFF', gum: 'bears', g: [color, '#FFDC45', '#FFFFFF'], motif, label: lab };
+    const id = 'x-' + Date.now().toString(36), n = S.custom.length;
+    S.custom.push({ id, name, category: cat, country, description: 'Neu im Sortiment am Dom.', priceInCents: pr, depositInCents: cat === 'drinks' ? 25 : 0, weight: cat === 'drinks' ? '330 ml' : '100 g', flavor: 'Neu', color: light, illustration: ill, stock, min, cost, isNew: !!fd.get('isNew'), isFeatured: false, tags: [], active: true, sku: 'DD-' + SKU_C[cat] + '-' + (201 + n) });
+    dirty(); addLog('Produkt angelegt: ' + name + ' · ' + eur(pr)); commit('stock', 'products');
+    bzToast(name + ' ist jetzt im Shop.'); V.drawer = { type: 'prod', id }; render();
+  }
+
+  /* ==========================================================================
+     KUNDENCLUB
+     ========================================================================== */
+  function custStats(c) {
+    const live = S.orders.filter((o) => o.cust === c.id && o.status !== 'cancelled');
+    const hs = (c.hist || []).concat(live.map((o) => ({ t: o.createdAt, total: o.totals.total, L: o.lines.map((l) => [l.id, l.qty]), live: true, code: o.code, status: o.status })));
+    const visits = hs.length, avg = visits ? Math.round(hs.reduce((a, o) => a + o.total, 0) / visits) : 0, last = hs.reduce((a, o) => Math.max(a, o.t), c.last || 0);
+    const f = {}; hs.forEach((o) => o.L.forEach(([id, q]) => (f[id] = (f[id] || 0) + q)));
+    const favs = Object.entries(f).sort((a, b) => b[1] - a[1]).slice(0, 3).map((x) => x[0]);
+    return { hs: hs.sort((a, b) => b.t - a.t), visits, avg, last, favs };
+  }
+  function customers() {
+    const R = range('30'), k = kpis(R), cs = custs(), req = S.settings.stampsReq;
+    const full = cs.filter((c) => c.stamps >= req).length;
+    const list = cs.filter((c) => !V.cq || norm(c.name + ' ' + c.no).includes(norm(V.cq)));
+    const card = (ic, l, v, d = '') => `<div class="bkpi"><small>${ICON[ic]}${l}</small><b>${v}</b>${d}</div>`;
+    return `<div class="bz-h"><div><h2>Kundenclub</h2><p>Stempel, Prämien und Besuche deiner Club-Mitglieder (letzte 30 Tage).</p></div><span class="bz-flag">Demodaten</span></div>
+      <div class="bk">${card('users', 'Mitglieder', num(k.members))}${card('sparkle', 'Neu (30 T.)', '+' + k.fresh)}${card('repeat', 'Wiederkehrend', pct(k.returning))}${card('cal', 'Ø Besuche / Monat', k.freq.toLocaleString('de-DE', { maximumFractionDigits: 1 }))}${card('star', 'Stempel (30 T.)', num(k.stamps))}${card('card', 'Volle Karten', num(full))}${card('gift', 'Prämien (30 T.)', num(k.rewards))}</div>
+      <div class="bz-bar"><label class="sr" for="bzCq">Mitglieder suchen</label><input class="b-inp" id="bzCq" type="search" placeholder="Name oder Kundennummer" value="${esc(V.cq)}"></div>
+      <div class="pcards">${list.slice(0, V.cn).map((c) => `<button class="pcard" type="button" data-cu="${c.id}"><span class="art" style="display:grid;place-items:center;border-radius:12px;background:${c.gen ? '#F1EDF5' : '#1C1622'};color:${c.gen ? '#1C1622' : '#FFDC45'};font-weight:800;font-size:1.2rem;height:44px">${esc(c.name[0])}</span><span style="min-width:0"><b>${esc(c.name)}${c.id === S.me ? ' · Demo-Profil' : ''}</b><small>Nr. ${esc(c.no)} · ${c.gen ? 'Beispielmitglied' : 'Präsentationskunde'}</small></span><span class="r"><b>${c.stamps}/${req}</b><span class="stk ${c.stamps >= req ? 'ok' : 'off'}">${c.stamps >= req ? 'Prämie bereit' : 'Stempel'}</span></span></button>`).join('')}</div>
+      ${list.length > V.cn ? `<button class="bbtn" type="button" data-cmore>Weitere ${Math.min(40, list.length - V.cn)} von ${list.length - V.cn} anzeigen</button>` : ''}
+      <section class="bcard"><h3>Änderungsprotokoll <small>lokal</small></h3><ul class="log">${S.log.slice(0, 8).map((l) => `<li><b>${fmtT(l.t)}</b> · ${esc(l.txt)}</li>`).join('') || '<li>Noch keine Einträge.</li>'}</ul></section>`;
+  }
+  function custDrawer(c) {
+    const st = custStats(c), req = S.settings.stampsReq;
+    return `<div class="dl"><div><span>Kundennummer</span><b>${esc(c.no)}</b></div><div><span>Mitglied seit</span><b>${new Date(dayStart(c.joined || 0)).toLocaleDateString('de-DE', { timeZone: 'UTC', month: 'short', year: 'numeric' })}</b></div><div><span>Besuche</span><b>${st.visits}</b></div><div><span>Ø Warenkorb</span><b>${eur(st.avg)}</b></div><div><span>Letzter Besuch</span><b>${st.last ? new Date(st.last).toLocaleDateString('de-DE') : '—'}</b></div><div><span>Prämien eingelöst</span><b>${c.rewards || 0}</b></div></div>
+      <div class="bcard" style="background:#F7F5F9;border:0"><h3>Stempelkarte <small>${c.stamps}/${req}</small></h3><div style="display:flex;gap:6px;margin-bottom:12px">${Array.from({ length: req }, (_, i) => `<i style="flex:1;height:10px;border-radius:5px;background:${i < c.stamps ? '#6236E8' : '#E2DCE8'}"></i>`).join('')}</div>
+        <div class="oc-a"><button class="bbtn" type="button" data-cst="${c.id}|-1"${c.stamps <= 0 ? ' disabled' : ''}>${ICON.minus}Stempel</button><button class="bbtn" type="button" data-cst="${c.id}|1"${c.stamps >= req ? ' disabled' : ''}>${ICON.plus}Stempel</button><button class="bbtn ok" type="button" data-crd="${c.id}"${c.stamps >= req ? '' : ' disabled'}>${ICON.gift}Prämie einlösen</button></div>
+        <p style="font-size:.76rem;color:var(--b-mut);margin-top:8px">Manuelle Änderungen werden bestätigt und im lokalen Protokoll vermerkt.</p></div>
+      <div><b style="font-size:.84rem">Lieblingsprodukte</b><div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap">${st.favs.map((id) => { const p = prod(id) || base(id); return p ? `<span class="stk off" style="background:#F1EDF5;color:#1C1622">${esc(p.name)}</span>` : ''; }).join('') || '<span style="color:var(--b-mut);font-size:.84rem">Noch keine Daten.</span>'}</div></div>
+      <div><b style="font-size:.84rem">Verlauf</b><ul class="log" style="margin-top:6px">${st.hs.slice(0, 8).map((o) => `<li><b>${new Date(o.t).toLocaleDateString('de-DE')}</b> · ${eur(o.total)}${o.live ? ' · ' + esc(o.code) + ' (' + STATUS[o.status] + ')' : ''}</li>`).join('') || '<li>Keine Besuche.</li>'}</ul></div>
+      ${(c.log || []).length ? `<div><b style="font-size:.84rem">Protokoll</b><ul class="log" style="margin-top:6px">${c.log.slice(0, 6).map((l) => `<li><b>${fmtT(l.t)}</b> · ${esc(l.txt)}</li>`).join('')}</ul></div>` : ''}`;
+  }
+  async function adjStamp(id, d) {
+    const c = cust(id); if (!c) return; const req = S.settings.stampsReq, nv = clamp(c.stamps + d, 0, req);
+    if (nv === c.stamps) return;
+    const k = await confirmDlg({ title: 'Stempel anpassen?', html: `<p>${esc(c.name)}: ${c.stamps} → <b>${nv}</b> von ${req} Stempeln. Die Änderung wird protokolliert.</p>`, actions: [{ k: 'y', label: 'Bestätigen', cls: 'btn-k' }, { k: 'n', label: 'Abbrechen', cls: 'btn-g' }] });
+    if (k !== 'y') return;
+    const ref = custRef(id); ref.stamps = nv; logCust(id, 'Stempel manuell ' + (d > 0 ? '+1' : '−1') + ' → ' + nv + '/' + req);
+    invalidateCust(); commit('club'); bzToast(c.name + ': ' + nv + '/' + req + ' Stempel');
+  }
+  async function redeem(id) {
+    const c = cust(id); if (!c || c.stamps < S.settings.stampsReq) return;
+    const k = await confirmDlg({ title: 'Prämie einlösen?', html: `<p>${esc(c.name)} erhält einen Gratis-Snack bis ${eur(S.settings.rewardMax)}. Die Stempelkarte startet danach wieder bei 0.</p>`, actions: [{ k: 'y', label: 'Einlösen', cls: 'btn-k' }, { k: 'n', label: 'Abbrechen', cls: 'btn-g' }] });
+    if (k !== 'y') return;
+    const ref = custRef(id); if (ref.stamps < S.settings.stampsReq) return; ref.stamps = 0; ref.rewards = (ref.rewards || 0) + 1;
+    if (id === S.me && S.reward) S.reward = null;
+    logCust(id, 'Prämie im Laden eingelöst'); invalidateCust(); commit('club', 'cart'); bzToast('Prämie für ' + c.name + ' eingelöst.', 'gift');
+  }
+  function logCust(id, txt) { const n = S.cust.find((c) => c.id === id); if (n) { n.log = n.log || []; n.log.unshift({ t: Date.now(), txt }); } addLog((cust(id) || {}).name + ': ' + txt); }
+
+  /* ==========================================================================
+     EINSTELLUNGEN
+     ========================================================================== */
+  function settings() {
+    const s = V.draft || S.settings, d = defaultSettings();
+    const f = (n, l, v, a = '') => `<label>${l}<input class="b-inp" name="${n}" value="${esc(v)}" ${a}></label>`;
+    return `<div class="bz-h"><div><h2>Einstellungen</h2><p>Neue Warenkörbe nutzen die neuen Werte sofort. Bestehende Reservierungen behalten ihre Preise.</p></div></div>
+      <form id="bzSet" novalidate style="display:grid;gap:14px">
+        <section class="bcard"><h3>Geschäft</h3><div class="bform">${f('name', 'Name', s.name, 'maxlength="40" class="b-inp full"')}${f('address', 'Adresse', s.address, 'maxlength="80"')}<label class="full">Öffnungszeiten (Beispiel)<input class="b-inp" name="hours" value="${esc(s.hours)}" maxlength="60"></label></div></section>
+        <section class="bcard"><h3>Abholung</h3><div class="bform"><label>Abholung ab<input class="b-inp" type="time" name="open" value="${hm(s.open)}" step="1800"></label><label>Abholung bis<input class="b-inp" type="time" name="close" value="${hm(s.close)}" step="1800"></label>${f('prep', 'Vorbereitungszeit (Min.)', s.prep, 'inputmode="numeric"')}</div></section>
+        <section class="bcard"><h3>Abholrabatt</h3><div class="bform">${f('pct', 'Rabatt (%)', s.pct, 'inputmode="numeric"')}${f('threshold', 'ab Warenwert (€)', eurIn(s.threshold), 'inputmode="decimal"')}</div><p style="font-size:.78rem;color:var(--b-mut);margin-top:8px">Pfand wird nie rabattiert. Kein Doppelrabatt. Standard: ${d.pct} % ab ${eur(d.threshold)}.</p></section>
+        <section class="bcard"><h3>Club</h3><div class="bform">${f('stampMin', 'Stempel ab Warenwert (€)', eurIn(s.stampMin), 'inputmode="decimal"')}${f('stampsReq', 'Stempel bis Prämie', s.stampsReq, 'inputmode="numeric"')}${f('rewardMax', 'Prämie bis Warenwert (€)', eurIn(s.rewardMax), 'inputmode="decimal"')}</div></section>
+        <p id="bzSErr" role="alert" style="color:var(--b-acc2);font-weight:700;font-size:.88rem"></p>
+        <div class="oc-a"><button class="bbtn pri" type="submit">${ICON.save}Speichern</button><button class="bbtn" type="button" data-sdiscard>Verwerfen</button><button class="bbtn warn" type="button" data-reset>Demo zurücksetzen</button></div>
+      </form>`;
+  }
+  function saveSettings(f) {
+    const fd = new FormData(f), err = $('#bzSErr'), t = (v) => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(v)); return m ? +m[1] * 60 + +m[2] : NaN; };
+    const n = { name: String(fd.get('name')).trim(), address: String(fd.get('address')).trim(), hours: String(fd.get('hours')).trim(), open: t(fd.get('open')), close: t(fd.get('close')), prep: int(fd.get('prep'), -1), pct: int(fd.get('pct'), -1), threshold: parseEur(fd.get('threshold')), stampMin: parseEur(fd.get('stampMin')), stampsReq: int(fd.get('stampsReq'), -1), rewardMax: parseEur(fd.get('rewardMax')) };
+    if (n.name.length < 2 || n.address.length < 5) return (err.textContent = 'Name und Adresse ausfüllen.');
+    if (!(n.open >= 0) || !(n.close > n.open)) return (err.textContent = 'Abholzeit „bis“ muss nach „ab“ liegen.');
+    if (n.prep < 0 || n.prep > 240) return (err.textContent = 'Vorbereitungszeit: 0–240 Minuten.');
+    if (n.pct < 0 || n.pct > 50) return (err.textContent = 'Rabatt: 0–50 %.');
+    if (!(n.threshold >= 0)) return (err.textContent = 'Rabattschwelle als Betrag angeben, z. B. 15,00.');
+    if (!(n.stampMin >= 0)) return (err.textContent = 'Stempelschwelle als Betrag angeben.');
+    if (n.stampsReq < 2 || n.stampsReq > 12) return (err.textContent = 'Stempel bis Prämie: 2–12.');
+    if (!(n.rewardMax >= 0)) return (err.textContent = 'Prämienwert als Betrag angeben.');
+    const ch = Object.keys(n).filter((k) => n[k] !== S.settings[k]);
+    S.settings = Object.assign({}, S.settings, n); V.draft = null;
+    S.cust.forEach((c) => { c.stamps = Math.min(c.stamps, n.stampsReq); });
+    if (S.reward && !rewardState().full) S.reward = null;
+    addLog('Einstellungen geändert: ' + (ch.join(', ') || 'keine Änderung'));
+    invalidateCust(); commit('settings', 'cart', 'club', 'products'); bzToast('Einstellungen gespeichert.');
+  }
+
+  /* ---------- Drawer ---------- */
+  function drawer(type, id, re) {
+    const t = $('#bzDT'), b = $('#bzDB');
+    let ttl = '', html = '';
+    if (type === 'order') { const o = order(id); if (!o) return closeDrawer(); ttl = 'Bestellung ' + o.code; html = orderDrawer(o); }
+    else if (type === 'prod') { const p = prod(id); if (!p) return closeDrawer(); ttl = p.name; html = prodDrawer(p); }
+    else if (type === 'add') { ttl = 'Neues Produkt'; html = addDrawer(); }
+    else if (type === 'cust') { const c = cust(id); if (!c) return closeDrawer(); ttl = c.name; html = custDrawer(c); }
+    V.drawer = { type, id };
+    if (re && type === 'add') return;
+    const st = b.scrollTop; t.textContent = ttl; b.innerHTML = html; if (re) b.scrollTop = st;
+    const d = $('#bzDrawer'); if (!d.classList.contains('open')) { d.classList.add('open'); $('#bizScrim').classList.add('on'); setTimeout(() => $('#bzDClose').focus({ preventScroll: true }), 60); }
+  }
+  function closeDrawer() { const d = $('#bzDrawer'); if (!d.classList.contains('open')) { V.drawer = null; return; } d.classList.remove('open'); if (!$('#bizSide').classList.contains('open')) $('#bizScrim').classList.remove('on'); V.drawer = null; V.hit = null; }
+  const drawerOpen = () => $('#bzDrawer').classList.contains('open');
+
+  /* ---------- Benachrichtigungen ---------- */
+  function notifs() {
+    const n = $('#bzNotif'), on = n.hidden;
+    if (!on) { n.hidden = true; $('#bzBell').setAttribute('aria-expanded', 'false'); return; }
+    n.innerHTML = '<h4>Benachrichtigungen</h4>' + (S.notifs.length ? S.notifs.slice(0, 12).map((x) => `<li style="${x.read ? '' : 'background:#F7F3FF'}"><i>${ICON[x.ic] || ICON.bell}</i><span><b>${esc(x.txt)}</b><small>${esc(x.sub || '')} · ${fmtT(x.t)}</small></span></li>`).join('') : '<li><span>Keine Benachrichtigungen.</span></li>');
+    n.hidden = false; $('#bzBell').setAttribute('aria-expanded', 'true');
+    S.notifs.forEach((x) => (x.read = true)); save(); chrome();
+  }
+
+  /* ---------- Events ---------- */
+  function wire() {
+    const D = $('#dlgBiz');
+    D.addEventListener('click', (e) => {
+      const c = (s) => e.target.closest(s); let b;
+      if (!c('#bzNotif') && !c('#bzBell') && !$('#bzNotif').hidden) { $('#bzNotif').hidden = true; $('#bzBell').setAttribute('aria-expanded', 'false'); }
+      if ((b = c('[data-bp]'))) return go(b.dataset.bp);
+      if (c('[data-biz-close]')) return close();
+      if (c('#bzMenu')) return side(!$('#bizSide').classList.contains('open'));
+      if (c('#bizScrim')) { if (drawerOpen()) closeDrawer(); side(false); return; }
+      if (c('#bzDClose')) return closeDrawer();
+      if (c('#bzBell')) return notifs();
+      if ((b = c('[data-per]'))) { V.period = b.dataset.per; if (V.period === 'custom' && !V.custom) V.custom = { a: 0, b: 13 }; return render(); }
+      if (c('#bzCmp')) { V.cmp = !V.cmp; return render(); }
+      if (c('[data-bz-low]')) { V.page = 'products'; V.pf = 'low'; closeDrawer(); render(); body().scrollTop = 0; return; }
+      if ((b = c('[data-ov]'))) { V.ov = b.dataset.ov; return render(); }
+      if ((b = c('[data-of]'))) { V.of = b.dataset.of; return render(); }
+      if ((b = c('[data-os]'))) { const [id, s] = b.dataset.os.split('|'); b.disabled = true; return status(id, s); }
+      if ((b = c('[data-ocheck]'))) { V.hit = b.dataset.ocheck; drawer('order', b.dataset.ocheck); setTimeout(() => { const i = $('#bzVIn'); if (i) i.focus(); }, 380); return; }
+      if ((b = c('[data-od]'))) { if (c('button') && !c('[data-od]').matches('button')) return; return drawer('order', b.dataset.od); }
+      if ((b = c('[data-pf]'))) { V.pf = b.dataset.pf; return render(); }
+      if ((b = c('[data-pe]'))) return drawer('prod', b.dataset.pe);
+      if (c('[data-padd]')) return drawer('add');
+      if ((b = c('[data-sd]'))) { const i = b.closest('form').elements.stock; i.value = Math.max(0, int(i.value) + int(b.dataset.sd)); return; }
+      if ((b = c('[data-ptoggle]'))) { const p = prod(b.dataset.ptoggle); setProd(p.id, { active: !p.active }); addLog(p.name + (p.active ? ' deaktiviert' : ' aktiviert')); commit('stock', 'products'); bzToast(p.name + (p.active ? ' deaktiviert.' : ' wieder aktiv.')); return; }
+      if ((b = c('[data-cu]'))) return drawer('cust', b.dataset.cu);
+      if (c('[data-cmore]')) { V.cn += 40; return render(); }
+      if ((b = c('[data-cst]'))) { const [id, d] = b.dataset.cst.split('|'); return adjStamp(id, int(d)); }
+      if ((b = c('[data-crd]'))) return redeem(b.dataset.crd);
+      if (c('[data-sdiscard]')) { V.draft = null; render(); bzToast('Änderungen verworfen.', 'info'); return; }
+    });
+    D.addEventListener('keydown', (e) => { const r = e.target.closest && e.target.closest('tr[data-pe]'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); drawer('prod', r.dataset.pe); } });
+    D.addEventListener('submit', (e) => {
+      e.preventDefault(); const f = e.target;
+      if (f.id === 'bzCode') { const r = checkCode($('#bzCodeIn').value); $('#bzCodeRes').textContent = r.msg; $('#bzCodeRes').style.color = r.ok ? 'var(--b-ok)' : r.o ? 'var(--b-warn)' : 'var(--b-acc2)'; if (r.o) { V.hit = r.o.id; drawer('order', r.o.id); const el = $('#oc-' + r.o.id); if (el) { el.classList.add('hit'); el.scrollIntoView({ block: 'nearest' }); } } return; }
+      if (f.id === 'bzVerify') { const o = order(V.drawer.id), v = checkCode($('#bzVIn').value), res = $('#bzVRes'); const ok = v.o && v.o.id === o.id && v.ok; res.textContent = ok ? '✓ Code stimmt. Jetzt kassieren und „Bezahlt & abgeholt“ tippen.' : v.o && v.o.id !== o.id ? '✗ Der Code gehört zu ' + v.o.code + ', nicht zu dieser Bestellung.' : '✗ ' + v.msg; res.style.color = ok ? 'var(--b-ok)' : 'var(--b-acc2)'; return; }
+      if (f.id === 'bzPForm') return saveProd(f);
+      if (f.id === 'bzAdd') return addProd(f);
+      if (f.id === 'bzSet') return saveSettings(f);
+    });
+    D.addEventListener('input', (e) => {
+      const t = e.target;
+      if (t.id === 'bzOq' || t.id === 'bzPq' || t.id === 'bzCq') { V[{ bzOq: 'oq', bzPq: 'pq', bzCq: 'cq' }[t.id]] = t.value; const pos = t.selectionStart; render(); const n = $('#' + t.id); n.focus(); try { n.setSelectionRange(pos, pos); } catch (er) { /* egal */ } }
+      if (t.closest('#bzSet')) { const fd = new FormData(t.closest('form')); V.draft = Object.assign({}, S.settings, { name: fd.get('name'), address: fd.get('address'), hours: fd.get('hours') }); }
+    });
+    D.addEventListener('change', (e) => {
+      const t = e.target;
+      if (t.id === 'crA' || t.id === 'crB') { const toAgo = (v) => { const [y, m, d] = v.split('-').map(Number); return Math.round((dayStart(0) - Date.UTC(y, m - 1, d)) / DAY); }; let a = toAgo($('#crB').value || ''), b2 = toAgo($('#crA').value || ''); if (!Number.isFinite(a) || !Number.isFinite(b2)) return; if (a > b2) [a, b2] = [b2, a]; V.custom = { a: clamp(a, 0, GEN.days - 1), b: clamp(b2, 0, GEN.days - 1) }; render(); }
+    });
+    let wasWide = wide();
+    addEventListener('resize', () => { if (!isOpen()) return; if (wide() !== wasWide) { wasWide = wide(); render(); } }, { passive: true });
+  }
+  return { open, close, render, wire, go, isOpen, drawer, closeDrawer, drawerOpen, toast: bzToast, checkCode, V, status };
+})();
+const products$ = () => products();
