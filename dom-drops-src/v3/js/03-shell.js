@@ -173,7 +173,7 @@ const Pager = (() => {
   function down(e) {
     if (e.pointerType === 'mouse' || !e.isPrimary || anyOpen()) return;
     if (e.clientX < EDGE || e.clientX > innerWidth - EDGE || blocked(e.target)) return;
-    g = { id: e.pointerId, x0: e.clientX, y0: e.clientY, p0: pos, lock: null, s: [[e.clientX, e.timeStamp]] };
+    g = { id: e.pointerId, x0: e.clientX, y0: e.clientY, p0: pos, base: raf ? target : Math.round(pos), lock: null, s: [[e.clientX, e.timeStamp]] };
     if (raf) { cancelAnimationFrame(raf); raf = 0; g.p0 = pos; }
   }
   function move(e) {
@@ -195,11 +195,11 @@ const Pager = (() => {
     if (G.lock !== 'x') { if (G.p0 !== Math.round(G.p0)) go(Math.round(pos)); return; }
     suppressClick = true; setTimeout(() => (suppressClick = false), 60);
     const s = G.s, a = s[0], b = s[s.length - 1], dt = Math.max(1, b[1] - a[1]), v = (b[0] - a[0]) / dt;   // px/ms
-    const dist = (G.p0 - pos), base = Math.round(G.p0);
+    const base = G.base, d = pos - base;
     let to = base;
     if (e.type === 'pointercancel') to = Math.round(pos);
     else if (Math.abs(v) > .45) to = base + (v < 0 ? 1 : -1);
-    else if (Math.abs(dist) > .24) to = base + (dist < 0 ? 1 : -1);
+    else if (Math.abs(d) > .24) to = base + (d > 0 ? 1 : -1);
     to = clamp(to, 0, N() - 1);
     vel = clamp(-v * 1000 / W, -6, 6);
     spring(to, true);

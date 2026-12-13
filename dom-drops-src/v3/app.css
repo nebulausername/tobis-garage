@@ -33,7 +33,7 @@
 @keyframes ring { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--acc) 70%, transparent); } to { box-shadow: 0 0 0 12px transparent; } }
 
 /* ---------- Viewport & Seiten ---------- */
-.vp { position: relative; overflow: hidden; min-height: 0; background: #14070E; isolation: isolate; }
+.vp { position: relative; overflow: hidden; min-height: 0; background: #14070E; isolation: isolate; touch-action: pan-y; overscroll-behavior-x: none; }
 .page { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; will-change: transform; transform-origin: 50% 40%; contain: layout paint; background: var(--pg-bg, var(--cream)); }
 .page.off { visibility: hidden; }
 .page.idle * { animation-play-state: paused !important; }
@@ -83,7 +83,7 @@
 .p-home { --pg-bg: radial-gradient(120% 70% at 70% 30%, #FFD3E2 0, #FFE8EF 38%, var(--cream) 72%); }
 .p-home::before { content: ''; position: absolute; inset: 0; background-image: var(--grain); pointer-events: none; }
 .home { display: grid; grid-template-rows: auto auto minmax(190px, 1fr) auto; gap: clamp(6px, 1.4vh, 16px); flex: 1; min-height: 540px; grid-template-columns: minmax(0, 1fr); }
-#pg-entdecken > .pg { height: 100%; display: flex; flex-direction: column; }
+#pg-entdecken > .pg { min-height: 100%; display: flex; flex-direction: column; }
 .loc-chip { justify-self: start; display: inline-flex; align-items: center; gap: .5rem; min-height: 36px; padding: 0 12px 0 8px; border-radius: 999px; background: rgba(255, 255, 255, .7); border: 1.5px solid var(--line-2); font-size: .7rem; font-weight: 800; letter-spacing: .14em; }
 .loc-chip svg { width: 18px; height: 18px; color: var(--cherry); }
 .loc-chip .dot { width: 7px; height: 7px; border-radius: 50%; background: #22B45E; box-shadow: 0 0 0 3px rgba(34, 180, 94, .2); }

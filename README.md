@@ -43,17 +43,17 @@ Bilder sind beschriftete Illustrationen („Entwurf“), keine Fotos. Die Stando
 - **Akzentwörter** wie „Erfurt.“ oder „AM“ erscheinen im Chrom-Verlauf. Labels sind eisblau.
 - Alle Design-Tokens stehen am Anfang der Design-System-Schicht (`--grad`, `--glow`, Schriftgrößen).
 
-## DOM DROPS · `DOM-DROPS-2.html` (eigenständiger Prototyp)
+## DOM DROPS 3.0 · `DOM-DROPS-3.html` (eigenständiger Prototyp)
 
-Interaktiver Click-&-Collect-Prototyp „DOM DROPS – Dein Mix. Dein Dom.“, eine einzige Datei ohne externe Abhängigkeiten (Vanilla HTML/CSS/JS, Inline-SVG, eingebettete Schriften, `localStorage` mit In-Memory-Fallback). Erreichbar unter `/DOM-DROPS-2`.
+Native wirkende, horizontal wischbare Mobile-App „DOM DROPS – Dein Mix. Dein Dom.“ als eine einzige Datei ohne externe Abhängigkeiten (Vanilla HTML/CSS/JS, Inline-SVG, eingebettete Schriften, `localStorage` mit In-Memory-Fallback). Erreichbar unter `/DOM-DROPS-3`; `/DOM-DROPS-2` liefert dieselbe Version aus.
 
-- Shop mit 24 Beispielprodukten, Suche, Kategorien, Filter, Favoriten, Produktdetail mit drehbarer Dose
-- Interaktive Tüte (Flug-Animation, Live-Summe, Rabatt-Fortschritt), Mix-Builder mit Budget, DOM-MIX
-- Click & Collect in 4 Schritten (Zeitfenster Europe/Berlin, Abholcode, lokal erzeugter QR-Code, Status-Tracking)
-- Abholrabatt 10 % ab 15 € Warenwert, Pfand 0,25 € nie rabattiert; alle Preise in Integer-Cent
-- DOM DROPS CLUB: Stempelkarte (Stempel erst bei bestätigter Abholung, max. einer pro Bestellung), Gratis-Snack
-- Liquid-Anmeldung/Registrierung (lokal, Passwort-Hash), Kundenbereich
-- Händler-Demo (Footer „Demo für den Laden“ oder `#laden`): Übersicht, Bestellungen, Produkte, Lager, Club, Statistiken, Einstellungen inkl. Selbsttest
-- Quellen in `dom-drops-src/`, Build: `node dom-drops-src/build.mjs`
+- 5 Seiten per Fingerwisch (Richtungs-Lock, Velocity, Federphysik, unterbrechbar, elastische Ränder), schwebende Navigation mit mitlaufendem Indikator, Hash-Routen `#entdecken #shop #mix #club #profil #admin`, Pfeiltasten
+- Entdecken (Tüten-Szene), Shop (Suche, Chips, Filter, Sortierung, Favoriten, Plus→Mengenregler, Produktdetail mit View Transition), Mix Studio (Geschmack, Budget, sperren/tauschen/speichern), Club (holografische Karte mit Tilt/Flip, Stempel), Mein Bereich (aktive Abholkarte, Tracking, Storno, Nachbestellen)
+- Tüte & Checkout: Tüte → Abholung → Bestätigung → Abholkarte mit lokal erzeugtem QR-Code
+- Regeln: 10 % Abholrabatt ab 15 € Warenwert, Pfand 0,25 € nie rabattiert, Stempel ab 10 € erst nach bestätigter Abholung (max. einer pro Bestellung), Integer-Cent, Reservierung bis Abholung/Storno
+- DOM DROPS BUSINESS (`#admin` oder „Händler-Demo öffnen“): Übersicht mit Zeiträumen und Diagrammen, Bestellungen (Karten/Kanban/Tabelle, Code-Prüfung), Produkte & Lager, Kundenclub, Einstellungen, Präsentationsmodus mit Szenarien A–E und Reset
+- Kennzahlen stammen aus einem reproduzierbar generierten Datensatz („Demodaten · Beispielgeschäft“), Öffnungszeiten sind Beispielwerte
+- Selbsttest in der Browser-Konsole: `DD.selfTest()`
+- Quellen in `dom-drops-src/v3/` (+ `svg.js`, `data.js`, `qr.js`), Build: `node dom-drops-src/build.mjs`
 
-Alle Daten sind Beispieldaten. Es werden keine echten Bestellungen, Zahlungen oder Datenübertragungen ausgeführt. Altersbeschränkte Produkte werden nur sachlich erwähnt und sind von Bestellung, Rabatten und Stempelkarte ausgeschlossen.
+Alle Daten sind Beispieldaten. Es gibt keine Serververbindung, keine echte Zugriffskontrolle, keine echten Bestellungen oder Zahlungen. Altersbeschränkte Produkte werden nur sachlich erwähnt und sind von Bestellung, Rabatten und Stempelkarte ausgeschlossen.

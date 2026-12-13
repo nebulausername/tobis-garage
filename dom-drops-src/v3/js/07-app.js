@@ -161,7 +161,7 @@ async function runScenario(k) {
     if (k === 'R') { scBusy = false; askReset(); return; }
     if (k === 'A') {
       const o = placeOrder({ lines: [{ id: 'melon-soda', qty: 2 }, { id: 'sour-ribbons', qty: 1 }, { id: 'berry-clouds', qty: 1 }, { id: 'chili-crunch', qty: 1 }], pickup: nextSlot(), name: 'Jonas', custId: 'g-1004', src: 'pres', code: order('DOM-5842') ? undefined : 'DOM-5842' });
-      commit('orders', 'stock'); Biz.open(); Biz.V.of = 'open'; Biz.V.hit = o.id; Biz.go('orders'); Biz.V.hit = o.id; Biz.render();
+      commit('orders', 'stock'); Biz.open(); Biz.V.of = 'open'; Biz.V.ov = 'cards'; Biz.V.hit = o.id; Biz.go('orders'); Biz.V.hit = o.id; Biz.render();
       await wait(350); Biz.toast('Neue Abholung · ' + o.code, 'bell'); const el = $('#oc-' + o.id); if (el) { el.classList.add('flash'); el.scrollIntoView({ block: 'center', behavior: RM() ? 'auto' : 'smooth' }); }
     }
     if (k === 'B') {
@@ -180,7 +180,7 @@ async function runScenario(k) {
       commit('orders', 'stock'); Biz.V.pq = ''; Biz.V.pf = 'low'; Biz.render(); Biz.toast('Neue Abholung ' + o.code + ' · Mindestbestand erreicht: ' + p.name, 'alert');
     }
     if (k === 'D') {
-      const id = 'melon-soda', p = prod(id), np = p.priceInCents === 249 ? 279 : 249; setProd(id, { priceInCents: np }); addLog('Präsentation: Preis ' + p.name + ' ' + eur(p.priceInCents) + ' → ' + eur(np));
+      const id = 'melon-soda', p = prod(id), base0 = CATALOG.find((x) => x.id === id).priceInCents, np = p.priceInCents === 279 ? base0 : 279; setProd(id, { priceInCents: np }); addLog('Präsentation: Preis ' + p.name + ' ' + eur(p.priceInCents) + ' → ' + eur(np));
       commit('products', 'stock', 'cart'); if (Biz.isOpen()) { Biz.close(); await wait(400); }
       F.cat = 'all'; F.q = ''; renderCats(); gridSig = ''; renderGrid(); Pager.go(1); await wait(600);
       const el = $(`#grid .pc[data-id="${id}"]`); if (el) { el.scrollIntoView({ block: 'center', behavior: RM() ? 'auto' : 'smooth' }); await wait(450); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); sparks(el, 9); }

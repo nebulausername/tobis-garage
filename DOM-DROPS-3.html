@@ -511,7 +511,7 @@ dialog.auth[open] { display: grid; place-items: center; }
 @keyframes ring { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--acc) 70%, transparent); } to { box-shadow: 0 0 0 12px transparent; } }
 
 /* ---------- Viewport & Seiten ---------- */
-.vp { position: relative; overflow: hidden; min-height: 0; background: #14070E; isolation: isolate; }
+.vp { position: relative; overflow: hidden; min-height: 0; background: #14070E; isolation: isolate; touch-action: pan-y; overscroll-behavior-x: none; }
 .page { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; will-change: transform; transform-origin: 50% 40%; contain: layout paint; background: var(--pg-bg, var(--cream)); }
 .page.off { visibility: hidden; }
 .page.idle * { animation-play-state: paused !important; }
@@ -561,7 +561,7 @@ dialog.auth[open] { display: grid; place-items: center; }
 .p-home { --pg-bg: radial-gradient(120% 70% at 70% 30%, #FFD3E2 0, #FFE8EF 38%, var(--cream) 72%); }
 .p-home::before { content: ''; position: absolute; inset: 0; background-image: var(--grain); pointer-events: none; }
 .home { display: grid; grid-template-rows: auto auto minmax(190px, 1fr) auto; gap: clamp(6px, 1.4vh, 16px); flex: 1; min-height: 540px; grid-template-columns: minmax(0, 1fr); }
-#pg-entdecken > .pg { height: 100%; display: flex; flex-direction: column; }
+#pg-entdecken > .pg { min-height: 100%; display: flex; flex-direction: column; }
 .loc-chip { justify-self: start; display: inline-flex; align-items: center; gap: .5rem; min-height: 36px; padding: 0 12px 0 8px; border-radius: 999px; background: rgba(255, 255, 255, .7); border: 1.5px solid var(--line-2); font-size: .7rem; font-weight: 800; letter-spacing: .14em; }
 .loc-chip svg { width: 18px; height: 18px; color: var(--cherry); }
 .loc-chip .dot { width: 7px; height: 7px; border-radius: 50%; background: #22B45E; box-shadow: 0 0 0 3px rgba(34, 180, 94, .2); }
@@ -2615,7 +2615,7 @@ const Pager = (() => {
   function down(e) {
     if (e.pointerType === 'mouse' || !e.isPrimary || anyOpen()) return;
     if (e.clientX < EDGE || e.clientX > innerWidth - EDGE || blocked(e.target)) return;
-    g = { id: e.pointerId, x0: e.clientX, y0: e.clientY, p0: pos, lock: null, s: [[e.clientX, e.timeStamp]] };
+    g = { id: e.pointerId, x0: e.clientX, y0: e.clientY, p0: pos, base: raf ? target : Math.round(pos), lock: null, s: [[e.clientX, e.timeStamp]] };
     if (raf) { cancelAnimationFrame(raf); raf = 0; g.p0 = pos; }
   }
   function move(e) {
@@ -2637,11 +2637,11 @@ const Pager = (() => {
     if (G.lock !== 'x') { if (G.p0 !== Math.round(G.p0)) go(Math.round(pos)); return; }
     suppressClick = true; setTimeout(() => (suppressClick = false), 60);
     const s = G.s, a = s[0], b = s[s.length - 1], dt = Math.max(1, b[1] - a[1]), v = (b[0] - a[0]) / dt;   // px/ms
-    const dist = (G.p0 - pos), base = Math.round(G.p0);
+    const base = G.base, d = pos - base;
     let to = base;
     if (e.type === 'pointercancel') to = Math.round(pos);
     else if (Math.abs(v) > .45) to = base + (v < 0 ? 1 : -1);
-    else if (Math.abs(dist) > .24) to = base + (dist < 0 ? 1 : -1);
+    else if (Math.abs(d) > .24) to = base + (d > 0 ? 1 : -1);
     to = clamp(to, 0, N() - 1);
     vel = clamp(-v * 1000 / W, -6, 6);
     spring(to, true);
@@ -2960,7 +2960,7 @@ function renderMix() {
     renderSaved(); return;
   }
   const t = mixTot(), left = MX.budget - t.total;
-  res.innerHTML = `<div class="mx-stage"><div class="bv" id="mxBag"></div><div class="mx-title"><small>${esc(MX.sub)}</small><b>${esc(MX.name)}</b><span class="mx-total" id="mxTotal">${eur(t.total)}</span><div class="bbar" aria-hidden="true"><i style="width:${Math.min(100, t.total / MX.budget * 100).toFixed(1)}%"></i></div><small style="letter-spacing:0;text-transform:none;font-size:.78rem">Restbudget ${eur(left)} von ${eur(MX.budget)}</small></div></div>
+  res.innerHTML = `<div class="mx-stage"><div class="bv" id="mxBag"></div><div class="mx-title"><small>${esc(MX.sub)}</small><b>${esc(MX.name)}</b><span class="mx-total" id="mxTotal">${eur(t.total)}</span><div class="bbar" aria-hidden="true"><i style="width:${Math.min(100, t.total / MX.budget * 100).toFixed(1)}%"></i></div><small style="letter-spacing:0;text-transform:none;font-size:.78rem">Endbetrag inkl. Pfand · Restbudget ${eur(left)} von ${eur(MX.budget)}</small></div></div>
     <div class="mx-calc"><div><small>Warenwert</small><b>${eur(t.sub)}</b></div><div><small>Ersparnis</small><b>${t.discount ? '− ' + eur(t.discount) : '—'}</b></div><div><small>Pfand</small><b>${eur(t.dep)}</b></div></div>
     <ul class="mx-list">${L.map((l, i) => { const p = prod(l.id); return `<li class="mrow${l.lock ? ' lock' : ''}"><span class="ma" style="--bg:${p.color}">${ART.product(p, { plain: true })}</span><span class="mt"><b>${esc(p.name)}</b><small>${eur(p.priceInCents)}${p.depositInCents ? ' + Pfand' : ''}${l.lock ? ' · fixiert' : ''}</small></span>
       <span class="mact"><span class="qty" role="group" aria-label="Menge ${esc(p.name)}"><button type="button" data-mx="dec|${i}" aria-label="Weniger ${esc(p.name)}">${ICON.minus}</button><output>${l.qty}</output><button type="button" data-mx="inc|${i}" aria-label="Mehr ${esc(p.name)}">${ICON.plus}</button></span>
@@ -3992,7 +3992,7 @@ async function runScenario(k) {
     if (k === 'R') { scBusy = false; askReset(); return; }
     if (k === 'A') {
       const o = placeOrder({ lines: [{ id: 'melon-soda', qty: 2 }, { id: 'sour-ribbons', qty: 1 }, { id: 'berry-clouds', qty: 1 }, { id: 'chili-crunch', qty: 1 }], pickup: nextSlot(), name: 'Jonas', custId: 'g-1004', src: 'pres', code: order('DOM-5842') ? undefined : 'DOM-5842' });
-      commit('orders', 'stock'); Biz.open(); Biz.V.of = 'open'; Biz.V.hit = o.id; Biz.go('orders'); Biz.V.hit = o.id; Biz.render();
+      commit('orders', 'stock'); Biz.open(); Biz.V.of = 'open'; Biz.V.ov = 'cards'; Biz.V.hit = o.id; Biz.go('orders'); Biz.V.hit = o.id; Biz.render();
       await wait(350); Biz.toast('Neue Abholung · ' + o.code, 'bell'); const el = $('#oc-' + o.id); if (el) { el.classList.add('flash'); el.scrollIntoView({ block: 'center', behavior: RM() ? 'auto' : 'smooth' }); }
     }
     if (k === 'B') {
@@ -4011,7 +4011,7 @@ async function runScenario(k) {
       commit('orders', 'stock'); Biz.V.pq = ''; Biz.V.pf = 'low'; Biz.render(); Biz.toast('Neue Abholung ' + o.code + ' · Mindestbestand erreicht: ' + p.name, 'alert');
     }
     if (k === 'D') {
-      const id = 'melon-soda', p = prod(id), np = p.priceInCents === 249 ? 279 : 249; setProd(id, { priceInCents: np }); addLog('Präsentation: Preis ' + p.name + ' ' + eur(p.priceInCents) + ' → ' + eur(np));
+      const id = 'melon-soda', p = prod(id), base0 = CATALOG.find((x) => x.id === id).priceInCents, np = p.priceInCents === 279 ? base0 : 279; setProd(id, { priceInCents: np }); addLog('Präsentation: Preis ' + p.name + ' ' + eur(p.priceInCents) + ' → ' + eur(np));
       commit('products', 'stock', 'cart'); if (Biz.isOpen()) { Biz.close(); await wait(400); }
       F.cat = 'all'; F.q = ''; renderCats(); gridSig = ''; renderGrid(); Pager.go(1); await wait(600);
       const el = $(`#grid .pc[data-id="${id}"]`); if (el) { el.scrollIntoView({ block: 'center', behavior: RM() ? 'auto' : 'smooth' }); await wait(450); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); sparks(el, 9); }
