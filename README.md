@@ -6,6 +6,8 @@
 - Eine einzige Datei (~360 KB, ~116 KB mit Brotli): HTML, CSS, JS, Schriften (Manrope, Instrument Serif, eingebettet) und alle SVG-Illustrationen.
 - Konfiguration (Adresse, Links, Öffnungszeiten, Sonderöffnungszeiten, Galerie-Texte) steht oben im Skript unter `CONFIG`.
   Sonderzeiten: `CONFIG.special['JJJJ-MM-TT'] = { open: '10:00', close: '14:00', note: 'Heiligabend' }` bzw. `{ closed: true, note: '…' }`.
+- Echte Fotos: in `CONFIG.photos` Pfade eintragen (z. B. `img/aussen.jpg`, Dateien in den Ordner `img/` legen) – sie ersetzen die Illustrationen automatisch, inkl. Lightbox. `img-src 'self'` ist in `vercel.json` bereits erlaubt.
+- Google-Bewertungen: `CONFIG.rating` und `CONFIG.reviews` nur mit echten, geprüften Einträgen füllen (Text wird sicher als Text gerendert). Solange beides leer ist, zeigt der Bereich einen Platzhalter mit Link zum Google-Profil.
 - Testhilfen per URL: `?intro` (Intro erzwingen), `?lite` / `?full` (Performance-Modus erzwingen).
 
 ## Nicht erfunden / nicht enthalten
