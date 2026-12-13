@@ -52,11 +52,47 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{text-align:left;
 .tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--graphite)}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.8rem}
 .msg{display:grid;gap:.4rem}.msg p{font-size:.9rem;color:#d9d5cb;white-space:pre-wrap}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ivory);color:var(--obsidian);padding:.75rem 1.2rem;border-radius:999px;font-weight:600;font-size:.9rem;opacity:0;pointer-events:none;transition:all .4s var(--ease);z-index:50;max-width:calc(100% - 2rem);text-align:center}.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ivory);color:var(--obsidian);padding:.75rem 1.2rem;border-radius:18px;font-weight:600;font-size:.9rem;opacity:0;pointer-events:none;transition:all .4s var(--ease);z-index:50;max-width:calc(100% - 2rem);text-align:center}.toast.on{opacity:1;transform:translate(-50%,0)}
 [hidden]{display:none!important}
 .row{display:flex;gap:.8rem;flex-wrap:wrap;align-items:center}.sp{flex:1}
 .toggle{display:flex;align-items:center;gap:.7rem}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Premium-Schicht: Login, Chips, Daumen-Navigation */
+.gate h1{font-size:clamp(2.4rem,9vw,3.4rem)}
+.gate .card{border-radius:22px;padding:1.4rem;background:linear-gradient(160deg,rgba(197,166,117,.12),var(--graphite) 45%);border-color:rgba(197,166,117,.3)}
+.gate input{min-height:56px;border-radius:14px;font-size:1rem}
+.gate .btn.gold{min-height:58px;border-radius:16px;font-size:1rem;font-weight:800;background:linear-gradient(135deg,#E7D3A6,var(--gold) 55%,#A8885A);border:0;box-shadow:0 16px 34px -16px rgba(197,166,117,.85)}
+.stats{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.stat{border-radius:18px}.stat.money{background:linear-gradient(140deg,rgba(197,166,117,.24),rgba(197,166,117,.05));border-color:rgba(197,166,117,.45)}.stat.money b{color:var(--gold)}
+.chips{display:flex;gap:.45rem;overflow-x:auto;scrollbar-width:none;margin:0 -1rem .9rem;padding:2px 1rem}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:44px;padding:0 1rem;border-radius:999px;border:1px solid var(--line2);font-weight:700;font-size:.85rem;color:var(--silver);display:inline-flex;align-items:center;gap:.4rem}
+.chip[aria-pressed=true]{background:var(--ivory);color:var(--obsidian);border-color:var(--ivory)}
+.chip i{font-style:normal;min-width:1.3rem;padding:0 .3rem;border-radius:999px;background:rgba(197,166,117,.25);font-size:.72rem;line-height:1.3rem;text-align:center}
+.chip[aria-pressed=true] i{background:var(--obsidian);color:var(--gold)}
+.search{margin-bottom:.9rem}.search input{min-height:52px;border-radius:14px;padding-left:2.8rem;background:var(--obsidian) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%23A3A6AD' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='9' cy='9' r='6'/%3E%3Cpath d='M14 14l4 4'/%3E%3C/svg%3E") no-repeat .9rem center}
+.order{border-radius:18px;padding:1.1rem 1.15rem}.order.is-new{border-color:rgba(197,166,117,.6);box-shadow:0 0 0 1px rgba(197,166,117,.25),0 18px 40px -26px rgba(197,166,117,.7);animation:glow 2.4s ease-in-out 3}
+@keyframes glow{50%{box-shadow:0 0 0 4px rgba(197,166,117,.25),0 18px 40px -20px rgba(197,166,117,.9)}}
+.order .h b{font-size:1.15rem}.order .tot{font-size:1.25rem;font-weight:800;letter-spacing:-.02em}
+.contact{display:flex;flex-wrap:wrap;gap:.5rem}.contact a{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;padding:0 .9rem;border-radius:12px;border:1px solid var(--line);text-decoration:none;font-size:.85rem;font-weight:600}
+.cgrid{display:none}
+nav.tabs button svg{width:20px;height:20px;flex:none}nav.tabs button{display:inline-flex;align-items:center;gap:.5rem;position:relative}
+@media (max-width:759px){
+  body{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+  nav.tabs{position:fixed;z-index:30;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));margin:0;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:6px;border-radius:24px;background:linear-gradient(180deg,rgba(30,32,38,.94),rgba(16,18,22,.98));border:1px solid var(--line2);box-shadow:0 20px 50px -18px rgba(0,0,0,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);overflow:visible}
+  nav.tabs button{flex-direction:column;justify-content:center;gap:.2rem;min-height:60px;padding:0 2px;border:0;border-radius:18px;font-size:.64rem;font-weight:700}
+  nav.tabs button[aria-selected=true]{background:rgba(197,166,117,.14);color:var(--gold)}
+  nav.tabs button svg{width:24px;height:24px}
+  nav.tabs .dot{position:absolute;top:5px;left:calc(50% + 5px);margin:0}
+  .acts{display:grid;grid-template-columns:1fr 1fr}.acts .btn{min-height:52px;border-radius:14px;white-space:normal;text-align:center}.acts .btn.gold{grid-column:1/-1}
+  .tw.ctable{display:none}.cgrid{display:grid;gap:.7rem}
+  .top .in .muted.small{display:none}
+  .top .in{min-height:58px}.brand{white-space:nowrap;font-size:.74rem}#userBar{flex-wrap:nowrap;gap:.4rem}#userBar a.btn{display:none}
+  .stats{display:flex;overflow-x:auto;scrollbar-width:none;gap:.6rem;margin:1rem -1rem;padding:2px 1rem}.stats::-webkit-scrollbar{display:none}
+  .stat{flex:none;min-width:136px;padding:.9rem 1rem}.stat b{font-size:1.6rem}
+  .toast{bottom:calc(98px + env(safe-area-inset-bottom))}
+  nav.tabs button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #dash h1{font-size:2rem}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -64,7 +100,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{text-align:left;
 
 <main class="wrap">
   <section class="gate" id="gateLogin" hidden>
-    <h1>Admin-<em>Login</em></h1>
+    <h1>Admin-<em>Login</em></h1><p class="muted">Bestellungen freigeben, Kund:innen benachrichtigen, Sortiment pflegen.</p>
     <form class="card" id="fLogin" style="display:grid;gap:1rem" novalidate>
       <div class="field"><label for="lm">E-Mail</label><input id="lm" type="email" autocomplete="email" required></div>
       <div class="field"><label for="lp">Passwort</label><input id="lp" type="password" autocomplete="current-password" required></div>
@@ -88,11 +124,11 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{text-align:left;
     <h1>Dash<em>board</em></h1>
     <div class="stats" id="stats"></div>
     <nav class="tabs" role="tablist" aria-label="Bereiche" id="tabs">
-      <button role="tab" data-t="orders" aria-selected="true">Bestellungen<span class="dot" id="dN" hidden></span></button>
-      <button role="tab" data-t="msgs" aria-selected="false">Nachrichten<span class="dot" id="dM" hidden></span></button>
-      <button role="tab" data-t="cust" aria-selected="false">Kunden</button>
-      <button role="tab" data-t="prod" aria-selected="false">Produkte</button>
-      <button role="tab" data-t="set" aria-selected="false">Einstellungen</button>
+      <button role="tab" data-t="orders" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11H6.2zM9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span>Bestellungen</span><span class="dot" id="dN" hidden></span></button>
+      <button role="tab" data-t="msgs" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v10H8l-4 3z"/></svg><span>Nachrichten</span><span class="dot" id="dM" hidden></span></button>
+      <button role="tab" data-t="cust" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.7-3 3-4.6 5.5-4.6s4.8 1.6 5.5 4.6M16 6.5a3 3 0 0 1 0 5.6M18 14.6c1.4.6 2.3 2 2.6 4.4"/></svg><span>Kunden</span></button>
+      <button role="tab" data-t="prod" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/></svg><span>Produkte</span></button>
+      <button role="tab" data-t="set" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg><span>Einstellungen</span></button>
     </nav>
     <div id="pane"></div>
   </section>
@@ -158,7 +194,9 @@ const VADB = (() => {
   const eur = (c) => (c / 100).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
   const dt = new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', dateStyle: 'short', timeStyle: 'short' });
   const ST = { neu: 'Neu', freigegeben: 'Bestätigt', bereit: 'Bereit', abgeholt: 'Abgeholt', abgelehnt: 'Abgelehnt', storniert: 'Storniert' };
-  let tab = 'orders', timer = 0, data = { orders: [], msgs: [], cust: [], prod: [], set: {} }, ofilter = 'offen';
+  let tab = 'orders', timer = 0, data = { orders: [], msgs: [], cust: [], prod: [], set: {} }, ofilter = 'offen', oq = '', known = null, fresh = new Set();
+  const DAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin' });
+  const baseTitle = document.title;
   function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 3200); }
   const show = (id, on) => { $(id).hidden = !on; };
 
@@ -182,6 +220,14 @@ const VADB = (() => {
         VADB.select('settings')
       ]);
       data = { orders, msgs, cust, prod, set: Object.fromEntries(set.map((r) => [r.key, r.value])) };
+      // Alarm bei neuen Bestellungen (nach dem ersten Laden)
+      const neu = orders.filter((o) => o.status === 'neu');
+      if (known) {
+        const add = neu.filter((o) => !known.has(o.id));
+        if (add.length) { add.forEach((o) => fresh.add(o.id)); toast(add.length === 1 ? `Neue Bestellung #${add[0].number} von ${add[0].contact_name}` : `${add.length} neue Bestellungen`); try { navigator.vibrate && navigator.vibrate([60, 80, 60]); } catch (e) {} }
+      }
+      known = new Set(neu.map((o) => o.id));
+      document.title = neu.length ? `(${neu.length}) ${baseTitle}` : baseTitle;
       render();
     } catch (e) { if (!quiet) toast(e.message); }
   }
@@ -189,23 +235,31 @@ const VADB = (() => {
   function stats() {
     const n = (s) => data.orders.filter((o) => o.status === s).length;
     const q = data.msgs.filter((m) => m.status === 'queued').length;
-    $('#stats').innerHTML = `<div class="card stat hot"><b>${n('neu')}</b><span>Neue Bestellungen</span></div><div class="card stat"><b>${n('freigegeben') + n('bereit')}</b><span>Zur Abholung</span></div><div class="card stat"><b>${q}</b><span>Nachrichten offen</span></div><div class="card stat"><b>${data.cust.length}</b><span>Kunden</span></div>`;
+    const today = DAY.format(new Date()), tod = data.orders.filter((o) => DAY.format(new Date(o.created_at)) === today && !['abgelehnt', 'storniert'].includes(o.status));
+    const rev = tod.reduce((a, o) => a + o.total_cents, 0);
+    $('#stats').innerHTML = `<div class="card stat hot"><b>${n('neu')}</b><span>Neu – prüfen</span></div><div class="card stat"><b>${n('freigegeben') + n('bereit')}</b><span>Zur Abholung</span></div><div class="card stat money"><b>${eur(rev)}</b><span>Heute · ${tod.length} Best.</span></div><div class="card stat"><b>${q}</b><span>Nachrichten offen</span></div><div class="card stat"><b>${data.cust.length}</b><span>Kunden</span></div>`;
     const dn = $('#dN'), dm = $('#dM'); dn.hidden = !n('neu'); dn.textContent = n('neu'); dm.hidden = !q; dm.textContent = q;
   }
-  function render() { stats(); $$('#tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.t === tab))); ({ orders: rOrders, msgs: rMsgs, cust: rCust, prod: rProd, set: rSet })[tab](); }
+  function render() { stats(); if (tab === 'orders' && $('#olist') && document.activeElement && document.activeElement.id === 'oq') { $$('#tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.t === tab))); drawOrders(); return; } $$('#tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.t === tab))); ({ orders: rOrders, msgs: rMsgs, cust: rCust, prod: rProd, set: rSet })[tab](); }
 
   /* Bestellungen */
   function rOrders() {
-    const f = ofilter, list = data.orders.filter((o) => f === 'alle' ? true : f === 'offen' ? ['neu', 'freigegeben', 'bereit'].includes(o.status) : o.status === f);
+    const f = ofilter, match = (o, v) => v === 'alle' ? true : v === 'offen' ? ['neu', 'freigegeben', 'bereit'].includes(o.status) : o.status === v;
     const opts = [['offen', 'Offen'], ['neu', 'Neu'], ['freigegeben', 'Bestätigt'], ['bereit', 'Bereit'], ['abgeholt', 'Abgeholt'], ['abgelehnt', 'Abgelehnt'], ['storniert', 'Storniert'], ['alle', 'Alle']];
-    $('#pane').innerHTML = `<div class="row" style="margin-bottom:1rem"><div class="field" style="min-width:200px"><label for="of">Filter</label><select id="of">${opts.map(([v, l]) => `<option value="${v}"${v === f ? ' selected' : ''}>${l}</option>`).join('')}</select></div></div><div class="list">${list.length ? list.map(oCard).join('') : '<p class="muted">Keine Bestellungen in dieser Ansicht.</p>'}</div>`;
+    $('#pane').innerHTML = `<div class="chips" role="toolbar" aria-label="Filter">${opts.map(([v, l]) => { const c = data.orders.filter((o) => match(o, v)).length; return `<button class="chip" type="button" data-of="${v}" aria-pressed="${v === f}">${l}${c && v !== 'alle' ? `<i>${c}</i>` : ''}</button>`; }).join('')}</div><div class="search"><input id="oq" type="search" placeholder="Suche: Nr., Name, Telefon, E-Mail" value="${esc(oq)}" aria-label="Bestellungen durchsuchen"></div><div class="list" id="olist"></div>`;
+    drawOrders();
+  }
+  function drawOrders() {
+    const f = ofilter, q = oq.trim().toLowerCase();
+    const list = data.orders.filter((o) => (f === 'alle' ? true : f === 'offen' ? ['neu', 'freigegeben', 'bereit'].includes(o.status) : o.status === f) && (!q || ('#' + o.number + ' ' + o.contact_name + ' ' + o.contact_phone + ' ' + o.contact_email).toLowerCase().includes(q)));
+    $('#olist').innerHTML = list.length ? list.map(oCard).join('') : '<p class="muted">Keine Bestellungen in dieser Ansicht.</p>';
   }
   function oCard(o) {
     const acts = { neu: [['freigegeben', 'Freigeben & benachrichtigen', 'gold'], ['abgelehnt', 'Ablehnen', 'danger']], freigegeben: [['bereit', 'Abholbereit melden', 'gold'], ['abgeholt', 'Abgeholt', ''], ['abgelehnt', 'Absagen', 'danger']], bereit: [['abgeholt', 'Abgeholt', 'gold']] }[o.status] || [];
-    return `<article class="card order"><div class="h"><span>#${o.number} · ${esc(o.contact_name)}</span><span class="badge" data-s="${o.status}">${ST[o.status]}</span></div>
+    return `<article class="card order${fresh.has(o.id) ? ' is-new' : ''}"><div class="h"><b>#${o.number} · ${esc(o.contact_name)}</b><span class="badge" data-s="${o.status}">${ST[o.status]}</span></div><div class="tot">${eur(o.total_cents)}</div>
       <div class="items">${(o.order_items || []).map((i) => `${i.qty}× ${esc(i.name)}${i.restricted ? ' <span class="flag">(ab 18)</span>' : ''}`).join(' · ')}</div>
       <div class="small muted">${eur(o.total_cents)}${o.discount_cents ? ` (Rabatt ${eur(o.discount_cents)}, ${o.discount_percent} %)` : ''} · Abholung ${o.pickup_at ? dt.format(new Date(o.pickup_at)) : '–'} · bestellt ${dt.format(new Date(o.created_at))}</div>
-      <div class="small"><a href="tel:${esc(o.contact_phone)}">${esc(o.contact_phone)}</a> · <a href="mailto:${esc(o.contact_email)}">${esc(o.contact_email)}</a></div>
+      <div class="contact"><a href="tel:${esc(o.contact_phone)}">Anrufen · ${esc(o.contact_phone)}</a><a href="mailto:${esc(o.contact_email)}">E-Mail schreiben</a></div>
       ${o.note ? `<div class="small">Anmerkung: ${esc(o.note)}</div>` : ''}${o.has_restricted ? '<div class="flag">Enthält altersbeschränkte Artikel – Ausweis bei Abholung prüfen.</div>' : ''}
       <div class="acts">${acts.map(([s, l, c]) => `<button class="btn sm ${c}" type="button" data-o="${o.id}" data-s="${s}">${l}</button>`).join('')}</div></article>`;
   }
@@ -232,8 +286,13 @@ const VADB = (() => {
 
   /* Kunden */
   function rCust() {
-    $('#pane').innerHTML = `<div class="field" style="max-width:320px;margin-bottom:1rem"><label for="cs">Suche</label><input id="cs" type="search" placeholder="Name, E-Mail, Telefon"></div><div class="tw"><table><thead><tr><th>Name</th><th>E-Mail</th><th>Telefon</th><th>18+</th><th>Aktionsinfos</th><th>Seit</th></tr></thead><tbody id="cb"></tbody></table></div>`;
-    const draw = (q = '') => { const l = data.cust.filter((c) => (c.full_name + c.email + c.phone).toLowerCase().includes(q.toLowerCase())); $('#cb').innerHTML = l.length ? l.map((c) => `<tr><td>${esc(c.full_name)}</td><td><a href="mailto:${esc(c.email)}">${esc(c.email)}</a></td><td><a href="tel:${esc(c.phone)}">${esc(c.phone)}</a></td><td>${c.age_confirmed ? 'ja' : '–'}</td><td>${c.marketing_ok ? 'ja' : 'nein'}</td><td>${dt.format(new Date(c.created_at))}</td></tr>`).join('') : '<tr><td colspan="6" class="muted">Keine Kunden.</td></tr>'; };
+    $('#pane').innerHTML = `<div class="search"><input id="cs" type="search" placeholder="Name, E-Mail, Telefon" aria-label="Kunden durchsuchen"></div><div class="tw ctable"><table><thead><tr><th>Name</th><th>E-Mail</th><th>Telefon</th><th>Best.</th><th>Umsatz</th><th>18+</th><th>Aktionsinfos</th><th>Seit</th></tr></thead><tbody id="cb"></tbody></table></div><div class="cgrid" id="cg"></div>`;
+    const st = {}; data.orders.forEach((o) => { if (['abgelehnt', 'storniert'].includes(o.status)) return; const k = o.user_id; st[k] = st[k] || { n: 0, s: 0 }; st[k].n++; st[k].s += o.total_cents; });
+    const draw = (q = '') => {
+      const l = data.cust.filter((c) => (c.full_name + c.email + c.phone).toLowerCase().includes(q.toLowerCase())), S = (c) => st[c.id] || { n: 0, s: 0 };
+      $('#cb').innerHTML = l.length ? l.map((c) => `<tr><td>${esc(c.full_name)}</td><td><a href="mailto:${esc(c.email)}">${esc(c.email)}</a></td><td><a href="tel:${esc(c.phone)}">${esc(c.phone)}</a></td><td>${S(c).n}</td><td>${eur(S(c).s)}</td><td>${c.age_confirmed ? 'ja' : '–'}</td><td>${c.marketing_ok ? 'ja' : 'nein'}</td><td>${dt.format(new Date(c.created_at))}</td></tr>`).join('') : '<tr><td colspan="8" class="muted">Keine Kunden.</td></tr>';
+      $('#cg').innerHTML = l.length ? l.map((c) => `<article class="card order"><div class="h"><b>${esc(c.full_name)}</b><span class="muted small">${S(c).n} Best. · ${eur(S(c).s)}</span></div><div class="small muted">seit ${dt.format(new Date(c.created_at))}${c.age_confirmed ? ' · 18+ bestätigt' : ''}${c.marketing_ok ? ' · Aktionsinfos ja' : ''}</div><div class="contact"><a href="tel:${esc(c.phone)}">Anrufen · ${esc(c.phone)}</a><a href="mailto:${esc(c.email)}">E-Mail schreiben</a></div></article>`).join('') : '<p class="muted">Keine Kunden.</p>';
+    };
     draw(); $('#cs').addEventListener('input', (e) => draw(e.target.value));
   }
 
@@ -282,7 +341,8 @@ const VADB = (() => {
 
   document.addEventListener('click', async (e) => {
     const t = e.target.closest('button'); if (!t) return;
-    if (t.dataset.t) { tab = t.dataset.t; render(); }
+    if (t.dataset.t) { tab = t.dataset.t; render(); scrollTo({ top: 0 }); }
+    else if (t.dataset.of) { ofilter = t.dataset.of; rOrders(); }
     else if (t.dataset.o) { t.disabled = true; setStatus(t.dataset.o, t.dataset.s); }
     else if (t.dataset.done) { try { await VADB.patch('messages', 'id=eq.' + t.dataset.done, { status: 'sent', sent_at: new Date().toISOString() }); await load(); } catch (ex) { toast(ex.message); } }
     else if (t.id === 'sendAll') { t.disabled = true; try { const r = await VADB.fn('send-messages', {}); toast(r.sent ? `${r.sent} gesendet` : (r.configured.email || r.configured.sms ? 'Nichts zu senden' : 'Kein Versand-Dienst eingerichtet – bitte manuell senden')); await load(); } catch (ex) { toast(ex.message); t.disabled = false; } }
@@ -291,7 +351,7 @@ const VADB = (() => {
     else if (t.id === 'pcancel') rProd();
     else if (t.id === 'out') { await VADB.signOut(); gate(); }
   });
-  document.addEventListener('change', (e) => { if (e.target.id === 'of') { ofilter = e.target.value; rOrders(); } });
+  document.addEventListener('input', (e) => { if (e.target.id === 'oq') { oq = e.target.value; drawOrders(); } });
   document.addEventListener('submit', (e) => { if (e.target.id === 'fp') saveProd(e); else if (e.target.id === 'fs') saveSet(e); });
   $('#fLogin').addEventListener('submit', async (e) => { e.preventDefault(); $('#le').textContent = ''; try { await VADB.signIn($('#lm').value.trim(), $('#lp').value); gate(); } catch (ex) { $('#le').textContent = ex.message; } });
   $('#fClaim').addEventListener('submit', async (e) => { e.preventDefault(); $('#ce').textContent = ''; try { await VADB.rpc('claim_admin', { p_code: $('#cc').value }); toast('Admin freigeschaltet'); gate(); } catch (ex) { $('#ce').textContent = ex.message; } });

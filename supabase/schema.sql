@@ -219,3 +219,6 @@ revoke execute on function public.set_order_status(uuid, text, timestamptz) from
 revoke execute on function public.claim_admin(text) from public, anon;
 grant execute on function public.place_order(jsonb, timestamptz, text), public.cancel_order(uuid), public.set_order_status(uuid, text, timestamptz), public.claim_admin(text) to authenticated;
 grant execute on function public.is_admin() to anon, authenticated;
+-- Kund:innen dürfen nur Name, Telefon und Werbe-Einwilligung selbst ändern (E-Mail/Alter nicht)
+revoke update on public.profiles from authenticated, anon;
+grant update (full_name, phone, marketing_ok) on public.profiles to authenticated;

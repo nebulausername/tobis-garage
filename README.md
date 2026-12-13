@@ -26,3 +26,12 @@ Bilder sind beschriftete Illustrationen („Entwurf“), keine Fotos. Die Stando
 4. `<meta name="robots" content="noindex,nofollow">` entfernen, Canonical/OG-Daten ergänzen.
 5. Illustrationen durch eigene Fotos ersetzen, Logo einsetzen, „Entwurf“-Labels und Prototyp-Hinweis im Footer entfernen.
 6. Instagram- und Google-Link sowie die Formulierung zum Dom im Standort-Text bestätigen lassen.
+
+## Konto-Erlebnis (Liquid-Login, Willkommen, Dashboards)
+
+- **Liquid-Login:** Anmelden und Registrieren liegen nebeneinander. Ein goldenes Liquid-Panel gleitet beim Wechsel zur anderen Seite. Seine Kante ist eine gedämpfte Feder-Oberfläche (120 Hz) und schwingt nach. Mobil ist das Panel der Kopfbereich mit Wellenkante, und der Wechsel läuft als Flut-Welle über den Bildschirm.
+- **Erfolg:** Nach Registrierung, Anmeldung oder Bestellung kommt eine goldene Welle mit Häkchen, Konfetti und „Willkommen, Vorname!“. Danach geht es automatisch weiter ins Kunden-Dashboard.
+- **Kunden-Dashboard:** Übersicht mit Live-Status der Bestellung (Eingegangen → Bestätigt → Abholbereit → Abgeholt) und gesparter Summe, eine Bestellliste mit „Nochmal bestellen“ und Storno, und ein Profil zum Bearbeiten. Mobil gibt es eine Daumen-Navigation unten.
+- **Admin-Dashboard:** Mobil gibt es eine Daumen-Navigation unten. Dazu kommen Filter-Chips mit Zählern, eine Suche, der Tagesumsatz und ein Alarm bei neuen Bestellungen (Hinweis, Vibration, Zähler im Tab-Titel). Kund:innen erscheinen mit Bestellanzahl und Umsatz.
+- **Sicherheit:** Kund:innen dürfen nur Name, Telefon und Werbe-Einwilligung selbst ändern. Spaltenrechte stehen in `supabase/schema.sql`.
+- Mit „Bewegung reduzieren“ fallen alle Animationen auf einfache Überblendungen zurück.
