@@ -180,8 +180,9 @@ function defaults() {
     v: VERSION, settings: set, prod: {}, custom: [], cart: [], reward: null, favs: ['melon-soda', 'peach-rings'],
     orders: seedOrders(set), cust: NAMED.map((c) => Object.assign({ rewards: 0, log: [] }, c, { favs: c.favs.slice() })), cadj: {},
     me: 'c-darius', mixes: [], searchHist: [], log: [], notifs: [{ id: 'n0', t: Date.now() - 6 * 60000, ic: 'receipt', txt: 'Neue Abholung · DOM-4829', sub: 'Leon · 7 Produkte', read: false }],
-    seq: 5841, users: [], session: null, votes: {}, pending: 0,
-    ui: { hintSeen: false, page: 0, rm: false, notify: true }
+    seq: 5841, users: [], session: null, votes: {}, pending: 0, demo: null,
+    vouchers: [{ id: 'RW-SEED-MIA', cust: 'c-mia', src: 'seed', at: Date.now() - 86400000 * 3, status: 'available', item: null, order: null, celebrated: true }],
+    ui: { hintSeen: false, page: 0, rm: false, notify: true, haptic: false }
   };
 }
 function validate(s) {
@@ -195,9 +196,15 @@ function validate(s) {
   st.open = clamp(int(st.open, 720), 0, 1410); st.close = clamp(int(st.close, 1200), st.open + 30, 1439);
   ['prod', 'cadj', 'votes', 'ui'].forEach((k) => { if (!o[k] || typeof o[k] !== 'object' || Array.isArray(o[k])) o[k] = d[k]; });
   o.ui = Object.assign({}, d.ui, o.ui);
-  ['custom', 'cart', 'favs', 'orders', 'cust', 'mixes', 'searchHist', 'log', 'notifs', 'users'].forEach((k) => { if (!Array.isArray(o[k])) o[k] = d[k]; });
+  ['custom', 'cart', 'favs', 'orders', 'cust', 'mixes', 'searchHist', 'log', 'notifs', 'users', 'vouchers'].forEach((k) => { if (!Array.isArray(o[k])) o[k] = d[k]; });
   o.orders = o.orders.filter((x) => x && x.id && Array.isArray(x.lines) && STATUS[x.status]);
   o.cart = o.cart.filter((l) => l && typeof l.id === 'string').map((l) => ({ id: l.id, qty: clamp(int(l.qty, 1), 1, 99) }));
+  o.vouchers = o.vouchers.filter((v) => v && typeof v.id === 'string' && typeof v.cust === 'string' && ['available', 'reserved', 'redeemed'].includes(v.status));
+  /* Migration: volle Karte ohne Gutschein (ältere Stände) → Gutschein nachtragen, ohne erneute Celebration */
+  (o.cust || []).forEach((c) => { if (c && c.stamps >= st.stampsReq && !o.vouchers.some((v) => v.cust === c.id && v.status !== 'redeemed')) o.vouchers.push({ id: 'RW-MIG-' + c.id, cust: c.id, src: 'migration', at: Date.now(), status: 'available', item: null, order: null, celebrated: true }); });
+  /* Reservierte Gutscheine ohne offene Bestellung wieder freigeben */
+  o.vouchers.forEach((v) => { if (v.status === 'reserved') { const ord = o.orders.find((x) => x.id === v.order); if (!ord || ord.status === 'cancelled') { v.status = 'available'; v.order = null; } else if (ord.status === 'done') v.status = 'redeemed'; } });
+  if (o.reward && !o.vouchers.some((v) => v.cust === o.me && v.status === 'available')) o.reward = null;
   o.favs = o.favs.filter((x) => typeof x === 'string');
   if (!o.cust.some((c) => c.id === o.me)) o.me = 'c-darius';
   if (!o.cust.length) o.cust = d.cust;
@@ -302,10 +309,23 @@ function toggleFav(id) { const i = S.favs.indexOf(id); if (i > -1) S.favs.splice
 const cust = (id) => custs().find((c) => c.id === id) || null;
 const me = () => S.cust.find((c) => c.id === S.me) || S.cust[0];
 const meName = () => { const u = user(); return u ? first(u.name) : me().name; };
-function rewardState() {
-  const m = me(), req = S.settings.stampsReq;
-  return { full: m.stamps >= req, chosen: S.reward ? prod(S.reward) : null, opts: REWARDS.map(prod).filter((p) => p && p.active && p.priceInCents <= S.settings.rewardMax && avail(p.id) > qtyOf(p.id)) };
+/* ---------- Gutscheine: Erzeugung, Stempelstand, Anzeige und Einlösung sind getrennt ---------- */
+const vouchersOf = (cid) => S.vouchers.filter((v) => v.cust === cid);
+const openVoucher = (cid = S.me) => S.vouchers.find((v) => v.cust === cid && v.status === 'available') || null;
+/* Erzeugt höchstens einen Gutschein je Quelle (Bestell-ID) – idempotent */
+function issueVoucher(cid, src) {
+  if (S.vouchers.some((v) => v.src === src && v.cust === cid)) return null;
+  if (S.vouchers.some((v) => v.cust === cid && v.status !== 'redeemed')) return null;
+  const v = { id: 'RW-' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase(), cust: cid, src, at: Date.now(), status: 'available', item: null, order: null, celebrated: cid !== S.me };
+  S.vouchers.push(v); addLog('Gutschein ' + v.id + ' für ' + ((S.cust.find((c) => c.id === cid) || {}).name || cid) + ' erzeugt (Quelle ' + src + ')', 'System');
+  return v;
 }
+const celebrationDue = () => S.vouchers.find((v) => v.cust === S.me && v.status === 'available' && !v.celebrated) || null;
+function rewardState() {
+  const m = me(), req = S.settings.stampsReq, v = openVoucher();
+  return { full: !!v, voucher: v, stamps: m.stamps, req, chosen: S.reward ? prod(S.reward) : null, opts: REWARDS.map(prod).filter((p) => p && p.active && p.priceInCents <= S.settings.rewardMax && avail(p.id) > qtyOf(p.id)) };
+}
+function rewardOptions() { return REWARDS.map(prod).filter((p) => p && p.priceInCents <= S.settings.rewardMax); }
 function chooseReward(id) {
   const rs = rewardState(); if (!rs.full) return false;
   if (S.reward === id) { S.reward = null; commit('cart', 'club'); return true; }
@@ -329,7 +349,11 @@ function placeOrder({ lines, reward, pickup, name, custId, src = 'shop', code })
   const L = clean.map((l) => { const p = prod(l.id); return { id: p.id, name: p.name, qty: l.qty, price: p.priceInCents, dep: p.depositInCents }; });
   const t = price(L), now = Date.now(), c = code && !S.orders.some((o) => o.code === code) ? code : newCode();
   const rp = reward ? prod(reward) : null;
-  const o = { id: c, code: c, cust: custId || S.me, name: name || meName(), lines: L, reward: rp ? { id: rp.id, name: rp.name } : null, totals: t, snap: { pct: S.settings.pct, threshold: S.settings.threshold }, pickup, status: 'new', history: [{ s: 'new', t: now }], createdAt: now, stamp: false, src };
+  const vch = rp ? openVoucher(custId || S.me) : null;
+  if (rp && !vch) throw new Error('voucher');
+  if (rp && !rewardOptions().some((p) => p.id === rp.id)) throw new Error('voucher');
+  const o = { id: c, code: c, cust: custId || S.me, name: name || meName(), lines: L, reward: rp ? { id: rp.id, name: rp.name } : null, totals: t, snap: { pct: S.settings.pct, threshold: S.settings.threshold }, pickup, status: 'new', history: [{ s: 'new', t: now }], createdAt: now, stamp: false, src, voucher: vch ? vch.id : null };
+  if (vch) { vch.status = 'reserved'; vch.order = c; vch.item = rp.id; }
   S.orders.unshift(o);
   notify('Neue Abholung · ' + o.code, o.name + ' · ' + (t.items + (rp ? 1 : 0)) + ' Produkte · ' + eur(t.total));
   checkLow(Object.keys(need));
@@ -347,7 +371,7 @@ function setStatus(id, s, who) {
   o.status = s; o.history.push({ s, t: Date.now() });
   let stamped = false;
   if (s === 'done') stamped = complete(o);
-  if (s === 'cancelled') addLog('Bestellung ' + o.code + ' storniert · Reservierung freigegeben', who);
+  if (s === 'cancelled') { const v = o.voucher && S.vouchers.find((x) => x.id === o.voucher); if (v && v.status === 'reserved') { v.status = 'available'; v.order = null; } addLog('Bestellung ' + o.code + ' storniert · Reservierung freigegeben' + (v ? ' · Prämie bleibt erhalten' : ''), who); }
   else addLog(o.code + ' → ' + STATUS[s], who);
   return { ok: true, stamped, order: o };
 }
@@ -359,8 +383,12 @@ function complete(o) {
   if (o.reward) { const p = prod(o.reward.id); if (p) setProd(o.reward.id, { stock: Math.max(0, p.stock - 1) }); }
   const c = custRef(o.cust); let stamped = false;
   if (c) {
-    if (o.reward) { c.stamps = 0; c.rewards = (c.rewards || 0) + 1; o.rewardUsed = true; }
-    if (!o.stamp && o.totals.eligible >= S.settings.stampMin) { c.stamps = Math.min(S.settings.stampsReq, c.stamps + 1); o.stamp = true; stamped = true; if (c.id === S.me) S.pending = (S.pending || 0) + 1; }
+    if (o.reward) { c.stamps = 0; c.rewards = (c.rewards || 0) + 1; o.rewardUsed = true; const v = S.vouchers.find((x) => x.id === o.voucher); if (v) { v.status = 'redeemed'; v.redeemedAt = Date.now(); } }
+    if (!o.stamp && o.totals.eligible >= S.settings.stampMin) {
+      const before = c.stamps; c.stamps = Math.min(S.settings.stampsReq, c.stamps + 1); o.stamp = true; stamped = true;
+      if (c.id === S.me) S.pending = (S.pending || 0) + 1;
+      if (before < S.settings.stampsReq && c.stamps >= S.settings.stampsReq) issueVoucher(c.id, o.id);
+    }
     c.last = Date.now();
   }
   checkLow(o.lines.map((l) => l.id));

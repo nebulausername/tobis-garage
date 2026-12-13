@@ -15,7 +15,7 @@ function renderHome() {
   });
   $$('[data-sp]').forEach((s) => (s.innerHTML = ART.SP));
   renderSticker();
-  $('#swipeHint').hidden = !!S.ui.hintSeen;
+  $('#swipeHint').classList.toggle('compact', !!S.ui.hintSeen);
 }
 function renderSticker() { $('#sceneSticker').innerHTML = stickerSVG(S.settings.pct, S.settings.threshold); }
 /* Parallax: Finger/Maus bewegt die Ebenen leicht */
@@ -264,11 +264,13 @@ let shownStamps = null;
 function renderClub() {
   const m = me(), req = S.settings.stampsReq, left = Math.max(0, req - m.stamps);
   const pend = S.pending && Pager.cur() !== 3 ? Math.min(S.pending, m.stamps) : 0;
-  $('#mcFront').innerHTML = cardFront(pend ? Object.assign({}, m, { stamps: m.stamps - pend }) : m); $('#mcBack').innerHTML = cardBack(m);
+  let shown = m.stamps - pend; if (celebrationDue() && !Reward.isOpen()) shown = Math.min(shown, req - 1);
+  $('#mcFront').innerHTML = cardFront(shown !== m.stamps ? Object.assign({}, m, { stamps: shown }) : m); $('#mcBack').innerHTML = cardBack(m);
   $('#cprog').innerHTML = `<b>${left ? 'Noch ' + left + ' Stempel bis zu deinem Gratis-Snack.' : 'Dein Gratis-Snack ist bereit!'}</b><div class="dots" aria-hidden="true">${Array.from({ length: req }, (_, i) => `<i class="${i < m.stamps ? 'on' : ''}"></i>`).join('')}</div><span style="font-size:.78rem;opacity:.7">Stempel gibt’s erst nach bestätigter Abholung – einer pro Bestellung.</span>`;
   const rs = rewardState(), rw = $('#reward');
   rw.hidden = !rs.full;
-  if (rs.full) rw.innerHTML = `<h3>Prämie freigeschaltet!</h3><p style="font-weight:600;font-size:.9rem">Such dir einen Gratis-Snack bis ${eur(S.settings.rewardMax)} aus – er landet kostenlos in deiner nächsten Abholung.</p><div class="rw-opts" role="radiogroup" aria-label="Prämie wählen">${rs.opts.map((p) => `<button class="rw" type="button" role="radio" aria-checked="${S.reward === p.id}" data-rw="${p.id}">${ART.product(p, { plain: true })}${esc(p.name)}</button>`).join('') || '<p>Gerade keine Prämie vorrätig.</p>'}</div>${S.reward ? '<button class="btn btn-k btn-sm" type="button" data-bag style="justify-self:start">Zur Tüte</button>' : ''}`;
+  if (rs.full) rw.innerHTML = `<div class="voucher vc-club"><div class="vc-l"><span class="vc-k">DOM DROPS Reward · ${esc(rs.voucher.id)}</span><b>Gratis-Snack bereit</b><small>bis ${eur(S.settings.rewardMax)} · wird erst bei bestätigter Abholung verbraucht</small></div><div class="vc-r" aria-hidden="true">${SPARK4}<span>${req}/${req}</span></div></div>
+    ${rs.chosen ? `<div class="rw-chosen"><span class="rw-chosen-art">${ART.product(rs.chosen, { plain: true })}</span><span><b>${esc(rs.chosen.name)}</b><small>gratis in deiner Tüte · regulär ${eur(rs.chosen.priceInCents)}</small></span><button class="btn btn-sm btn-g-l" type="button" data-rw-open>Ändern</button></div><button class="btn btn-k btn-sm" type="button" data-bag style="justify-self:start">${ICON.bag}Zur Tüte</button>` : `<button class="btn btn-y" type="button" data-rw-open>${ICON.gift}Gratis-Snack auswählen</button>`}`;
   const set = S.settings;
   $('#benefits').innerHTML = [['tag', set.pct + ' % bei Abholung', 'ab ' + eur(set.threshold) + ' Warenwert · Pfand ausgenommen'], ['star', 'Stempel sammeln', '1 pro Abholung ab ' + eur(set.stampMin)], ['gift', 'Gratis-Snack', 'nach ' + set.stampsReq + ' Stempeln · bis ' + eur(set.rewardMax)], ['sparkle', 'Neuheiten zuerst', 'Wunschprodukt der Woche mitbestimmen']].map(([i, b, s]) => `<div class="ben"><i>${ICON[i]}</i><span><b>${b}</b><small>${s}</small></span></div>`).join('');
   const past = S.orders.filter((o) => o.cust === S.me && o.status === 'done').slice(0, 3);
@@ -276,15 +278,21 @@ function renderClub() {
   $('#againList').innerHTML = past.map((o) => `<div class="again-it"><span class="th">${o.lines.slice(0, 4).map((l) => { const p = prod(l.id) || base(l.id); return p ? '<span>' + ART.product(p, { plain: true }) + '</span>' : ''; }).join('')}</span><span class="tx"><b>${esc(o.code)} · ${eur(o.totals.total)}</b><small>${o.lines.map((l) => l.qty + '× ' + l.name).join(', ')}</small></span><button class="btn btn-sm btn-y" type="button" data-reorder="${o.id}">Nochmal</button></div>`).join('');
   renderVote();
 }
-/* Stempel-Animation, sobald der Club sichtbar ist */
+/* Stempel-Animation, sobald der Club sichtbar ist. Der Stempel, der die Karte füllt,
+   erscheint ausschließlich in der Golden-Stamp-Celebration. */
+let swLock = 0;
 function stampWhenVisible() {
-  if (!S.pending || Pager.cur() !== 3 || Pager.busy()) return;
-  const m = me(), n = Math.min(S.pending, m.stamps); S.pending = 0; save();
-  if (!n) return;
-  $('#mcFront').innerHTML = cardFront(m);
-  const slots = $$('#mcFront .st'), from = m.stamps - n;
-  for (let k = 0; k < n; k++) { const s = slots[from + k]; if (!s) continue; s.classList.remove('on'); setTimeout(() => { s.classList.add('on', 'press'); sparks(s, 6); }, 260 + k * 380); }
-  setTimeout(() => { announce('Neuer Stempel! ' + m.stamps + ' von ' + S.settings.stampsReq + '.'); if (m.stamps >= S.settings.stampsReq) toast('Prämie freigeschaltet – such dir deinen Gratis-Snack aus!', 'gift'); else toast('Neuer Stempel! ' + m.stamps + ' von ' + S.settings.stampsReq + '.', 'star'); }, 300 + n * 380);
+  if (Pager.cur() !== 3 || Pager.busy() || anyOpen() || document.visibilityState !== 'visible') return;
+  if (Date.now() < swLock || Reward.running() || Reward.isOpen()) return;
+  const due = celebrationDue(); if (!S.pending && !due) return;
+  const m = me(), req = S.settings.stampsReq, n = Math.min(S.pending || 0, m.stamps); S.pending = 0; save();
+  const top = due ? Math.min(m.stamps, req - 1) : m.stamps, from = Math.max(0, top - Math.max(0, n - (due ? 1 : 0)));
+  $('#mcFront').innerHTML = cardFront(Object.assign({}, m, { stamps: top }));
+  const slots = $$('#mcFront .st'); let k = 0;
+  for (let i = from; i < top; i++, k++) { const s = slots[i]; if (!s) continue; s.classList.remove('on'); setTimeout(() => { s.classList.add('on', 'press'); sparks(s, 6); }, 260 + k * 380); }
+  const tEnd = 300 + k * 380; swLock = Date.now() + tEnd + 400;
+  if (due) { setTimeout(() => { if (Pager.cur() === 3 && !anyOpen()) Reward.play(); }, tEnd + 140); return; }
+  if (k) setTimeout(() => { announce('Neuer Stempel! ' + m.stamps + ' von ' + req + '.'); toast('Stempel erhalten · ' + m.stamps + ' von ' + req, 'star'); }, tEnd);
 }
 function tiltCard() {
   const c = $('#mcard');
@@ -336,11 +344,12 @@ function renderMe() {
           <button class="mrow2" type="button" data-open-loc><i>${ICON.pin}</i><span><b>Standort &amp; Route</b><small>${esc(set.address)}</small></span>${ICON.chevR}</button></div></section>
         <section class="card" aria-labelledby="hSet"><h2 id="hSet">Einstellungen</h2><div class="mlist">
           <div class="mrow2"><i>${ICON.sparkle}</i><span><b>Weniger Bewegung</b><small>Animationen reduzieren</small></span><button class="tgl" type="button" role="switch" data-uset="rm" aria-checked="${!!S.ui.rm}" aria-label="Weniger Bewegung"></button></div>
+          <div class="mrow2"><i>${ICON.star}</i><span><b>Haptisches Feedback</b><small>Kurzes Vibrieren beim Stempel – nur wenn dein Gerät es kann</small></span><button class="tgl" type="button" role="switch" data-uset="haptic" aria-checked="${!!S.ui.haptic}" aria-label="Haptisches Feedback"></button></div>
           <div class="mrow2"><i>${ICON.bell}</i><span><b>Abhol-Hinweise</b><small>Toast, wenn deine Tüte bereit ist</small></span><button class="tgl" type="button" role="switch" data-uset="notify" aria-checked="${!!S.ui.notify}" aria-label="Abhol-Hinweise"></button></div>
           ${u ? `<button class="mrow2" type="button" id="meLogout"><i>${ICON.logout}</i><span><b>Abmelden</b><small>${esc(u.email)}</small></span>${ICON.chevR}</button>` : `<button class="mrow2" type="button" id="meLogin"><i>${ICON.user}</i><span><b>Mit Konto anmelden</b><small>Lokales Demo-Konto · Liquid-Login</small></span>${ICON.chevR}</button>`}
         </div></section>
       </div>
     </div>
-    <div class="me-links"><button type="button" data-biz-open>Händler-Demo öffnen</button><button type="button" data-pres>Präsentationsmodus</button><button type="button" data-reset>Demo zurücksetzen</button></div>
+    <div class="me-links"><button type="button" data-biz-open>Händler-Demo öffnen</button><button type="button" data-pres>Live-Demo starten</button><button type="button" data-reset>Demo zurücksetzen</button></div>
     <p class="demo-tag" style="justify-content:center;display:flex;margin-top:4px">${ICON.info}Demo-Prototyp · keine echte Anmeldung, kein Server · Daten nur in diesem Browser</p>`;
 }

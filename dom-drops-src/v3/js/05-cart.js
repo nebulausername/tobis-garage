@@ -8,16 +8,27 @@ function openCart(step, orderId) {
 }
 function lineHTML(l, o = {}) {
   const p = prod(l.id) || base(l.id); if (!p) return '';
-  if (o.reward) return `<div class="li reward-li"><span class="li-art" style="background:${p.color}">${ART.product(p, { plain: true })}</span><span class="li-t"><b>${esc(p.name)}</b><small>Club-Prämie · 0,00 €</small></span><span class="li-act"><button class="mini-b" type="button" data-rw="${p.id}" aria-label="Prämie entfernen">${ICON.x}</button></span></div>`;
+  if (o.reward) return `<div class="li reward-li"><span class="li-art" style="background:${p.color}">${ART.product(p, { plain: true })}<i class="rw-tag" aria-hidden="true">${SPARK4}</i></span><span class="li-t"><b>${esc(p.name)}</b><span class="rw-rows"><span>Regulär <s>${eur(p.priceInCents)}</s></span><span class="rw-minus">Club-Prämie −${eur(p.priceInCents)}</span><span class="rw-end">Endpreis 0,00 €</span></span></span><span class="li-act"><button class="mini-b" type="button" data-rw-open aria-label="Prämie ändern">${ICON.edit || ICON.refresh}</button><button class="mini-b" type="button" data-rw="${p.id}" aria-label="Prämie aus der Tüte nehmen">${ICON.x}</button></span></div>`;
   const av = avail(p.id);
   return `<div class="li"><span class="li-art" style="background:${p.color}">${ART.product(p, { plain: true })}</span><span class="li-t"><b>${esc(p.name)}</b><small>${eur(p.priceInCents)}${p.depositInCents ? ' + ' + eur(p.depositInCents) + ' Pfand' : ''} · ${eur(p.priceInCents * l.qty)}</small></span>
-    <span class="li-act"><span class="qty" role="group" aria-label="Menge ${esc(p.name)}"><button type="button" data-dec="${p.id}" aria-label="${l.qty > 1 ? 'Eins weniger' : 'Entfernen:'} ${esc(p.name)}">${l.qty > 1 ? ICON.minus : ICON.trash}</button><output aria-live="polite">${l.qty}</output><button type="button" data-inc="${p.id}" aria-label="Eins mehr ${esc(p.name)}"${l.qty >= av ? ' disabled' : ''}>${ICON.plus}</button></span></span></div>`;
+    <span class="li-act"><span class="qty" role="group" aria-label="Menge ${esc(p.name)}"><button type="button" data-dec="${p.id}" aria-label="${l.qty > 1 ? 'Eins weniger' : 'Entfernen:'} ${esc(p.name)}">${l.qty > 1 ? ICON.minus : ICON.trash}</button><output aria-live="polite" data-qid="${p.id}"><span class="rn">${l.qty}</span></output><button type="button" data-inc="${p.id}" aria-label="Eins mehr ${esc(p.name)}"${l.qty >= av ? ' disabled' : ''}>${ICON.plus}</button></span></span></div>`;
 }
 function totHTML(t) {
   return `<div class="tot"><div><span>Warenwert</span><span>${eur(t.sub)}</span></div>
     <div class="${t.discount ? 'neg' : ''}"><span>Abholrabatt ${t.pct} %${t.discount ? '' : ' <small>(ab ' + eur(t.threshold) + ')</small>'}</span><span>${t.discount ? '− ' + eur(t.discount) : '—'}</span></div>
     <div><span>Pfand <small>(nicht rabattiert)</small></span><span>${eur(t.dep)}</span></div>
+    ${t.rw ? `<div class="rwline"><span>Club-Prämie <small>(${esc(t.rw.name)}, zählt nicht zum Rabatt)</small></span><span>0,00 €</span></div>` : ''}
     <div class="grand"><span>Endbetrag <small>· vor Ort zahlen</small></span><span>${eur(t.total)}</span></div></div>`;
+}
+/* nach dem Rendern: Mengen rollen, Fortschritt weich, Rabatt-Freischaltung einmal feiern */
+function cartMotion(t) {
+  const q = {}; $$('#cartBody output[data-qid]').forEach((o) => { const id = o.dataset.qid, v = int(o.textContent); q[id] = v; const old = CO.lastQ && CO.lastQ[id]; if (old !== undefined && old !== v && !RM()) { const sp = o.querySelector('.rn'); if (sp) sp.animate([{ transform: 'translate3d(0,' + (v > old ? 80 : -80) + '%,0)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: 'cubic-bezier(.22,1,.36,1)' }); } });
+  CO.lastQ = q;
+  const bar = $('#cartProg .prog-bar i'), pc = t.threshold ? Math.min(100, t.sub / t.threshold * 100) : 100;
+  if (bar && CO.lastPc !== undefined && Math.abs(CO.lastPc - pc) > .5 && !RM()) bar.animate([{ width: CO.lastPc.toFixed(1) + '%' }, { width: pc.toFixed(1) + '%' }], { duration: 420, easing: 'cubic-bezier(.22,1,.36,1)' });
+  CO.lastPc = pc;
+  if (CO.lastDisc === 0 && t.discount > 0 && $('#cartProg')) { const pr = $('#cartProg'); pr.classList.add('unlock'); sparks(pr, 8); announce('Abholrabatt freigeschaltet: Du sparst ' + eur(t.discount) + '.'); }
+  CO.lastDisc = t.discount;
 }
 function progHTML(t) {
   const [a, b] = progMsg(t), pc = t.threshold ? Math.min(100, t.sub / t.threshold * 100) : 100;
@@ -42,9 +53,10 @@ function renderCart() {
     body.innerHTML = `<div class="cart-top"><div class="bv" id="cartBag"></div>${progHTML(t)}</div>
       <div class="lines">${L.map((l) => lineHTML(l)).join('')}${rw ? lineHTML({ id: rw.id, qty: 1 }, { reward: true }) : ''}</div>
       <div class="cart-tools"><span class="muted" style="font-size:.86rem">${n} Artikel</span><button class="link" type="button" data-clear>Tüte leeren</button></div>
-      ${rewardState().full && !rw ? `<div class="prog ok" style="margin-top:10px"><p>Dein Gratis-Snack ist bereit!<small>Wähle ihn im Club – er kommt kostenlos in diese Bestellung.</small></p><button class="btn btn-sm btn-y" type="button" data-go="club">Prämie wählen</button></div>` : ''}`;
+      ${rewardState().full && !rw ? `<div class="prog ok rw-hint" style="margin-top:10px"><p>Dein Gratis-Snack ist bereit!<small>Er kommt als eigene Position kostenlos in diese Bestellung.</small></p><button class="btn btn-sm btn-y" type="button" data-rw-open>${ICON.gift}Prämie wählen</button></div>` : ''}`;
     renderBag($('#cartBag'), L.concat(rw ? [{ id: rw.id, qty: 1 }] : []), { anim: false });
-    foot.innerHTML = totHTML(t) + `<button class="btn btn-p btn-wide" type="button" data-step="2" style="margin-top:10px">Weiter zur Abholung</button>`;
+    foot.innerHTML = totHTML(Object.assign({}, t, { rw })) + `<button class="btn btn-p btn-wide" type="button" data-step="2" style="margin-top:10px">Weiter zur Abholung</button>`;
+    cartMotion(t);
   } else if (CO.step === 2) {
     const D = [dayInfo(0), dayInfo(1)];
     if (!D[CO.day].slots.length && D[1].slots.length) CO.day = 1;

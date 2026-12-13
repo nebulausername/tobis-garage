@@ -1024,6 +1024,180 @@ dialog.auth[open] { display: grid; place-items: center; }
 }
 
 /* ==========================================================================
+   3.5 · REFINEMENT
+   ========================================================================== */
+:root {
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px; --s-7: 32px; --s-8: 40px; --s-9: 48px; --s-10: 64px;
+  --r-sm: 10px; --r-int: 16px; --r-card: 22px; --r-box: 28px; --r-pill: 999px;
+  --sh-1: 0 1px 2px rgba(34, 14, 24, .08), 0 2px 6px -2px rgba(34, 14, 24, .12);
+  --sh-2: 0 8px 22px -12px rgba(34, 14, 24, .35);
+  --sh-3: 0 22px 48px -22px rgba(34, 14, 24, .55);
+  --fs-h1: clamp(2.6rem, 9vw + .5rem, 5.6rem); --fs-h2: clamp(1.9rem, 5.4vw + .4rem, 3.4rem); --fs-b: clamp(.95rem, .3vw + .88rem, 1.05rem);
+  --hdr: 60px;
+}
+@media (max-width: 359px), (max-height: 600px) { :root { --hdr: 56px; } }
+.vp, .page { touch-action: pan-y pinch-zoom; }
+
+/* Performance: keine Live-Blur-Flächen in Seiten, die beim Swipe bewegt werden */
+.pg-arrow { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(255, 248, 236, .96); }
+.shop-top { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--cream); }
+.mx-card { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(255, 248, 236, .12); }
+.q-std .face, .q-std .pc { box-shadow: var(--sh-2); }
+.q-std .face::after { mix-blend-mode: normal; opacity: .6; }
+html.paused *, html.paused *::before, html.paused *::after { animation-play-state: paused !important; }
+
+/* ---------- Header ---------- */
+.logo { transition: transform var(--d-btn) var(--ease); transform-origin: 30% 50%; }
+.logo:active { transform: scale(.97); }
+#app.ready .logo svg { animation: logoStamp 620ms cubic-bezier(.2, .9, .3, 1.2) 80ms both; }
+@keyframes logoStamp { 0% { transform: scale(1.35) rotate(-5deg); opacity: 0; } 55% { transform: scale(.94) rotate(1deg); opacity: 1; } 78% { transform: scale(1.03); } 100% { transform: none; } }
+.bag-n { overflow: hidden; min-width: 20px; height: 20px; top: -6px; right: -8px; line-height: 20px; }
+.bag-n .rn { display: block; grid-area: 1 / 1; }
+.bagbtn.bump svg { animation: bagJig 420ms var(--ease-x); }
+@keyframes bagJig { 30% { transform: rotate(-10deg) scale(1.08); } 60% { transform: rotate(6deg); } 100% { transform: none; } }
+.rn { display: inline-block; will-change: transform; }
+
+/* ---------- Bottom-Nav ---------- */
+.nav-it[aria-current="page"] svg { transform: translateY(-2.5px) scale(1.08); }
+.nav-it[aria-current="page"] { font-weight: 800; }
+.nav-it .nl, .nav-it span { transition: font-weight var(--d-ind) var(--ease); }
+.nav-mix[aria-current="page"] .mixbtn { animation: mixOn 520ms var(--ease-x); background: radial-gradient(circle at 34% 28%, #FFE58A 0, #FFC530 38%, #E59A00 78%); box-shadow: 0 10px 18px -6px rgba(229, 154, 0, .7), 0 0 0 5px var(--nav-bg), inset 0 2px 2px rgba(255, 255, 255, .6), inset 0 -4px 8px rgba(150, 80, 0, .35); }
+@keyframes mixOn { 0% { transform: scale(1); } 40% { transform: translateY(-5px) scale(1.14); } 100% { transform: translateY(-3px) scale(1.06); } }
+
+/* ---------- Swipe-Hinweis ---------- */
+.hint { display: inline-flex; align-items: center; gap: 10px; opacity: 0; transform: translate3d(-6px, 0, 0); transition: opacity 360ms var(--ease), transform 420ms var(--ease-x); }
+.hint.in { opacity: 1; transform: none; }
+.hint-tx { display: grid; gap: 1px; text-align: right; line-height: 1.2; }
+.hint-tx b { font-size: .86rem; font-weight: 800; color: var(--cherry); }
+.hint-sub { display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px; font-size: .74rem; font-weight: 700; color: var(--muted); }
+.hint-finger { width: 26px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.hf-trail { opacity: 0; }
+.hint-btn { width: 48px; height: 48px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--cherry); color: var(--white); box-shadow: 0 8px 18px -8px rgba(217, 30, 58, .8), inset 0 1px 0 rgba(255, 255, 255, .3); transition: transform var(--d-btn) var(--ease); }
+.hint-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.hint-btn:active { transform: scale(.92); }
+.hint.in .hint-btn svg { animation: hintNudge 1100ms var(--ease-io) 200ms 2 both; }
+@keyframes hintNudge { 0%, 100% { transform: none; } 35% { transform: translateX(5px); } 60% { transform: translateX(-1px); } }
+.hint.demo .hint-finger { animation: fingerSwipe 1400ms var(--ease-io) 700ms 1 both; }
+.hint.demo .hf-trail { animation: trail 1400ms var(--ease-io) 700ms 1 both; }
+@keyframes fingerSwipe { 0% { transform: none; } 45% { transform: translateX(-9px) rotate(-6deg); } 70%, 100% { transform: none; } }
+@keyframes trail { 0%, 20% { opacity: 0; } 45% { opacity: .8; } 70%, 100% { opacity: 0; } }
+.hint.compact .hint-tx { display: none; }
+.hint.compact .hint-btn { width: 44px; height: 44px; background: rgba(217, 30, 58, .1); color: var(--cherry); box-shadow: none; }
+.hint.compact.in .hint-btn svg { animation: none; }
+
+/* ---------- Toast ---------- */
+.toast { bottom: calc(var(--bnav) + var(--safe-b) + 22px); z-index: 120; }
+.toast.on { pointer-events: auto; }
+.toast .t-act { margin-left: 4px; min-height: 36px; padding: 0 12px; border-radius: var(--r-pill); background: rgba(255, 220, 69, .16); color: var(--yellow); font-weight: 800; font-size: .84rem; white-space: nowrap; }
+.toast .t-act:active { background: rgba(255, 220, 69, .3); }
+.toast span { min-width: 0; }
+
+/* ---------- Mikrointeraktionen ---------- */
+.fav-pop svg { animation: favPop 420ms var(--ease-x); }
+@keyframes favPop { 0% { transform: scale(1); } 35% { transform: scale(1.32); } 65% { transform: scale(.92); } 100% { transform: scale(1); } }
+.qty output { overflow: hidden; display: grid; place-items: center; }
+.prog.unlock { animation: unlockGlow 900ms var(--ease) 1; }
+@keyframes unlockGlow { 0% { box-shadow: 0 0 0 0 rgba(31, 143, 85, .5); } 100% { box-shadow: 0 0 0 14px rgba(31, 143, 85, 0); } }
+
+/* ---------- Warenkorb: Prämienzeile ---------- */
+.reward-li { background: linear-gradient(135deg, #FFF6CC, #FFE9A8); border-color: rgba(138, 97, 0, .3); }
+.reward-li .li-art { position: relative; }
+.rw-tag { position: absolute; right: -5px; top: -5px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--yellow); }
+.rw-tag svg { width: 11px; height: 11px; }
+.rw-rows { display: grid; font-size: .76rem; line-height: 1.35; color: var(--muted); font-variant-numeric: tabular-nums; }
+.rw-rows s { opacity: .8; }
+.rw-minus { color: #8A6100; font-weight: 700; }
+.rw-end { color: var(--ink); font-weight: 800; }
+.rwline { display: flex; justify-content: space-between; gap: 12px; font-size: .84rem; color: #8A6100; font-weight: 700; }
+.rwline small { font-weight: 600; color: var(--muted); }
+
+/* ---------- Gutschein ---------- */
+.voucher { --vbg: #FFF3C4; position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 76px; border-radius: 18px; background: var(--vbg); color: var(--ink); box-shadow: var(--sh-2); text-align: left; overflow: hidden;
+  -webkit-mask: radial-gradient(circle 9px at calc(100% - 76px) 0, transparent 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 9px at calc(100% - 76px) 100%, transparent 98%, #000) bottom / 100% 51% no-repeat;
+  mask: radial-gradient(circle 9px at calc(100% - 76px) 0, transparent 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 9px at calc(100% - 76px) 100%, transparent 98%, #000) bottom / 100% 51% no-repeat; }
+.vc-l { padding: 14px 16px; display: grid; gap: 1px; min-width: 0; }
+.vc-k { font-size: .66rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: #8A6100; }
+.vc-l b { font-family: var(--f-d); font-weight: 400; font-size: 1.6rem; line-height: 1; text-transform: uppercase; }
+.vc-l small { font-size: .78rem; color: var(--muted); font-weight: 600; }
+.vc-r { display: grid; place-items: center; align-content: center; gap: 2px; border-left: 2px dashed rgba(138, 97, 0, .35); background: linear-gradient(160deg, #FFD95A, #E5A800); font-family: var(--f-d); font-size: 1.1rem; color: var(--ink); }
+.vc-r svg { width: 22px; height: 22px; color: var(--white); }
+.vc-id { font-size: .7rem; color: var(--muted); font-weight: 700; letter-spacing: .04em; }
+.rw-chosen { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px; border-radius: 18px; background: rgba(255, 255, 255, .9); color: var(--ink); }
+.rw-chosen-art { width: 52px; height: 52px; border-radius: 14px; overflow: hidden; background: var(--cream-2); }
+.rw-chosen b { display: block; font-size: .95rem; }
+.rw-chosen small { display: block; font-size: .76rem; color: var(--muted); }
+.btn-g-l { --bg: transparent; --fg: currentColor; box-shadow: none; border: 2px solid currentColor; }
+.btn-g-l:active { box-shadow: none; }
+
+/* ---------- Celebration ---------- */
+dialog.rwfx { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: var(--cream); overflow: hidden; }
+dialog.rwfx::backdrop { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; animation: none; }
+.rwfx-cv { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+.rwfx-in { position: absolute; inset: 0; display: grid; place-items: center; overflow-y: auto; padding: calc(var(--safe-t) + 56px) 20px calc(var(--safe-b) + 24px); }
+.rwfx-dim { position: fixed; inset: 0; background: radial-gradient(80% 60% at 50% 38%, rgba(60, 22, 120, .9), rgba(14, 4, 10, .96)); }
+.rwfx-skip { position: fixed; z-index: 5; top: calc(var(--safe-t) + 12px); right: 12px; min-height: 44px; padding: 0 16px; border-radius: var(--r-pill); background: rgba(255, 248, 236, .12); color: var(--cream); font-weight: 800; font-size: .86rem; }
+.rwfx-in.done .rwfx-skip { visibility: hidden; }
+.rwfx-stage { position: relative; z-index: 2; width: min(86vw, 380px); display: grid; gap: 14px; justify-items: center; text-align: center; }
+.rwfx-card { position: relative; width: 100%; aspect-ratio: 1.586; will-change: transform; }
+.rw-mc { position: absolute; inset: 0; cursor: default; max-width: none; }
+.rwfx-gold { position: absolute; inset: 0; border-radius: 22px; pointer-events: none; opacity: 0; background: linear-gradient(125deg, rgba(255, 214, 90, .5), rgba(229, 168, 0, .1) 40%, rgba(255, 240, 180, .45) 60%, rgba(229, 168, 0, .3)); mix-blend-mode: overlay; box-shadow: 0 0 0 2px rgba(255, 214, 90, .8), 0 30px 70px -20px rgba(229, 168, 0, .65); }
+.rwfx-wave { position: absolute; inset: 0; border-radius: 22px; overflow: hidden; pointer-events: none; opacity: 0; background: linear-gradient(100deg, transparent 30%, rgba(255, 240, 190, .75) 48%, rgba(255, 255, 255, .9) 50%, rgba(255, 240, 190, .75) 52%, transparent 70%); }
+.rwfx-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.rwfx-lines rect { fill: none; stroke: #FFD95A; stroke-width: .7; stroke-dasharray: 100; stroke-dashoffset: 100; vector-effect: non-scaling-stroke; }
+.rwfx-in.done .rwfx-lines rect { stroke-dashoffset: 0; }
+.rwfx-in.done .rwfx-gold { opacity: 1; }
+.rwfx-ring { position: absolute; border-radius: 50%; border: 3px solid #FFD95A; box-shadow: 0 0 18px rgba(255, 217, 90, .8); opacity: 0; pointer-events: none; }
+.rwfx-stamp { position: absolute; opacity: 0; pointer-events: none; filter: drop-shadow(0 6px 10px rgba(80, 40, 0, .45)); }
+.rwfx-stamp svg { width: 100%; height: 100%; }
+.rwfx-in.done .rwfx-stamp { opacity: 1; transform: rotate(-6deg); }
+.rwfx-spk { position: absolute; width: 20px; height: 20px; color: #FFE38A; opacity: 0; pointer-events: none; }
+.rwfx-spk svg { width: 100%; height: 100%; }
+.rwfx-spk.s0 { left: -8px; top: 14%; } .rwfx-spk.s1 { right: -6px; top: -10px; width: 26px; height: 26px; } .rwfx-spk.s2 { right: 10%; bottom: -12px; width: 16px; height: 16px; } .rwfx-spk.s3 { left: 14%; bottom: -8px; width: 14px; height: 14px; }
+.rwfx-in.done .rwfx-spk { opacity: .95; }
+.st.gold { border: 0; }
+.st.gold > svg { opacity: 0; }
+.rwfx-h { font-family: var(--f-d); font-weight: 400; text-transform: uppercase; font-size: clamp(2.6rem, 12vw, 3.6rem); line-height: .9; color: #FFD95A; text-shadow: 0 4px 0 rgba(120, 60, 0, .45); margin-top: 6px; }
+.rwfx-p { font-size: 1.05rem; font-weight: 800; line-height: 1.3; }
+.rwfx-p small { display: block; font-size: .86rem; font-weight: 600; opacity: .75; }
+.rwfx-stage .voucher { width: 100%; }
+.rwfx-act { width: 100%; display: grid; gap: 8px; margin-top: 2px; }
+.rwfx-act .btn-g-l { color: var(--cream); }
+.replay .rwfx-act [data-rw-pick] { display: none; }
+@media (max-height: 640px) { .rwfx-stage { width: min(78vw, 300px); gap: 10px; } .rwfx-h { font-size: 2.4rem; } }
+
+/* ---------- Prämienauswahl ---------- */
+.rw-lead { font-size: .9rem; color: var(--muted); margin-bottom: 12px; }
+.rw-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(46%, 170px), 1fr)); gap: 10px; }
+.rwc { position: relative; display: grid; gap: 3px; justify-items: start; text-align: left; padding: 10px 10px 12px; border-radius: 20px; background: var(--white); border: 2px solid var(--line); transition: border-color var(--d-micro) var(--ease), transform var(--d-btn) var(--ease), box-shadow var(--d-btn) var(--ease); }
+.rwc:active { transform: scale(.97); }
+.rwc.sel { border-color: var(--ink); box-shadow: 0 4px 0 var(--ink); }
+.rwc[disabled] { opacity: .45; }
+.rwc-art { width: 100%; aspect-ratio: 1.25; border-radius: 14px; overflow: hidden; background: color-mix(in srgb, var(--c) 22%, var(--cream)); display: grid; place-items: center; margin-bottom: 4px; }
+.rwc-art svg { width: 78%; height: auto; }
+.rwc-badge { position: absolute; top: 16px; left: 16px; padding: 2px 9px; border-radius: var(--r-pill); background: var(--yellow); font-size: .7rem; font-weight: 800; }
+.rwc b { font-size: .9rem; line-height: 1.2; overflow-wrap: anywhere; }
+.rwc-pr { font-size: .82rem; font-variant-numeric: tabular-nums; }
+.rwc-pr s { color: var(--muted); }
+.rwc-pr em { font-style: normal; font-weight: 800; color: var(--mint-d); }
+.rwc small { font-size: .72rem; color: var(--muted); }
+.rwc-chk { position: absolute; top: 14px; right: 14px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--cream); opacity: 0; transform: scale(.6); transition: opacity var(--d-micro) var(--ease), transform var(--d-btn) var(--ease-x); }
+.rwc-chk svg { width: 16px; height: 16px; }
+.rwc.sel .rwc-chk { opacity: 1; transform: none; }
+#rwPickFoot { padding-top: 10px; }
+
+/* ---------- Live-Demo ---------- */
+.pres-live { display: flex; align-items: center; gap: 8px; font-size: .8rem; font-weight: 700; margin-bottom: 12px; color: var(--mint); }
+.pres-live i { width: 8px; height: 8px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 0 4px rgba(189, 245, 208, .2); }
+.sc-alt i { background: rgba(255, 248, 236, .14); color: var(--yellow); }
+.sc-alt i svg { width: 20px; height: 20px; }
+.pres-foot { margin-top: 12px; }
+.pres-foot .btn-g { color: var(--cream); border: 2px solid rgba(255, 248, 236, .3); }
+
+@media (prefers-reduced-motion: reduce) { .hint, .hint * { animation: none !important; transition: none !important; } .hint { opacity: 1; transform: none; } }
+.rm .hint, .rm .hint * { animation: none !important; transition: none !important; }
+.rm .hint { opacity: 1; transform: none; }
+
+/* ==========================================================================
    DOM DROPS BUSINESS · Händler-Dashboard
    ========================================================================== */
 .biz { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; background: #F4F2F6; color: #1C1622; --b-ink: #1C1622; --b-mut: #6E6577; --b-line: #E6E1EA; --b-side: #15101B; --b-acc: #6236E8; --b-acc2: #D91E3A; --b-ok: #15935A; --b-warn: #C27C00; font-size: 15px; }
@@ -1237,6 +1411,25 @@ select.b-inp { padding-right: 6px; }
   .periods { margin: 0; padding: 0; }
 }
 @media (min-width: 1360px) { .bk { grid-template-columns: repeat(7, minmax(0, 1fr)); } .bk.k4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* 3.5 · Heute im Überblick / Als Nächstes */
+.bz-sec { font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; color: var(--b-mut); margin: 18px 0 8px; }
+.today h3, .next h3 { margin-bottom: 10px; }
+.td-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.td-k { display: grid; gap: 2px; padding: 12px; border-radius: 14px; background: #F7F5F9; }
+.td-k small { display: flex; align-items: center; gap: 6px; font-size: .74rem; font-weight: 700; color: var(--b-mut); }
+.td-k small svg { width: 15px; height: 15px; }
+.td-k b { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.next { margin-top: 12px; }
+.nx-list { display: grid; gap: 6px; }
+.nx { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px 12px; min-height: 52px; border-radius: 14px; background: #F7F5F9; text-align: left; width: 100%; font-weight: 700; font-size: .9rem; transition: background-color 130ms ease; }
+.nx:hover { background: #EFEAF4; }
+.nx i { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: #fff; }
+.nx i svg { width: 18px; height: 18px; }
+.nx em { display: inline-flex; align-items: center; gap: 4px; font-style: normal; font-size: .8rem; color: var(--b-acc, #6236E8); }
+.nx em svg { width: 15px; height: 15px; }
+.nx-empty { color: var(--b-mut); font-size: .9rem; }
+.oc.moved { box-shadow: 0 0 0 2px var(--b-ok, #15935A), 0 12px 24px -14px rgba(0, 0, 0, .4); transition: box-shadow 600ms ease; }
 </style>
 </head>
 <body>
@@ -1270,7 +1463,7 @@ select.b-inp { padding-right: 6px; }
           <h1 class="home-h" id="homeH"><span>Dein Mix.</span><span>Dein Dom.</span></h1>
           <p class="home-sub">Snacks aus aller Welt. Direkt am Dom.</p>
         </div>
-        <div class="scene" id="scene" aria-hidden="true">
+        <div class="scene" id="scene" aria-hidden="true" data-px="scene">
           <div class="scene-bg"></div><div class="scene-ring"></div>
           <div id="sceneBack"></div>
           <div class="scene-bag" id="sceneBag"></div>
@@ -1284,8 +1477,11 @@ select.b-inp { padding-right: 6px; }
             <button class="btn btn-g" type="button" data-go="mix">Eigenen Mix erstellen</button>
           </div>
           <div class="home-foot">
-            <span class="swipe-hint" id="swipeHint" hidden>Weiter zum Shop<i data-i="arrow"></i></span>
             <button class="home-loc" type="button" data-open-loc>Standort &amp; Route</button>
+            <div class="hint" id="swipeHint">
+              <span class="hint-tx"><b>Weiter zum Shop →</b><span class="hint-sub"><svg class="hint-finger" viewBox="0 0 32 24" aria-hidden="true"><path class="hf-trail" d="M27 8h4M25.5 12h5.5"/><path d="M10 12.5V5.8a1.6 1.6 0 0 1 3.2 0v5.4m0-1.2a1.6 1.6 0 0 1 3.2 0v1.4m0-.4a1.6 1.6 0 0 1 3.2 0v1.2m0 .3a1.6 1.6 0 0 1 3.2 0v3.6a6.4 6.4 0 0 1-6.4 6.4h-1.3a5.4 5.4 0 0 1-4.3-2.1l-3.5-4.6a1.6 1.6 0 0 1 2.5-2l1.4 1.6"/></svg>Nach links wischen</span></span>
+              <button class="hint-btn" type="button" data-go="shop" aria-label="Weiter zum Shop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12h13.2"/><path d="M12.6 6.2 18.4 12l-5.8 5.8"/></svg></button>
+            </div>
           </div>
         </div>
       </div></div>
@@ -1293,7 +1489,7 @@ select.b-inp { padding-right: 6px; }
 
     <section class="page p-shop" id="pg-shop" data-page="1" aria-label="Shop">
       <div class="pg">
-        <div class="pg-head"><span class="eb pg-k">Shop · Click &amp; Collect</span><h2 class="pg-h">Finde deinen Geschmack.</h2></div>
+        <div class="pg-head" data-px="head"><span class="eb pg-k">Shop · Click &amp; Collect</span><h2 class="pg-h">Finde deinen Geschmack.</h2></div>
         <div class="shop-top" id="shopTop">
           <div class="tools">
             <button class="sfield" type="button" id="shopSearch" aria-haspopup="dialog"><i data-i="search"></i><span id="shopQ">Suche: Melone, sauer, Japan …</span></button>
@@ -1310,7 +1506,7 @@ select.b-inp { padding-right: 6px; }
 
     <section class="page p-mix" id="pg-mix" data-page="2" aria-label="Mix Studio">
       <div class="pg">
-        <div class="pg-head"><span class="eb" style="color:var(--yellow)">Mix Studio</span><h2 class="pg-h">Was ist dein Geschmack?</h2><p>Drei Schritte – wir packen dir eine Tüte, die ins Budget passt. Pfand und Abholrabatt sind schon eingerechnet.</p></div>
+        <div class="pg-head" data-px="head"><span class="eb" style="color:var(--yellow)">Mix Studio</span><h2 class="pg-h">Was ist dein Geschmack?</h2><p>Drei Schritte – wir packen dir eine Tüte, die ins Budget passt. Pfand und Abholrabatt sind schon eingerechnet.</p></div>
         <div class="mx-wrap">
           <div class="mx-card"><div class="mx-step"><b>1</b>Geschmack<small>Mehrfachauswahl</small></div><div class="fl-grid" id="mxFlavor" role="group" aria-label="Geschmacksrichtungen"></div></div>
           <div class="mx-card budget"><div class="mx-step"><b>2</b>Budget</div>
@@ -1319,7 +1515,7 @@ select.b-inp { padding-right: 6px; }
             <div class="bud-q" id="budQ" data-noswipe></div>
             <button class="btn btn-y mx-go" type="button" id="mxGo"><i data-i="sparkle"></i>Mix erstellen</button>
           </div>
-          <div class="mx-res-col"><div class="mx-card"><div class="mx-step"><b>3</b>Dein Mix<small id="mxCount"></small></div><div class="mx-res" id="mxRes" aria-live="polite"></div></div>
+          <div class="mx-res-col" data-px="stage"><div class="mx-card"><div class="mx-step"><b>3</b>Dein Mix<small id="mxCount"></small></div><div class="mx-res" id="mxRes" aria-live="polite"></div></div>
             <div class="mx-card mx-saved" id="mxSavedCard" hidden style="margin-top:14px"><div class="mx-step" style="margin-bottom:6px"><i data-i="save"></i>Gespeicherte Mixe</div><ul id="mxSaved"></ul></div>
           </div>
         </div>
@@ -1328,10 +1524,10 @@ select.b-inp { padding-right: 6px; }
 
     <section class="page p-club" id="pg-club" data-page="3" aria-label="Club">
       <div class="pg">
-        <div class="pg-head"><span class="eb" style="color:var(--yellow)">DOM DROPS Club</span><h2 class="pg-h">Sammeln. Genießen. Wiederkommen.</h2></div>
+        <div class="pg-head" data-px="head"><span class="eb" style="color:var(--yellow)">DOM DROPS Club</span><h2 class="pg-h">Sammeln. Genießen. Wiederkommen.</h2></div>
         <div class="club-grid">
           <div class="club-left">
-            <div class="mc-wrap"><div class="mcard" id="mcard" role="button" tabindex="0" aria-label="Mitgliedskarte – zum Umdrehen tippen"><div class="face front" id="mcFront"></div><div class="face back" id="mcBack"></div></div></div>
+            <div class="mc-wrap" data-px="card"><div class="mcard" id="mcard" role="button" tabindex="0" aria-label="Mitgliedskarte – zum Umdrehen tippen"><div class="face front" id="mcFront"></div><div class="face back" id="mcBack"></div></div></div>
             <p class="mc-hint"><i data-i="rotate"></i>Tippen zum Umdrehen</p>
             <div class="cprog" id="cprog" style="margin-top:14px"></div>
           </div>
@@ -1346,7 +1542,7 @@ select.b-inp { padding-right: 6px; }
     </section>
 
     <section class="page p-me" id="pg-profil" data-page="4" aria-label="Mein Bereich">
-      <div class="pg" id="meBody"></div>
+      <div class="pg" id="meBody" data-px="lift"></div>
     </section>
 
     <button class="pg-arrow l" type="button" id="pgPrev" aria-label="Vorherige Seite" data-i="chevL"></button>
@@ -1366,6 +1562,12 @@ select.b-inp { padding-right: 6px; }
 
 <div class="sr" id="live" aria-live="polite"></div>
 <div class="toast" id="toast" role="status"></div>
+<dialog class="rwfx" id="dlgReward" aria-labelledby="rwH"><canvas class="rwfx-cv" id="rwCanvas" aria-hidden="true"></canvas><div class="rwfx-in" id="rwIn"></div></dialog>
+<dialog class="sheet rwpick" id="dlgRw" aria-labelledby="rwPickH"><div class="sheet-in">
+  <div class="grab" data-grab aria-hidden="true"></div>
+  <div class="sh-head" data-grab><h2 id="rwPickH">Welcher Snack darf’s sein?</h2><button class="x" type="button" data-close aria-label="Schließen" data-i="x"></button></div>
+  <div class="sh-body" id="rwPickBody"></div><div class="sh-foot" id="rwPickFoot"></div>
+</div></dialog>
 
 <!-- Produktdetail -->
 <dialog class="sheet" id="dlgProd" aria-labelledby="pdTitle"><div class="sheet-in">
@@ -1513,7 +1715,7 @@ select.b-inp { padding-right: 6px; }
         <button type="button" data-bp="settings"><i data-i="gear"></i>Einstellungen</button>
       </nav>
       <div class="bz-sfoot">
-        <button type="button" class="pres-b" data-pres><i data-i="play"></i>Präsentationsmodus</button>
+        <button type="button" class="pres-b" data-pres><i data-i="play"></i>Live-Demo starten</button>
         <button type="button" data-biz-close><i data-i="arrowL"></i>Zurück zum Shop</button>
       </div>
     </aside>
@@ -1523,7 +1725,7 @@ select.b-inp { padding-right: 6px; }
       <h1 id="bzTitle"><span>Übersicht</span></h1>
       <span class="bz-demo">Demo-Modus</span>
       <button class="bz-ib" type="button" id="bzBell" aria-label="Benachrichtigungen" aria-expanded="false"><i data-i="bell"></i><span class="n" id="bzBellN" hidden></span></button>
-      <button class="bz-ib" type="button" data-pres aria-label="Präsentationsmodus" data-i="play"></button>
+      <button class="bz-ib" type="button" data-pres aria-label="Live-Demo starten" data-i="play"></button>
       <button class="bz-shop" type="button" data-biz-close><i data-i="store"></i>Zum Shop</button>
       <button class="bz-ib" type="button" data-biz-close aria-label="Händler-Demo schließen" data-i="x" style="margin-right:-6px"></button>
     </header>
@@ -2109,8 +2311,9 @@ function defaults() {
     v: VERSION, settings: set, prod: {}, custom: [], cart: [], reward: null, favs: ['melon-soda', 'peach-rings'],
     orders: seedOrders(set), cust: NAMED.map((c) => Object.assign({ rewards: 0, log: [] }, c, { favs: c.favs.slice() })), cadj: {},
     me: 'c-darius', mixes: [], searchHist: [], log: [], notifs: [{ id: 'n0', t: Date.now() - 6 * 60000, ic: 'receipt', txt: 'Neue Abholung · DOM-4829', sub: 'Leon · 7 Produkte', read: false }],
-    seq: 5841, users: [], session: null, votes: {}, pending: 0,
-    ui: { hintSeen: false, page: 0, rm: false, notify: true }
+    seq: 5841, users: [], session: null, votes: {}, pending: 0, demo: null,
+    vouchers: [{ id: 'RW-SEED-MIA', cust: 'c-mia', src: 'seed', at: Date.now() - 86400000 * 3, status: 'available', item: null, order: null, celebrated: true }],
+    ui: { hintSeen: false, page: 0, rm: false, notify: true, haptic: false }
   };
 }
 function validate(s) {
@@ -2124,9 +2327,15 @@ function validate(s) {
   st.open = clamp(int(st.open, 720), 0, 1410); st.close = clamp(int(st.close, 1200), st.open + 30, 1439);
   ['prod', 'cadj', 'votes', 'ui'].forEach((k) => { if (!o[k] || typeof o[k] !== 'object' || Array.isArray(o[k])) o[k] = d[k]; });
   o.ui = Object.assign({}, d.ui, o.ui);
-  ['custom', 'cart', 'favs', 'orders', 'cust', 'mixes', 'searchHist', 'log', 'notifs', 'users'].forEach((k) => { if (!Array.isArray(o[k])) o[k] = d[k]; });
+  ['custom', 'cart', 'favs', 'orders', 'cust', 'mixes', 'searchHist', 'log', 'notifs', 'users', 'vouchers'].forEach((k) => { if (!Array.isArray(o[k])) o[k] = d[k]; });
   o.orders = o.orders.filter((x) => x && x.id && Array.isArray(x.lines) && STATUS[x.status]);
   o.cart = o.cart.filter((l) => l && typeof l.id === 'string').map((l) => ({ id: l.id, qty: clamp(int(l.qty, 1), 1, 99) }));
+  o.vouchers = o.vouchers.filter((v) => v && typeof v.id === 'string' && typeof v.cust === 'string' && ['available', 'reserved', 'redeemed'].includes(v.status));
+  /* Migration: volle Karte ohne Gutschein (ältere Stände) → Gutschein nachtragen, ohne erneute Celebration */
+  (o.cust || []).forEach((c) => { if (c && c.stamps >= st.stampsReq && !o.vouchers.some((v) => v.cust === c.id && v.status !== 'redeemed')) o.vouchers.push({ id: 'RW-MIG-' + c.id, cust: c.id, src: 'migration', at: Date.now(), status: 'available', item: null, order: null, celebrated: true }); });
+  /* Reservierte Gutscheine ohne offene Bestellung wieder freigeben */
+  o.vouchers.forEach((v) => { if (v.status === 'reserved') { const ord = o.orders.find((x) => x.id === v.order); if (!ord || ord.status === 'cancelled') { v.status = 'available'; v.order = null; } else if (ord.status === 'done') v.status = 'redeemed'; } });
+  if (o.reward && !o.vouchers.some((v) => v.cust === o.me && v.status === 'available')) o.reward = null;
   o.favs = o.favs.filter((x) => typeof x === 'string');
   if (!o.cust.some((c) => c.id === o.me)) o.me = 'c-darius';
   if (!o.cust.length) o.cust = d.cust;
@@ -2231,10 +2440,23 @@ function toggleFav(id) { const i = S.favs.indexOf(id); if (i > -1) S.favs.splice
 const cust = (id) => custs().find((c) => c.id === id) || null;
 const me = () => S.cust.find((c) => c.id === S.me) || S.cust[0];
 const meName = () => { const u = user(); return u ? first(u.name) : me().name; };
-function rewardState() {
-  const m = me(), req = S.settings.stampsReq;
-  return { full: m.stamps >= req, chosen: S.reward ? prod(S.reward) : null, opts: REWARDS.map(prod).filter((p) => p && p.active && p.priceInCents <= S.settings.rewardMax && avail(p.id) > qtyOf(p.id)) };
+/* ---------- Gutscheine: Erzeugung, Stempelstand, Anzeige und Einlösung sind getrennt ---------- */
+const vouchersOf = (cid) => S.vouchers.filter((v) => v.cust === cid);
+const openVoucher = (cid = S.me) => S.vouchers.find((v) => v.cust === cid && v.status === 'available') || null;
+/* Erzeugt höchstens einen Gutschein je Quelle (Bestell-ID) – idempotent */
+function issueVoucher(cid, src) {
+  if (S.vouchers.some((v) => v.src === src && v.cust === cid)) return null;
+  if (S.vouchers.some((v) => v.cust === cid && v.status !== 'redeemed')) return null;
+  const v = { id: 'RW-' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase(), cust: cid, src, at: Date.now(), status: 'available', item: null, order: null, celebrated: cid !== S.me };
+  S.vouchers.push(v); addLog('Gutschein ' + v.id + ' für ' + ((S.cust.find((c) => c.id === cid) || {}).name || cid) + ' erzeugt (Quelle ' + src + ')', 'System');
+  return v;
 }
+const celebrationDue = () => S.vouchers.find((v) => v.cust === S.me && v.status === 'available' && !v.celebrated) || null;
+function rewardState() {
+  const m = me(), req = S.settings.stampsReq, v = openVoucher();
+  return { full: !!v, voucher: v, stamps: m.stamps, req, chosen: S.reward ? prod(S.reward) : null, opts: REWARDS.map(prod).filter((p) => p && p.active && p.priceInCents <= S.settings.rewardMax && avail(p.id) > qtyOf(p.id)) };
+}
+function rewardOptions() { return REWARDS.map(prod).filter((p) => p && p.priceInCents <= S.settings.rewardMax); }
 function chooseReward(id) {
   const rs = rewardState(); if (!rs.full) return false;
   if (S.reward === id) { S.reward = null; commit('cart', 'club'); return true; }
@@ -2258,7 +2480,11 @@ function placeOrder({ lines, reward, pickup, name, custId, src = 'shop', code })
   const L = clean.map((l) => { const p = prod(l.id); return { id: p.id, name: p.name, qty: l.qty, price: p.priceInCents, dep: p.depositInCents }; });
   const t = price(L), now = Date.now(), c = code && !S.orders.some((o) => o.code === code) ? code : newCode();
   const rp = reward ? prod(reward) : null;
-  const o = { id: c, code: c, cust: custId || S.me, name: name || meName(), lines: L, reward: rp ? { id: rp.id, name: rp.name } : null, totals: t, snap: { pct: S.settings.pct, threshold: S.settings.threshold }, pickup, status: 'new', history: [{ s: 'new', t: now }], createdAt: now, stamp: false, src };
+  const vch = rp ? openVoucher(custId || S.me) : null;
+  if (rp && !vch) throw new Error('voucher');
+  if (rp && !rewardOptions().some((p) => p.id === rp.id)) throw new Error('voucher');
+  const o = { id: c, code: c, cust: custId || S.me, name: name || meName(), lines: L, reward: rp ? { id: rp.id, name: rp.name } : null, totals: t, snap: { pct: S.settings.pct, threshold: S.settings.threshold }, pickup, status: 'new', history: [{ s: 'new', t: now }], createdAt: now, stamp: false, src, voucher: vch ? vch.id : null };
+  if (vch) { vch.status = 'reserved'; vch.order = c; vch.item = rp.id; }
   S.orders.unshift(o);
   notify('Neue Abholung · ' + o.code, o.name + ' · ' + (t.items + (rp ? 1 : 0)) + ' Produkte · ' + eur(t.total));
   checkLow(Object.keys(need));
@@ -2276,7 +2502,7 @@ function setStatus(id, s, who) {
   o.status = s; o.history.push({ s, t: Date.now() });
   let stamped = false;
   if (s === 'done') stamped = complete(o);
-  if (s === 'cancelled') addLog('Bestellung ' + o.code + ' storniert · Reservierung freigegeben', who);
+  if (s === 'cancelled') { const v = o.voucher && S.vouchers.find((x) => x.id === o.voucher); if (v && v.status === 'reserved') { v.status = 'available'; v.order = null; } addLog('Bestellung ' + o.code + ' storniert · Reservierung freigegeben' + (v ? ' · Prämie bleibt erhalten' : ''), who); }
   else addLog(o.code + ' → ' + STATUS[s], who);
   return { ok: true, stamped, order: o };
 }
@@ -2288,8 +2514,12 @@ function complete(o) {
   if (o.reward) { const p = prod(o.reward.id); if (p) setProd(o.reward.id, { stock: Math.max(0, p.stock - 1) }); }
   const c = custRef(o.cust); let stamped = false;
   if (c) {
-    if (o.reward) { c.stamps = 0; c.rewards = (c.rewards || 0) + 1; o.rewardUsed = true; }
-    if (!o.stamp && o.totals.eligible >= S.settings.stampMin) { c.stamps = Math.min(S.settings.stampsReq, c.stamps + 1); o.stamp = true; stamped = true; if (c.id === S.me) S.pending = (S.pending || 0) + 1; }
+    if (o.reward) { c.stamps = 0; c.rewards = (c.rewards || 0) + 1; o.rewardUsed = true; const v = S.vouchers.find((x) => x.id === o.voucher); if (v) { v.status = 'redeemed'; v.redeemedAt = Date.now(); } }
+    if (!o.stamp && o.totals.eligible >= S.settings.stampMin) {
+      const before = c.stamps; c.stamps = Math.min(S.settings.stampsReq, c.stamps + 1); o.stamp = true; stamped = true;
+      if (c.id === S.me) S.pending = (S.pending || 0) + 1;
+      if (before < S.settings.stampsReq && c.stamps >= S.settings.stampsReq) issueVoucher(c.id, o.id);
+    }
     c.last = Date.now();
   }
   checkLow(o.lines.map((l) => l.id));
@@ -2443,8 +2673,28 @@ function prodStats(id, R = range('30')) {
 /* ==========================================================================
    SHELL · Toast · Dialoge · Animation · Swipe-Engine · Router · Header · Suche
    ========================================================================== */
-let tT = 0;
-function toast(msg, ic = 'check') { const t = $('#toast'); t.innerHTML = (ICON[ic] || '') + '<span>' + esc(msg) + '</span>'; t.classList.add('on'); clearTimeout(tT); tT = setTimeout(() => t.classList.remove('on'), 2800); }
+/* Einheitliches Toast-System · optionale Aktion (z. B. „Rückgängig“) */
+let tT = 0, tAct = null;
+function toast(msg, ic = 'check', action) {
+  const t = $('#toast'); if (!t) return;
+  t.innerHTML = (ICON[ic] || '') + '<span>' + esc(msg) + '</span>' + (action ? '<button type="button" class="t-act">' + esc(action.label) + '</button>' : '');
+  tAct = action ? action.fn : null;
+  t.classList.toggle('has-act', !!action);
+  if (t.classList.contains('on') && !RM()) t.animate([{ transform: 'translate(-50%,0) scale(.96)' }, { transform: 'translate(-50%,0) scale(1)' }], { duration: 180, easing: 'cubic-bezier(.22,1,.36,1)' });
+  t.classList.add('on'); clearTimeout(tT); tT = setTimeout(hideToast, action ? 5200 : 2600);
+}
+function hideToast() { const t = $('#toast'); if (t) t.classList.remove('on'); tAct = null; }
+function wireToast() { $('#toast').addEventListener('click', (e) => { if (e.target.closest('.t-act') && tAct) { const f = tAct; hideToast(); f(); } }); }
+/* vertikaler Zahlenwechsel (Zähler, Mengen) */
+function rollNum(el, val, dir = 1) {
+  if (!el) return; const txt = String(val), cur = el.querySelector('.rn:not(.rn-old)');
+  if (cur && cur.textContent === txt) return;
+  if (!cur || RM()) { el.innerHTML = '<span class="rn">' + txt + '</span>'; return; }
+  const nu = document.createElement('span'); nu.className = 'rn'; nu.textContent = txt; el.appendChild(nu);
+  nu.animate([{ transform: 'translate3d(0,' + (dir * 90) + '%,0)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: 'cubic-bezier(.22,1,.36,1)' });
+  cur.classList.add('rn-old');
+  cur.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate3d(0,' + (-dir * 90) + '%,0)', opacity: 0 }], { duration: 200, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' }).onfinish = () => cur.remove();
+}
 function announce(msg) { const l = $('#live'); l.textContent = ''; setTimeout(() => (l.textContent = msg), 30); }
 
 /* ---------- Dialoge (Fokus-Management übernimmt <dialog>) ---------- */
@@ -2463,9 +2713,9 @@ function closeDlg(d, cb) {
 }
 function wireDialogs() {
   $$('dialog').forEach((d) => {
-    d.addEventListener('cancel', (e) => { e.preventDefault(); if (d.id === 'dlgBiz') { if (Biz.drawerOpen()) Biz.closeDrawer(); else Biz.close(); } else closeDlg(d); });
+    d.addEventListener('cancel', (e) => { e.preventDefault(); if (d.id === 'dlgBiz') { if (Biz.drawerOpen()) Biz.closeDrawer(); else Biz.close(); } else if (d.id === 'dlgReward') { if (Reward.running()) Reward.skip(); else Reward.close(); } else closeDlg(d); });
     d.addEventListener('close', () => { const sin = d.querySelector('.sheet-in'); if (sin) { sin.style.transform = ''; sin.style.transition = ''; } if (lastFocus && !anyOpen() && document.contains(lastFocus)) { try { lastFocus.focus({ preventScroll: true }); } catch (e) { /* egal */ } } });
-    d.addEventListener('click', (e) => { if (e.target === d && !d.classList.contains('biz') && !d.classList.contains('srch')) closeDlg(d); if (e.target.closest('[data-close]') && e.target.closest('dialog') === d) closeDlg(d); });
+    d.addEventListener('click', (e) => { if (e.target === d && !d.classList.contains('biz') && !d.classList.contains('srch') && !d.classList.contains('rwfx')) closeDlg(d); if (e.target.closest('[data-close]') && e.target.closest('dialog') === d) closeDlg(d); });
     if (d.classList.contains('sheet')) sheetDrag(d);
   });
 }
@@ -2556,32 +2806,76 @@ function renderBag(el, lines, o = {}) {
 }
 
 /* ==========================================================================
-   SWIPE-ENGINE · fingerfolgend, Richtungs-Lock, Velocity, Feder, unterbrechbar
+   SWIPE-ENGINE · Gesten-Zustandsautomat
+   IDLE → PENDING (Finger unten, Richtung offen) → DRAGGING (horizontal gelockt)
+   → SETTLING (zeitbasierte Hermite-Kurve, übernimmt Wurfgeschwindigkeit)
+   CANCELLED (pointercancel) → SETTLING zur nächstgelegenen Seite
+   Pro Frame höchstens ein visuelles Update, keine Layout-Messung während der Geste.
    ========================================================================== */
 const Pager = (() => {
-  let pages = [], vp, ind, W = 1, pos = 0, cur = 0, raf = 0, vel = 0, target = 0, navW = 0;
-  let g = null, suppressClick = false;
+  const ST = { IDLE: 'IDLE', PENDING: 'PENDING', DRAGGING: 'DRAGGING', SETTLING: 'SETTLING', CANCELLED: 'CANCELLED' };
+  const CFG = { activate: 10, lockRatio: 1.2, dist: .23, vel: .45, minFlick: 24, edge: 16, sMin: 220, sMax: 380, scale: .025, fade: .06 };
+  const EDGE_BG = ['#FFF8EC', '#FFF8EC', '#2C1180', '#1B0B33', '#F4FCF6'];
+  let state = ST.IDLE, pages = [], vp, ind, hdr, nav, W = 1, pos = 0, cur = 0, target = 0, raf = 0, fq = 0;
+  let centers = [], indW = 0, g = null, suppressClick = false, px = [], pxOn = [];
   const N = () => pages.length;
-  const mix = (a, b, t) => { const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16); const c = (s) => Math.round(((pa >> s) & 255) + (((pb >> s) & 255) - ((pa >> s) & 255)) * t); return '#' + ((1 << 24) | (c(16) << 16) | (c(8) << 8) | c(0)).toString(16).slice(1); };
-  function measure() { W = vp.clientWidth || innerWidth; const nav = $('#nav'); navW = nav.clientWidth; ind.style.width = ((navW - 12) / 5) + 'px'; apply(); }
-  function apply() {
-    const sc = .03;
+  const hex = (c) => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
+  const mix = (a, b, t) => { const A = hex(a), B = hex(b); return '#' + A.map((v, k) => Math.round(v + (B[k] - v) * t).toString(16).padStart(2, '0')).join(''); };
+  /* Parallax-Choreografie: wenige, eigene Ebenen pro Seite (data-px) */
+  const PX = {
+    scene: (d, a) => `translate3d(${(d * -64).toFixed(1)}px,0,0) rotate(${(d * -3).toFixed(2)}deg)`,
+    head: (d) => `translate3d(${(d * 34).toFixed(1)}px,0,0)`,
+    stage: (d, a) => `translate3d(${(d * -48).toFixed(1)}px,0,0) scale(${(1 - .07 * a).toFixed(3)})`,
+    card: (d) => `perspective(900px) translate3d(${(d * 26).toFixed(1)}px,0,0) rotateY(${(d * 26).toFixed(2)}deg) scale(${(1 - .12 * Math.max(0, -d)).toFixed(3)})`,
+    lift: (d, a) => `translate3d(0,${(a * 26).toFixed(1)}px,0)`
+  };
+  function measure() {
+    W = vp.clientWidth || innerWidth;
+    const nr = nav.getBoundingClientRect(), its = $$('.nav-it', nav);
+    centers = its.map((el) => { const r = el.getBoundingClientRect(); return r.left - nr.left + r.width / 2; });
+    indW = its.length ? its[0].getBoundingClientRect().width - 4 : 60; ind.style.width = indW + 'px';
+    px = pages.map((p) => $$('[data-px]', p).filter((el) => PX[el.dataset.px]));
+    apply(true);
+  }
+  function indicatorX(c) {
+    if (!centers.length) return 0;
+    const i0 = Math.floor(c), i1 = Math.min(N() - 1, i0 + 1), t = c - i0;
+    return (centers[i0] + ((centers[i1] ?? centers[i0]) - centers[i0]) * t) - indW / 2;
+  }
+  function apply(full) {
+    const motion = !RM();
     pages.forEach((p, i) => {
       const d = i - pos, a = Math.abs(d);
-      if (a >= 1) { if (!p.classList.contains('off')) { p.classList.add('off'); p.style.transform = ''; p.style.opacity = ''; } return; }
-      p.classList.remove('off');
-      p.style.transform = `translate3d(${(d * W).toFixed(2)}px,0,0) scale(${(1 - sc * Math.min(1, a)).toFixed(4)})`;
-      p.style.opacity = (1 - .18 * a).toFixed(3);
+      if (a >= 1) {
+        if (!p.classList.contains('off')) { p.classList.add('off'); p.style.transform = ''; p.style.opacity = ''; p.style.transformOrigin = ''; }
+        if (pxOn[i]) { px[i].forEach((el) => (el.style.transform = '')); pxOn[i] = false; }
+        return;
+      }
+      if (p.classList.contains('off')) p.classList.remove('off');
+      if (a < 1e-4) { p.style.transform = ''; p.style.opacity = ''; p.style.transformOrigin = ''; }
+      else {
+        p.style.transformOrigin = d < 0 ? '100% 0' : '0 0';
+        p.style.transform = `translate3d(${(d * W).toFixed(2)}px,0,0) scale(${(1 - CFG.scale * a).toFixed(4)})`;
+        p.style.opacity = (1 - CFG.fade * a).toFixed(3);
+      }
+      if (px[i] && px[i].length) {
+        if (a < 1e-4 || !motion) { if (pxOn[i]) { px[i].forEach((el) => (el.style.transform = '')); pxOn[i] = false; } }
+        else { px[i].forEach((el) => (el.style.transform = PX[el.dataset.px](d, a))); pxOn[i] = true; }
+      }
     });
-    const c = clamp(pos, 0, N() - 1);
-    ind.style.transform = `translate3d(${(6 + c * (navW - 12) / 5).toFixed(2)}px,0,0)`;
-    const i0 = Math.floor(c), t = c - i0;
-    document.documentElement.style.setProperty('--acc', t ? mix(ACC[i0], ACC[Math.min(N() - 1, i0 + 1)], t) : ACC[i0]);
+    const c = clamp(pos, 0, N() - 1), i0 = Math.floor(c), t = c - i0, i1 = Math.min(N() - 1, i0 + 1);
+    ind.style.transform = `translate3d(${indicatorX(c).toFixed(2)}px,0,0)`;
+    const acc = t ? mix(ACC[i0], ACC[i1], t) : ACC[i0];
+    hdr.style.setProperty('--acc', acc); nav.style.setProperty('--acc', acc);
+    vp.style.backgroundColor = t ? mix(EDGE_BG[i0], EDGE_BG[i1], t) : EDGE_BG[i0];
+    if (full) document.documentElement.style.setProperty('--acc', ACC[Math.round(c)]);
   }
+  /* höchstens ein Update pro Frame */
+  const schedule = () => { if (!fq) fq = requestAnimationFrame(() => { fq = 0; apply(); }); };
   function settle(i, push) {
     const changed = i !== cur || !pages[i].hasAttribute('data-cur');
-    cur = i; pos = i; apply();
-    pages.forEach((p, k) => { const on = k === i; p.inert = !on; p.toggleAttribute('data-cur', on); if (on) p.removeAttribute('aria-hidden'); else p.setAttribute('aria-hidden', 'true'); p.classList.toggle('idle', !on); });
+    state = ST.IDLE; raf = 0; cur = i; pos = i; target = i; apply(true);
+    pages.forEach((p, k) => { const on = k === i; if (p.inert === on) p.inert = !on; p.toggleAttribute('data-cur', on); if (on) p.removeAttribute('aria-hidden'); else p.setAttribute('aria-hidden', 'true'); if (p.classList.contains('idle') === on) p.classList.toggle('idle', !on); });
     $$('.nav-it').forEach((a, k) => { if (k === i) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     $('#pgPrev').disabled = i === 0; $('#pgNext').disabled = i === N() - 1;
     const h = '#' + PAGES[i];
@@ -2589,80 +2883,101 @@ const Pager = (() => {
     else if (!push && location.hash !== h && location.hash !== '#admin') history.replaceState({ p: i }, '', h);
     if (changed) { S.ui.page = i; save(); emit('page'); document.title = PAGE_L[i] + ' · DOM DROPS · Erfurt'; }
   }
-  /* Feder: kritisch gedämpft, nimmt Wurfgeschwindigkeit mit, jederzeit unterbrechbar */
-  function spring(to, push) {
-    cancelAnimationFrame(raf); target = to;
-    if (RM()) { raf = 0; settle(to, push); return; }
-    pages.forEach((p, k) => { if (Math.abs(k - pos) < 1 || Math.abs(k - to) < 1) p.classList.remove('idle'); });
-    const k = 230, c = 2 * Math.sqrt(k) * .96; let last = performance.now();
+  /* zeitbasierte Hermite-Kurve: Startsteigung = Wurfgeschwindigkeit, Ende exakt auf der Seite */
+  function animateTo(to, vPages, push) {
+    cancelAnimationFrame(raf); raf = 0; target = to;
+    const from = pos, delta = to - from;
+    if (RM() || Math.abs(delta) < .0005) { settle(to, push); return; }
+    state = ST.SETTLING;
+    const dist = Math.abs(delta);
+    let T = CFG.sMin + (CFG.sMax - CFG.sMin) * Math.min(1, dist);
+    const sp = Math.abs(vPages || 0);
+    if (sp > 0 && Math.sign(vPages) === Math.sign(delta)) T = clamp(Math.min(T, (dist / sp) * 2.2), CFG.sMin, CFG.sMax);
+    let m0 = vPages && Math.sign(vPages) === Math.sign(delta) ? (vPages * T) / delta : 1.7;
+    m0 = clamp(m0, .9, 2.6);
+    const t0 = performance.now();
     const step = (now) => {
-      let dt = Math.min(.032, (now - last) / 1000); last = now;
-      while (dt > 0) { const h = Math.min(dt, 1 / 240); const a = -k * (pos - target) - c * vel; vel += a * h; pos += vel * h; dt -= h; }
-      if (Math.abs(pos - target) < .0008 && Math.abs(vel) < .01) { vel = 0; raf = 0; settle(target, push); return; }
+      const s = Math.min(1, (now - t0) / T), h = (s * s * s - 2 * s * s + s) * m0 + (-2 * s * s * s + 3 * s * s);
+      pos = from + delta * h;
+      if (s >= 1) { settle(to, push); return; }
       apply(); raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);
   }
   function go(i, o = {}) {
-    i = clamp(i, 0, N() - 1);
-    if (o.instant) { cancelAnimationFrame(raf); raf = 0; vel = 0; settle(i, o.push !== false); return; }
-    if (i === target && i === cur && Math.abs(pos - i) < .001) { settle(i, false); return; }
-    vel = o.vel || 0; spring(i, o.push !== false);
+    i = clamp(int(i), 0, N() - 1);
+    if (g) { g = null; state = ST.IDLE; }
+    if (o.instant) { cancelAnimationFrame(raf); raf = 0; settle(i, o.push !== false); return; }
+    if (i === cur && state === ST.IDLE && Math.abs(pos - i) < .001) { settle(i, false); return; }
+    animateTo(i, o.vel || 0, o.push !== false);
   }
   /* ---------- Gesten ---------- */
-  const EDGE = 18;
-  function blocked(t) { return t.closest('[data-noswipe], input, select, textarea, .cats, .range, .frange, .pd-stage, .kanban, .tbl-wrap, .mcard'); }
+  function blocked(t) { return t.closest('[data-noswipe], input, select, textarea, [role=slider], .cats, .s-chips, .range, .frange, .pd-stage, .kanban, .tbl-wrap, .mcard, .rw-opts'); }
   function down(e) {
     if (e.pointerType === 'mouse' || !e.isPrimary || anyOpen()) return;
-    if (e.clientX < EDGE || e.clientX > innerWidth - EDGE || blocked(e.target)) return;
-    g = { id: e.pointerId, x0: e.clientX, y0: e.clientY, p0: pos, base: raf ? target : Math.round(pos), lock: null, s: [[e.clientX, e.timeStamp]] };
-    if (raf) { cancelAnimationFrame(raf); raf = 0; g.p0 = pos; }
+    if (e.clientX < CFG.edge || e.clientX > innerWidth - CFG.edge || blocked(e.target)) return;
+    const wasSettling = state === ST.SETTLING;
+    if (wasSettling) { cancelAnimationFrame(raf); raf = 0; }      // laufende Animation übernehmen: sichtbare Position bleibt
+    g = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, p0: pos, base: wasSettling ? target : cur, interrupted: wasSettling, s: [[e.clientX, e.timeStamp]] };
+    state = ST.PENDING;
+    if (wasSettling) suppressClick = true;
   }
   function move(e) {
     if (!g || e.pointerId !== g.id) return;
     const dx = e.clientX - g.x0, dy = e.clientY - g.y0;
-    if (!g.lock) {
-      if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.15) { g.lock = 'x'; g.x0 = e.clientX; try { vp.setPointerCapture(e.pointerId); } catch (er) { /* egal */ } pages.forEach((p) => p.classList.remove('idle')); }
-      else if (Math.abs(dy) > 10) { const wasSpring = g.p0 !== Math.round(g.p0); g = null; if (wasSpring) go(Math.round(pos)); return; }
+    if (state === ST.PENDING) {
+      if (Math.abs(dx) >= CFG.activate && Math.abs(dx) > Math.abs(dy) * CFG.lockRatio) {
+        state = ST.DRAGGING; g.x0 = e.clientX; g.p0 = pos;
+        try { vp.setPointerCapture(e.pointerId); } catch (er) { /* Zeiger bereits weg */ }
+        emit('drag');
+      } else if (Math.abs(dy) >= CFG.activate) { const G = g; g = null; state = ST.IDLE; if (G.interrupted) animateTo(G.base, 0, true); return; }
       else return;
     }
-    const ddx = e.clientX - g.x0; let p = g.p0 - ddx / W;
-    if (p < 0) p = -Math.pow(-p, .7) * .32; else if (p > N() - 1) p = N() - 1 + Math.pow(p - N() + 1, .7) * .32;
-    pos = p; apply();
-    g.s.push([e.clientX, e.timeStamp]); if (g.s.length > 6) g.s.shift();
+    let p = g.p0 - (e.clientX - g.x0) / W;
+    const max = N() - 1;
+    if (p < 0) p = -(1 - 1 / (1 + -p * 1.6)) * .28; else if (p > max) p = max + (1 - 1 / (1 + (p - max) * 1.6)) * .28;
+    pos = p;
+    g.s.push([e.clientX, e.timeStamp]); while (g.s.length > 2 && e.timeStamp - g.s[0][1] > 90) g.s.shift();
+    schedule();
   }
   function up(e) {
     if (!g || e.pointerId !== g.id) return;
     const G = g; g = null;
-    if (G.lock !== 'x') { if (G.p0 !== Math.round(G.p0)) go(Math.round(pos)); return; }
+    if (state !== ST.DRAGGING) { state = ST.IDLE; if (G.interrupted) animateTo(G.base, 0, true); setTimeout(() => (suppressClick = false), 0); return; }
     suppressClick = true; setTimeout(() => (suppressClick = false), 60);
-    const s = G.s, a = s[0], b = s[s.length - 1], dt = Math.max(1, b[1] - a[1]), v = (b[0] - a[0]) / dt;   // px/ms
-    const base = G.base, d = pos - base;
-    let to = base;
-    if (e.type === 'pointercancel') to = Math.round(pos);
-    else if (Math.abs(v) > .45) to = base + (v < 0 ? 1 : -1);
-    else if (Math.abs(d) > .24) to = base + (d > 0 ? 1 : -1);
+    if (fq) { cancelAnimationFrame(fq); fq = 0; }
+    let to;
+    if (e.type === 'pointercancel') { state = ST.CANCELLED; to = clamp(Math.round(pos), 0, N() - 1); animateTo(to, 0, true); return; }
+    const s = G.s, a = s[0], b = s[s.length - 1], dt = b[1] - a[1];
+    const fresh = e.timeStamp - b[1] < 80 && dt > 0;
+    const v = fresh ? (b[0] - a[0]) / dt : 0;                       // px/ms des Fingers
+    const moved = Math.abs((pos - G.p0) * W), d = pos - G.base;
+    to = G.base;
+    if (Math.abs(v) > CFG.vel && moved >= CFG.minFlick) to = G.base + (v < 0 ? 1 : -1);
+    else if (Math.abs(d) > CFG.dist) to = G.base + (d > 0 ? 1 : -1);
     to = clamp(to, 0, N() - 1);
-    vel = clamp(-v * 1000 / W, -6, 6);
-    spring(to, true);
+    animateTo(to, -v / W, true);
   }
   function init() {
-    vp = $('#vp'); ind = $('#navInd'); pages = $$('.page', vp);
+    vp = $('#vp'); ind = $('#navInd'); hdr = $('.hdr'); nav = $('#nav'); pages = $$('.page', vp); pxOn = pages.map(() => false);
     vp.addEventListener('pointerdown', down, { passive: true });
     addEventListener('pointermove', move, { passive: true });
     addEventListener('pointerup', up); addEventListener('pointercancel', up);
-    vp.addEventListener('click', (e) => { if (suppressClick) { e.stopPropagation(); e.preventDefault(); } }, true);
-    addEventListener('resize', measure, { passive: true });
+    vp.addEventListener('click', (e) => { if (suppressClick) { e.stopPropagation(); e.preventDefault(); suppressClick = false; } }, true);
+    let rq = 0; const onResize = () => { cancelAnimationFrame(rq); rq = requestAnimationFrame(measure); };
+    addEventListener('resize', onResize, { passive: true }); addEventListener('orientationchange', onResize);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(onResize);
     $('#pgPrev').addEventListener('click', () => go(cur - 1));
     $('#pgNext').addEventListener('click', () => go(cur + 1));
     addEventListener('keydown', (e) => {
       if (anyOpen() || e.altKey || e.ctrlKey || e.metaKey) return;
       const t = e.target; if (t.closest && t.closest('input, select, textarea, [role=slider], .cats, .bud-q, .mcard')) return;
-      if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(target + 1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); go(target - 1); }
     });
     measure();
   }
-  return { init, go, measure, cur: () => cur, pos: () => pos, page: (i) => pages[i], busy: () => !!g || !!raf };
+  return { init, go, measure, cur: () => cur, pos: () => pos, target: () => target, page: (i) => pages[i], busy: () => state !== ST.IDLE, state: () => state };
 })();
 
 /* ---------- Router · Hash-Routen mit sauberer History ---------- */
@@ -2685,9 +3000,9 @@ function initRouter() {
 /* ---------- Header · Tüte mit Live-Zähler ---------- */
 let prevCount = -1;
 function renderHeader() {
-  const n = cartCount(), t = totals(), b = $('#btnBag');
-  $('#bagN').textContent = n; $('#bagN').hidden = !n;
-  $('#bagT').textContent = eur(t.total);
+  const n = cartCount(), t = totals(), b = $('#btnBag'), bn = $('#bagN');
+  if (!n) bn.hidden = true; else { const wasHidden = bn.hidden; bn.hidden = false; if (wasHidden) bn.innerHTML = '<span class="rn">' + n + '</span>'; else rollNum(bn, n, prevCount > -1 && n < prevCount ? -1 : 1); }
+  tween($('#bagT'), t.total, eur, 360);
   b.classList.toggle('has', n > 0);
   b.setAttribute('aria-label', 'Einkaufstüte öffnen, ' + n + ' Artikel' + (n ? ', ' + eur(t.total) : ''));
   if (prevCount > -1 && n > prevCount && !flying) bump();
@@ -2744,7 +3059,7 @@ function renderHome() {
   });
   $$('[data-sp]').forEach((s) => (s.innerHTML = ART.SP));
   renderSticker();
-  $('#swipeHint').hidden = !!S.ui.hintSeen;
+  $('#swipeHint').classList.toggle('compact', !!S.ui.hintSeen);
 }
 function renderSticker() { $('#sceneSticker').innerHTML = stickerSVG(S.settings.pct, S.settings.threshold); }
 /* Parallax: Finger/Maus bewegt die Ebenen leicht */
@@ -2993,11 +3308,13 @@ let shownStamps = null;
 function renderClub() {
   const m = me(), req = S.settings.stampsReq, left = Math.max(0, req - m.stamps);
   const pend = S.pending && Pager.cur() !== 3 ? Math.min(S.pending, m.stamps) : 0;
-  $('#mcFront').innerHTML = cardFront(pend ? Object.assign({}, m, { stamps: m.stamps - pend }) : m); $('#mcBack').innerHTML = cardBack(m);
+  let shown = m.stamps - pend; if (celebrationDue() && !Reward.isOpen()) shown = Math.min(shown, req - 1);
+  $('#mcFront').innerHTML = cardFront(shown !== m.stamps ? Object.assign({}, m, { stamps: shown }) : m); $('#mcBack').innerHTML = cardBack(m);
   $('#cprog').innerHTML = `<b>${left ? 'Noch ' + left + ' Stempel bis zu deinem Gratis-Snack.' : 'Dein Gratis-Snack ist bereit!'}</b><div class="dots" aria-hidden="true">${Array.from({ length: req }, (_, i) => `<i class="${i < m.stamps ? 'on' : ''}"></i>`).join('')}</div><span style="font-size:.78rem;opacity:.7">Stempel gibt’s erst nach bestätigter Abholung – einer pro Bestellung.</span>`;
   const rs = rewardState(), rw = $('#reward');
   rw.hidden = !rs.full;
-  if (rs.full) rw.innerHTML = `<h3>Prämie freigeschaltet!</h3><p style="font-weight:600;font-size:.9rem">Such dir einen Gratis-Snack bis ${eur(S.settings.rewardMax)} aus – er landet kostenlos in deiner nächsten Abholung.</p><div class="rw-opts" role="radiogroup" aria-label="Prämie wählen">${rs.opts.map((p) => `<button class="rw" type="button" role="radio" aria-checked="${S.reward === p.id}" data-rw="${p.id}">${ART.product(p, { plain: true })}${esc(p.name)}</button>`).join('') || '<p>Gerade keine Prämie vorrätig.</p>'}</div>${S.reward ? '<button class="btn btn-k btn-sm" type="button" data-bag style="justify-self:start">Zur Tüte</button>' : ''}`;
+  if (rs.full) rw.innerHTML = `<div class="voucher vc-club"><div class="vc-l"><span class="vc-k">DOM DROPS Reward · ${esc(rs.voucher.id)}</span><b>Gratis-Snack bereit</b><small>bis ${eur(S.settings.rewardMax)} · wird erst bei bestätigter Abholung verbraucht</small></div><div class="vc-r" aria-hidden="true">${SPARK4}<span>${req}/${req}</span></div></div>
+    ${rs.chosen ? `<div class="rw-chosen"><span class="rw-chosen-art">${ART.product(rs.chosen, { plain: true })}</span><span><b>${esc(rs.chosen.name)}</b><small>gratis in deiner Tüte · regulär ${eur(rs.chosen.priceInCents)}</small></span><button class="btn btn-sm btn-g-l" type="button" data-rw-open>Ändern</button></div><button class="btn btn-k btn-sm" type="button" data-bag style="justify-self:start">${ICON.bag}Zur Tüte</button>` : `<button class="btn btn-y" type="button" data-rw-open>${ICON.gift}Gratis-Snack auswählen</button>`}`;
   const set = S.settings;
   $('#benefits').innerHTML = [['tag', set.pct + ' % bei Abholung', 'ab ' + eur(set.threshold) + ' Warenwert · Pfand ausgenommen'], ['star', 'Stempel sammeln', '1 pro Abholung ab ' + eur(set.stampMin)], ['gift', 'Gratis-Snack', 'nach ' + set.stampsReq + ' Stempeln · bis ' + eur(set.rewardMax)], ['sparkle', 'Neuheiten zuerst', 'Wunschprodukt der Woche mitbestimmen']].map(([i, b, s]) => `<div class="ben"><i>${ICON[i]}</i><span><b>${b}</b><small>${s}</small></span></div>`).join('');
   const past = S.orders.filter((o) => o.cust === S.me && o.status === 'done').slice(0, 3);
@@ -3005,15 +3322,21 @@ function renderClub() {
   $('#againList').innerHTML = past.map((o) => `<div class="again-it"><span class="th">${o.lines.slice(0, 4).map((l) => { const p = prod(l.id) || base(l.id); return p ? '<span>' + ART.product(p, { plain: true }) + '</span>' : ''; }).join('')}</span><span class="tx"><b>${esc(o.code)} · ${eur(o.totals.total)}</b><small>${o.lines.map((l) => l.qty + '× ' + l.name).join(', ')}</small></span><button class="btn btn-sm btn-y" type="button" data-reorder="${o.id}">Nochmal</button></div>`).join('');
   renderVote();
 }
-/* Stempel-Animation, sobald der Club sichtbar ist */
+/* Stempel-Animation, sobald der Club sichtbar ist. Der Stempel, der die Karte füllt,
+   erscheint ausschließlich in der Golden-Stamp-Celebration. */
+let swLock = 0;
 function stampWhenVisible() {
-  if (!S.pending || Pager.cur() !== 3 || Pager.busy()) return;
-  const m = me(), n = Math.min(S.pending, m.stamps); S.pending = 0; save();
-  if (!n) return;
-  $('#mcFront').innerHTML = cardFront(m);
-  const slots = $$('#mcFront .st'), from = m.stamps - n;
-  for (let k = 0; k < n; k++) { const s = slots[from + k]; if (!s) continue; s.classList.remove('on'); setTimeout(() => { s.classList.add('on', 'press'); sparks(s, 6); }, 260 + k * 380); }
-  setTimeout(() => { announce('Neuer Stempel! ' + m.stamps + ' von ' + S.settings.stampsReq + '.'); if (m.stamps >= S.settings.stampsReq) toast('Prämie freigeschaltet – such dir deinen Gratis-Snack aus!', 'gift'); else toast('Neuer Stempel! ' + m.stamps + ' von ' + S.settings.stampsReq + '.', 'star'); }, 300 + n * 380);
+  if (Pager.cur() !== 3 || Pager.busy() || anyOpen() || document.visibilityState !== 'visible') return;
+  if (Date.now() < swLock || Reward.running() || Reward.isOpen()) return;
+  const due = celebrationDue(); if (!S.pending && !due) return;
+  const m = me(), req = S.settings.stampsReq, n = Math.min(S.pending || 0, m.stamps); S.pending = 0; save();
+  const top = due ? Math.min(m.stamps, req - 1) : m.stamps, from = Math.max(0, top - Math.max(0, n - (due ? 1 : 0)));
+  $('#mcFront').innerHTML = cardFront(Object.assign({}, m, { stamps: top }));
+  const slots = $$('#mcFront .st'); let k = 0;
+  for (let i = from; i < top; i++, k++) { const s = slots[i]; if (!s) continue; s.classList.remove('on'); setTimeout(() => { s.classList.add('on', 'press'); sparks(s, 6); }, 260 + k * 380); }
+  const tEnd = 300 + k * 380; swLock = Date.now() + tEnd + 400;
+  if (due) { setTimeout(() => { if (Pager.cur() === 3 && !anyOpen()) Reward.play(); }, tEnd + 140); return; }
+  if (k) setTimeout(() => { announce('Neuer Stempel! ' + m.stamps + ' von ' + req + '.'); toast('Stempel erhalten · ' + m.stamps + ' von ' + req, 'star'); }, tEnd);
 }
 function tiltCard() {
   const c = $('#mcard');
@@ -3065,14 +3388,272 @@ function renderMe() {
           <button class="mrow2" type="button" data-open-loc><i>${ICON.pin}</i><span><b>Standort &amp; Route</b><small>${esc(set.address)}</small></span>${ICON.chevR}</button></div></section>
         <section class="card" aria-labelledby="hSet"><h2 id="hSet">Einstellungen</h2><div class="mlist">
           <div class="mrow2"><i>${ICON.sparkle}</i><span><b>Weniger Bewegung</b><small>Animationen reduzieren</small></span><button class="tgl" type="button" role="switch" data-uset="rm" aria-checked="${!!S.ui.rm}" aria-label="Weniger Bewegung"></button></div>
+          <div class="mrow2"><i>${ICON.star}</i><span><b>Haptisches Feedback</b><small>Kurzes Vibrieren beim Stempel – nur wenn dein Gerät es kann</small></span><button class="tgl" type="button" role="switch" data-uset="haptic" aria-checked="${!!S.ui.haptic}" aria-label="Haptisches Feedback"></button></div>
           <div class="mrow2"><i>${ICON.bell}</i><span><b>Abhol-Hinweise</b><small>Toast, wenn deine Tüte bereit ist</small></span><button class="tgl" type="button" role="switch" data-uset="notify" aria-checked="${!!S.ui.notify}" aria-label="Abhol-Hinweise"></button></div>
           ${u ? `<button class="mrow2" type="button" id="meLogout"><i>${ICON.logout}</i><span><b>Abmelden</b><small>${esc(u.email)}</small></span>${ICON.chevR}</button>` : `<button class="mrow2" type="button" id="meLogin"><i>${ICON.user}</i><span><b>Mit Konto anmelden</b><small>Lokales Demo-Konto · Liquid-Login</small></span>${ICON.chevR}</button>`}
         </div></section>
       </div>
     </div>
-    <div class="me-links"><button type="button" data-biz-open>Händler-Demo öffnen</button><button type="button" data-pres>Präsentationsmodus</button><button type="button" data-reset>Demo zurücksetzen</button></div>
+    <div class="me-links"><button type="button" data-biz-open>Händler-Demo öffnen</button><button type="button" data-pres>Live-Demo starten</button><button type="button" data-reset>Demo zurücksetzen</button></div>
     <p class="demo-tag" style="justify-content:center;display:flex;margin-top:4px">${ICON.info}Demo-Prototyp · keine echte Anmeldung, kein Server · Daten nur in diesem Browser</p>`;
 }
+
+/* ==========================================================================
+   REWARD · Qualitätsstufe · Konfetti (Canvas 2D) · Golden-Stamp-Celebration
+   Die Animation erzeugt niemals selbst eine Belohnung: Gutscheine entstehen
+   ausschließlich in complete()/issueVoucher(). Hier wird nur angezeigt.
+   ========================================================================== */
+
+/* ---------- Adaptive Qualität: Nutzereinstellung, Gerät, gemessene Frames ---------- */
+const FX = (() => {
+  let tier = 'high', measured = null;
+  function decide() {
+    if (RM()) tier = 'reduced';
+    else {
+      const slowHW = (navigator.hardwareConcurrency || 8) <= 4 && (navigator.deviceMemory || 8) <= 4;
+      const saveData = navigator.connection && navigator.connection.saveData;
+      tier = slowHW || saveData || (measured && (measured.p50 > 20 || measured.p90 > 34)) ? 'standard' : 'high';
+    }
+    const h = document.documentElement; h.classList.toggle('q-std', tier === 'standard'); h.classList.toggle('q-rm', tier === 'reduced');
+    return tier;
+  }
+  /* misst ~40 Frames im Leerlauf nach dem Start */
+  function probe() {
+    if (RM()) { decide(); return; }
+    const f = []; let last = 0, n = 0;
+    const step = (t) => { if (last) f.push(t - last); last = t; if (++n < 42 && document.visibilityState === 'visible') requestAnimationFrame(step); else { if (f.length > 10) { f.sort((a, b) => a - b); measured = { p50: f[f.length >> 1], p90: f[Math.floor(f.length * .9)] }; } decide(); } };
+    requestAnimationFrame(step);
+  }
+  return { probe, decide, tier: () => (RM() ? 'reduced' : tier), measured: () => measured };
+})();
+
+/* ---------- Konfetti: ein Canvas, rAF + Delta-Time, stoppt vollständig ---------- */
+const Confetti = (() => {
+  const COLORS = ['#F6C445', '#FFDC45', '#E8B12C', '#D91E3A', '#FF7AA8', '#FFF8EC', '#8A4DFF'];
+  const TYPES = ['strip', 'strip', 'strip', 'star', 'dot', 'gold', 'gold', 'candy'];
+  let cv = null, ctx = null, parts = [], raf = 0, last = 0, t0 = 0, W = 0, H = 0, queue = [], onDone = null, slowCheck = 0;
+  function size() { const dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px'; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  function emit(x, y, ang, spread, sp, n) {
+    for (let i = 0; i < n; i++) {
+      const a = (ang + (Math.random() - .5) * spread) * Math.PI / 180, v = sp * (.55 + Math.random() * .7), z = .62 + Math.random() * .7;
+      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, rot: Math.random() * 6.28, vr: (Math.random() - .5) * 14, z, type: TYPES[(Math.random() * TYPES.length) | 0], c: COLORS[(Math.random() * COLORS.length) | 0], age: 0, life: 1.25 + Math.random() * .7, fl: Math.random() * 6.28, fv: 6 + Math.random() * 8, wob: Math.random() * 6.28 });
+    }
+  }
+  function star(r) { ctx.beginPath(); for (let k = 0; k < 8; k++) { const rr = k % 2 ? r * .36 : r, a = k * Math.PI / 4 - Math.PI / 2; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); ctx.fill(); }
+  function candy(s) { ctx.beginPath(); ctx.ellipse(0, 0, s * .62, s * .42, 0, 0, 6.283); ctx.fill(); ctx.beginPath(); ctx.moveTo(-s * .55, 0); ctx.lineTo(-s * 1.05, -s * .38); ctx.lineTo(-s * 1.05, s * .38); ctx.closePath(); ctx.moveTo(s * .55, 0); ctx.lineTo(s * 1.05, -s * .38); ctx.lineTo(s * 1.05, s * .38); ctx.closePath(); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillRect(-s * .18, -s * .42, s * .14, s * .84); }
+  function frame(now) {
+    const dt = Math.min(.034, (now - last) / 1000 || .016); last = now;
+    const el = now - t0;
+    while (queue.length && queue[0].at <= el) { const q = queue.shift(); emit(q.x, q.y, q.ang, q.spread, q.sp, q.n); }
+    /* Live-Drosselung: wenn die ersten Frames zu langsam sind, Partikel halbieren */
+    if (slowCheck < 12 && parts.length) { slowCheck++; if (dt > .03 && slowCheck > 4) { parts = parts.filter((_, i) => i % 2); queue.forEach((q) => (q.n = Math.ceil(q.n / 2))); slowCheck = 99; } }
+    ctx.clearRect(0, 0, W, H);
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i]; p.age += dt;
+      if (p.age > p.life || p.y > H + 40) { parts.splice(i, 1); continue; }
+      const drag = p.type === 'strip' ? 2.6 : 1.7;
+      p.vx -= p.vx * drag * dt; p.vy += 1250 * dt; p.vy -= p.vy * drag * dt * .9;
+      p.x += (p.vx + (p.type === 'strip' ? Math.sin(p.age * 5 + p.wob) * 38 : 0)) * dt; p.y += p.vy * dt;
+      p.rot += p.vr * dt; p.fl += p.fv * dt;
+      const fade = p.age > p.life * .72 ? 1 - (p.age - p.life * .72) / (p.life * .28) : 1;
+      ctx.save(); ctx.globalAlpha = Math.max(0, fade); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      const s = 7 * p.z;
+      if (p.type === 'strip') { ctx.scale(1, Math.cos(p.fl)); ctx.fillStyle = p.c; ctx.fillRect(-s * .9, -s * .32, s * 1.8, s * .64); }
+      else if (p.type === 'gold') { const c = Math.cos(p.fl); ctx.scale(Math.abs(c) * .8 + .2, 1); ctx.fillStyle = c > 0 ? '#F6C445' : '#FFF1A8'; ctx.fillRect(-s * .55, -s * .55, s * 1.1, s * 1.1); }
+      else if (p.type === 'star') { ctx.fillStyle = p.c === '#FFF8EC' ? '#FFDC45' : p.c; star(s * .95); }
+      else if (p.type === 'dot') { ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(0, 0, s * .38, 0, 6.283); ctx.fill(); }
+      else { ctx.fillStyle = p.c === '#FFF8EC' ? '#FF7AA8' : p.c; candy(s * .8); }
+      ctx.restore();
+    }
+    if ((parts.length || queue.length) && el < 3200 && document.visibilityState === 'visible') raf = requestAnimationFrame(frame);
+    else stop();
+  }
+  function start(canvas, { card, count }) {
+    stop(); cv = canvas; ctx = cv.getContext('2d'); if (!ctx || !count) return; size();
+    parts = []; queue = []; slowCheck = 0;
+    const cx = card ? card.left + card.width / 2 : W / 2, cy = card ? card.top + card.height * .35 : H * .4;
+    const side = Math.round(count * .36), mid = count - side * 2, sp = Math.min(1150, 600 + H * .55);
+    queue.push({ at: 0, x: -12, y: H * .72, ang: -58, spread: 26, sp, n: Math.ceil(side * .7) }, { at: 0, x: W + 12, y: H * .72, ang: -122, spread: 26, sp, n: Math.ceil(side * .7) });
+    queue.push({ at: 110, x: cx, y: cy, ang: -90, spread: 150, sp: sp * .62, n: mid });
+    queue.push({ at: 330, x: -12, y: H * .6, ang: -50, spread: 22, sp: sp * .85, n: Math.floor(side * .3) }, { at: 330, x: W + 12, y: H * .6, ang: -130, spread: 22, sp: sp * .85, n: Math.floor(side * .3) });
+    t0 = last = performance.now(); raf = requestAnimationFrame(frame);
+  }
+  function stop() { cancelAnimationFrame(raf); raf = 0; parts = []; queue = []; if (ctx) ctx.clearRect(0, 0, W, H); if (onDone) { const f = onDone; onDone = null; f(); } }
+  return { start, stop, running: () => !!raf, count: () => parts.length };
+})();
+
+/* ---------- Goldener DOM-DROPS-Stempel (SVG, eindeutige IDs) ---------- */
+function goldStamp(uid) {
+  const teeth = 28; let d = '';
+  for (let i = 0; i <= teeth * 2; i++) { const r = i % 2 ? 49 : 54, a = i / (teeth * 2) * Math.PI * 2; d += (i ? 'L' : 'M') + (Math.cos(a) * r).toFixed(2) + ' ' + (Math.sin(a) * r).toFixed(2); }
+  return `<svg viewBox="-60 -60 120 120" aria-hidden="true"><defs><radialGradient id="gs${uid}" cx="34%" cy="28%" r="80%"><stop offset="0" stop-color="#FFF6C4"/><stop offset=".42" stop-color="#F6C445"/><stop offset=".8" stop-color="#D49A1A"/><stop offset="1" stop-color="#9C6A08"/></radialGradient><path id="ga${uid}" d="M-37 0a37 37 0 1 1 74 0a37 37 0 1 1-74 0"/></defs>
+    <path d="${d}Z" fill="url(#gs${uid})" stroke="#8A5E06" stroke-width="2" stroke-linejoin="round"/>
+    <circle r="44.5" fill="none" stroke="#FFF2B8" stroke-width="1.6" stroke-dasharray="1.6 3.6" opacity=".9"/>
+    <circle r="29" fill="none" stroke="#8A5E06" stroke-width="2"/>
+    <text font-family="Anton, Impact, sans-serif" font-size="12.5" letter-spacing="2.2" fill="#6E4703"><textPath href="#ga${uid}">DOM DROPS · REWARD · 6/6 · </textPath></text>
+    <path d="M0-19l5 11.6 12.6 1.2-9.5 8.3 2.8 12.4L0 7.2-10.9 13.5l2.8-12.4-9.5-8.3L-5-8.4z" fill="#FFF8DA" stroke="#8A5E06" stroke-width="2" stroke-linejoin="round"/></svg>`;
+}
+const SPARK4 = '<svg viewBox="-10 -10 20 20" aria-hidden="true"><path d="M0-10C1 -3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10z" fill="currentColor"/></svg>';
+
+/* ---------- Celebration ---------- */
+const Reward = (() => {
+  let running = false, anims = [], timers = [], replay = false, toasted = new Set();
+  const d = () => $('#dlgReward');
+  const at = (ms, fn) => timers.push(setTimeout(fn, ms));
+  const A = (el, kf, o) => { if (!el) return null; const a = el.animate(kf, Object.assign({ fill: 'both', easing: 'cubic-bezier(.22,1,.36,1)' }, o)); anims.push(a); return a; };
+  function voucherHTML() {
+    const set = S.settings;
+    return `<div class="voucher" id="rwVoucher"><div class="vc-l"><span class="vc-k">DOM DROPS Reward</span><b>Gratis-Snack</b><small>bis ${eur(set.rewardMax)} · bei deiner nächsten Abholung</small></div><div class="vc-r" aria-hidden="true">${SPARK4}<span>6/6</span></div></div>`;
+  }
+  function build() {
+    const m = me(), req = S.settings.stampsReq;
+    const card = cardFront(Object.assign({}, m, { stamps: req - 1 }));
+    $('#rwIn').innerHTML = `<div class="rwfx-dim" aria-hidden="true"></div>
+      <button class="rwfx-skip" type="button" id="rwSkip">Überspringen</button>
+      <div class="rwfx-stage">
+        <div class="rwfx-card" id="rwCard"><div class="mcard rw-mc"><div class="face front">${card}</div></div>
+          <div class="rwfx-gold" aria-hidden="true"></div><div class="rwfx-wave" aria-hidden="true"></div>
+          <svg class="rwfx-lines" viewBox="0 0 100 63" preserveAspectRatio="none" aria-hidden="true"><rect x="2.2" y="2.2" width="95.6" height="58.6" rx="6" pathLength="100"/></svg>
+          <span class="rwfx-ring" aria-hidden="true"></span><span class="rwfx-stamp" id="rwStamp" aria-hidden="true">${goldStamp('r' + Date.now().toString(36))}</span>
+          ${[0, 1, 2, 3].map((i) => `<span class="rwfx-spk s${i}" aria-hidden="true">${SPARK4}</span>`).join('')}
+        </div>
+        <h2 class="rwfx-h" id="rwH">${req} von ${req}!</h2>
+        <p class="rwfx-p">Dein Gratis-Snack ist bereit.<small>Voll gestempelt. Jetzt wird’s süß.</small></p>
+        ${voucherHTML()}
+        <div class="rwfx-act"><button class="btn btn-y btn-wide" type="button" data-rw-pick>Gratis-Snack auswählen</button><button class="btn btn-g-l btn-wide" type="button" data-rw-later>Später einlösen</button></div>
+      </div>`;
+  }
+  /* Position des letzten Stempelfelds relativ zur Karte */
+  function placeStamp() {
+    const card = $('#rwCard'), slots = $$('#rwCard .st'), last = slots[slots.length - 1], st = $('#rwStamp'), ring = $('#rwIn .rwfx-ring');
+    if (!card || !last) return null;
+    const cr = card.getBoundingClientRect(), r = last.getBoundingClientRect(), sz = r.width * 1.32;
+    [st, ring].forEach((el) => { el.style.width = el.style.height = sz + 'px'; el.style.left = (r.left - cr.left + r.width / 2 - sz / 2) + 'px'; el.style.top = (r.top - cr.top + r.height / 2 - sz / 2) + 'px'; });
+    return last;
+  }
+  function finalState() {
+    const req = S.settings.stampsReq, slots = $$('#rwCard .st'), last = slots[slots.length - 1];
+    if (last) { last.classList.add('on', 'gold'); last.classList.remove('gift'); const f = $('#rwCard .f-prog'); if (f) f.textContent = req + '/' + req; }
+    $('#rwIn').classList.add('done');
+  }
+  function skip() {
+    if (!running) return;
+    timers.forEach(clearTimeout); timers = [];
+    anims.forEach((a) => { try { a.finish(); } catch (e) { /* bereits beendet */ } });
+    Confetti.stop(); finalState(); running = false;
+    const b = $('#rwIn [data-rw-pick]'); if (b) b.focus({ preventScroll: true });
+  }
+  function close() { skip(); closeDlg(d(), () => { anims.forEach((a) => a.cancel()); anims = []; renderClub(); }); }
+  function play(o = {}) {
+    const dlg = d(); if (!dlg || dlg.open) return;
+    replay = !!o.replay;
+    if (!replay) { const v = celebrationDue(); if (!v) return; v.celebrated = true; v.shownAt = Date.now(); save(); }   // Status zuerst sichern
+    $$('dialog[open]').forEach((x) => { if (x !== dlg && x.id !== 'dlgBiz') x.close(); });
+    build(); anims = []; timers = []; running = true;
+    $('#rwIn').classList.remove('done'); $('#rwIn').classList.toggle('replay', replay);
+    dlg.classList.remove('closing'); dlg.showModal();
+    const tier = FX.tier(), card = $('#rwCard'), last = placeStamp();
+    announce((S.settings.stampsReq) + ' von ' + S.settings.stampsReq + ' Stempeln. Dein Gratis-Snack ist bereit.');
+    $('#rwSkip').focus({ preventScroll: true });
+    const ids = ['.rwfx-h', '.rwfx-p', '#rwVoucher', '.rwfx-act'];
+    if (tier === 'reduced') {
+      /* Reduced Motion: kurze, klare Statusübergänge – kein Flug, keine Rotation, kein Konfetti */
+      A($('#rwIn .rwfx-dim'), [{ opacity: 0 }, { opacity: 1 }], { duration: 160 });
+      A(card, [{ opacity: 0 }, { opacity: 1 }], { duration: 180 });
+      at(180, () => { if (last) { last.classList.add('on', 'gold'); last.classList.remove('gift'); } A($('#rwStamp'), [{ opacity: 0 }, { opacity: 1 }], { duration: 160 }); A($('#rwIn .rwfx-gold'), [{ opacity: 0 }, { opacity: 1 }], { duration: 200 }); });
+      ids.forEach((s, i) => A($(s, $('#rwIn')), [{ opacity: 0 }, { opacity: 1 }], { duration: 180, delay: 260 + i * 60 }));
+      at(560, () => { finalState(); running = false; });
+      return;
+    }
+    /* PHASE 1 · Anticipation 0–250 ms */
+    const src = !replay && Pager.cur() === 3 ? $('#mcard').getBoundingClientRect() : null, cr = card.getBoundingClientRect();
+    const from = src && src.width ? `translate3d(${(src.left + src.width / 2) - (cr.left + cr.width / 2)}px,${(src.top + src.height / 2) - (cr.top + cr.height / 2)}px,0) scale(${(src.width / cr.width).toFixed(3)})` : 'translate3d(0,40px,0) scale(.92)';
+    A($('#rwIn .rwfx-dim'), [{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' });
+    A(card, [{ transform: from, opacity: src ? 1 : 0 }, { transform: 'none', opacity: 1 }], { duration: 300 });
+    A($('#rwIn .rwfx-ring'), [{ transform: 'scale(.55)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 200, delay: 110 });
+    ids.forEach((s) => { const el = $(s, $('#rwIn')); if (el) el.style.opacity = '0'; });
+    /* PHASE 2 · Golden Stamp 250–550 ms: Fall, Aufprall, Kompression */
+    A($('#rwStamp'), [
+      { transform: 'translate3d(0,-74px,0) perspective(400px) rotateX(38deg) rotate(-16deg) scale(1.5)', opacity: 0, offset: 0 },
+      { opacity: 1, offset: .25 },
+      { transform: 'translate3d(0,0,0) perspective(400px) rotateX(0) rotate(-6deg) scale(1)', opacity: 1, offset: .72, easing: 'cubic-bezier(.5,0,.75,0)' },
+      { transform: 'translate3d(0,0,0) rotate(-6deg) scale(1.12,.86)', offset: .84 },
+      { transform: 'translate3d(0,0,0) rotate(-6deg) scale(.97,1.04)', offset: .93 },
+      { transform: 'translate3d(0,0,0) rotate(-6deg) scale(1)', opacity: 1, offset: 1 }
+    ], { duration: 300, delay: 250, easing: 'cubic-bezier(.33,0,.67,1)' });
+    at(466, () => {
+      if (last) { last.classList.add('on', 'gold'); last.classList.remove('gift'); }
+      const f = $('#rwCard .f-prog'); if (f) f.textContent = S.settings.stampsReq + '/' + S.settings.stampsReq;
+      A(card, [{ transform: 'none' }, { transform: 'translate3d(0,4px,0) scale(.985)', offset: .35 }, { transform: 'none' }], { duration: 220, easing: 'ease-out', fill: 'none' });
+      A($('#rwIn .rwfx-ring'), [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.7)', opacity: 0 }], { duration: 420 });
+      if (S.ui.haptic && navigator.vibrate) { try { navigator.vibrate(14); } catch (e) { /* nicht unterstützt */ } }
+    });
+    A($('#rwIn .rwfx-wave'), [{ transform: 'translate3d(-130%,0,0) skewX(-18deg)', opacity: 0 }, { opacity: 1, offset: .2 }, { opacity: 1, offset: .8 }, { transform: 'translate3d(130%,0,0) skewX(-18deg)', opacity: 0 }], { duration: 520, delay: 480, easing: 'cubic-bezier(.45,0,.25,1)' });
+    /* PHASE 3 · Kartenverwandlung 550–950 ms */
+    A($('#rwIn .rwfx-gold'), [{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 550, easing: 'ease-out' });
+    A($('#rwIn .rwfx-lines rect'), [{ strokeDashoffset: 100 }, { strokeDashoffset: 0 }], { duration: 420, delay: 560, easing: 'cubic-bezier(.65,0,.35,1)' });
+    $$('#rwIn .rwfx-spk').forEach((s, i) => A(s, [{ transform: 'scale(0) rotate(0)', opacity: 0 }, { transform: 'scale(1.15) rotate(40deg)', opacity: 1, offset: .55 }, { transform: 'scale(.9) rotate(70deg)', opacity: .95 }], { duration: 420, delay: 640 + i * 70 }));
+    /* PHASE 4 · Konfetti 650–2300 ms */
+    const mob = innerWidth < 700, count = tier === 'high' ? (mob ? 56 : 96) : (mob ? 30 : 52);
+    at(650, () => Confetti.start($('#rwCanvas'), { card: card.getBoundingClientRect(), count }));
+    /* PHASE 5 · Reveal 950–1600 ms */
+    A($('.rwfx-h', $('#rwIn')), [{ transform: 'translate3d(0,10px,0) scale(.6)', opacity: 0 }, { transform: 'scale(1.06)', opacity: 1, offset: .6 }, { transform: 'none', opacity: 1 }], { duration: 380, delay: 950 });
+    A($('.rwfx-p', $('#rwIn')), [{ transform: 'translate3d(0,8px,0)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, delay: 1060 });
+    A($('#rwVoucher'), [{ transform: 'perspective(700px) rotateX(-88deg)', opacity: 0 }, { transform: 'perspective(700px) rotateX(10deg)', opacity: 1, offset: .7 }, { transform: 'none', opacity: 1 }], { duration: 460, delay: 1150, easing: 'cubic-bezier(.2,.9,.3,1.1)' });
+    A($('.rwfx-act', $('#rwIn')), [{ transform: 'translate3d(0,10px,0)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 280, delay: 1380 });
+    at(1660, () => { ids.forEach((s) => { const el = $(s, $('#rwIn')); if (el) el.style.opacity = ''; }); running = false; finalState(); });
+  }
+  /* Auslösen: nur wenn ein nicht gezeigter Gutschein existiert */
+  function checkDue() {
+    const v = celebrationDue(); if (!v) return;
+    if (Pager.cur() === 3) { if (!anyOpen() && document.visibilityState === 'visible') stampWhenVisible(); return; }
+    if (!toasted.has(v.id)) { toasted.add(v.id); toast('Deine Belohnung ist bereit!', 'gift', { label: 'Ansehen', fn: () => { $$('dialog[open]').forEach((x) => x.id !== 'dlgBiz' && closeDlg(x)); if ($('#dlgBiz').open) Biz.close(); setTimeout(() => Pager.go(3), 260); } }); }
+  }
+  /* ---------- Prämienauswahl ---------- */
+  let pick = null;
+  function openPicker() {
+    if (!openVoucher()) { toast('Noch keine Prämie freigeschaltet.', 'info'); return; }
+    pick = S.reward || null; renderPicker(); openDlg($('#dlgRw'));
+  }
+  function renderPicker() {
+    const opts = rewardOptions();
+    $('#rwPickBody').innerHTML = `<p class="rw-lead">Ein Snack bis ${eur(S.settings.rewardMax)} ist gratis – er kommt als eigene Position in deine Tüte und zählt nicht zum Rabatt.</p>
+      <div class="rw-grid" role="radiogroup" aria-label="Gratis-Snack wählen">${opts.map((p) => { const left = avail(p.id) - qtyOf(p.id), out = left <= 0 || !p.active; return `<button class="rwc${pick === p.id ? ' sel' : ''}" type="button" role="radio" aria-checked="${pick === p.id}" data-rwp="${p.id}"${out ? ' disabled' : ''} style="--c:${p.color}"><span class="rwc-art">${ART.product(p, { plain: true })}</span><span class="rwc-badge">Gratis</span><b>${esc(p.name)}</b><span class="rwc-pr"><s>${eur(p.priceInCents)}</s> <em>0,00 €</em></span><small>${out ? 'Gerade vergriffen' : 'Noch ' + left + ' verfügbar'}</small><span class="rwc-chk" aria-hidden="true">${ICON.check}</span></button>`; }).join('')}</div>`;
+    $('#rwPickFoot').innerHTML = `<button class="btn btn-p btn-wide" type="button" data-rwp-ok${pick ? '' : ' disabled'}>${ICON.bag}Gratis in meine Tüte</button>${S.reward ? '<button class="btn btn-g btn-wide" type="button" data-rwp-rm style="margin-top:8px">Prämie aus der Tüte nehmen</button>' : ''}`;
+  }
+  function selectPick(id, el) {
+    pick = id; $$('#rwPickBody .rwc').forEach((b) => { const on = b.dataset.rwp === id; b.classList.toggle('sel', on); b.setAttribute('aria-checked', String(on)); });
+    const ok = $('[data-rwp-ok]'); if (ok) ok.disabled = false;
+    if (el && !RM()) { const c = el.querySelector('.rwc-chk'); if (c) c.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.25)', offset: .6 }, { transform: 'scale(1)' }], { duration: 320, easing: 'cubic-bezier(.22,1,.36,1)' }); sparks(el, 5); }
+  }
+  function confirmPick() {
+    if (!pick) return; const p = prod(pick);
+    if (S.reward !== pick) { if (!chooseReward(pick)) { toast('Diese Prämie ist gerade nicht verfügbar.', 'info'); renderPicker(); return; } }
+    closeDlg($('#dlgRw'), () => { bump(); toast(p.name + ' ist gratis in deiner Tüte.', 'gift', { label: 'Zur Tüte', fn: () => openCart(1) }); });
+  }
+  function wire() {
+    const dlg = d();
+    dlg.addEventListener('click', (e) => {
+      if (e.target.closest('#rwSkip')) { if (running) skip(); else close(); return; }
+      if (e.target.closest('[data-rw-later]')) { close(); toast('Deine Prämie wartet im Club auf dich.', 'gift'); return; }
+      if (e.target.closest('[data-rw-pick]')) { skip(); closeDlg(dlg, () => { anims.forEach((a) => a.cancel()); anims = []; renderClub(); openPicker(); }); return; }
+      if (running && !e.target.closest('button')) skip();
+    });
+    $('#dlgRw').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-rwp]'); if (b && !b.disabled) { selectPick(b.dataset.rwp, b); return; }
+      if (e.target.closest('[data-rwp-ok]')) { confirmPick(); return; }
+      if (e.target.closest('[data-rwp-rm]')) { if (S.reward) chooseReward(S.reward); closeDlg($('#dlgRw')); toast('Prämie aus der Tüte genommen – sie bleibt dir erhalten.', 'gift'); }
+    });
+    $('#dlgRw').addEventListener('keydown', (e) => {
+      if (!['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'].includes(e.key)) return;
+      const bs = $$('#rwPickBody .rwc:not([disabled])'); if (!bs.length) return; e.preventDefault();
+      let i = bs.findIndex((b) => b.dataset.rwp === pick); i = (i + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1) + bs.length) % bs.length;
+      selectPick(bs[i].dataset.rwp, bs[i]); bs[i].focus();
+    });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') { Confetti.stop(); if (running) skip(); } });
+  }
+  return { play, skip, close, checkDue, openPicker, wire, running: () => running, isOpen: () => d().open };
+})();
 
 /* ==========================================================================
    WARENKORB · Checkout in 3 Schritten · Abholkarte · Favoriten · Standort
@@ -3084,16 +3665,27 @@ function openCart(step, orderId) {
 }
 function lineHTML(l, o = {}) {
   const p = prod(l.id) || base(l.id); if (!p) return '';
-  if (o.reward) return `<div class="li reward-li"><span class="li-art" style="background:${p.color}">${ART.product(p, { plain: true })}</span><span class="li-t"><b>${esc(p.name)}</b><small>Club-Prämie · 0,00 €</small></span><span class="li-act"><button class="mini-b" type="button" data-rw="${p.id}" aria-label="Prämie entfernen">${ICON.x}</button></span></div>`;
+  if (o.reward) return `<div class="li reward-li"><span class="li-art" style="background:${p.color}">${ART.product(p, { plain: true })}<i class="rw-tag" aria-hidden="true">${SPARK4}</i></span><span class="li-t"><b>${esc(p.name)}</b><span class="rw-rows"><span>Regulär <s>${eur(p.priceInCents)}</s></span><span class="rw-minus">Club-Prämie −${eur(p.priceInCents)}</span><span class="rw-end">Endpreis 0,00 €</span></span></span><span class="li-act"><button class="mini-b" type="button" data-rw-open aria-label="Prämie ändern">${ICON.edit || ICON.refresh}</button><button class="mini-b" type="button" data-rw="${p.id}" aria-label="Prämie aus der Tüte nehmen">${ICON.x}</button></span></div>`;
   const av = avail(p.id);
   return `<div class="li"><span class="li-art" style="background:${p.color}">${ART.product(p, { plain: true })}</span><span class="li-t"><b>${esc(p.name)}</b><small>${eur(p.priceInCents)}${p.depositInCents ? ' + ' + eur(p.depositInCents) + ' Pfand' : ''} · ${eur(p.priceInCents * l.qty)}</small></span>
-    <span class="li-act"><span class="qty" role="group" aria-label="Menge ${esc(p.name)}"><button type="button" data-dec="${p.id}" aria-label="${l.qty > 1 ? 'Eins weniger' : 'Entfernen:'} ${esc(p.name)}">${l.qty > 1 ? ICON.minus : ICON.trash}</button><output aria-live="polite">${l.qty}</output><button type="button" data-inc="${p.id}" aria-label="Eins mehr ${esc(p.name)}"${l.qty >= av ? ' disabled' : ''}>${ICON.plus}</button></span></span></div>`;
+    <span class="li-act"><span class="qty" role="group" aria-label="Menge ${esc(p.name)}"><button type="button" data-dec="${p.id}" aria-label="${l.qty > 1 ? 'Eins weniger' : 'Entfernen:'} ${esc(p.name)}">${l.qty > 1 ? ICON.minus : ICON.trash}</button><output aria-live="polite" data-qid="${p.id}"><span class="rn">${l.qty}</span></output><button type="button" data-inc="${p.id}" aria-label="Eins mehr ${esc(p.name)}"${l.qty >= av ? ' disabled' : ''}>${ICON.plus}</button></span></span></div>`;
 }
 function totHTML(t) {
   return `<div class="tot"><div><span>Warenwert</span><span>${eur(t.sub)}</span></div>
     <div class="${t.discount ? 'neg' : ''}"><span>Abholrabatt ${t.pct} %${t.discount ? '' : ' <small>(ab ' + eur(t.threshold) + ')</small>'}</span><span>${t.discount ? '− ' + eur(t.discount) : '—'}</span></div>
     <div><span>Pfand <small>(nicht rabattiert)</small></span><span>${eur(t.dep)}</span></div>
+    ${t.rw ? `<div class="rwline"><span>Club-Prämie <small>(${esc(t.rw.name)}, zählt nicht zum Rabatt)</small></span><span>0,00 €</span></div>` : ''}
     <div class="grand"><span>Endbetrag <small>· vor Ort zahlen</small></span><span>${eur(t.total)}</span></div></div>`;
+}
+/* nach dem Rendern: Mengen rollen, Fortschritt weich, Rabatt-Freischaltung einmal feiern */
+function cartMotion(t) {
+  const q = {}; $$('#cartBody output[data-qid]').forEach((o) => { const id = o.dataset.qid, v = int(o.textContent); q[id] = v; const old = CO.lastQ && CO.lastQ[id]; if (old !== undefined && old !== v && !RM()) { const sp = o.querySelector('.rn'); if (sp) sp.animate([{ transform: 'translate3d(0,' + (v > old ? 80 : -80) + '%,0)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: 'cubic-bezier(.22,1,.36,1)' }); } });
+  CO.lastQ = q;
+  const bar = $('#cartProg .prog-bar i'), pc = t.threshold ? Math.min(100, t.sub / t.threshold * 100) : 100;
+  if (bar && CO.lastPc !== undefined && Math.abs(CO.lastPc - pc) > .5 && !RM()) bar.animate([{ width: CO.lastPc.toFixed(1) + '%' }, { width: pc.toFixed(1) + '%' }], { duration: 420, easing: 'cubic-bezier(.22,1,.36,1)' });
+  CO.lastPc = pc;
+  if (CO.lastDisc === 0 && t.discount > 0 && $('#cartProg')) { const pr = $('#cartProg'); pr.classList.add('unlock'); sparks(pr, 8); announce('Abholrabatt freigeschaltet: Du sparst ' + eur(t.discount) + '.'); }
+  CO.lastDisc = t.discount;
 }
 function progHTML(t) {
   const [a, b] = progMsg(t), pc = t.threshold ? Math.min(100, t.sub / t.threshold * 100) : 100;
@@ -3118,9 +3710,10 @@ function renderCart() {
     body.innerHTML = `<div class="cart-top"><div class="bv" id="cartBag"></div>${progHTML(t)}</div>
       <div class="lines">${L.map((l) => lineHTML(l)).join('')}${rw ? lineHTML({ id: rw.id, qty: 1 }, { reward: true }) : ''}</div>
       <div class="cart-tools"><span class="muted" style="font-size:.86rem">${n} Artikel</span><button class="link" type="button" data-clear>Tüte leeren</button></div>
-      ${rewardState().full && !rw ? `<div class="prog ok" style="margin-top:10px"><p>Dein Gratis-Snack ist bereit!<small>Wähle ihn im Club – er kommt kostenlos in diese Bestellung.</small></p><button class="btn btn-sm btn-y" type="button" data-go="club">Prämie wählen</button></div>` : ''}`;
+      ${rewardState().full && !rw ? `<div class="prog ok rw-hint" style="margin-top:10px"><p>Dein Gratis-Snack ist bereit!<small>Er kommt als eigene Position kostenlos in diese Bestellung.</small></p><button class="btn btn-sm btn-y" type="button" data-rw-open>${ICON.gift}Prämie wählen</button></div>` : ''}`;
     renderBag($('#cartBag'), L.concat(rw ? [{ id: rw.id, qty: 1 }] : []), { anim: false });
-    foot.innerHTML = totHTML(t) + `<button class="btn btn-p btn-wide" type="button" data-step="2" style="margin-top:10px">Weiter zur Abholung</button>`;
+    foot.innerHTML = totHTML(Object.assign({}, t, { rw })) + `<button class="btn btn-p btn-wide" type="button" data-step="2" style="margin-top:10px">Weiter zur Abholung</button>`;
+    cartMotion(t);
   } else if (CO.step === 2) {
     const D = [dayInfo(0), dayInfo(1)];
     if (!D[CO.day].slots.length && D[1].slots.length) CO.day = 1;
@@ -3458,7 +4051,8 @@ const Biz = (() => {
     return `<div class="bz-h"><div><h2>Guten Tag, Erfurt.</h2><p>Hier ist dein Geschäft im Überblick.</p></div><span class="bz-flag">${ICON.info.replace('<svg', '<svg width="14" height="14"')}Demodaten · Beispielgeschäft</span></div>
       <div class="periods" role="group" aria-label="Zeitraum">${PERIODS.map(([id, l]) => `<button type="button" data-per="${id}" aria-pressed="${V.period === id}">${l}</button>`).join('')}</div>
       ${V.period === 'custom' ? `<div class="custom-range"><label>Von <input class="b-inp" type="date" id="crA" min="${iso(GEN.days - 1)}" max="${iso(0)}" value="${iso(R.b)}"></label><label>Bis <input class="b-inp" type="date" id="crB" min="${iso(GEN.days - 1)}" max="${iso(0)}" value="${iso(R.a)}"></label><span style="color:var(--b-mut)">${R.b - R.a + 1} Tage · Vergleich mit den ${R.b - R.a + 1} Tagen davor</span></div>` : ''}
-      ${low.length ? `<button class="alert" type="button" data-bz-low>${ICON.alert}<span>${low.length} Produkte erreichen ihren Mindestbestand.</span><em>Anzeigen</em></button>` : ''}
+      ${todayPanel(low)}
+      <h3 class="bz-sec">Zeitraum: ${R.label}</h3>
       <div class="bk">
         ${card('euro', 'Umsatz', Math.round(k.revenue / 100).toLocaleString('de-DE') + ' €', delta(k.revenue, p.revenue))}
         ${card('receipt', 'Bestellungen', num(k.orders), delta(k.orders, p.orders))}
@@ -3481,6 +4075,21 @@ const Biz = (() => {
         <section class="bcard"><h3>Kundschaft <small>${num(k.uniq)} Kund:innen</small></h3>${ring(k.returning, '#6236E8', pct(k.returning), 'kommen im Zeitraum mehrfach')}<div style="height:12px"></div>${ring(k.memOrders / Math.max(1, k.orders), '#D91E3A', pct(k.memOrders / Math.max(1, k.orders)), 'der Bestellungen von Club-Mitgliedern · ' + num(k.rewards) + ' Prämien')}</section>
       </div>
       <p style="font-size:.78rem;color:var(--b-mut)">Alle Kennzahlen werden live aus einem reproduzierbaren Beispieldatensatz (180 Tage) plus den Bestellungen dieser Demo berechnet. Keine echten Geschäftszahlen.</p>`;
+  }
+  /* Heute im Überblick + Als Nächstes zu erledigen – alles aus echten Demo-Zuständen berechnet */
+  function todayPanel(low) {
+    const t = kpis(range('today')), open = S.orders.filter((o) => OPEN.includes(o.status)), ready = open.filter((o) => o.status === 'ready').length;
+    const nNew = S.orders.filter((o) => o.status === 'new').length, nSoon = S.orders.filter(dueSoon).length, nRw = S.vouchers.filter((v) => v.status === 'reserved').length + S.vouchers.filter((v) => v.status === 'available').length;
+    const tile = (ic, l, v, sub) => `<div class="td-k"><small>${ICON[ic]}${l}</small><b>${v}</b>${sub ? `<em>${sub}</em>` : ''}</div>`;
+    const todo = [
+      nNew && [`${nNew} neue Bestellung${nNew > 1 ? 'en' : ''}`, 'annehmen', 'receipt', 'new'],
+      nSoon && [`${nSoon} Abholung${nSoon > 1 ? 'en' : ''} in den nächsten 20 Min.`, 'vorbereiten', 'clock', 'soon'],
+      low.length && [`${low.length} Produkt${low.length > 1 ? 'e' : ''} mit niedrigem Bestand`, 'nachbestellen', 'alert', 'low'],
+      nRw && [`${nRw} wartende Prämie${nRw > 1 ? 'n' : ''}`, 'ansehen', 'gift', 'reward']
+    ].filter(Boolean);
+    return `<section class="bcard today"><h3>Heute im Überblick <small>${new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</small></h3>
+      <div class="td-grid">${tile('euro', 'Tagesumsatz', eur(t.revenue))}${tile('receipt', 'Aktive Bestellungen', open.length)}${tile('bag', 'Abholbereit', ready)}${tile('bag', 'Ø Warenkorb', t.orders ? eur(t.avg) : '—')}${tile('users', 'Neue Club-Mitglieder', t.fresh)}${tile('star', 'Stempel heute', t.stamps)}</div></section>
+      <section class="bcard next"><h3>Als Nächstes zu erledigen</h3>${todo.length ? `<div class="nx-list">${todo.map(([txt, act, ic, k]) => `<button type="button" class="nx" data-nx="${k}"><i>${ICON[ic] || ICON.info}</i><span>${txt}</span><em>${act}${ICON.chevR}</em></button>`).join('')}</div>` : '<p class="nx-empty">Alles erledigt – nichts Dringendes offen.</p>'}</section>`;
   }
   function chartSVG(s, c) {
     const W = 640, H = 230, L = 50, Rr = 8, T = 12, B = 26, n = s.length;
@@ -3520,7 +4129,14 @@ const Biz = (() => {
   /* ==========================================================================
      BESTELLUNGEN
      ========================================================================== */
-  const OF = [['open', 'Offen', (o) => OPEN.includes(o.status)], ['new', 'Neu', (o) => o.status === 'new'], ['accepted', 'Angenommen', (o) => o.status === 'accepted'], ['preparing', 'In Vorbereitung', (o) => o.status === 'preparing'], ['ready', 'Abholbereit', (o) => o.status === 'ready'], ['done', 'Abgeschlossen', (o) => o.status === 'done'], ['cancelled', 'Storniert', (o) => o.status === 'cancelled'], ['all', 'Alle', () => true]];
+  const OF = [['open', 'Offen', (o) => OPEN.includes(o.status)], ['new', 'Neu', (o) => o.status === 'new'], ['accepted', 'Angenommen', (o) => o.status === 'accepted'], ['preparing', 'In Vorbereitung', (o) => o.status === 'preparing'], ['ready', 'Abholbereit', (o) => o.status === 'ready'], ['done', 'Abgeschlossen', (o) => o.status === 'done'], ['cancelled', 'Storniert', (o) => o.status === 'cancelled'], ['all', 'Alle', () => true], ['soon', 'Bald fällig', (o) => dueSoon(o)], ['reward', 'Mit Prämie', (o) => !!o.reward && OPEN.includes(o.status)]];
+  /* offene Abholung in den nächsten 20 Minuten (oder überfällig, heute) */
+  function dueSoon(o) {
+    if (!OPEN.includes(o.status) || !o.pickup || o.pickup.date !== todayISO()) return false;
+    const [h, m] = String(o.pickup.time || '').split(':').map(Number); if (!Number.isFinite(h)) return false;
+    const d = new Date(), now = d.getHours() * 60 + d.getMinutes(), t = h * 60 + (m || 0);
+    return t - now <= 20;
+  }
   function acts(o, compact) {
     const A = { new: [['accepted', 'Annehmen', 'pri']], accepted: [['preparing', 'Vorbereitung starten', 'pri']], preparing: [['ready', 'Abholbereit', 'ok']], ready: [['check', 'Code prüfen', 'dark'], ['done', 'Bezahlt & abgeholt', 'ok']] }[o.status] || [];
     const b = A.map(([s, l, c]) => s === 'check' ? `<button class="bbtn ${c}" type="button" data-ocheck="${o.id}">${ICON.qr}${l}</button>` : `<button class="bbtn ${c}" type="button" data-os="${o.id}|${s}">${s === 'done' ? ICON.check : ''}${l}</button>`).join('');
@@ -3567,9 +4183,11 @@ const Biz = (() => {
   async function status(id, s) {
     const o = order(id); if (!o) return;
     if (s === 'cancelled') { const k = await confirmDlg({ title: o.code + ' stornieren?', html: `<p>Die Reservierung wird freigegeben, der Bestand steht sofort wieder zur Verfügung.</p>`, actions: [{ k: 'y', label: 'Stornieren', cls: 'btn-p' }, { k: 'n', label: 'Abbrechen', cls: 'btn-g' }] }); if (k !== 'y') return; }
+    const el0 = $('#oc-' + id), r0 = el0 && !RM() ? el0.getBoundingClientRect() : null;
     const r = setStatus(id, s);
     if (!r.ok) { bzToast(r.why === 'same' ? 'Bereits erledigt.' : 'Dieser Schritt ist für ' + o.code + ' nicht mehr möglich.', 'info'); render(); return; }
     invalidateCust(); commit('orders', 'stock', 'club');
+    if (r0) requestAnimationFrame(() => requestAnimationFrame(() => { const n = $('#oc-' + id); if (!n) return; const r1 = n.getBoundingClientRect(), dx = r0.left - r1.left, dy = r0.top - r1.top; n.classList.add('moved'); if (Math.abs(dx) + Math.abs(dy) > 2) n.animate([{ transform: `translate3d(${dx}px,${dy}px,0)` }, { transform: 'none' }], { duration: 360, easing: 'cubic-bezier(.22,1,.36,1)' }); setTimeout(() => n.classList.remove('moved'), 1200); }));
     bzToast(o.code + ' · ' + STATUS[s] + (r.stamped ? ' · Stempel vergeben' : ''), s === 'cancelled' ? 'info' : 'check');
     if (s === 'ready' && o.cust === S.me && S.ui.notify) toast('Deine Tüte ' + o.code + ' ist abholbereit!', 'bag');
   }
@@ -3700,7 +4318,9 @@ const Biz = (() => {
     if (nv === c.stamps) return;
     const k = await confirmDlg({ title: 'Stempel anpassen?', html: `<p>${esc(c.name)}: ${c.stamps} → <b>${nv}</b> von ${req} Stempeln. Die Änderung wird protokolliert.</p>`, actions: [{ k: 'y', label: 'Bestätigen', cls: 'btn-k' }, { k: 'n', label: 'Abbrechen', cls: 'btn-g' }] });
     if (k !== 'y') return;
-    const ref = custRef(id); ref.stamps = nv; logCust(id, 'Stempel manuell ' + (d > 0 ? '+1' : '−1') + ' → ' + nv + '/' + req);
+    const ref = custRef(id); const before = ref.stamps; ref.stamps = nv; logCust(id, 'Stempel manuell ' + (d > 0 ? '+1' : '−1') + ' → ' + nv + '/' + req);
+    if (before < req && nv >= req) issueVoucher(id, 'adj-' + Date.now().toString(36));
+    if (before >= req && nv < req) { const v = openVoucher(id); if (v) { S.vouchers = S.vouchers.filter((x) => x !== v); if (id === S.me) S.reward = null; logCust(id, 'Offener Gutschein ' + v.id + ' zurückgezogen'); } }
     invalidateCust(); commit('club'); bzToast(c.name + ': ' + nv + '/' + req + ' Stempel');
   }
   async function redeem(id) {
@@ -3708,6 +4328,7 @@ const Biz = (() => {
     const k = await confirmDlg({ title: 'Prämie einlösen?', html: `<p>${esc(c.name)} erhält einen Gratis-Snack bis ${eur(S.settings.rewardMax)}. Die Stempelkarte startet danach wieder bei 0.</p>`, actions: [{ k: 'y', label: 'Einlösen', cls: 'btn-k' }, { k: 'n', label: 'Abbrechen', cls: 'btn-g' }] });
     if (k !== 'y') return;
     const ref = custRef(id); if (ref.stamps < S.settings.stampsReq) return; ref.stamps = 0; ref.rewards = (ref.rewards || 0) + 1;
+    const v = openVoucher(id); if (v) { v.status = 'redeemed'; v.redeemedAt = Date.now(); v.instore = true; }
     if (id === S.me && S.reward) S.reward = null;
     logCust(id, 'Prämie im Laden eingelöst'); invalidateCust(); commit('club', 'cart'); bzToast('Prämie für ' + c.name + ' eingelöst.', 'gift');
   }
@@ -3787,6 +4408,7 @@ const Biz = (() => {
       if (c('#bzBell')) return notifs();
       if ((b = c('[data-per]'))) { V.period = b.dataset.per; if (V.period === 'custom' && !V.custom) V.custom = { a: 0, b: 13 }; return render(); }
       if (c('#bzCmp')) { V.cmp = !V.cmp; return render(); }
+      if ((b = c('[data-nx]'))) { const k = b.dataset.nx; if (k === 'low') { V.page = 'products'; V.pf = 'low'; closeDrawer(); render(); body().scrollTop = 0; return; } V.page = 'orders'; V.of = k; if (V.ov === 'kanban') V.ov = 'cards'; closeDrawer(); render(); body().scrollTop = 0; return; }
       if (c('[data-bz-low]')) { V.page = 'products'; V.pf = 'low'; closeDrawer(); render(); body().scrollTop = 0; return; }
       if ((b = c('[data-ov]'))) { V.ov = b.dataset.ov; return render(); }
       if ((b = c('[data-of]'))) { V.of = b.dataset.of; return render(); }
@@ -3840,8 +4462,28 @@ function keepFocus(root, fn) {
   fn();
   if (sel) { const n = root.querySelector(sel); if (n) n.focus({ preventScroll: true }); }
 }
-const renderMeK = () => keepFocus($('#pg-profil'), renderMe);
-const renderClubK = () => keepFocus($('#pg-club'), renderClub);
+/* Lazy: Seiten außerhalb der Sichtweite (aktuelle ±1) werden erst im Leerlauf oder beim Hinwechseln neu gezeichnet.
+   So kostet ein Plus-Klick im Shop keine Club-/Profil-Neuaufbauten. */
+const LZ = { dirty: new Set(), idle: 0 };
+const ric = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 900 }) : (f) => setTimeout(f, 300);
+function lazy(i, fn) {
+  return () => {
+    const c = Pager.cur(), t = Pager.target ? Pager.target() : c;
+    if (Math.abs(i - c) <= 1 || Math.abs(i - t) <= 1) { LZ.dirty.delete(i); fn(); return; }
+    LZ.dirty.add(i);
+    if (!LZ.idle) LZ.idle = ric(() => { LZ.idle = 0; flushLazy(true); });
+  };
+}
+const LZF = {};
+function flushLazy(all) {
+  const c = Pager.cur();
+  [...LZ.dirty].forEach((i) => { if (all || Math.abs(i - c) <= 1) { LZ.dirty.delete(i); if (LZF[i]) LZF[i](); } });
+}
+const renderMeK0 = () => keepFocus($('#pg-profil'), renderMe);
+const renderClubK0 = () => keepFocus($('#pg-club'), renderClub);
+LZF[4] = renderMeK0; LZF[3] = renderClubK0;
+const renderMeK = lazy(4, renderMeK0);
+const renderClubK = lazy(3, renderClubK0);
 
 /* ---------- Abos auf den Event-Bus ---------- */
 function wireBus() {
@@ -3856,10 +4498,29 @@ function wireBus() {
   on('products', () => { dirty(); gridSig = ''; renderGrid(); renderHome(); });
   on('settings', () => { renderSticker(); renderHeader(); if ($('#dlgCart').open) renderCart(); renderMeK(); renderClubK(); if (MX.made) renderMix(); });
   on('settings', bizR);
-  on('club', () => { renderClubK(); renderMeK(); setTimeout(stampWhenVisible, 120); });
+  on('club', () => { renderClubK(); renderMeK(); setTimeout(() => Reward.checkDue(), 140); });
   on('club', bizR);
   on('user', () => { renderMeK(); renderClubK(); });
-  on('page', () => { if (Pager.cur() > 0 && !S.ui.hintSeen) { S.ui.hintSeen = true; save(); $('#swipeHint').hidden = true; } setTimeout(stampWhenVisible, 80); });
+  on('page', () => { flushLazy(false); if (Pager.cur() > 0 && !S.ui.hintSeen) { S.ui.hintSeen = true; save(); Hint.compact(); } setTimeout(stampWhenVisible, 80); });
+  on('orders', demoWatch);
+}
+
+/* ---------- Swipe-Hinweis auf Entdecken ---------- */
+const Hint = (() => {
+  let t1 = 0;
+  const el = () => $('#swipeHint');
+  function init() {
+    const h = el(); if (!h) return;
+    h.classList.toggle('compact', !!S.ui.hintSeen);
+    clearTimeout(t1);
+    t1 = setTimeout(() => { h.classList.add('in'); if (!S.ui.hintSeen && !RM()) h.classList.add('demo'); }, RM() ? 0 : 900);
+  }
+  function compact() { const h = el(); if (h) { h.classList.remove('demo'); h.classList.add('compact'); } }
+  return { init, compact };
+})();
+/* Unsichtbarer Tab: Animationen & Canvas pausieren */
+function wireVis() {
+  document.addEventListener('visibilitychange', () => document.documentElement.classList.toggle('paused', document.visibilityState !== 'visible'));
 }
 
 /* ---------- Klicks (Event-Delegation) ---------- */
@@ -3877,10 +4538,10 @@ function wireClicks() {
     if ((b = c('[data-sopen]'))) { remember($('#sq').value); const id = b.dataset.sopen; closeDlg($('#dlgSearch'), () => openProduct(id)); return; }
     if ((b = c('[data-open]'))) { const id = b.dataset.open; if (c('#dlgFav')) { closeDlg($('#dlgFav'), () => openProduct(id)); return; } openProduct(id, b); return; }
     if ((b = c('[data-rel]'))) { openProduct(b.dataset.rel); return; }
-    if ((b = c('[data-add]'))) { const id = b.dataset.add, p = prod(id); if (add(id)) { fly(b, p); announce(p.name + ' in der Tüte'); } return; }
+    if ((b = c('[data-add]'))) { const id = b.dataset.add, p = prod(id); if (add(id)) { fly(b, p); toast('Zur Tüte hinzugefügt · ' + p.name, 'bag', { label: 'Ansehen', fn: () => openCart(1) }); } return; }
     if ((b = c('[data-inc]'))) { const id = b.dataset.inc, p = prod(id), q = qtyOf(id); if (add(id)) { if (b.closest('.pc')) fly(b, p); announce(q ? p.name + ': ' + (q + 1) + ' Stück' : p.name + ' in der Tüte'); } return; }
-    if ((b = c('[data-dec]'))) { const id = b.dataset.dec, p = prod(id), q = qtyOf(id); if (q > 0) { setQty(id, q - 1); announce(q - 1 ? p.name + ': ' + (q - 1) + ' Stück' : p.name + ' entfernt'); } return; }
-    if ((b = c('[data-fav]'))) { const added = toggleFav(b.dataset.fav); const p = prod(b.dataset.fav); $$(`[data-fav="${b.dataset.fav}"]`).forEach((x) => x.setAttribute('aria-pressed', String(added))); toast(added ? p.name + ' gemerkt' : p.name + ' aus Favoriten entfernt', 'heart'); return; }
+    if ((b = c('[data-dec]'))) { const id = b.dataset.dec, p = prod(id), q = qtyOf(id); if (q > 0) { setQty(id, q - 1); if (q - 1) announce(p.name + ': ' + (q - 1) + ' Stück'); else toast('Artikel entfernt · ' + p.name, 'trash', { label: 'Rückgängig', fn: () => { if (!qtyOf(id)) { add(id, q); announce(p.name + ' wieder in der Tüte'); } } }); } return; }
+    if ((b = c('[data-fav]'))) { const added = toggleFav(b.dataset.fav); const p = prod(b.dataset.fav); $$(`[data-fav="${b.dataset.fav}"]`).forEach((x) => x.setAttribute('aria-pressed', String(added))); if (added && !RM()) { b.classList.remove('fav-pop'); void b.offsetWidth; b.classList.add('fav-pop'); sparks(b, 3); } toast(added ? p.name + ' gemerkt' : p.name + ' aus Favoriten entfernt', 'heart'); return; }
     if ((b = c('[data-cat]'))) { if (F.cat === b.dataset.cat) return; F.cat = b.dataset.cat; $$('[data-cat]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); b.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: RM() ? 'auto' : 'smooth' }); renderGrid(true); return; }
     if ((b = c('#btnSearch, #shopSearch'))) { openSearch(b); return; }
     if (c('#btnBag') || c('[data-bag]')) { if ($('#dlgBiz').open) return; $$('dialog[open]').forEach((d) => d.id !== 'dlgCart' && closeDlg(d)); openCart(1); return; }
@@ -3900,18 +4561,19 @@ function wireClicks() {
     if (c('#mxGo')) { if (!MX.fl.length) { toast('Wähl mindestens einen Geschmack.', 'info'); return; } buildMix(); renderMix(); if (!mixLines().length) toast('Für dieses Budget passt gerade nichts – erhöhe es ein wenig.', 'info'); else { const r = $('#mxRes'); if (r && !desk()) r.scrollIntoView({ block: 'nearest', behavior: RM() ? 'auto' : 'smooth' }); announce('Mix erstellt: ' + MX.name + ', ' + eur(mixTot().total)); } return; }
     if ((b = c('[data-mx]'))) { const [k, i] = b.dataset.mx.split('|'); mixEdit(k, int(i)); const n = $(`[data-mx="${b.dataset.mx}"]`); if (n) n.focus({ preventScroll: true }); return; }
     if (c('#mxAgain')) { buildMix(); renderMix(); return; }
-    if (c('#mxSave')) { if (S.mixes.length >= 8) S.mixes.pop(); S.mixes.unshift({ name: MX.name, sub: MX.sub, budget: MX.budget, fl: MX.fl.slice(), lines: MX.lines.map((l) => ({ id: l.id, qty: l.qty })), at: Date.now() }); commit('mixes'); renderSaved(); toast('„' + MX.name + '“ gespeichert', 'save'); return; }
+    if (c('#mxSave')) { if (S.mixes.length >= 8) S.mixes.pop(); S.mixes.unshift({ name: MX.name, sub: MX.sub, budget: MX.budget, fl: MX.fl.slice(), lines: MX.lines.map((l) => ({ id: l.id, qty: l.qty })), at: Date.now() }); commit('mixes'); renderSaved(); toast('Mix gespeichert · „' + MX.name + '“', 'save'); return; }
     if (c('#mxTake')) { const L = mixLines(); if (!L.length) return; const miss = addMany(L.map((l) => ({ id: l.id, qty: l.qty }))); toast(miss ? 'Mix übernommen – ' + miss + ' Teil(e) nicht verfügbar.' : MX.name + ' ist in deiner Tüte.', 'bag'); bump(); setTimeout(() => openCart(1), RM() ? 0 : 300); return; }
     if ((b = c('[data-mload]'))) { const m = S.mixes[int(b.dataset.mload)]; if (!m) return; Object.assign(MX, { budget: m.budget, fl: m.fl || MX.fl, lines: m.lines.filter((l) => prod(l.id)).map((l) => ({ id: l.id, qty: l.qty, lock: false })), made: true, name: m.name, sub: m.sub || '' }); renderMixCtl(); renderMix(); toast('„' + m.name + '“ geladen', 'save'); return; }
     if ((b = c('[data-mdel]'))) { S.mixes.splice(int(b.dataset.mdel), 1); commit('mixes'); renderSaved(); renderMeK(); return; }
     /* Club & Profil */
+    if (c('[data-rw-open]')) { if (c('#dlgCart')) closeDlg($('#dlgCart'), () => Reward.openPicker()); else Reward.openPicker(); return; }
     if ((b = c('[data-rw]'))) { const ok = chooseReward(b.dataset.rw); if (ok) toast(S.reward ? prod(S.reward).name + ' kommt gratis in deine Tüte.' : 'Prämie entfernt.', 'gift'); return; }
     if ((b = c('[data-reorder]'))) { const miss = reorder(b.dataset.reorder); toast(miss ? 'In der Tüte – ' + miss + ' Teil(e) gerade nicht verfügbar.' : 'Alles wieder in der Tüte.', 'bag'); if (!$('#dlgCart').open) openCart(1); else { CO.step = 1; renderCart(); } return; }
     if ((b = c('[data-vote]'))) { S.votes[POLL.id] = S.votes[POLL.id] === b.dataset.vote ? undefined : b.dataset.vote; commit('vote'); renderVote(); const n = $(`[data-vote="${b.dataset.vote}"]`); if (n) n.focus({ preventScroll: true }); return; }
     if ((b = c('[data-ticket]'))) { $$('dialog[open]').forEach((d) => d.id !== 'dlgCart' && closeDlg(d)); openCart(4, b.dataset.ticket); return; }
     if ((b = c('[data-ocancel]'))) { customerCancel(b.dataset.ocancel); return; }
     if (c('[data-open-loc]')) { renderLoc(); openDlg($('#dlgLoc')); return; }
-    if ((b = c('[data-uset]'))) { const k = b.dataset.uset; S.ui[k] = !S.ui[k]; save(); b.setAttribute('aria-checked', String(S.ui[k])); if (k === 'rm') document.documentElement.classList.toggle('rm', S.ui.rm); return; }
+    if ((b = c('[data-uset]'))) { const k = b.dataset.uset; S.ui[k] = !S.ui[k]; save(); b.setAttribute('aria-checked', String(S.ui[k])); if (k === 'rm') document.documentElement.classList.toggle('rm', S.ui.rm); if (k === 'haptic' && S.ui.haptic && navigator.vibrate) navigator.vibrate(12); return; }
     if (c('#meLogin')) { openAuth('login', () => Pager.go(4)); return; }
     if (c('#meLogout')) { S.session = null; commit('user'); toast('Abgemeldet – das Demo-Profil bleibt erhalten.', 'logout'); return; }
     /* Checkout */
@@ -3919,7 +4581,7 @@ function wireClicks() {
     if ((b = c('[data-day]'))) { CO.day = int(b.dataset.day); CO.time = null; renderCart(); const n = $(`[data-day="${CO.day}"]`); if (n) n.focus({ preventScroll: true }); return; }
     if ((b = c('[data-slot]'))) { CO.time = b.dataset.slot; $$('[data-slot]').forEach((x) => x.setAttribute('aria-checked', String(x === b))); const t = $('#toSum'); if (t) t.disabled = !(CO.time && CO.name.trim()); return; }
     if ((b = c('#reserve'))) { doReserve(b); return; }
-    if (c('[data-clear]')) { confirmDlg({ title: 'Tüte leeren?', html: '<p>Alle Produkte werden aus der Tüte entfernt.</p>', actions: [{ k: 'y', label: 'Leeren', cls: 'btn-p' }, { k: 'n', label: 'Abbrechen', cls: 'btn-g' }] }).then((k) => { if (k === 'y') { S.cart = []; S.reward = null; commit('cart', 'club'); toast('Tüte geleert.', 'trash'); } }); return; }
+    if (c('[data-clear]')) { confirmDlg({ title: 'Tüte leeren?', html: '<p>Alle Produkte werden aus der Tüte entfernt.</p>', actions: [{ k: 'y', label: 'Leeren', cls: 'btn-p' }, { k: 'n', label: 'Abbrechen', cls: 'btn-g' }] }).then((k) => { if (k === 'y') { const bk = S.cart.map((l) => ({ id: l.id, qty: l.qty })), rw = S.reward; S.cart = []; S.reward = null; commit('cart', 'club'); toast('Tüte geleert.', 'trash', { label: 'Rückgängig', fn: () => { if (S.cart.length) return; addMany(bk); if (rw && openVoucher()) chooseReward(rw); commit('cart', 'club'); } }); } }); return; }
     /* Suche */
     if ((b = c('[data-sq]'))) { $('#sq').value = b.dataset.sq; renderSearch(); $('#sq').focus({ preventScroll: true }); return; }
     if (c('[data-sclear]')) { S.searchHist = []; save(); renderSearch(); $('#sq').focus({ preventScroll: true }); return; }
@@ -3929,6 +4591,7 @@ function wireClicks() {
     if (c('[data-pres]')) { openPres(); return; }
     if (c('[data-reset]')) { askReset(); return; }
     if ((b = c('[data-sc]'))) { runScenario(b.dataset.sc); return; }
+    if (c('[data-demo-end]')) { endDemo(); return; }
     /* Anmeldung */
     if ((b = c('[data-switch]'))) { setMode(b.dataset.switch); return; }
     if ((b = c('[data-eye]'))) { const i = $('#' + b.dataset.eye), sh = i.type === 'password'; i.type = sh ? 'text' : 'password'; b.setAttribute('aria-pressed', String(sh)); b.setAttribute('aria-label', sh ? 'Passwort verbergen' : 'Passwort anzeigen'); return; }
@@ -3969,18 +4632,52 @@ function applySearch(q) {
    PRÄSENTATIONSMODUS · reproduzierbare Szenarien
    ========================================================================== */
 const SC = [
-  ['A', 'Neue Bestellung', 'Eine neue Abholung erscheint live im Händler-Dashboard.'],
-  ['B', 'Sechster Stempel', 'Kunde bei 5/6 holt ab → Stempel → Prämie freigeschaltet.'],
-  ['C', 'Mindestbestand', 'Niedriger Bestand, eine Bestellung reserviert – Warnung erscheint.'],
-  ['D', 'Preisänderung', 'Neuer Preis ist sofort im Shop sichtbar.'],
-  ['E', 'Rabattänderung', 'Neue Rabattstufe wirkt direkt im Warenkorb.']
+  ['1', 'Neue Bestellung simulieren', 'Eine Abholung erscheint live im Dashboard – Zähler, Karte, Reservierung.'],
+  ['2', 'Sechsten Stempel erleben', 'Darius steht auf 5/6. Du bestätigst die Abholung – dann startet die Feier.'],
+  ['3', 'Gratis-Snack einlösen', 'Prämie wählen → als eigene Position in die Tüte → reservieren.'],
+  ['4', 'Produktpreis live ändern', 'Neuer Preis ist sofort im Shop sichtbar.'],
+  ['5', 'Lagerwarnung demonstrieren', 'Bestellung reserviert Bestand – Mindestbestand-Warnung erscheint.'],
+  ['6', 'Rabattaktion erstellen', 'Neue Abholrabatt-Stufe wirkt direkt im Warenkorb.']
 ];
+const SC_ALIAS = { A: '1', B: '2a', C: '5', D: '4', E: '6' };
 const scDone = new Set();
+const DEMO_KEY = KEY + '.demo';
+/* Live-Demo: Ausgangslage sichern – alle Szenarien laufen auf einer Kopie, „Beenden“ stellt sie wieder her */
+function startDemo() {
+  if (S.demo) return;
+  const snap = JSON.parse(JSON.stringify(S)); snap.demo = null;
+  Store.set(DEMO_KEY, snap); S.demo = { at: Date.now() }; save();
+}
+function restoreDemo(end) {
+  const snap = Store.get(DEMO_KEY); if (!snap) return false;
+  const keepUi = Object.assign({}, S.ui);
+  S = validate(snap); S.ui = Object.assign(S.ui, { page: keepUi.page, rm: keepUi.rm, haptic: keepUi.haptic, hintSeen: keepUi.hintSeen });
+  if (!end) S.demo = { at: Date.now() }; else Store.del(DEMO_KEY);
+  dirty(); invalidateCust(); gridSig = ''; scDone.clear(); DEMO.await = null;
+  save(); if (Biz.isOpen()) Biz.close(); renderAll();
+  return true;
+}
+function endDemo() {
+  closeDlg($('#dlgPres'));
+  if (restoreDemo(true)) toast('Live-Demo beendet · Ausgangsdaten wiederhergestellt.', 'refresh'); else { S.demo = null; save(); }
+}
 function openPres() {
-  $('#presBody').innerHTML = `<div class="sc-list">${SC.map(([k, t, s]) => `<button class="sc${scDone.has(k) ? ' done' : ''}" type="button" data-sc="${k}"><i>${k}</i><span><b>${t}</b><small>${s}</small></span>${ICON.play}</button>`).join('')}
-    <button class="sc" type="button" data-sc="R"><i style="background:#FFB4C0">${ICON.refresh.replace('<svg', '<svg width="20" height="20"')}</i><span><b>Demo in Ausgangszustand zurücksetzen</b><small>Bestellungen, Bestand, Stempel, Preise und Einstellungen auf Start.</small></span>${ICON.chevR}</button></div>
-    <p class="pres-note">Empfohlene Reihenfolge: zurücksetzen → A → B → C → D → E. Jedes Szenario ist nach einem Reset reproduzierbar. Alles läuft lokal in diesem Browser.</p>`;
+  startDemo();
+  $('#presTitle').textContent = 'Live-Demo';
+  $('#presBody').innerHTML = `<p class="pres-live"><i></i>Live-Demo läuft · Änderungen betreffen nur die Demo-Kopie</p><div class="sc-list">${SC.map(([k, t, s]) => `<button class="sc${scDone.has(k) ? ' done' : ''}" type="button" data-sc="${k}"><i>${k}</i><span><b>${t}</b><small>${s}</small></span>${ICON.play}</button>`).join('')}
+    <button class="sc sc-alt" type="button" data-sc="X"><i>${SPARK4}</i><span><b>Celebration erneut ansehen</b><small>Spielt nur die Animation – keine Stempel, keine Prämie.</small></span>${ICON.play}</button>
+    <button class="sc sc-alt" type="button" data-sc="R"><i style="background:#FFB4C0">${ICON.refresh.replace('<svg', '<svg width="20" height="20"')}</i><span><b>Demo-Daten zurücksetzen</b><small>Stellt den Stand vom Demo-Start wieder her.</small></span>${ICON.chevR}</button></div>
+    <div class="pres-foot"><button class="btn btn-g btn-wide" type="button" data-demo-end>Live-Demo beenden</button></div>
+    <p class="pres-note">Empfohlen: 1 → 2 → 3 → 4 → 5 → 6. Alles läuft lokal in diesem Browser – keine echten Bestellungen, keine Kundendaten.</p>`;
   openDlg($('#dlgPres'));
+}
+const DEMO = { await: null };
+function demoWatch() {
+  if (!DEMO.await) return; const o = order(DEMO.await); if (!o) { DEMO.await = null; return; }
+  if (o.status === 'cancelled') { DEMO.await = null; return; }
+  if (o.status !== 'done') return;
+  DEMO.await = null;
+  setTimeout(() => { if (Biz.isOpen()) Biz.close(); setTimeout(() => goPage('club'), RM() ? 0 : 420); }, RM() ? 0 : 900);
 }
 const wait = (ms) => new Promise((r) => setTimeout(r, RM() ? Math.min(ms, 60) : ms));
 function nextSlot() { const d = dayInfo(0); return d.slots.length ? { date: d.date, time: d.slots[0], label: 'Heute ' + d.slots[0] } : (() => { const m = dayInfo(1); return { date: m.date, time: m.slots[0] || '12:00', label: 'Morgen ' + (m.slots[0] || '12:00') }; })(); }
@@ -3989,42 +4686,50 @@ async function runScenario(k) {
   if (scBusy) return; scBusy = true;
   try {
     closeDlg($('#dlgPres')); await wait(260);
-    if (k === 'R') { scBusy = false; askReset(); return; }
-    if (k === 'A') {
+    k = SC_ALIAS[k] || k;
+    if (k === 'R') { if (restoreDemo(false)) toast('Demo-Daten zurückgesetzt.', 'refresh'); else { scBusy = false; askReset(); return; } }
+    if (k === 'X') { if (Biz.isOpen()) { Biz.close(); await wait(400); } Reward.play({ replay: true }); }
+    if (k === '1') {
       const o = placeOrder({ lines: [{ id: 'melon-soda', qty: 2 }, { id: 'sour-ribbons', qty: 1 }, { id: 'berry-clouds', qty: 1 }, { id: 'chili-crunch', qty: 1 }], pickup: nextSlot(), name: 'Jonas', custId: 'g-1004', src: 'pres', code: order('DOM-5842') ? undefined : 'DOM-5842' });
       commit('orders', 'stock'); Biz.open(); Biz.V.of = 'open'; Biz.V.ov = 'cards'; Biz.V.hit = o.id; Biz.go('orders'); Biz.V.hit = o.id; Biz.render();
       await wait(350); Biz.toast('Neue Abholung · ' + o.code, 'bell'); const el = $('#oc-' + o.id); if (el) { el.classList.add('flash'); el.scrollIntoView({ block: 'center', behavior: RM() ? 'auto' : 'smooth' }); }
     }
-    if (k === 'B') {
-      const d = custRef('c-darius'); d.stamps = 5; addLog('Präsentation: Darius auf 5/6 gesetzt'); S.reward = null; invalidateCust();
+    if (k === '2' || k === '2a') {
+      const d = custRef(S.me); d.stamps = 5; S.reward = null;
+      S.vouchers.filter((v) => v.cust === S.me && v.status !== 'redeemed').forEach((v) => { v.status = 'redeemed'; v.src = v.src + '·demo'; });
+      S.cart = S.cart.filter(() => true); addLog('Live-Demo: ' + d.name + ' auf 5/6 gesetzt'); invalidateCust();
       const o = placeOrder({ lines: [{ id: 'peach-rings', qty: 2 }, { id: 'melon-soda', qty: 1 }, { id: 'corn-bites', qty: 1 }, { id: 'sour-ribbons', qty: 1 }], pickup: nextSlot(), name: 'Darius', custId: 'c-darius', src: 'pres' });
       ['accepted', 'preparing', 'ready'].forEach((s) => setStatus(o.id, s, 'Präsentation'));
       commit('orders', 'club', 'stock'); Biz.open(); Biz.go('orders'); Biz.drawer('order', o.id);
-      Biz.toast(o.code + ' ist abholbereit · Darius 5/6', 'star'); await wait(1600);
-      await Biz.status(o.id, 'done'); await wait(1300);
-      Biz.close(); await wait(450); Pager.go(3);
+      if (k === '2a') { Biz.toast(o.code + ' ist abholbereit · ' + o.name + ' 5/6', 'star'); await wait(1600); await Biz.status(o.id, 'done'); await wait(1300); Biz.close(); await wait(450); Pager.go(3); }
+      else { DEMO.await = o.id; Biz.toast(o.code + ' ist abholbereit · ' + o.name + ' 5/6 – jetzt „Bezahlt & abgeholt“ tippen', 'star'); }
     }
-    if (k === 'C') {
+    if (k === '3') {
+      if (!openVoucher()) { const v = issueVoucher(S.me, 'demo-' + Date.now()); if (v) v.celebrated = true; custRef(S.me).stamps = S.settings.stampsReq; invalidateCust(); commit('club'); }
+      if (Biz.isOpen()) { Biz.close(); await wait(400); }
+      goPage('club'); await wait(560); Reward.openPicker();
+    }
+    if (k === '5') {
       const id = 'japanese-peach-soda', p = prod(id), r = reserved(id); setProd(id, { stock: r + p.min + 2 }); addLog('Präsentation: Bestand ' + p.name + ' → ' + (r + p.min + 2) + ' (Inventur)');
       commit('stock'); Biz.open(); Biz.V.pf = 'all'; Biz.V.pq = 'peach soda'; Biz.go('products'); Biz.toast(p.name + ': ' + (p.min + 2) + ' verfügbar · Mindestbestand ' + p.min, 'box'); await wait(1500);
       const o = placeOrder({ lines: [{ id, qty: 3 }, { id: 'honey-butter-chips', qty: 0 }], pickup: nextSlot(), name: 'Leon', custId: 'c-leon', src: 'pres' });
       commit('orders', 'stock'); Biz.V.pq = ''; Biz.V.pf = 'low'; Biz.render(); Biz.toast('Neue Abholung ' + o.code + ' · Mindestbestand erreicht: ' + p.name, 'alert');
     }
-    if (k === 'D') {
+    if (k === '4') {
       const id = 'melon-soda', p = prod(id), base0 = CATALOG.find((x) => x.id === id).priceInCents, np = p.priceInCents === 279 ? base0 : 279; setProd(id, { priceInCents: np }); addLog('Präsentation: Preis ' + p.name + ' ' + eur(p.priceInCents) + ' → ' + eur(np));
       commit('products', 'stock', 'cart'); if (Biz.isOpen()) { Biz.close(); await wait(400); }
       F.cat = 'all'; F.q = ''; renderCats(); gridSig = ''; renderGrid(); Pager.go(1); await wait(600);
       const el = $(`#grid .pc[data-id="${id}"]`); if (el) { el.scrollIntoView({ block: 'center', behavior: RM() ? 'auto' : 'smooth' }); await wait(450); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); sparks(el, 9); }
       toast(p.name + ' jetzt ' + eur(np) + ' (vorher ' + eur(p.priceInCents) + ')', 'tag');
     }
-    if (k === 'E') {
+    if (k === '6') {
       const old = S.settings.pct, n = old === 15 ? 10 : 15; S.settings.pct = n; addLog('Präsentation: Abholrabatt ' + old + ' % → ' + n + ' %');
       if (!S.cart.length) addMany(DOM_MIX.map((id) => ({ id, qty: 1 })));
       commit('settings', 'cart', 'products'); if (Biz.isOpen()) { Biz.close(); await wait(400); }
       openCart(1); toast('Abholrabatt jetzt ' + n + ' % ab ' + eur(S.settings.threshold), 'tag');
     }
     scDone.add(k);
-  } catch (e) { console.error(e); toast('Szenario nicht möglich: ' + (String(e.message).startsWith('stock') ? 'Bestand reicht nicht – bitte Demo zurücksetzen.' : e.message), 'info'); }
+  } catch (e) { toast('Szenario nicht möglich: ' + (String(e.message).startsWith('stock') ? 'Bestand reicht nicht – bitte Demo zurücksetzen.' : e.message), 'info'); }
   scBusy = false;
 }
 async function askReset() {
@@ -4033,7 +4738,7 @@ async function askReset() {
 }
 function resetDemo() {
   const keep = { users: S.users, session: S.session, ui: Object.assign({}, S.ui, { page: 0 }) };
-  S = Object.assign(defaults(), keep); dirty(); invalidateCust(); gridSig = ''; scDone.clear();
+  S = Object.assign(defaults(), keep); Store.del(DEMO_KEY); dirty(); invalidateCust(); gridSig = ''; scDone.clear(); DEMO.await = null;
   Object.assign(MX, { fl: ['sweet'], budget: 1500, lines: [], made: false, name: '', sub: '' });
   Object.assign(F, { cat: 'all', q: '', max: 0, country: '', sort: 'feat', inStock: false }); $('#fSort').value = 'feat';
   save();
@@ -4090,10 +4795,25 @@ function selfTest() {
     let thr2 = false; try { placeOrder({ lines: [], pickup: pk }); } catch (e) { thr2 = true; } ok('Leere Bestellung verhindert', thr2);
     setQty('melon-soda', -5); ok('Keine negativen Mengen', qtyOf('melon-soda') === 0);
     setQty('melon-soda', 999); ok('Menge ≤ verfügbarer Bestand', qtyOf('melon-soda') === avail('melon-soda'));
-    S.cart = []; custRef('c-darius').stamps = 6; ok('Prämie wählbar bei voller Karte', chooseReward('peach-rings') && S.reward === 'peach-rings' && totals().total === 0);
+    S.cart = []; const dz = custRef('c-darius'); dz.stamps = 5; S.vouchers = S.vouchers.filter((v) => v.cust !== 'c-darius');
+    ok('Ohne Gutschein keine Prämie', !chooseReward('peach-rings') && !S.reward);
+    const o5 = placeOrder({ lines: [{ id: 'chili-crunch', qty: 2 }, { id: 'melon-soda', qty: 2 }], pickup: pk, name: 'Darius', custId: 'c-darius' });
+    ['accepted', 'preparing', 'ready', 'done'].forEach((s) => setStatus(o5.id, s));
+    const vs = () => S.vouchers.filter((v) => v.cust === 'c-darius');
+    ok('5→6: genau ein Gutschein', vs().length === 1 && vs()[0].status === 'available' && dz.stamps === 6, vs().length);
+    complete(o5); setStatus(o5.id, 'done'); ok('Doppelte Bestätigung: kein zweiter Gutschein', vs().length === 1);
+    ok('Feier fällig, bis gespeichert', celebrationDue() && (celebrationDue().celebrated = true, !celebrationDue()));
+    ok('Prämie wählbar bei Gutschein', chooseReward('peach-rings') && S.reward === 'peach-rings' && totals().total === 0);
+    const tR = totals(); S.cart = [{ id: 'melon-soda', qty: 5 }]; const tR2 = totals(); ok('Prämie zählt nicht zur Rabattschwelle', tR.discount === 0 && tR2.discount === price(cartLines()).discount);
+    S.cart = [];
+    const o6 = placeOrder({ lines: [{ id: 'chili-crunch', qty: 3 }], reward: 'peach-rings', pickup: pk, name: 'Darius', custId: 'c-darius' });
+    ok('Reservierte Prämie', vs()[0].status === 'reserved' && vs()[0].order === o6.id);
+    setStatus(o6.id, 'cancelled'); ok('Storno: Prämie bleibt erhalten', vs()[0].status === 'available');
+    chooseReward('peach-rings');
     const o4 = placeOrder({ lines: [{ id: 'chili-crunch', qty: 3 }], reward: 'peach-rings', pickup: pk, name: 'Darius', custId: 'c-darius' });
     ['accepted', 'preparing', 'ready', 'done'].forEach((s) => setStatus(o4.id, s));
-    ok('Prämie eingelöst → Karte neu + Stempel', S.cust.find((c) => c.id === 'c-darius').stamps === 1 && o4.rewardUsed);
+    ok('Prämie eingelöst → Karte neu + Stempel', dz.stamps === 1 && o4.rewardUsed && vs()[0].status === 'redeemed');
+    let thr3 = false; try { placeOrder({ lines: [{ id: 'chili-crunch', qty: 1 }], reward: 'peach-rings', pickup: pk, name: 'Darius', custId: 'c-darius' }); } catch (e) { thr3 = true; } ok('Eingelöster Gutschein nicht erneut nutzbar', thr3);
     S.settings.pct = 20; ok('Reservierungen behalten ihre Preise', order('DOM-4827').totals.total === 1442);
     ok('Neue Rabattstufe wirkt auf neue Warenkörbe', price([{ qty: 1, price: 2000, dep: 0 }]).discount === 400);
     S.settings.pct = 10;
@@ -4116,14 +4836,16 @@ function init() {
   document.documentElement.classList.toggle('rm', !!S.ui.rm);
   icons();
   $('#logoMark').innerHTML = wordmark(); $('#mixBtn').innerHTML = MIXSVG;
-  wireDialogs(); Biz.wire(); wireBus(); wireClicks(); wireSync();
+  wireDialogs(); wireToast(); Biz.wire(); Reward.wire(); wireBus(); wireClicks(); wireSync(); wireVis();
   Pager.init();
   renderHome(); renderCats(); renderGrid(); renderMixCtl(); renderMix(); renderClub(); tiltCard(); renderMe(); renderHeader(); sceneParallax();
   initRouter();
-  requestAnimationFrame(() => requestAnimationFrame(() => $('#app').classList.add('ready')));
+  requestAnimationFrame(() => requestAnimationFrame(() => { $('#app').classList.add('ready'); Hint.init(); }));
+  setTimeout(() => FX.probe(), 1400);
+  setTimeout(() => Reward.checkDue(), 1800);
   if (!Store.ok()) setTimeout(() => toast('Speicher nicht verfügbar – die Demo läuft nur in diesem Tab.', 'info'), 900);
   save();
-  window.DD = { get S() { return S; }, price, totals, products, prod, avail, reserved, lowList, placeOrder, setStatus, go: (i, o) => Pager.go(i, o), page: () => Pager.cur(), pos: () => Pager.pos(), busy: () => Pager.busy(), selfTest, kpis: (p, c) => kpis(range(p, c)), checkCode: (c) => Biz.checkCode(c), reset: resetDemo, scenario: runScenario, biz: Biz, version: VERSION, storage: () => Store.ok() };
+  window.DD = { get S() { return S; }, price, totals, products, prod, avail, reserved, lowList, placeOrder, setStatus, go: (i, o) => Pager.go(i, o), page: () => Pager.cur(), pos: () => Pager.pos(), busy: () => Pager.busy(), selfTest, kpis: (p, c) => kpis(range(p, c)), checkCode: (c) => Biz.checkCode(c), reset: resetDemo, scenario: runScenario, biz: Biz, version: VERSION, storage: () => Store.ok(), reward: Reward, quality: () => FX.tier(), rewardState, vouchers: () => S.vouchers.slice(), endDemo, lazyDirty: () => [...LZ.dirty] };
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 

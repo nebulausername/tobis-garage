@@ -65,7 +65,8 @@ const Biz = (() => {
     return `<div class="bz-h"><div><h2>Guten Tag, Erfurt.</h2><p>Hier ist dein Geschäft im Überblick.</p></div><span class="bz-flag">${ICON.info.replace('<svg', '<svg width="14" height="14"')}Demodaten · Beispielgeschäft</span></div>
       <div class="periods" role="group" aria-label="Zeitraum">${PERIODS.map(([id, l]) => `<button type="button" data-per="${id}" aria-pressed="${V.period === id}">${l}</button>`).join('')}</div>
       ${V.period === 'custom' ? `<div class="custom-range"><label>Von <input class="b-inp" type="date" id="crA" min="${iso(GEN.days - 1)}" max="${iso(0)}" value="${iso(R.b)}"></label><label>Bis <input class="b-inp" type="date" id="crB" min="${iso(GEN.days - 1)}" max="${iso(0)}" value="${iso(R.a)}"></label><span style="color:var(--b-mut)">${R.b - R.a + 1} Tage · Vergleich mit den ${R.b - R.a + 1} Tagen davor</span></div>` : ''}
-      ${low.length ? `<button class="alert" type="button" data-bz-low>${ICON.alert}<span>${low.length} Produkte erreichen ihren Mindestbestand.</span><em>Anzeigen</em></button>` : ''}
+      ${todayPanel(low)}
+      <h3 class="bz-sec">Zeitraum: ${R.label}</h3>
       <div class="bk">
         ${card('euro', 'Umsatz', Math.round(k.revenue / 100).toLocaleString('de-DE') + ' €', delta(k.revenue, p.revenue))}
         ${card('receipt', 'Bestellungen', num(k.orders), delta(k.orders, p.orders))}
@@ -88,6 +89,21 @@ const Biz = (() => {
         <section class="bcard"><h3>Kundschaft <small>${num(k.uniq)} Kund:innen</small></h3>${ring(k.returning, '#6236E8', pct(k.returning), 'kommen im Zeitraum mehrfach')}<div style="height:12px"></div>${ring(k.memOrders / Math.max(1, k.orders), '#D91E3A', pct(k.memOrders / Math.max(1, k.orders)), 'der Bestellungen von Club-Mitgliedern · ' + num(k.rewards) + ' Prämien')}</section>
       </div>
       <p style="font-size:.78rem;color:var(--b-mut)">Alle Kennzahlen werden live aus einem reproduzierbaren Beispieldatensatz (180 Tage) plus den Bestellungen dieser Demo berechnet. Keine echten Geschäftszahlen.</p>`;
+  }
+  /* Heute im Überblick + Als Nächstes zu erledigen – alles aus echten Demo-Zuständen berechnet */
+  function todayPanel(low) {
+    const t = kpis(range('today')), open = S.orders.filter((o) => OPEN.includes(o.status)), ready = open.filter((o) => o.status === 'ready').length;
+    const nNew = S.orders.filter((o) => o.status === 'new').length, nSoon = S.orders.filter(dueSoon).length, nRw = S.vouchers.filter((v) => v.status === 'reserved').length + S.vouchers.filter((v) => v.status === 'available').length;
+    const tile = (ic, l, v, sub) => `<div class="td-k"><small>${ICON[ic]}${l}</small><b>${v}</b>${sub ? `<em>${sub}</em>` : ''}</div>`;
+    const todo = [
+      nNew && [`${nNew} neue Bestellung${nNew > 1 ? 'en' : ''}`, 'annehmen', 'receipt', 'new'],
+      nSoon && [`${nSoon} Abholung${nSoon > 1 ? 'en' : ''} in den nächsten 20 Min.`, 'vorbereiten', 'clock', 'soon'],
+      low.length && [`${low.length} Produkt${low.length > 1 ? 'e' : ''} mit niedrigem Bestand`, 'nachbestellen', 'alert', 'low'],
+      nRw && [`${nRw} wartende Prämie${nRw > 1 ? 'n' : ''}`, 'ansehen', 'gift', 'reward']
+    ].filter(Boolean);
+    return `<section class="bcard today"><h3>Heute im Überblick <small>${new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</small></h3>
+      <div class="td-grid">${tile('euro', 'Tagesumsatz', eur(t.revenue))}${tile('receipt', 'Aktive Bestellungen', open.length)}${tile('bag', 'Abholbereit', ready)}${tile('bag', 'Ø Warenkorb', t.orders ? eur(t.avg) : '—')}${tile('users', 'Neue Club-Mitglieder', t.fresh)}${tile('star', 'Stempel heute', t.stamps)}</div></section>
+      <section class="bcard next"><h3>Als Nächstes zu erledigen</h3>${todo.length ? `<div class="nx-list">${todo.map(([txt, act, ic, k]) => `<button type="button" class="nx" data-nx="${k}"><i>${ICON[ic] || ICON.info}</i><span>${txt}</span><em>${act}${ICON.chevR}</em></button>`).join('')}</div>` : '<p class="nx-empty">Alles erledigt – nichts Dringendes offen.</p>'}</section>`;
   }
   function chartSVG(s, c) {
     const W = 640, H = 230, L = 50, Rr = 8, T = 12, B = 26, n = s.length;
@@ -127,7 +143,14 @@ const Biz = (() => {
   /* ==========================================================================
      BESTELLUNGEN
      ========================================================================== */
-  const OF = [['open', 'Offen', (o) => OPEN.includes(o.status)], ['new', 'Neu', (o) => o.status === 'new'], ['accepted', 'Angenommen', (o) => o.status === 'accepted'], ['preparing', 'In Vorbereitung', (o) => o.status === 'preparing'], ['ready', 'Abholbereit', (o) => o.status === 'ready'], ['done', 'Abgeschlossen', (o) => o.status === 'done'], ['cancelled', 'Storniert', (o) => o.status === 'cancelled'], ['all', 'Alle', () => true]];
+  const OF = [['open', 'Offen', (o) => OPEN.includes(o.status)], ['new', 'Neu', (o) => o.status === 'new'], ['accepted', 'Angenommen', (o) => o.status === 'accepted'], ['preparing', 'In Vorbereitung', (o) => o.status === 'preparing'], ['ready', 'Abholbereit', (o) => o.status === 'ready'], ['done', 'Abgeschlossen', (o) => o.status === 'done'], ['cancelled', 'Storniert', (o) => o.status === 'cancelled'], ['all', 'Alle', () => true], ['soon', 'Bald fällig', (o) => dueSoon(o)], ['reward', 'Mit Prämie', (o) => !!o.reward && OPEN.includes(o.status)]];
+  /* offene Abholung in den nächsten 20 Minuten (oder überfällig, heute) */
+  function dueSoon(o) {
+    if (!OPEN.includes(o.status) || !o.pickup || o.pickup.date !== todayISO()) return false;
+    const [h, m] = String(o.pickup.time || '').split(':').map(Number); if (!Number.isFinite(h)) return false;
+    const d = new Date(), now = d.getHours() * 60 + d.getMinutes(), t = h * 60 + (m || 0);
+    return t - now <= 20;
+  }
   function acts(o, compact) {
     const A = { new: [['accepted', 'Annehmen', 'pri']], accepted: [['preparing', 'Vorbereitung starten', 'pri']], preparing: [['ready', 'Abholbereit', 'ok']], ready: [['check', 'Code prüfen', 'dark'], ['done', 'Bezahlt & abgeholt', 'ok']] }[o.status] || [];
     const b = A.map(([s, l, c]) => s === 'check' ? `<button class="bbtn ${c}" type="button" data-ocheck="${o.id}">${ICON.qr}${l}</button>` : `<button class="bbtn ${c}" type="button" data-os="${o.id}|${s}">${s === 'done' ? ICON.check : ''}${l}</button>`).join('');
@@ -174,9 +197,11 @@ const Biz = (() => {
   async function status(id, s) {
     const o = order(id); if (!o) return;
     if (s === 'cancelled') { const k = await confirmDlg({ title: o.code + ' stornieren?', html: `<p>Die Reservierung wird freigegeben, der Bestand steht sofort wieder zur Verfügung.</p>`, actions: [{ k: 'y', label: 'Stornieren', cls: 'btn-p' }, { k: 'n', label: 'Abbrechen', cls: 'btn-g' }] }); if (k !== 'y') return; }
+    const el0 = $('#oc-' + id), r0 = el0 && !RM() ? el0.getBoundingClientRect() : null;
     const r = setStatus(id, s);
     if (!r.ok) { bzToast(r.why === 'same' ? 'Bereits erledigt.' : 'Dieser Schritt ist für ' + o.code + ' nicht mehr möglich.', 'info'); render(); return; }
     invalidateCust(); commit('orders', 'stock', 'club');
+    if (r0) requestAnimationFrame(() => requestAnimationFrame(() => { const n = $('#oc-' + id); if (!n) return; const r1 = n.getBoundingClientRect(), dx = r0.left - r1.left, dy = r0.top - r1.top; n.classList.add('moved'); if (Math.abs(dx) + Math.abs(dy) > 2) n.animate([{ transform: `translate3d(${dx}px,${dy}px,0)` }, { transform: 'none' }], { duration: 360, easing: 'cubic-bezier(.22,1,.36,1)' }); setTimeout(() => n.classList.remove('moved'), 1200); }));
     bzToast(o.code + ' · ' + STATUS[s] + (r.stamped ? ' · Stempel vergeben' : ''), s === 'cancelled' ? 'info' : 'check');
     if (s === 'ready' && o.cust === S.me && S.ui.notify) toast('Deine Tüte ' + o.code + ' ist abholbereit!', 'bag');
   }
@@ -307,7 +332,9 @@ const Biz = (() => {
     if (nv === c.stamps) return;
     const k = await confirmDlg({ title: 'Stempel anpassen?', html: `<p>${esc(c.name)}: ${c.stamps} → <b>${nv}</b> von ${req} Stempeln. Die Änderung wird protokolliert.</p>`, actions: [{ k: 'y', label: 'Bestätigen', cls: 'btn-k' }, { k: 'n', label: 'Abbrechen', cls: 'btn-g' }] });
     if (k !== 'y') return;
-    const ref = custRef(id); ref.stamps = nv; logCust(id, 'Stempel manuell ' + (d > 0 ? '+1' : '−1') + ' → ' + nv + '/' + req);
+    const ref = custRef(id); const before = ref.stamps; ref.stamps = nv; logCust(id, 'Stempel manuell ' + (d > 0 ? '+1' : '−1') + ' → ' + nv + '/' + req);
+    if (before < req && nv >= req) issueVoucher(id, 'adj-' + Date.now().toString(36));
+    if (before >= req && nv < req) { const v = openVoucher(id); if (v) { S.vouchers = S.vouchers.filter((x) => x !== v); if (id === S.me) S.reward = null; logCust(id, 'Offener Gutschein ' + v.id + ' zurückgezogen'); } }
     invalidateCust(); commit('club'); bzToast(c.name + ': ' + nv + '/' + req + ' Stempel');
   }
   async function redeem(id) {
@@ -315,6 +342,7 @@ const Biz = (() => {
     const k = await confirmDlg({ title: 'Prämie einlösen?', html: `<p>${esc(c.name)} erhält einen Gratis-Snack bis ${eur(S.settings.rewardMax)}. Die Stempelkarte startet danach wieder bei 0.</p>`, actions: [{ k: 'y', label: 'Einlösen', cls: 'btn-k' }, { k: 'n', label: 'Abbrechen', cls: 'btn-g' }] });
     if (k !== 'y') return;
     const ref = custRef(id); if (ref.stamps < S.settings.stampsReq) return; ref.stamps = 0; ref.rewards = (ref.rewards || 0) + 1;
+    const v = openVoucher(id); if (v) { v.status = 'redeemed'; v.redeemedAt = Date.now(); v.instore = true; }
     if (id === S.me && S.reward) S.reward = null;
     logCust(id, 'Prämie im Laden eingelöst'); invalidateCust(); commit('club', 'cart'); bzToast('Prämie für ' + c.name + ' eingelöst.', 'gift');
   }
@@ -394,6 +422,7 @@ const Biz = (() => {
       if (c('#bzBell')) return notifs();
       if ((b = c('[data-per]'))) { V.period = b.dataset.per; if (V.period === 'custom' && !V.custom) V.custom = { a: 0, b: 13 }; return render(); }
       if (c('#bzCmp')) { V.cmp = !V.cmp; return render(); }
+      if ((b = c('[data-nx]'))) { const k = b.dataset.nx; if (k === 'low') { V.page = 'products'; V.pf = 'low'; closeDrawer(); render(); body().scrollTop = 0; return; } V.page = 'orders'; V.of = k; if (V.ov === 'kanban') V.ov = 'cards'; closeDrawer(); render(); body().scrollTop = 0; return; }
       if (c('[data-bz-low]')) { V.page = 'products'; V.pf = 'low'; closeDrawer(); render(); body().scrollTop = 0; return; }
       if ((b = c('[data-ov]'))) { V.ov = b.dataset.ov; return render(); }
       if ((b = c('[data-of]'))) { V.of = b.dataset.of; return render(); }

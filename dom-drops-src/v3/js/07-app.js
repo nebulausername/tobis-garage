@@ -9,8 +9,28 @@ function keepFocus(root, fn) {
   fn();
   if (sel) { const n = root.querySelector(sel); if (n) n.focus({ preventScroll: true }); }
 }
-const renderMeK = () => keepFocus($('#pg-profil'), renderMe);
-const renderClubK = () => keepFocus($('#pg-club'), renderClub);
+/* Lazy: Seiten außerhalb der Sichtweite (aktuelle ±1) werden erst im Leerlauf oder beim Hinwechseln neu gezeichnet.
+   So kostet ein Plus-Klick im Shop keine Club-/Profil-Neuaufbauten. */
+const LZ = { dirty: new Set(), idle: 0 };
+const ric = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 900 }) : (f) => setTimeout(f, 300);
+function lazy(i, fn) {
+  return () => {
+    const c = Pager.cur(), t = Pager.target ? Pager.target() : c;
+    if (Math.abs(i - c) <= 1 || Math.abs(i - t) <= 1) { LZ.dirty.delete(i); fn(); return; }
+    LZ.dirty.add(i);
+    if (!LZ.idle) LZ.idle = ric(() => { LZ.idle = 0; flushLazy(true); });
+  };
+}
+const LZF = {};
+function flushLazy(all) {
+  const c = Pager.cur();
+  [...LZ.dirty].forEach((i) => { if (all || Math.abs(i - c) <= 1) { LZ.dirty.delete(i); if (LZF[i]) LZF[i](); } });
+}
+const renderMeK0 = () => keepFocus($('#pg-profil'), renderMe);
+const renderClubK0 = () => keepFocus($('#pg-club'), renderClub);
+LZF[4] = renderMeK0; LZF[3] = renderClubK0;
+const renderMeK = lazy(4, renderMeK0);
+const renderClubK = lazy(3, renderClubK0);
 
 /* ---------- Abos auf den Event-Bus ---------- */
 function wireBus() {
@@ -25,10 +45,29 @@ function wireBus() {
   on('products', () => { dirty(); gridSig = ''; renderGrid(); renderHome(); });
   on('settings', () => { renderSticker(); renderHeader(); if ($('#dlgCart').open) renderCart(); renderMeK(); renderClubK(); if (MX.made) renderMix(); });
   on('settings', bizR);
-  on('club', () => { renderClubK(); renderMeK(); setTimeout(stampWhenVisible, 120); });
+  on('club', () => { renderClubK(); renderMeK(); setTimeout(() => Reward.checkDue(), 140); });
   on('club', bizR);
   on('user', () => { renderMeK(); renderClubK(); });
-  on('page', () => { if (Pager.cur() > 0 && !S.ui.hintSeen) { S.ui.hintSeen = true; save(); $('#swipeHint').hidden = true; } setTimeout(stampWhenVisible, 80); });
+  on('page', () => { flushLazy(false); if (Pager.cur() > 0 && !S.ui.hintSeen) { S.ui.hintSeen = true; save(); Hint.compact(); } setTimeout(stampWhenVisible, 80); });
+  on('orders', demoWatch);
+}
+
+/* ---------- Swipe-Hinweis auf Entdecken ---------- */
+const Hint = (() => {
+  let t1 = 0;
+  const el = () => $('#swipeHint');
+  function init() {
+    const h = el(); if (!h) return;
+    h.classList.toggle('compact', !!S.ui.hintSeen);
+    clearTimeout(t1);
+    t1 = setTimeout(() => { h.classList.add('in'); if (!S.ui.hintSeen && !RM()) h.classList.add('demo'); }, RM() ? 0 : 900);
+  }
+  function compact() { const h = el(); if (h) { h.classList.remove('demo'); h.classList.add('compact'); } }
+  return { init, compact };
+})();
+/* Unsichtbarer Tab: Animationen & Canvas pausieren */
+function wireVis() {
+  document.addEventListener('visibilitychange', () => document.documentElement.classList.toggle('paused', document.visibilityState !== 'visible'));
 }
 
 /* ---------- Klicks (Event-Delegation) ---------- */
@@ -46,10 +85,10 @@ function wireClicks() {
     if ((b = c('[data-sopen]'))) { remember($('#sq').value); const id = b.dataset.sopen; closeDlg($('#dlgSearch'), () => openProduct(id)); return; }
     if ((b = c('[data-open]'))) { const id = b.dataset.open; if (c('#dlgFav')) { closeDlg($('#dlgFav'), () => openProduct(id)); return; } openProduct(id, b); return; }
     if ((b = c('[data-rel]'))) { openProduct(b.dataset.rel); return; }
-    if ((b = c('[data-add]'))) { const id = b.dataset.add, p = prod(id); if (add(id)) { fly(b, p); announce(p.name + ' in der Tüte'); } return; }
+    if ((b = c('[data-add]'))) { const id = b.dataset.add, p = prod(id); if (add(id)) { fly(b, p); toast('Zur Tüte hinzugefügt · ' + p.name, 'bag', { label: 'Ansehen', fn: () => openCart(1) }); } return; }
     if ((b = c('[data-inc]'))) { const id = b.dataset.inc, p = prod(id), q = qtyOf(id); if (add(id)) { if (b.closest('.pc')) fly(b, p); announce(q ? p.name + ': ' + (q + 1) + ' Stück' : p.name + ' in der Tüte'); } return; }
-    if ((b = c('[data-dec]'))) { const id = b.dataset.dec, p = prod(id), q = qtyOf(id); if (q > 0) { setQty(id, q - 1); announce(q - 1 ? p.name + ': ' + (q - 1) + ' Stück' : p.name + ' entfernt'); } return; }
-    if ((b = c('[data-fav]'))) { const added = toggleFav(b.dataset.fav); const p = prod(b.dataset.fav); $$(`[data-fav="${b.dataset.fav}"]`).forEach((x) => x.setAttribute('aria-pressed', String(added))); toast(added ? p.name + ' gemerkt' : p.name + ' aus Favoriten entfernt', 'heart'); return; }
+    if ((b = c('[data-dec]'))) { const id = b.dataset.dec, p = prod(id), q = qtyOf(id); if (q > 0) { setQty(id, q - 1); if (q - 1) announce(p.name + ': ' + (q - 1) + ' Stück'); else toast('Artikel entfernt · ' + p.name, 'trash', { label: 'Rückgängig', fn: () => { if (!qtyOf(id)) { add(id, q); announce(p.name + ' wieder in der Tüte'); } } }); } return; }
+    if ((b = c('[data-fav]'))) { const added = toggleFav(b.dataset.fav); const p = prod(b.dataset.fav); $$(`[data-fav="${b.dataset.fav}"]`).forEach((x) => x.setAttribute('aria-pressed', String(added))); if (added && !RM()) { b.classList.remove('fav-pop'); void b.offsetWidth; b.classList.add('fav-pop'); sparks(b, 3); } toast(added ? p.name + ' gemerkt' : p.name + ' aus Favoriten entfernt', 'heart'); return; }
     if ((b = c('[data-cat]'))) { if (F.cat === b.dataset.cat) return; F.cat = b.dataset.cat; $$('[data-cat]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); b.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: RM() ? 'auto' : 'smooth' }); renderGrid(true); return; }
     if ((b = c('#btnSearch, #shopSearch'))) { openSearch(b); return; }
     if (c('#btnBag') || c('[data-bag]')) { if ($('#dlgBiz').open) return; $$('dialog[open]').forEach((d) => d.id !== 'dlgCart' && closeDlg(d)); openCart(1); return; }
@@ -69,18 +108,19 @@ function wireClicks() {
     if (c('#mxGo')) { if (!MX.fl.length) { toast('Wähl mindestens einen Geschmack.', 'info'); return; } buildMix(); renderMix(); if (!mixLines().length) toast('Für dieses Budget passt gerade nichts – erhöhe es ein wenig.', 'info'); else { const r = $('#mxRes'); if (r && !desk()) r.scrollIntoView({ block: 'nearest', behavior: RM() ? 'auto' : 'smooth' }); announce('Mix erstellt: ' + MX.name + ', ' + eur(mixTot().total)); } return; }
     if ((b = c('[data-mx]'))) { const [k, i] = b.dataset.mx.split('|'); mixEdit(k, int(i)); const n = $(`[data-mx="${b.dataset.mx}"]`); if (n) n.focus({ preventScroll: true }); return; }
     if (c('#mxAgain')) { buildMix(); renderMix(); return; }
-    if (c('#mxSave')) { if (S.mixes.length >= 8) S.mixes.pop(); S.mixes.unshift({ name: MX.name, sub: MX.sub, budget: MX.budget, fl: MX.fl.slice(), lines: MX.lines.map((l) => ({ id: l.id, qty: l.qty })), at: Date.now() }); commit('mixes'); renderSaved(); toast('„' + MX.name + '“ gespeichert', 'save'); return; }
+    if (c('#mxSave')) { if (S.mixes.length >= 8) S.mixes.pop(); S.mixes.unshift({ name: MX.name, sub: MX.sub, budget: MX.budget, fl: MX.fl.slice(), lines: MX.lines.map((l) => ({ id: l.id, qty: l.qty })), at: Date.now() }); commit('mixes'); renderSaved(); toast('Mix gespeichert · „' + MX.name + '“', 'save'); return; }
     if (c('#mxTake')) { const L = mixLines(); if (!L.length) return; const miss = addMany(L.map((l) => ({ id: l.id, qty: l.qty }))); toast(miss ? 'Mix übernommen – ' + miss + ' Teil(e) nicht verfügbar.' : MX.name + ' ist in deiner Tüte.', 'bag'); bump(); setTimeout(() => openCart(1), RM() ? 0 : 300); return; }
     if ((b = c('[data-mload]'))) { const m = S.mixes[int(b.dataset.mload)]; if (!m) return; Object.assign(MX, { budget: m.budget, fl: m.fl || MX.fl, lines: m.lines.filter((l) => prod(l.id)).map((l) => ({ id: l.id, qty: l.qty, lock: false })), made: true, name: m.name, sub: m.sub || '' }); renderMixCtl(); renderMix(); toast('„' + m.name + '“ geladen', 'save'); return; }
     if ((b = c('[data-mdel]'))) { S.mixes.splice(int(b.dataset.mdel), 1); commit('mixes'); renderSaved(); renderMeK(); return; }
     /* Club & Profil */
+    if (c('[data-rw-open]')) { if (c('#dlgCart')) closeDlg($('#dlgCart'), () => Reward.openPicker()); else Reward.openPicker(); return; }
     if ((b = c('[data-rw]'))) { const ok = chooseReward(b.dataset.rw); if (ok) toast(S.reward ? prod(S.reward).name + ' kommt gratis in deine Tüte.' : 'Prämie entfernt.', 'gift'); return; }
     if ((b = c('[data-reorder]'))) { const miss = reorder(b.dataset.reorder); toast(miss ? 'In der Tüte – ' + miss + ' Teil(e) gerade nicht verfügbar.' : 'Alles wieder in der Tüte.', 'bag'); if (!$('#dlgCart').open) openCart(1); else { CO.step = 1; renderCart(); } return; }
     if ((b = c('[data-vote]'))) { S.votes[POLL.id] = S.votes[POLL.id] === b.dataset.vote ? undefined : b.dataset.vote; commit('vote'); renderVote(); const n = $(`[data-vote="${b.dataset.vote}"]`); if (n) n.focus({ preventScroll: true }); return; }
     if ((b = c('[data-ticket]'))) { $$('dialog[open]').forEach((d) => d.id !== 'dlgCart' && closeDlg(d)); openCart(4, b.dataset.ticket); return; }
     if ((b = c('[data-ocancel]'))) { customerCancel(b.dataset.ocancel); return; }
     if (c('[data-open-loc]')) { renderLoc(); openDlg($('#dlgLoc')); return; }
-    if ((b = c('[data-uset]'))) { const k = b.dataset.uset; S.ui[k] = !S.ui[k]; save(); b.setAttribute('aria-checked', String(S.ui[k])); if (k === 'rm') document.documentElement.classList.toggle('rm', S.ui.rm); return; }
+    if ((b = c('[data-uset]'))) { const k = b.dataset.uset; S.ui[k] = !S.ui[k]; save(); b.setAttribute('aria-checked', String(S.ui[k])); if (k === 'rm') document.documentElement.classList.toggle('rm', S.ui.rm); if (k === 'haptic' && S.ui.haptic && navigator.vibrate) navigator.vibrate(12); return; }
     if (c('#meLogin')) { openAuth('login', () => Pager.go(4)); return; }
     if (c('#meLogout')) { S.session = null; commit('user'); toast('Abgemeldet – das Demo-Profil bleibt erhalten.', 'logout'); return; }
     /* Checkout */
@@ -88,7 +128,7 @@ function wireClicks() {
     if ((b = c('[data-day]'))) { CO.day = int(b.dataset.day); CO.time = null; renderCart(); const n = $(`[data-day="${CO.day}"]`); if (n) n.focus({ preventScroll: true }); return; }
     if ((b = c('[data-slot]'))) { CO.time = b.dataset.slot; $$('[data-slot]').forEach((x) => x.setAttribute('aria-checked', String(x === b))); const t = $('#toSum'); if (t) t.disabled = !(CO.time && CO.name.trim()); return; }
     if ((b = c('#reserve'))) { doReserve(b); return; }
-    if (c('[data-clear]')) { confirmDlg({ title: 'Tüte leeren?', html: '<p>Alle Produkte werden aus der Tüte entfernt.</p>', actions: [{ k: 'y', label: 'Leeren', cls: 'btn-p' }, { k: 'n', label: 'Abbrechen', cls: 'btn-g' }] }).then((k) => { if (k === 'y') { S.cart = []; S.reward = null; commit('cart', 'club'); toast('Tüte geleert.', 'trash'); } }); return; }
+    if (c('[data-clear]')) { confirmDlg({ title: 'Tüte leeren?', html: '<p>Alle Produkte werden aus der Tüte entfernt.</p>', actions: [{ k: 'y', label: 'Leeren', cls: 'btn-p' }, { k: 'n', label: 'Abbrechen', cls: 'btn-g' }] }).then((k) => { if (k === 'y') { const bk = S.cart.map((l) => ({ id: l.id, qty: l.qty })), rw = S.reward; S.cart = []; S.reward = null; commit('cart', 'club'); toast('Tüte geleert.', 'trash', { label: 'Rückgängig', fn: () => { if (S.cart.length) return; addMany(bk); if (rw && openVoucher()) chooseReward(rw); commit('cart', 'club'); } }); } }); return; }
     /* Suche */
     if ((b = c('[data-sq]'))) { $('#sq').value = b.dataset.sq; renderSearch(); $('#sq').focus({ preventScroll: true }); return; }
     if (c('[data-sclear]')) { S.searchHist = []; save(); renderSearch(); $('#sq').focus({ preventScroll: true }); return; }
@@ -98,6 +138,7 @@ function wireClicks() {
     if (c('[data-pres]')) { openPres(); return; }
     if (c('[data-reset]')) { askReset(); return; }
     if ((b = c('[data-sc]'))) { runScenario(b.dataset.sc); return; }
+    if (c('[data-demo-end]')) { endDemo(); return; }
     /* Anmeldung */
     if ((b = c('[data-switch]'))) { setMode(b.dataset.switch); return; }
     if ((b = c('[data-eye]'))) { const i = $('#' + b.dataset.eye), sh = i.type === 'password'; i.type = sh ? 'text' : 'password'; b.setAttribute('aria-pressed', String(sh)); b.setAttribute('aria-label', sh ? 'Passwort verbergen' : 'Passwort anzeigen'); return; }
@@ -138,18 +179,52 @@ function applySearch(q) {
    PRÄSENTATIONSMODUS · reproduzierbare Szenarien
    ========================================================================== */
 const SC = [
-  ['A', 'Neue Bestellung', 'Eine neue Abholung erscheint live im Händler-Dashboard.'],
-  ['B', 'Sechster Stempel', 'Kunde bei 5/6 holt ab → Stempel → Prämie freigeschaltet.'],
-  ['C', 'Mindestbestand', 'Niedriger Bestand, eine Bestellung reserviert – Warnung erscheint.'],
-  ['D', 'Preisänderung', 'Neuer Preis ist sofort im Shop sichtbar.'],
-  ['E', 'Rabattänderung', 'Neue Rabattstufe wirkt direkt im Warenkorb.']
+  ['1', 'Neue Bestellung simulieren', 'Eine Abholung erscheint live im Dashboard – Zähler, Karte, Reservierung.'],
+  ['2', 'Sechsten Stempel erleben', 'Darius steht auf 5/6. Du bestätigst die Abholung – dann startet die Feier.'],
+  ['3', 'Gratis-Snack einlösen', 'Prämie wählen → als eigene Position in die Tüte → reservieren.'],
+  ['4', 'Produktpreis live ändern', 'Neuer Preis ist sofort im Shop sichtbar.'],
+  ['5', 'Lagerwarnung demonstrieren', 'Bestellung reserviert Bestand – Mindestbestand-Warnung erscheint.'],
+  ['6', 'Rabattaktion erstellen', 'Neue Abholrabatt-Stufe wirkt direkt im Warenkorb.']
 ];
+const SC_ALIAS = { A: '1', B: '2a', C: '5', D: '4', E: '6' };
 const scDone = new Set();
+const DEMO_KEY = KEY + '.demo';
+/* Live-Demo: Ausgangslage sichern – alle Szenarien laufen auf einer Kopie, „Beenden“ stellt sie wieder her */
+function startDemo() {
+  if (S.demo) return;
+  const snap = JSON.parse(JSON.stringify(S)); snap.demo = null;
+  Store.set(DEMO_KEY, snap); S.demo = { at: Date.now() }; save();
+}
+function restoreDemo(end) {
+  const snap = Store.get(DEMO_KEY); if (!snap) return false;
+  const keepUi = Object.assign({}, S.ui);
+  S = validate(snap); S.ui = Object.assign(S.ui, { page: keepUi.page, rm: keepUi.rm, haptic: keepUi.haptic, hintSeen: keepUi.hintSeen });
+  if (!end) S.demo = { at: Date.now() }; else Store.del(DEMO_KEY);
+  dirty(); invalidateCust(); gridSig = ''; scDone.clear(); DEMO.await = null;
+  save(); if (Biz.isOpen()) Biz.close(); renderAll();
+  return true;
+}
+function endDemo() {
+  closeDlg($('#dlgPres'));
+  if (restoreDemo(true)) toast('Live-Demo beendet · Ausgangsdaten wiederhergestellt.', 'refresh'); else { S.demo = null; save(); }
+}
 function openPres() {
-  $('#presBody').innerHTML = `<div class="sc-list">${SC.map(([k, t, s]) => `<button class="sc${scDone.has(k) ? ' done' : ''}" type="button" data-sc="${k}"><i>${k}</i><span><b>${t}</b><small>${s}</small></span>${ICON.play}</button>`).join('')}
-    <button class="sc" type="button" data-sc="R"><i style="background:#FFB4C0">${ICON.refresh.replace('<svg', '<svg width="20" height="20"')}</i><span><b>Demo in Ausgangszustand zurücksetzen</b><small>Bestellungen, Bestand, Stempel, Preise und Einstellungen auf Start.</small></span>${ICON.chevR}</button></div>
-    <p class="pres-note">Empfohlene Reihenfolge: zurücksetzen → A → B → C → D → E. Jedes Szenario ist nach einem Reset reproduzierbar. Alles läuft lokal in diesem Browser.</p>`;
+  startDemo();
+  $('#presTitle').textContent = 'Live-Demo';
+  $('#presBody').innerHTML = `<p class="pres-live"><i></i>Live-Demo läuft · Änderungen betreffen nur die Demo-Kopie</p><div class="sc-list">${SC.map(([k, t, s]) => `<button class="sc${scDone.has(k) ? ' done' : ''}" type="button" data-sc="${k}"><i>${k}</i><span><b>${t}</b><small>${s}</small></span>${ICON.play}</button>`).join('')}
+    <button class="sc sc-alt" type="button" data-sc="X"><i>${SPARK4}</i><span><b>Celebration erneut ansehen</b><small>Spielt nur die Animation – keine Stempel, keine Prämie.</small></span>${ICON.play}</button>
+    <button class="sc sc-alt" type="button" data-sc="R"><i style="background:#FFB4C0">${ICON.refresh.replace('<svg', '<svg width="20" height="20"')}</i><span><b>Demo-Daten zurücksetzen</b><small>Stellt den Stand vom Demo-Start wieder her.</small></span>${ICON.chevR}</button></div>
+    <div class="pres-foot"><button class="btn btn-g btn-wide" type="button" data-demo-end>Live-Demo beenden</button></div>
+    <p class="pres-note">Empfohlen: 1 → 2 → 3 → 4 → 5 → 6. Alles läuft lokal in diesem Browser – keine echten Bestellungen, keine Kundendaten.</p>`;
   openDlg($('#dlgPres'));
+}
+const DEMO = { await: null };
+function demoWatch() {
+  if (!DEMO.await) return; const o = order(DEMO.await); if (!o) { DEMO.await = null; return; }
+  if (o.status === 'cancelled') { DEMO.await = null; return; }
+  if (o.status !== 'done') return;
+  DEMO.await = null;
+  setTimeout(() => { if (Biz.isOpen()) Biz.close(); setTimeout(() => goPage('club'), RM() ? 0 : 420); }, RM() ? 0 : 900);
 }
 const wait = (ms) => new Promise((r) => setTimeout(r, RM() ? Math.min(ms, 60) : ms));
 function nextSlot() { const d = dayInfo(0); return d.slots.length ? { date: d.date, time: d.slots[0], label: 'Heute ' + d.slots[0] } : (() => { const m = dayInfo(1); return { date: m.date, time: m.slots[0] || '12:00', label: 'Morgen ' + (m.slots[0] || '12:00') }; })(); }
@@ -158,42 +233,50 @@ async function runScenario(k) {
   if (scBusy) return; scBusy = true;
   try {
     closeDlg($('#dlgPres')); await wait(260);
-    if (k === 'R') { scBusy = false; askReset(); return; }
-    if (k === 'A') {
+    k = SC_ALIAS[k] || k;
+    if (k === 'R') { if (restoreDemo(false)) toast('Demo-Daten zurückgesetzt.', 'refresh'); else { scBusy = false; askReset(); return; } }
+    if (k === 'X') { if (Biz.isOpen()) { Biz.close(); await wait(400); } Reward.play({ replay: true }); }
+    if (k === '1') {
       const o = placeOrder({ lines: [{ id: 'melon-soda', qty: 2 }, { id: 'sour-ribbons', qty: 1 }, { id: 'berry-clouds', qty: 1 }, { id: 'chili-crunch', qty: 1 }], pickup: nextSlot(), name: 'Jonas', custId: 'g-1004', src: 'pres', code: order('DOM-5842') ? undefined : 'DOM-5842' });
       commit('orders', 'stock'); Biz.open(); Biz.V.of = 'open'; Biz.V.ov = 'cards'; Biz.V.hit = o.id; Biz.go('orders'); Biz.V.hit = o.id; Biz.render();
       await wait(350); Biz.toast('Neue Abholung · ' + o.code, 'bell'); const el = $('#oc-' + o.id); if (el) { el.classList.add('flash'); el.scrollIntoView({ block: 'center', behavior: RM() ? 'auto' : 'smooth' }); }
     }
-    if (k === 'B') {
-      const d = custRef('c-darius'); d.stamps = 5; addLog('Präsentation: Darius auf 5/6 gesetzt'); S.reward = null; invalidateCust();
+    if (k === '2' || k === '2a') {
+      const d = custRef(S.me); d.stamps = 5; S.reward = null;
+      S.vouchers.filter((v) => v.cust === S.me && v.status !== 'redeemed').forEach((v) => { v.status = 'redeemed'; v.src = v.src + '·demo'; });
+      S.cart = S.cart.filter(() => true); addLog('Live-Demo: ' + d.name + ' auf 5/6 gesetzt'); invalidateCust();
       const o = placeOrder({ lines: [{ id: 'peach-rings', qty: 2 }, { id: 'melon-soda', qty: 1 }, { id: 'corn-bites', qty: 1 }, { id: 'sour-ribbons', qty: 1 }], pickup: nextSlot(), name: 'Darius', custId: 'c-darius', src: 'pres' });
       ['accepted', 'preparing', 'ready'].forEach((s) => setStatus(o.id, s, 'Präsentation'));
       commit('orders', 'club', 'stock'); Biz.open(); Biz.go('orders'); Biz.drawer('order', o.id);
-      Biz.toast(o.code + ' ist abholbereit · Darius 5/6', 'star'); await wait(1600);
-      await Biz.status(o.id, 'done'); await wait(1300);
-      Biz.close(); await wait(450); Pager.go(3);
+      if (k === '2a') { Biz.toast(o.code + ' ist abholbereit · ' + o.name + ' 5/6', 'star'); await wait(1600); await Biz.status(o.id, 'done'); await wait(1300); Biz.close(); await wait(450); Pager.go(3); }
+      else { DEMO.await = o.id; Biz.toast(o.code + ' ist abholbereit · ' + o.name + ' 5/6 – jetzt „Bezahlt & abgeholt“ tippen', 'star'); }
     }
-    if (k === 'C') {
+    if (k === '3') {
+      if (!openVoucher()) { const v = issueVoucher(S.me, 'demo-' + Date.now()); if (v) v.celebrated = true; custRef(S.me).stamps = S.settings.stampsReq; invalidateCust(); commit('club'); }
+      if (Biz.isOpen()) { Biz.close(); await wait(400); }
+      goPage('club'); await wait(560); Reward.openPicker();
+    }
+    if (k === '5') {
       const id = 'japanese-peach-soda', p = prod(id), r = reserved(id); setProd(id, { stock: r + p.min + 2 }); addLog('Präsentation: Bestand ' + p.name + ' → ' + (r + p.min + 2) + ' (Inventur)');
       commit('stock'); Biz.open(); Biz.V.pf = 'all'; Biz.V.pq = 'peach soda'; Biz.go('products'); Biz.toast(p.name + ': ' + (p.min + 2) + ' verfügbar · Mindestbestand ' + p.min, 'box'); await wait(1500);
       const o = placeOrder({ lines: [{ id, qty: 3 }, { id: 'honey-butter-chips', qty: 0 }], pickup: nextSlot(), name: 'Leon', custId: 'c-leon', src: 'pres' });
       commit('orders', 'stock'); Biz.V.pq = ''; Biz.V.pf = 'low'; Biz.render(); Biz.toast('Neue Abholung ' + o.code + ' · Mindestbestand erreicht: ' + p.name, 'alert');
     }
-    if (k === 'D') {
+    if (k === '4') {
       const id = 'melon-soda', p = prod(id), base0 = CATALOG.find((x) => x.id === id).priceInCents, np = p.priceInCents === 279 ? base0 : 279; setProd(id, { priceInCents: np }); addLog('Präsentation: Preis ' + p.name + ' ' + eur(p.priceInCents) + ' → ' + eur(np));
       commit('products', 'stock', 'cart'); if (Biz.isOpen()) { Biz.close(); await wait(400); }
       F.cat = 'all'; F.q = ''; renderCats(); gridSig = ''; renderGrid(); Pager.go(1); await wait(600);
       const el = $(`#grid .pc[data-id="${id}"]`); if (el) { el.scrollIntoView({ block: 'center', behavior: RM() ? 'auto' : 'smooth' }); await wait(450); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); sparks(el, 9); }
       toast(p.name + ' jetzt ' + eur(np) + ' (vorher ' + eur(p.priceInCents) + ')', 'tag');
     }
-    if (k === 'E') {
+    if (k === '6') {
       const old = S.settings.pct, n = old === 15 ? 10 : 15; S.settings.pct = n; addLog('Präsentation: Abholrabatt ' + old + ' % → ' + n + ' %');
       if (!S.cart.length) addMany(DOM_MIX.map((id) => ({ id, qty: 1 })));
       commit('settings', 'cart', 'products'); if (Biz.isOpen()) { Biz.close(); await wait(400); }
       openCart(1); toast('Abholrabatt jetzt ' + n + ' % ab ' + eur(S.settings.threshold), 'tag');
     }
     scDone.add(k);
-  } catch (e) { console.error(e); toast('Szenario nicht möglich: ' + (String(e.message).startsWith('stock') ? 'Bestand reicht nicht – bitte Demo zurücksetzen.' : e.message), 'info'); }
+  } catch (e) { toast('Szenario nicht möglich: ' + (String(e.message).startsWith('stock') ? 'Bestand reicht nicht – bitte Demo zurücksetzen.' : e.message), 'info'); }
   scBusy = false;
 }
 async function askReset() {
@@ -202,7 +285,7 @@ async function askReset() {
 }
 function resetDemo() {
   const keep = { users: S.users, session: S.session, ui: Object.assign({}, S.ui, { page: 0 }) };
-  S = Object.assign(defaults(), keep); dirty(); invalidateCust(); gridSig = ''; scDone.clear();
+  S = Object.assign(defaults(), keep); Store.del(DEMO_KEY); dirty(); invalidateCust(); gridSig = ''; scDone.clear(); DEMO.await = null;
   Object.assign(MX, { fl: ['sweet'], budget: 1500, lines: [], made: false, name: '', sub: '' });
   Object.assign(F, { cat: 'all', q: '', max: 0, country: '', sort: 'feat', inStock: false }); $('#fSort').value = 'feat';
   save();
@@ -259,10 +342,25 @@ function selfTest() {
     let thr2 = false; try { placeOrder({ lines: [], pickup: pk }); } catch (e) { thr2 = true; } ok('Leere Bestellung verhindert', thr2);
     setQty('melon-soda', -5); ok('Keine negativen Mengen', qtyOf('melon-soda') === 0);
     setQty('melon-soda', 999); ok('Menge ≤ verfügbarer Bestand', qtyOf('melon-soda') === avail('melon-soda'));
-    S.cart = []; custRef('c-darius').stamps = 6; ok('Prämie wählbar bei voller Karte', chooseReward('peach-rings') && S.reward === 'peach-rings' && totals().total === 0);
+    S.cart = []; const dz = custRef('c-darius'); dz.stamps = 5; S.vouchers = S.vouchers.filter((v) => v.cust !== 'c-darius');
+    ok('Ohne Gutschein keine Prämie', !chooseReward('peach-rings') && !S.reward);
+    const o5 = placeOrder({ lines: [{ id: 'chili-crunch', qty: 2 }, { id: 'melon-soda', qty: 2 }], pickup: pk, name: 'Darius', custId: 'c-darius' });
+    ['accepted', 'preparing', 'ready', 'done'].forEach((s) => setStatus(o5.id, s));
+    const vs = () => S.vouchers.filter((v) => v.cust === 'c-darius');
+    ok('5→6: genau ein Gutschein', vs().length === 1 && vs()[0].status === 'available' && dz.stamps === 6, vs().length);
+    complete(o5); setStatus(o5.id, 'done'); ok('Doppelte Bestätigung: kein zweiter Gutschein', vs().length === 1);
+    ok('Feier fällig, bis gespeichert', celebrationDue() && (celebrationDue().celebrated = true, !celebrationDue()));
+    ok('Prämie wählbar bei Gutschein', chooseReward('peach-rings') && S.reward === 'peach-rings' && totals().total === 0);
+    const tR = totals(); S.cart = [{ id: 'melon-soda', qty: 5 }]; const tR2 = totals(); ok('Prämie zählt nicht zur Rabattschwelle', tR.discount === 0 && tR2.discount === price(cartLines()).discount);
+    S.cart = [];
+    const o6 = placeOrder({ lines: [{ id: 'chili-crunch', qty: 3 }], reward: 'peach-rings', pickup: pk, name: 'Darius', custId: 'c-darius' });
+    ok('Reservierte Prämie', vs()[0].status === 'reserved' && vs()[0].order === o6.id);
+    setStatus(o6.id, 'cancelled'); ok('Storno: Prämie bleibt erhalten', vs()[0].status === 'available');
+    chooseReward('peach-rings');
     const o4 = placeOrder({ lines: [{ id: 'chili-crunch', qty: 3 }], reward: 'peach-rings', pickup: pk, name: 'Darius', custId: 'c-darius' });
     ['accepted', 'preparing', 'ready', 'done'].forEach((s) => setStatus(o4.id, s));
-    ok('Prämie eingelöst → Karte neu + Stempel', S.cust.find((c) => c.id === 'c-darius').stamps === 1 && o4.rewardUsed);
+    ok('Prämie eingelöst → Karte neu + Stempel', dz.stamps === 1 && o4.rewardUsed && vs()[0].status === 'redeemed');
+    let thr3 = false; try { placeOrder({ lines: [{ id: 'chili-crunch', qty: 1 }], reward: 'peach-rings', pickup: pk, name: 'Darius', custId: 'c-darius' }); } catch (e) { thr3 = true; } ok('Eingelöster Gutschein nicht erneut nutzbar', thr3);
     S.settings.pct = 20; ok('Reservierungen behalten ihre Preise', order('DOM-4827').totals.total === 1442);
     ok('Neue Rabattstufe wirkt auf neue Warenkörbe', price([{ qty: 1, price: 2000, dep: 0 }]).discount === 400);
     S.settings.pct = 10;
@@ -285,13 +383,15 @@ function init() {
   document.documentElement.classList.toggle('rm', !!S.ui.rm);
   icons();
   $('#logoMark').innerHTML = wordmark(); $('#mixBtn').innerHTML = MIXSVG;
-  wireDialogs(); Biz.wire(); wireBus(); wireClicks(); wireSync();
+  wireDialogs(); wireToast(); Biz.wire(); Reward.wire(); wireBus(); wireClicks(); wireSync(); wireVis();
   Pager.init();
   renderHome(); renderCats(); renderGrid(); renderMixCtl(); renderMix(); renderClub(); tiltCard(); renderMe(); renderHeader(); sceneParallax();
   initRouter();
-  requestAnimationFrame(() => requestAnimationFrame(() => $('#app').classList.add('ready')));
+  requestAnimationFrame(() => requestAnimationFrame(() => { $('#app').classList.add('ready'); Hint.init(); }));
+  setTimeout(() => FX.probe(), 1400);
+  setTimeout(() => Reward.checkDue(), 1800);
   if (!Store.ok()) setTimeout(() => toast('Speicher nicht verfügbar – die Demo läuft nur in diesem Tab.', 'info'), 900);
   save();
-  window.DD = { get S() { return S; }, price, totals, products, prod, avail, reserved, lowList, placeOrder, setStatus, go: (i, o) => Pager.go(i, o), page: () => Pager.cur(), pos: () => Pager.pos(), busy: () => Pager.busy(), selfTest, kpis: (p, c) => kpis(range(p, c)), checkCode: (c) => Biz.checkCode(c), reset: resetDemo, scenario: runScenario, biz: Biz, version: VERSION, storage: () => Store.ok() };
+  window.DD = { get S() { return S; }, price, totals, products, prod, avail, reserved, lowList, placeOrder, setStatus, go: (i, o) => Pager.go(i, o), page: () => Pager.cur(), pos: () => Pager.pos(), busy: () => Pager.busy(), selfTest, kpis: (p, c) => kpis(range(p, c)), checkCode: (c) => Biz.checkCode(c), reset: resetDemo, scenario: runScenario, biz: Biz, version: VERSION, storage: () => Store.ok(), reward: Reward, quality: () => FX.tier(), rewardState, vouchers: () => S.vouchers.slice(), endDemo, lazyDirty: () => [...LZ.dirty] };
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
