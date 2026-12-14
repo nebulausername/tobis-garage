@@ -449,7 +449,7 @@ function renderMe() {
       ${act ? `<button type="button" class="qa" data-ticket="${act.id}"><i>${ICON.qr}</i>Code zeigen</button>` : `<button type="button" class="qa" data-go="shop"><i>${ICON.bag}</i>Tüte packen</button>`}
       ${last ? `<button type="button" class="qa" data-reorder="${last.id}"><i>${ICON.refresh}</i>Nochmal</button>` : `<button type="button" class="qa" data-go="mix"><i>${ICON.sparkle}</i>Mix Studio</button>`}
       <button type="button" class="qa" id="meFavs"><i>${ICON.heart}</i>Favoriten${favs.length ? `<em>${favs.length}</em>` : ''}</button>
-      <button type="button" class="qa" data-go="club"><i>${ICON.card}</i>Stempel</button>
+      <button type="button" class="qa" data-go="punkte"><i>${ICON.star}</i>Kronkorken</button>
     </div>
     <div class="me-grid">
       <div style="display:grid;gap:14px;align-content:start">

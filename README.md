@@ -31,6 +31,14 @@ Alte Links `/DOM-DROPS-3` und `/DOM-DROPS-2` leiten auf `/` weiter.
 - Kein Fokusrahmen mehr beim Öffnen.
 - Typografie-Tokens.
 - Plan für v4: `dom-drops-src/PLAN-v4.md`
+
+**v4 · Phase 2 (Kronkorken):**
+- Der Mitte-Button unten heißt jetzt „Punkte“: ein Kronkorken mit Guthaben-Zahl, beim Gutschreiben fliegt „+N“ hoch.
+- 10 Kronkorken pro Euro Warenwert nach Rabatt. Vapes und Pfand zählen nicht. Gutschrift erst bei „Bezahlt & abgeholt“; „Rückgängig“ im Händlerbereich nimmt sie wieder weg.
+- Prämien ab 150 / 300 / 600 / 1000 mit Einlöse-Code und „Zurückgeben“. Missionen (erste Abholung, Avatar, Favoriten, neue Sorte, drei Abholungen im Monat). Rangstufen Bronze, Silber, Gold und Platin.
+- Bestenliste nach Monats-Kronkorken, nur mit Opt-in und Spitzname. Monats-Ziehung „Mystery-Tüte im Wert von 25 €“: Lose aus Abholungen oder ein Gratis-Los ohne Kauf. Der Fingerabdruck (SHA-256) wird vorher angezeigt und lässt sich nachprüfen. Alles ist Demo auf diesem Gerät, die Mitstreiter sind Demo-Namen.
+- Das Mix-Studio ist ein Vollbild-Dialog, erreichbar über Entdecken („Eigenen Mix erstellen“) und das Profil.
+- Die Startseite zeigt die aktive Abholung, die Kronkorken, die Bestenliste, „Neu & beliebt“ mit Punkten pro Produkt und „So funktioniert Click & Collect“.
 - Creme-Hintergrund, Anton-Überschriften und -Kennzahlen, Karten mit 24 px Radius und gleichem Schatten.
 - Pillen-Buttons, die dunkle Navigationsfarbe und ein Farbverlauf unter der Kopfzeile.
 - Das Profil hat einen Seitenkopf wie Shop, Mix und Club.

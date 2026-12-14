@@ -18,9 +18,9 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const int = (v, d = 0) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? n : d; };
 const MAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const CATL = { candy: 'Candy', drinks: 'Drinks', snacks: 'Snacks', vape: 'Vape · 18+' };
-const PAGES = ['entdecken', 'shop', 'mix', 'club', 'profil'];
+const PAGES = ['entdecken', 'shop', 'punkte', 'club', 'profil'];
 const PAGE_L = ['Entdecken', 'Shop', 'Mix Studio', 'Club', 'Mein Bereich'];
-const ACC = ['#D91E3A', '#E07A00', '#6236E8', '#8A4DFF', '#1F8F55'];
+const ACC = ['#D91E3A', '#E07A00', '#E3A300', '#8A4DFF', '#1F8F55'];
 const OPEN = ['new', 'accepted', 'preparing', 'ready'];
 const STATUS = { new: 'Neu', accepted: 'Angenommen', preparing: 'In Vorbereitung', ready: 'Abholbereit', done: 'Abgeschlossen', cancelled: 'Storniert' };
 const NEXT = { new: ['accepted', 'cancelled'], accepted: ['preparing', 'cancelled'], preparing: ['ready', 'cancelled'], ready: ['done', 'cancelled'] };
@@ -72,6 +72,8 @@ const ICON = {
   play: I('<path d="M7 5v14l12-7z"/>'),
   alert: I('<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17v.5"/>'),
   edit: I('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'),
+  trophy: I('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/>'),
+  crown: I('<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z"/>'),
   camera: I('<path d="M4 8h3.2l1.8-2.6h6l1.8 2.6H20v11H4z"/><circle cx="12" cy="13.2" r="3.6"/>'),
   list: I('<path d="M9 6h11M9 12h11M9 18h11M4 6h.5M4 12h.5M4 18h.5"/>'),
   kanban: I('<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="10" rx="1.5"/><rect x="17" y="4" width="4" height="13" rx="1.5"/>'),
@@ -190,7 +192,7 @@ function defaults() {
 }
 function validate(s) {
   const d = defaults();
-  if (!s || typeof s !== 'object' || s.v !== VERSION) return d;
+  if (!s || typeof s !== 'object' || s.v !== VERSION) { kkInit(d); return d; }
   const o = Object.assign({}, d, s);
   o.settings = Object.assign({}, d.settings, s.settings || {});
   const st = o.settings;
@@ -212,7 +214,22 @@ function validate(s) {
   if (!o.cust.some((c) => c.id === o.me)) o.me = 'c-darius';
   if (!o.cust.length) o.cust = d.cust;
   o.seq = Math.max(int(o.seq, 5841), 5841);
+  kkInit(o);
   return o;
+}
+/* Kronkorken-Konto anlegen bzw. prüfen. Erstbefüllung: Willkommensbonus + Abholungen aus den (Demo-)Bestellungen */
+function kkInit(s) {
+  const k = s.kk && typeof s.kk === 'object' && !Array.isArray(s.kk) ? s.kk : {};
+  s.kk = { led: Array.isArray(k.led) ? k.led.filter((e) => e && Number.isFinite(e.p) && Number.isFinite(e.t)) : [], opt: !!k.opt, nick: typeof k.nick === 'string' ? k.nick.slice(0, 16) : '',
+    miss: k.miss && typeof k.miss === 'object' ? k.miss : {}, rw: Array.isArray(k.rw) ? k.rw.filter((v) => v && typeof v.id === 'string') : [], draws: k.draws && typeof k.draws === 'object' ? k.draws : {},
+    free: k.free && typeof k.free === 'object' ? k.free : {}, pop: 0, init: !!k.init };
+  if (!s.kk.init) {
+    const mine = (s.orders || []).filter((o) => o.cust === s.me && o.status === 'done');
+    const t0 = Math.min(Date.now() - 86400000 * 40, ...mine.map((o) => o.createdAt || Date.now()));
+    s.kk.led.push({ id: 'k-welcome', t: t0, p: 50, why: 'Willkommensbonus', k: 'bonus', ref: null });
+    mine.forEach((o) => { const p = Math.max(0, Math.floor((o.totals ? o.totals.eligible : 0) / 10)); if (p > 0) s.kk.led.push({ id: 'k-' + o.id, t: o.createdAt || Date.now(), p, why: 'Abholung ' + o.code, k: 'order', ref: o.id }); });
+    s.kk.init = true;
+  }
 }
 function migrate() {
   const old = Store.get('domdrops.v2'), s = defaults();
@@ -221,6 +238,7 @@ function migrate() {
     if (Array.isArray(old.cart)) s.cart = old.cart.filter((l) => l && base(l.id)).map((l) => ({ id: l.id, qty: clamp(int(l.qty, 1), 1, 20) }));
     if (Array.isArray(old.users)) s.users = old.users.filter((u) => u && u.email && u.hash);
   }
+  kkInit(s);
   return s;
 }
 let sandbox = false;
@@ -404,6 +422,7 @@ function complete(o) {
     }
     c.last = Date.now();
   }
+  if (o.cust === S.me) kkOrder(o);
   checkLow(o.lines.map((l) => l.id));
   return stamped;
 }

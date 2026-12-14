@@ -46,7 +46,9 @@
           <span class="sm-tx"><b>Wisch mich</b><small>zum Shop</small></span>
           <span class="hint-btn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 12h13.2"/><path d="M12.6 6.2 18.4 12l-5.8 5.8"/></svg></span>
         </button>
-      </div></div>
+      </div>
+      <div class="home-more" id="homeMore"></div>
+      </div>
     </section>
 
     <section class="page p-shop" id="pg-shop" data-page="1" aria-label="Shop">
@@ -66,22 +68,10 @@
       </div>
     </section>
 
-    <section class="page p-mix" id="pg-mix" data-page="2" aria-label="Mix Studio">
+    <section class="page p-kk" id="pg-punkte" data-page="2" aria-label="Kronkorken">
       <div class="pg">
-        <div class="pg-head" data-px="head"><span class="eb" style="color:var(--yellow)">Mix Studio</span><h2 class="pg-h">Was ist dein Geschmack?</h2><p>Stimmung antippen oder selbst mischen – wir packen dir eine Tüte, die ins Budget passt. Pfand und Abholrabatt sind schon eingerechnet.</p></div>
-        <div class="mx-wrap">
-          <div class="mx-card mx-moods"><div class="mx-step"><b><i data-i="sparkle"></i></b>Schnellstart<small>Ein Tipp, fertiger Mix</small></div><div class="mood-grid" id="mxMood" role="group" aria-label="Stimmungen"></div></div>
-          <div class="mx-card"><div class="mx-step"><b>1</b>Geschmack<small id="mxFlN">Mehrfachauswahl</small></div><div class="fl-grid" id="mxFlavor" role="group" aria-label="Geschmacksrichtungen"></div></div>
-          <div class="mx-card budget"><div class="mx-step"><b>2</b>Budget</div>
-            <div class="bud-top"><output class="bud-val" id="budVal" for="budRange">15,00 €</output><span class="bud-est"><span id="budEst"></span><small>inkl. Pfand</small></span></div>
-            <label class="sr" for="budRange">Budget</label><input class="range" id="budRange" type="range" min="500" max="3000" step="50" value="1500" data-noswipe>
-            <div class="bud-q" id="budQ" data-noswipe></div>
-            <button class="btn btn-y mx-go" type="button" id="mxGo"><i data-i="sparkle"></i>Mix erstellen</button>
-          </div>
-          <div class="mx-res-col" data-px="stage"><div class="mx-card"><div class="mx-step"><b>3</b>Dein Mix<small id="mxCount"></small></div><div class="mx-res" id="mxRes" aria-live="polite"></div></div>
-            <div class="mx-card mx-saved" id="mxSavedCard" hidden style="margin-top:14px"><div class="mx-step" style="margin-bottom:6px"><i data-i="save"></i>Gespeicherte Mixe</div><ul id="mxSaved"></ul></div>
-          </div>
-        </div>
+        <div class="pg-head" data-px="head"><span class="eb" style="color:var(--yellow)">Kronkorken · Club-Punkte</span><h2 class="pg-h">Sammeln. Aufsteigen. Gewinnen.</h2></div>
+        <div id="kkBody"></div>
       </div>
     </section>
 
@@ -117,7 +107,7 @@
     <span class="nav-ind" id="navInd" aria-hidden="true"></span>
     <a class="nav-it" href="#entdecken" data-nav="0"><i data-i="compass"></i><span class="lbl">Entdecken</span></a>
     <a class="nav-it" href="#shop" data-nav="1"><i data-i="grid"></i><span class="lbl">Shop</span></a>
-    <a class="nav-it nav-mix" href="#mix" data-nav="2"><span class="mixbtn" id="mixBtn" aria-hidden="true"></span><span class="lbl">Mix</span></a>
+    <a class="nav-it nav-mix nav-kk" href="#punkte" data-nav="2" aria-label="Kronkorken"><span class="mixbtn kkbtn" id="kkBtn" aria-hidden="true"></span><span class="lbl">Punkte</span></a>
     <a class="nav-it" href="#club" data-nav="3"><i data-i="card"></i><span class="lbl">Club</span></a>
     <a class="nav-it" href="#profil" data-nav="4"><i data-i="user"></i><span class="lbl">Profil</span></a>
   </nav>
@@ -174,6 +164,27 @@
   <div class="grab" data-grab aria-hidden="true"></div>
   <div class="sh-head" data-grab><h2 id="avTitle">Dein Profilbild</h2><button class="x" type="button" data-close aria-label="Schließen" data-i="x"></button></div>
   <div class="sh-body" id="avBody"></div>
+</div></dialog>
+
+<!-- Mix Studio (Vollbild, nur über Entdecken/Profil erreichbar) -->
+<dialog class="mixdlg p-mix" id="dlgMix" aria-label="Mix Studio"><div class="mix-scroll">
+  <button class="hb mix-x" type="button" data-close aria-label="Mix Studio schließen" data-i="x"></button>
+  <div class="pg">
+        <div class="pg-head" data-px="head"><span class="eb" style="color:var(--yellow)">Mix Studio</span><h2 class="pg-h">Was ist dein Geschmack?</h2><p>Stimmung antippen oder selbst mischen – wir packen dir eine Tüte, die ins Budget passt. Pfand und Abholrabatt sind schon eingerechnet.</p></div>
+        <div class="mx-wrap">
+          <div class="mx-card mx-moods"><div class="mx-step"><b><i data-i="sparkle"></i></b>Schnellstart<small>Ein Tipp, fertiger Mix</small></div><div class="mood-grid" id="mxMood" role="group" aria-label="Stimmungen"></div></div>
+          <div class="mx-card"><div class="mx-step"><b>1</b>Geschmack<small id="mxFlN">Mehrfachauswahl</small></div><div class="fl-grid" id="mxFlavor" role="group" aria-label="Geschmacksrichtungen"></div></div>
+          <div class="mx-card budget"><div class="mx-step"><b>2</b>Budget</div>
+            <div class="bud-top"><output class="bud-val" id="budVal" for="budRange">15,00 €</output><span class="bud-est"><span id="budEst"></span><small>inkl. Pfand</small></span></div>
+            <label class="sr" for="budRange">Budget</label><input class="range" id="budRange" type="range" min="500" max="3000" step="50" value="1500" data-noswipe>
+            <div class="bud-q" id="budQ" data-noswipe></div>
+            <button class="btn btn-y mx-go" type="button" id="mxGo"><i data-i="sparkle"></i>Mix erstellen</button>
+          </div>
+          <div class="mx-res-col" data-px="stage"><div class="mx-card"><div class="mx-step"><b>3</b>Dein Mix<small id="mxCount"></small></div><div class="mx-res" id="mxRes" aria-live="polite"></div></div>
+            <div class="mx-card mx-saved" id="mxSavedCard" hidden style="margin-top:14px"><div class="mx-step" style="margin-bottom:6px"><i data-i="save"></i>Gespeicherte Mixe</div><ul id="mxSaved"></ul></div>
+          </div>
+        </div>
+      </div>
 </div></dialog>
 
 <!-- Suche -->

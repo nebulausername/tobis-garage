@@ -31,6 +31,9 @@ const renderClubK0 = () => keepFocus($('#pg-club'), renderClub);
 LZF[4] = renderMeK0; LZF[3] = renderClubK0;
 const renderMeK = lazy(4, renderMeK0);
 const renderClubK = lazy(3, renderClubK0);
+const renderKKK = lazy(2, () => keepFocus($('#pg-punkte'), renderKK));
+/* Kronkorken: Missionen prüfen, Navigation, Seite und Startseiten-Kacheln aktualisieren */
+function kkSync() { kkCheck(); renderKKNav(); renderKKK(); renderHomeMore(); }
 
 /* ---------- Abos auf den Event-Bus ---------- */
 function wireBus() {
@@ -48,6 +51,7 @@ function wireBus() {
   on('club', () => { renderClubK(); renderMeK(); setTimeout(() => Reward.checkDue(), 140); });
   on('club', bizR);
   on('user', () => { renderMeK(); renderClubK(); renderHdrAv(); });
+  ['orders', 'club', 'user', 'favs'].forEach((ev) => on(ev, kkSync));
   /* Touch-Ripple: kurzer Lichtkreis an der Druckstelle */
   document.addEventListener('pointerdown', (e) => {
     if (RM() || e.button > 0) return;
@@ -97,7 +101,9 @@ function wireVis() {
 
 /* ---------- Klicks (Event-Delegation) ---------- */
 function goPage(name) {
+  if (name === 'mix') { const openM = $$('dialog[open]').filter((d) => d.id !== 'dlgBiz' && d.id !== 'dlgMix'), go = () => openDlg($('#dlgMix')); if (openM.length) { openM.forEach((d) => closeDlg(d)); setTimeout(go, RM() ? 0 : 240); } else go(); return; }
   const i = PAGES.indexOf(name); if (i < 0) return;
+  if (name === 'punkte') renderKK();
   const openD = $$('dialog[open]').filter((d) => d.id !== 'dlgBiz');
   if (openD.length) { openD.forEach((d) => closeDlg(d)); setTimeout(() => Pager.go(i), RM() ? 0 : 240); } else Pager.go(i);
 }
@@ -106,6 +112,8 @@ function wireClicks() {
     const c = (s) => e.target.closest(s); let b;
     if (c('#dlgBiz') && !c('[data-pres]') && !c('[data-reset]')) return;   // eigener Handler
     if ((b = c('#logoTop'))) { e.preventDefault(); goPage('entdecken'); return; }
+    if (kkClick(e)) return;
+    if ((b = c('[data-kktab-go]'))) S.ui.kkTab = b.dataset.kktabGo;
     if ((b = c('[data-go]'))) { goPage(b.dataset.go); return; }
     if ((b = c('[data-sopen]'))) { remember($('#sq').value); const id = b.dataset.sopen; closeDlg($('#dlgSearch'), () => openProduct(id)); return; }
     if ((b = c('[data-open]'))) { const id = b.dataset.open; if (c('#dlgFav')) { closeDlg($('#dlgFav'), () => openProduct(id)); return; } openProduct(id, b); return; }
@@ -192,6 +200,7 @@ function wireClicks() {
   document.addEventListener('keydown', (e) => { if (e.target.id === 'sq' && e.key === 'Enter') { e.preventDefault(); applySearch(e.target.value); } });
   document.addEventListener('submit', (e) => {
     const f = e.target; if (f.closest('#dlgBiz')) return;
+    if (kkSubmit(e)) return;
     e.preventDefault();
     if (f.id === 'formLogin') doLogin(e); else if (f.id === 'formReg') doReg(e);
   });
@@ -326,7 +335,7 @@ function resetDemo() {
   renderAll(); Pager.go(0);
   toast('Demo zurückgesetzt.', 'refresh');
 }
-function renderAll() { renderHome(); renderCats(); renderGrid(true); renderMixCtl(); renderMix(); renderClub(); renderMe(); renderHeader(); if (Biz.isOpen()) Biz.render(); }
+function renderAll() { renderHome(); renderHomeMore(); renderCats(); renderGrid(true); renderMixCtl(); renderMix(); renderKK(); renderKKNav(); renderClub(); renderMe(); renderHeader(); if (Biz.isOpen()) Biz.render(); }
 
 /* ---------- Tab-Synchronisation ohne Schleifen ---------- */
 function wireSync() {
@@ -403,6 +412,15 @@ function selfTest() {
     Object.assign(MX, { mood: 'welt', fl: ['surprise'], budget: 2500, lines: [] }); buildMix(); ok('Weltreise: ≥ 4 Länder', new Set(mixLines().map((l) => prod(l.id).country)).size >= 4);
     MX.mood = ''; ok('Kein Vape im Mix-Pool', mixPool(new Set()).every((p) => !p.adult) && promoLive().every((p) => !p.adult));
     ok('Vape ohne Rabatt', (() => { const v = prod('vape-liquid-tabak'), t = price([{ qty: 1, price: 1600, dep: 0 }, { qty: 1, price: v.priceInCents, dep: 0, ex: true }]); return t.discount === 160 && t.ex === v.priceInCents; })());
+    /* Kronkorken */
+    ok('Kronkorken: 10 pro € auf rabattierten Warenwert', kkPts({ totals: price([{ qty: 1, price: 2000, dep: 25 }]) }) === 180);
+    ok('Kronkorken: Vape und Pfand bringen 0', kkPts({ totals: price([{ qty: 2, price: 1999, dep: 0, ex: true }, { qty: 1, price: 0, dep: 25 }]) }) === 0);
+    ok('Kronkorken: Willkommensbonus genau einmal', S.kk.led.filter((e) => e.id === 'k-welcome').length === 1 && (kkInit(S), S.kk.led.filter((e) => e.id === 'k-welcome').length === 1));
+    ok('Ziehung deterministisch (gleicher Zufallswert → gleicher Gewinn)', kkPick('a1b2c3d4ff', ['A', 'B', 'C', 'D']) === kkPick('a1b2c3d4ff', ['A', 'B', 'C', 'D']));
+    ok('Höchstens 5 Lose pro Person', kkLose({ me: false, p: 9999 }, kkMonth()) === 5 && kkLose({ me: false, p: 0 }, kkMonth()) === 1);
+    ok('Ohne Einwilligung nicht in der Bestenliste', (S.kk.opt = false, !kkBoard().some((r) => r.me)));
+    { const o = placeOrder({ lines: [{ id: 'melon-soda', qty: 6 }], pickup: pk }); setStatus(o.id, 'accepted'); setStatus(o.id, 'preparing'); setStatus(o.id, 'ready'); const b0 = kkBal(); setStatus(o.id, 'done');
+      ok('Abholung schreibt Kronkorken gut (einmalig)', kkBal() - b0 === kkPts(o) && kkPts(o) > 0 && (kkOrder(o), kkBal() - b0 === kkPts(o)), kkBal() - b0); }
     ok('Vape zählt nicht zur Rabattschwelle', price([{ qty: 1, price: 1000, dep: 0 }, { qty: 1, price: 1999, dep: 0, ex: true }]).discount === 0);
     const k = kpis(range('30')), near = (v, g, tol) => Math.abs(v - g) / g <= tol;
     ok('KPI Umsatz ≈ 12.480 €', near(k.revenue, 1248000, .06), eur(k.revenue)); ok('KPI Bestellungen ≈ 684', near(k.orders, 684, .06), k.orders);
@@ -420,13 +438,13 @@ function selfTest() {
 function init() {
   document.documentElement.classList.toggle('rm', !!S.ui.rm);
   icons();
-  $('#logoMark').innerHTML = wordmark(); renderHdrAv(); $('#mixBtn').innerHTML = MIXSVG;
+  $('#logoMark').innerHTML = wordmark(); renderHdrAv(); kkCheck(true); renderKKNav();
   wireDialogs(); wireToast(); Biz.wire(); Reward.wire(); wireBus(); wireClicks(); wireSync(); wireVis();
   Pager.init();
   /* Start: nur sichtbare Seite ±1 sofort zeichnen, Rest im Leerlauf – kürzerer erster Long Task */
   const p0 = PAGES.indexOf((location.hash || '').slice(1)), c0 = p0 >= 0 ? p0 : 0, near = (i) => Math.abs(i - c0) <= 1;
-  LZF[2] = () => { renderMixCtl(); renderMix(); };
-  renderHome(); renderCats(); renderGrid(); renderHeader(); tiltCard(); sceneParallax();
+  LZF[2] = () => keepFocus($('#pg-punkte'), renderKK);
+  renderHome(); renderHomeMore(); renderCats(); renderGrid(); renderHeader(); tiltCard(); sceneParallax(); renderMixCtl(); renderMix();
   [[2, LZF[2]], [3, renderClub], [4, renderMe]].forEach(([i, fn]) => { if (near(i)) fn(); else LZ.dirty.add(i); });
   if (LZ.dirty.size) LZ.idle = ric(() => { LZ.idle = 0; flushLazy(true); });
   const goRaw = Pager.go; Pager.go = (i, o) => { if (LZ.dirty.size) flushLazy(true); goRaw(i, o); };

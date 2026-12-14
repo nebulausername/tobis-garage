@@ -1,0 +1,251 @@
+/* ==========================================================================
+   KRONKORKEN · Punkte, Missionen, Prämien, Bestenliste, Monats-Ziehung
+   Alles lokal im Browser (Demo). Vapes und Pfand bringen 0 Kronkorken,
+   Vapes sind nie Teil von Missionen, Prämien oder Gewinnspiel.
+   ========================================================================== */
+const KK_PER_EURO = 10;
+const KK_TIERS = [['bronze', 'Bronze', 0, '#D08A4E'], ['silber', 'Silber', 500, '#B9C2CC'], ['gold', 'Gold', 1500, '#F2B500'], ['platin', 'Platin', 4000, '#8FE3F2']];
+const KK_TIER_PERK = { bronze: 'Kronkorken auf jede Abholung', silber: '+10 % Missions-Bonus', gold: 'Abholung 10 Min früher reservierbar', platin: 'Monatlich 1 Extra-Los im Gewinnspiel' };
+const KK_REW = [
+  { id: 'snack', p: 150, t: 'Gratis-Snack', s: 'Ein Snack bis 3 € nach Wahl', ic: 'gift' },
+  { id: 'drink', p: 300, t: 'Gratis-Drink', s: 'Ein Drink bis 4 € nach Wahl', ic: 'star' },
+  { id: 'myst', p: 600, t: 'Mystery-Tüte', s: 'Überraschungs-Mix im Wert von 10 €', ic: 'bag' },
+  { id: 'mix5', p: 1000, t: '5 € auf deinen Mix', s: 'Rabatt auf einen Mix ab 15 €', ic: 'sparkle' }
+];
+const KK_NICKS = ['Sour Queen', 'Chip Chef', 'Mango Max', 'Fizz Fritzi', 'Gummi Gustav', 'Brause Bande', 'Ramune Rudi', 'Peach Paula', 'Cola Kalle', 'Wasabi Willi', 'Bubble Bea', 'Taki Tom'];
+const KK_PRIZE = 'Mystery-Tüte im Wert von 25 €';
+const KK_MON = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+
+/* --- Zeit (Europe/Berlin) --- */
+const kkMonth = (t = Date.now()) => berlin(new Date(t)).date.slice(0, 7);
+const kkMonthName = (mk) => KK_MON[+mk.slice(5, 7) - 1] + ' ' + mk.slice(0, 4);
+const kkDayN = (t = Date.now()) => { const [y, m, d] = berlin(new Date(t)).date.split('-').map(Number); return Math.floor(Date.UTC(y, m - 1, d) / 864e5); };
+const kkWeek = (t = Date.now()) => 'W' + Math.floor((kkDayN(t) + 3) / 7);
+function kkMonthLeft() {
+  const [y, m] = kkMonth().split('-').map(Number), end = Date.UTC(y, m, 1) - 3600000; // ~Mitternacht Berlin (Winterzeit)
+  const ms = Math.max(0, end - Date.now()), d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5);
+  return d > 0 ? d + ' T ' + h + ' Std' : h + ' Std';
+}
+
+/* --- Konto --- */
+const kkPts = (o) => Math.max(0, Math.floor((o && o.totals ? o.totals.eligible : 0) * KK_PER_EURO / 100));
+const kkDoneT = (o) => { const h = (o.history || []).find((x) => x.s === 'done'); return h ? h.t : (o.createdAt || 0); };
+const kkMine = () => S.orders.filter((o) => o.cust === S.me && o.status === 'done');
+function kkAdd(p, why, k, ref) { S.kk.led.push({ id: 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: Date.now(), p, why, k, ref: ref || null }); }
+const kkBal = () => S.kk.led.reduce((a, e) => a + e.p, 0);
+const KK_EARN = ['order', 'mission', 'bonus'];
+const kkMonthPts = (mk = kkMonth()) => S.kk.led.filter((e) => KK_EARN.includes(e.k) && kkMonth(e.t) === mk).reduce((a, e) => a + e.p, 0);
+const kkYearPts = () => { const y = kkMonth().slice(0, 4); return S.kk.led.filter((e) => KK_EARN.includes(e.k) && kkMonth(e.t).slice(0, 4) === y).reduce((a, e) => a + e.p, 0); };
+const kkMonthDone = (mk = kkMonth()) => kkMine().filter((o) => kkMonth(kkDoneT(o)) === mk && kkPts(o) > 0).length;
+function kkTier() {
+  const y = kkYearPts(); let i = 0; KK_TIERS.forEach((t, k) => { if (y >= t[2]) i = k; });
+  const nx = KK_TIERS[i + 1]; return { t: KK_TIERS[i], nx, y, f: nx ? (y - KK_TIERS[i][2]) / (nx[2] - KK_TIERS[i][2]) : 1 };
+}
+const kkNext = () => KK_REW.find((r) => r.p > kkBal()) || null;
+function kkCode() { let c; do { c = 'KK-' + String(1000 + Math.floor(Math.random() * 9000)); } while (S.kk.rw.some((v) => v.id === c)); return c; }
+
+/* Gutschrift bei bestätigter Abholung (aus complete() in 01-core) */
+function kkOrder(o) {
+  if (!S.kk || S.kk.led.some((e) => e.k === 'order' && e.ref === o.id)) return 0;
+  const p = kkPts(o); if (p > 0) { kkAdd(p, 'Abholung ' + o.code, 'order', o.id); S.kk.pop = (S.kk.pop || 0) + p; }
+  return p;
+}
+
+/* --- Missionen (feste Werte, kein Zufall) --- */
+const KK_MIS = [
+  { id: 'first', t: 'Erste Abholung', s: 'Hol deine erste Bestellung ab.', p: 50, per: 'once', ic: 'bag', g: (D) => [Math.min(1, D.filter((o) => kkPts(o) > 0).length), 1] },
+  { id: 'avatar', t: 'Profilbild setzen', s: 'Foto oder Sticker im Profil wählen.', p: 20, per: 'once', ic: 'camera', g: () => [avData() ? 1 : 0, 1] },
+  { id: 'favs', t: '3 Favoriten merken', s: 'Tipp aufs Herz bei Produkten, die du magst.', p: 15, per: 'once', ic: 'heart', g: () => [Math.min(3, S.favs.length), 3] },
+  { id: 'new', t: 'Neue Sorte probieren', s: 'Diese Woche etwas abholen, das du noch nie hattest.', p: 30, per: 'week', ic: 'sparkle', g: (D) => {
+    const wk = kkWeek(), seen = new Set(); let hit = 0;
+    D.slice().sort((a, b) => kkDoneT(a) - kkDoneT(b)).forEach((o) => { const ids = o.lines.filter((l) => !l.ex).map((l) => l.id); if (kkWeek(kkDoneT(o)) === wk && ids.some((id) => !seen.has(id))) hit = 1; ids.forEach((id) => seen.add(id)); });
+    return [hit, 1];
+  } },
+  { id: 'three', t: '3 Abholungen im Monat', s: 'Dreimal in diesem Monat abholen.', p: 50, per: 'month', ic: 'repeat', g: () => [Math.min(3, kkMonthDone()), 3] }
+];
+const kkMisKey = (m) => m.id + ':' + (m.per === 'once' ? 'x' : m.per === 'week' ? kkWeek() : kkMonth());
+function kkMisBonus(p) { return kkTier().t[0] === 'bronze' ? p : Math.round(p * 1.1); }
+
+/* Prüft Missionen und fällige Ziehungen; schreibt nur, wenn sich etwas ändert */
+function kkCheck(quiet) {
+  if (!S.kk) return false;
+  const D = kkMine(), got = [];
+  KK_MIS.forEach((m) => { const k = kkMisKey(m); if (S.kk.miss[k]) return; const [a, b] = m.g(D); if (a >= b) { const p = kkMisBonus(m.p); S.kk.miss[k] = Date.now(); kkAdd(p, 'Mission · ' + m.t, 'mission', k); got.push([m.t, p]); } });
+  Object.keys(S.kk.draws).filter((k) => k < kkMonth() && !S.kk.draws[k].res).forEach((k) => kkReveal(k));
+  if (!got.length) return false;
+  const sum = got.reduce((a, g) => a + g[1], 0); S.kk.pop = (S.kk.pop || 0) + sum; save();
+  if (!quiet) toast('+' + sum + ' Kronkorken · Mission ' + got.map((g) => '„' + g[0] + '“').join(', '), 'star');
+  return true;
+}
+
+/* --- Prämien --- */
+function kkRedeem(id) {
+  const r = KK_REW.find((x) => x.id === id); if (!r) return;
+  const b = kkBal(); if (b < r.p) { toast('Noch ' + (r.p - b) + ' Kronkorken bis „' + r.t + '“.', 'info'); return; }
+  const code = kkCode(); S.kk.rw.unshift({ id: code, r: r.id, t: Date.now(), st: 'open', title: r.t });
+  kkAdd(-r.p, 'Eingelöst · ' + r.t, 'redeem', code); commit('club');
+  toast(r.t + ' eingelöst · Code ' + code, 'gift', { label: 'Rückgängig', fn: () => kkBack(code) });
+}
+function kkBack(code) {
+  const v = S.kk.rw.find((x) => x.id === code && x.st === 'open'); if (!v) return;
+  const e = S.kk.led.find((x) => x.ref === code && x.k === 'redeem'); v.st = 'back';
+  if (e) kkAdd(-e.p, 'Zurückgegeben · ' + v.title, 'refund', code);
+  commit('club'); toast(v.title + ' zurückgegeben · Kronkorken gutgeschrieben', 'refresh');
+}
+
+/* --- Bestenliste (Mitspielende sind Demodaten, deterministisch je Monat) --- */
+function kkH(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+const kkMeName = () => (S.kk.nick || meName() || 'Du');
+function kkBoard(mk = kkMonth()) {
+  const [y, m] = mk.split('-').map(Number), dim = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const cur = mk === kkMonth(), day = cur ? +berlin().date.slice(8, 10) : dim, f = Math.max(.12, day / dim);
+  const rows = KK_NICKS.map((n, i) => ({ n, id: n, av: i % AVP.length, p: Math.round((kkH(mk + n) % 520 + 60) * f), me: false }));
+  if (S.kk.opt) rows.push({ n: kkMeName(), id: 'du:' + kkMeName(), av: -1, p: kkMonthPts(mk), me: true });
+  rows.sort((a, b) => b.p - a.p || a.n.localeCompare(b.n, 'de')); rows.forEach((r, i) => (r.rank = i + 1));
+  return rows;
+}
+const kkMyRow = (mk) => kkBoard(mk).find((r) => r.me) || null;
+function kkLose(r, mk) { if (r.me && !kkMonthDone(mk)) return S.kk.free[mk] ? 1 : 0; return Math.min(5, 1 + Math.floor(r.p / 100)) + (r.me && kkTier().t[0] === 'platin' ? 1 : 0); }
+
+/* --- Monats-Ziehung: Commit-Reveal mit SHA-256, nachprüfbar im Browser --- */
+const kkHex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+async function kkSha(s) { if (!(window.crypto && crypto.subtle)) return null; return kkHex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))); }
+const kkDrawing = {};
+async function kkDrawEnsure(mk) {
+  if (S.kk.draws[mk]) return S.kk.draws[mk];
+  if (kkDrawing[mk]) return kkDrawing[mk];
+  kkDrawing[mk] = (async () => { const b = new Uint8Array(16); crypto.getRandomValues(b); const seed = kkHex(b), hash = await kkSha(seed); S.kk.draws[mk] = { seed, hash }; save(); delete kkDrawing[mk]; return S.kk.draws[mk]; })();
+  return kkDrawing[mk];
+}
+function kkTickets(mk) { const L = []; kkBoard(mk).forEach((r) => { if (r.me && !S.kk.opt) return; for (let i = 0, n = kkLose(r, mk); i < n; i++) L.push(r.id); }); return L.sort(); }
+function kkRng(seed) { let a = parseInt(seed.slice(0, 8), 16) >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const kkPick = (seed, L) => (L.length ? L[Math.floor(kkRng(seed)() * L.length)] : null);
+async function kkReveal(mk, demo) {
+  const d = await kkDrawEnsure(mk); if (d.res) return d.res;
+  const L = kkTickets(mk), w = kkPick(d.seed, L), top = kkBoard(mk)[0];
+  d.res = { w, n: L.length, top: top ? top.id : null, at: Date.now(), demo: !!demo, list: L };
+  if (w && w.startsWith('du:')) S.kk.rw.unshift({ id: kkCode(), r: 'win', t: Date.now(), st: 'open', title: KK_PRIZE });
+  if (top && top.me) S.kk.rw.unshift({ id: kkCode(), r: 'top', t: Date.now(), st: 'open', title: 'Platz 1 · ' + KK_PRIZE });
+  save(); commit('club'); return d.res;
+}
+async function kkVerify(mk) {
+  const d = S.kk.draws[mk]; if (!d || !d.res) return null;
+  const h = await kkSha(d.seed); return { hash: h === d.hash, pick: kkPick(d.seed, d.res.list) === d.res.w };
+}
+const kkWho = (id) => (id && id.startsWith('du:') ? id.slice(3) + ' (du)' : id || '–');
+
+/* --- Grafik: Kronkorken mit 21 Zacken --- */
+let kkSvgN = 0;
+function capSVG(cls = '') {
+  const id = 'kkg' + (++kkSvgN), P = [];
+  for (let i = 0; i < 42; i++) { const a = i / 42 * Math.PI * 2, r = i % 2 ? 43 : 48.5; P.push((50 + r * Math.cos(a)).toFixed(1) + ',' + (50 + r * Math.sin(a)).toFixed(1)); }
+  return `<svg class="cap ${cls}" viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="${id}" cx="34%" cy="28%" r="78%"><stop offset="0" stop-color="#FFF1B0"/><stop offset=".42" stop-color="#F5BE16"/><stop offset="1" stop-color="#A86A00"/></radialGradient></defs>`
+    + `<polygon points="${P.join(' ')}" fill="url(#${id})" stroke="#7A4C00" stroke-width="1.4" stroke-linejoin="round"/><circle cx="50" cy="50" r="35" fill="#D91E3A" stroke="#FFF8EC" stroke-width="3.5"/>`
+    + `<circle cx="50" cy="50" r="28.5" fill="none" stroke="rgba(255,248,236,.4)" stroke-width="1.4" stroke-dasharray="2.2 3"/><path d="M50 33l4.9 10 11 1.6-8 7.8 1.9 11L50 58.2 40.2 63.4l1.9-11-8-7.8 11-1.6z" fill="#FFDC45" stroke="#7A1020" stroke-width="1.2" stroke-linejoin="round"/>`
+    + `<ellipse cx="38" cy="30" rx="12" ry="5" fill="rgba(255,255,255,.28)" transform="rotate(-28 38 30)"/></svg>`;
+}
+
+/* --- Darstellung: Navigation --- */
+function renderKKNav() {
+  const b = $('#kkBtn'); if (!b || !S.kk) return;
+  if (!b.firstChild) b.innerHTML = capSVG('nav-cap') + '<b class="kk-n" id="kkN"></b>';
+  $('#kkN').textContent = kkBal() > 9999 ? '9k+' : String(kkBal());
+  const pop = S.kk.pop || 0;
+  if (pop > 0) { S.kk.pop = 0; save(); if (!RM()) { b.classList.remove('kk-pop'); void b.offsetWidth; b.classList.add('kk-pop'); const f = document.createElement('span'); f.className = 'kk-fly'; f.textContent = '+' + pop; b.appendChild(f); setTimeout(() => f.remove(), 1300); } }
+}
+
+/* --- Darstellung: Kronkorken-Seite --- */
+function countUp(el, to) {
+  if (!el) return; const from = +el.dataset.v || 0; el.dataset.v = to;
+  if (RM() || from === to) { el.textContent = to.toLocaleString('de-DE'); return; }
+  const t0 = performance.now(), d = 650, step = (t) => { const k = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(from + (to - from) * e).toLocaleString('de-DE'); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function kkAvHTML(r) {
+  if (r.me) return avHTML('av-sm');
+  const a = AVP[r.av] || AVP[0]; return `<span class="av av-sm" style="background:linear-gradient(135deg,${a[1]},${a[2]})"><span class="av-e">${a[0]}</span></span>`;
+}
+function renderKK() {
+  const B = $('#kkBody'); if (!B || !S.kk) return;
+  const bal = kkBal(), nx = kkNext(), T = kkTier(), mk = kkMonth(), me = kkMyRow(mk), tab = S.ui.kkTab || 'rew';
+  const prevR = nx ? (KK_REW.filter((r) => r.p <= bal).slice(-1)[0] || { p: 0 }).p : 0, ringF = nx ? (bal - prevR) / (nx.p - prevR) : 1;
+  const C = 2 * Math.PI * 54;
+  const hero = `<section class="kk-hero">
+    <div class="kk-coin"><svg class="kk-ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" fill="none" stroke="rgba(255,248,236,.14)" stroke-width="7"/><circle cx="60" cy="60" r="54" fill="none" stroke="#FFDC45" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(C * Math.max(0, Math.min(1, ringF))).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 60 60)"/></svg>${capSVG('hero-cap')}</div>
+    <div class="kk-bal"><small>Dein Guthaben</small><b class="d" id="kkBal" data-v="0">0</b><span>Kronkorken</span>
+      <p class="kk-next">${nx ? `Noch <b>${nx.p - bal}</b> bis „${esc(nx.t)}“` : 'Alle Prämien freigeschaltet. Stark!'}</p></div>
+    <div class="kk-tier" style="--tc:${T.t[3]}"><span class="kk-tp">${ICON.crown}${T.t[1]}</span><div class="kk-tb"><i style="width:${(T.f * 100).toFixed(0)}%"></i></div><small>${T.nx ? `${T.nx[2] - T.y} bis ${T.nx[1]} · ${esc(KK_TIER_PERK[T.nx[0]])}` : 'Höchste Stufe · ' + esc(KK_TIER_PERK.platin)}</small></div>
+    <div class="kk-stats"><div><b>${kkMonthPts(mk)}</b><small>diesen Monat</small></div><div><b>${me ? '#' + me.rank : '–'}</b><small>Bestenliste</small></div><div><b>${me ? kkLose(me, mk) : 0}</b><small>Lose ${KK_MON[+mk.slice(5) - 1]}</small></div></div>
+  </section>`;
+  const tabs = [['rew', 'Prämien', 'gift'], ['mis', 'Missionen', 'sparkle'], ['top', 'Bestenliste', 'trophy'], ['log', 'Verlauf', 'clock']];
+  const seg = `<div class="kk-seg" role="tablist" aria-label="Kronkorken-Bereiche">${tabs.map(([k, l, ic]) => `<button type="button" role="tab" aria-selected="${tab === k}" data-kktab="${k}">${ICON[ic]}<span>${l}</span></button>`).join('')}</div>`;
+  let body = '';
+  if (tab === 'rew') {
+    const open = S.kk.rw.filter((v) => v.st === 'open');
+    body = `<div class="kk-rew">${KK_REW.map((r, i) => { const ok = bal >= r.p; return `<article class="kk-r${ok ? ' ok' : ''}" style="--i:${i}"><i>${ICON[r.ic]}</i><b>${esc(r.t)}</b><small>${esc(r.s)}</small><div class="kk-rb"><i style="width:${Math.min(100, bal / r.p * 100).toFixed(0)}%"></i></div><button type="button" class="btn btn-sm ${ok ? 'btn-y' : 'btn-g'}" data-kkr="${r.id}" ${ok ? '' : 'aria-disabled="true"'}>${capSVG('mini-cap')}${r.p}${ok ? ' · Einlösen' : ''}</button></article>`; }).join('')}</div>
+      ${open.length ? `<section class="card kk-codes"><h2>Deine Codes <small>an der Kasse zeigen</small></h2>${open.map((v) => `<div class="kk-code"><code>${esc(v.id)}</code><span><b>${esc(v.title)}</b><small>${new Date(v.t).toLocaleDateString('de-DE')}${v.r === 'win' || v.r === 'top' ? ' · Gewinn' : ''}</small></span>${v.r === 'win' || v.r === 'top' ? '' : `<button type="button" class="btn btn-sm btn-g" data-kkback="${esc(v.id)}">Zurückgeben</button>`}</div>`).join('')}<p class="kk-note">Demo: Codes werden nur auf diesem Gerät gespeichert und noch nicht automatisch in der Bestellung verrechnet.</p></section>` : ''}`;
+  } else if (tab === 'mis') {
+    const D = kkMine();
+    body = `<div class="kk-mis">${KK_MIS.map((m, i) => { const [a, b] = m.g(D), done = !!S.kk.miss[kkMisKey(m)]; return `<article class="kk-m${done ? ' done' : ''}" style="--i:${i}"><i>${done ? ICON.check : ICON[m.ic]}</i><span><b>${esc(m.t)}</b><small>${esc(m.s)}</small><span class="kk-mb"><i style="width:${(a / b * 100).toFixed(0)}%"></i></span></span><em>${done ? 'erledigt' : '+' + kkMisBonus(m.p)}<small>${m.per === 'week' ? 'pro Woche' : m.per === 'month' ? 'pro Monat' : 'einmalig'}</small></em></article>`; }).join('')}</div>
+      <p class="kk-note">Missionen werden automatisch gutgeschrieben. Vape-Artikel zählen bei keiner Mission.</p>`;
+  } else if (tab === 'top') {
+    const rows = kkBoard(mk), top3 = rows.slice(0, 3), d = S.kk.draws[mk], res = d && d.res;
+    const podium = `<div class="kk-pod">${[top3[1], top3[0], top3[2]].map((r, i) => r ? `<div class="kk-p p${[2, 1, 3][i]}${r.me ? ' me' : ''}">${[2, 1, 3][i] === 1 ? `<span class="kk-crown">${ICON.crown}</span>` : ''}${kkAvHTML(r)}<b>${esc(r.n)}</b><small>${r.p}</small><span class="kk-step">${[2, 1, 3][i]}</span></div>` : '').join('')}</div>`;
+    const list = `<ol class="kk-list" start="4">${rows.slice(3, 15).map((r) => `<li class="${r.me ? 'me' : ''}"><span class="kk-rk">${r.rank}</span>${kkAvHTML(r)}<b>${esc(r.n)}${r.me ? ' <em>du</em>' : ''}</b><span class="kk-lp">${r.p}</span></li>`).join('')}</ol>`;
+    const mine = me ? (() => { const ab = rows[me.rank - 2]; return `<div class="kk-mine">${avHTML('av-sm')}<span><b>Du: Platz ${me.rank}</b><small>${ab ? (ab.p - me.p + 1) + ' Kronkorken bis Platz ' + ab.rank : 'Du führst!'}</small></span><button type="button" class="btn btn-sm btn-g" data-kkout>Austreten</button></div>`; })()
+      : `<form class="kk-join" id="kkJoin"><b>Mitmachen in der Bestenliste</b><small>Nur mit Spitznamen. Dein echter Name wird nie angezeigt. Austreten jederzeit.</small><div><label class="sr" for="kkNick">Spitzname</label><input class="inp" id="kkNick" maxlength="16" autocomplete="nickname" placeholder="Dein Spitzname" value="${esc(S.kk.nick || '')}"><button class="btn btn-p btn-sm" type="submit">Mitmachen</button></div></form>`;
+    const draw = `<section class="kk-draw"><div class="kk-dh"><span class="eb">Monats-Ziehung · ${kkMonthName(mk)}</span><b class="d">${esc(KK_PRIZE)}</b><small>${res ? 'Gezogen' : 'Ziehung in ' + kkMonthLeft()}</small></div>
+      <ul class="kk-rules"><li>Automatisch dabei: alle in der Bestenliste mit mindestens 1 Abholung im Monat.</li><li>1 Los + 1 je 100 Kronkorken im Monat, höchstens 5. Platz 1 gewinnt zusätzlich fest.</li><li>Ohne Kauf: 1 Gratis-Los pro Monat.</li></ul>
+      <div class="kk-dact">${S.kk.opt ? (me && kkMonthDone(mk) ? `<span class="kk-in">${ICON.check}Du bist mit ${kkLose(me, mk)} Los${kkLose(me, mk) > 1 ? 'en' : ''} dabei</span>` : S.kk.free[mk] ? `<span class="kk-in">${ICON.check}Gratis-Los gesichert</span>` : '<button type="button" class="btn btn-sm btn-y" data-kkfree>Gratis-Los ohne Kauf sichern</button>') : '<span class="kk-in off">Erst in der Bestenliste mitmachen</span>'}<button type="button" class="link" data-kkterms>Teilnahmebedingungen</button></div>
+      <div class="kk-fair"><b>${ICON.lock}Fair und nachprüfbar</b><small>Vorab veröffentlichter Fingerabdruck (SHA-256) des geheimen Zufallswerts:</small><code id="kkHash">${d ? esc(d.hash || 'nicht verfügbar') : '…'}</code>
+        ${res ? `<div class="kk-res"><span>${ICON.trophy}<b>Gewinn: ${esc(kkWho(res.w))}</b></span><small>Platz 1: ${esc(kkWho(res.top))} · ${res.n} Lose${res.demo ? ' · Demo-Ziehung' : ''}</small><small>Offengelegter Zufallswert: <code>${esc(d.seed)}</code></small><button type="button" class="btn btn-sm btn-k" data-kkverify>Ziehung prüfen</button><span id="kkVer" class="kk-ver" aria-live="polite"></span></div>`
+        : '<button type="button" class="btn btn-sm btn-g" data-kkdraw>Demo: Ziehung jetzt auslösen</button>'}</div>
+      <p class="kk-note">Demo: Mitspielende sind Beispieldaten, es findet keine echte Verlosung statt. Im Echtbetrieb hält ein Server den Zufallswert bis zur Ziehung geheim.</p></section>`;
+    body = `<div class="kk-top"><div class="kk-th"><b>Bestenliste ${kkMonthName(mk)}</b><small>Runde endet in ${kkMonthLeft()} · Demodaten</small></div>${podium}${mine}${list}</div>${draw}`;
+    if (!d) kkDrawEnsure(mk).then(() => { if (S.ui.kkTab === 'top' && $('#kkHash')) $('#kkHash').textContent = S.kk.draws[mk].hash || 'nicht verfügbar'; });
+  } else {
+    const L = S.kk.led.slice().sort((a, b) => b.t - a.t).slice(0, 40);
+    body = `<section class="card kk-log"><h2>Verlauf <small>${S.kk.led.length} Buchungen</small></h2>${L.length ? L.map((e) => `<div class="kk-le"><i class="${e.p < 0 ? 'neg' : ''}">${ICON[e.k === 'order' ? 'bag' : e.k === 'mission' ? 'sparkle' : e.k === 'redeem' ? 'gift' : e.k === 'refund' ? 'refresh' : 'star']}</i><span><b>${esc(e.why)}</b><small>${new Date(e.t).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</small></span><em class="${e.p < 0 ? 'neg' : ''}">${e.p > 0 ? '+' : ''}${e.p}</em></div>`).join('') : '<p class="kk-note">Noch keine Buchungen.</p>'}</section>`;
+  }
+  const how = `<section class="kk-how"><h3>So funktioniert’s</h3><div><span>${ICON.bag}<b>Abholen</b><small>1 € = ${KK_PER_EURO} Kronkorken, gutgeschrieben nach der Abholung</small></span><span>${ICON.sparkle}<b>Missionen</b><small>Extra-Kronkorken für kleine Aufgaben</small></span><span>${ICON.gift}<b>Einlösen</b><small>Code an der Kasse zeigen</small></span></div><p class="kk-note">Vape-Artikel und Pfand bringen keine Kronkorken. Demo: Punkte werden nur auf diesem Gerät gespeichert.</p></section>`;
+  B.innerHTML = hero + seg + `<div class="kk-panel" role="tabpanel">${body}</div>` + how;
+  countUp($('#kkBal'), bal);
+}
+
+/* --- Startseite: Kronkorken- und Bestenliste-Kacheln, Neuheiten, So geht’s --- */
+function renderHomeMore() {
+  const el = $('#homeMore'); if (!el || !S.kk) return;
+  const bal = kkBal(), nx = kkNext(), mk = kkMonth(), rows = kkBoard(mk), me = rows.find((r) => r.me), act = activeTicket();
+  const news = promoLive().filter((p) => p.isNew).slice(0, 8);
+  const pool = (news.length >= 3 ? news : news.concat(promoLive().filter((p) => !p.isNew && p.isFeatured))).slice(0, 8);
+  el.innerHTML = `
+    ${act ? `<button type="button" class="hm-card hm-tk" data-ticket="${act.id}"><span class="eb">Deine Abholung</span><b class="d">${esc(act.code)}</b><small>${STATUS[act.status]} · ${esc(act.pickup.label)}</small><span class="hm-go">Code zeigen ${ICON.arrow}</span></button>` : ''}
+    <div class="hm-grid">
+      <button type="button" class="hm-card hm-kk" data-go="punkte"><span class="hm-cap">${capSVG()}</span><span class="eb">Kronkorken</span><b class="d">${bal.toLocaleString('de-DE')}</b><small>${nx ? 'Noch ' + (nx.p - bal) + ' bis „' + esc(nx.t) + '“' : 'Alle Prämien frei'}</small><span class="hm-go">Prämien ansehen ${ICON.arrow}</span></button>
+      <button type="button" class="hm-card hm-top" data-go="punkte" data-kktab-go="top"><span class="eb">${ICON.trophy}Bestenliste ${KK_MON[+mk.slice(5) - 1]}</span><ol>${rows.slice(0, 3).map((r) => `<li${r.me ? ' class="me"' : ''}><span>${r.rank}</span>${esc(r.n)}<em>${r.p}</em></li>`).join('')}</ol><small>${me ? 'Du: Platz ' + me.rank : 'Mitmachen & gewinnen'} · Ziehung in ${kkMonthLeft()}</small><span class="hm-go">${esc(KK_PRIZE)} ${ICON.arrow}</span></button>
+    </div>
+    <section class="hm-sec"><div class="hm-h"><span class="eb">Neu &amp; beliebt</span><button type="button" class="link" data-go="shop">Alle ansehen</button></div>
+      <div class="hm-rail" data-noswipe>${pool.map((p) => `<button type="button" class="hm-p" data-open="${p.id}"><span class="hm-art" style="background:${p.color}">${ART.product(p, { plain: true })}</span><b>${esc(p.name)}</b><small>${eur(p.priceInCents)} · +${Math.floor(p.priceInCents * KK_PER_EURO / 100)} ${capSVG('mini-cap')}</small></button>`).join('')}</div></section>
+    <section class="hm-sec hm-how"><span class="eb">So funktioniert Click &amp; Collect</span><ol><li><b>1</b><span><strong>Auswählen</strong><small>Shop oder eigener Mix</small></span></li><li><b>2</b><span><strong>Abholzeit wählen</strong><small>Wir packen deine Tüte</small></span></li><li><b>3</b><span><strong>Code zeigen</strong><small>Bezahlen, mitnehmen, Kronkorken sammeln</small></span></li></ol></section>`;
+}
+
+/* --- Interaktion --- */
+function kkClick(e) {
+  const c = (s) => e.target.closest(s); let b;
+  if ((b = c('[data-kktab]'))) { S.ui.kkTab = b.dataset.kktab; save(); renderKK(); if (e.detail === 0) { const n = $(`[data-kktab="${S.ui.kkTab}"]`); if (n) n.focus({ preventScroll: true }); } return true; }
+  if ((b = c('[data-kkr]'))) { kkRedeem(b.dataset.kkr); return true; }
+  if ((b = c('[data-kkback]'))) { kkBack(b.dataset.kkback); return true; }
+  if (c('[data-kkout]')) { S.kk.opt = false; commit('club'); toast('Du bist aus der Bestenliste ausgetreten.', 'info'); return true; }
+  if (c('[data-kkfree]')) { S.kk.free[kkMonth()] = true; commit('club'); toast('Gratis-Los für ' + KK_MON[+kkMonth().slice(5) - 1] + ' gesichert', 'check'); return true; }
+  if (c('[data-kkdraw]')) { kkReveal(kkMonth(), true).then((r) => { toast(r && r.w && r.w.startsWith('du:') ? 'Glückwunsch! Du hast gewonnen.' : 'Ziehung erfolgt · Gewinn: ' + kkWho(r && r.w), r && r.w && r.w.startsWith('du:') ? 'gift' : 'star'); }); return true; }
+  if (c('[data-kkverify]')) { kkVerify(kkMonth()).then((v) => { const o = $('#kkVer'); if (!o) return; o.className = 'kk-ver ' + (v && v.hash && v.pick ? 'ok' : 'bad'); o.textContent = !v ? 'Keine Ziehung.' : v.hash === null ? 'Prüfung in diesem Browser nicht verfügbar.' : v.hash && v.pick ? '✓ Fingerabdruck passt und Gewinn ergibt sich aus dem Zufallswert.' : '✗ Prüfung fehlgeschlagen.'; }); return true; }
+  if (c('[data-kkterms]')) { confirmDlg({ title: 'Teilnahmebedingungen (Entwurf)', html: `<p><b>Veranstalter:</b> Sömmerda Drinks (Demo). <b>Zeitraum:</b> jeweils ein Kalendermonat. <b>Preis:</b> ${esc(KK_PRIZE)}, ohne Alkohol, Tabak oder Nikotin.</p><p><b>Teilnahme:</b> ab 16 Jahren, nur mit Einwilligung in die Bestenliste. Automatisch mit mindestens einer Abholung im Monat oder kostenlos über das Gratis-Los.</p><p><b>Ermittlung:</b> Losziehung mit vorab veröffentlichtem SHA-256-Fingerabdruck. Platz 1 der Bestenliste erhält zusätzlich einen festen Preis. Benachrichtigung in der App, Einlösung innerhalb von 30 Tagen.</p><p class="cfm-small">Demo-Entwurf, vor dem Echtbetrieb rechtlich prüfen lassen.</p>`, actions: [{ k: 'y', label: 'Verstanden', cls: 'btn-k' }] }); return true; }
+  return false;
+}
+function kkSubmit(e) {
+  if (e.target.id !== 'kkJoin') return false;
+  e.preventDefault(); const v = String($('#kkNick').value || '').replace(/[^\p{L}\p{N} ._-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16);
+  if (v.length < 2) { toast('Bitte einen Spitznamen mit mindestens 2 Zeichen wählen.', 'info'); return true; }
+  if (KK_NICKS.some((n) => n.toLowerCase() === v.toLowerCase())) { toast('Dieser Spitzname ist schon vergeben.', 'info'); return true; }
+  S.kk.nick = v; S.kk.opt = true; commit('club'); toast('Willkommen in der Bestenliste, ' + v + '!', 'trophy'); return true;
+}
