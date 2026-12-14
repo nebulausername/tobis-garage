@@ -45,5 +45,27 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/DOM-DROPS-3",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/DOM-DROPS-3.html",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/DOM-DROPS-2",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/DOM-DROPS-2.html",
+      "destination": "/",
+      "permanent": false
+    }
   ]
 }

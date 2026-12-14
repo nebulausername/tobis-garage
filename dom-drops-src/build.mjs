@@ -34,5 +34,5 @@ ${js}
 </body>
 </html>
 `;
-const outs = process.argv[2] ? [process.argv[2]] : ['../DOM-DROPS-3.html', '../DOM-DROPS-2.html'].map((f) => new URL(f, import.meta.url).pathname);
+const outs = process.argv[2] ? [process.argv[2]] : ['../index.html'].map((f) => new URL(f, import.meta.url).pathname);
 for (const out of outs) { writeFileSync(out, html); console.log(out, (html.length / 1024).toFixed(1) + ' KB'); }

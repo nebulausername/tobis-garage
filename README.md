@@ -1,8 +1,19 @@
-# Vape am Dom · Erfurt — Website-Prototyp „Erfurt After Dark“
+# Sömmerda Drinks
+
+| Link | Inhalt |
+|---|---|
+| `/` | **Sömmerda Drinks** – Kunden-App mit Shop, Mix Studio, Club und Händler-Demo (`#admin`) |
+| `/soemmerda` | Sömmerda Drinks Abholpilot (Masterprompt V6), Kundenansicht |
+| `/soemmerda/team` | Teambereich des Abholpilots |
+| `/vape-am-dom` | Älterer Prototyp „Vape am Dom“ (Erfurt), mit `/admin` |
+
+Alte Links `/DOM-DROPS-3` und `/DOM-DROPS-2` leiten auf `/` weiter.
+
+# Vape am Dom · Erfurt — Website-Prototyp „Erfurt After Dark“ (älter, unter `/vape-am-dom`)
 
 **Status: interner Prototyp, nicht veröffentlichen.** Freigabe (rechtlich + inhaltlich) steht aus.
 
-- Öffnen: `index.html` im Browser. Die Seite ist statisch; Konto, Vorbestellung und Admin nutzen ein Supabase-Projekt (`vape-am-dom`, Frankfurt) per öffentlichem Anon-Key. Ohne Verbindung bleibt die restliche Seite voll nutzbar.
+- Öffnen: `vape-am-dom.html` im Browser. Die Seite ist statisch; Konto, Vorbestellung und Admin nutzen ein Supabase-Projekt (`vape-am-dom`, Frankfurt) per öffentlichem Anon-Key. Ohne Verbindung bleibt die restliche Seite voll nutzbar.
 - Eine einzige Datei (~360 KB, ~116 KB mit Brotli): HTML, CSS, JS, Schriften (Manrope, Instrument Serif, eingebettet) und alle SVG-Illustrationen.
 - Konfiguration (Adresse, Links, Öffnungszeiten, Sonderöffnungszeiten, Galerie-Texte) steht oben im Skript unter `CONFIG`.
   Sonderzeiten: `CONFIG.special['JJJJ-MM-TT'] = { open: '10:00', close: '14:00', note: 'Heiligabend' }` bzw. `{ closed: true, note: '…' }`.
@@ -43,9 +54,9 @@ Bilder sind beschriftete Illustrationen („Entwurf“), keine Fotos. Die Stando
 - **Akzentwörter** wie „Erfurt.“ oder „AM“ erscheinen im Chrom-Verlauf. Labels sind eisblau.
 - Alle Design-Tokens stehen am Anfang der Design-System-Schicht (`--grad`, `--glow`, Schriftgrößen).
 
-## Sömmerda Drinks (früher DOM DROPS 3.6) · `DOM-DROPS-3.html` (eigenständiger Prototyp)
+## Sömmerda Drinks (früher DOM DROPS 3.6) · Startseite `/` (`index.html`)
 
-**Umbenannt:** Die App heißt jetzt „Sömmerda Drinks – Dein Mix. Dein Drink.“. Alle Erfurt- und Dom-Bezüge sind entfernt: Wortmarke, Tüte, Club-Karte, Händlerbereich, Texte, Seitentitel. Abholcodes beginnen mit `SD-`. Eine Adresse für Sömmerda ist nicht verifiziert. Darum zeigt die Standort-Ansicht nur „Adresse folgt“ und keinen Routen-Link. Der Speicherschlüssel ist neu (`sdrinks.v3`), die Demo startet also frisch. Die Dateinamen `DOM-DROPS-2/3.html` bleiben, damit bestehende Links funktionieren.
+**Umbenannt:** Die App heißt jetzt „Sömmerda Drinks – Dein Mix. Dein Drink.“. Alle Erfurt- und Dom-Bezüge sind entfernt: Wortmarke, Tüte, Club-Karte, Händlerbereich, Texte, Seitentitel. Abholcodes beginnen mit `SD-`. Eine Adresse für Sömmerda ist nicht verifiziert. Darum zeigt die Standort-Ansicht nur „Adresse folgt“ und keinen Routen-Link. Der Speicherschlüssel ist neu (`sdrinks.v3`), die Demo startet also frisch. Die App ist die Startseite (`index.html`); `/DOM-DROPS-3` und `/DOM-DROPS-2` leiten dorthin weiter.
 
 
 Native wirkende, horizontal wischbare Mobile-App „Sömmerda Drinks – Dein Mix. Dein Drink.“ als eine einzige Datei ohne externe Abhängigkeiten (Vanilla HTML/CSS/JS, Inline-SVG, eingebettete Schriften, `localStorage` mit In-Memory-Fallback). Erreichbar unter `/DOM-DROPS-3`; `/DOM-DROPS-2` liefert dieselbe Version aus.
@@ -68,7 +79,7 @@ Alle Daten sind Beispieldaten. Es gibt keine Serververbindung, keine echte Zugri
 
 ## SÖMMERDA DRINKS · Abholpilot (Masterprompt V6) · `soemmerda.html`
 
-Eigene, konfigurierbare Abholpilot-App für den Laden in Sömmerda. Die frühere Erfurt-App (`DOM-DROPS-3.html`) trägt jetzt ebenfalls den Namen Sömmerda Drinks. **Prototyp mit erfundenen Daten. Nicht als offiziellen Auftritt veröffentlichen.**
+Eigene, konfigurierbare Abholpilot-App für den Laden in Sömmerda. Die große Sömmerda-Drinks-App liegt auf der Startseite `/`. **Prototyp mit erfundenen Daten. Nicht als offiziellen Auftritt veröffentlichen.**
 
 | Link | Inhalt |
 |---|---|
