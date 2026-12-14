@@ -2,7 +2,7 @@
 
 | Link | Inhalt |
 |---|---|
-| `/` | **Sömmerda Drinks** – Kunden-App mit Shop, Mix Studio, Club. Händlerbereich: Laden-Symbol oben rechts, Profil → „Händler-Demo öffnen“ oder `/#admin` |
+| `/` | **Sömmerda Drinks** – Kunden-App mit Shop, Mix Studio, Club. Händlerbereich: Laden-Symbol oben rechts, Profil → „Händlerbereich öffnen“ oder direkt **https://tobis-garage.vercel.app/#admin** |
 | `/soemmerda` | Sömmerda Drinks Abholpilot (Masterprompt V6), Kundenansicht |
 | `/soemmerda/team` | Teambereich des Abholpilots |
 | `/vape-am-dom` | Älterer Prototyp „Vape am Dom“ (Erfurt): Kundenkonto über das Personen-Symbol oben, Admin-Login unten im Footer bzw. `/admin` (erste Einrichtung mit einmaligem Code) |
@@ -12,6 +12,13 @@ Alte Links `/DOM-DROPS-3` und `/DOM-DROPS-2` leiten auf `/` weiter.
 **Demo-Logins (ohne Passwort, nur Beispieldaten im Browser):**
 - Startseite `/`: Profil → „Mit Konto anmelden“ → **Demo-Kunde** oder **Demo-Admin** (öffnet den Händlerbereich).
 - `/vape-am-dom`: Personen-Symbol → **Demo-Kunde** oder **Demo-Admin**; auf `/admin` zusätzlich „Als Demo-Admin anmelden“. Im Demo-Modus läuft alles über einen lokalen Ersatz im Browser (`vad-demo-v1`), die echte Supabase-Datenbank wird nicht angefragt. Ein gelbes Schild „Demo · …“ zeigt den Modus und beendet ihn.
+
+**Neu in v3.7 (Startseite):**
+- Profilbild oben rechts: antippen öffnet das Profil (bzw. die Anmeldung). Im Profil Foto hochladen (wird lokal auf 320 px zugeschnitten) oder Sticker wählen.
+- Kunden-Dashboard: Hero mit Stempel-Ring, Stufen (Starter → Stammgast → Legende), Schnellaktionen und **Smart-Picks**. Die Empfehlungen werden lokal aus Favoriten und Bestellungen berechnet, ohne Server und ohne KI-Dienst. Vapes bleiben aus den Empfehlungen heraus.
+- Vapes sind im Shop wieder sichtbar (Kategorie „Vape 18+“ und „Alle“). Die Altersabfrage kommt beim Hinzufügen zur Tüte.
+- Händlerbereich: neue Benachrichtigungszentrale. Ungelesene sind markiert, „Alle gelesen“, ein Klick öffnet die Bestellung, Esc schließt. Dazu die Karte „Assistent“ mit Bestseller, Reichweite knapper Artikel, Stoßzeit und Umsatztrend. Alles wird lokal aus den Demodaten berechnet.
+- Header-Fix für schmale Displays (Logo nicht mehr gestaucht). Dazu ein Ripple-Effekt und Druck-Feedback auf Buttons.
 
 # Vape am Dom · Erfurt — Website-Prototyp „Erfurt After Dark“ (älter, unter `/vape-am-dom`)
 

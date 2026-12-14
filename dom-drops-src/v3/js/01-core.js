@@ -72,6 +72,7 @@ const ICON = {
   play: I('<path d="M7 5v14l12-7z"/>'),
   alert: I('<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17v.5"/>'),
   edit: I('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'),
+  camera: I('<path d="M4 8h3.2l1.8-2.6h6l1.8 2.6H20v11H4z"/><circle cx="12" cy="13.2" r="3.6"/>'),
   list: I('<path d="M9 6h11M9 12h11M9 18h11M4 6h.5M4 12h.5M4 18h.5"/>'),
   kanban: I('<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="10" rx="1.5"/><rect x="17" y="4" width="4" height="13" rx="1.5"/>'),
   table: I('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 10v10"/>'),
@@ -250,9 +251,11 @@ function products() {
 }
 const prod = (id) => products().find((p) => p.id === id);
 const live = () => products().filter((p) => p.active);
-/* Kundensicht: Vape (18+) nur nach Selbstauskunft und nur in der eigenen Kategorie */
-const shopLive = () => live().filter((p) => !p.adult);
-const adultLive = () => (S.ui.adult ? live().filter((p) => p.adult) : []);
+/* Kundensicht: Vape (18+) ist sichtbar; in die Tüte erst nach Selbstauskunft, Abgabe nur nach Ausweiskontrolle.
+   Nicht beworben: keine Vapes auf Entdecken, in Vorschlägen, Smart-Picks oder im Mix Studio. */
+const shopLive = () => live();
+const adultLive = () => live().filter((p) => p.adult);
+const promoLive = () => live().filter((p) => !p.adult);
 function setProd(id, patch) { S.prod[id] = Object.assign({}, S.prod[id] || {}, patch); dirty(); }
 /* Reservierung: abgeleitet aus offenen Bestellungen → konsistent per Konstruktion */
 function reservedMap() {

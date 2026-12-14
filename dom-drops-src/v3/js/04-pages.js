@@ -186,7 +186,7 @@ const mixLines = () => MX.lines.map((l) => { const p = prod(l.id); return p ? { 
 const mixTot = () => price(mixLines());
 function mixPool(exclude) {
   const fl = MX.fl, any = !fl.length || fl.includes('surprise');
-  return shopLive().filter((p) => !exclude.has(p.id) && avail(p.id) - qtyOf(p.id) > 0 && (any || fl.some((f) => (p.tags || []).includes(f))));
+  return promoLive().filter((p) => !exclude.has(p.id) && avail(p.id) - qtyOf(p.id) > 0 && (any || fl.some((f) => (p.tags || []).includes(f))));
 }
 function fits(lines) { return price(lines).total <= MX.budget; }
 /* Schätzung „≈ X Teile“ aus dem Durchschnittspreis des passenden Sortiments */
@@ -377,33 +377,104 @@ function tkHTML(o, mini) {
   return `<div class="tk"><div class="tk-top"><small>Abholcode${o.status === 'cancelled' ? ' · storniert' : ''}</small><span class="tk-code">${esc(o.code)}</span><span class="tk-st status-pill s-${o.status}">${STATUS[o.status]}</span></div>
     <div class="tk-mid"><div><small>Abholung</small><b>${esc(o.pickup.label)}</b></div><div><small>Produkte</small><b>${o.totals.items + (o.reward ? 1 : 0)}</b></div><div><small>Betrag</small><b>${eur(o.totals.total)}</b></div></div>
     ${o.status === 'cancelled' ? '' : `<ol class="tk-track" aria-label="Status">${TRACK.map((l, i) => `<li class="${i < ti || o.status === 'done' ? 'done' : i === ti ? 'cur' : ''}"${i === ti ? ' aria-current="step"' : ''}>${l}</li>`).join('')}</ol>`}
-    ${mini ? '' : `<div class="tk-act"><button class="btn btn-sm btn-y" type="button" data-ticket="${o.id}">${ICON.qr}Code zeigen</button><button class="btn btn-sm btn-g" type="button" data-open-loc>${ICON.route}Route</button>${['new', 'accepted', 'preparing'].includes(o.status) ? `<button class="btn btn-sm btn-g" type="button" data-ocancel="${o.id}">Stornieren</button>` : ''}</div>`}</div>`;
+    ${mini ? '' : `<div class="tk-act"><button class="btn btn-sm btn-y" type="button" data-ticket="${o.id}">${ICON.qr}Code zeigen</button><button class="btn btn-sm btn-g" type="button" data-open-loc>${ICON.pin || ICON.route}Standort</button>${['new', 'accepted', 'preparing'].includes(o.status) ? `<button class="btn btn-sm btn-g" type="button" data-ocancel="${o.id}">Stornieren</button>` : ''}</div>`}</div>`;
 }
+/* ---------- Profilbild · Foto (lokal verkleinert) oder Sticker ---------- */
+const AVP = [['😎', '#FF5C7A', '#D91E3A'], ['🍬', '#FFE27A', '#F2A93B'], ['🥤', '#9BE88A', '#1FB264'], ['🍉', '#FF8BB0', '#6236E8'], ['🔥', '#FFB067', '#D91E3A'], ['👾', '#A78BFA', '#3B1D8F'], ['🌈', '#7DD3FC', '#6236E8'], ['⭐', '#FFE27A', '#6236E8']];
+const AV_OK = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+function avData() { const u = user(); return (u ? u.avatar : S.ui.avatar) || null; }
+function avHTML(cls = '') {
+  const a = avData(), n = esc((meName()[0] || 'D').toUpperCase());
+  if (a && a.t === 'img' && AV_OK.test(a.src || '')) return `<span class="av ${cls}"><img src="${a.src}" alt=""></span>`;
+  if (a && a.t === 'p') { const p = AVP[a.i] || AVP[0]; return `<span class="av ${cls}" style="background:linear-gradient(135deg,${p[1]},${p[2]})"><span class="av-e">${p[0]}</span></span>`; }
+  return `<span class="av av-n ${cls}">${n}</span>`;
+}
+function setAv(a) { const u = user(); if (u) u.avatar = a; else S.ui.avatar = a; commit('user'); renderHdrAv(); renderAvSheet(); }
+function renderHdrAv() {
+  const b = $('#hdrAv'); if (!b) return; const u = user();
+  b.innerHTML = u ? avHTML('av-sm') : ICON.user; b.classList.toggle('in', !!u);
+  b.setAttribute('aria-label', u ? 'Mein Bereich – ' + meName() : 'Anmelden');
+}
+function renderAvSheet() {
+  const box = $('#avBody'); if (!box) return; const a = avData();
+  box.innerHTML = `<div class="avs-top">${avHTML('av-xl')}<div><b>${esc(meName())}</b><small>Tippe auf ein Motiv oder lade ein Foto hoch.</small></div></div>
+    <label class="btn btn-p btn-wide avs-up">${ICON.camera}Foto aufnehmen oder wählen<input type="file" id="avFile" accept="image/*" hidden></label>
+    <div class="avs-grid" role="radiogroup" aria-label="Sticker">${AVP.map((p, i) => `<button type="button" class="avs-p" role="radio" aria-checked="${!!(a && a.t === 'p' && a.i === i)}" data-avp="${i}" style="background:linear-gradient(135deg,${p[1]},${p[2]})" aria-label="Sticker ${i + 1}"><span>${p[0]}</span></button>`).join('')}</div>
+    <button class="btn btn-wide" type="button" data-avp="-1" aria-pressed="${!a}">Initiale „${esc((meName()[0] || 'D').toUpperCase())}“ verwenden</button>
+    <p class="avs-note">${ICON.lock}Dein Bild bleibt nur in diesem Browser. Es wird nirgends hochgeladen.</p>`;
+}
+function avFromFile(f) {
+  if (!f || !/^image\//.test(f.type)) { toast('Bitte ein Bild wählen.', 'info'); return; }
+  if (f.size > 15e6) { toast('Das Bild ist zu groß (max. 15 MB).', 'info'); return; }
+  const r = new FileReader();
+  r.onload = () => { const img = new Image(); img.onload = () => {
+    const S2 = 320, c = document.createElement('canvas'); c.width = c.height = S2; const x = c.getContext('2d'), m = Math.min(img.width, img.height);
+    x.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, S2, S2);
+    setAv({ t: 'img', src: c.toDataURL('image/jpeg', .84) }); toast('Profilbild gespeichert', 'check');
+  }; img.onerror = () => toast('Dieses Bild kann ich nicht lesen.', 'info'); img.src = r.result; };
+  r.readAsDataURL(f);
+}
+/* Smart-Picks · persönliche Empfehlungen, lokal aus Favoriten und Bestellungen berechnet */
+function smartPicks(n = 3) {
+  const mine = myOrders(), bought = new Map(); mine.forEach((o) => o.lines.forEach((l) => bought.set(l.id, (bought.get(l.id) || 0) + l.qty)));
+  const liked = new Set([...S.favs, ...bought.keys()]), tags = {}, cats = {};
+  liked.forEach((id) => { const p = prod(id) || base(id); if (!p) return; (p.tags || []).forEach((t) => (tags[t] = (tags[t] || 0) + 1)); cats[p.category] = (cats[p.category] || 0) + 1; });
+  const TL = { sour: 'sauer', spicy: 'scharf', sweet: 'süß', fruity: 'fruchtig', salty: 'salzig', crunchy: 'knusprig' };
+  return promoLive().filter((p) => !liked.has(p.id) && avail(p.id) > 0).map((p) => {
+    const hit = (p.tags || []).filter((t) => tags[t]), sc = hit.reduce((a, t) => a + tags[t], 0) * 2 + (cats[p.category] || 0) + (p.isNew ? 1.5 : 0) + (p.isFeatured ? 1 : 0);
+    const why = hit.length ? 'Weil du ' + (TL[hit[0]] || hit[0]) + ' magst' : cats[p.category] ? 'Passt zu deinen ' + CATL[p.category] : p.isNew ? 'Neu im Regal' : 'Beliebt im Laden';
+    return { p, sc, why };
+  }).sort((a, b) => b.sc - a.sc).slice(0, n);
+}
+const TIERS = [[0, 'Starter', '#F2A93B'], [3, 'Stammgast', '#6236E8'], [8, 'Legende', '#D91E3A']];
 function renderMe() {
   const m = me(), u = user(), mine = myOrders(), act = activeTicket(), done = mine.filter((o) => o.status === 'done');
-  const saved = done.reduce((a, o) => a + o.totals.discount, 0), favs = S.favs.map(prod).filter(Boolean);
-  const set = S.settings;
+  const saved = done.reduce((a, o) => a + o.totals.discount, 0), favs = S.favs.map(prod).filter(Boolean), set = S.settings;
+  const ti = TIERS.reduce((a, t, i) => (done.length >= t[0] ? i : a), 0), tier = TIERS[ti], nxt = TIERS[ti + 1];
+  const tp = nxt ? (done.length - tier[0]) / (nxt[0] - tier[0]) : 1, C = 2 * Math.PI * 46, sp = Math.min(1, m.stamps / set.stampsReq);
+  const last = done[0] || mine.find((o) => o.status === 'cancelled'), picks = smartPicks(3);
+  const h = new Date().getHours(), hi = h < 11 ? 'Guten Morgen' : h < 18 ? 'Hallo' : 'Guten Abend';
   $('#meBody').innerHTML = `
-    <div class="me-head"><span class="me-av" aria-hidden="true">${esc((meName()[0] || 'D').toUpperCase())}</span><div><h1>Hallo, ${esc(meName())}!</h1><p><span class="badge">${ICON.star.replace('<svg', '<svg width="12" height="12"')}Sömmerda Drinks Club-Mitglied</span><span>Nr. ${esc(m.no)}</span>${u ? '' : '<span>· Demo-Profil</span>'}</p></div></div>
+    <section class="me-hero" aria-label="Profil">
+      <button class="me-avb" type="button" data-av-edit aria-label="Profilbild ändern">
+        <svg class="me-ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="5"/><circle cx="50" cy="50" r="46" fill="none" stroke="#FFDC45" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(C * sp).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 50 50)"/></svg>
+        ${avHTML('av-lg')}<span class="me-cam">${ICON.camera}</span></button>
+      <div class="me-hi"><small>${hi},</small><h1>${esc(meName())}!</h1>
+        <p><span class="tier" style="--tc:${tier[2]}">${ICON.star}${tier[1]}</span><span class="me-no">Nr. ${esc(m.no)}</span>${u ? '' : '<span class="me-no">· Demo-Profil</span>'}</p>
+        <div class="me-lvl"><i style="width:${(tp * 100).toFixed(0)}%"></i></div><small class="me-lvt">${nxt ? `Noch ${nxt[0] - done.length} Abholung${nxt[0] - done.length > 1 ? 'en' : ''} bis „${nxt[1]}“` : 'Höchste Stufe erreicht'}</small></div>
+      <div class="me-stats"><div><b>${m.stamps}<em>/${set.stampsReq}</em></b><small>Stempel</small></div><div><b>${done.length}</b><small>Abholungen</small></div><div><b>${eur(saved)}</b><small>gespart</small></div></div>
+    </section>
+    <div class="me-qa" role="group" aria-label="Schnellaktionen">
+      ${act ? `<button type="button" class="qa" data-ticket="${act.id}"><i>${ICON.qr}</i>Code zeigen</button>` : `<button type="button" class="qa" data-go="shop"><i>${ICON.bag}</i>Tüte packen</button>`}
+      ${last ? `<button type="button" class="qa" data-reorder="${last.id}"><i>${ICON.refresh}</i>Nochmal</button>` : `<button type="button" class="qa" data-go="mix"><i>${ICON.sparkle}</i>Mix Studio</button>`}
+      <button type="button" class="qa" id="meFavs"><i>${ICON.heart}</i>Favoriten${favs.length ? `<em>${favs.length}</em>` : ''}</button>
+      <button type="button" class="qa" data-go="club"><i>${ICON.card}</i>Stempel</button>
+    </div>
     <div class="me-grid">
-      <div style="display:grid;gap:14px">
+      <div style="display:grid;gap:14px;align-content:start">
         <section class="card" aria-labelledby="hTk"><h2 id="hTk">Aktive Abholung ${act ? '<span class="status-pill s-' + act.status + '">' + STATUS[act.status] + '</span>' : ''}</h2>${act ? tkHTML(act) : `<div class="emp">Gerade keine offene Abholung.<button class="btn btn-sm btn-p" type="button" data-go="shop">Tüte packen</button></div>`}</section>
+        <section class="card spk" aria-labelledby="hSp"><h2 id="hSp"><span class="sp-k">${ICON.sparkle}Smart-Picks für dich</span><small>lokal berechnet</small></h2>
+          ${picks.length ? `<div class="sp-list">${picks.map(({ p, why }) => `<div class="sp-i"><button type="button" class="sp-art" data-open="${p.id}" style="background:${p.color}" aria-label="${esc(p.name)} ansehen">${ART.product(p, { plain: true })}</button><span><small>${esc(why)}</small><b>${esc(p.name)}</b><em>${eur(p.priceInCents)}</em></span><button class="sp-add" type="button" data-add="${p.id}" aria-label="${esc(p.name)} in die Tüte">${ICON.plus}</button></div>`).join('')}</div>` : '<div class="emp">Markiere Favoriten im Shop, dann lernen die Smart-Picks deinen Geschmack.</div>'}
+          <p class="sp-note">Aus deinen Favoriten und Bestellungen in diesem Browser berechnet. Keine Daten verlassen dein Gerät.</p></section>
         <section class="card" aria-labelledby="hOrd"><h2 id="hOrd">Bestellungen <span>${mine.length}</span></h2>${mine.length ? mine.slice(0, 6).map((o) => `<div class="ord"><div class="ord-h"><b>${esc(o.code)}</b><span class="status-pill s-${o.status}">${STATUS[o.status]}</span></div><div class="ord-h"><span class="ord-th">${o.lines.slice(0, 5).map((l) => { const p = prod(l.id) || base(l.id); return p ? `<span>${ART.product(p, { plain: true })}</span>` : ''; }).join('')}</span><b>${eur(o.totals.total)}</b></div><small>${esc(o.pickup.label)} · ${o.totals.items} Artikel${o.stamp ? ' · Stempel erhalten' : ''}</small><div class="ord-act"><button class="btn btn-sm" type="button" data-ticket="${o.id}">${ICON.eye}Ansehen</button>${o.status === 'done' || o.status === 'cancelled' ? `<button class="btn btn-sm" type="button" data-reorder="${o.id}">${ICON.refresh}Erneut bestellen</button>` : ''}</div></div>`).join('') : '<div class="emp">Noch keine Bestellungen.</div>'}</section>
       </div>
-      <div style="display:grid;gap:14px">
-        <section class="card" aria-labelledby="hBen"><h2 id="hBen">Deine Vorteile</h2><div class="kpis"><div class="kpi"><b>${m.stamps}/${set.stampsReq}</b><small>Stempel</small></div><div class="kpi"><b>${done.length}</b><small>Abholungen</small></div><div class="kpi"><b>${eur(saved).replace(/\s?€/, '')}<span style="font-size:.55em"> €</span></b><small>gespart</small></div></div>
-          <div class="mlist" style="margin-top:10px"><button class="mrow2" type="button" data-go="club"><i>${ICON.card}</i><span><b>Stempelkarte</b><small>${m.stamps >= set.stampsReq ? 'Prämie bereit – jetzt auswählen' : 'Noch ' + (set.stampsReq - m.stamps) + ' bis zum Gratis-Snack'}</small></span>${ICON.chevR}</button>
-          <button class="mrow2" type="button" id="meFavs"><i>${ICON.heart}</i><span><b>Favoriten</b><small>${favs.length ? favs.map((p) => p.name).slice(0, 3).join(', ') : 'Noch keine – tippe im Shop aufs Herz'}</small></span>${ICON.chevR}</button>
-          <button class="mrow2" type="button" data-go="mix"><i>${ICON.save}</i><span><b>Gespeicherte Mixe</b><small>${S.mixes.length ? S.mixes.map((x) => x.name).slice(0, 2).join(', ') : 'Im Mix Studio speichern'}</small></span>${ICON.chevR}</button>
+      <div style="display:grid;gap:14px;align-content:start">
+        <section class="card" aria-labelledby="hBen"><h2 id="hBen">Deine Vorteile</h2>
+          <div class="mlist"><button class="mrow2" type="button" data-go="club"><i>${ICON.card}</i><span><b>Stempelkarte</b><small>${m.stamps >= set.stampsReq ? 'Prämie bereit – jetzt auswählen' : 'Noch ' + (set.stampsReq - m.stamps) + ' bis zum Gratis-Snack'}</small></span>${ICON.chevR}</button>
+          <button class="mrow2" type="button" data-av-edit><i>${ICON.camera}</i><span><b>Profilbild</b><small>Foto oder Sticker wählen</small></span>${ICON.chevR}</button>
+          <button class="mrow2" type="button" data-go="mix"><i>${ICON.save}</i><span><b>Gespeicherte Mixe</b><small>${S.mixes.length ? S.mixes.map((x) => esc(x.name)).slice(0, 2).join(', ') : 'Im Mix Studio speichern'}</small></span>${ICON.chevR}</button>
           <button class="mrow2" type="button" data-open-loc><i>${ICON.pin}</i><span><b>Standort &amp; Infos</b><small>${esc(set.address)}</small></span>${ICON.chevR}</button></div></section>
         <section class="card" aria-labelledby="hSet"><h2 id="hSet">Einstellungen</h2><div class="mlist">
           <div class="mrow2"><i>${ICON.sparkle}</i><span><b>Weniger Bewegung</b><small>Animationen reduzieren</small></span><button class="tgl" type="button" role="switch" data-uset="rm" aria-checked="${!!S.ui.rm}" aria-label="Weniger Bewegung"></button></div>
           <div class="mrow2"><i>${ICON.star}</i><span><b>Haptisches Feedback</b><small>Kurzes Vibrieren beim Stempel – nur wenn dein Gerät es kann</small></span><button class="tgl" type="button" role="switch" data-uset="haptic" aria-checked="${!!S.ui.haptic}" aria-label="Haptisches Feedback"></button></div>
           <div class="mrow2"><i>${ICON.bell}</i><span><b>Abhol-Hinweise</b><small>Toast, wenn deine Tüte bereit ist</small></span><button class="tgl" type="button" role="switch" data-uset="notify" aria-checked="${!!S.ui.notify}" aria-label="Abhol-Hinweise"></button></div>
-          ${u ? `<button class="mrow2" type="button" id="meLogout"><i>${ICON.logout}</i><span><b>Abmelden</b><small>${esc(u.email)}</small></span>${ICON.chevR}</button>` : `<button class="mrow2" type="button" id="meLogin"><i>${ICON.user}</i><span><b>Mit Konto anmelden</b><small>Lokales Demo-Konto · Liquid-Login</small></span>${ICON.chevR}</button>`}
+          ${u ? `<button class="mrow2" type="button" id="meLogout"><i>${ICON.logout}</i><span><b>Abmelden</b><small>${esc(u.email)}</small></span>${ICON.chevR}</button>` : `<button class="mrow2" type="button" id="meLogin"><i>${ICON.user}</i><span><b>Mit Konto anmelden</b><small>Demo-Kunde, Demo-Admin oder eigenes Konto</small></span>${ICON.chevR}</button>`}
         </div></section>
+        <section class="card me-adm" aria-labelledby="hAdm"><h2 id="hAdm">Für Händler</h2><div class="mlist">
+          <button class="mrow2" type="button" data-biz-open><i>${ICON.store}</i><span><b>Händlerbereich öffnen</b><small>Bestellungen, Lager, Kundenclub · auch über /#admin</small></span>${ICON.chevR}</button>
+          <button class="mrow2" type="button" data-pres><i>${ICON.play}</i><span><b>Live-Demo starten</b><small>6 Szenarien automatisch vorgeführt</small></span>${ICON.chevR}</button>
+          <button class="mrow2" type="button" data-reset><i>${ICON.refresh}</i><span><b>Demo zurücksetzen</b><small>Alle Beispieldaten neu anlegen</small></span>${ICON.chevR}</button></div></section>
       </div>
     </div>
-    <div class="me-links"><button type="button" data-biz-open>Händler-Demo öffnen</button><button type="button" data-pres>Live-Demo starten</button><button type="button" data-reset>Demo zurücksetzen</button></div>
-    <p class="demo-tag" style="justify-content:center;display:flex;margin-top:4px">${ICON.info}Demo-Prototyp · keine echte Anmeldung, kein Server · Daten nur in diesem Browser</p>`;
+    <p class="demo-tag me-foot">${ICON.info}Demo-Prototyp · keine echte Anmeldung, kein Server · Daten nur in diesem Browser</p>`;
 }

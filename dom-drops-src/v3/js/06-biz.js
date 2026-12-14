@@ -66,6 +66,7 @@ const Biz = (() => {
       <div class="periods" role="group" aria-label="Zeitraum">${PERIODS.map(([id, l]) => `<button type="button" data-per="${id}" aria-pressed="${V.period === id}">${l}</button>`).join('')}</div>
       ${V.period === 'custom' ? `<div class="custom-range"><label>Von <input class="b-inp" type="date" id="crA" min="${iso(GEN.days - 1)}" max="${iso(0)}" value="${iso(R.b)}"></label><label>Bis <input class="b-inp" type="date" id="crB" min="${iso(GEN.days - 1)}" max="${iso(0)}" value="${iso(R.a)}"></label><span style="color:var(--b-mut)">${R.b - R.a + 1} Tage · Vergleich mit den ${R.b - R.a + 1} Tagen davor</span></div>` : ''}
       ${todayPanel(low)}
+      ${assistant(low)}
       <h3 class="bz-sec">Zeitraum: ${R.label}</h3>
       <div class="bk">
         ${card('euro', 'Umsatz', Math.round(k.revenue / 100).toLocaleString('de-DE') + ' €', delta(k.revenue, p.revenue))}
@@ -89,6 +90,20 @@ const Biz = (() => {
         <section class="bcard"><h3>Kundschaft <small>${num(k.uniq)} Kund:innen</small></h3>${ring(k.returning, '#6236E8', pct(k.returning), 'kommen im Zeitraum mehrfach')}<div style="height:12px"></div>${ring(k.memOrders / Math.max(1, k.orders), '#D91E3A', pct(k.memOrders / Math.max(1, k.orders)), 'der Bestellungen von Club-Mitgliedern · ' + num(k.rewards) + ' Prämien')}</section>
       </div>
       <p style="font-size:.78rem;color:var(--b-mut)">Alle Kennzahlen werden live aus einem reproduzierbaren Beispieldatensatz (180 Tage) plus den Bestellungen dieser Demo berechnet. Keine echten Geschäftszahlen.</p>`;
+  }
+  /* Assistent · Hinweise, lokal aus Demodaten berechnet (Regeln + Statistik, kein externer Dienst) */
+  function assistant(low) {
+    const R7 = range('7'), b = breakdown(R7), k = kpis(R7), kp = kpis(prevRange(R7)), out = [];
+    const peak = b.hours.indexOf(Math.max(...b.hours)), top = b.top[0] && (prod(b.top[0].id) || base(b.top[0].id));
+    if (top) out.push(['star', `<b>${esc(top.name)}</b> ist dein Bestseller der Woche (${b.top[0].q}× verkauft).`, 'Im Lager prüfen', 'low']);
+    low.slice(0, 2).forEach((p) => { const d = prodStats(p.id, R7).q / 7, left = Math.max(0, p.stock - reserved(p.id)), days = d > 0 ? Math.floor(left / d) : null;
+      out.push(['alert', `<b>${esc(p.name)}</b>: noch ${left} Stück${days !== null ? ` – reicht etwa <b>${days < 1 ? 'nicht mehr bis morgen' : days + ' Tag' + (days > 1 ? 'e' : '')}</b>` : ''}.`, 'Nachbestellen', 'low']); });
+    out.push(['clock', `Stoßzeit: <b>${12 + peak}–${13 + peak} Uhr</b>. Plane dort eine zweite Person zum Packen ein.`, null, null]);
+    const dr = kp.revenue ? (k.revenue - kp.revenue) / kp.revenue : 0;
+    out.push([dr >= 0 ? 'chart' : 'repeat', dr >= 0 ? `Umsatz <b>+${Math.round(dr * 100)} %</b> zur Vorwoche. Weiter so!` : `Umsatz <b>${Math.round(dr * 100)} %</b> zur Vorwoche. Eine Stempel-Aktion kann Stammkunden zurückholen.`, dr >= 0 ? null : 'Kundenclub', dr >= 0 ? null : 'cust']);
+    if (k.returning < .45) out.push(['users', `Nur <b>${Math.round(k.returning * 100)} %</b> kommen mehrfach. Doppelte Stempel am Dienstag könnten helfen.`, 'Einstellungen', 'set']);
+    const nNew = S.orders.filter((o) => o.status === 'new').length; if (nNew) out.unshift(['bell', `<b>${nNew} neue Bestellung${nNew > 1 ? 'en' : ''}</b> warten auf Annahme.`, 'Jetzt annehmen', 'new']);
+    return `<section class="bcard ai"><h3><span class="ai-k">${ICON.sparkle}Assistent</span><small>lokal berechnet aus Demodaten</small></h3><div class="ai-list">${out.slice(0, 5).map(([ic, t, l, k2], i) => `<div class="ai-i" style="--i:${i}"><i>${ICON[ic] || ICON.info}</i><p>${t}</p>${l ? `<button type="button" ${k2 === 'low' || k2 === 'new' ? 'data-nx' : 'data-ai'}="${k2 === 'cust' ? 'customers' : k2 === 'set' ? 'settings' : k2}">${l}${ICON.chevR}</button>` : ''}</div>`).join('')}</div></section>`;
   }
   /* Heute im Überblick + Als Nächstes zu erledigen – alles aus echten Demo-Zuständen berechnet */
   function todayPanel(low) {
@@ -401,20 +416,36 @@ const Biz = (() => {
   const drawerOpen = () => $('#bzDrawer').classList.contains('open');
 
   /* ---------- Benachrichtigungen ---------- */
-  function notifs() {
-    const n = $('#bzNotif'), on = n.hidden;
-    if (!on) { n.hidden = true; $('#bzBell').setAttribute('aria-expanded', 'false'); return; }
-    n.innerHTML = '<h4>Benachrichtigungen</h4>' + (S.notifs.length ? S.notifs.slice(0, 12).map((x) => `<li style="${x.read ? '' : 'background:#F7F3FF'}"><i>${ICON[x.ic] || ICON.bell}</i><span><b>${esc(x.txt)}</b><small>${esc(x.sub || '')} · ${fmtT(x.t)}</small></span></li>`).join('') : '<li><span>Keine Benachrichtigungen.</span></li>');
-    n.hidden = false; $('#bzBell').setAttribute('aria-expanded', 'true');
-    S.notifs.forEach((x) => (x.read = true)); save(); chrome();
+  const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'gerade eben' : m < 60 ? 'vor ' + m + ' Min.' : m < 1440 ? 'vor ' + Math.round(m / 60) + ' Std.' : fmtT(t); };
+  function notifs(force) {
+    const n = $('#bzNotif'), on = force !== undefined ? force : n.hidden;
+    if (!on) { n.classList.remove('in'); n.hidden = true; $('#bzBell').setAttribute('aria-expanded', 'false'); return; }
+    renderNotifs(); n.hidden = false; requestAnimationFrame(() => n.classList.add('in')); $('#bzBell').setAttribute('aria-expanded', 'true');
+    const f = n.querySelector('button'); if (f) f.focus({ preventScroll: true });
   }
+  function renderNotifs() {
+    const L = S.notifs.slice(0, 20), un = S.notifs.filter((x) => !x.read).length;
+    $('#bzNotif').innerHTML = `<li class="nt-h"><h4>Benachrichtigungen${un ? ` <em>${un} neu</em>` : ''}</h4>${un ? '<button type="button" class="nt-all" data-nt-all>Alle gelesen</button>' : ''}<button class="nt-x" type="button" data-nt-close aria-label="Benachrichtigungen schließen">${ICON.x}</button></li>`
+      + (L.length ? L.map((x) => `<li><button type="button" class="nt-i${x.read ? '' : ' un'}" data-nt="${esc(x.id)}"><i>${ICON[x.ic] || ICON.bell}</i><span><b>${esc(x.txt)}</b><small>${esc(x.sub || '')}${x.sub ? ' · ' : ''}${ago(x.t)}</small></span>${/SD-\d+/.test(x.txt) ? ICON.chevR : ''}</button></li>`).join('')
+        : `<li class="nt-e">${ICON.check}<span><b>Alles erledigt.</b><small>Neue Bestellungen erscheinen hier sofort.</small></span></li>`);
+  }
+  function openNotif(id) {
+    const x = S.notifs.find((n) => n.id === id); if (!x) return; x.read = true; save(); chrome();
+    const m = /SD-\d+/.exec(x.txt), o = m && S.orders.find((q) => q.code === m[0]);
+    notifs(false); if (o) { if (V.page !== 'orders') { V.page = 'orders'; render(); } drawer('order', o.id); }
+  }
+
 
   /* ---------- Events ---------- */
   function wire() {
     const D = $('#dlgBiz');
     D.addEventListener('click', (e) => {
       const c = (s) => e.target.closest(s); let b;
-      if (!c('#bzNotif') && !c('#bzBell') && !$('#bzNotif').hidden) { $('#bzNotif').hidden = true; $('#bzBell').setAttribute('aria-expanded', 'false'); }
+      if (!c('#bzNotif') && !c('#bzBell') && !$('#bzNotif').hidden) notifs(false);
+      if (c('[data-nt-all]')) { S.notifs.forEach((x) => (x.read = true)); save(); chrome(); renderNotifs(); return; }
+      if (c('[data-nt-close]')) { notifs(false); $('#bzBell').focus(); return; }
+      if ((b = c('[data-nt]'))) return openNotif(b.dataset.nt);
+      if ((b = c('[data-ai]'))) return go(b.dataset.ai);
       if ((b = c('[data-bp]'))) return go(b.dataset.bp);
       if (c('[data-biz-close]')) return close();
       if (c('#bzMenu')) return side(!$('#bizSide').classList.contains('open'));
@@ -441,6 +472,7 @@ const Biz = (() => {
       if ((b = c('[data-crd]'))) return redeem(b.dataset.crd);
       if (c('[data-sdiscard]')) { V.draft = null; render(); bzToast('Änderungen verworfen.', 'info'); return; }
     });
+    D.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#bzNotif').hidden) { e.preventDefault(); e.stopPropagation(); notifs(false); $('#bzBell').focus(); return; } });
     D.addEventListener('keydown', (e) => { const r = e.target.closest && e.target.closest('tr[data-pe]'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); drawer('prod', r.dataset.pe); } });
     D.addEventListener('submit', (e) => {
       e.preventDefault(); const f = e.target;

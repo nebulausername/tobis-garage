@@ -47,16 +47,26 @@ function wireBus() {
   on('settings', bizR);
   on('club', () => { renderClubK(); renderMeK(); setTimeout(() => Reward.checkDue(), 140); });
   on('club', bizR);
-  on('user', () => { renderMeK(); renderClubK(); });
+  on('user', () => { renderMeK(); renderClubK(); renderHdrAv(); });
+  /* Touch-Ripple: kurzer Lichtkreis an der Druckstelle */
+  document.addEventListener('pointerdown', (e) => {
+    if (RM() || e.button > 0) return;
+    const h = e.target.closest('.btn, .qa, .sp-add, .mrow2, .nx, .bz-nav button, .biz-bnav button, [data-per], .avs-p, .s-chip'); if (!h || h.disabled) return;
+    const r = h.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2.2, sp = document.createElement('span');
+    sp.className = 'rpl'; sp.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
+    h.classList.add('rpl-host'); h.appendChild(sp); setTimeout(() => sp.remove(), 560);
+  }, { passive: true });
+  document.addEventListener('change', (e) => { if (e.target.id === 'avFile') { avFromFile(e.target.files[0]); e.target.value = ''; } });
   on('page', () => { flushLazy(false); if (Pager.cur() > 0 && !S.ui.hintSeen) { S.ui.hintSeen = true; save(); Hint.compact(); } setTimeout(stampWhenVisible, 80); });
   on('orders', demoWatch);
 }
 
 /* ---------- Altersfreigabe (Selbstauskunft) – echte Prüfung erfolgt bei der Abholung ---------- */
-async function ageGate(btn) {
+async function ageGate(btn, then) {
   const k = await confirmDlg({ title: 'Nur ab 18 Jahren', html: `<p>Im Bereich <b>Vape</b> findest du nikotinhaltige Produkte und Zubehör. Bitte bestätige, dass du mindestens 18 Jahre alt bist.</p><p class="cfm-small">Die Abgabe erfolgt nur bei Abholung im Laden nach Ausweiskontrolle. Ohne gültigen Ausweis keine Herausgabe. Vape-Produkte sind vom Abholrabatt, den Club-Stempeln und dem Mix Studio ausgeschlossen.</p>`, actions: [{ k: 'y', label: 'Ich bin 18 oder älter', cls: 'btn-k' }, { k: 'n', label: 'Zurück', cls: 'btn-g' }] });
   if (k !== 'y') return;
   S.ui.adult = true; save();
+  if (then) { then(); return; }
   F.cat = 'vape'; $$('[data-cat]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.cat === 'vape'))); renderGrid(true);
   if (btn) btn.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: RM() ? 'auto' : 'smooth' });
 }
@@ -100,11 +110,12 @@ function wireClicks() {
     if ((b = c('[data-sopen]'))) { remember($('#sq').value); const id = b.dataset.sopen; closeDlg($('#dlgSearch'), () => openProduct(id)); return; }
     if ((b = c('[data-open]'))) { const id = b.dataset.open; if (c('#dlgFav')) { closeDlg($('#dlgFav'), () => openProduct(id)); return; } openProduct(id, b); return; }
     if ((b = c('[data-rel]'))) { openProduct(b.dataset.rel); return; }
+    { const ab = c('[data-add],[data-inc],#pdAdd'); if (ab) { const pid = ab.dataset.add || ab.dataset.inc || (ab.id === 'pdAdd' ? PD.id : ''), pp = pid && prod(pid); if (pp && pp.adult && !S.ui.adult) { ageGate(null, () => ab.click()); return; } } }
     if ((b = c('[data-add]'))) { const id = b.dataset.add, p = prod(id); if (add(id)) { fly(b, p); toast('Zur Tüte hinzugefügt · ' + p.name, 'bag', { label: 'Ansehen', fn: () => openCart(1) }); } return; }
     if ((b = c('[data-inc]'))) { const id = b.dataset.inc, p = prod(id), q = qtyOf(id); if (add(id)) { if (b.closest('.pc')) fly(b, p); if (q) announce(p.name + ': ' + (q + 1) + ' Stück'); else toast('Zur Tüte hinzugefügt · ' + p.name, 'bag', { label: 'Ansehen', fn: () => openCart(1) }); } return; }
     if ((b = c('[data-dec]'))) { const id = b.dataset.dec, p = prod(id), q = qtyOf(id); if (q > 0) { setQty(id, q - 1); if (q - 1) announce(p.name + ': ' + (q - 1) + ' Stück'); else toast('Artikel entfernt · ' + p.name, 'trash', { label: 'Rückgängig', fn: () => { if (!qtyOf(id)) { add(id, q); announce(p.name + ' wieder in der Tüte'); } } }); } return; }
     if ((b = c('[data-fav]'))) { const added = toggleFav(b.dataset.fav); const p = prod(b.dataset.fav); $$(`[data-fav="${b.dataset.fav}"]`).forEach((x) => x.setAttribute('aria-pressed', String(added))); if (added && !RM()) { b.classList.remove('fav-pop'); void b.offsetWidth; b.classList.add('fav-pop'); sparks(b, 3); } toast(added ? p.name + ' gemerkt' : p.name + ' aus Favoriten entfernt', 'heart'); return; }
-    if ((b = c('[data-cat]'))) { if (F.cat === b.dataset.cat) return; if (b.dataset.cat === 'vape' && !S.ui.adult) { ageGate(b); return; } F.cat = b.dataset.cat; $$('[data-cat]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); b.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: RM() ? 'auto' : 'smooth' }); renderGrid(true); return; }
+    if ((b = c('[data-cat]'))) { if (F.cat === b.dataset.cat) return; F.cat = b.dataset.cat; $$('[data-cat]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); b.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: RM() ? 'auto' : 'smooth' }); renderGrid(true); return; }
     if ((b = c('#btnSearch, #shopSearch'))) { openSearch(b); return; }
     if (c('#btnBag') || c('[data-bag]')) { if ($('#dlgBiz').open) return; $$('dialog[open]').forEach((d) => d.id !== 'dlgCart' && closeDlg(d)); openCart(1); return; }
     if (c('#btnFilter')) { renderFilter(); openDlg($('#dlgFilter')); return; }
@@ -138,6 +149,9 @@ function wireClicks() {
     if ((b = c('[data-ocancel]'))) { customerCancel(b.dataset.ocancel); return; }
     if (c('[data-open-loc]')) { renderLoc(); openDlg($('#dlgLoc')); return; }
     if ((b = c('[data-uset]'))) { const k = b.dataset.uset; S.ui[k] = !S.ui[k]; save(); b.setAttribute('aria-checked', String(S.ui[k])); if (k === 'rm') document.documentElement.classList.toggle('rm', S.ui.rm); if (k === 'haptic' && S.ui.haptic && navigator.vibrate) navigator.vibrate(12); return; }
+    if (c('#hdrAv')) { if (user()) { $$('dialog[open]').forEach((d) => closeDlg(d)); Pager.go(4); } else openAuth('login', () => Pager.go(4)); return; }
+    if (c('[data-av-edit]')) { renderAvSheet(); openDlg($('#dlgAv')); return; }
+    if ((b = c('[data-avp]'))) { const i = +b.dataset.avp; setAv(i < 0 ? null : { t: 'p', i }); return; }
     if (c('#meLogin')) { openAuth('login', () => Pager.go(4)); return; }
     if (c('#meLogout')) { S.session = null; commit('user'); toast('Abgemeldet – das Demo-Profil bleibt erhalten.', 'logout'); return; }
     /* Checkout */
@@ -387,7 +401,7 @@ function selfTest() {
     MX.fl = ['salty']; MX.budget = 1500; MX.lines = []; buildMix(); ok('Mix „Salzig“ nur salzige Produkte', mixLines().length > 0 && mixLines().every((l) => prod(l.id).tags.includes('salty')));
     MOODS.forEach((m) => { Object.assign(MX, { mood: m.id, fl: m.fl.slice(), budget: m.budget, lines: [] }); buildMix(); ok('Stimmung ' + m.label + ' im Budget', mixLines().length > 0 && mixTot().total <= m.budget && MX.name === m.label, eur(mixTot().total)); });
     Object.assign(MX, { mood: 'welt', fl: ['surprise'], budget: 2500, lines: [] }); buildMix(); ok('Weltreise: ≥ 4 Länder', new Set(mixLines().map((l) => prod(l.id).country)).size >= 4);
-    MX.mood = ''; ok('Kein Vape im Mix-Pool', mixPool(new Set()).every((p) => !p.adult) && shopLive().every((p) => !p.adult));
+    MX.mood = ''; ok('Kein Vape im Mix-Pool', mixPool(new Set()).every((p) => !p.adult) && promoLive().every((p) => !p.adult));
     ok('Vape ohne Rabatt', (() => { const v = prod('vape-liquid-tabak'), t = price([{ qty: 1, price: 1600, dep: 0 }, { qty: 1, price: v.priceInCents, dep: 0, ex: true }]); return t.discount === 160 && t.ex === v.priceInCents; })());
     ok('Vape zählt nicht zur Rabattschwelle', price([{ qty: 1, price: 1000, dep: 0 }, { qty: 1, price: 1999, dep: 0, ex: true }]).discount === 0);
     const k = kpis(range('30')), near = (v, g, tol) => Math.abs(v - g) / g <= tol;
@@ -406,7 +420,7 @@ function selfTest() {
 function init() {
   document.documentElement.classList.toggle('rm', !!S.ui.rm);
   icons();
-  $('#logoMark').innerHTML = wordmark(); $('#mixBtn').innerHTML = MIXSVG;
+  $('#logoMark').innerHTML = wordmark(); renderHdrAv(); $('#mixBtn').innerHTML = MIXSVG;
   wireDialogs(); wireToast(); Biz.wire(); Reward.wire(); wireBus(); wireClicks(); wireSync(); wireVis();
   Pager.init();
   /* Start: nur sichtbare Seite ±1 sofort zeichnen, Rest im Leerlauf – kürzerer erster Long Task */

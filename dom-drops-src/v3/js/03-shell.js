@@ -372,7 +372,7 @@ function remember(q) { q = q.trim(); if (q.length < 2) return; S.searchHist = [q
 function renderSearch() {
   const q = $('#sq').value.trim(), box = $('#sres');
   if (!q) {
-    const rec = S.searchHist, sug = shopLive().filter((p) => p.isFeatured || p.isNew).slice(0, 5);
+    const rec = S.searchHist, sug = promoLive().filter((p) => p.isFeatured || p.isNew).slice(0, 5);
     box.innerHTML = (rec.length ? `<div class="s-sec"><h3>Zuletzt gesucht <button type="button" data-sclear>Verlauf löschen</button></h3><div class="s-chips">${rec.map((x) => `<button class="s-chip" type="button" data-sq="${esc(x)}">${ICON.clock}${esc(x)}</button>`).join('')}</div></div>` : '') +
       `<div class="s-sec"><h3>Beliebt in Sömmerda</h3><div class="s-chips">${POPULAR.map((x) => `<button class="s-chip" type="button" data-sq="${esc(x)}">${ICON.search}${esc(x)}</button>`).join('')}</div></div>
        <div class="s-sec"><h3>Vorschläge</h3><div class="s-res">${sug.map(resRow).join('')}</div></div>`;
