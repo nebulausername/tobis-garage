@@ -155,6 +155,8 @@ function wireClicks() {
     if ((b = c('[data-vote]'))) { S.votes[POLL.id] = S.votes[POLL.id] === b.dataset.vote ? undefined : b.dataset.vote; commit('vote'); renderVote(); const n = $(`[data-vote="${b.dataset.vote}"]`); if (n) n.focus({ preventScroll: true }); return; }
     if ((b = c('[data-ticket]'))) { $$('dialog[open]').forEach((d) => d.id !== 'dlgCart' && closeDlg(d)); openCart(4, b.dataset.ticket); return; }
     if ((b = c('[data-ocancel]'))) { customerCancel(b.dataset.ocancel); return; }
+    if (c('[data-pwa]')) { PWA.install(); return; }
+    if (c('[data-pwa-hide]')) { S.ui.pwaHide = true; save(); renderHomeMore(); toast('Ausgeblendet. Installieren geht jederzeit im Profil.', 'info'); return; }
     if ((b = c('[data-here]'))) { const o = order(b.dataset.here); if (o && o.cust === S.me && OPEN.includes(o.status) && !o.here) { o.here = Date.now(); addLog(o.code + ' · Kunde ist da'); notify('Kunde ist da · ' + o.code, o.name + ' wartet im Laden. Demo: nur auf diesem Gerät.', 'pin'); commit('orders'); toast('Der Laden sieht jetzt, dass du da bist. (Demo, auf diesem Gerät)', 'pin'); } return; }
     if (c('[data-open-loc]')) { renderLoc(); openDlg($('#dlgLoc')); return; }
     if ((b = c('[data-uset]'))) { const k = b.dataset.uset; S.ui[k] = !S.ui[k]; save(); b.setAttribute('aria-checked', String(S.ui[k])); if (k === 'rm') document.documentElement.classList.toggle('rm', S.ui.rm); if (k === 'haptic' && S.ui.haptic && navigator.vibrate) navigator.vibrate(12); return; }
@@ -528,7 +530,8 @@ function init() {
   const goRaw = Pager.go; Pager.go = (i, o) => { if (LZ.dirty.size) flushLazy(true); goRaw(i, o); };
   on('drag', () => { if (LZ.dirty.size) flushLazy(true); });
   initRouter();
-  requestAnimationFrame(() => requestAnimationFrame(() => { $('#app').classList.add('ready'); Hint.init(); }));
+  requestAnimationFrame(() => requestAnimationFrame(() => { $('#app').classList.add('ready'); Hint.init(); if (window.__sdReady) window.__sdReady(); }));
+  if (document.readyState === 'complete') ric(PWA.reg); else addEventListener('load', () => ric(PWA.reg), { once: true });
   setTimeout(() => FX.probe(), 1400);
   setTimeout(() => Reward.checkDue(), 1800);
   if (!Store.ok()) setTimeout(() => toast('Speicher nicht verfügbar – die Demo läuft nur in diesem Tab.', 'info'), 900);

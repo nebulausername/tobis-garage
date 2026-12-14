@@ -16,7 +16,7 @@ Rolle: Senior Product Designer + Frontend Engineer + AI Engineer. Lokal laufende
 > - Bestehende Tests bleiben grün (`DD.selfTest()` 51/51, `sd/test.mjs` 88/88). Neue Logik bekommt eigene Selbsttests.
 > - Arbeit in Phasen (Abschnitt 8). Jede Phase wird gebaut, mit Playwright bei 320/390/1440 px getestet und erst dann deployed.
 > - Berichte nur über Tests, die wirklich gelaufen sind.
-> - Leistung: Build ≤ 700 KB roh (ab Phase 4, vorher 650 KB; ausgeliefert wird komprimiert, gzip ≈ 221 KB, der Build gibt beides aus), Interaktion < 100 ms, Animationen nur über `transform`/`opacity`, `prefers-reduced-motion` respektieren.
+> - Leistung: Build ≤ 720 KB roh (ab App-Installation; Phase 4: 700 KB, davor 650 KB; ausgeliefert wird komprimiert, gzip ≈ 227 KB, der Build gibt beides aus), Interaktion < 100 ms, Animationen nur über `transform`/`opacity`, `prefers-reduced-motion` respektieren.
 
 ---
 
@@ -363,3 +363,12 @@ Reihenfolge von oben nach unten. Jeder Block ist ein eigener Baustein und klickb
 - Desktop: Performance 99, Accessibility 100, Best Practices 100.
 - SEO 63, weil die Demo absichtlich `noindex` setzt.
 - Ziel „≥ 90 Performance“ damit auf Desktop erreicht, auf Mobil nicht stabil. Nächster Hebel: weniger DOM beim Start (Karten unterhalb des sichtbaren Bereichs später aufbauen).
+
+## 15. Als App installieren (PWA) · Winter-Ladebildschirm
+
+- `manifest.webmanifest`: Name „Sömmerda Drinks“, eigenständiges Vollbild, Hochformat, Navy `#0F2242`, Kurzbefehle Shop / Kronkorken / Mein Bereich.
+- Icons in `/app-icons/` aus dem Logo (Instagram-Story, Sticker entfernt, Goldring ergänzt): 192/512, maskierbar 192/512, Apple-Touch 180, Favicon 48, `logo-disc.webp` für den Ladebildschirm.
+- `sw.js`: Startseite zuerst aus dem Netz, sonst aus dem Cache (läuft offline); Icons und Manifest aus dem Cache. Supabase und andere Seiten werden nicht angefasst. CSP um `manifest-src`, `worker-src`, `connect-src 'self'` erweitert.
+- Installieren: Karte auf „Entdecken“ und Zeile in „Mein Bereich“. Android/Chrome nutzt den Browser-Dialog; iPhone zeigt die Schritte (Safari → Teilen → „Zum Home-Bildschirm“); sonst die Schritte übers Browser-Menü.
+- Ladebildschirm (`v3/splash.html`): nur in der installierten App, einmal pro Sitzung, Vorschau mit `/?splash`. Nachthimmel, Polarlicht, Schneefall in 3 Ebenen, Logo mit Goldschein und Frostring, Fortschrittsbalken, Schneeverwehung; mindestens 2,1 s, Tippen überspringt, „Weniger Bewegung“ wird respektiert.
+- Nicht enthalten: Push-Benachrichtigungen, Offline-Bestellungen.

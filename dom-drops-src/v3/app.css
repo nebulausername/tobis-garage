@@ -1174,3 +1174,24 @@ button, a, [role="button"], .pc-art, .cat, .fl { touch-action: manipulation; }
 .tk-here { display: inline-flex; align-items: center; gap: 6px; font-size: .8rem; font-weight: 800; color: var(--yellow); padding: 0 6px; min-height: 36px; }
 .ticket-act .tk-here { color: #1E7B3A; }
 .tk-here svg { width: 16px; height: 16px; }
+
+/* ===== App installieren (PWA) ===== */
+.pwa-card { position: relative; border-radius: 24px; overflow: hidden; color: #F4F8FF; background: radial-gradient(120% 140% at 0% 0%, #1D3A66 0%, #0F2242 55%, #08142A 100%); box-shadow: var(--sh, 0 14px 30px -26px rgba(34, 14, 24, .5)); }
+.pwa-card::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .75; background-image: radial-gradient(1.6px 1.6px at 12% 22%, #fff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 38% 70%, #fff 50%, transparent 51%), radial-gradient(2px 2px at 64% 30%, #fff 50%, transparent 51%), radial-gradient(1.3px 1.3px at 82% 76%, #fff 50%, transparent 51%), radial-gradient(1.8px 1.8px at 92% 18%, #fff 50%, transparent 51%), radial-gradient(1.1px 1.1px at 52% 12%, #fff 50%, transparent 51%); }
+.pwa-main { position: relative; width: 100%; display: grid; grid-template-columns: 52px 1fr auto; gap: 12px; align-items: center; padding: 14px 44px 14px 14px; text-align: left; color: inherit; min-height: 80px; }
+.pwa-main img { width: 52px; height: 52px; border-radius: 14px; box-shadow: 0 0 0 2px rgba(255, 255, 255, .85), 0 0 22px rgba(255, 214, 120, .35); }
+.pwa-main .eb { display: block; font-size: .68rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #9FD8FF; }
+.pwa-main b { display: block; font-size: 1rem; line-height: 1.2; }
+.pwa-main small { display: block; font-size: .78rem; color: rgba(214, 232, 255, .75); margin-top: 2px; }
+.pwa-main em { font-style: normal; font-weight: 800; font-size: .8rem; padding: 9px 12px; border-radius: 999px; background: linear-gradient(180deg, #FFF1C2, #F2C25A); color: #2A1A00; white-space: nowrap; }
+.pwa-x { position: absolute; top: 4px; right: 4px; width: 40px; height: 40px; display: grid; place-items: center; color: rgba(214, 232, 255, .7); border-radius: 50%; }
+.pwa-x svg { width: 16px; height: 16px; }
+@media (max-width: 360px) { .pwa-main { grid-template-columns: 44px 1fr; } .pwa-main img { width: 44px; height: 44px; } .pwa-main em { grid-column: 1 / -1; justify-self: start; } }
+.pwa-head { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
+.pwa-head img { width: 64px; height: 64px; border-radius: 16px; flex: none; box-shadow: 0 4px 14px -6px rgba(0, 0, 0, .4); }
+.pwa-head p { font-size: .9rem; }
+.pwa-steps { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; font-size: .92rem; }
+.pwa-steps svg { vertical-align: -3px; }
+.pwa-note { font-size: .78rem; color: var(--muted); margin-top: 10px; }
+.pwa-ok { color: #1E7B3A; display: grid; place-items: center; width: 36px; height: 36px; }
+.pwa-ok svg { width: 20px; height: 20px; }

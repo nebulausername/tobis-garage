@@ -26,12 +26,19 @@ const html = `<!DOCTYPE html>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#FFF8EC">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sömmerda Drinks">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="application-name" content="Sömmerda Drinks">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/app-icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/app-icons/favicon-48.png">
 <meta name="color-scheme" content="light">
-<link rel="icon" href="data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#D91E3A"/><path d="M32 10l5.5 13.5L52 25l-11 9.5 3.4 14.5L32 41.5 19.6 49 23 34.5 12 25l14.5-1.5z" fill="#FFDC45" stroke="#220E18" stroke-width="3" stroke-linejoin="round"/></svg>')}">
 <style>${fonts}
 ${css}</style>
 </head>
 <body>
+${r('v3/splash.html')}
 ${body}
 <script>
 ${js}

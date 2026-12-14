@@ -1,0 +1,109 @@
+<style>
+/* Start-Splash der installierten App · Winter-Edition. Läuft nur als App (display-mode: standalone) oder mit ?splash zur Vorschau. */
+html.spl-on, html.spl-on body { overflow: hidden; }
+.spl { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; overflow: hidden; color: #F4F8FF;
+  background: radial-gradient(120% 80% at 50% 0%, #1D3A66 0%, #0F2242 42%, #08142A 78%, #050C1C 100%);
+  clip-path: circle(150% at 50% 44%); transition: clip-path .75s cubic-bezier(.7, 0, .2, 1), opacity .5s ease .2s; -webkit-tap-highlight-color: transparent; }
+.spl[hidden] { display: none; }
+.spl.out { clip-path: circle(0% at 50% 44%); opacity: 0; pointer-events: none; }
+.spl canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.spl-aur { position: absolute; left: -30%; right: -30%; height: 46vh; top: -8vh; filter: blur(42px); opacity: .55; mix-blend-mode: screen; pointer-events: none;
+  background: linear-gradient(100deg, transparent 10%, rgba(64, 224, 208, .55) 32%, rgba(120, 140, 255, .45) 52%, rgba(214, 120, 255, .35) 68%, transparent 88%);
+  transform: skewY(-8deg); animation: splAur 9s ease-in-out infinite alternate; }
+.spl-aur.a2 { top: 6vh; opacity: .3; animation-duration: 13s; animation-direction: alternate-reverse; }
+@keyframes splAur { from { transform: translateX(-8%) skewY(-8deg) scaleY(.9); } to { transform: translateX(8%) skewY(-5deg) scaleY(1.15); } }
+.spl-c { position: relative; z-index: 2; display: grid; justify-items: center; gap: 14px; padding: 24px; text-align: center; transform: translateY(-3vh); }
+.spl-globe { position: relative; width: min(58vw, 236px); aspect-ratio: 1; display: grid; place-items: center; animation: splIn .9s cubic-bezier(.2, .9, .25, 1.15) both; }
+.spl-globe img { position: relative; z-index: 2; width: 100%; height: 100%; border-radius: 50%; display: block;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, .9), 0 0 0 7px rgba(214, 178, 94, .55), 0 26px 60px -10px rgba(0, 0, 0, .6), 0 0 90px 10px rgba(255, 214, 120, .28); }
+.spl-halo { position: absolute; inset: -22%; border-radius: 50%; background: radial-gradient(circle, rgba(255, 220, 140, .42) 0%, rgba(255, 220, 140, .1) 42%, transparent 66%); animation: splPulse 2.6s ease-in-out infinite; }
+.spl-ring { position: absolute; inset: -9%; border-radius: 50%; z-index: 1;
+  background: conic-gradient(from 0deg, transparent 0 8%, rgba(255, 236, 180, .95) 12%, transparent 20% 50%, rgba(170, 220, 255, .9) 58%, transparent 66%);
+  -webkit-mask: radial-gradient(circle, transparent 66%, #000 67.5%, #000 69.5%, transparent 71%); mask: radial-gradient(circle, transparent 66%, #000 67.5%, #000 69.5%, transparent 71%);
+  animation: splSpin 2.8s linear infinite; }
+.spl-glass { position: absolute; inset: 0; z-index: 3; border-radius: 50%; pointer-events: none; overflow: hidden;
+  background: radial-gradient(60% 40% at 32% 18%, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 60%); mix-blend-mode: screen; }
+.spl-glass::after { content: ""; position: absolute; top: -20%; bottom: -20%; width: 34%; left: -60%; transform: rotate(18deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .55), transparent); animation: splSweep 2.4s ease-in-out .9s infinite; }
+.spl-t { margin: 8px 0 0; font-family: var(--f-d, Impact, sans-serif); font-weight: 400; text-transform: uppercase; line-height: .9; letter-spacing: .02em; font-size: clamp(2.3rem, 11vw, 3.4rem); display: flex; gap: .24em; flex-wrap: wrap; justify-content: center; }
+.spl-t span { display: inline-block; opacity: 0; transform: translateY(.5em); animation: splUp .7s cubic-bezier(.2, .9, .25, 1.1) forwards; animation-delay: calc(.35s + var(--i) * 45ms); }
+.spl-t .w1 span { color: #F4F8FF; text-shadow: 0 2px 18px rgba(140, 190, 255, .35); }
+.spl-t .w2 span { background: linear-gradient(180deg, #FFF1C2 0%, #F2C25A 45%, #B9832A 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 10px rgba(255, 200, 90, .35)); }
+.spl-s { margin: 0; font: 700 .78rem/1.2 var(--f-t, system-ui, sans-serif); letter-spacing: .22em; text-transform: uppercase; color: rgba(214, 232, 255, .78); opacity: 0; animation: splFade .6s ease 1s forwards; }
+.spl-bar { width: min(56vw, 210px); height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .12); overflow: hidden; margin-top: 10px; opacity: 0; animation: splFade .5s ease .8s forwards; }
+.spl-bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #9FD8FF, #FFF1C2 55%, #F2C25A); box-shadow: 0 0 12px rgba(255, 220, 140, .7); transition: width .35s ease; }
+.spl-msg { margin: 0; min-height: 1.2em; font: 600 .8rem/1.2 var(--f-t, system-ui, sans-serif); color: rgba(214, 232, 255, .62); opacity: 0; animation: splFade .5s ease 1s forwards; }
+.spl-bank { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 15vh; z-index: 1; pointer-events: none; }
+.spl-skip { position: absolute; z-index: 3; bottom: max(18px, env(safe-area-inset-bottom)); left: 0; right: 0; margin: 0; text-align: center; font: 600 .72rem/1 var(--f-t, system-ui, sans-serif); color: rgba(30, 50, 90, .55); opacity: 0; animation: splFade .5s ease 2.2s forwards; }
+@keyframes splIn { from { opacity: 0; transform: scale(.6) translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes splUp { to { opacity: 1; transform: none; } }
+@keyframes splFade { to { opacity: 1; } }
+@keyframes splSpin { to { transform: rotate(360deg); } }
+@keyframes splPulse { 50% { transform: scale(1.08); opacity: .7; } }
+@keyframes splSweep { 0% { left: -60%; } 55%, 100% { left: 130%; } }
+@media (prefers-reduced-motion: reduce) { .spl *, .spl *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; } .spl { transition: opacity .3s; } .spl.out { clip-path: none; } }
+</style>
+<div class="spl" id="splash" hidden role="status" aria-live="polite" aria-label="Sömmerda Drinks wird geladen">
+  <i class="spl-aur" aria-hidden="true"></i><i class="spl-aur a2" aria-hidden="true"></i>
+  <canvas id="splSnow" aria-hidden="true"></canvas>
+  <div class="spl-c">
+    <div class="spl-globe" aria-hidden="true"><span class="spl-halo"></span><span class="spl-ring"></span><img id="splImg" alt="" width="236" height="236" decoding="async"><span class="spl-glass"></span></div>
+    <h1 class="spl-t" aria-label="Sömmerda Drinks"></h1>
+    <p class="spl-s">❄ Winter-Edition · Click &amp; Collect</p>
+    <div class="spl-bar" aria-hidden="true"><i id="splBar"></i></div>
+    <p class="spl-msg" id="splMsg"></p>
+  </div>
+  <svg class="spl-bank" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="splG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#CFE3FA"/></linearGradient></defs><path d="M0 34 C40 18 70 30 110 24 S180 6 230 20 S320 34 360 16 S395 18 400 22 V60 H0Z" fill="#9DB9DD" opacity=".45"/><path d="M0 42 C50 28 90 44 140 36 S220 22 270 34 S350 46 400 32 V60 H0Z" fill="url(#splG)"/></svg>
+  <p class="spl-skip">Tippen zum Überspringen</p>
+</div>
+<script>
+(function () {
+  var d = document, s = d.getElementById('splash'), q = location.search;
+  var app = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  var force = /[?&]splash\b/.test(q), seen = false;
+  try { seen = sessionStorage.getItem('sd.spl') === '1'; } catch (e) {}
+  if (!(force || (app && !seen))) { s.parentNode.removeChild(s); window.__sdReady = function () {}; return; }
+  try { sessionStorage.setItem('sd.spl', '1'); } catch (e) {}
+  var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var meta = d.querySelector('meta[name="theme-color"]'), oldTheme = meta && meta.content;
+  if (meta) meta.content = '#0F2242';
+  d.documentElement.classList.add('spl-on'); s.hidden = false;
+  d.getElementById('splImg').src = '/app-icons/logo-disc.webp';
+  var t = s.querySelector('.spl-t'), i = 0;
+  t.innerHTML = [['w1', 'SÖMMERDA'], ['w2', 'DRINKS']].map(function (w) { return '<span class="' + w[0] + '" aria-hidden="true" style="opacity:1;transform:none;animation:none">' + w[1].split('').map(function (c) { return '<span style="--i:' + (i++) + '">' + c + '</span>'; }).join('') + '</span>'; }).join('');
+  /* Schnee: drei Tiefenebenen, sanfter Wind, nahe Flocken leicht unscharf */
+  var cv = d.getElementById('splSnow'), cx = cv.getContext('2d'), W = 0, H = 0, F = [], run = true, t0 = performance.now();
+  function size() { var r = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * r; cv.height = H * r; cx.setTransform(r, 0, 0, r, 0, 0); }
+  size(); addEventListener('resize', size);
+  var n = Math.round(Math.min(170, W * H / 4200));
+  for (var k = 0; k < n; k++) { var z = Math.random(); F.push({ x: Math.random() * W, y: Math.random() * H, z: z, r: .6 + z * z * 3.2, v: 18 + z * 70, p: Math.random() * 6.28, a: .35 + z * .6 }); }
+  function draw(now) {
+    var dt = Math.min(.05, (now - (draw.l || now)) / 1000); draw.l = now; var wind = Math.sin(now / 2400) * 14;
+    cx.clearRect(0, 0, W, H);
+    for (var j = 0; j < F.length; j++) {
+      var f = F[j];
+      if (!rm) { f.y += f.v * dt; f.p += dt * (.6 + f.z); f.x += (wind * (.3 + f.z) + Math.sin(f.p) * 10 * f.z) * dt; }
+      if (f.y > H + 6) { f.y = -6; f.x = Math.random() * W; } if (f.x > W + 6) f.x = -6; if (f.x < -6) f.x = W + 6;
+      cx.globalAlpha = f.a; cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.283); cx.fillStyle = f.z > .82 ? 'rgba(235,245,255,.85)' : '#FFFFFF'; cx.fill();
+    }
+    cx.globalAlpha = 1;
+    if (run && !rm) requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+  /* Fortschritt: echte Schritte (Seite geparst, App bereit) plus Mindestdauer, damit der Auftritt nicht flackert */
+  var bar = d.getElementById('splBar'), msg = d.getElementById('splMsg'), MSGS = ['Schnee wird geschippt …', 'Drinks werden kaltgestellt …', 'Regale werden aufgefüllt …', 'Gleich geht’s los …'], mi = 0;
+  var MIN = rm ? 500 : 2100, ready = false, done = false;
+  function step() { if (done) return; var p = Math.min(1, (performance.now() - t0) / MIN); bar.style.width = Math.round((ready ? 30 : 15) + p * (ready ? 70 : 55)) + '%'; var m = Math.min(MSGS.length - 1, Math.floor(p * MSGS.length)); if (m !== mi || !msg.textContent) { mi = m; msg.textContent = MSGS[m]; } if (ready && p >= 1) return finish(); setTimeout(step, 120); }
+  function finish() {
+    if (done) return; done = true; bar.style.width = '100%';
+    setTimeout(function () {
+      s.classList.add('out'); if (meta) meta.content = oldTheme;
+      setTimeout(function () { run = false; d.documentElement.classList.remove('spl-on'); if (s.parentNode) s.parentNode.removeChild(s); }, 900);
+    }, 260);
+  }
+  window.__sdReady = function () { ready = true; };
+  s.addEventListener('click', function () { if (performance.now() - t0 > 400) { ready = true; finish(); } });
+  setTimeout(function () { ready = true; }, 6000);
+  step();
+})();
+</script>
