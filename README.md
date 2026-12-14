@@ -2,10 +2,10 @@
 
 | Link | Inhalt |
 |---|---|
-| `/` | **Sömmerda Drinks** – Kunden-App mit Shop, Mix Studio, Club und Händler-Demo (`#admin`) |
+| `/` | **Sömmerda Drinks** – Kunden-App mit Shop, Mix Studio, Club. Händlerbereich: Laden-Symbol oben rechts, Profil → „Händler-Demo öffnen“ oder `/#admin` |
 | `/soemmerda` | Sömmerda Drinks Abholpilot (Masterprompt V6), Kundenansicht |
 | `/soemmerda/team` | Teambereich des Abholpilots |
-| `/vape-am-dom` | Älterer Prototyp „Vape am Dom“ (Erfurt), mit `/admin` |
+| `/vape-am-dom` | Älterer Prototyp „Vape am Dom“ (Erfurt): Kundenkonto über das Personen-Symbol oben, Admin-Login unten im Footer bzw. `/admin` (erste Einrichtung mit einmaligem Code) |
 
 Alte Links `/DOM-DROPS-3` und `/DOM-DROPS-2` leiten auf `/` weiter.
 

@@ -1310,6 +1310,9 @@ button, a, [role="button"], .pc-art, .cat, .fl { touch-action: manipulation; }
 .pc:active { transform: scale(.985); }
 .cat:active, .fl:active, .nav-it:active { transform: scale(.94); }
 
+/* Händlerbereich im Header, auf sehr schmalen Handys nur im Profil */
+@media (max-width: 359px) { .hb-biz { display: none; } }
+
 /* ==========================================================================
    SÖMMERDA DRINKS BUSINESS · Händler-Dashboard
    ========================================================================== */
@@ -1562,6 +1565,7 @@ select.b-inp { padding-right: 6px; }
   <header class="hdr" id="hdr">
     <div class="hdr-in">
       <a class="logo" href="#entdecken" id="logoTop" aria-label="Sömmerda Drinks – zur Startseite"><span id="logoMark"></span><span class="logo-sub">Click &amp; Collect<br>Thüringen</span></a>
+      <button class="hb hb-biz" type="button" data-biz-open aria-label="Händlerbereich (Admin) öffnen" title="Händlerbereich" data-i="store"></button>
       <button class="hb" type="button" id="btnSearch" aria-label="Suche öffnen" aria-haspopup="dialog" data-i="search"></button>
       <button class="bagbtn" type="button" id="btnBag" aria-label="Einkaufstüte öffnen, 0 Artikel" aria-haspopup="dialog">
         <span class="bag-ic"><i data-i="bag"></i><span class="bag-n" id="bagN" hidden>0</span></span><span class="bag-t" id="bagT" aria-hidden="true"></span>

@@ -831,3 +831,6 @@ button, a, [role="button"], .pc-art, .cat, .fl { touch-action: manipulation; }
 .pc { transition: transform 160ms var(--ease); }
 .pc:active { transform: scale(.985); }
 .cat:active, .fl:active, .nav-it:active { transform: scale(.94); }
+
+/* Händlerbereich im Header, auf sehr schmalen Handys nur im Profil */
+@media (max-width: 359px) { .hb-biz { display: none; } }
