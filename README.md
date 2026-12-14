@@ -48,6 +48,7 @@ Alte Links `/DOM-DROPS-3` und `/DOM-DROPS-2` leiten auf `/` weiter.
 - Kundenclub: In der Liste und im Kunden-Drawer steht die „Nächste Benachrichtigung“ mit Countdown, dazu der Verlauf und ein Schalter für Abhol-Hinweise.
 - Ehrlich beschriftet: Es wird nichts per SMS, Push oder E-Mail verschickt. Hinweise erscheinen nur in der App auf diesem Gerät. Für echten Versand braucht es einen angebundenen Dienst.
 - Produkte: Foto hochladen (wird lokal auf 400 × 500 px verkleinert), Farbe und Motiv wählen, mit Live-Vorschau als Shop-Karte.
+- Produktbild überall direkt änderbar: Bild in der Tabelle oder auf der Handy-Karte antippen (Kamera-Symbol), Vorschau im Produkt-Detail antippen oder ein Bild darauf ziehen, und beim Anlegen eines neuen Produkts gleich ein Foto mitgeben.
 - Schnellbearbeitung: Preis in der Tabelle antippen, Bestand mit − und + (gedrückt halten für Zehnerschritte), Mehrfachauswahl für Preise in % oder €, Aktivieren, Deaktivieren und „Neu“.
 - Änderungsprotokoll pro Produkt, Warnung bei Marge unter 15 % (Speichern dann erst nach Bestätigung). Offene Tabs übernehmen Änderungen sofort.
 - Creme-Hintergrund, Anton-Überschriften und -Kennzahlen, Karten mit 24 px Radius und gleichem Schatten.
