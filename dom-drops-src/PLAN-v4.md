@@ -1,0 +1,222 @@
+# Sömmerda Drinks v4 · Master-Plan
+
+Stand: Dezember 2026, Basis: v3.8 (`85017f9`). Nur Plan, noch nichts umgesetzt.
+Rolle: Senior Product Designer + Frontend Engineer + AI Engineer. Lokal laufende, erklärbare Intelligenz statt Blackbox.
+
+---
+
+## 0. Master-Prompt (zum Wiederverwenden)
+
+> Baue Sömmerda Drinks (Single-File-Build aus `dom-drops-src/v3`, `node dom-drops-src/build.mjs`) zu v4 aus.
+> Ziel: ein Produkt auf Experten-Niveau für Kundschaft und Händler, einheitlich, schnell, voll funktionsfähig.
+>
+> **Pflicht-Regeln:**
+> - Keine echte Serververbindung, keinen echten Versand und keine echte KI vortäuschen. Alles, was nur im Browser passiert, wird als „Demo · auf diesem Gerät“ gekennzeichnet.
+> - Vapes nie bewerben: keine Punkte, keine Empfehlungen, kein Platz auf der Startseite. Altersabfrage bleibt.
+> - Bestehende Tests bleiben grün (`DD.selfTest()` 51/51, `sd/test.mjs` 88/88). Neue Logik bekommt eigene Selbsttests.
+> - Arbeit in Phasen (Abschnitt 8). Jede Phase wird gebaut, mit Playwright bei 320/390/1440 px getestet und erst dann deployed.
+> - Berichte nur über Tests, die wirklich gelaufen sind.
+> - Leistung: Build ≤ 650 KB, Interaktion < 100 ms, Animationen nur über `transform`/`opacity`, `prefers-reduced-motion` respektieren.
+
+---
+
+## 1. Sofort-Fehler (Phase 1)
+
+| # | Fehler | Ursache | Fix |
+|---|---|---|---|
+| F1 | Glocke: „1 neu“ bricht um („1“ oben, „neu“ unten) | `h4` mit Badge ohne `white-space:nowrap`; zu wenig Platz neben „Alle gelesen“ + × | Badge `nowrap`. Kopf zweizeilig ab < 400 px: Titel + Badge oben, Aktionen rechts als Icon-Buttons. Titel „Mitteilungen“ (kürzer) |
+| F2 | Assistent-Button „Im Lager prüfen“ beim Bestseller springt nur zu „niedriger Bestand“ | falsches Ziel | Öffnet direkt den Produkt-Drawer des Bestsellers |
+| F3 | Sidebar: violetter Fokusrahmen sofort nach dem Öffnen (Desktop) | Fokus wird per Code gesetzt, `:focus-visible` greift | Fokus nur bei Tastaturnutzung zeigen; Rahmen in Markenfarbe |
+| F4 | Typografie uneinheitlich (Gewichte 600/700/750/800/850 gemischt, Größen frei) | keine Typo-Tokens | Typo-System, siehe Abschnitt 2 |
+| F5 | Lange Produktnamen/Preise brechen in Karten unschön | kein `text-wrap`/Ellipsis-Konzept | `text-wrap: balance` für Titel, `pretty` für Fließtext, Ellipsis mit `title` |
+| F6 | Bestätigungs-Dialoge (Status ändern) ohne Rückgängig | – | 5-Sekunden-Undo-Toast für jeden Statuswechsel |
+
+Prüfen und beheben: alle Dialoge auf Fokusfalle, Esc und Zurück-Geste (Android) und Scroll-Lock testen.
+
+---
+
+## 2. Designsystem v4 (Phase 1)
+
+**Typografie-Tokens**
+- Display: **Anton** (Überschriften, Kennzahlen, Preise groß). Text: **Inter** mit Variable-Weights.
+- Skala (Major Third): `--fs-12, 14, 16, 18, 22, 28, 36, 48, 64` als `clamp()`.
+- Nur 3 Gewichte: 500 Text, 700 Label, 850 Betonung. Zahlen immer `tabular-nums`.
+- Eyebrows: `.eb` 12 px, 800, `letter-spacing .16em`, überall gleich.
+- Zeilenhöhe: Display .92, Titel 1.15, Text 1.5.
+
+**Flächen und Formen**
+- Radien: 12 (Chips) / 18 (Buttons, Kacheln) / 24 (Karten) / 32 (Hero, Sheets).
+- Drei Schatten-Stufen (`--sh-1/2/3`) statt freier Werte.
+- Farb-Rollen statt Hex im Code: `--acc` pro Seite, `--ok`, `--warn`, `--danger`, `--info`.
+
+**Buttons** (ein Komponentenset für App und Händlerbereich)
+- Varianten: `primary` (Kirsche), `dark` (Ink), `ghost`, `soft` (Akzent 12 %), `icon`.
+- Größen: S 36 / M 44 / L 56 px.
+- Zustände: hover-lift, press-scale .96, Ripple, `loading` (Spinner im Button, Breite bleibt), `success` (Häkchen-Morph 600 ms), `disabled`.
+- **Hold-to-confirm** für folgenreiche Aktionen (Übergeben, Stornieren): Ring füllt sich 700 ms, Haptik.
+
+**Bewegung (Motion-Tokens bleiben, neu)**
+- Gemeinsame Element-Übergänge per View Transitions API (Produktkarte → Detail, Bestellkarte → Drawer), Fallback: Fade.
+- Zahlen zählen hoch (Punkte, Umsatz) mit `requestAnimationFrame`, max. 600 ms.
+- Listen staffeln 40 ms pro Element, max. 8 Elemente.
+- Alles aus bei `prefers-reduced-motion`.
+
+---
+
+## 3. Punkte-System „Kronkorken“ (Phase 2): der neue Mitte-Button
+
+**Idee:** Drinks haben Kronkorken. Man sammelt Kronkorken statt Stempel. Der runde Button in der Mitte der unteren Navigation wird zur **Kronkorken-Münze**: Er zeigt den Punktestand und einen Fortschrittsring zur nächsten Prämie und öffnet den **Punkte-Hub**. Das Mix Studio wandert in den Shop (Tab „Eigener Mix“) und in die Schnellaktionen.
+
+**Regeln (transparent, ohne Glücksspiel)**
+- 1 € Warenwert = 10 Kronkorken, gutgeschrieben **erst nach bestätigter Abholung** (wie bisher bei Stempeln).
+- Vape-Artikel und Pfand bringen **0** Kronkorken.
+- Bonus-Aufgaben („Missionen“), feste Werte, kein Zufall:
+  - Neue Sorte probieren +30
+  - 3 Abholungen in 30 Tagen +50
+  - Pünktlich abgeholt +10
+  - Profil vervollständigt +20 (einmalig)
+- Stufen: **Bronze 0 · Silber 500 · Gold 1500 · Platin 4000** (Jahressumme). Je Stufe ein Vorteil, z. B. Gold: Abholung 10 Min früher reservieren.
+- Prämien-Regal (einlösbar an der Kasse per Code):
+
+  | Kronkorken | Prämie |
+  |---|---|
+  | 150 | Gratis-Snack |
+  | 300 | Gratis-Drink |
+  | 600 | Mystery-Tüte (Inhalt fest, nur Überraschung beim Öffnen) |
+  | 1000 | Eigener Mix −5 € |
+
+- Migration: vorhandene Stempel × 50 = Kronkorken (Darius 4 Stempel → 200). Keine Daten gehen verloren.
+
+**Punkte-Hub (Sheet von unten, Vollbild auf dem Handy)**
+1. Münze in 3D-Optik mit aktuellem Stand (Count-up) und Stufe. Animation: Kronkorken „ploppt“ beim Öffnen.
+2. Fortschritt zur nächsten Prämie: Ring plus Text „Noch 40 bis Gratis-Drink“.
+3. Missionen als Karten mit Fortschrittsbalken und „So geht’s“.
+4. Prämien-Regal: horizontal scrollen; einlösbar = leuchtend, sonst gesperrt mit Restbetrag.
+5. Verlauf: jede Gutschrift mit Grund und Bestellcode. Erklärbar, nichts versteckt.
+6. Hinweis „Demo · Punkte werden nur auf diesem Gerät gespeichert“.
+
+**Händlerbereich:**
+- Punkte-Einstellungen: Faktor, Prämien, Missionen an/aus.
+- Pro Kunde: Stand, Stufe, Verlauf, manuelle Korrektur mit Grund (protokolliert).
+
+**Akzeptanzkriterien**
+- Gutschrift nur bei Status `done`.
+- Einlösen erzeugt einen Code, der den Stand verringert, und ist rückgängig machbar, solange die Bestellung nicht abgeholt ist.
+- Selbsttests für Rechnung, Rundung, Vape = 0 und Migration.
+
+---
+
+## 4. Händlerbereich: Produkte voll bearbeitbar (Phase 3)
+
+Heute schon vorhanden: Preis, Bestand (mit Grund) und Neuanlage im Produkt-Drawer.
+
+**Neu**
+- **Produktbild ändern:**
+  - Foto hochladen (gleicher Weg wie beim Profilbild: zuschneiden auf 640 px, JPEG ~0,82, als data-URL lokal speichern; die CSP erlaubt `img-src data:`).
+  - Alternativ Illustration und Farben wählen.
+  - Vorschau als Shop-Karte live daneben.
+- **Schnellbearbeitung in der Liste:**
+  - Preis antippen → Inline-Feld.
+  - Bestand mit −/+ und Langdruck für Schritte von 10.
+  - Sofort gespeichert, Undo-Toast.
+- **Mehrfachauswahl:** Preise ±x % oder ±x €, aktiv/inaktiv, Kategorie setzen.
+- **Änderungsprotokoll** pro Produkt: wer, wann, alt → neu, Grund.
+- **Validierung:** Preis > Einkauf (Warnung bei Marge < 15 %), Bestand 0–9999, Pflichtfelder, Duplikat-SKU.
+- **Kunden-App** übernimmt Änderungen sofort, auch in offenen Tabs (`storage`-Event).
+
+---
+
+## 5. Bestellungen: Ablauf nach „Abholbereit“ und Benachrichtigungen (Phase 3)
+
+**Status-Leiste statt einzelner Buttons:** Neu → Angenommen → In Vorbereitung → **Abholbereit** → Übergeben. Ein großer Primär-Button für den nächsten Schritt, daneben Nebenaktionen.
+
+**Nach „Abholbereit“:**
+1. Button morpht zu ✓.
+2. Banner: „**Kunde wurde benachrichtigt**: App-Hinweis an Leon · 17:02 (Demo · auf diesem Gerät)“.
+3. Darunter: „**Erinnerung geplant**: 15 Min vor Abholzeit · 17:15“, mit Countdown.
+4. Aktionen:
+   - **Code prüfen** (Eingabe oder QR)
+   - **Übergeben & kassieren** (Hold-to-confirm, zeigt Betrag groß)
+   - **Erinnerung jetzt senden**
+   - **Abholzeit verschieben**
+   - **Nicht abgeholt** (ab Abholzeit + 30 Min: Bestand freigeben, Kunde informieren)
+
+**Benachrichtigungs-Engine (lokal, ehrlich)**
+- Ereignisse:
+  - `accepted` → „Bestellung angenommen“
+  - `ready` → „Abholbereit“
+  - Abholzeit −15 Min → Erinnerung
+  - Abholzeit +20 Min → „Wir warten noch auf dich“
+- Gespeichert als Zeitplan pro Bestellung: `{type, dueAt, status: geplant|gesendet|übersprungen}`.
+- Die Kunden-App auf demselben Gerät zeigt sie als Toast bzw. Glocke.
+- Echter Versand (SMS/Push/E-Mail) ist **nicht** Teil der Demo und wird klar beschriftet: „Für echten Versand: Anbindung an SMS- oder Push-Dienst nötig“.
+
+**Kunden-Ansicht im Händlerbereich**
+- „**Nächste Benachrichtigung**: Erinnerung zu SD-4829 · heute 17:15 · in 13 Min.“
+- Dazu Verlauf aller Mitteilungen und Kanal-Einstellung des Kunden (an/aus).
+
+**Glocke (Händler)**
+- Gruppen: Jetzt / Heute / Früher.
+- Filter: Bestellungen, Lager, Kunden.
+- Wischen zum Erledigen, Badge-Animation bei neuer Meldung.
+
+---
+
+## 6. AI-Engineering: lokale, erklärbare Intelligenz (Phasen 2–4)
+
+Grundsatz: deterministische Modelle mit offenen Formeln, jede Empfehlung zeigt ihr „Warum“, Evaluation per Backtest. Kein externer KI-Dienst, keine personenbezogenen Daten verlassen das Gerät.
+
+| Modul | Methode | Einsatz | Evaluation |
+|---|---|---|---|
+| **Smart-Picks v2** | Item-Item-Ähnlichkeit (Co-Kauf-Matrix aus Historie, Cosine) + Tag-Affinität + Neuheits-Bonus, Diversität über MMR | Profil, Warenkorb („passt dazu“), Punkte-Hub-Missionen | Hit-Rate@3 auf letzter Bestellung je Demo-Kunde (Leave-one-out) |
+| **Absatzprognose** | Exponentielle Glättung (Holt) + Wochentags-Saisonfaktor je Produkt | „Reicht noch X Tage“, Nachbestell-Menge = Prognose × Lieferzeit + Sicherheitsbestand | Backtest auf 90 Tagen Demohistorie, MAPE pro Produkt im Selbsttest |
+| **Abwanderungs-Risiko** | Tage seit letztem Besuch ÷ persönlicher Median-Abstand; Risiko ab 1,8× | Kunden-Liste: „Leon war 3 Wochen nicht da: 50 Kronkorken Bonus anbieten?“ | Regel transparent und testbar mit Fixtures |
+| **Anomalie-Erkennung** | Tagesumsatz vs. Median ± 3 MAD (gleicher Wochentag) | Assistent: „Heute 40 % unter normal (Dienstag)“ | Fixtures mit eingebauten Ausreißern |
+| **Bester Erinnerungszeitpunkt** | Pro Kunde Median der Abholverspätung → Erinnerung früher oder später | Benachrichtigungs-Engine | Vergleich verspätete Abholungen vorher/nachher in Demo-Simulation |
+| **Befehlszeile** (Händler) | Regel-Parser für Absichten (Preis/Bestand/Status/Suche), Bestätigung vor Ausführung | „Preis Peach Soda 3,49“, „Bestand Sour Cubes +24“, „SD-4829 bereit“ | Parser-Tests mit 30 Beispielsätzen |
+
+Optional später (nicht in v4): ein echtes Sprachmodell nur über eigenes Backend, mit Einwilligung und klarer Kennzeichnung.
+
+---
+
+## 7. Kunden-App: weitere Verbesserungen (Phase 4)
+
+- **Entdecken:**
+  - Abholstatus-Karte oben, sobald eine Bestellung offen ist (Live-Fortschritt).
+  - „Deine Kronkorken“-Mini-Widget.
+- **Shop:**
+  - Sticky Filterleiste und Sortierung mit Zählern.
+  - Schnellansicht per Langdruck.
+  - Skeletons statt Leerräumen.
+- **Produktdetail:** Kronkorken-Wert anzeigen („+40“), außer bei Vapes.
+- **Warenkorb:**
+  - Fortschritt zum Abholrabatt.
+  - „Passt dazu“ aus Smart-Picks v2.
+  - Kronkorken-Vorschau.
+- **Profil:** Kronkorken statt Stempel, Verlauf, Benachrichtigungs-Einstellungen pro Ereignis.
+- **Ticket:**
+  - Countdown zur Abholzeit.
+  - Großer QR-Code mit Helligkeitshinweis.
+  - „Ich bin da“-Button (Demo: setzt Hinweis im Händlerbereich).
+
+---
+
+## 8. Phasen, Umfang, Abnahme
+
+| Phase | Inhalt | Abnahme |
+|---|---|---|
+| **1 · Fundament** | Fehler F1–F6, Typo- und Button-System, Hold-to-confirm, Undo | Screenshots 320/390/1440 ohne Umbrüche oder Überlappung; Tests grün |
+| **2 · Kronkorken** | Mitte-Button, Punkte-Hub, Missionen, Prämien, Migration, Händler-Einstellungen, Smart-Picks v2 | Rechen-Selbsttests; Ablauf: bestellen → abholen → Punkte → einlösen |
+| **3 · Händler Pro** | Produktbild-Upload, Inline-Bearbeitung, Mehrfachauswahl, Protokoll; Status-Leiste; Benachrichtigungs-Engine; „Nächste Benachrichtigung“ beim Kunden | E2E: Preis ändern → Shop zeigt neuen Preis; Bestellung bereit → Banner + geplante Erinnerung sichtbar |
+| **4 · Intelligenz & Feinschliff** | Prognose, Abwanderung, Anomalien, Befehlszeile, Kunden-App-Verbesserungen, View Transitions | Backtests im Selbsttest; Lighthouse ≥ 90 (Performance/Accessibility) lokal |
+
+Jede Phase wird einzeln committet, gepusht (Production-Deploy) und über den Vercel-Status geprüft.
+
+---
+
+## 9. Offene Entscheidungen (vor Phase 2 klären)
+
+1. Name: **Kronkorken** oder lieber „Drops“ bzw. „Fizz-Punkte“?
+2. Mix Studio: als Tab im Shop (Vorschlag) oder als eigene Karte auf „Entdecken“?
+3. Punktefaktor 10 pro € und Prämienstufen wie oben?
+4. Soll „Nicht abgeholt“ automatisch nach 30 Min greifen oder nur als Vorschlag erscheinen?
