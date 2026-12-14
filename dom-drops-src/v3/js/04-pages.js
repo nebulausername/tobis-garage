@@ -435,6 +435,7 @@ function renderMe() {
   const last = done[0] || mine.find((o) => o.status === 'cancelled'), picks = smartPicks(3);
   const h = new Date().getHours(), hi = h < 11 ? 'Guten Morgen' : h < 18 ? 'Hallo' : 'Guten Abend';
   $('#meBody').innerHTML = `
+    <div class="pg-head me-head"><span class="eb pg-k">Mein Bereich · Profil</span></div>
     <section class="me-hero" aria-label="Profil">
       <button class="me-avb" type="button" data-av-edit aria-label="Profilbild ändern">
         <svg class="me-ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="5"/><circle cx="50" cy="50" r="46" fill="none" stroke="#FFDC45" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(C * sp).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 50 50)"/></svg>

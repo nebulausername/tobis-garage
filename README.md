@@ -20,6 +20,12 @@ Alte Links `/DOM-DROPS-3` und `/DOM-DROPS-2` leiten auf `/` weiter.
 - Händlerbereich: neue Benachrichtigungszentrale. Ungelesene sind markiert, „Alle gelesen“, ein Klick öffnet die Bestellung, Esc schließt. Dazu die Karte „Assistent“ mit Bestseller, Reichweite knapper Artikel, Stoßzeit und Umsatztrend. Alles wird lokal aus den Demodaten berechnet.
 - Header-Fix für schmale Displays (Logo nicht mehr gestaucht). Dazu ein Ripple-Effekt und Druck-Feedback auf Buttons.
 
+**v3.8 · Einheitliches Design:** Der Händlerbereich nutzt jetzt dieselben Marken-Tokens wie die Kunden-App:
+- Creme-Hintergrund, Anton-Überschriften und -Kennzahlen, Karten mit 24 px Radius und gleichem Schatten.
+- Pillen-Buttons, die dunkle Navigationsfarbe und ein Farbverlauf unter der Kopfzeile.
+- Das Profil hat einen Seitenkopf wie Shop, Mix und Club.
+- Fix: Wischen auf der Kopfzeile im Händlerbereich hat das Layout verschoben und den Drawer sichtbar gemacht.
+
 # Vape am Dom · Erfurt — Website-Prototyp „Erfurt After Dark“ (älter, unter `/vape-am-dom`)
 
 **Status: interner Prototyp, nicht veröffentlichen.** Freigabe (rechtlich + inhaltlich) steht aus.

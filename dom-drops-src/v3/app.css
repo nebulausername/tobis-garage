@@ -935,3 +935,16 @@ button, a, [role="button"], .pc-art, .cat, .fl { touch-action: manipulation; }
 .mrow2:active { background: var(--cream-2); }
 @media (prefers-reduced-motion: reduce) { .me-hero::before { animation: none; } .rpl { display: none; } }
 .rpl-host { position: relative; overflow: hidden; isolation: isolate; }
+
+/* ==========================================================================
+   v3.8 · Einheitliche Flächen: eine Karten-, Button- und Kopfzeilen-Sprache
+   ========================================================================== */
+:root { --r-card: 24px; --sh-card: 0 14px 30px -26px rgba(34, 14, 24, .5); --sh-lift: 0 22px 36px -24px rgba(34, 14, 24, .55); }
+.me-head { margin-bottom: 10px; }
+.card, .qa { border: 1.5px solid var(--line); box-shadow: var(--sh-card); }
+.card { border-radius: var(--r-card); }
+.qa { border-radius: 20px; transition: transform var(--d-btn) var(--ease), box-shadow var(--d-btn) var(--ease); }
+.qa i { background: color-mix(in srgb, var(--acc) 12%, #fff); color: var(--acc); }
+@media (hover: hover) { .qa:hover, .sp-i:hover { transform: translateY(-2px); box-shadow: var(--sh-lift); } }
+.sp-i { border: 1.5px solid var(--line); transition: transform var(--d-btn) var(--ease), box-shadow var(--d-btn) var(--ease); }
+.me-hero { box-shadow: 0 30px 60px -34px rgba(98, 54, 232, .7); }
