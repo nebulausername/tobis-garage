@@ -8,7 +8,11 @@ const fonts = `@font-face{font-family:'Anton';src:url(data:font/woff2;base64,${a
 @font-face{font-family:'Inter';src:url(data:font/woff2;base64,${inter}) format('woff2');font-weight:400 800;font-style:normal;font-display:swap}`;
 const v3js = readdirSync(D + 'v3/js').filter((f) => f.endsWith('.js')).sort().map((f) => r('v3/js/' + f)).join('\n');
 const js = ['svg.js', 'data.js', 'qr.js'].map(r).join('\n;\n') + '\n;(() => {\n\'use strict\';\n' + v3js + '\n})();';
-const css = ['v3/base.css', 'v3/components.css', 'v3/app.css', 'v3/biz.css'].map(r).join('\n');
+const cssSrc = ['v3/base.css', 'v3/components.css', 'v3/app.css', 'v3/biz.css'].map(r).join('\n');
+/* vorsichtige Verkleinerung: Kommentare und Leerraum um { } ; (Strings/URLs bleiben unberührt, siehe Prüfung) */
+const css = cssSrc.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, '\n').replace(/\s*([{};])\s*/g, '$1').replace(/\n+/g, '');
+const urls = (x) => JSON.stringify(x.match(/url\("[^"]*"\)/g) || []);
+if (urls(cssSrc) !== urls(css)) throw new Error('CSS-Verkleinerung hat eine URL verändert');
 const body = r('v3/body.html').replace('%%DEFS%%', () => r('v3/defs.html')).replace('%%AUTH%%', () => r('v3/auth.html'));
 if (/<\/script/i.test(js)) throw new Error('script close tag in JS');
 const html = `<!DOCTYPE html>

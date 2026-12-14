@@ -39,6 +39,17 @@ Alte Links `/DOM-DROPS-3` und `/DOM-DROPS-2` leiten auf `/` weiter.
 - Bestenliste nach Monats-Kronkorken, nur mit Opt-in und Spitzname. Monats-Ziehung „Mystery-Tüte im Wert von 25 €“: Lose aus Abholungen oder ein Gratis-Los ohne Kauf. Der Fingerabdruck (SHA-256) wird vorher angezeigt und lässt sich nachprüfen. Alles ist Demo auf diesem Gerät, die Mitstreiter sind Demo-Namen.
 - Das Mix-Studio ist ein Vollbild-Dialog, erreichbar über Entdecken („Eigenen Mix erstellen“) und das Profil.
 - Die Startseite zeigt die aktive Abholung, die Kronkorken, die Bestenliste, „Neu & beliebt“ mit Punkten pro Produkt und „So funktioniert Click & Collect“.
+
+**v4 · Phase 3 (Händler Pro):**
+- Bestellkarten zeigen eine Status-Leiste: Neu, Angenommen, Vorbereitung, Abholbereit, Übergeben.
+- Nach „Abholbereit“: Banner „Kunde wurde benachrichtigt“ mit Uhrzeit und darunter „Erinnerung geplant“ (15 Min vor der Abholzeit) mit Countdown. Später folgt „Wir warten noch“ (20 Min nach der Abholzeit).
+- Zusatzaktionen: „Erinnerung jetzt“, „Abholzeit +15 Min“ (bis Ladenschluss) und ab 30 Min nach der Abholzeit der Vorschlag „Nicht abgeholt“, der den Bestand wieder freigibt. Alles lässt sich rückgängig machen.
+- Der Bestell-Drawer listet alle Mitteilungen mit Status (angezeigt, geplant, entfallen, Hinweise aus).
+- Kundenclub: In der Liste und im Kunden-Drawer steht die „Nächste Benachrichtigung“ mit Countdown, dazu der Verlauf und ein Schalter für Abhol-Hinweise.
+- Ehrlich beschriftet: Es wird nichts per SMS, Push oder E-Mail verschickt. Hinweise erscheinen nur in der App auf diesem Gerät. Für echten Versand braucht es einen angebundenen Dienst.
+- Produkte: Foto hochladen (wird lokal auf 400 × 500 px verkleinert), Farbe und Motiv wählen, mit Live-Vorschau als Shop-Karte.
+- Schnellbearbeitung: Preis in der Tabelle antippen, Bestand mit − und + (gedrückt halten für Zehnerschritte), Mehrfachauswahl für Preise in % oder €, Aktivieren, Deaktivieren und „Neu“.
+- Änderungsprotokoll pro Produkt, Warnung bei Marge unter 15 % (Speichern dann erst nach Bestätigung). Offene Tabs übernehmen Änderungen sofort.
 - Creme-Hintergrund, Anton-Überschriften und -Kennzahlen, Karten mit 24 px Radius und gleichem Schatten.
 - Pillen-Buttons, die dunkle Navigationsfarbe und ein Farbverlauf unter der Kopfzeile.
 - Das Profil hat einen Seitenkopf wie Shop, Mix und Club.

@@ -154,6 +154,9 @@ function berlin(d = new Date()) {
   return { date: `${o.year}-${o.month}-${o.day}`, min: (+o.hour % 24) * 60 + +o.minute };
 }
 const todayISO = () => berlin().date;
+/* Minuten-Raster für Benachrichtigungen (vor dem Laden des Zustands definiert) */
+const MIN = 60000;
+const nowMin = () => Math.floor(Date.now() / MIN) * MIN;
 const hm = (m) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
 function mkLines(spec) { return spec.map(([id, qty]) => { const p = base(id); return { id, name: p.name, qty, price: p.priceInCents, dep: p.depositInCents }; }); }
 function seedOrders(set) {
@@ -185,21 +188,21 @@ function defaults() {
     v: VERSION, settings: set, prod: {}, custom: [], cart: [], reward: null, favs: ['melon-soda', 'peach-rings'],
     orders: seedOrders(set), cust: NAMED.map((c) => Object.assign({ rewards: 0, log: [] }, c, { favs: c.favs.slice() })), cadj: {},
     me: 'c-darius', mixes: [], searchHist: [], log: [], notifs: [{ id: 'n0', t: Date.now() - 6 * 60000, ic: 'receipt', txt: 'Neue Abholung · SD-4829', sub: 'Leon · 7 Produkte', read: false }],
-    seq: 5841, users: [], session: null, votes: {}, pending: 0, demo: null,
+    seq: 5841, users: [], session: null, votes: {}, pending: 0, demo: null, plog: {}, mute: {},
     vouchers: [{ id: 'RW-SEED-MIA', cust: 'c-mia', src: 'seed', at: Date.now() - 86400000 * 3, status: 'available', item: null, order: null, celebrated: true }],
     ui: { hintSeen: false, page: 0, rm: false, notify: true, haptic: false, adult: false }
   };
 }
 function validate(s) {
   const d = defaults();
-  if (!s || typeof s !== 'object' || s.v !== VERSION) { kkInit(d); return d; }
+  if (!s || typeof s !== 'object' || s.v !== VERSION) { kkInit(d); d.orders.forEach((x) => msgInit(x, d)); return d; }
   const o = Object.assign({}, d, s);
   o.settings = Object.assign({}, d.settings, s.settings || {});
   const st = o.settings;
   st.pct = clamp(int(st.pct, 10), 0, 50); st.threshold = clamp(int(st.threshold, 1500), 0, 100000); st.stampMin = clamp(int(st.stampMin, 1000), 0, 100000);
   st.stampsReq = clamp(int(st.stampsReq, 6), 2, 12); st.rewardMax = clamp(int(st.rewardMax, 300), 0, 5000); st.prep = clamp(int(st.prep, 20), 0, 240);
   st.open = clamp(int(st.open, 720), 0, 1410); st.close = clamp(int(st.close, 1200), st.open + 30, 1439);
-  ['prod', 'cadj', 'votes', 'ui'].forEach((k) => { if (!o[k] || typeof o[k] !== 'object' || Array.isArray(o[k])) o[k] = d[k]; });
+  ['prod', 'cadj', 'votes', 'ui', 'plog', 'mute'].forEach((k) => { if (!o[k] || typeof o[k] !== 'object' || Array.isArray(o[k])) o[k] = d[k]; });
   o.ui = Object.assign({}, d.ui, o.ui);
   ['custom', 'cart', 'favs', 'orders', 'cust', 'mixes', 'searchHist', 'log', 'notifs', 'users', 'vouchers'].forEach((k) => { if (!Array.isArray(o[k])) o[k] = d[k]; });
   o.orders = o.orders.filter((x) => x && x.id && Array.isArray(x.lines) && STATUS[x.status]);
@@ -214,9 +217,14 @@ function validate(s) {
   if (!o.cust.some((c) => c.id === o.me)) o.me = 'c-darius';
   if (!o.cust.length) o.cust = d.cust;
   o.seq = Math.max(int(o.seq, 5841), 5841);
+  /* Produktfotos nur als echte Bild-data-URL zulassen */
+  Object.keys(o.prod).forEach((k) => { const x = o.prod[k]; if (x && x.img != null && !okImg(x.img)) delete x.img; });
+  Object.keys(o.plog).forEach((k) => { if (!Array.isArray(o.plog[k])) delete o.plog[k]; });
+  o.orders.forEach((x) => msgInit(x, o));
   kkInit(o);
   return o;
 }
+const okImg = (v) => typeof v === 'string' && v.length < 400000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v);
 /* Kronkorken-Konto anlegen bzw. prüfen. Erstbefüllung: Willkommensbonus + Abholungen aus den (Demo-)Bestellungen */
 function kkInit(s) {
   const k = s.kk && typeof s.kk === 'object' && !Array.isArray(s.kk) ? s.kk : {};
@@ -383,7 +391,7 @@ function placeOrder({ lines, reward, pickup, name, custId, src = 'shop', code })
   const vch = rp ? openVoucher(custId || S.me) : null;
   if (rp && !vch) throw new Error('voucher');
   if (rp && !rewardOptions().some((p) => p.id === rp.id)) throw new Error('voucher');
-  const o = { id: c, code: c, cust: custId || S.me, name: name || meName(), lines: L, reward: rp ? { id: rp.id, name: rp.name } : null, totals: t, snap: { pct: S.settings.pct, threshold: S.settings.threshold }, pickup, status: 'new', history: [{ s: 'new', t: now }], createdAt: now, stamp: false, src, voucher: vch ? vch.id : null, adult: L.some((l) => l.ex) };
+  const o = { msgs: [], id: c, code: c, cust: custId || S.me, name: name || meName(), lines: L, reward: rp ? { id: rp.id, name: rp.name } : null, totals: t, snap: { pct: S.settings.pct, threshold: S.settings.threshold }, pickup, status: 'new', history: [{ s: 'new', t: now }], createdAt: now, stamp: false, src, voucher: vch ? vch.id : null, adult: L.some((l) => l.ex) };
   if (vch) { vch.status = 'reserved'; vch.order = c; vch.item = rp.id; }
   S.orders.unshift(o);
   notify('Neue Abholung · ' + o.code, o.name + ' · ' + (t.items + (rp ? 1 : 0)) + ' Produkte · ' + eur(t.total));
@@ -400,6 +408,7 @@ function setStatus(id, s, who) {
   if (o.status === s) return { ok: false, why: 'same' };
   if (!(NEXT[o.status] || []).includes(s)) return { ok: false, why: 'invalid' };
   o.status = s; o.history.push({ s, t: Date.now() });
+  msgOn(o, s);
   let stamped = false;
   if (s === 'done') stamped = complete(o);
   if (s === 'cancelled') { const v = o.voucher && S.vouchers.find((x) => x.id === o.voucher); if (v && v.status === 'reserved') { v.status = 'available'; v.order = null; } addLog('Bestellung ' + o.code + ' storniert · Reservierung freigegeben' + (v ? ' · Prämie bleibt erhalten' : ''), who); }

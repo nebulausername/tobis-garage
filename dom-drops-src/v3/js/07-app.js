@@ -421,6 +421,21 @@ function selfTest() {
     ok('Ohne Einwilligung nicht in der Bestenliste', (S.kk.opt = false, !kkBoard().some((r) => r.me)));
     { const o = placeOrder({ lines: [{ id: 'melon-soda', qty: 6 }], pickup: pk }); setStatus(o.id, 'accepted'); setStatus(o.id, 'preparing'); setStatus(o.id, 'ready'); const b0 = kkBal(); setStatus(o.id, 'done');
       ok('Abholung schreibt Kronkorken gut (einmalig)', kkBal() - b0 === kkPts(o) && kkPts(o) > 0 && (kkOrder(o), kkBal() - b0 === kkPts(o)), kkBal() - b0); }
+    /* Benachrichtigungen */
+    { const b = berlin(), mm = b.min + 60, pk = { date: mm >= 1440 ? dayInfo(1).date : b.date, time: hm(mm % 1440), label: 'Test ' + hm(mm % 1440) };
+      const o = placeOrder({ lines: [{ id: 'melon-soda', qty: 1 }], pickup: pk, name: 'QA', custId: 'c-qa' });
+      ok('Abholzeit (Berlin) wird in Zeitstempel umgerechnet', Math.abs(pickupAt(o) - (nowMin() + 60 * MIN)) < 2 * MIN);
+      setStatus(o.id, 'accepted'); setStatus(o.id, 'preparing'); setStatus(o.id, 'ready');
+      const pl = msgPlanned(o);
+      ok('Abholbereit: Hinweis angezeigt, Erinnerung −15 Min und „Wir warten noch“ +20 Min geplant', o.msgs.some((m) => m.k === 'accepted' && m.st === 'sent') && o.msgs.some((m) => m.k === 'ready' && m.st === 'sent') && pl.length === 2 && pl[0].k === 'remind' && pl[0].due === pickupAt(o) - 15 * MIN && pl[1].k === 'wait' && pl[1].due === pickupAt(o) + 20 * MIN);
+      ok('Nächste Benachrichtigung je Kunde', (msgNext('c-qa') || {}).m === pl[0]);
+      pl[0].due = Date.now() - 1; const t = msgTick();
+      ok('Fällige Erinnerung wird genau einmal ausgelöst', t.length === 1 && pl[0].st === 'sent' && msgTick().length === 0);
+      const w = msgPlanned(o)[0].due, mv = movePickup(o, 15);
+      ok('Abholzeit +15 Min plant neu (bis Ladenschluss)', mv ? msgPlanned(o).find((m) => m.k === 'wait').due === w + 15 * MIN && o.msgs.some((m) => m.k === 'moved') : o.pickup.time === pk.time);
+      S.mute['c-qa'] = true; ok('Hinweise aus: nichts wird angezeigt', msgNow(o).st === 'off');
+      setStatus(o.id, 'done'); ok('Nach der Abholung entfallen geplante Hinweise', !msgPlanned(o).length && msgTick().length === 0); }
+    ok('Produktfoto: nur echte Bild-data-URLs', okImg('data:image/jpeg;base64,AAAA') && !okImg('javascript:alert(1)') && !okImg('data:image/svg+xml;base64,AAAA') && ART.product({ img: 'data:image/png;base64,AAAA' }).startsWith('<img') && validate(Object.assign(JSON.parse(JSON.stringify(S)), { prod: { x: { img: 'x" onerror="alert(1)' } } })).prod.x.img === undefined);
     ok('Vape zählt nicht zur Rabattschwelle', price([{ qty: 1, price: 1000, dep: 0 }, { qty: 1, price: 1999, dep: 0, ex: true }]).discount === 0);
     const k = kpis(range('30')), near = (v, g, tol) => Math.abs(v - g) / g <= tol;
     ok('KPI Umsatz ≈ 12.480 €', near(k.revenue, 1248000, .06), eur(k.revenue)); ok('KPI Bestellungen ≈ 684', near(k.orders, 684, .06), k.orders);
@@ -439,6 +454,14 @@ function init() {
   document.documentElement.classList.toggle('rm', !!S.ui.rm);
   icons();
   $('#logoMark').innerHTML = wordmark(); renderHdrAv(); kkCheck(true); renderKKNav();
+  /* Benachrichtigungen: fällige Hinweise auslösen, Countdowns nachführen */
+  const msgLoop = () => {
+    const out = msgTick();
+    if (out.length) { out.forEach(({ o, m }) => { msgShow(o, m); if (m.st === 'sent' && (m.k === 'remind' || m.k === 'wait')) notify(MSG[m.k].l + ' angezeigt · ' + o.code, o.name + ' · App-Hinweis (Demo)', 'bell'); }); commit('orders'); }
+    $$('time[data-cd]').forEach((el) => { el.textContent = inMin(+el.dataset.cd); });
+  };
+  msgLoop(); setInterval(msgLoop, 15000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) msgLoop(); });
   wireDialogs(); wireToast(); Biz.wire(); Reward.wire(); wireBus(); wireClicks(); wireSync(); wireVis();
   Pager.init();
   /* Start: nur sichtbare Seite ±1 sofort zeichnen, Rest im Leerlauf – kürzerer erster Long Task */

@@ -161,6 +161,7 @@ const ART = (() => {
     </svg>`;
   }
   function product(p, o) {
+    if (p.img && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.img)) return '<img class="p-photo" src="' + p.img + '" alt="" decoding="async" draggable="false">';
     const t = p.illustration && p.illustration.type;
     return t === 'can' ? can(p, o) : t === 'bag' ? bag(p) : t === 'box' ? box(p) : pouch(p);
   }
