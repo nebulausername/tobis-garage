@@ -35,6 +35,25 @@ function progHTML(t) {
   const [a, b] = progMsg(t), pc = t.threshold ? Math.min(100, (t.sub - (t.ex || 0)) / t.threshold * 100) : 100;
   return `<div class="prog${t.discount ? ' ok' : ''}" id="cartProg"><p>${esc(a)}${b ? '<small>' + esc(b) + '</small>' : ''}</p><div class="prog-bar" aria-hidden="true"><i style="width:${pc.toFixed(1)}%"></i></div></div>`;
 }
+/* „Passt dazu“: feste Regeln statt Black Box. Getränk ↔ Snack/Süßes ergänzen, sonst gleicher Geschmack.
+   Nie Vape-Produkte (promoLive filtert sie), nur verfügbare, nichts aus der Tüte. */
+const PAIR = { drinks: ['snacks', 'candy'], snacks: ['drinks'], candy: ['drinks'] };
+function pairUp(L, n = 2) {
+  const inCart = new Set(L.map((l) => l.id)), items = L.map((l) => prod(l.id)).filter((p) => p && !p.adult); if (!items.length) return [];
+  const cats = new Set(items.map((p) => p.category)), tags = new Set(items.flatMap((p) => p.tags || []));
+  const want = new Set([...cats].flatMap((k) => PAIR[k] || []).filter((k) => !cats.has(k)));
+  const TL = { sour: 'Sauer', spicy: 'Scharf', sweet: 'Süß', fruity: 'Fruchtig', salty: 'Salzig', crunchy: 'Knusprig' };
+  return promoLive().filter((p) => !inCart.has(p.id) && avail(p.id) > 0).map((p) => {
+    const sh = (p.tags || []).filter((x) => tags.has(x)), comp = want.has(p.category);
+    const sc = (comp ? 3 : 0) + sh.length + (p.isNew ? .5 : 0);
+    const why = comp ? { drinks: 'Ein Drink zum Snack', snacks: 'Was Salziges zum Drink', candy: 'Was Süßes zum Drink' }[p.category] : sh.length ? (TL[sh[0]] || sh[0]) + ' wie in deiner Tüte' : '';
+    return { p, sc, why };
+  }).filter((x) => x.why && x.sc > 0).sort((a, b) => b.sc - a.sc || a.p.priceInCents - b.p.priceInCents).slice(0, n);
+}
+function pairHTML(L) {
+  const P = pairUp(L); if (!P.length) return '';
+  return `<section class="pair" aria-label="Passt dazu"><h4>Passt dazu</h4>${P.map(({ p, why }) => `<div class="pair-i"><button type="button" class="li-art" data-open="${p.id}" style="background:${p.color}" aria-label="${esc(p.name)} ansehen">${ART.product(p, { plain: true })}</button><span><b>${esc(p.name)}</b><small>${esc(why)} · ${eur(p.priceInCents)}</small></span><button class="btn btn-sm btn-y" type="button" data-add="${p.id}" aria-label="${esc(p.name)} in die Tüte">${ICON.plus}</button></div>`).join('')}</section>`;
+}
 function renderCart() {
   const dlg = $('#dlgCart'); if (!dlg) return;
   const st = $('#steps'); st.hidden = CO.step === 4;
@@ -54,6 +73,8 @@ function renderCart() {
     body.innerHTML = `<div class="cart-top"><div class="bv" id="cartBag"></div>${progHTML(t)}</div>
       <div class="lines">${L.map((l) => lineHTML(l)).join('')}${rw ? lineHTML({ id: rw.id, qty: 1 }, { reward: true }) : ''}</div>
       <div class="cart-tools"><span class="muted" style="font-size:.86rem">${n} Artikel</span><button class="link" type="button" data-clear>Tüte leeren</button></div>
+      ${(() => { const k = kkPts({ totals: t }); return k > 0 ? `<p class="kk-pv">${capSVG()}<span>Für diese Tüte gibt’s <b>+${k} Kronkorken</b>, sobald du sie abholst.</span></p>` : ''; })()}
+      ${pairHTML(L)}
       ${cartAdult() ? '<p class="adult adult-cart">' + ICON.info + '<span><b>Ausweis mitbringen.</b> Vape-Produkte gibt’s nur ab 18 nach Ausweiskontrolle bei Abholung. Kein Abholrabatt, keine Stempel darauf.</span></p>' : ''}
       ${rewardState().full && !rw ? `<div class="prog ok rw-hint" style="margin-top:10px"><p>Dein Gratis-Snack ist bereit!<small>Er kommt als eigene Position kostenlos in diese Bestellung.</small></p><button class="btn btn-sm btn-y" type="button" data-rw-open>${ICON.gift}Prämie wählen</button></div>` : ''}`;
     renderBag($('#cartBag'), L.concat(rw ? [{ id: rw.id, qty: 1 }] : []), { anim: false });
@@ -96,14 +117,14 @@ function ticketHTML(o) {
   return `<div class="ticket">
     <div class="ticket-top"><span class="stars">${ART.SP}</span><span class="k">Dein Abholcode</span><span class="ticket-code">${esc(o.code)}</span><span style="font-weight:700">${esc(o.name)} · <span class="status-pill s-${o.status}" style="vertical-align:1px">${STATUS[o.status]}</span></span></div>
     <div class="ticket-body"><div class="ticket-dl">
-      <div><span>Abholung</span><b>${esc(o.pickup.label)} Uhr</b></div>
+      <div><span>Abholung</span><b>${esc(o.pickup.label)} Uhr</b>${OPEN.includes(o.status) && pickupAt(o) ? `<small class="tk-cd"><time data-cd="${pickupAt(o)}">${inMin(pickupAt(o))}</time></small>` : ''}</div>
       <div><span>Betrag (vor Ort zahlen)</span><b>${eur(o.totals.total)}</b></div>
       <div><span>Abholort</span><b>${esc(S.settings.name)}<br>${esc(S.settings.address)}</b></div>
       <div><span>Produkte</span><b>${o.totals.items + (o.reward ? 1 : 0)}${o.reward ? ' · inkl. Prämie' : ''}</b></div></div>
       <div class="qr">${QR.svg('SD DEMO ' + o.code, 'QR-Code mit Abholcode ' + o.code)}<small>Demo-QR · ${esc(o.code)}</small></div></div>
     <div class="ticket-cut" aria-hidden="true"></div>
     <ol class="track${canc ? ' cancel' : ''}" style="margin-top:16px">${TRACK.map((s, i) => `<li class="${!canc && (i < ti || o.status === 'done') ? 'done' : ''}${!canc && i === ti && o.status !== 'done' ? ' cur' : ''}">${s}<small>${hist(i) ? hist(i) + ' Uhr' : ''}</small></li>`).join('')}${canc ? '<li class="cur">Storniert</li>' : ''}</ol>
-    <div class="ticket-act">${['new', 'accepted', 'preparing'].includes(o.status) && o.cust === S.me ? `<button class="btn btn-sm btn-g" type="button" data-ocancel="${o.id}">Stornieren</button>` : ''}${o.status === 'done' || canc ? `<button class="btn btn-sm" type="button" data-reorder="${o.id}">${ICON.refresh}Erneut bestellen</button>` : ''}</div>
+    <div class="ticket-act">${hereBtn(o)}${['new', 'accepted', 'preparing'].includes(o.status) && o.cust === S.me ? `<button class="btn btn-sm btn-g" type="button" data-ocancel="${o.id}">Stornieren</button>` : ''}${o.status === 'done' || canc ? `<button class="btn btn-sm" type="button" data-reorder="${o.id}">${ICON.refresh}Erneut bestellen</button>` : ''}</div>
   </div>`;
 }
 function doReserve(btn) {

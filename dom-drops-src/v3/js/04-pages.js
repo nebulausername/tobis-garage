@@ -119,7 +119,7 @@ function pdHTML(p) {
     <div class="pd-stage${isCan ? ' spin' : ''}" style="--bg:${p.color}" ${isCan ? 'tabindex="0" role="slider" aria-label="Dose drehen" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0"' : ''}>${ART.product(p)}${isCan ? '<span class="pd-hint">' + ICON.rotate + 'Zum Drehen wischen</span>' : ''}<button class="pd-fav" type="button" data-fav="${p.id}" aria-pressed="${S.favs.includes(p.id)}" aria-label="${esc(p.name)} als Favorit merken">${ICON.heart}</button></div>
     <div class="pd-info">
       <h2 id="pdTitle">${esc(p.name)}</h2>
-      <div class="pd-meta"><span>Herkunft: ${esc(p.country)}</span><span>${esc(p.flavor || '')}</span><span>Inhalt: ${esc(p.weight)}</span>${p.isNew ? '<span>Neu</span>' : ''}</div>
+      <div class="pd-meta"><span>Herkunft: ${esc(p.country)}</span><span>${esc(p.flavor || '')}</span><span>Inhalt: ${esc(p.weight)}</span>${p.isNew ? '<span>Neu</span>' : ''}${p.adult ? '' : `<span class="pd-kk" title="10 Kronkorken pro Euro auf den rabattierten Warenwert, ohne Pfand">${capSVG()}≈ +${Math.floor(p.priceInCents * KK_PER_EURO / 100)} Kronkorken</span>`}</div>
       <p class="pd-desc">${esc(p.description || '')}</p>
       ${p.adult ? `<div class="pd-adult">${hasNic(p) ? `<p class="nic-warn">${esc(NIC_WARN)}</p>` : ''}<p><b>Nur ab 18.</b> Abgabe ausschließlich bei Abholung nach Ausweiskontrolle. Kein Abholrabatt, keine Club-Stempel.${p.nic ? ' Nikotingehalt: ' + esc(p.nic) + '.' : ''}</p></div>` : ''}
       <div class="pd-price"><b>${eur(p.priceInCents)}</b>${p.depositInCents ? '<small>zzgl. ' + eur(p.depositInCents) + ' Pfand</small>' : ''}<small>${av <= 0 ? 'Ausverkauft' : av < 5 ? 'Nur noch ' + av + ' verfügbar' : 'Verfügbar zur Abholung'}</small></div>
@@ -372,13 +372,19 @@ function renderVote() {
 /* ---------- 05 · MEIN BEREICH ---------- */
 function myOrders() { return S.orders.filter((o) => o.cust === S.me); }
 function activeTicket() { return myOrders().find((o) => OPEN.includes(o.status)) || null; }
+/* „Ich bin da“: nur eigene offene Bestellungen, ab 2 Std. vor der Abholzeit. Demo: Hinweis erscheint nur im Händlerbereich dieses Geräts. */
+function hereBtn(o) {
+  if (!o || o.cust !== S.me || !OPEN.includes(o.status)) return '';
+  if (o.here) return `<span class="tk-here">${ICON.check}Laden weiß Bescheid</span>`;
+  return pickupAt(o) - Date.now() <= 120 * MIN ? `<button class="btn btn-sm btn-y" type="button" data-here="${o.id}">${ICON.pin}Ich bin da</button>` : '';
+}
 function tkHTML(o, mini) {
   const ti = trackIdx(o.status);
   return `<div class="tk"><div class="tk-top"><small>Abholcode${o.status === 'cancelled' ? ' · storniert' : ''}</small><span class="tk-code">${esc(o.code)}</span><span class="tk-st status-pill s-${o.status}">${STATUS[o.status]}</span></div>
-    <div class="tk-mid"><div><small>Abholung</small><b>${esc(o.pickup.label)}</b></div><div><small>Produkte</small><b>${o.totals.items + (o.reward ? 1 : 0)}</b></div><div><small>Betrag</small><b>${eur(o.totals.total)}</b></div></div>
+    <div class="tk-mid"><div><small>Abholung</small><b>${esc(o.pickup.label)}</b>${OPEN.includes(o.status) && pickupAt(o) ? `<em class="tk-cd"><time data-cd="${pickupAt(o)}">${inMin(pickupAt(o))}</time></em>` : ''}</div><div><small>Produkte</small><b>${o.totals.items + (o.reward ? 1 : 0)}</b></div><div><small>Betrag</small><b>${eur(o.totals.total)}</b></div></div>
     ${(() => { if (!OPEN.includes(o.status)) return ''; msgInit(o); const m = msgPlanned(o)[0]; return m && S.ui.notify ? `<p class="tk-ntf">${ICON.bell}<span>${MSG[m.k].l} ${dayWord(m.due)} um ${hhmm(m.due)} · <time data-cd="${m.due}">${inMin(m.due)}</time></span></p>` : o.status !== 'ready' && S.ui.notify ? `<p class="tk-ntf">${ICON.bell}<span>Wir sagen Bescheid, sobald deine Tüte bereit ist.</span></p>` : ''; })()}
     ${o.status === 'cancelled' ? '' : `<ol class="tk-track" aria-label="Status">${TRACK.map((l, i) => `<li class="${i < ti || o.status === 'done' ? 'done' : i === ti ? 'cur' : ''}"${i === ti ? ' aria-current="step"' : ''}>${l}</li>`).join('')}</ol>`}
-    ${mini ? '' : `<div class="tk-act"><button class="btn btn-sm btn-y" type="button" data-ticket="${o.id}">${ICON.qr}Code zeigen</button><button class="btn btn-sm btn-g" type="button" data-open-loc>${ICON.pin || ICON.route}Standort</button>${['new', 'accepted', 'preparing'].includes(o.status) ? `<button class="btn btn-sm btn-g" type="button" data-ocancel="${o.id}">Stornieren</button>` : ''}</div>`}</div>`;
+    ${mini ? '' : `<div class="tk-act"><button class="btn btn-sm btn-y" type="button" data-ticket="${o.id}">${ICON.qr}Code zeigen</button>${hereBtn(o)}<button class="btn btn-sm btn-g" type="button" data-open-loc>${ICON.pin || ICON.route}Standort</button>${['new', 'accepted', 'preparing'].includes(o.status) ? `<button class="btn btn-sm btn-g" type="button" data-ocancel="${o.id}">Stornieren</button>` : ''}</div>`}</div>`;
 }
 /* ---------- Profilbild · Foto (lokal verkleinert) oder Sticker ---------- */
 const AVP = [['😎', '#FF5C7A', '#D91E3A'], ['🍬', '#FFE27A', '#F2A93B'], ['🥤', '#9BE88A', '#1FB264'], ['🍉', '#FF8BB0', '#6236E8'], ['🔥', '#FFB067', '#D91E3A'], ['👾', '#A78BFA', '#3B1D8F'], ['🌈', '#7DD3FC', '#6236E8'], ['⭐', '#FFE27A', '#6236E8']];

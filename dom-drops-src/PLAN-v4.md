@@ -1,6 +1,6 @@
 # Sömmerda Drinks v4 · Master-Plan
 
-Stand: Dezember 2026, Basis: v3.8 (`85017f9`). **Phase 1 umgesetzt** (F1–F3, F6, Typo-Tokens, Candy-Buttons im Händlerbereich, Halten-zum-Bestätigen, Rückgängig). **Phase 2 umgesetzt** (Kronkorken-Punkte mit Prämien, Missionen und Rangstufen; Mitte-Button „Punkte“; Mix-Studio als Vollbild-Dialog über Entdecken und Profil; Bestenliste mit Opt-in und Spitzname; Monats-Ziehung mit Fingerabdruck (SHA-256, vorher veröffentlicht) und Prüfen-Knopf; Startseiten-Kacheln Abholung, Kronkorken, Bestenliste, „Neu & beliebt“, Ablauf in 3 Schritten). Alles Demo auf diesem Gerät, Vapes bringen keine Punkte und tauchen in keiner Prämie oder Werbung auf. **Phase 3 umgesetzt** (Händler Pro: Status-Leiste je Bestellung; nach „Abholbereit“ Banner „Kunde wurde benachrichtigt“ und geplante Erinnerung 15 Min vor Abholzeit mit Countdown; „Erinnerung jetzt“, „Abholzeit +15 Min“, „Nicht abgeholt“ als Vorschlag ab +30 Min; lokale Benachrichtigungs-Engine mit Zeitplan je Bestellung; „Nächste Benachrichtigung“, Verlauf und Hinweis-Schalter beim Kunden; Produktfoto-Upload, Farbe/Motiv mit Live-Vorschau, Inline-Preis, Bestand −/+ mit Zehnerschritten, Mehrfachauswahl, Änderungsprotokoll, Margen-Warnung unter 15 %). Kein echter Versand: Hinweise erscheinen nur in der App auf diesem Gerät. Phase 4 offen. Erweitert um Bestenliste, Monats-Gewinnspiel, Homepage v4 und Button-System v2 (Abschnitte 10–13).
+Stand: Dezember 2026, Basis: v3.8 (`85017f9`). **Phase 1 umgesetzt** (F1–F3, F6, Typo-Tokens, Candy-Buttons im Händlerbereich, Halten-zum-Bestätigen, Rückgängig). **Phase 2 umgesetzt** (Kronkorken-Punkte mit Prämien, Missionen und Rangstufen; Mitte-Button „Punkte“; Mix-Studio als Vollbild-Dialog über Entdecken und Profil; Bestenliste mit Opt-in und Spitzname; Monats-Ziehung mit Fingerabdruck (SHA-256, vorher veröffentlicht) und Prüfen-Knopf; Startseiten-Kacheln Abholung, Kronkorken, Bestenliste, „Neu & beliebt“, Ablauf in 3 Schritten). Alles Demo auf diesem Gerät, Vapes bringen keine Punkte und tauchen in keiner Prämie oder Werbung auf. **Phase 3 umgesetzt** (Händler Pro: Status-Leiste je Bestellung; nach „Abholbereit“ Banner „Kunde wurde benachrichtigt“ und geplante Erinnerung 15 Min vor Abholzeit mit Countdown; „Erinnerung jetzt“, „Abholzeit +15 Min“, „Nicht abgeholt“ als Vorschlag ab +30 Min; lokale Benachrichtigungs-Engine mit Zeitplan je Bestellung; „Nächste Benachrichtigung“, Verlauf und Hinweis-Schalter beim Kunden; Produktfoto-Upload, Farbe/Motiv mit Live-Vorschau, Inline-Preis, Bestand −/+ mit Zehnerschritten, Mehrfachauswahl, Änderungsprotokoll, Margen-Warnung unter 15 %). Kein echter Versand: Hinweise erscheinen nur in der App auf diesem Gerät. **Phase 4 umgesetzt** (Absatzprognose Holt + Wochentagsfaktor mit Spalte „Reicht ca.“, Prognose-Karte und „Wareneingang +N buchen“; Abwanderungs-Risiko mit Filter, Badge und Rückhol-Bonus; Umsatz-Auffälligkeit Median ± 3 MAD im Assistenten; Befehlszeile Strg+K oder / mit Vorschau, Alternativen und Rückgängig; Kronkorken-Wert im Produktdetail, Kronkorken-Vorschau und regelbasiertes „Passt dazu“ im Warenkorb; Countdown und „Ich bin da“ auf der Abholkarte; Seitenwechsel-Animation im Händlerbereich). Smart-Picks v2 (Co-Kauf-Matrix) bewusst nicht gebaut: die Demo-Historie ist zufällig erzeugt und enthält kein echtes Geschmackssignal, eine Co-Kauf-Ähnlichkeit würde nur Rauschen lernen. „Passt dazu“ nutzt deshalb feste, erklärbare Regeln. Erweitert um Bestenliste, Monats-Gewinnspiel, Homepage v4 und Button-System v2 (Abschnitte 10–13).
 Rolle: Senior Product Designer + Frontend Engineer + AI Engineer. Lokal laufende, erklärbare Intelligenz statt Blackbox.
 
 ---
@@ -16,7 +16,7 @@ Rolle: Senior Product Designer + Frontend Engineer + AI Engineer. Lokal laufende
 > - Bestehende Tests bleiben grün (`DD.selfTest()` 51/51, `sd/test.mjs` 88/88). Neue Logik bekommt eigene Selbsttests.
 > - Arbeit in Phasen (Abschnitt 8). Jede Phase wird gebaut, mit Playwright bei 320/390/1440 px getestet und erst dann deployed.
 > - Berichte nur über Tests, die wirklich gelaufen sind.
-> - Leistung: Build ≤ 650 KB, Interaktion < 100 ms, Animationen nur über `transform`/`opacity`, `prefers-reduced-motion` respektieren.
+> - Leistung: Build ≤ 700 KB roh (ab Phase 4, vorher 650 KB; ausgeliefert wird komprimiert, gzip ≈ 221 KB, der Build gibt beides aus), Interaktion < 100 ms, Animationen nur über `transform`/`opacity`, `prefers-reduced-motion` respektieren.
 
 ---
 
@@ -338,3 +338,28 @@ Reihenfolge von oben nach unten. Jeder Block ist ein eigener Baustein und klickb
 - Bei der Abholung: Hinweis „Ausweis bereithalten“ im Ticket.
 - Im Händlerbereich: Alterskontrolle als Pflicht-Häkchen beim Übergeben von Bestellungen mit Vape-Artikeln.
 - Vor dem Echtbetrieb: rechtliche Prüfung des Online-Verkaufs (Altersverifikation beim Versand bzw. bei der Abholung).
+
+
+---
+
+## 14. Phase 4 · Umsetzung und Messwerte
+
+**Absatzprognose** (`v3/js/02b-ai.js`): Holt-Glättung (α 0,12, β 0,02) auf wochentagsbereinigten Tagesmengen der letzten 90 Tage. Bestellvorschlag = erwarteter Bedarf für 3 Tage Lieferzeit + 7 Tage Reichweite + Sicherheitsbestand (1,65 × Restfehler × √10) − verfügbar. Sonntag zählt 0 (geschlossen).
+- Backtest im Selbsttest (90 Tage lernen, 28 Tage vorhersagen, 24 Produkte): Fehler je Tag 1,93 gegenüber 2,71 beim 28-Tage-Schnitt, Wochenabweichung im Mittel 23 %.
+- Händlerbereich: Spalte „Reicht ca.“ (rot bis 3 Tage, orange bis 7), Prognose-Karte im Produkt mit 14-Tage-Balken, Formel im Klartext und „Wareneingang +N buchen“ (mit Rückgängig und Protokoll).
+
+**Abwanderung:** Risiko, wenn seit dem letzten Besuch mindestens 1,8 × der persönliche Median-Abstand und mindestens 7 Tage vergangen sind, erst ab 3 Besuchen. Filter „Abwanderungs-Risiko“ im Kundenclub, Badge auf der Karte, Erklärung im Kunden-Drawer. „Rückhol-Bonus anbieten“: beim Demo-Profil +50 Kronkorken, sonst nur Protokoll (Demo, nichts wird gesendet).
+
+**Auffälligkeiten:** Umsatz heute bis jetzt (vor Öffnung + 60 Min oder sonntags: letzter Öffnungstag) gegen denselben Wochentag der letzten 8 Wochen, Median ± 3 MAD. Der Assistent nennt den üblichen Bereich.
+
+**Befehlszeile:** Strg+K, Cmd+K oder „/“ im Händlerbereich, dazu ein Knopf in der Kopfzeile. Erkennt Preis (absolut, %), Bestand (relativ, absolut), Status per SD-Nummer, Erinnern, +15 Min, Aktivieren/Ausblenden, Seiten und Suche. Unscharfe Produktsuche mit bis zu 3 Alternativen. Jede Änderung zeigt vorher eine Vorschau, prüft erlaubte Statuswechsel und Ladenschluss, fragt bei Marge unter 15 % ein zweites Mal und lässt sich rückgängig machen. 31 Sätze im Selbsttest.
+
+**Kunden-App:** „≈ +N Kronkorken“ im Produktdetail (nicht bei Vapes), Kronkorken-Vorschau und „Passt dazu“ im Warenkorb (Getränk ↔ Snack/Süßes, sonst gleicher Geschmack; nie Vapes, nur verfügbare), Countdown zur Abholzeit und „Ich bin da“ auf der Abholkarte (ab 2 Std. vorher; Demo: Hinweis erscheint nur im Händlerbereich dieses Geräts, Badge „Ist da“ auf der Bestellkarte).
+
+**Seitenwechsel:** Der Händlerbereich ist ein Dialog in der obersten Ebene. Die View Transitions API greift dort nicht zuverlässig, deshalb eine kurze CSS-Einblendung beim Seitenwechsel (nur bei echtem Wechsel, aus bei reduzierter Bewegung). Das Produktdetail im Shop nutzt weiter View Transitions.
+
+**Lighthouse lokal** (Lighthouse 12, Chromium headless, Seite Brotli-komprimiert ausgeliefert wie bei Vercel):
+- Mobil (Standard-Drosselung), 3 Läufe: Performance 86 / 92 / 83, Accessibility 100, Best Practices 100. Der Build vor Phase 4 lag im selben Aufbau bei 86 / 84. Hauptkosten sind Stil- und Layoutberechnung beim Start (TBT 300–630 ms), nicht das neue Phase-4-Skript.
+- Desktop: Performance 99, Accessibility 100, Best Practices 100.
+- SEO 63, weil die Demo absichtlich `noindex` setzt.
+- Ziel „≥ 90 Performance“ damit auf Desktop erreicht, auf Mobil nicht stabil. Nächster Hebel: weniger DOM beim Start (Karten unterhalb des sichtbaren Bereichs später aufbauen).

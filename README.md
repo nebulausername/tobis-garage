@@ -40,6 +40,15 @@ Alte Links `/DOM-DROPS-3` und `/DOM-DROPS-2` leiten auf `/` weiter.
 - Das Mix-Studio ist ein Vollbild-Dialog, erreichbar über Entdecken („Eigenen Mix erstellen“) und das Profil.
 - Die Startseite zeigt die aktive Abholung, die Kronkorken, die Bestenliste, „Neu & beliebt“ mit Punkten pro Produkt und „So funktioniert Click & Collect“.
 
+**v4 · Phase 4 (Intelligenz & Feinschliff):**
+- Alles lokal und erklärbar, kein externer KI-Dienst. Formeln in `dom-drops-src/v3/js/02b-ai.js`, Messwerte in `PLAN-v4.md` Abschnitt 14.
+- Produkte: Spalte „Reicht ca.“ aus einer Absatzprognose (Holt + Wochentagsfaktor), im Produkt eine Prognose-Karte mit Bestellvorschlag und „Wareneingang +N buchen“. Backtest im Selbsttest: besser als der 28-Tage-Schnitt.
+- Assistent: knappe Produkte laut Prognose, Umsatz im Vergleich zu denselben Wochentagen (Median ± 3 MAD), Zahl der Mitglieder mit Abwanderungs-Risiko.
+- Kundenclub: Filter „Abwanderungs-Risiko“, Badge und Erklärung („war 17 Tage nicht da, sonst alle 3 Tage“), Rückhol-Bonus (Demo).
+- Befehlszeile mit Strg+K oder „/“: z. B. „Preis Melon Soda 2,79“, „Bestand Sour Cubes +24“, „SD-4829 annehmen“, „Kunden“. Vorschau vor jeder Änderung, Rückgängig danach.
+- Kunden-App: Kronkorken-Wert im Produktdetail (nicht bei Vapes), Kronkorken-Vorschau und „Passt dazu“ im Warenkorb, Countdown und „Ich bin da“ auf der Abholkarte (Demo: Hinweis nur im Händlerbereich dieses Geräts).
+- Händlerbereich: kurze Einblendung beim Seitenwechsel, aus bei reduzierter Bewegung. Am Handy ist „Live-Demo“ dort über das Menü erreichbar, damit die Kopfzeile auf 320 px passt.
+
 **v4 · Phase 3 (Händler Pro):**
 - Bestellkarten zeigen eine Status-Leiste: Neu, Angenommen, Vorbereitung, Abholbereit, Übergeben.
 - Nach „Abholbereit“: Banner „Kunde wurde benachrichtigt“ mit Uhrzeit und darunter „Erinnerung geplant“ (15 Min vor der Abholzeit) mit Countdown. Später folgt „Wir warten noch“ (20 Min nach der Abholzeit).

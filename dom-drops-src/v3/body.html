@@ -231,6 +231,7 @@
       <button class="bz-ib bz-menu" type="button" id="bzMenu" aria-label="Navigation öffnen" aria-expanded="false" data-i="menu"></button>
       <h1 id="bzTitle"><span>Übersicht</span></h1>
       <span class="bz-demo">Demo-Modus</span>
+      <button class="bz-ib bz-k" type="button" id="bzCmdB" aria-label="Befehlszeile öffnen (Strg+K)" aria-haspopup="dialog" aria-expanded="false" aria-controls="bzCmd"><i data-i="search"></i><kbd>Strg K</kbd></button>
       <button class="bz-ib" type="button" id="bzBell" aria-label="Benachrichtigungen" aria-expanded="false"><i data-i="bell"></i><span class="n" id="bzBellN" hidden></span></button>
       <button class="bz-ib" type="button" data-pres aria-label="Live-Demo starten" data-i="play"></button>
       <button class="bz-shop" type="button" data-biz-close><i data-i="store"></i>Zum Shop</button>
@@ -245,6 +246,7 @@
       <button type="button" data-bp="settings"><i data-i="gear"></i>Mehr</button>
     </nav>
     <ul class="notif" id="bzNotif" hidden></ul>
+    <div class="cmdk" id="bzCmd" hidden><div class="cmdk-b" role="dialog" aria-modal="true" aria-labelledby="bzCmdL"><h2 class="sr" id="bzCmdL">Befehlszeile</h2><div class="cmdk-in"><i data-i="search"></i><label class="sr" for="bzCmdIn">Befehl oder Suche</label><input id="bzCmdIn" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="Befehl oder Suche, z. B. Preis Melon Soda 2,79" aria-describedby="bzCmdOut"><kbd>Esc</kbd></div><div id="bzCmdOut" aria-live="polite"></div></div></div>
     <section class="bz-drawer" id="bzDrawer" aria-labelledby="bzDT" role="region"><div class="bz-dh"><h3 id="bzDT"></h3><button class="bz-ib" type="button" id="bzDClose" aria-label="Schließen" data-i="x"></button></div><div class="bz-db" id="bzDB"></div></section>
     <div class="bz-toast" id="bzToast" role="status"></div>
   </div>

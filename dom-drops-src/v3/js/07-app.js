@@ -155,6 +155,7 @@ function wireClicks() {
     if ((b = c('[data-vote]'))) { S.votes[POLL.id] = S.votes[POLL.id] === b.dataset.vote ? undefined : b.dataset.vote; commit('vote'); renderVote(); const n = $(`[data-vote="${b.dataset.vote}"]`); if (n) n.focus({ preventScroll: true }); return; }
     if ((b = c('[data-ticket]'))) { $$('dialog[open]').forEach((d) => d.id !== 'dlgCart' && closeDlg(d)); openCart(4, b.dataset.ticket); return; }
     if ((b = c('[data-ocancel]'))) { customerCancel(b.dataset.ocancel); return; }
+    if ((b = c('[data-here]'))) { const o = order(b.dataset.here); if (o && o.cust === S.me && OPEN.includes(o.status) && !o.here) { o.here = Date.now(); addLog(o.code + ' · Kunde ist da'); notify('Kunde ist da · ' + o.code, o.name + ' wartet im Laden. Demo: nur auf diesem Gerät.', 'pin'); commit('orders'); toast('Der Laden sieht jetzt, dass du da bist. (Demo, auf diesem Gerät)', 'pin'); } return; }
     if (c('[data-open-loc]')) { renderLoc(); openDlg($('#dlgLoc')); return; }
     if ((b = c('[data-uset]'))) { const k = b.dataset.uset; S.ui[k] = !S.ui[k]; save(); b.setAttribute('aria-checked', String(S.ui[k])); if (k === 'rm') document.documentElement.classList.toggle('rm', S.ui.rm); if (k === 'haptic' && S.ui.haptic && navigator.vibrate) navigator.vibrate(12); return; }
     if (c('#hdrAv')) { if (user()) { $$('dialog[open]').forEach((d) => closeDlg(d)); Pager.go(4); } else openAuth('login', () => Pager.go(4)); return; }
@@ -417,6 +418,60 @@ function selfTest() {
     ok('Kronkorken: Vape und Pfand bringen 0', kkPts({ totals: price([{ qty: 2, price: 1999, dep: 0, ex: true }, { qty: 1, price: 0, dep: 25 }]) }) === 0);
     ok('Kronkorken: Willkommensbonus genau einmal', S.kk.led.filter((e) => e.id === 'k-welcome').length === 1 && (kkInit(S), S.kk.led.filter((e) => e.id === 'k-welcome').length === 1));
     ok('Ziehung deterministisch (gleicher Zufallswert → gleicher Gewinn)', kkPick('a1b2c3d4ff', ['A', 'B', 'C', 'D']) === kkPick('a1b2c3d4ff', ['A', 'B', 'C', 'D']));
+    /* Phase 4: Prognose per Backtest, Abwanderung und Auffälligkeiten mit festen Beispielen, Befehlszeile mit 31 Sätzen */
+    const BT = products().filter((p) => !p.adult).map((p) => backtest(p.id)).filter(Boolean), avg = (k) => BT.reduce((a, x) => a + x[k], 0) / BT.length;
+    ok('Prognose: Backtest schlägt den 28-Tage-Schnitt (MAE ' + avg('mae').toFixed(2) + ' < ' + avg('maeFlat').toFixed(2) + ')', BT.length >= 20 && avg('mae') < avg('maeFlat'));
+    ok('Prognose: Wochenabweichung im Mittel unter 35 % (' + Math.round(avg('mape') * 100) + ' %)', avg('mape') < .35);
+    const f0 = forecast('melon-soda', 0), f1 = forecast('melon-soda', 1e6);
+    ok('Prognose: ohne Bestand reicht es keinen Tag, Bestellvorschlag > 0', f0.days !== null && f0.days < 1 && f0.order > 0);
+    ok('Prognose: riesiger Bestand → keine Bestellung', f1.order === 0 && f1.days === null);
+    ok('Prognose: Sonntag (geschlossen) zählt 0', f0.sf[0] === 0 && f0.next.every((v, i) => wdAgo(-i) !== 0 || v === 0));
+    const D0 = Date.UTC(2026, 0, 31, 12), dd = (n) => D0 - n * DAY;
+    const cA = churnScore([dd(40), dd(33), dd(26), dd(19)], D0), cB = churnScore([dd(21), dd(14), dd(7), dd(2)], D0), cC = churnScore([dd(10), dd(3)], D0), cD = churnScore([dd(9), dd(8), dd(7), dd(6)], D0);
+    ok('Abwanderung: 19 Tage weg bei 7-Tage-Rhythmus → Risiko', cA && cA.risk && cA.med === 7 && cA.since === 19);
+    ok('Abwanderung: regelmäßig da → kein Risiko', cB && !cB.risk);
+    ok('Abwanderung: unter 3 Besuchen keine Aussage', cC === null);
+    ok('Abwanderung: unter 7 Tagen nie Risiko', cD && !cD.risk);
+    const AR = [1000, 1040, 980, 1010, 995, 1025, 970, 1005];
+    ok('Auffälligkeit: 20,00 € statt ~10 € wird markiert', anomaly(2000, AR).flag && anomaly(2000, AR).z > 3);
+    ok('Auffälligkeit: 10,20 € ist normal', !anomaly(1020, AR).flag);
+    ok('Auffälligkeit: Einbruch auf 3,00 € wird markiert', anomaly(300, AR).flag && anomaly(300, AR).z < -3);
+    const PU = pairUp([{ id: 'melon-soda', qty: 1 }]);
+    ok('Passt dazu: ergänzt Getränk mit Snack/Süßem, nie Vape, nichts doppelt', PU.length === 2 && PU.every((x) => !x.p.adult && x.p.id !== 'melon-soda' && x.p.category !== 'drinks' && x.why));
+    const PCL = products(), PT = [
+      ['Preis Melon Soda 2,79', (r) => r.k === 'price' && r.p.id === 'melon-soda' && r.cents === 279],
+      ['preis melon soda auf 3', (r) => r.k === 'price' && r.p.id === 'melon-soda' && r.cents === 300],
+      ['Melon Soda kostet 2,49 €', (r) => r.k === 'price' && r.p.id === 'melon-soda' && r.cents === 249],
+      ['Preis Peach Soda 3,99', (r) => r.k === 'price' && r.p.id === 'japanese-peach-soda' && r.cents === 399],
+      ['Preis Chips −10 %', (r) => r.k === 'pricePct' && r.pct === -10 && r.p.category === 'snacks' && r.alt.length >= 1],
+      ['preis grape pop +5%', (r) => r.k === 'pricePct' && r.p.id === 'grape-pop' && r.pct === 5],
+      ['Preis Melon Sodaa 2,79', (r) => r.k === 'price' && r.p.id === 'melon-soda'],
+      ['Bestand Sour Cubes +24', (r) => r.k === 'stockRel' && r.p.id === 'sour-apple-cubes' && r.d === 24],
+      ['wareneingang lemon fizz +12 stück', (r) => r.k === 'stockRel' && r.p.id === 'lemon-fizz' && r.d === 12],
+      ['Lager Corn Bites -3', (r) => r.k === 'stockRel' && r.p.id === 'corn-bites' && r.d === -3],
+      ['Mango Splash +6 Stück', (r) => r.k === 'stockRel' && r.p.id === 'mango-splash' && r.d === 6],
+      ['Bestand Grape Pop auf 40', (r) => r.k === 'stockAbs' && r.p.id === 'grape-pop' && r.v === 40],
+      ['bestand wasabi crunch 15', (r) => r.k === 'stockAbs' && r.p.id === 'wasabi-crunch' && r.v === 15],
+      ['SD-4829 annehmen', (r) => r.k === 'status' && r.code === 'SD-4829' && r.s === 'accepted'],
+      ['4827 bereit', (r) => r.k === 'status' && r.code === 'SD-4827' && r.s === 'ready'],
+      ['abgeholt SD-4828', (r) => r.k === 'status' && r.code === 'SD-4828' && r.s === 'done'],
+      ['sd 4831 ist fertig', (r) => r.k === 'status' && r.code === 'SD-4831' && r.s === 'ready'],
+      ['stornieren SD-4829', (r) => r.k === 'status' && r.code === 'SD-4829' && r.s === 'cancelled'],
+      ['erinnere SD-4828', (r) => r.k === 'remind' && r.code === 'SD-4828'],
+      ['SD-4828 erinnern', (r) => r.k === 'remind' && r.code === 'SD-4828'],
+      ['SD-4827 +15', (r) => r.k === 'shift' && r.code === 'SD-4827'],
+      ['verschiebe 4827 um +15 min', (r) => r.k === 'shift' && r.code === 'SD-4827'],
+      ['Kunden', (r) => r.k === 'go' && r.page === 'customers'],
+      ['geh zu Bestellungen', (r) => r.k === 'go' && r.page === 'orders'],
+      ['öffne lager', (r) => r.k === 'go' && r.page === 'products'],
+      ['Einstellungen', (r) => r.k === 'go' && r.page === 'settings'],
+      ['deaktiviere Rainbow Candy', (r) => r.k === 'active' && r.p.id === 'rainbow-candy' && r.on === false],
+      ['Rainbow Candy aktivieren', (r) => r.k === 'active' && r.p.id === 'rainbow-candy' && r.on === true],
+      ['Preis Einhornmilch 2,00', (r) => r.k === 'err'],
+      ['Darius', (r) => r.k === 'search' && r.q === 'Darius'],
+      ['   ', (r) => r.k === 'none']
+    ];
+    PT.forEach(([q, f]) => { let r = null, g = false; try { r = parseCmd(q, PCL); g = !!f(r); } catch (e) { g = false; } ok('Befehl „' + q.trim() + '“ → ' + (r ? r.k + (r.p ? ' · ' + r.p.name : '') : '?'), g); });
     ok('Höchstens 5 Lose pro Person', kkLose({ me: false, p: 9999 }, kkMonth()) === 5 && kkLose({ me: false, p: 0 }, kkMonth()) === 1);
     ok('Ohne Einwilligung nicht in der Bestenliste', (S.kk.opt = false, !kkBoard().some((r) => r.me)));
     { const o = placeOrder({ lines: [{ id: 'melon-soda', qty: 6 }], pickup: pk }); setStatus(o.id, 'accepted'); setStatus(o.id, 'preparing'); setStatus(o.id, 'ready'); const b0 = kkBal(); setStatus(o.id, 'done');
@@ -478,6 +533,6 @@ function init() {
   setTimeout(() => Reward.checkDue(), 1800);
   if (!Store.ok()) setTimeout(() => toast('Speicher nicht verfügbar – die Demo läuft nur in diesem Tab.', 'info'), 900);
   save();
-  window.DD = { get S() { return S; }, price, totals, products, prod, avail, reserved, lowList, placeOrder, setStatus, go: (i, o) => Pager.go(i, o), page: () => Pager.cur(), pos: () => Pager.pos(), busy: () => Pager.busy(), selfTest, kpis: (p, c) => kpis(range(p, c)), checkCode: (c) => Biz.checkCode(c), reset: resetDemo, scenario: runScenario, biz: Biz, version: VERSION, storage: () => Store.ok(), reward: Reward, quality: () => FX.tier(), rewardState, vouchers: () => S.vouchers.slice(), endDemo, lazyDirty: () => [...LZ.dirty] };
+  window.DD = { ai: { forecast, backtest, parseCmd, churnScore, churnOf, anomaly, revenueCheck, matchProd }, get S() { return S; }, price, totals, products, prod, avail, reserved, lowList, placeOrder, setStatus, go: (i, o) => Pager.go(i, o), page: () => Pager.cur(), pos: () => Pager.pos(), busy: () => Pager.busy(), selfTest, kpis: (p, c) => kpis(range(p, c)), checkCode: (c) => Biz.checkCode(c), reset: resetDemo, scenario: runScenario, biz: Biz, version: VERSION, storage: () => Store.ok(), reward: Reward, quality: () => FX.tier(), rewardState, vouchers: () => S.vouchers.slice(), endDemo, lazyDirty: () => [...LZ.dirty] };
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

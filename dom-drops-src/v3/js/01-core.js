@@ -188,7 +188,7 @@ function defaults() {
     v: VERSION, settings: set, prod: {}, custom: [], cart: [], reward: null, favs: ['melon-soda', 'peach-rings'],
     orders: seedOrders(set), cust: NAMED.map((c) => Object.assign({ rewards: 0, log: [] }, c, { favs: c.favs.slice() })), cadj: {},
     me: 'c-darius', mixes: [], searchHist: [], log: [], notifs: [{ id: 'n0', t: Date.now() - 6 * 60000, ic: 'receipt', txt: 'Neue Abholung · SD-4829', sub: 'Leon · 7 Produkte', read: false }],
-    seq: 5841, users: [], session: null, votes: {}, pending: 0, demo: null, plog: {}, mute: {},
+    seq: 5841, users: [], session: null, votes: {}, pending: 0, demo: null, plog: {}, mute: {}, wb: {},
     vouchers: [{ id: 'RW-SEED-MIA', cust: 'c-mia', src: 'seed', at: Date.now() - 86400000 * 3, status: 'available', item: null, order: null, celebrated: true }],
     ui: { hintSeen: false, page: 0, rm: false, notify: true, haptic: false, adult: false }
   };
@@ -202,7 +202,7 @@ function validate(s) {
   st.pct = clamp(int(st.pct, 10), 0, 50); st.threshold = clamp(int(st.threshold, 1500), 0, 100000); st.stampMin = clamp(int(st.stampMin, 1000), 0, 100000);
   st.stampsReq = clamp(int(st.stampsReq, 6), 2, 12); st.rewardMax = clamp(int(st.rewardMax, 300), 0, 5000); st.prep = clamp(int(st.prep, 20), 0, 240);
   st.open = clamp(int(st.open, 720), 0, 1410); st.close = clamp(int(st.close, 1200), st.open + 30, 1439);
-  ['prod', 'cadj', 'votes', 'ui', 'plog', 'mute'].forEach((k) => { if (!o[k] || typeof o[k] !== 'object' || Array.isArray(o[k])) o[k] = d[k]; });
+  ['prod', 'cadj', 'votes', 'ui', 'plog', 'mute', 'wb'].forEach((k) => { if (!o[k] || typeof o[k] !== 'object' || Array.isArray(o[k])) o[k] = d[k]; });
   o.ui = Object.assign({}, d.ui, o.ui);
   ['custom', 'cart', 'favs', 'orders', 'cust', 'mixes', 'searchHist', 'log', 'notifs', 'users', 'vouchers'].forEach((k) => { if (!Array.isArray(o[k])) o[k] = d[k]; });
   o.orders = o.orders.filter((x) => x && x.id && Array.isArray(x.lines) && STATUS[x.status]);
