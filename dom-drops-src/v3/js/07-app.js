@@ -115,7 +115,12 @@ function wireClicks() {
     if (kkClick(e)) return;
     if ((b = c('[data-kktab-go]'))) S.ui.kkTab = b.dataset.kktabGo;
     if ((b = c('[data-go]'))) { goPage(b.dataset.go); return; }
-    if ((b = c('[data-sopen]'))) { remember($('#sq').value); const id = b.dataset.sopen; closeDlg($('#dlgSearch'), () => openProduct(id)); return; }
+    if ((b = c('[data-sdel]'))) { S.searchHist = S.searchHist.filter((x) => x !== b.dataset.sdel); save(); renderSearch(); return; }
+    if ((b = c('[data-scat]'))) { const id = b.dataset.scat; closeDlg($('#dlgSearch')); F.q = ''; F.cat = id; setTimeout(() => { renderCats(); gridSig = ''; renderGrid(true); Pager.go(1); }, RM() ? 0 : 200); return; }
+    if ((b = c('[data-sfc]'))) { SR.cat = b.dataset.sfc; renderSearch(); return; }
+    if (c('#sqClr')) { $('#sq').value = ''; renderSearch(); $('#sq').focus({ preventScroll: true }); return; }
+    if (c('#sqMic')) { voiceSearch(); return; }
+    if ((b = c('[data-sopen]')) && !c('[data-add]')) { remember($('#sq').value); const id = b.dataset.sopen; closeDlg($('#dlgSearch'), () => openProduct(id)); return; }
     if ((b = c('[data-open]'))) { const id = b.dataset.open; if (c('#dlgFav')) { closeDlg($('#dlgFav'), () => openProduct(id)); return; } openProduct(id, b); return; }
     if ((b = c('[data-rel]'))) { openProduct(b.dataset.rel); return; }
     { const ab = c('[data-add],[data-inc],#pdAdd'); if (ab) { const pid = ab.dataset.add || ab.dataset.inc || (ab.id === 'pdAdd' ? PD.id : ''), pp = pid && prod(pid); if (pp && pp.adult && !S.ui.adult) { ageGate(null, () => ab.click()); return; } } }
@@ -190,7 +195,7 @@ function wireClicks() {
   });
   document.addEventListener('input', (e) => {
     const t = e.target;
-    if (t.id === 'sq') renderSearch();
+    if (t.id === 'sq') scheduleSearch();
     else if (t.id === 'budRange') { MX.budget = int(t.value); renderMixCtl(); }
     else if (t.id === 'fMax') { F.max = int(t.value); const mx = int(t.max); t.style.setProperty('--v', ((F.max - 200) / (mx - 200) * 100).toFixed(1) + '%'); $('#fMaxV').textContent = eur(F.max); if (F.max >= mx) F.max = 0; renderGrid(); $('#fApply').textContent = filtered().length + ' Ergebnisse zeigen'; }
     else if (t.id === 'coName') { CO.name = t.value; const b = $('#toSum'); if (b) b.disabled = !(CO.time && CO.name.trim()); }
@@ -200,7 +205,7 @@ function wireClicks() {
     if (e.target.id === 'fSort') { F.sort = e.target.value; renderGrid(true); }
     if (e.target.id === 'budRange' && MX.made) { buildMix(); renderMix(); }
   });
-  document.addEventListener('keydown', (e) => { if (e.target.id === 'sq' && e.key === 'Enter') { e.preventDefault(); applySearch(e.target.value); } });
+  document.addEventListener('keydown', (e) => { if (e.target.id === 'sq') searchKey(e); });
   document.addEventListener('submit', (e) => {
     const f = e.target; if (f.closest('#dlgBiz')) return;
     if (kkSubmit(e)) return;

@@ -361,32 +361,115 @@ function renderHeader() {
 /* ==========================================================================
    SUCHE · Masken-Animation aus dem Suchsymbol
    ========================================================================== */
-const POPULAR = ['Sauer', 'Japan', 'Melone', 'Scharf', 'Drinks', 'Pfirsich', 'Korea', 'Neu'];
+const POPULAR = ['Drinks aus Japan', 'Drinks unter 3 €', 'Scharf', 'Melone', 'Korea', 'Neu', 'Pfirsich', 'Chips'];
+const HINTS = ['Wonach ist dir?', 'z. B. „Drinks aus Japan“', 'z. B. „Drinks unter 3 €“', 'z. B. „scharfe Chips“', 'z. B. „Pfirsich“'];
+const SR = { cat: 'all', act: -1, ph: 0, phT: 0, rec: null, raf: 0 };
 function openSearch(from) {
   const d = $('#dlgSearch'), r = (from || $('#btnSearch')).getBoundingClientRect();
   d.style.setProperty('--ox', (r.left + r.width / 2) + 'px'); d.style.setProperty('--oy', (r.top + r.height / 2) + 'px');
-  $('#sq').value = F.q || ''; renderSearch(); openDlg(d);
+  if (window.SpeechRecognition || window.webkitSpeechRecognition) $('#sqMic').hidden = false;
+  $('#sq').value = F.q || ''; SR.cat = 'all'; SR.act = -1; renderSearch(); openDlg(d);
   setTimeout(() => $('#sq').focus({ preventScroll: true }), RM() ? 0 : 120);
+  clearInterval(SR.phT);
+  SR.phT = setInterval(() => {
+    if (!d.open) { clearInterval(SR.phT); return; }
+    const i = $('#sq'); if (i.value) return;
+    SR.ph = (SR.ph + 1) % HINTS.length; i.classList.add('ph-sw');
+    setTimeout(() => { i.placeholder = HINTS[SR.ph]; i.classList.remove('ph-sw'); }, 180);
+  }, 2600);
 }
 function remember(q) { q = q.trim(); if (q.length < 2) return; S.searchHist = [q].concat(S.searchHist.filter((x) => x.toLowerCase() !== q.toLowerCase())).slice(0, 8); save(); }
+/* Treffer im Namen markieren (Zeichen für Zeichen normalisiert, damit Umlaute und ß richtig zugeordnet werden) */
+function hiName(name, toks) {
+  if (!toks.length) return esc(name);
+  let n = ''; const map = [];
+  for (let i = 0; i < name.length; i++) { const c = norm(name[i]); for (let k = 0; k < c.length; k++) { n += c[k]; map.push(i); } }
+  const on = new Array(name.length).fill(false);
+  toks.concat(toks.flatMap((t) => (S_SYN[t] ? S_SYN[t].split(' ') : []))).forEach((t) => {
+    if (t.length < 2) return; let j = n.indexOf(t);
+    while (j > -1) { for (let k = j; k < j + t.length; k++) on[map[k]] = true; j = n.indexOf(t, j + t.length); }
+  });
+  let out = '', open = false;
+  for (let i = 0; i < name.length; i++) { if (on[i] && !open) { out += '<mark>'; open = true; } if (!on[i] && open) { out += '</mark>'; open = false; } out += esc(name[i]); }
+  return out + (open ? '</mark>' : '');
+}
+const sChip = (x, ic) => `<button class="s-chip" type="button" data-sq="${esc(x)}">${ic}${esc(x)}</button>`;
 function renderSearch() {
-  const q = $('#sq').value.trim(), box = $('#sres');
+  const inp = $('#sq'), q = inp.value.trim(), box = $('#sres'); SR.act = -1; inp.removeAttribute('aria-activedescendant');
+  const clr = $('#sqClr'); if (clr) clr.hidden = !q;
   if (!q) {
-    const rec = S.searchHist, sug = promoLive().filter((p) => p.isFeatured || p.isNew).slice(0, 5);
-    box.innerHTML = (rec.length ? `<div class="s-sec"><h3>Zuletzt gesucht <button type="button" data-sclear>Verlauf löschen</button></h3><div class="s-chips">${rec.map((x) => `<button class="s-chip" type="button" data-sq="${esc(x)}">${ICON.clock}${esc(x)}</button>`).join('')}</div></div>` : '') +
-      `<div class="s-sec"><h3>Beliebt in Sömmerda</h3><div class="s-chips">${POPULAR.map((x) => `<button class="s-chip" type="button" data-sq="${esc(x)}">${ICON.search}${esc(x)}</button>`).join('')}</div></div>
-       <div class="s-sec"><h3>Vorschläge</h3><div class="s-res">${sug.map(resRow).join('')}</div></div>`;
+    const rec = S.searchHist, top = promoLive().filter((p) => p.isFeatured || p.isNew).slice(0, 8), cats = CATS3.filter((c) => !c.adult && c.id !== 'all' && c.id !== 'new');
+    box.innerHTML = (rec.length ? `<div class="s-sec"><h3>Zuletzt gesucht <button type="button" data-sclear>Verlauf löschen</button></h3><div class="s-chips">${rec.map((x) => `<span class="s-chip s-rec"><button type="button" data-sq="${esc(x)}">${ICON.clock}${esc(x)}</button><button type="button" class="s-del" data-sdel="${esc(x)}" aria-label="„${esc(x)}“ aus dem Verlauf entfernen">${ICON.x}</button></span>`).join('')}</div></div>` : '') +
+      `<div class="s-sec"><h3>Stöbern</h3><div class="s-cats">${cats.map((c, i) => `<button type="button" class="s-cat" data-scat="${c.id}" style="--c:${c.bg};--i:${i}"><i>${c.svg}</i><b>${esc(c.label)}</b><small>${promoLive().filter((p) => c.test(p)).length}</small></button>`).join('')}</div></div>
+       <div class="s-sec"><h3>Probier mal</h3><div class="s-chips">${POPULAR.map((x) => sChip(x, ICON.sparkle)).join('')}</div></div>
+       <div class="s-sec"><h3>Gerade beliebt</h3><div class="s-rail" data-noswipe>${top.map((p) => `<button type="button" class="s-tile" data-sopen="${p.id}"><span style="background:${p.color}">${ART.product(p, { plain: true })}</span><b>${esc(p.name)}</b><small>${eur(p.priceInCents)}</small></button>`).join('')}</div></div>`;
+    $('#sqLive').textContent = '';
     return;
   }
-  const res = searchList(q), terms = suggest(q);
-  box.innerHTML = (terms.length ? `<div class="s-sec"><h3>Vorschläge</h3><div class="s-chips">${terms.map((x) => `<button class="s-chip" type="button" data-sq="${esc(x)}">${ICON.search}${esc(x)}</button>`).join('')}</div></div>` : '') +
-    `<div class="s-sec"><h3>${res.length} ${res.length === 1 ? 'Treffer' : 'Treffer'} <button type="button" data-sall="${esc(q)}">Alle im Shop zeigen</button></h3>${res.length ? `<div class="s-res">${res.slice(0, 12).map(resRow).join('')}</div>` : `<div class="emp">Nichts gefunden für „${esc(q)}“. Probier „sauer“, „Japan“ oder „Chips“.</div>`}</div>`;
+  const { o, res } = findProds(q), facets = ['candy', 'drinks', 'snacks'].map((k) => [k, res.filter((x) => x.p.category === k).length]).filter((f) => f[1]);
+  if (SR.cat !== 'all' && !facets.some((f) => f[0] === SR.cat)) SR.cat = 'all';
+  const shown = SR.cat === 'all' ? res : res.filter((x) => x.p.category === SR.cat);
+  const chips = o.chips.length ? `<div class="s-parsed" aria-label="Erkannte Filter"><small>Erkannt</small>${o.chips.map((c) => `<span class="s-pc">${esc(c.l)}</span>`).join('')}</div>` : '';
+  const fac = res.length && facets.length > 1 ? `<div class="s-fac" role="tablist" aria-label="Nach Kategorie filtern"><button type="button" role="tab" data-sfc="all" aria-selected="${SR.cat === 'all'}">Alle <em>${res.length}</em></button>${facets.map(([k, n]) => `<button type="button" role="tab" data-sfc="${k}" aria-selected="${SR.cat === k}">${CATL[k]} <em>${n}</em></button>`).join('')}</div>` : '';
+  let body;
+  if (!res.length && o.chips.length > 1) {
+    /* Lockern: einen Filter weglassen und zeigen, was dann passt */
+    for (const c of o.chips) {
+      const r2 = findProds(q, null, c.k).res;
+      if (r2.length) {
+        box.innerHTML = chips + `<div class="s-sec"><h3>Nichts mit allem · ohne „${esc(c.l)}“: ${r2.length}</h3><div class="s-res" role="listbox" id="sList" aria-label="Ähnliche Ergebnisse">${r2.slice(0, 14).map((x, i) => resRow(x.p, o.toks, i)).join('')}</div></div>`;
+        $('#sqLive').textContent = 'Keine genauen Treffer, ' + r2.length + ' ähnliche';
+        return;
+      }
+    }
+  }
+  if (!res.length && /\b(vape|vapes|e-?zig|liquid|pod|pods|nikotin|dampf|tabak|18\+?)/.test(norm(q))) {
+    box.innerHTML = `<div class="s-none">${ICON.search}<b>Keine Treffer</b><p>Artikel ab 18 erscheinen nicht in der Suche.</p></div>`;
+    $('#sqLive').textContent = 'Keine Treffer';
+    return;
+  }
+  if (!res.length) {
+    const dym = didYouMean(q);
+    body = `<div class="s-none">${ICON.search}<b>Nichts gefunden für „${esc(q)}“</b>${dym ? `<p>Meintest du <button type="button" class="link" data-sq="${esc(dym)}">„${esc(dym)}“</button>?</p>` : '<p>Probier ein anderes Wort oder einen der Vorschläge.</p>'}<div class="s-chips">${POPULAR.slice(0, 5).map((x) => sChip(x, ICON.sparkle)).join('')}</div></div>`;
+  } else {
+    const t = shown[0], tp = t.p, out = avail(tp.id) <= 0;
+    body = `<div class="s-sec"><h3>${res.length} Treffer <button type="button" data-sall="${esc(q)}">Alle im Shop zeigen</button></h3>
+      <div class="s-res" role="listbox" id="sList" aria-label="Suchergebnisse">
+        <div class="s-top" role="option" id="sr0" data-sopen="${tp.id}" aria-selected="false"><span class="s-top-art" style="background:${tp.color}">${ART.product(tp, { plain: true })}</span>
+          <span class="s-top-t"><small>Bester Treffer · ${esc(tp.country)}</small><b>${hiName(tp.name, o.toks)}</b><span>${esc(tp.flavor || '')}</span><em>${eur(tp.priceInCents)}${out ? ' · ausverkauft' : ` · +${Math.floor(tp.priceInCents * KK_PER_EURO / 100)} Kronkorken`}</em></span>
+          <button class="mini-b s-add" type="button" data-add="${tp.id}" aria-label="${esc(tp.name)} in die Tüte"${out ? ' disabled' : ''}>${ICON.plus}</button></div>
+        ${shown.slice(1, 15).map((x, i) => resRow(x.p, o.toks, i + 1)).join('')}</div></div>`;
+  }
+  box.innerHTML = chips + fac + body;
+  $('#sqLive').textContent = res.length ? res.length + ' Treffer' : 'Keine Treffer';
 }
-function resRow(p) {
-  const out = avail(p.id) <= 0;
-  return `<div class="li"><span class="li-art" style="background:${p.color}">${ART.product(p, { plain: true })}</span><button type="button" class="li-t" data-sopen="${p.id}" style="text-align:left"><b>${esc(p.name)}</b><small>${esc(p.country)} · ${eur(p.priceInCents)}${out ? ' · ausverkauft' : ''}</small></button><span class="li-act"><button class="mini-b" type="button" data-add="${p.id}" aria-label="${esc(p.name)} in die Tüte" style="background:var(--ink);color:var(--cream)"${out ? ' disabled' : ''}>${ICON.plus}</button></span></div>`;
+function resRow(p, toks = [], i = 0) {
+  const out = avail(p.id) <= 0, q = qtyOf(p.id), av = avail(p.id);
+  return `<div class="li s-row" role="option" id="sr${i}" data-sopen="${p.id}" aria-selected="false" style="--i:${i}"><span class="li-art" style="background:${p.color}">${ART.product(p, { plain: true })}</span><span class="li-t"><b>${hiName(p.name, toks)}</b><small>${esc(p.country)} · ${eur(p.priceInCents)}${out ? ' · ausverkauft' : av <= 3 ? ' · nur noch ' + av : ''}</small></span><span class="li-act">${q ? `<span class="s-inbag">${q}×</span>` : ''}<button class="mini-b" type="button" data-add="${p.id}" aria-label="${esc(p.name)} in die Tüte" style="background:var(--ink);color:var(--cream)"${out ? ' disabled' : ''}>${ICON.plus}</button></span></div>`;
 }
-function suggest(q) {
-  const n = norm(q), pool = ['Sauer', 'Süß', 'Scharf', 'Fruchtig', 'Japan', 'USA', 'Südkorea', 'Mexiko', 'Thailand', 'Italien', 'Kanada', 'Drinks', 'Chips', 'Candy', 'Neu', 'Melone', 'Pfirsich', 'Erdbeere', 'Mango'];
-  return pool.filter((x) => norm(x).startsWith(n) && norm(x) !== n).slice(0, 5);
+/* Tastatur: Pfeile wählen einen Treffer, Enter öffnet ihn, sonst Shop mit der Suche */
+function searchKey(e) {
+  const opts = $$('#sList [role="option"]'), inp = $('#sq');
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    if (!opts.length) return; e.preventDefault();
+    const n = opts.length; SR.act = e.key === 'ArrowDown' ? (SR.act + 1 >= n ? -1 : SR.act + 1) : (SR.act - 1 < -1 ? n - 1 : SR.act - 1);
+    opts.forEach((o, i) => o.setAttribute('aria-selected', String(i === SR.act)));
+    if (SR.act > -1) { inp.setAttribute('aria-activedescendant', opts[SR.act].id); opts[SR.act].scrollIntoView({ block: 'nearest' }); } else inp.removeAttribute('aria-activedescendant');
+    return;
+  }
+  if (e.key === 'Enter') {
+    e.preventDefault(); const a = SR.act > -1 && opts[SR.act];
+    if (a) { remember(inp.value); closeDlg($('#dlgSearch'), () => openProduct(a.dataset.sopen)); } else applySearch(inp.value);
+  }
 }
+/* Spracheingabe: nur wo der Browser sie anbietet (die Erkennung übernimmt der Sprachdienst des Browsers) */
+function voiceSearch() {
+  const Rc = window.SpeechRecognition || window.webkitSpeechRecognition, b = $('#sqMic'); if (!Rc) return;
+  if (SR.rec) { SR.rec.stop(); return; }
+  const r = new Rc(); r.lang = 'de-DE'; r.interimResults = true; r.maxAlternatives = 1; SR.rec = r; b.classList.add('on'); b.setAttribute('aria-pressed', 'true');
+  r.onresult = (e) => { $('#sq').value = [...e.results].map((x) => x[0].transcript).join(' '); renderSearch(); };
+  r.onerror = (e) => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') toast('Mikrofon ist im Browser nicht freigegeben.', 'info'); else if (e.error !== 'aborted' && e.error !== 'no-speech') toast('Spracheingabe gerade nicht möglich.', 'info'); };
+  r.onend = () => { SR.rec = null; b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); };
+  try { r.start(); } catch (x) { r.onend(); }
+}
+function scheduleSearch() { cancelAnimationFrame(SR.raf); SR.raf = requestAnimationFrame(renderSearch); }

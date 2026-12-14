@@ -16,7 +16,7 @@ Rolle: Senior Product Designer + Frontend Engineer + AI Engineer. Lokal laufende
 > - Bestehende Tests bleiben grün (`DD.selfTest()` 51/51, `sd/test.mjs` 88/88). Neue Logik bekommt eigene Selbsttests.
 > - Arbeit in Phasen (Abschnitt 8). Jede Phase wird gebaut, mit Playwright bei 320/390/1440 px getestet und erst dann deployed.
 > - Berichte nur über Tests, die wirklich gelaufen sind.
-> - Leistung: Build ≤ 760 KB roh (ab Schneekugel + Winterzauber; App-Installation 720 KB, Phase 4: 700 KB, davor 650 KB; ausgeliefert wird komprimiert, gzip ≈ 238 KB, der Build gibt beides aus), Interaktion < 100 ms, Animationen nur über `transform`/`opacity`, `prefers-reduced-motion` respektieren.
+> - Leistung: Build ≤ 780 KB roh (ab Suche v2; Schneekugel + Winterzauber 760 KB, App-Installation 720 KB, Phase 4: 700 KB, davor 650 KB; ausgeliefert wird komprimiert, gzip ≈ 245 KB, der Build gibt beides aus), Interaktion < 100 ms, Animationen nur über `transform`/`opacity`, `prefers-reduced-motion` respektieren.
 
 ---
 
@@ -381,3 +381,21 @@ Reihenfolge von oben nach unten. Jeder Block ist ein eigener Baustein und klickb
 - Adventskranz-Karte auf „Entdecken“: Kerzen brennen nach Datum, antippen lässt sie flackern. Heiligabend/Feiertage mit eigenem Text.
 - Adventskalender 1.–24.12.: 24 Türchen, heutiges leuchtet, Zukunft gesperrt, verpasste nachholbar. Jede Tür: Kronkorken (Demo, nur auf diesem Gerät, einmal pro Tür) + Tipp aus dem Sortiment ohne 18+-Artikel.
 - Abschaltbar im Profil („Winterzauber“).
+
+## 17. Suche v2 (`03-shell.js`, Engine in `04-pages.js`)
+
+- Rangfolge statt Ja/Nein: Treffer im Namen zählen mehr als in Beschreibung oder Geschmack; Wortanfang vor Wortmitte; verfügbare Produkte leicht bevorzugt.
+- Tippfehler: 1 Fehler ab 4 Buchstaben, 2 ab 7 („wasbi“ → Wasabi Crunch, „pfirsch“ → Peach). „Meintest du …?“ bei 0 Treffern.
+- Synonyme Deutsch/Englisch (Erdbeere ↔ Strawberry, Pfirsich ↔ Peach, sauer ↔ sour …).
+- Natürliche Filter im Text: Preis („unter 3 €“), Land („aus Japan“, „Korea“), Kategorie, Geschmack, „neu“, „auf Lager“. Erkannte Filter werden als Chips gezeigt. Passt nichts mit allen Filtern, wird je ein Filter gelockert und das gezeigt.
+- Ergebnis: bester Treffer groß, Facetten nach Kategorie, markierte Fundstellen, „x in der Tüte“, „nur noch N“.
+- Ohne Eingabe: Verlauf (einzeln löschbar), Stöbern nach Kategorie mit Anzahl, Vorschläge, „Gerade beliebt“.
+- Tastatur: Pfeile wählen, Enter öffnet; sonst Enter = Shop mit Suche. Spracheingabe, wo der Browser sie anbietet.
+- 18+-Artikel erscheinen nie in der Suche (Hinweis statt Treffer).
+
+## 18. Ladebildschirm-Update
+
+- Winterstadt am Horizont, deren Fenster mit dem Ladefortschritt angehen; Sternschnuppe; Schneehaufen in der Kugel bleibt sichtbar.
+- Schneller: Flocken als vorgerendertes Sprite (drawImage statt arc), weniger Teilchen und kleinere Auflösung auf schwachen Geräten (≤ 4 Kerne oder ≤ 2 GB).
+
+Nächste Schritte: siehe `MASTERPLAN-v5.md` (Performance, Touch, Händler-Dashboard).

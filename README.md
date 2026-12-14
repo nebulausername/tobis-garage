@@ -130,6 +130,8 @@ Native wirkende, horizontal wischbare Mobile-App „Sömmerda Drinks – Dein Mi
 - 3.6 Vape (Beispielsortiment ohne echte Marken): eigene Kategorie „Vape 18+“ im Shop hinter einer Selbstauskunft „Ich bin 18 oder älter“ (das ist keine Altersprüfung – geprüft wird der Ausweis bei der Abholung, im Business-Bereich muss „Ausweis geprüft“ bestätigt werden), Nikotin-Warnhinweis, nicht auf der Startseite, nicht im Mix Studio, kein Abholrabatt, zählt nicht zur Rabattschwelle und bringt keine Stempel
 - Live-Demo („Live-Demo starten“): 6 Szenarien + „Celebration erneut ansehen“; die Demo läuft auf einer Kopie des Ausgangszustands, Reset/Beenden stellt ihn wieder her
 - Als App installierbar (PWA): `manifest.webmanifest`, `sw.js`, Icons in `app-icons/`; Schneekugel-Ladebildschirm in 3D nur in der installierten App (Vorschau: `/?splash`); iPhone: Safari → Teilen → „Zum Home-Bildschirm“
+- Suche v2: Rangfolge, Tippfehler, Synonyme, Filter im Text („Drinks unter 3 €“, „aus Japan“), Facetten, Tastatur und Spracheingabe; 18+ nie in der Suche
+- Master-Plan für Performance, Touch und Händler-Dashboard: `dom-drops-src/MASTERPLAN-v5.md`
 - Winterzauber (Advent bis Februar): Schneefall, Lichterkette, Adventskranz nach Datum, Adventskalender mit Demo-Kronkorken; im Profil abschaltbar
 - Quellen in `dom-drops-src/v3/` (+ `svg.js`, `data.js`, `qr.js`), Build: `node dom-drops-src/build.mjs`
 

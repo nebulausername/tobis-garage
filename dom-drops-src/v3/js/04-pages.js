@@ -32,7 +32,72 @@ const F = { cat: 'all', q: '', max: 0, country: '', sort: 'feat', inStock: false
 const norm = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss');
 const WORDS = { vape: 'vape e-zigarette liquid pod nikotin dampfen', sour: 'sauer sour', spicy: 'scharf spicy hot', sweet: 'suss suess sweet', fruity: 'fruchtig fruit frucht', salty: 'salzig salty', candy: 'sussigkeiten candy gummi fruchtgummi', drinks: 'getranke drink drinks soda limo dose limonade', snacks: 'chips snack snacks knabber' };
 const hay = (p) => norm([p.name, p.country, p.flavor, p.description, p.weight, WORDS[p.category], (p.tags || []).map((t) => WORDS[t] || t).join(' '), p.country === 'Südkorea' ? 'korea' : '', p.isNew ? 'neu neuheit' : ''].join(' '));
-function searchList(q, adult) { const n = norm(q).split(/\s+/).filter(Boolean); return (adult ? adultLive() : shopLive()).filter((p) => n.every((w) => hay(p).includes(w))); }
+/* ---------- Suche: Rangfolge, Tippfehler, Synonyme, natürliche Filter ---------- */
+const S_SYN = { sour: 'sauer', sauer: 'sour', spicy: 'scharf', hot: 'scharf', scharf: 'spicy', sweet: 'suss', suss: 'sweet', salty: 'salzig', salzig: 'salty', fruity: 'fruchtig', fruchtig: 'fruity',
+  getrank: 'drinks', getranke: 'drinks', drink: 'drinks', trinken: 'drinks', limo: 'limonade', soda: 'limonade', brause: 'fizz', snack: 'snacks', knabber: 'chips', sussigkeiten: 'candy', sussigkeit: 'candy', gummibarchen: 'gummi', fruchtgummi: 'gummi',
+  pfirsich: 'peach', peach: 'pfirsich', melone: 'melon', melon: 'melone', wassermelone: 'watermelon', zitrone: 'lemon', lemon: 'zitrone', kirsche: 'cherry', cherry: 'kirsche', traube: 'grape', grape: 'traube', erdbeere: 'strawberry', erdbeer: 'strawberry', strawberry: 'erdbeere',
+  himbeere: 'raspberry', blaubeere: 'blueberry', heidelbeere: 'blueberry', apfel: 'apple', apple: 'apfel', mais: 'corn', honig: 'honey', kartoffel: 'potato', susskartoffel: 'potato', vanille: 'vanilla' };
+const S_CTRY = { japan: 'Japan', japanisch: 'Japan', usa: 'USA', us: 'USA', amerika: 'USA', amerikanisch: 'USA', korea: 'Südkorea', sudkorea: 'Südkorea', koreanisch: 'Südkorea', italien: 'Italien', italienisch: 'Italien', thailand: 'Thailand', thai: 'Thailand', kanada: 'Kanada', mexiko: 'Mexiko', mexikanisch: 'Mexiko' };
+const S_CAT = { candy: 'candy', sussigkeiten: 'candy', sussigkeit: 'candy', drinks: 'drinks', getranke: 'drinks', getrank: 'drinks', snacks: 'snacks', snack: 'snacks' };
+const S_TAG = { sauer: 'sour', sour: 'sour', scharf: 'spicy', spicy: 'spicy', suss: 'sweet', sweet: 'sweet', fruchtig: 'fruity', fruity: 'fruity', salzig: 'salty', salty: 'salty' };
+const S_TAGL = { sour: 'Sauer', spicy: 'Scharf', sweet: 'Süß', fruity: 'Fruchtig', salty: 'Salzig' };
+const S_STOP = new Set(['aus', 'von', 'mit', 'und', 'fur', 'die', 'der', 'das', 'den', 'ein', 'eine', 'einen', 'etwas', 'was', 'ich', 'will', 'mochte', 'suche', 'such', 'hatte', 'gern', 'gerne', 'bitte', 'irgendwas', 'so', 'mal', 'in', 'im', 'zum', 'zu', 'fuer']);
+/* Anfrage zerlegen: Preisgrenze, Land, Kategorie, Geschmack, Neu, Lager; der Rest ist Text */
+function parseQ(raw) {
+  let q = norm(raw).replace(/[,;!?]/g, ' ').replace(/\s+/g, ' ').trim(); const o = { toks: [], chips: [], max: 0, country: '', cat: '', tags: [], neu: false, stock: false };
+  const pm = q.match(/(?:unter|bis|max(?:imal)?|hochstens|<|≤)\s*(\d+(?:[.,]\d{1,2})?)\s*(?:€|eur|euro)?/);
+  if (pm) { o.max = Math.round(parseFloat(pm[1].replace(',', '.')) * 100); o.chips.push({ k: 'max', l: 'bis ' + eur(o.max) }); q = q.replace(pm[0], ' '); }
+  const sm = q.match(/\b(auf lager|verfugbar|lieferbar|vorratig)\b/); if (sm) { o.stock = true; o.chips.push({ k: 'stock', l: 'Auf Lager' }); q = q.replace(sm[0], ' '); }
+  q.split(' ').filter(Boolean).forEach((w) => {
+    if (S_STOP.has(w)) return;
+    if (S_CTRY[w] && !o.country) { o.country = S_CTRY[w]; o.chips.push({ k: 'country', l: S_CTRY[w] }); return; }
+    if (S_CAT[w] && !o.cat) { o.cat = S_CAT[w]; o.chips.push({ k: 'cat', l: CATL[S_CAT[w]] }); return; }
+    if (S_TAG[w]) { if (!o.tags.includes(S_TAG[w])) { o.tags.push(S_TAG[w]); o.chips.push({ k: 'tag', l: S_TAGL[S_TAG[w]] }); } return; }
+    if (w === 'neu' || w === 'neuheit' || w === 'neuheiten') { o.neu = true; o.chips.push({ k: 'neu', l: 'Neu' }); return; }
+    o.toks.push(w);
+  });
+  return o;
+}
+const S_IDX = new WeakMap();
+function sIdx(p) {
+  let x = S_IDX.get(p); if (x) return x;
+  const nm = norm(p.name), h = hay(p); x = { nm, nw: nm.split(/[^a-z0-9]+/).filter(Boolean), hw: [...new Set(h.split(/[^a-z0-9]+/).filter(Boolean))] }; S_IDX.set(p, x); return x;
+}
+function tokScore(t, x) {
+  const alts = [t].concat(S_SYN[t] ? S_SYN[t].split(' ') : []); let best = 0;
+  for (const a of alts) {
+    for (const w of x.nw) { if (w === a) best = Math.max(best, 40); else if (w.startsWith(a)) best = Math.max(best, 30); else if (a.length > 2 && w.includes(a)) best = Math.max(best, 20); }
+    if (best >= 30) continue;
+    for (const w of x.hw) { if (w === a) best = Math.max(best, 18); else if (a.length > 1 && w.startsWith(a)) best = Math.max(best, 12); else if (a.length > 3 && w.includes(a)) best = Math.max(best, 8); }
+  }
+  if (!best && t.length > 3) { const lim = t.length > 6 ? 2 : 1; if (x.nw.some((w) => lev(t, w) <= lim || (w.length > t.length && lev(t, w.slice(0, t.length)) <= 1))) best = 16; else if (x.hw.some((w) => w.length > 3 && lev(t, w) <= lim)) best = 9; }
+  return best;
+}
+/* Rangliste: alle Wörter müssen passen (exakt, Anfang, Synonym oder 1–2 Tippfehler) */
+function findProds(raw, base, skip) {
+  const o = parseQ(raw), L = base || shopLive().filter((p) => !p.adult), out = [];
+  if (skip) { if (skip === 'tag') o.tags = []; if (skip === 'country') o.country = ''; if (skip === 'cat') o.cat = ''; if (skip === 'max') o.max = 0; if (skip === 'neu') o.neu = false; if (skip === 'stock') o.stock = false; }
+  for (const p of L) {
+    if (o.max && p.priceInCents > o.max) continue; if (o.country && p.country !== o.country) continue; if (o.cat && p.category !== o.cat) continue;
+    if (o.tags.length && !o.tags.every((t) => (p.tags || []).includes(t))) continue; if (o.neu && !p.isNew) continue; if (o.stock && avail(p.id) <= 0) continue;
+    const x = sIdx(p); let sc = 0, ok = true;
+    for (const t of o.toks) { const v = tokScore(t, x); if (!v) { ok = false; break; } sc += v; }
+    if (!ok) continue;
+    const ph = o.toks.join(' '); if (ph && x.nm.startsWith(ph)) sc += 25;
+    sc += (p.isFeatured ? 2 : 0) + (p.isNew ? 1 : 0) + (avail(p.id) > 0 ? 3 : -6);
+    out.push({ p, sc });
+  }
+  out.sort((a, b) => b.sc - a.sc || a.p.name.localeCompare(b.p.name));
+  return { o, res: out };
+}
+/* „Meintest du …?“ – nächstliegendes Wort aus Namen, Geschmack und Ländern */
+function didYouMean(raw) {
+  const o = parseQ(raw); if (!o.toks.length) return '';
+  const voc = new Set(); shopLive().filter((p) => !p.adult).forEach((p) => sIdx(p).hw.forEach((w) => w.length > 2 && !/\d/.test(w) && voc.add(w))); Object.keys(S_SYN).concat(Object.keys(S_CTRY)).forEach((w) => voc.add(w));
+  let changed = false; const fix = o.toks.map((t) => { if (voc.has(t)) return t; let b = '', bd = 3; voc.forEach((w) => { const d = lev(t, w); if (d < bd || (d === bd && w.length < b.length)) { bd = d; b = w; } }); if (b && bd <= 2) { changed = true; return b; } return t; });
+  return changed ? fix.join(' ') : '';
+}
+function searchList(q, adult) { return findProds(q, adult ? adultLive() : shopLive()).res.map((x) => x.p); }
 const CI = (inner, bg) => ({ svg: `<svg viewBox="0 0 32 32" aria-hidden="true">${inner}</svg>`, bg });
 const CATS3 = [
   { id: 'all', label: 'Alle', test: () => true, ...CI(ART.motif('star', 16, 16, .95), '#FFE9A8') },
@@ -51,7 +116,7 @@ function filtered() {
   const ad = !!c.adult;
   let L = (F.q ? searchList(F.q, ad) : ad ? adultLive() : shopLive()).filter((p) => c.test(p) && (!F.max || p.priceInCents <= F.max) && (!F.country || p.country === F.country) && (!F.inStock || avail(p.id) > 0));
   const s = { feat: (a, b) => (b.isFeatured - a.isFeatured) || (b.isNew - a.isNew), new: (a, b) => (b.isNew - a.isNew), asc: (a, b) => a.priceInCents - b.priceInCents, desc: (a, b) => b.priceInCents - a.priceInCents }[F.sort];
-  return L.slice().sort(s);
+  return F.q && F.sort === 'feat' ? L : L.slice().sort(s);
 }
 function renderCats() {
   $('#cats').innerHTML = CATS3.map((c) => `<button class="cat" type="button" data-cat="${c.id}" aria-pressed="${F.cat === c.id}" style="--c:${c.bg}"><i>${c.svg}</i>${c.label}</button>`).join('');

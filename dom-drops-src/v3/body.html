@@ -189,7 +189,8 @@
 
 <!-- Suche -->
 <dialog class="srch" id="dlgSearch" aria-label="Produktsuche"><div class="srch-in">
-  <div class="srch-bar"><label class="srch-f"><i data-i="search"></i><span class="sr">Suchbegriff</span><input id="sq" type="search" placeholder="Wonach ist dir?" autocomplete="off" enterkeyhint="search"></label><button class="x" type="button" data-close aria-label="Suche schließen" data-i="x"></button></div>
+  <div class="srch-bar"><label class="srch-f"><i data-i="search"></i><span class="sr">Suchbegriff</span><input id="sq" type="search" placeholder="Wonach ist dir?" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" role="combobox" aria-expanded="true" aria-controls="sres" aria-autocomplete="list"><button class="sq-b" id="sqClr" type="button" aria-label="Eingabe löschen" data-i="x" hidden></button><button class="sq-b sq-mic" id="sqMic" type="button" aria-label="Spracheingabe" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></label><button class="x" type="button" data-close aria-label="Suche schließen" data-i="x"></button></div>
+  <span class="sr" id="sqLive" aria-live="polite"></span>
   <div class="srch-body" id="sres"></div>
 </div></dialog>
 
