@@ -1,6 +1,6 @@
 # Sömmerda Drinks v4 · Master-Plan
 
-Stand: Dezember 2026, Basis: v3.8 (`85017f9`). Nur Plan, noch nichts umgesetzt.
+Stand: Dezember 2026, Basis: v3.8 (`85017f9`). Nur Plan, noch nichts umgesetzt. Erweitert um Bestenliste, Monats-Gewinnspiel, Homepage v4 und Button-System v2 (Abschnitte 10–13).
 Rolle: Senior Product Designer + Frontend Engineer + AI Engineer. Lokal laufende, erklärbare Intelligenz statt Blackbox.
 
 ---
@@ -208,6 +208,8 @@ Optional später (nicht in v4): ein echtes Sprachmodell nur über eigenes Backen
 | **1 · Fundament** | Fehler F1–F6, Typo- und Button-System, Hold-to-confirm, Undo | Screenshots 320/390/1440 ohne Umbrüche oder Überlappung; Tests grün |
 | **2 · Kronkorken** | Mitte-Button, Punkte-Hub, Missionen, Prämien, Migration, Händler-Einstellungen, Smart-Picks v2 | Rechen-Selbsttests; Ablauf: bestellen → abholen → Punkte → einlösen |
 | **3 · Händler Pro** | Produktbild-Upload, Inline-Bearbeitung, Mehrfachauswahl, Protokoll; Status-Leiste; Benachrichtigungs-Engine; „Nächste Benachrichtigung“ beim Kunden | E2E: Preis ändern → Shop zeigt neuen Preis; Bestellung bereit → Banner + geplante Erinnerung sichtbar |
+| **2b · Bestenliste & Gewinnspiel** | Abschnitt 10: Bestenliste, Opt-in, Spitznamen, Monats-Ziehung mit prüfbarem Zufall, Gewinner-Ansicht, Händler-Verwaltung | Selbsttests für Ranking, Ziehung (gleicher Seed → gleiches Ergebnis), Ausschluss ohne Opt-in |
+| **2c · Homepage & Buttons** | Abschnitte 11–12 | Screenshots 320/390/1440; Lighthouse lokal; Klickpfade Startseite → Shop/Punkte/Ticket |
 | **4 · Intelligenz & Feinschliff** | Prognose, Abwanderung, Anomalien, Befehlszeile, Kunden-App-Verbesserungen, View Transitions | Backtests im Selbsttest; Lighthouse ≥ 90 (Performance/Accessibility) lokal |
 
 Jede Phase wird einzeln committet, gepusht (Production-Deploy) und über den Vercel-Status geprüft.
@@ -220,3 +222,116 @@ Jede Phase wird einzeln committet, gepusht (Production-Deploy) und über den Ver
 2. Mix Studio: als Tab im Shop (Vorschlag) oder als eigene Karte auf „Entdecken“?
 3. Punktefaktor 10 pro € und Prämienstufen wie oben?
 4. Soll „Nicht abgeholt“ automatisch nach 30 Min greifen oder nur als Vorschlag erscheinen?
+
+---
+
+## 10. Bestenliste und Monats-Gewinnspiel „Kronkorken-Krone“ (Phase 2b)
+
+### 10.1 Bestenliste
+- **Wertung:** Kronkorken, die im **laufenden Monat** gesammelt wurden. Am 1. um 00:00 (Europe/Berlin) startet eine neue Runde. Die Gesamtstufe bleibt davon unberührt.
+- **Nur mit Einwilligung (Opt-in).** Angezeigt wird ein **Spitzname** plus Avatar-Sticker, nie der echte Name oder die Kundennummer. Austreten ist jederzeit mit einem Tipp möglich.
+- **Ansicht im Punkte-Hub, Tab „Bestenliste“:**
+  - Podest Top 3 mit Kronen-Animation (Gold, Silber, Bronze).
+  - Darunter die Plätze 4–20.
+  - Die eigene Zeile ist angepinnt: „Du: Platz 7 · 40 bis Platz 6“.
+  - Countdown „Runde endet in 12 T 4 Std“.
+- **Fairness:**
+  - Es zählen nur abgeholte Bestellungen.
+  - Pro Tag höchstens 1 Missionsbonus in der Wertung.
+  - Stornos ziehen Punkte wieder ab.
+  - Vape-Käufe zählen nicht.
+- **Händlerbereich:**
+  - Live-Rangliste.
+  - Verdächtige Muster markieren (z. B. viele Kleinstbestellungen).
+  - Teilnehmende sperren oder verwarnen, mit Grund.
+  - Den Monatspreis festlegen.
+
+### 10.2 Automatische Monats-Ziehung
+- **Ablauf:**
+  - Alle, die eingewilligt haben und im Monat mindestens 1 Abholung hatten, nehmen **automatisch** teil.
+  - **Lose:** 1 Grundlos + 1 Los je 100 Kronkorken, **gedeckelt bei 5 Losen**. So bleibt die Chance fair und es entsteht kein Kaufdruck.
+  - **Zusätzlich fester Preis** für Platz 1 der Bestenliste. Das ist eine Leistungswertung, kein Zufall.
+- **Nachprüfbarer Zufall** (Commit-Reveal, der Teil für den AI- und Security-Engineer):
+  1. Zu Monatsbeginn wird `hash = SHA-256(seed)` veröffentlicht und im Hub angezeigt. Das Geheimnis `seed` selbst bleibt verborgen.
+  2. Am Monatsende wird der `seed` offengelegt. Der Gewinner ergibt sich deterministisch aus `seed` + sortierter Losliste (Fisher-Yates mit seeded PRNG).
+  3. Im Hub „Ziehung prüfen“: der Browser rechnet nach (`crypto.subtle.digest`), ob Hash und Ergebnis passen.
+- **Gewinner-Moment:**
+  - Konfetti-Sheet beim nächsten Öffnen.
+  - Gewinn-Code fürs Ticket, einlösbar 30 Tage.
+  - Im Händlerbereich eine Gewinner-Liste mit „Gewinn ausgegeben“.
+- **Demo-Ehrlichkeit:** Die Ziehung läuft lokal mit Demo-Teilnehmenden und ist als „Demo · keine echte Verlosung“ beschriftet. Für eine echte Verlosung braucht es Server, Datenbank und echte Teilnahmebedingungen.
+
+### 10.3 Rechtlicher Rahmen (vor dem Echtbetrieb anwaltlich prüfen lassen)
+- Teilnahmebedingungen und Datenschutzhinweis sind 1 Tipp entfernt: Veranstalter, Zeitraum, Preis, Ermittlung, Benachrichtigung, Ausschlüsse.
+- **Gratis-Teilnahme ohne Kauf** anbieten (z. B. 1 Los über ein Formular). Das senkt das Risiko, dass das Gewinnspiel als kaufgekoppelt oder glücksspielähnlich gilt.
+- Mindestalter für das Gewinnspiel festlegen. Preise sind **nie** Tabak-, Nikotin- oder Alkoholprodukte.
+- Keine Ranglisten-Benachrichtigungen, die zum Mehrkauf drängen („Kauf noch 3 € für Platz 2“). Gezeigt wird nur Fortschritt in Kronkorken.
+
+---
+
+## 11. Homepage v4 „Entdecken“ (Phase 2c)
+
+Reihenfolge von oben nach unten. Jeder Block ist ein eigener Baustein und klickbar.
+
+1. **Live-Hero:**
+   - Großer Anton-Claim plus Tüten-Illustration wie bisher.
+   - Neu ist eine Status-Pille: „Geöffnet · bis 20 Uhr“ oder „Öffnet morgen 12 Uhr“, aus den Einstellungen.
+   - Solange die echten Öffnungszeiten nicht bestätigt sind, steht dort „Zeiten folgen“.
+2. **Kontext-Karte** (nur wenn relevant):
+   - Offene Bestellung: Live-Fortschritt + „Code zeigen“.
+   - Sonst eingeloggt: Kronkorken-Widget „380 · noch 70 bis Gratis-Drink“.
+   - Sonst Gast: „Konto anlegen = 50 Start-Kronkorken“.
+3. **Bestenliste-Teaser:**
+   - Mini-Podest Top 3 und der eigene Platz.
+   - Countdown zur Monats-Ziehung.
+   - CTA „Zur Bestenliste“.
+4. **„Neu diese Woche“:** horizontales Karussell mit Snap. Nur Nicht-Vape-Produkte, mit Kronkorken-Wert.
+5. **„Beliebt in Sömmerda“:** Top-Seller aus den Daten, gekennzeichnet als „Demodaten“.
+6. **Mix-Teaser:** „Dein Mix. Dein Drink.“, 3 Schnellstart-Kacheln (Kinoabend, Sauer-Attacke, Party-Box) → Mix Studio.
+7. **So funktioniert’s:** 3 Schritte (Auswählen → Abholzeit → Code zeigen) mit kleiner Animation je Schritt.
+8. **Missionen der Woche:** 2–3 Karten aus dem Punkte-System.
+9. **Standort und FAQ:** als Akkordeon. Adresse und Zeiten bleiben „folgt“, bis sie bestätigt sind.
+10. **Footer:** Impressum, Datenschutz, Teilnahmebedingungen, Altershinweis.
+
+**Technik:**
+- Blöcke werden erst gerendert, wenn sie sichtbar werden (`IntersectionObserver`). Skeletons beim ersten Laden.
+- Scroll-Animationen nur mit `transform`/`opacity`, Parallax im Hero bleibt.
+- Personalisierung lokal: Blockreihenfolge nach Kontext (offene Bestellung zuerst, Gast sieht Anmelde-Vorteil).
+
+---
+
+## 12. Buttons v2 „Candy-Buttons“ (Phase 1 + 2c)
+
+- **Form:**
+  - Pillen mit **3D-Tiefe**: 3 px dunklere Unterkante, beim Drücken sinkt der Button um 2 px ein.
+  - Primär: Kirsch-Verlauf mit Glanz-Sweep beim Hover (Desktop).
+- **Rückmeldung:**
+  - Ripple (gibt es schon) + Press-Scale .96.
+  - Kurze Vibration auf Android, wo unterstützt und nicht deaktiviert.
+  - Ton bleibt aus.
+- **Zustände:** `loading` (Spinner, Breite stabil), `success` (Häkchen-Morph, 900 ms, dann zurück), `error` (kurzes Schütteln, 2 Ausschläge, Text darunter).
+- **Hold-to-confirm** für Übergeben und Stornieren (Ring füllt sich in 700 ms, Loslassen bricht ab).
+- **Icon-Bewegung:**
+  - Pfeil gleitet 3 px nach rechts.
+  - Plus dreht sich 90°.
+  - Herz pocht beim Favorisieren.
+  - Tüte wackelt beim Hinzufügen; die Flug-Animation zur Tüte gibt es schon.
+- **Magnet-Effekt** (nur Desktop, nur große CTAs): folgt dem Zeiger maximal 6 px.
+- **Barrierefreiheit:**
+  - Mindestens 44 × 44 px.
+  - Fokusring in Markenfarbe, Kontrast ≥ 4,5:1.
+  - `aria-busy` bei Laden, `aria-live` für Erfolgsmeldungen.
+  - Alles abschaltbar über „Weniger Bewegung“.
+- **Eine Quelle:** `btn()`-Helper in JS + CSS-Klassen. Gilt für App **und** Händlerbereich (`.bbtn` geht in `.btn` auf).
+
+---
+
+## 13. Vapes: was geht und was nicht
+
+**Nicht umsetzbar: Werbung mit Vapes.** In Deutschland ist Werbung für E-Zigaretten und Liquids im Internet gesetzlich verboten (Tabakerzeugnisgesetz, Umsetzung der EU-Tabakrichtlinie). Das gilt auch für Verkaufsförderung wie Gewinnspiele, Punkte-Boni oder Startseiten-Banner. Dazu kommt, dass die App mit Süßigkeiten und Bestenliste auch Jugendliche anspricht. Vapes werden deshalb **nicht** beworben, nicht verlost, bringen keine Kronkorken und erscheinen nicht auf der Startseite, in Empfehlungen, Missionen oder Bestenliste.
+
+**Was erlaubt bleibt und besser gemacht wird:**
+- Vapes bleiben im Shop **sichtbar** (Kategorie „Vape 18+“ und „Alle“), mit sachlicher Produktinfo (Inhalt, Nikotingehalt, Pflicht-Warnhinweis) und Altersabfrage vor dem Hinzufügen.
+- Bei der Abholung: Hinweis „Ausweis bereithalten“ im Ticket.
+- Im Händlerbereich: Alterskontrolle als Pflicht-Häkchen beim Übergeben von Bestellungen mit Vape-Artikeln.
+- Vor dem Echtbetrieb: rechtliche Prüfung des Online-Verkaufs (Altersverifikation beim Versand bzw. bei der Abholung).
