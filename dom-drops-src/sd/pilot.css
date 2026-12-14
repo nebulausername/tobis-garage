@@ -1,0 +1,56 @@
+/* SÖMMERDA DRINKS · Pilot-Rechner */
+.p-top{background:var(--vio);color:#fff}
+.p-in{max-width:980px;margin:0 auto;display:flex;align-items:center;gap:10px;min-height:58px;padding:0 16px}
+.g-logo{display:flex;align-items:center;gap:4px;font-family:Anton,Impact,sans-serif;font-size:18px;letter-spacing:.02em;flex:1}
+.g-logo .lg-s{width:18px;height:18px}.g-logo .lg-d{color:var(--yel)}
+.p-back{--bf:rgba(255,255,255,.1);--bb:rgba(255,255,255,.25);--bc:#fff}
+.p-main{max-width:980px;margin:0 auto;padding:22px 16px 60px}
+.p-main h1{font-size:clamp(34px,7vw,56px)}
+.lead{font-size:16px;color:var(--ink2);margin:10px 0 18px;max-width:62ch}
+.p-card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:18px;margin:14px 0;box-shadow:var(--sh1)}
+.p-card h2{font-size:24px;display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.no{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:10px;background:var(--yel);color:var(--ink);font-size:18px}
+.p-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:12px}
+.p-grid .field>span{display:flex;gap:6px;align-items:baseline;justify-content:space-between}
+.p-grid .field>span i{font-style:normal;font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--vio2);background:var(--vio3);padding:1px 6px;border-radius:6px}
+.p-grid small{display:block;color:var(--ink2);font-size:12px;margin-top:4px}
+.p-grid .input{font-size:17px;font-variant-numeric:tabular-nums}
+.p-acts{flex-wrap:wrap;margin-top:12px}
+.p-res{background:linear-gradient(125deg,#241435,#4B2392);color:#fff;border:0}
+.p-res .big{font-family:Anton,Impact,sans-serif;font-size:clamp(44px,10vw,72px);line-height:1;color:var(--yel)}
+.p-res .big.neg{color:#FFB3C2}
+.p-res .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:10px;margin:14px 0}
+.p-res .kv div{background:rgba(255,255,255,.08);border-radius:14px;padding:10px 12px}
+.p-res .kv b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.p-res .kv span{font-size:12px;color:#D9CCF0}
+.formula{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:rgba(0,0,0,.22);border-radius:12px;padding:10px 12px;line-height:1.6;overflow-x:auto;white-space:nowrap}
+.p-res .note{background:rgba(255,255,255,.1);color:#fff;margin-top:12px}
+.p-res .err{background:#FDE7EB;color:#7D0A22}
+.fix{margin-top:14px;display:grid;gap:8px}
+.fix h3{color:var(--yel)}
+.fix li{margin:4px 0}
+.fix ul{margin:0;padding-left:18px;font-size:14px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.scen{border-collapse:separate;border-spacing:0;font-size:14px;min-width:420px;width:100%}
+.scen th,.scen td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}
+.scen th:first-child,.scen td:first-child{text-align:left}
+.scen thead th{font-size:12px;color:var(--ink2)}
+.scen td.neg{color:var(--red2)}
+.scen td.pos{color:var(--ok);font-weight:700}
+.scen tr.cur td{background:#FFF6D6}
+.scen td.cur{outline:2px solid var(--vio);outline-offset:-2px;border-radius:6px}
+#sens{margin-top:12px}
+.log{border-collapse:collapse;min-width:900px;width:100%;font-size:13px}
+.log th{text-align:left;font-size:12px;color:var(--ink2);padding:6px 4px;white-space:nowrap}
+.log td{padding:3px 4px}
+.log td:first-child{font-weight:800;width:36px}
+.log input{width:100%;min-width:70px;min-height:40px;padding:6px 8px;border-radius:10px;border:1.5px solid #D9CAB4;font-size:15px;font-variant-numeric:tabular-nums;background:#fff}
+.log input:focus{outline:none;border-color:var(--vio2);box-shadow:0 0 0 3px rgba(75,35,146,.2)}
+.log tr.bad input{border-color:var(--red)}
+.p-sum{margin-top:14px;padding:14px;border-radius:16px;background:var(--soft);font-size:14px}
+.p-sum b.big2{display:block;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:30px;margin:4px 0}
+.p-list{margin:0;padding-left:20px;display:grid;gap:6px}
+.p-foot{text-align:center;margin-top:18px}
+@media print{.demo-bar,.p-top,.p-acts,#toast{display:none!important}body{background:#fff}.p-card{box-shadow:none;break-inside:avoid}.p-res{background:none;color:#000;border:1px solid #999}.p-res .big,.p-res .big.neg,.fix h3{color:#000}.p-res .kv div,.formula,.p-res .note{background:none;color:#000}.p-res .kv span{color:#333}.scroll{overflow:visible}.log{min-width:0;font-size:9px}.log input{min-width:0;border:0;padding:0;min-height:0;font-size:10px}}
+.g-logo{min-width:0}
+@media (max-width:359px){.g-logo{font-size:15px}.p-back{padding:0 10px;font-size:13px}}

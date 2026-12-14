@@ -1,0 +1,41 @@
+<a class="skip" href="#main">Zum Inhalt springen</a>
+<div class="demo-bar" role="note"><span data-i="info"></span>Demo-Prototyp mit Beispieldaten · keine echten Bestellungen, kein Versand</div>
+<header class="top" id="top">
+  <div class="wrap top-in">
+    <a class="logo" href="#entdecken" aria-label="Sömmerda Drinks, zur Startseite">%%LOGO%%</a>
+    <button class="open-chip" id="openChip" type="button" aria-haspopup="dialog"><i></i><span id="openL">…</span><em>Bsp.</em></button>
+  </div>
+</header>
+<main id="main" class="wrap" tabindex="-1">
+  <section class="page" id="p-entdecken" aria-labelledby="h-ent"><h1 class="sr" id="h-ent">Entdecken</h1><div id="ent"></div></section>
+  <section class="page" id="p-shop" aria-labelledby="h-shop">
+    <h1 class="sr" id="h-shop">Shop</h1>
+    <div class="shop-top" data-noswipe>
+      <label class="search"><span class="sr">Sortiment durchsuchen</span><span data-i="search"></span><input class="input" id="q" type="search" placeholder="Sorte, Land, Geschmack …" autocomplete="off" enterkeyhint="search"><button class="icon-btn" id="qx" type="button" aria-label="Suche leeren" hidden data-i="x"></button></label>
+      <div class="tabs" role="tablist" aria-label="Kategorien" id="tabs"></div>
+      <div class="chips fil" id="fil" role="group" aria-label="Filter"></div>
+    </div>
+    <div id="shopBody"></div>
+  </section>
+  <section class="page" id="p-punkte" aria-labelledby="h-pts"><h1 class="sr" id="h-pts">Punkte</h1><div id="pts"></div></section>
+  <section class="page" id="p-club" aria-labelledby="h-club"><h1 class="sr" id="h-club">Mein Club</h1><div id="club"></div></section>
+  <section class="page" id="p-profil" aria-labelledby="h-prof"><h1 class="sr" id="h-prof">Profil</h1><div id="prof"></div></section>
+</main>
+<div class="bagbar" id="bagbar"><button class="btn btn-v" id="bagBtn" type="button" aria-haspopup="dialog"><span class="bb-n" id="bbN">0</span><span class="bb-l" id="bbL">Tüte ansehen</span><span class="bb-t" id="bbT">0,00 €</span></button></div>
+<nav class="tabbar" aria-label="Hauptnavigation"><div class="tabbar-in">
+  <a class="nav-a" href="#entdecken" data-nav="entdecken"><span data-i="compass"></span><span>Entdecken</span></a>
+  <a class="nav-a" href="#shop" data-nav="shop"><span data-i="grid"></span><span>Shop</span></a>
+  <a class="nav-a nav-coin" href="#punkte" data-nav="punkte" id="navCoin" aria-label="Punkte-Shop"><span class="nc" id="navCoinI"></span><span class="np" id="navPts"></span><span>Punkte</span></a>
+  <a class="nav-a" href="#club" data-nav="club"><span data-i="star"></span><span>Mein Club</span></a>
+  <a class="nav-a" href="#profil" data-nav="profil"><span data-i="user"></span><span>Profil</span></a>
+</div></nav>
+<dialog class="sheet" id="dlgProd" aria-labelledby="prodH"></dialog>
+<dialog class="sheet" id="dlgCo" aria-labelledby="coH"></dialog>
+<dialog class="sheet" id="dlgOrd" aria-labelledby="ordH"></dialog>
+<dialog class="sheet" id="dlgMix" aria-labelledby="mixH"></dialog>
+<dialog class="sheet" id="dlgSu" aria-labelledby="suH"></dialog>
+<dialog class="sheet" id="dlgPv" aria-labelledby="pvH"></dialog>
+<dialog class="sheet" id="dlgInfo" aria-labelledby="infoH"></dialog>
+<dialog class="small" id="dlgCfm"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="live" class="sr" aria-live="polite"></div>

@@ -62,3 +62,40 @@ Native wirkende, horizontal wischbare Mobile-App „DOM DROPS – Dein Mix. Dein
 - Quellen in `dom-drops-src/v3/` (+ `svg.js`, `data.js`, `qr.js`), Build: `node dom-drops-src/build.mjs`
 
 Alle Daten sind Beispieldaten. Es gibt keine Serververbindung, keine echte Zugriffskontrolle, keine echten Bestellungen oder Zahlungen. Vape-Produkte sind nur zur Abholung nach Ausweiskontrolle vorgesehen und von Rabatten, Stempelkarte, Prämien und Mix Studio ausgeschlossen. Vor einem echten Einsatz sind die rechtlichen Vorgaben (u. a. JuSchG, TabakerzG, Warnhinweise) fachlich zu prüfen.
+
+## SÖMMERDA DRINKS · Abholpilot (Masterprompt V6) · `soemmerda.html`
+
+Eigene, konfigurierbare Variante für einen Laden in Sömmerda. Das Erfurt-Original (`DOM-DROPS-3.html`) bleibt unverändert. **Prototyp mit erfundenen Daten. Nicht als offiziellen Auftritt veröffentlichen.**
+
+| Link | Inhalt |
+|---|---|
+| `/soemmerda` | Kundenansicht: Entdecken · Shop · Punkte · Mein Club · Profil |
+| `/soemmerda/team` | Teambereich mit eigenem Link: Abholungen, Bestand, Kundenclub, Einstellungen |
+| `/soemmerda/pilot` | Pilot-Rechner (Abschnitt 11) mit 14-Tage-Protokoll, CSV und Druck |
+
+**Bauen und testen**
+
+```bash
+node dom-drops-src/sd/build.mjs   # erzeugt soemmerda.html, soemmerda/team.html, soemmerda/pilot.html
+node dom-drops-src/sd/test.mjs    # Logiktests ohne Browser (Preise, Zeitfenster, Punkte, Planung, Kasse)
+```
+
+Quellen in `dom-drops-src/sd/`: `config.js` (alle Pilotwerte), `core.js` (Logik ohne Oberfläche, Uhr injizierbar, Europe/Berlin, Beträge in Cent), `ui.js` (gemeinsame Bausteine), `shop.*`, `team.*`, `pilot.*`. Die Seiten sind einzelne HTML-Dateien mit eingebetteten Schriften und laufen ohne Server. Die Teamprüfung braucht HTTPS oder `localhost`.
+
+**Vorführung:** Kunde reserviert → Team nimmt an → packt → schließt an der Kasse mit Abholcode, Zahlungshaken, optionaler Bon-Nummer und Kurzumfrage ab → Punkt erscheint beim Kunden. Zwei Tabs im selben Browser teilen den Datenstand. In „Einstellungen“ springt die Demo-Uhr auf Tag 6, 7, 12, 21, 29, 30, 32, 45 oder 46 nach dem letzten Besuch. Links mit `?quelle=ig01` werden als Quelle gezählt, ohne Person.
+
+**Teamzugang:** Je Mitarbeiter eine 6-stellige PIN, gespeichert nur als gesalzener SHA-256-Hash in `config.js`. Die Sitzung liegt nur im Arbeitsspeicher. Nach 5 Fehlversuchen folgt eine Sperre, nach 3 Minuten ohne Eingabe wird automatisch gesperrt. Die Demo-PINs stehen nicht im Repository und werden getrennt übergeben. Das ist **eine Simulation und kein Schutz für echte Daten**: Jeder mit Zugriff auf die Datei kann Hash und Logik lesen.
+
+**Stand der Teile**
+
+| Bereich | Demo (simuliert) | Für Produktion vorbereitet | Offen / zu prüfen |
+|---|---|---|---|
+| Anmeldung | E-Mail-Link, Google, Apple als beschrifteter Testablauf | 3 Schritte, keine Vorauswahl, getrennte Einwilligungen | Identitätsanbieter anbinden; Social Login ersetzt keine Altersprüfung |
+| SMS / E-Mail | Code und Nachrichten nur auf dem Bildschirm, Versand nur „simuliert“ | Planungsregeln (Tag 7/14/21, 30–45, Abstände, Sendefenster, Pausen) in `core.js` getestet | SMS- und E-Mail-Anbieter, Double-Opt-in, Abmeldelinks, Protokollierung |
+| Daten | `localStorage` im Browser | klare Datenstruktur, idempotente Buchungen | Server-Datenbank, Rollen, Backups, Löschfristen |
+| Team | PIN-Simulation | Rollen Inhaber/Kasse, Korrektur nur mit Grund, Freigaben nur durch Kunden | echtes Konto mit zweitem Faktor, Prüfung nur auf dem Server |
+| Kasse | Bon-Nummer von Hand | ein Punkt je Bon, kein Punkt ohne berechtigten Warenwert | Kassensystem-Schnittstelle |
+| Inhalte | Beispielöffnungszeiten, Adresse „folgt nach Freigabe“, gezeichnete Produktbilder | — | Adresse, Öffnungszeiten, Preise, Fotos, Zutaten und Allergene vom Inhaber |
+| Recht | Mustertexte aus V6 | — | Prüfung UWG §7, DSGVO, Preisangaben, JuSchG/TabakerzG (Vapes nur neutral, nicht online bestellbar) |
+
+**Laufende Kosten:** noch nicht ermittelt. Anfallen würden Hosting, Datenbank, E-Mail-Dienst, SMS je Nachricht, Domain und Betreuung. Die Werte im Pilot-Rechner (30 € Betreuung, 450 € Einrichtung, 10 € Sonstiges) sind Beispielwerte aus V6, keine Angebote.

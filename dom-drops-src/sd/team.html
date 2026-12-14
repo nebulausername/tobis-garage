@@ -1,0 +1,18 @@
+<div class="demo-bar" role="note"><span data-i="lock"></span>Simulation: Teamzugang ohne Server. Kein Schutz für echte Daten, nur erfundene Testdaten.</div>
+<div id="gate" class="gate">
+  <form class="gate-card" id="gateForm" autocomplete="off" novalidate>
+    <p class="g-logo" aria-hidden="true">%%LOGO%%</p>
+    <h1 class="hl" id="gH">Teamzugang</h1>
+    <fieldset class="g-who"><legend class="small">Mitarbeiterkonto</legend><div class="seg" id="gWho"></div></fieldset>
+    <label class="field"><span>PIN (6 Ziffern)</span><input class="input g-pin" id="gPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" aria-describedby="gMsg" enterkeyhint="go"></label>
+    <p class="g-msg" id="gMsg" role="alert" aria-live="assertive"></p>
+    <button class="btn btn-p btn-l btn-b" id="gGo" type="submit">Entsperren</button>
+    <p class="tiny g-note">Im Livebetrieb: persönliches Konto mit zweitem Faktor, PIN nur serverseitig als gesalzener Hash, Sperre nach 5 Fehlversuchen. Hier wird nur der Ablauf gezeigt.</p>
+  </form>
+</div>
+<div id="app" class="t-app" hidden></div>
+<dialog class="sheet" id="dlgT" aria-labelledby="tH"></dialog>
+<dialog class="sheet" id="dlgM" aria-labelledby="mH"></dialog>
+<dialog class="small" id="dlgCfm"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="live" class="sr" aria-live="polite"></div>

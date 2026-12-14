@@ -1,0 +1,41 @@
+<div class="demo-bar" role="note"><span data-i="info"></span>Interner Rechner mit Beispielwerten. Kein Geschäftsversprechen, keine Prognose.</div>
+<header class="p-top"><div class="p-in"><span class="g-logo" aria-hidden="true">%%LOGO%%</span><a class="btn btn-s p-back" href="team"><span data-i="arrowL"></span>Teambereich</a></div></header>
+<main class="p-main" id="main">
+  <h1 class="hl">Lohnt sich der Abholpilot?</h1>
+  <p class="lead">Nur <b>wirklich zusätzliche</b> abgeholte Käufe bringen zusätzlichen Beitrag. Die Packzeit zählt dagegen für <b>jede</b> Abholung, auch wenn der Kunde sowieso gekommen wäre. Alle Werte pro Monat, ohne Pfand.</p>
+
+  <section class="p-card" aria-labelledby="h1"><h2 id="h1"><span class="no">1</span>Annahmen</h2>
+    <div class="p-grid" id="fields"></div>
+    <p class="tiny" id="fNote"></p>
+    <div class="row p-acts"><button class="btn btn-g btn-s" type="button" data-act="example"><span data-i="rotate"></span>Beispielwerte</button><span class="tiny" id="state" aria-live="polite"></span></div>
+  </section>
+
+  <section class="p-card p-res" aria-labelledby="h2" aria-live="polite" id="res"></section>
+
+  <section class="p-card" aria-labelledby="h3"><h2 id="h3"><span class="no">2</span>Szenarien</h2>
+    <p class="small muted">Wenn Marge oder laufende Kosten noch unsicher sind: Ergebnis je Monat für verschiedene zusätzliche Käufe (Zeilen) und Beiträge je Kauf (Spalten).</p>
+    <div class="scroll" id="scen"></div>
+    <div id="sens"></div>
+  </section>
+
+  <section class="p-card" aria-labelledby="h4"><h2 id="h4"><span class="no">3</span>Messung · 14 Öffnungstage</h2>
+    <p class="small muted">Vorher zwei Wochen Ausgangswerte mit vergleichbaren Wochentagen, danach vier Wochen Abholung testen. Täglich eine Zeile. „Neu“ nur bei freiwillig bestätigtem Erstbesuch (Umfrage an der Kasse). „Neu“ ist nicht dasselbe wie „zusätzlich“.</p>
+    <p class="small muted">„Laden vorher“ und „Laden Test“: gesamter Deckungsbeitrag des Ladens an zwei vergleichbaren Öffnungstagen, vor neuen Projektkosten. Feiertage, Aktionen und ausverkaufte Ware beachten.</p>
+    <div class="scroll"><table class="log"><thead><tr id="head"></tr></thead><tbody id="rows"></tbody></table></div>
+    <div class="row p-acts"><button class="btn btn-g btn-s" type="button" data-act="demo"><span data-i="download"></span>Heute aus Demo-Daten</button><button class="btn btn-g btn-s" type="button" data-act="csv"><span data-i="share"></span>Tagesliste als CSV</button><button class="btn btn-g btn-s" type="button" data-act="print"><span data-i="receipt"></span>Drucken</button><button class="btn btn-q btn-s" type="button" data-act="clear"><span data-i="trash"></span>Tagesliste leeren</button></div>
+    <div class="p-sum" id="summary" aria-live="polite"></div>
+  </section>
+
+  <section class="p-card" aria-labelledby="h5"><h2 id="h5"><span class="no">4</span>Entscheidung im Gespräch</h2>
+    <ul class="p-list">
+      <li>Steigt der vergleichbare Warenbeitrag stärker als der Zusatzaufwand, lohnt ein längerer Test.</li>
+      <li>Viele Abholungen, aber gleichbleibender Ladenbeitrag: Vermutlich haben bisherige Käufer nur den Kanal gewechselt.</li>
+      <li>Bei wenigen Fällen bleibt die Wirkung offen. Weitere Wochen oder ähnlich laufende Sorten vergleichen.</li>
+      <li>Keine Umsatzsteigerung aus der Zahl der Registrierungen ableiten.</li>
+      <li>Keine Zeit für Pflege: nur drei feste Tüten mit einer Bestandsampel testen.</li>
+      <li>Fehlt die Nachfrage oder bleibt die Marge nach Anpassung negativ: Ausbau stoppen.</li>
+    </ul>
+  </section>
+  <p class="tiny p-foot">Eingaben bleiben nur in diesem Browser. Kein Server, keine Kundendaten.</p>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
