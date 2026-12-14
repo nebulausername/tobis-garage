@@ -21,6 +21,16 @@ Alte Links `/DOM-DROPS-3` und `/DOM-DROPS-2` leiten auf `/` weiter.
 - Header-Fix für schmale Displays (Logo nicht mehr gestaucht). Dazu ein Ripple-Effekt und Druck-Feedback auf Buttons.
 
 **v3.8 · Einheitliches Design:** Der Händlerbereich nutzt jetzt dieselben Marken-Tokens wie die Kunden-App:
+
+**v4 · Phase 1:**
+- Händlerbereich mit Bonbon-Buttons: 3D-Kante, Glanz beim Hover, Ripple.
+- „Bezahlt & abgeholt“ muss gedrückt gehalten werden (700 ms).
+- Jeder Statuswechsel lässt sich 5 Sekunden lang rückgängig machen.
+- Mitteilungskopf bricht nicht mehr um.
+- Assistent-Bestseller öffnet direkt das Produkt.
+- Kein Fokusrahmen mehr beim Öffnen.
+- Typografie-Tokens.
+- Plan für v4: `dom-drops-src/PLAN-v4.md`
 - Creme-Hintergrund, Anton-Überschriften und -Kennzahlen, Karten mit 24 px Radius und gleichem Schatten.
 - Pillen-Buttons, die dunkle Navigationsfarbe und ein Farbverlauf unter der Kopfzeile.
 - Das Profil hat einen Seitenkopf wie Shop, Mix und Club.

@@ -299,3 +299,45 @@ select.b-inp { padding-right: 6px; }
 @media (hover: hover) { .td-k:hover { border-color: var(--b-line); transform: translateY(-1px); } }
 .td-k b { font-family: var(--f-d); font-weight: 400; font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.1rem); letter-spacing: .01em; line-height: 1.05; }
 .nx { background: #FBF3EA; border-radius: 16px; }
+
+/* ==========================================================================
+   v4 · Phase 1: Candy-Buttons, Halten-zum-Bestätigen, Rückgängig, Mitteilungskopf
+   ========================================================================== */
+.bbtn { position: relative; isolation: isolate; overflow: hidden; min-height: 42px; padding: 0 16px; font-weight: 800; border: 1.5px solid var(--ink); background: #fff; color: var(--ink); box-shadow: 0 3px 0 var(--ink); transition: transform 90ms var(--ease), box-shadow 90ms var(--ease), background var(--d-micro); }
+.bbtn:active { transform: translateY(3px) !important; box-shadow: 0 0 0 var(--ink); }
+.bbtn.pri { background: var(--cherry); color: #fff; border-color: var(--ink); box-shadow: 0 3px 0 var(--ink); }
+.bbtn.ok { background: var(--mint); color: var(--ink); border-color: var(--ink); }
+.bbtn.dark { background: var(--ink); color: var(--cream); }
+.bbtn.warn { background: #fff; color: var(--cherry-d); border-color: var(--cherry-d); box-shadow: 0 3px 0 var(--cherry-d); }
+.bbtn.pri::after, .bbtn.ok::after, .bbtn.dark::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .45) 50%, transparent 65%); transform: translateX(-120%); }
+@media (hover: hover) { .bbtn:hover { box-shadow: 0 5px 0 var(--ink); transform: translateY(-2px); } .bbtn.warn:hover { box-shadow: 0 5px 0 var(--cherry-d); } .bbtn:hover::after { transition: transform 700ms var(--ease); transform: translateX(120%); } }
+.bbtn[disabled] { opacity: .55; box-shadow: none; transform: none; }
+.bbtn > svg { transition: transform var(--d-btn) var(--ease); }
+@media (hover: hover) { .bbtn:hover > svg { transform: translateX(2px) scale(1.08); } }
+/* Halten zum Bestätigen: Füllung von links in 700 ms */
+.bbtn.hold::before { content: ''; position: absolute; inset: 0; z-index: -1; background: rgba(34, 14, 24, .22); transform-origin: left; transform: scaleX(0); }
+.bbtn.hold.holding::before { transform: scaleX(1); transition: transform 700ms linear; }
+.bbtn.hold.holding { transform: translateY(2px) scale(.98); box-shadow: 0 1px 0 var(--ink); }
+.bbtn.nope { animation: nope 380ms var(--ease); }
+@keyframes nope { 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
+/* Toast mit Rückgängig */
+.bz-toast.has-act { pointer-events: auto; padding-right: 8px; overflow: hidden; }
+.bz-toast .t-act { margin-left: 6px; min-height: 36px; padding: 0 14px; border-radius: 999px; background: var(--yellow); color: var(--ink); font-weight: 850; font-size: .82rem; flex: none; }
+.bz-toast .t-act:active { transform: scale(.94); }
+.bz-toast .t-bar { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--yellow); transform-origin: left; animation: tbar 5200ms linear both; }
+@keyframes tbar { to { transform: scaleX(0); } }
+/* Mitteilungskopf ohne Umbruch */
+.notif .nt-h { flex-wrap: nowrap; gap: 6px; }
+.notif h4 { flex: none; white-space: nowrap; font-size: 1rem; }
+.notif .nt-n { flex: none; white-space: nowrap; font-style: normal; font-size: .7rem; font-weight: 800; color: #fff; background: var(--cherry); border-radius: 99px; padding: 3px 8px; }
+.notif .nt-sp { flex: 1; }
+.notif .nt-all { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; color: var(--purple); background: #EEE8FD; }
+.notif .nt-all svg { width: 15px; height: 15px; }
+@media (max-width: 380px) { .notif .nt-all span { display: none; } .notif .nt-all { width: 36px; height: 36px; padding: 0; justify-content: center; } }
+.biz-body:focus { outline: none; }
+@media (prefers-reduced-motion: reduce) { .bbtn, .bbtn::after, .bbtn.hold.holding::before, .bz-toast .t-bar { transition: none !important; animation: none !important; } }
+/* Bestellkarten: Hauptaktion volle Breite, Nebenaktionen nebeneinander */
+.oc-a { display: grid !important; grid-template-columns: 1fr 1fr; gap: 10px; }
+.oc-a .bbtn { width: 100%; }
+.oc-a .bbtn:not(.warn):not([data-od]) { grid-column: 1 / -1; min-height: 48px; font-size: .92rem; }
+.oc-a .bbtn:only-child { grid-column: 1 / -1; }

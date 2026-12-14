@@ -1,6 +1,6 @@
 # Sömmerda Drinks v4 · Master-Plan
 
-Stand: Dezember 2026, Basis: v3.8 (`85017f9`). Nur Plan, noch nichts umgesetzt. Erweitert um Bestenliste, Monats-Gewinnspiel, Homepage v4 und Button-System v2 (Abschnitte 10–13).
+Stand: Dezember 2026, Basis: v3.8 (`85017f9`). **Phase 1 umgesetzt** (F1–F3, F6, Typo-Tokens, Candy-Buttons im Händlerbereich, Halten-zum-Bestätigen, Rückgängig). Phasen 2–4 offen. Erweitert um Bestenliste, Monats-Gewinnspiel, Homepage v4 und Button-System v2 (Abschnitte 10–13).
 Rolle: Senior Product Designer + Frontend Engineer + AI Engineer. Lokal laufende, erklärbare Intelligenz statt Blackbox.
 
 ---
@@ -65,7 +65,7 @@ Prüfen und beheben: alle Dialoge auf Fokusfalle, Esc und Zurück-Geste (Android
 
 ## 3. Punkte-System „Kronkorken“ (Phase 2): der neue Mitte-Button
 
-**Idee:** Drinks haben Kronkorken. Man sammelt Kronkorken statt Stempel. Der runde Button in der Mitte der unteren Navigation wird zur **Kronkorken-Münze**: Er zeigt den Punktestand und einen Fortschrittsring zur nächsten Prämie und öffnet den **Punkte-Hub**. Das Mix Studio wandert in den Shop (Tab „Eigener Mix“) und in die Schnellaktionen.
+**Idee:** Drinks haben Kronkorken. Man sammelt Kronkorken statt Stempel. Der runde Button in der Mitte der unteren Navigation wird zur **Kronkorken-Münze**: Er zeigt den Punktestand und einen Fortschrittsring zur nächsten Prämie und öffnet den **Punkte-Hub**. Das Mix Studio verlässt die Navigation und bleibt nur über den bestehenden Einstieg auf „Entdecken“ erreichbar.
 
 **Regeln (transparent, ohne Glücksspiel)**
 - 1 € Warenwert = 10 Kronkorken, gutgeschrieben **erst nach bestätigter Abholung** (wie bisher bei Stempeln).
@@ -216,12 +216,15 @@ Jede Phase wird einzeln committet, gepusht (Production-Deploy) und über den Ver
 
 ---
 
-## 9. Offene Entscheidungen (vor Phase 2 klären)
+## 9. Entscheidungen (festgelegt Dezember 2026)
 
-1. Name: **Kronkorken** oder lieber „Drops“ bzw. „Fizz-Punkte“?
-2. Mix Studio: als Tab im Shop (Vorschlag) oder als eigene Karte auf „Entdecken“?
-3. Punktefaktor 10 pro € und Prämienstufen wie oben?
-4. Soll „Nicht abgeholt“ automatisch nach 30 Min greifen oder nur als Vorschlag erscheinen?
+1. Name: **Kronkorken**.
+2. **Mix Studio fliegt aus der unteren Navigation.** Es bleibt nur über den bestehenden Einstieg auf „Entdecken“ erreichbar (Button „Eigenen Mix erstellen“ und Mix-Teaser). Kein Tab im Shop. Die Mitte der Navigation wird die Kronkorken-Münze.
+3. 10 Kronkorken pro € Warenwert; Prämien 150 / 300 / 600 / 1000.
+4. „Nicht abgeholt“ erscheint ab Abholzeit + 30 Min **als Vorschlag**, nicht automatisch.
+5. Monatspreis: Mystery-Tüte im Wert von 25 € (ohne Vape, ohne Alkohol).
+6. Bestenliste nach **Kronkorken des Monats**.
+7. Gratis-Teilnahme ohne Kauf: **ja**.
 
 ---
 

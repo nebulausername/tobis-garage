@@ -47,3 +47,10 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .inp:focus { outline: 0; border-color: var(--ink); box-shadow: 0 0 0 4px rgba(98, 54, 232, .18); }
 .field { display: grid; gap: 6px; }
 .field label { font-size: .82rem; font-weight: 800; }
+/* v4 · Typografie-System */
+:root { --fs-12: .75rem; --fs-14: .875rem; --fs-16: 1rem; --fs-18: clamp(1.05rem, 1rem + .25vw, 1.125rem); --fs-22: clamp(1.25rem, 1.1rem + .6vw, 1.375rem); --fs-28: clamp(1.5rem, 1.25rem + 1vw, 1.75rem); --fs-36: clamp(1.9rem, 1.5rem + 1.6vw, 2.25rem); --w-text: 500; --w-label: 700; --w-strong: 850; }
+body { font-feature-settings: 'cv11', 'ss01'; font-optical-sizing: auto; }
+h1, h2, h3, h4, .d, .pg-h, .bz-h h2 { text-wrap: balance; }
+p, small, li { text-wrap: pretty; }
+.price, b, strong { font-variant-numeric: tabular-nums; }
+:focus-visible { outline-color: var(--purple); }

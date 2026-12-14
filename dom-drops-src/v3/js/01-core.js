@@ -226,6 +226,8 @@ function migrate() {
 let sandbox = false;
 let S = (() => { const raw = Store.get(KEY); return raw ? validate(raw) : migrate(); })();
 const save = () => { if (!sandbox) Store.set(KEY, S); };
+/* Rückgängig: kompletten Zustand aus Schnappschuss wiederherstellen (Objekt-Identität von S bleibt) */
+function restoreState(json) { const o = JSON.parse(json); Object.keys(S).forEach((k) => delete S[k]); Object.assign(S, o); save(); }
 const user = () => S.users.find((u) => u.id === S.session) || null;
 
 /* ---------- Event-Bus (gebündelt pro Frame) ---------- */
