@@ -321,6 +321,8 @@ dialog.auth[open] { display: grid; place-items: center; }
 .auth-alt button { color: var(--cherry); font-weight: 800; min-height: 44px; padding: 0 .3rem; text-decoration: underline; text-underline-offset: 4px; }
 .demo-login { display: flex; align-items: center; gap: .8rem; padding: 12px 14px; border-radius: 16px; border: 2px dashed var(--line-2); font-size: .86rem; color: var(--muted); }
 .demo-login .btn { flex: none; }
+.demo-login { flex-wrap: wrap; }
+.demo-btns { display: flex; gap: 8px; flex: none; }
 .or { display: flex; align-items: center; gap: .8rem; color: var(--muted); font-size: .78rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
 .or::before, .or::after { content: ''; flex: 1; height: 1px; background: var(--line-2); }
 .liq-btn { display: inline-flex; align-items: center; gap: .6rem; min-height: 54px; padding: 0 1.6rem; border-radius: 999px; border: 2px solid var(--white); color: var(--white); font-weight: 800; font-size: .98rem; transition: background-color var(--d-btn) var(--ease), color var(--d-btn) var(--ease), transform var(--d-btn) var(--ease); }

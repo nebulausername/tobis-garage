@@ -115,6 +115,10 @@ nav.tabs button svg{width:20px;height:20px;flex:none}nav.tabs button{display:inl
       <button class="btn gold" type="submit">Anmelden</button>
       <p class="muted small">Noch kein Konto? Zuerst auf der <a href="/vape-am-dom">Website</a> registrieren, dann hier anmelden.</p>
     </form>
+    <div class="card" style="display:grid;gap:.7rem;margin-top:1rem;border-style:dashed">
+      <p class="muted small" style="margin:0">Nur ausprobieren? Der Demo-Admin arbeitet mit erfundenen Beispieldaten, nur in diesem Browser. Die echte Datenbank bleibt unberührt.</p>
+      <button class="btn" type="button" id="demoAdmin">Als Demo-Admin anmelden</button>
+    </div>
   </section>
 
   <section class="gate" id="gateClaim" hidden>
@@ -171,6 +175,7 @@ const VADB = (() => {
     return data;
   }
   async function refresh() {
+    if (sess && sess.demo) return;
     if (!sess || !sess.refresh_token) { save(null); return; }
     try {
       const d = await raw('/auth/v1/token?grant_type=refresh_token', { method: 'POST', anon: true, body: { refresh_token: sess.refresh_token } });
@@ -179,19 +184,135 @@ const VADB = (() => {
   }
   async function token() { if (!sess) return null; if (sess.expires_at * 1000 - Date.now() < 60000) await refresh(); return sess ? sess.access_token : null; }
   const keep = (d) => { if (!d || !d.access_token) return d; save({ access_token: d.access_token, refresh_token: d.refresh_token, expires_at: d.expires_at || Math.floor(Date.now() / 1000) + d.expires_in, user: d.user }); return d; };
+  /* ---------- DEMO-MODUS · lokal, ohne Server --------------------------------
+     Demo-Kunde und Demo-Admin arbeiten nur mit erfundenen Beispieldaten in
+     diesem Browser (localStorage). Nichts davon erreicht die echte Datenbank. */
+  const DK = 'vad-demo-v1', isDemo = () => !!(sess && sess.demo);
+  const DU = {
+    kunde: { id: 'demo-kunde', email: 'kunde@demo.local', user_metadata: { full_name: 'Demo Kunde' } },
+    admin: { id: 'demo-admin', email: 'admin@demo.local', user_metadata: { full_name: 'Demo Admin' } }
+  };
+  const uuid = () => 'd-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  const iso = (ms) => new Date(ms).toISOString();
+  function seed() {
+    const now = Date.now(), H = 3600000, D = 24 * H;
+    const P = (n, d, c, p, s, r) => ({ id: 'p-' + s, name: n, description: d, category: c, price_cents: p, active: true, restricted: !!r, sort: s, created_at: iso(now - 30 * D) });
+    const products = [
+      P('Softeis Vanille (Demo)', 'Beispielartikel für die Vorführung.', 'softeis', 250, 10),
+      P('Wassereis Kirsche (Demo)', 'Beispielartikel für die Vorführung.', 'eis', 150, 20),
+      P('Cola 0,33 l (Demo)', 'Beispielartikel, zzgl. Pfand im Laden.', 'getraenke', 220, 30),
+      P('Eistee Pfirsich (Demo)', 'Beispielartikel für die Vorführung.', 'getraenke', 250, 40),
+      P('Chips Paprika (Demo)', 'Beispielartikel für die Vorführung.', 'snacks', 280, 50),
+      P('Gummibärchen-Mix (Demo)', 'Beispielartikel für die Vorführung.', 'snacks', 200, 60),
+      P('Feuerzeug (Demo)', 'Beispielartikel für die Vorführung.', 'sonstiges', 150, 70)
+    ];
+    const prof = (id, n, e, t, days, mk) => ({ id, full_name: n, phone: t, email: e, age_confirmed: true, marketing_ok: !!mk, created_at: iso(now - days * D) });
+    const profiles = [prof('demo-kunde', 'Demo Kunde', 'kunde@demo.local', '+49 151 0000001', 40, true), prof('demo-admin', 'Demo Admin', 'admin@demo.local', '+49 151 0000002', 90),
+      prof('demo-c1', 'Lena Beispiel', 'lena@demo.local', '+49 151 0000003', 12, true), prof('demo-c2', 'Tom Muster', 'tom@demo.local', '+49 151 0000004', 5)];
+    const db = { seq: 1040, products, profiles, orders: [], items: [], messages: [],
+      settings: { pickup_discount_percent: 10, restricted_enabled: false, shop_open: true, min_prep_minutes: 20, pickup_note: 'Abholung im Laden · Demo-Modus' } };
+    const mk = (uid, lines, status, ago, pickIn) => { const o = mkOrder(db, uid, lines.map(([i, q]) => ({ product_id: 'p-' + i, qty: q })), iso(now + pickIn * 60000), null); o.status = status; o.created_at = o.updated_at = iso(now - ago * 60000); };
+    mk('demo-kunde', [[10, 2], [30, 1]], 'abgeholt', 3 * 1440, -3 * 1440 + 60);
+    mk('demo-kunde', [[50, 1], [40, 2]], 'freigegeben', 25, 40);
+    mk('demo-c1', [[20, 3], [60, 1]], 'neu', 4, 30);
+    mk('demo-c2', [[30, 2]], 'bereit', 50, 10);
+    return db;
+  }
+  function mkOrder(db, uid, items, pk, note) {
+    const pr = db.profiles.find((p) => p.id === uid), pct = Number(db.settings.pickup_discount_percent) || 0;
+    const o = { id: uuid(), number: ++db.seq, user_id: uid, status: 'neu', subtotal_cents: 0, discount_cents: 0, total_cents: 0, discount_percent: pct, pickup_at: pk, note: note || null,
+      contact_name: pr.full_name, contact_phone: pr.phone, contact_email: pr.email, has_restricted: false, created_at: iso(Date.now()), updated_at: iso(Date.now()) };
+    let sub = 0, sd = 0;
+    for (const it of items) {
+      const p = db.products.find((x) => x.id === it.product_id && x.active), q = Number(it.qty);
+      if (!p) throw new Error('Artikel nicht verfügbar.'); if (!(q >= 1 && q <= 20)) throw new Error('Menge ungültig.');
+      if (p.restricted) { if (!db.settings.restricted_enabled) throw new Error('Artikel nicht online bestellbar.'); o.has_restricted = true; }
+      db.items.push({ id: uuid(), order_id: o.id, product_id: p.id, name: p.name, unit_price_cents: p.price_cents, qty: q, restricted: p.restricted });
+      sub += p.price_cents * q; if (!p.restricted) sd += p.price_cents * q;
+    }
+    o.subtotal_cents = sub; o.discount_cents = Math.round(sd * pct / 100); o.total_cents = sub - o.discount_cents;
+    db.orders.push(o); return o;
+  }
+  const dload = () => { try { const d = JSON.parse(localStorage.getItem(DK) || 'null'); if (d && d.products) return d; } catch (e) {} const d = seed(); dsave(d); return d; };
+  const dsave = (d) => { try { localStorage.setItem(DK, JSON.stringify(d)); } catch (e) {} };
+  const me = () => sess.user.id, adm = () => sess.role === 'admin';
+  function filt(rows, q) {
+    const ps = new URLSearchParams(q || ''); let out = rows.slice();
+    ps.forEach((v, k) => { if (/^(select|order|limit)$/.test(k)) return; const m = /^eq\.(.*)$/.exec(v); if (m) out = out.filter((r) => String(r[k]) === m[1]); });
+    const ord = ps.get('order');
+    if (ord) { const keys = ord.split(',').map((x) => x.split('.')); out.sort((a, b) => { for (const [k, dir] of keys) { if (a[k] === b[k]) continue; const r = a[k] > b[k] ? 1 : -1; return dir === 'desc' ? -r : r; } return 0; }); }
+    const lim = Number(ps.get('limit')); if (lim) out = out.slice(0, lim);
+    return JSON.parse(JSON.stringify(out));
+  }
+  const wait = (v) => new Promise((r) => setTimeout(() => r(v), 120));
+  const fail = (m) => new Promise((_, j) => setTimeout(() => j(new Error(m)), 120));
+  const D = {
+    select(t, q) {
+      const db = dload();
+      if (t === 'settings') return wait(Object.entries(db.settings).map(([key, value]) => ({ key, value })));
+      if (t === 'products') return wait(filt(adm() ? db.products : db.products.filter((p) => p.active && (!p.restricted || db.settings.restricted_enabled)), q));
+      if (t === 'profiles') return wait(filt(adm() ? db.profiles : db.profiles.filter((p) => p.id === me()), q));
+      if (t === 'orders') { const os = filt(adm() ? db.orders : db.orders.filter((o) => o.user_id === me()), q); os.forEach((o) => { o.order_items = db.items.filter((i) => i.order_id === o.id); }); return wait(os); }
+      if (t === 'messages') return wait(adm() ? filt(db.messages, q) : []);
+      return wait([]);
+    },
+    insert(t, row) { const db = dload(); if (!adm() || t !== 'products') return fail('Nicht erlaubt.'); const r = { id: uuid(), active: false, restricted: false, sort: 100, created_at: iso(Date.now()), ...row }; db.products.push(r); dsave(db); return wait([r]); },
+    patch(t, q, row) {
+      const db = dload(), map = { products: db.products, profiles: db.profiles, messages: db.messages };
+      if (t === 'settings') { if (!adm()) return fail('Nicht erlaubt.'); const k = new URLSearchParams(q).get('key').replace(/^eq\./, ''); db.settings[k] = row.value; dsave(db); return wait([{ key: k, value: row.value }]); }
+      const list = map[t]; if (!list) return fail('Nicht erlaubt.');
+      if (t !== 'profiles' && !adm()) return fail('Nicht erlaubt.');
+      const hit = filt(list, q).map((r) => r.id).filter((id) => t !== 'profiles' || adm() || id === me());
+      list.forEach((r) => { if (hit.includes(r.id)) Object.assign(r, row); }); dsave(db); return wait(list.filter((r) => hit.includes(r.id)));
+    },
+    remove(t, q) { const db = dload(); if (!adm() || t !== 'products') return fail('Nicht erlaubt.'); const ids = filt(db.products, q).map((r) => r.id); db.products = db.products.filter((r) => !ids.includes(r.id)); dsave(db); return wait(null); },
+    rpc(name, a = {}) {
+      const db = dload();
+      if (name === 'is_admin') return wait(adm());
+      if (name === 'claim_admin') return fail('Im Demo-Modus ist der Demo-Admin schon freigeschaltet.');
+      if (name === 'place_order') {
+        if (!db.settings.shop_open) return fail('Online-Bestellung ist derzeit pausiert.');
+        try { const o = mkOrder(db, me(), a.p_items || [], a.p_pickup_at || iso(Date.now() + 20 * 60000), a.p_note); dsave(db); return wait(o.id); } catch (e) { return fail(e.message); }
+      }
+      if (name === 'cancel_order') { const o = db.orders.find((x) => x.id === a.p_order && x.user_id === me() && x.status === 'neu'); if (!o) return fail('Bestellung kann nicht mehr storniert werden.'); o.status = 'storniert'; o.updated_at = iso(Date.now()); dsave(db); return wait(null); }
+      if (name === 'set_order_status') {
+        if (!adm()) return fail('Nicht erlaubt.'); const o = db.orders.find((x) => x.id === a.p_order); if (!o) return fail('Bestellung nicht gefunden.');
+        o.status = a.p_status; o.updated_at = iso(Date.now());
+        const T = { freigegeben: ['bestätigt', 'ist bestätigt. Bezahlung bei Abholung.'], bereit: ['liegt bereit', 'liegt zur Abholung bereit.'], abgelehnt: ['leider nicht möglich', 'können wir leider nicht annehmen.'] }[a.p_status];
+        if (T) ['email', 'sms'].forEach((ch) => db.messages.unshift({ id: uuid(), order_id: o.id, user_id: o.user_id, channel: ch, to_address: ch === 'email' ? o.contact_email : o.contact_phone, subject: ch === 'email' ? `Bestellung #${o.number} ${T[0]}` : null, body: `Hallo ${o.contact_name}, deine Bestellung #${o.number} ${T[1]} (Demo – wird nicht versendet)`, status: 'queued', created_at: iso(Date.now()) }));
+        dsave(db); return wait(null);
+      }
+      return fail('Im Demo-Modus nicht verfügbar.');
+    },
+    fn() { const db = dload(); return wait({ sent: 0, pending: db.messages.filter((m) => m.status === 'queued').length, configured: { email: false, sms: false } }); }
+  };
+  function demoBadge() {
+    const old = document.getElementById('vadDemo'); if (old) old.remove();
+    if (!isDemo() || !document.body) return;
+    const b = document.createElement('div'); b.id = 'vadDemo'; b.setAttribute('role', 'status');
+    b.style.cssText = 'position:fixed;right:10px;top:calc(74px + env(safe-area-inset-top));z-index:2147483000;display:flex;gap:8px;align-items:center;white-space:nowrap;padding:5px 5px 5px 12px;border-radius:999px;background:#FDE68A;color:#1F1600;font:600 13px/1.2 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35);max-width:calc(100vw - 20px)';
+    b.innerHTML = '<span title="Nur Beispieldaten, nur in diesem Browser">Demo · ' + (sess.role === 'admin' ? 'Admin' : 'Kunde') + '</span><button type="button" style="border:0;border-radius:999px;padding:5px 10px;background:#1F1600;color:#FDE68A;font:inherit;cursor:pointer">Beenden</button>';
+    b.querySelector('button').addEventListener('click', () => { save(null); location.reload(); });
+    document.body.appendChild(b);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demoBadge); else setTimeout(demoBadge, 0);
+  subs.add(() => setTimeout(demoBadge, 0));
   return {
+    get demo() { return isDemo(); },
+    demoLogin(role) { save({ demo: true, role: role === 'admin' ? 'admin' : 'kunde', user: DU[role === 'admin' ? 'admin' : 'kunde'], expires_at: 4102444800 }); dload(); return sess; },
+    demoReset() { try { localStorage.removeItem(DK); } catch (e) {} },
     get user() { return sess ? sess.user : null; },
     get signedIn() { return !!sess; },
     onChange(f) { subs.add(f); return () => subs.delete(f); },
     async signUp(email, password, data) { const d = await raw('/auth/v1/signup', { method: 'POST', anon: true, body: { email, password, data } }); if (!d.access_token) throw new Error('Registrierung angelegt – bitte E-Mail bestätigen und anmelden.'); return keep(d); },
     async signIn(email, password) { return keep(await raw('/auth/v1/token?grant_type=password', { method: 'POST', anon: true, body: { email, password } })); },
-    async signOut() { try { await raw('/auth/v1/logout', { method: 'POST' }); } catch (e) {} save(null); },
-    select(table, query = '') { return raw('/rest/v1/' + table + (query ? '?' + query : '')); },
-    insert(table, row) { return raw('/rest/v1/' + table, { method: 'POST', headers: { Prefer: 'return=representation' }, body: row }); },
-    patch(table, query, row) { return raw('/rest/v1/' + table + '?' + query, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: row }); },
-    remove(table, query) { return raw('/rest/v1/' + table + '?' + query, { method: 'DELETE' }); },
-    rpc(name, args = {}) { return raw('/rest/v1/rpc/' + name, { method: 'POST', body: args }); },
-    fn(name, body = {}) { return raw('/functions/v1/' + name, { method: 'POST', body }); }
+    async signOut() { if (isDemo()) { save(null); return; } try { await raw('/auth/v1/logout', { method: 'POST' }); } catch (e) {} save(null); },
+    select(table, query = '') { if (isDemo()) return D.select(table, query); return raw('/rest/v1/' + table + (query ? '?' + query : '')); },
+    insert(table, row) { if (isDemo()) return D.insert(table, row); return raw('/rest/v1/' + table, { method: 'POST', headers: { Prefer: 'return=representation' }, body: row }); },
+    patch(table, query, row) { if (isDemo()) return D.patch(table, query, row); return raw('/rest/v1/' + table + '?' + query, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: row }); },
+    remove(table, query) { if (isDemo()) return D.remove(table, query); return raw('/rest/v1/' + table + '?' + query, { method: 'DELETE' }); },
+    rpc(name, args = {}) { if (isDemo()) return D.rpc(name, args); return raw('/rest/v1/rpc/' + name, { method: 'POST', body: args }); },
+    fn(name, body = {}) { if (isDemo()) return D.fn(name, body); return raw('/functions/v1/' + name, { method: 'POST', body }); }
   };
 })();
 
@@ -361,6 +482,7 @@ const VADB = (() => {
   document.addEventListener('input', (e) => { if (e.target.id === 'oq') { oq = e.target.value; drawOrders(); } });
   document.addEventListener('submit', (e) => { if (e.target.id === 'fp') saveProd(e); else if (e.target.id === 'fs') saveSet(e); });
   $('#fLogin').addEventListener('submit', async (e) => { e.preventDefault(); $('#le').textContent = ''; try { await VADB.signIn($('#lm').value.trim(), $('#lp').value); gate(); } catch (ex) { $('#le').textContent = ex.message; } });
+  $('#demoAdmin').addEventListener('click', () => { VADB.demoLogin('admin'); gate(); });
   $('#fClaim').addEventListener('submit', async (e) => { e.preventDefault(); $('#ce').textContent = ''; try { await VADB.rpc('claim_admin', { p_code: $('#cc').value }); toast('Admin freigeschaltet'); gate(); } catch (ex) { $('#ce').textContent = ex.message; } });
   gate();
 })();

@@ -9,6 +9,10 @@
 
 Alte Links `/DOM-DROPS-3` und `/DOM-DROPS-2` leiten auf `/` weiter.
 
+**Demo-Logins (ohne Passwort, nur Beispieldaten im Browser):**
+- Startseite `/`: Profil → „Mit Konto anmelden“ → **Demo-Kunde** oder **Demo-Admin** (öffnet den Händlerbereich).
+- `/vape-am-dom`: Personen-Symbol → **Demo-Kunde** oder **Demo-Admin**; auf `/admin` zusätzlich „Als Demo-Admin anmelden“. Im Demo-Modus läuft alles über einen lokalen Ersatz im Browser (`vad-demo-v1`), die echte Supabase-Datenbank wird nicht angefragt. Ein gelbes Schild „Demo · …“ zeigt den Modus und beendet ihn.
+
 # Vape am Dom · Erfurt — Website-Prototyp „Erfurt After Dark“ (älter, unter `/vape-am-dom`)
 
 **Status: interner Prototyp, nicht veröffentlichen.** Freigabe (rechtlich + inhaltlich) steht aus.

@@ -385,6 +385,8 @@ dialog.auth[open] { display: grid; place-items: center; }
 .auth-alt button { color: var(--cherry); font-weight: 800; min-height: 44px; padding: 0 .3rem; text-decoration: underline; text-underline-offset: 4px; }
 .demo-login { display: flex; align-items: center; gap: .8rem; padding: 12px 14px; border-radius: 16px; border: 2px dashed var(--line-2); font-size: .86rem; color: var(--muted); }
 .demo-login .btn { flex: none; }
+.demo-login { flex-wrap: wrap; }
+.demo-btns { display: flex; gap: 8px; flex: none; }
 .or { display: flex; align-items: center; gap: .8rem; color: var(--muted); font-size: .78rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
 .or::before, .or::after { content: ''; flex: 1; height: 1px; background: var(--line-2); }
 .liq-btn { display: inline-flex; align-items: center; gap: .6rem; min-height: 54px; padding: 0 1.6rem; border-radius: 999px; border: 2px solid var(--white); color: var(--white); font-weight: 800; font-size: .98rem; transition: background-color var(--d-btn) var(--ease), color var(--d-btn) var(--ease), transform var(--d-btn) var(--ease); }
@@ -1788,7 +1790,7 @@ select.b-inp { padding-right: 6px; }
           <button class="btn btn-p btn-wide" type="submit">Anmelden</button>
         </form>
         <div class="or">oder</div>
-        <div class="demo-login"><span>Schnell vorführen: fertiges Demo-Konto mit Beispiel-Bestellungen.</span><button class="btn btn-sm" type="button" id="demoLogin">Demo-Konto</button></div>
+        <div class="demo-login"><span>Schnell vorführen, ohne Passwort. Alles bleibt nur in diesem Browser.</span><span class="demo-btns"><button class="btn btn-sm" type="button" id="demoLogin">Demo-Kunde</button><button class="btn btn-sm btn-p" type="button" id="demoAdmin">Demo-Admin</button></span></div>
         <p class="auth-alt">Noch kein Konto? <button type="button" data-switch="reg">Jetzt registrieren</button></p>
       </section>
       <section class="auth-pane" data-pane="reg" aria-labelledby="authTitleReg">
@@ -4854,6 +4856,7 @@ function wireClicks() {
     if ((b = c('[data-switch]'))) { setMode(b.dataset.switch); return; }
     if ((b = c('[data-eye]'))) { const i = $('#' + b.dataset.eye), sh = i.type === 'password'; i.type = sh ? 'text' : 'password'; b.setAttribute('aria-pressed', String(sh)); b.setAttribute('aria-label', sh ? 'Passwort verbergen' : 'Passwort anzeigen'); return; }
     if ((b = c('#demoLogin'))) { demoLogin(b); return; }
+    if ((b = c('#demoAdmin'))) { closeDlg($('#dlgAuth')); Liq.stop(); setTimeout(() => Biz.open(), 260); return; }
     if (c('#celeGo')) { if (celeDone) celeDone(); if (CO.step === 4) { /* Abholkarte bleibt sichtbar */ } return; }
   });
   document.addEventListener('input', (e) => {

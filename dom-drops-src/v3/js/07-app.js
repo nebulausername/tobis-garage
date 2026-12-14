@@ -160,6 +160,7 @@ function wireClicks() {
     if ((b = c('[data-switch]'))) { setMode(b.dataset.switch); return; }
     if ((b = c('[data-eye]'))) { const i = $('#' + b.dataset.eye), sh = i.type === 'password'; i.type = sh ? 'text' : 'password'; b.setAttribute('aria-pressed', String(sh)); b.setAttribute('aria-label', sh ? 'Passwort verbergen' : 'Passwort anzeigen'); return; }
     if ((b = c('#demoLogin'))) { demoLogin(b); return; }
+    if ((b = c('#demoAdmin'))) { closeDlg($('#dlgAuth')); Liq.stop(); setTimeout(() => Biz.open(), 260); return; }
     if (c('#celeGo')) { if (celeDone) celeDone(); if (CO.step === 4) { /* Abholkarte bleibt sichtbar */ } return; }
   });
   document.addEventListener('input', (e) => {
