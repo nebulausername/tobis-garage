@@ -214,7 +214,7 @@ const Pager = (() => {
     const h = '#' + PAGES[i];
     if (push && location.hash !== h) history.pushState({ p: i }, '', h);
     else if (!push && location.hash !== h && location.hash !== '#admin') history.replaceState({ p: i }, '', h);
-    if (changed) { S.ui.page = i; save(); emit('page'); document.title = PAGE_L[i] + ' · DOM DROPS · Erfurt'; }
+    if (changed) { S.ui.page = i; save(); emit('page'); document.title = PAGE_L[i] + ' · Sömmerda Drinks'; }
   }
   /* zeitbasierte Hermite-Kurve: Startsteigung = Wurfgeschwindigkeit, Ende exakt auf der Seite */
   function animateTo(to, vPages, push) {
@@ -374,7 +374,7 @@ function renderSearch() {
   if (!q) {
     const rec = S.searchHist, sug = shopLive().filter((p) => p.isFeatured || p.isNew).slice(0, 5);
     box.innerHTML = (rec.length ? `<div class="s-sec"><h3>Zuletzt gesucht <button type="button" data-sclear>Verlauf löschen</button></h3><div class="s-chips">${rec.map((x) => `<button class="s-chip" type="button" data-sq="${esc(x)}">${ICON.clock}${esc(x)}</button>`).join('')}</div></div>` : '') +
-      `<div class="s-sec"><h3>Beliebt in Erfurt</h3><div class="s-chips">${POPULAR.map((x) => `<button class="s-chip" type="button" data-sq="${esc(x)}">${ICON.search}${esc(x)}</button>`).join('')}</div></div>
+      `<div class="s-sec"><h3>Beliebt in Sömmerda</h3><div class="s-chips">${POPULAR.map((x) => `<button class="s-chip" type="button" data-sq="${esc(x)}">${ICON.search}${esc(x)}</button>`).join('')}</div></div>
        <div class="s-sec"><h3>Vorschläge</h3><div class="s-res">${sug.map(resRow).join('')}</div></div>`;
     return;
   }

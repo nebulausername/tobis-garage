@@ -378,7 +378,6 @@ function rSetup() {
     <div id="srcErr" aria-live="polite"></div><button class="btn btn-g btn-s" type="button" data-act="srcAdd">${ic('plus')}Quelle anlegen</button>
     <p class="small"><b>Umfrage an der Kasse</b> · ${plural(sv.length, 'Antwort', 'Antworten')}</p>
     <p class="small muted">Erster Besuch: ja ${cnt('first', 'ja')} · nein ${cnt('first', 'nein')}<br>Auch ohne Reservierung gekommen: ja ${cnt('walk', 'ja')} · nein ${cnt('walk', 'nein')} · weiß nicht ${cnt('walk', 'weiß nicht')}</p></section>
-  <section class="card" aria-labelledby="s4"><h3 id="s4">Pilot-Rechner</h3><p class="small muted">Lohnt sich der Abholpilot? Formel, Schwelle, Gegenmaßnahmen und 14-Tage-Protokoll.</p><a class="btn btn-v" href="pilot">${ic('chart')}Rechner öffnen</a></section>
   <section class="card" aria-labelledby="s5"><h3 id="s5">Protokoll</h3><div class="audit">${db.audit.slice(0, 30).map((a) => `<div><span>${T.dateL(a.ts)} ${T.hm(a.ts)}</span><span><b>${esc(a.role)}</b> · ${esc(a.action)}${a.note ? ' · ' + esc(a.note) : ''}</span></div>`).join('') || '<p class="small muted">Noch keine Einträge.</p>'}</div></section>
   <section class="card" aria-labelledby="s6"><h3 id="s6">Demo zurücksetzen</h3><p class="small muted">Legt Bestand, Bestellungen, Testkonten und Demo-Uhr neu an. Fehlversuche am Teamzugang bleiben gespeichert.</p><button class="btn btn-r" type="button" data-act="reset">${ic('rotate')}Zurücksetzen</button></section>
   </div>`;

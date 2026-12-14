@@ -1,5 +1,5 @@
 /* SÖMMERDA DRINKS · Build: node dom-drops-src/sd/build.mjs
-   erzeugt soemmerda.html (Kunde), soemmerda/team.html (Team), soemmerda/pilot.html (Rechner) */
+   erzeugt soemmerda.html (Kunde), soemmerda/team.html (Team) */
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 const D = new URL('.', import.meta.url).pathname, ROOT = new URL('../../', import.meta.url).pathname;
 const r = (p) => readFileSync(D + p, 'utf8');
@@ -56,11 +56,4 @@ try {
     js: r('ui.js') + '\n' + r('team.js'),
     theme: '#30145D'
   }));
-  out('soemmerda/pilot.html', page({
-    title: 'Pilot-Rechner · Sömmerda Drinks',
-    desc: 'Wirtschaftlichkeit des Abholpilots (intern, Beispielwerte).',
-    css: r('base.css') + '\n' + r('pilot.css'),
-    body: r('pilot.html').replace('%%LOGO%%', LOGO_JS),
-    js: r('pilot.js')
-  }));
-} catch (e) { if (e.code !== 'ENOENT') throw e; console.log('(Team/Pilot noch nicht vorhanden)'); }
+} catch (e) { if (e.code !== 'ENOENT') throw e; console.log('(Team noch nicht vorhanden)'); }

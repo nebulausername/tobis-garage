@@ -1,5 +1,5 @@
 /* ==========================================================================
-   DOM DROPS BUSINESS · Händler-Dashboard (Demo, lokal, ohne Server)
+   SÖMMERDA DRINKS BUSINESS · Händler-Dashboard (Demo, lokal, ohne Server)
    ========================================================================== */
 const Biz = (() => {
   const V = { page: 'overview', period: '30', custom: null, cmp: true, ov: null, of: 'open', oq: '', pf: 'all', pq: '', cq: '', cn: 40, drawer: null, hit: null, pushed: false, draft: null };
@@ -45,7 +45,7 @@ const Biz = (() => {
     $('#bzBell').setAttribute('aria-label', 'Benachrichtigungen' + (unread ? ', ' + unread + ' neu' : ''));
   }
   function render() {
-    if (!$('#bzLogo').innerHTML) $('#bzLogo').innerHTML = wordmark({ fg: '#FFF8EC', acc: '#FFDC45', label: 'DOM DROPS Business' }) + '<small>BUSINESS</small>';
+    if (!$('#bzLogo').innerHTML) $('#bzLogo').innerHTML = wordmark({ fg: '#FFF8EC', acc: '#FFDC45', label: 'Sömmerda Drinks Business' }) + '<small>BUSINESS</small>';
     chrome();
     const R = { overview, orders, products, customers, settings }[V.page];
     body().innerHTML = '<div class="bz-wrap">' + R() + '</div>';
@@ -62,7 +62,7 @@ const Biz = (() => {
     const card = (ic, l, v, d) => `<div class="bkpi"><small>${ICON[ic]}${l}</small><b>${v}</b>${d}</div>`;
     const catMax = Math.max(1, ...Object.values(b.cat)), hMax = Math.max(1, ...b.hours), top = b.top.slice(0, 5);
     const ring = (v, col, big, sub) => { const C = 2 * Math.PI * 34; return `<div class="ring"><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="34" fill="none" stroke="#EEE9F2" stroke-width="10"/><circle cx="42" cy="42" r="34" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(C * clamp(v, 0, 1)).toFixed(1)} ${C.toFixed(1)}"/></svg><div><b>${big}</b><p>${sub}</p></div></div>`; };
-    return `<div class="bz-h"><div><h2>Guten Tag, Erfurt.</h2><p>Hier ist dein Geschäft im Überblick.</p></div><span class="bz-flag">${ICON.info.replace('<svg', '<svg width="14" height="14"')}Demodaten · Beispielgeschäft</span></div>
+    return `<div class="bz-h"><div><h2>Guten Tag, Sömmerda.</h2><p>Hier ist dein Geschäft im Überblick.</p></div><span class="bz-flag">${ICON.info.replace('<svg', '<svg width="14" height="14"')}Demodaten · Beispielgeschäft</span></div>
       <div class="periods" role="group" aria-label="Zeitraum">${PERIODS.map(([id, l]) => `<button type="button" data-per="${id}" aria-pressed="${V.period === id}">${l}</button>`).join('')}</div>
       ${V.period === 'custom' ? `<div class="custom-range"><label>Von <input class="b-inp" type="date" id="crA" min="${iso(GEN.days - 1)}" max="${iso(0)}" value="${iso(R.b)}"></label><label>Bis <input class="b-inp" type="date" id="crB" min="${iso(GEN.days - 1)}" max="${iso(0)}" value="${iso(R.a)}"></label><span style="color:var(--b-mut)">${R.b - R.a + 1} Tage · Vergleich mit den ${R.b - R.a + 1} Tagen davor</span></div>` : ''}
       ${todayPanel(low)}
@@ -188,7 +188,7 @@ const Biz = (() => {
       <div><b style="font-size:.84rem">Verlauf</b><ul class="log" style="margin-top:6px">${o.history.slice().reverse().map((h) => `<li><b>${STATUS[h.s]}</b> · ${fmtT(h.t)}</li>`).join('')}</ul></div>`;
   }
   function checkCode(raw) {
-    let c = String(raw || '').trim().toUpperCase().replace(/\s/g, ''); if (/^\d{3,5}$/.test(c)) c = 'DOM-' + c; if (/^DOM\d/.test(c)) c = c.replace('DOM', 'DOM-');
+    let c = String(raw || '').trim().toUpperCase().replace(/\s/g, ''); if (/^\d{3,5}$/.test(c)) c = 'SD-' + c; if (/^SD\d/.test(c)) c = c.replace('SD', 'SD-');
     const o = S.orders.find((x) => x.code === c);
     if (!o) return { ok: false, msg: c ? 'Kein Auftrag mit dem Code ' + c + '.' : 'Bitte einen Code eingeben.' };
     const msg = { ready: '✓ ' + o.code + ' ist abholbereit · ' + o.name + ' · ' + eur(o.totals.total) + ' kassieren.', done: o.code + ' wurde bereits abgeholt.', cancelled: o.code + ' ist storniert – nicht ausgeben.', new: o.code + ' ist noch nicht angenommen.', accepted: o.code + ' ist angenommen, aber noch nicht vorbereitet.', preparing: o.code + ' ist noch in Vorbereitung.' }[o.status];
@@ -290,7 +290,7 @@ const Biz = (() => {
     const light = { '#D91E3A': '#FFD3DD', '#6236E8': '#E6DEFF', '#FFDC45': '#FFF3B8', '#3FBF5A': '#D6F5DD', '#FF8A5B': '#FFE0D2' }[color];
     const ill = cat === 'drinks' ? { type: 'can', c1: color, c2: '#FFFFFF', motif, label: lab } : cat === 'snacks' ? { type: 'bag', c1: color, c2: '#FFDC45', motif, label: lab } : { type: 'pouch', c1: color, c2: '#FFFFFF', gum: 'bears', g: [color, '#FFDC45', '#FFFFFF'], motif, label: lab };
     const id = 'x-' + Date.now().toString(36), n = S.custom.length;
-    S.custom.push({ id, name, category: cat, country, description: 'Neu im Sortiment am Dom.', priceInCents: pr, depositInCents: cat === 'drinks' ? 25 : 0, weight: cat === 'drinks' ? '330 ml' : '100 g', flavor: 'Neu', color: light, illustration: ill, stock, min, cost, isNew: !!fd.get('isNew'), isFeatured: false, tags: [], active: true, sku: 'DD-' + SKU_C[cat] + '-' + (201 + n) });
+    S.custom.push({ id, name, category: cat, country, description: 'Neu im Sortiment.', priceInCents: pr, depositInCents: cat === 'drinks' ? 25 : 0, weight: cat === 'drinks' ? '330 ml' : '100 g', flavor: 'Neu', color: light, illustration: ill, stock, min, cost, isNew: !!fd.get('isNew'), isFeatured: false, tags: [], active: true, sku: 'DD-' + SKU_C[cat] + '-' + (201 + n) });
     dirty(); addLog('Produkt angelegt: ' + name + ' · ' + eur(pr)); commit('stock', 'products');
     bzToast(name + ' ist jetzt im Shop.'); V.drawer = { type: 'prod', id }; render();
   }

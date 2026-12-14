@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SÖMMERDA DRINKS · Variante von DOM DROPS · Konfiguration
+   SÖMMERDA DRINKS · Konfiguration
    Alle Werte sind Pilotwerte bzw. Beispieldaten. Adresse, Öffnungszeiten,
    Preise, Sorten und Mengen vor dem Start mit dem Inhaber abgleichen.
    ========================================================================== */

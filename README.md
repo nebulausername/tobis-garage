@@ -43,15 +43,18 @@ Bilder sind beschriftete Illustrationen („Entwurf“), keine Fotos. Die Stando
 - **Akzentwörter** wie „Erfurt.“ oder „AM“ erscheinen im Chrom-Verlauf. Labels sind eisblau.
 - Alle Design-Tokens stehen am Anfang der Design-System-Schicht (`--grad`, `--glow`, Schriftgrößen).
 
-## DOM DROPS 3.6 · `DOM-DROPS-3.html` (eigenständiger Prototyp)
+## Sömmerda Drinks (früher DOM DROPS 3.6) · `DOM-DROPS-3.html` (eigenständiger Prototyp)
 
-Native wirkende, horizontal wischbare Mobile-App „DOM DROPS – Dein Mix. Dein Dom.“ als eine einzige Datei ohne externe Abhängigkeiten (Vanilla HTML/CSS/JS, Inline-SVG, eingebettete Schriften, `localStorage` mit In-Memory-Fallback). Erreichbar unter `/DOM-DROPS-3`; `/DOM-DROPS-2` liefert dieselbe Version aus.
+**Umbenannt:** Die App heißt jetzt „Sömmerda Drinks – Dein Mix. Dein Drink.“. Alle Erfurt- und Dom-Bezüge sind entfernt: Wortmarke, Tüte, Club-Karte, Händlerbereich, Texte, Seitentitel. Abholcodes beginnen mit `SD-`. Eine Adresse für Sömmerda ist nicht verifiziert. Darum zeigt die Standort-Ansicht nur „Adresse folgt“ und keinen Routen-Link. Der Speicherschlüssel ist neu (`sdrinks.v3`), die Demo startet also frisch. Die Dateinamen `DOM-DROPS-2/3.html` bleiben, damit bestehende Links funktionieren.
+
+
+Native wirkende, horizontal wischbare Mobile-App „Sömmerda Drinks – Dein Mix. Dein Drink.“ als eine einzige Datei ohne externe Abhängigkeiten (Vanilla HTML/CSS/JS, Inline-SVG, eingebettete Schriften, `localStorage` mit In-Memory-Fallback). Erreichbar unter `/DOM-DROPS-3`; `/DOM-DROPS-2` liefert dieselbe Version aus.
 
 - 5 Seiten per Fingerwisch (Richtungs-Lock, Velocity, Federphysik, unterbrechbar, elastische Ränder), schwebende Navigation mit mitlaufendem Indikator, Hash-Routen `#entdecken #shop #mix #club #profil #admin`, Pfeiltasten
 - Entdecken (Tüten-Szene), Shop (Suche, Chips, Filter, Sortierung, Favoriten, Plus→Mengenregler, Produktdetail mit View Transition), Mix Studio (Geschmack, Budget, sperren/tauschen/speichern), Club (holografische Karte mit Tilt/Flip, Stempel), Mein Bereich (aktive Abholkarte, Tracking, Storno, Nachbestellen)
 - Tüte & Checkout: Tüte → Abholung → Bestätigung → Abholkarte mit lokal erzeugtem QR-Code
 - Regeln: 10 % Abholrabatt ab 15 € Warenwert, Pfand 0,25 € nie rabattiert, Stempel ab 10 € erst nach bestätigter Abholung (max. einer pro Bestellung), Integer-Cent, Reservierung bis Abholung/Storno
-- DOM DROPS BUSINESS (`#admin` oder „Händler-Demo öffnen“): Übersicht mit Zeiträumen und Diagrammen, Bestellungen (Karten/Kanban/Tabelle, Code-Prüfung), Produkte & Lager, Kundenclub, Einstellungen, „Heute im Überblick“ und „Als Nächstes zu erledigen“ (klickbare Filter), FLIP-Statuswechsel
+- SÖMMERDA DRINKS BUSINESS (`#admin` oder „Händler-Demo öffnen“): Übersicht mit Zeiträumen und Diagrammen, Bestellungen (Karten/Kanban/Tabelle, Code-Prüfung), Produkte & Lager, Kundenclub, Einstellungen, „Heute im Überblick“ und „Als Nächstes zu erledigen“ (klickbare Filter), FLIP-Statuswechsel
 - Kennzahlen stammen aus einem reproduzierbar generierten Datensatz („Demodaten · Beispielgeschäft“), Öffnungszeiten sind Beispielwerte
 - Selbsttest in der Browser-Konsole: `DD.selfTest()`
 - 3.5: Swipe-Engine als Zustandsmaschine (IDLE/PENDING/DRAGGING/SETTLING/CANCELLED), Swipe-Hinweis auf Entdecken, Gutschein-Modell für die Club-Prämie (Erzeugung, Stempel, Feier und Einlösung getrennt; Storno behält die Prämie), Sechster-Stempel-Feier mit Canvas-Konfetti und Reduced-Motion-Variante, Prämienauswahl als eigene Warenkorbposition, Undo-Toasts, adaptive Qualitätsstufe (gemessen, nicht per User-Agent), Lazy-Rendering verdeckter Seiten
@@ -65,22 +68,21 @@ Alle Daten sind Beispieldaten. Es gibt keine Serververbindung, keine echte Zugri
 
 ## SÖMMERDA DRINKS · Abholpilot (Masterprompt V6) · `soemmerda.html`
 
-Eigene, konfigurierbare Variante für einen Laden in Sömmerda. Das Erfurt-Original (`DOM-DROPS-3.html`) bleibt unverändert. **Prototyp mit erfundenen Daten. Nicht als offiziellen Auftritt veröffentlichen.**
+Eigene, konfigurierbare Abholpilot-App für den Laden in Sömmerda. Die frühere Erfurt-App (`DOM-DROPS-3.html`) trägt jetzt ebenfalls den Namen Sömmerda Drinks. **Prototyp mit erfundenen Daten. Nicht als offiziellen Auftritt veröffentlichen.**
 
 | Link | Inhalt |
 |---|---|
 | `/soemmerda` | Kundenansicht: Entdecken · Shop · Punkte · Mein Club · Profil |
 | `/soemmerda/team` | Teambereich mit eigenem Link: Abholungen, Bestand, Kundenclub, Einstellungen |
-| `/soemmerda/pilot` | Pilot-Rechner (Abschnitt 11) mit 14-Tage-Protokoll, CSV und Druck |
 
 **Bauen und testen**
 
 ```bash
-node dom-drops-src/sd/build.mjs   # erzeugt soemmerda.html, soemmerda/team.html, soemmerda/pilot.html
+node dom-drops-src/sd/build.mjs   # erzeugt soemmerda.html und soemmerda/team.html
 node dom-drops-src/sd/test.mjs    # Logiktests ohne Browser (Preise, Zeitfenster, Punkte, Planung, Kasse)
 ```
 
-Quellen in `dom-drops-src/sd/`: `config.js` (alle Pilotwerte), `core.js` (Logik ohne Oberfläche, Uhr injizierbar, Europe/Berlin, Beträge in Cent), `ui.js` (gemeinsame Bausteine), `shop.*`, `team.*`, `pilot.*`. Die Seiten sind einzelne HTML-Dateien mit eingebetteten Schriften und laufen ohne Server. Die Teamprüfung braucht HTTPS oder `localhost`.
+Quellen in `dom-drops-src/sd/`: `config.js` (alle Pilotwerte), `core.js` (Logik ohne Oberfläche, Uhr injizierbar, Europe/Berlin, Beträge in Cent), `ui.js` (gemeinsame Bausteine), `shop.*`, `team.*`. Die Seiten sind einzelne HTML-Dateien mit eingebetteten Schriften und laufen ohne Server. Die Teamprüfung braucht HTTPS oder `localhost`.
 
 **Vorführung:** Kunde reserviert → Team nimmt an → packt → schließt an der Kasse mit Abholcode, Zahlungshaken, optionaler Bon-Nummer und Kurzumfrage ab → Punkt erscheint beim Kunden. Zwei Tabs im selben Browser teilen den Datenstand. In „Einstellungen“ springt die Demo-Uhr auf Tag 6, 7, 12, 21, 29, 30, 32, 45 oder 46 nach dem letzten Besuch. Links mit `?quelle=ig01` werden als Quelle gezählt, ohne Person.
 
@@ -98,4 +100,4 @@ Quellen in `dom-drops-src/sd/`: `config.js` (alle Pilotwerte), `core.js` (Logik 
 | Inhalte | Beispielöffnungszeiten, Adresse „folgt nach Freigabe“, gezeichnete Produktbilder | — | Adresse, Öffnungszeiten, Preise, Fotos, Zutaten und Allergene vom Inhaber |
 | Recht | Mustertexte aus V6 | — | Prüfung UWG §7, DSGVO, Preisangaben, JuSchG/TabakerzG (Vapes nur neutral, nicht online bestellbar) |
 
-**Laufende Kosten:** noch nicht ermittelt. Anfallen würden Hosting, Datenbank, E-Mail-Dienst, SMS je Nachricht, Domain und Betreuung. Die Werte im Pilot-Rechner (30 € Betreuung, 450 € Einrichtung, 10 € Sonstiges) sind Beispielwerte aus V6, keine Angebote.
+**Laufende Kosten:** noch nicht ermittelt. Anfallen würden Hosting, Datenbank, E-Mail-Dienst, SMS je Nachricht, Domain und Betreuung.

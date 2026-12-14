@@ -65,7 +65,7 @@ function renderCart() {
     if (CO.time && !D[CO.day].slots.includes(CO.time)) CO.time = null;
     if (!CO.name) CO.name = meName();
     const set = S.settings;
-    body.innerHTML = `<div class="co-sec"><h3>Abholort</h3><div class="store-card"><i>${ICON.store}</i><div><b>${esc(set.name)} · am Dom</b><small>${esc(set.address)}</small></div><button class="link" type="button" data-open-loc style="margin-left:auto">Karte</button></div></div>
+    body.innerHTML = `<div class="co-sec"><h3>Abholort</h3><div class="store-card"><i>${ICON.store}</i><div><b>${esc(set.name)}</b><small>${esc(set.address)}</small></div><button class="link" type="button" data-open-loc style="margin-left:auto">Details</button></div></div>
       <div class="co-sec"><h3>Tag</h3><div class="days" role="radiogroup" aria-label="Abholtag">${D.map((d, i) => `<button type="button" class="day" role="radio" data-day="${i}" aria-checked="${CO.day === i}"${d.slots.length ? '' : ' disabled'}>${d.name}<small>${esc(d.label)}${d.closed ? ' · geschlossen' : d.slots.length ? '' : ' · keine Zeiten mehr'}</small></button>`).join('')}</div></div>
       <div class="co-sec"><h3>Uhrzeit</h3>${D[CO.day].slots.length ? `<div class="slots" role="radiogroup" aria-label="Abholzeit">${D[CO.day].slots.map((s) => `<button type="button" class="slot" role="radio" data-slot="${s}" aria-checked="${CO.time === s}">${s}</button>`).join('')}</div>` : '<p class="no-slots">Keine Zeitfenster frei.</p>'}
         <small class="muted">Beispiel-Öffnungszeiten ${esc(set.hours)} · mind. ${set.prep} Min. Vorbereitung</small></div>
@@ -100,10 +100,10 @@ function ticketHTML(o) {
       <div><span>Betrag (vor Ort zahlen)</span><b>${eur(o.totals.total)}</b></div>
       <div><span>Abholort</span><b>${esc(S.settings.name)}<br>${esc(S.settings.address)}</b></div>
       <div><span>Produkte</span><b>${o.totals.items + (o.reward ? 1 : 0)}${o.reward ? ' · inkl. Prämie' : ''}</b></div></div>
-      <div class="qr">${QR.svg('DOM DROPS DEMO ' + o.code, 'QR-Code mit Abholcode ' + o.code)}<small>Demo-QR · ${esc(o.code)}</small></div></div>
+      <div class="qr">${QR.svg('SD DEMO ' + o.code, 'QR-Code mit Abholcode ' + o.code)}<small>Demo-QR · ${esc(o.code)}</small></div></div>
     <div class="ticket-cut" aria-hidden="true"></div>
     <ol class="track${canc ? ' cancel' : ''}" style="margin-top:16px">${TRACK.map((s, i) => `<li class="${!canc && (i < ti || o.status === 'done') ? 'done' : ''}${!canc && i === ti && o.status !== 'done' ? ' cur' : ''}">${s}<small>${hist(i) ? hist(i) + ' Uhr' : ''}</small></li>`).join('')}${canc ? '<li class="cur">Storniert</li>' : ''}</ol>
-    <div class="ticket-act"><a class="btn btn-sm" href="${ROUTE}" target="_blank" rel="noopener noreferrer">${ICON.route}Route öffnen</a>${['new', 'accepted', 'preparing'].includes(o.status) && o.cust === S.me ? `<button class="btn btn-sm btn-g" type="button" data-ocancel="${o.id}">Stornieren</button>` : ''}${o.status === 'done' || canc ? `<button class="btn btn-sm" type="button" data-reorder="${o.id}">${ICON.refresh}Erneut bestellen</button>` : ''}</div>
+    <div class="ticket-act">${['new', 'accepted', 'preparing'].includes(o.status) && o.cust === S.me ? `<button class="btn btn-sm btn-g" type="button" data-ocancel="${o.id}">Stornieren</button>` : ''}${o.status === 'done' || canc ? `<button class="btn btn-sm" type="button" data-reorder="${o.id}">${ICON.refresh}Erneut bestellen</button>` : ''}</div>
   </div>`;
 }
 function doReserve(btn) {
@@ -143,19 +143,18 @@ function renderFav() {
 /* ---------- Standort ---------- */
 function renderLoc() {
   const set = S.settings;
-  $('#locBody').innerHTML = `<div class="map"><svg viewBox="0 0 480 400" role="img" aria-label="Illustrierte Karte: DOM DROPS an der Marktstraße 5, nahe Domplatz"><rect width="480" height="400" fill="#FFF8EC"/>
-    <path d="M0 300C80 290 120 330 200 320S330 270 480 300V400H0Z" fill="#BDF5D0"/><path d="M-10 250C60 240 110 262 160 258" stroke="#BFE3FF" stroke-width="16" fill="none" stroke-linecap="round"/>
-    <g fill="#FFD9E6" stroke="#220E18" stroke-width="2"><rect x="250" y="70" width="90" height="70" rx="10"/><rect x="360" y="70" width="100" height="70" rx="10"/><rect x="250" y="250" width="90" height="70" rx="10"/><rect x="360" y="250" width="100" height="70" rx="10"/><rect x="380" y="150" width="80" height="80" rx="10"/></g>
-    <path d="M150 196H480" stroke="#fff" stroke-width="40"/><path d="M150 176H480M150 216H480" stroke="#220E18" stroke-width="2"/>
-    <path d="M350 60V340" stroke="#fff" stroke-width="18"/><path d="M341 60V176M359 60V176M341 216V340M359 216V340" stroke="#220E18" stroke-width="2"/>
-    <rect x="40" y="150" width="190" height="110" rx="18" fill="#FFF1C2" stroke="#220E18" stroke-width="2"/>
-    <text x="135" y="245" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="16" fill="#220E18" letter-spacing="1.5">DOMPLATZ</text>
-    <text x="300" y="200" font-family="Anton,Impact,sans-serif" font-size="13" fill="#220E18" opacity=".7" letter-spacing="1.4">MARKTSTRASSE</text>
-    ${ART.dom(48, 70, 1.25, '#220E18', '#FFF8EC')}</svg><span class="pin">${PIN}</span></div>
+  $('#locBody').innerHTML = `<div class="map"><svg viewBox="0 0 480 400" role="img" aria-label="Illustration: Sömmerda Drinks, Abholung im Laden"><rect width="480" height="400" fill="#FFF8EC"/>
+    <path d="M0 300C80 290 120 330 200 320S330 270 480 300V400H0Z" fill="#BDF5D0"/>
+    <g stroke="#220E18" stroke-width="2.4"><rect x="120" y="140" width="240" height="170" rx="14" fill="#FFD9E6"/><path d="M104 152L240 84L376 152Z" fill="#D91E3A" stroke-linejoin="round"/>
+    <rect x="150" y="238" width="64" height="72" rx="8" fill="#FFF8EC"/><rect x="246" y="240" width="88" height="50" rx="8" fill="#BFE3FF"/></g>
+    <rect x="146" y="190" width="188" height="34" rx="9" fill="#220E18"/>
+    <text x="240" y="215" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="20" fill="#FFF8EC" letter-spacing="1.4">SÖMMERDA DRINKS</text>
+    <circle cx="204" cy="276" r="4" fill="#220E18"/>
+    <text x="240" y="352" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="15" fill="#220E18" opacity=".7" letter-spacing="1.4">ADRESSE FOLGT</text></svg><span class="pin">${PIN}</span></div>
     <div class="facts">
       <div class="store-card"><i>${ICON.pin}</i><div><b>${esc(set.name)}</b><small>${esc(set.address)}</small></div></div>
+      <p class="adult">Adresse und Öffnungszeiten sind noch nicht bestätigt. Darum gibt es hier noch keinen Routen-Link.</p>
       <div class="store-card"><i>${ICON.clock}</i><div><b>${esc(set.hours)}</b><small>Beispiel-Öffnungszeiten · Abholung ${hm(set.open)}–${hm(set.close)} Uhr</small></div></div>
-      <a class="btn btn-p btn-wide" href="${ROUTE}" target="_blank" rel="noopener noreferrer">${ICON.route}Route in Karten öffnen</a>
       <p class="adult">Vape-Produkte (nur ab 18) werden ausschließlich bei Abholung nach Ausweiskontrolle ausgegeben.</p>
     </div>`;
 }
@@ -273,8 +272,8 @@ async function doReg(e) {
   celebrate('reg', b, null, first(name));
 }
 async function demoLogin(btn) {
-  let u = S.users.find((x) => x.email === 'demo@domdrops.example');
-  if (!u) { const salt = 'demo'; u = { id: 'u-demo', name: 'Darius', email: 'demo@domdrops.example', phone: '', salt, hash: await hash('domdrops-demo', salt), createdAt: Date.now() - 400 * DAY }; S.users.push(u); }
+  let u = S.users.find((x) => x.email === 'demo@soemmerda-drinks.example');
+  if (!u) { const salt = 'demo'; u = { id: 'u-demo', name: 'Darius', email: 'demo@soemmerda-drinks.example', phone: '', salt, hash: await hash('domdrops-demo', salt), createdAt: Date.now() - 400 * DAY }; S.users.push(u); }
   S.session = u.id; commit('user', 'club'); celebrate('login', btn, null, 'Darius');
 }
 function pwMeter() {

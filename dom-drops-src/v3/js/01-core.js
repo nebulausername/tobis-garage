@@ -1,5 +1,5 @@
 /* ==========================================================================
-   DOM DROPS 3.0 · Kern
+   SÖMMERDA DRINKS · Kern
    Hilfsfunktionen · Icons · Persistenz · zentraler State · Preise · Bestand
    Bestellungen · Club · Event-Bus
    ========================================================================== */
@@ -17,7 +17,6 @@ const first = (n) => String(n || '').trim().split(/\s+/)[0] || '';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const int = (v, d = 0) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? n : d; };
 const MAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
-const ROUTE = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent('Marktstraße 5, 99084 Erfurt');
 const CATL = { candy: 'Candy', drinks: 'Drinks', snacks: 'Snacks', vape: 'Vape · 18+' };
 const PAGES = ['entdecken', 'shop', 'mix', 'club', 'profil'];
 const PAGE_L = ['Entdecken', 'Shop', 'Mix Studio', 'Club', 'Mein Bereich'];
@@ -90,19 +89,20 @@ function icons(root = document) {
   $$('[data-i-after]', root).forEach((el) => { if (el.dataset.iDone) return; el.dataset.iDone = 1; el.insertAdjacentHTML('beforeend', ICON[el.dataset.iAfter] || ''); });
 }
 
-/* ---------- Wortmarke · DOM DROPS mit Candy-O und Stern ---------- */
+/* ---------- Wortmarke · SÖMMERDA DRINKS mit Candy-Ö und Stern ---------- */
 function wordmark(o = {}) {
   const fg = o.fg || '#220E18', id = ART.uid('wm');
-  return `<svg viewBox="0 0 212 46" role="img" aria-label="${o.label || 'DOM DROPS'}"><defs><radialGradient id="${id}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FF8BB0"/><stop offset=".45" stop-color="#FF3F6C"/><stop offset="1" stop-color="#C0122F"/></radialGradient></defs>
-    <g font-family="Anton,Impact,sans-serif" font-size="38" fill="${fg}">
-      <text x="1" y="40" textLength="20" lengthAdjust="spacingAndGlyphs">D</text>
-      <circle cx="37" cy="26" r="14.5" fill="url(#${id})" stroke="${fg}" stroke-width="2.4"/>
-      <path d="M37 16.2l2.6 5.8 6.3.6-4.8 4.2 1.4 6.2-5.5-3.3-5.5 3.3 1.4-6.2-4.8-4.2 6.3-.6z" fill="#FFDC45" stroke="${fg}" stroke-width="1.3" stroke-linejoin="round"/>
-      <path d="M28.5 18.5a12 12 0 0 1 6-4" stroke="#fff" stroke-width="2.4" stroke-linecap="round" fill="none" opacity=".7"/>
-      <text x="54" y="40" textLength="25" lengthAdjust="spacingAndGlyphs">M</text>
-      <text x="88" y="40" textLength="104" lengthAdjust="spacingAndGlyphs" fill="${o.acc || '#D91E3A'}">DROPS</text>
+  return `<svg viewBox="0 0 246 46" role="img" aria-label="${o.label || 'Sömmerda Drinks'}"><defs><radialGradient id="${id}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FF8BB0"/><stop offset=".45" stop-color="#FF3F6C"/><stop offset="1" stop-color="#C0122F"/></radialGradient></defs>
+    <g font-family="Anton,Impact,sans-serif" font-size="34" fill="${fg}">
+      <text x="1" y="41" textLength="17" lengthAdjust="spacingAndGlyphs">S</text>
+      <circle cx="33" cy="28" r="12.5" fill="url(#${id})" stroke="${fg}" stroke-width="2.2"/>
+      <circle cx="27.6" cy="7.6" r="2.7"/><circle cx="38.4" cy="7.6" r="2.7"/>
+      <path d="M33 19.6l2.2 5 5.4.5-4.1 3.6 1.2 5.3-4.7-2.8-4.7 2.8 1.2-5.3-4.1-3.6 5.4-.5z" fill="#FFDC45" stroke="${fg}" stroke-width="1.2" stroke-linejoin="round"/>
+      <path d="M25.8 21.4a10.4 10.4 0 0 1 5-3.4" stroke="#fff" stroke-width="2.2" stroke-linecap="round" fill="none" opacity=".7"/>
+      <text x="48" y="41" textLength="94" lengthAdjust="spacingAndGlyphs">MMERDA</text>
+      <text x="150" y="41" textLength="80" lengthAdjust="spacingAndGlyphs" fill="${o.acc || '#D91E3A'}">DRINKS</text>
     </g>
-    <path d="M203 3c.7 4.3 2.7 6.3 7 7-4.3.7-6.3 2.7-7 7-.7-4.3-2.7-6.3-7-7 4.3-.7 6.3-2.7 7-7z" fill="#FFDC45" stroke="${fg}" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
+    <path d="M237 3c.7 4.3 2.7 6.3 7 7-4.3.7-6.3 2.7-7 7-.7-4.3-2.7-6.3-7-7 4.3-.7 6.3-2.7 7-7z" fill="#FFDC45" stroke="${fg}" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
 }
 /* Candy-Swirl für den Mix-Button */
 const MIXSVG = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="#FFF8EC"/><path d="M20 20m-12 0a12 12 0 1 1 24 0 9 9 0 1 1-18 0 6 6 0 1 1 12 0 3 3 0 1 1-6 0" fill="none" stroke="#D91E3A" stroke-width="3.6" stroke-linecap="round"/><circle cx="20" cy="20" r="16" fill="none" stroke="#220E18" stroke-width="2.2"/><path d="M11 11.5a12 12 0 0 1 6-3.6" stroke="#fff" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>';
@@ -121,7 +121,7 @@ function stickerSVG(pct, thr) {
 /* ==========================================================================
    PERSISTENZ · LocalStorage mit In-Memory-Fallback
    ========================================================================== */
-const KEY = 'domdrops.v3', VERSION = 3;
+const KEY = 'sdrinks.v3', VERSION = 3;
 const Store = (() => {
   let ok = true; const mem = {};
   try { const k = '__dd_t'; localStorage.setItem(k, '1'); localStorage.removeItem(k); } catch (e) { ok = false; }
@@ -142,7 +142,7 @@ const base = (id) => ALLP.find((p) => p.id === id);
 const SEED_STOCK = { 'melon-soda': 24, 'honey-butter-chips': 6, 'korean-strawberry-soda': 9, 'wasabi-crunch': 7, 'sour-apple-cubes': 8 };
 const SKU_C = { candy: 'CA', drinks: 'DR', snacks: 'SN', vape: 'VP' };
 function defaultSettings() {
-  return { name: 'DOM DROPS', address: 'Marktstraße 5, 99084 Erfurt', hours: 'Mo–Sa 12–20 Uhr', open: 720, close: 1200, prep: 20, pct: 10, threshold: 1500, stampMin: 1000, stampsReq: 6, rewardMax: 300 };
+  return { name: 'Sömmerda Drinks', address: 'Sömmerda · genaue Adresse folgt', hours: 'Mo–Sa 12–20 Uhr', open: 720, close: 1200, prep: 20, pct: 10, threshold: 1500, stampMin: 1000, stampsReq: 6, rewardMax: 300 };
 }
 /* Uhrzeit "17:30" für heute in Europe/Berlin (Demo-Zeitstempel) */
 function berlin(d = new Date()) {
@@ -162,11 +162,11 @@ function seedOrders(set) {
     return { id: code, code, cust, name, lines, reward: null, totals, snap: { pct: set.pct, threshold: set.threshold }, pickup: { date: d, time, label: 'Heute ' + time }, status, history, createdAt: now - agoMin * 60000, stamp: status === 'done', src: 'seed' };
   };
   return [
-    mk('DOM-4827', 'c-darius', 'Darius', [['melon-soda', 1], ['sour-ribbons', 1], ['peach-rings', 1], ['corn-bites', 1], ['chili-crunch', 1]], 'preparing', '17:30', 34),
-    mk('DOM-4828', 'c-sophie', 'Sophie', [['melon-soda', 1], ['berry-clouds', 1], ['strawberry-twists', 1], ['honey-butter-chips', 1]], 'ready', '16:45', 52),
-    mk('DOM-4829', 'c-leon', 'Leon', [['melon-soda', 1], ['flaming-nachos', 1], ['blue-raspberry-gummies', 1], ['grape-pop', 2], ['corn-bites', 1], ['rainbow-candy', 1]], 'new', '18:00', 6),
-    mk('DOM-4830', 'c-mia', 'Mia', [['japanese-peach-soda', 1], ['watermelon-bites', 1], ['sweet-potato-crisps', 1]], 'done', '15:30', 140),
-    mk('DOM-4831', 'c-max', 'Max', [['bbq-monster-chips', 1], ['lemon-fizz', 2], ['sour-ribbons', 1], ['peach-rings', 1], ['wasabi-crunch', 1]], 'preparing', '17:15', 21)
+    mk('SD-4827', 'c-darius', 'Darius', [['melon-soda', 1], ['sour-ribbons', 1], ['peach-rings', 1], ['corn-bites', 1], ['chili-crunch', 1]], 'preparing', '17:30', 34),
+    mk('SD-4828', 'c-sophie', 'Sophie', [['melon-soda', 1], ['berry-clouds', 1], ['strawberry-twists', 1], ['honey-butter-chips', 1]], 'ready', '16:45', 52),
+    mk('SD-4829', 'c-leon', 'Leon', [['melon-soda', 1], ['flaming-nachos', 1], ['blue-raspberry-gummies', 1], ['grape-pop', 2], ['corn-bites', 1], ['rainbow-candy', 1]], 'new', '18:00', 6),
+    mk('SD-4830', 'c-mia', 'Mia', [['japanese-peach-soda', 1], ['watermelon-bites', 1], ['sweet-potato-crisps', 1]], 'done', '15:30', 140),
+    mk('SD-4831', 'c-max', 'Max', [['bbq-monster-chips', 1], ['lemon-fizz', 2], ['sour-ribbons', 1], ['peach-rings', 1], ['wasabi-crunch', 1]], 'preparing', '17:15', 21)
   ];
 }
 const NAMED = [
@@ -181,7 +181,7 @@ function defaults() {
   return {
     v: VERSION, settings: set, prod: {}, custom: [], cart: [], reward: null, favs: ['melon-soda', 'peach-rings'],
     orders: seedOrders(set), cust: NAMED.map((c) => Object.assign({ rewards: 0, log: [] }, c, { favs: c.favs.slice() })), cadj: {},
-    me: 'c-darius', mixes: [], searchHist: [], log: [], notifs: [{ id: 'n0', t: Date.now() - 6 * 60000, ic: 'receipt', txt: 'Neue Abholung · DOM-4829', sub: 'Leon · 7 Produkte', read: false }],
+    me: 'c-darius', mixes: [], searchHist: [], log: [], notifs: [{ id: 'n0', t: Date.now() - 6 * 60000, ic: 'receipt', txt: 'Neue Abholung · SD-4829', sub: 'Leon · 7 Produkte', read: false }],
     seq: 5841, users: [], session: null, votes: {}, pending: 0, demo: null,
     vouchers: [{ id: 'RW-SEED-MIA', cust: 'c-mia', src: 'seed', at: Date.now() - 86400000 * 3, status: 'available', item: null, order: null, celebrated: true }],
     ui: { hintSeen: false, page: 0, rm: false, notify: true, haptic: false, adult: false }
@@ -283,7 +283,7 @@ const totals = () => price(cartLines());
 const cartCount = () => S.cart.reduce((a, l) => a + l.qty, 0) + (S.reward ? 1 : 0);
 function progMsg(t, set = S.settings) {
   if (!t.items) return ['Deine Tüte ist noch leer.', 'Ab ' + eur(set.threshold) + ' Warenwert gibt’s ' + set.pct + ' % bei Abholung.'];
-  if (!set.pct) return ['Abholung am Dom – bezahlt wird im Laden.', ''];
+  if (!set.pct) return ['Abholung im Laden – bezahlt wird vor Ort.', ''];
   if (t.discount) return ['Du sparst heute ' + eur(t.discount) + '.', set.pct + ' % Abholrabatt aktiv · Pfand wird nicht rabattiert.'];
   return ['Noch ' + eur(set.threshold - (t.sub - (t.ex || 0))) + ' bis zu ' + set.pct + ' % Rabatt.', 'Rabatt gilt auf den Warenwert, nicht aufs Pfand.'];
 }
@@ -347,7 +347,7 @@ function notify(txt, sub, ic = 'receipt') { S.notifs.unshift({ id: 'n' + Date.no
    BESTELLUNGEN · Zustandsautomat, idempotent
    ========================================================================== */
 const order = (id) => S.orders.find((o) => o.id === id || o.code === id);
-function newCode() { let c; do { S.seq += 1; c = 'DOM-' + S.seq; } while (S.orders.some((o) => o.code === c)); return c; }
+function newCode() { let c; do { S.seq += 1; c = 'SD-' + S.seq; } while (S.orders.some((o) => o.code === c)); return c; }
 /* Reserviert Bestand und legt eine Bestellung an. Wirft bei ungültigem Zustand. */
 function placeOrder({ lines, reward, pickup, name, custId, src = 'shop', code }) {
   const clean = lines.map((l) => ({ id: l.id, qty: clamp(int(l.qty), 0, 99) })).filter((l) => l.qty > 0);

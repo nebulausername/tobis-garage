@@ -174,7 +174,7 @@ function rEnt() {
   <section class="sec" aria-label="So funktioniert's"><ol class="how"><li>Sorten aussuchen</li><li>Abholzeit wählen</li><li>Im Laden prüfen &amp; bezahlen</li></ol></section></div></div>
   ${news.length ? `<section class="sec" aria-labelledby="h-new"><div class="sec-h"><h2 id="h-new">Neu da</h2><a class="link" href="#shop" data-act="filNew">Alle neuen</a></div><div class="grid">${news.map(pcard).join('')}</div></section>` : ''}
   <section class="sec info2" aria-label="Weg und Öffnungszeiten">${wayCard()}${hoursCard()}</section>
-  <footer class="foot"><p><b>${esc(S.name)}</b> · ${esc(S.handle)} · Demo-Variante auf Basis von DOM DROPS. Kein offizieller Auftritt.</p><p>Impressum und Datenschutzhinweise ergänzt der Betreiber vor einer Veröffentlichung. <button class="link" type="button" data-act="terms" style="min-height:32px">Teilnahmebedingungen Punkte</button></p></footer>`;
+  <footer class="foot"><p><b>${esc(S.name)}</b> · ${esc(S.handle)} · Demo-Prototyp. Kein offizieller Auftritt.</p><p>Impressum und Datenschutzhinweise ergänzt der Betreiber vor einer Veröffentlichung. <button class="link" type="button" data-act="terms" style="min-height:32px">Teilnahmebedingungen Punkte</button></p></footer>`;
 }
 function heroStatus(o) {
   const i = ['requested', 'preparing', 'ready', 'done'].indexOf(o.state), ready = o.state === 'ready';

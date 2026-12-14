@@ -361,7 +361,7 @@ select.input{appearance:auto}
 
 <script>
 /* ==========================================================================
-   3b · SVG-KOMPONENTEN · Dosen, Chipstüten, Süßigkeiten-Beutel, Tüte, Dom
+   3b · SVG-KOMPONENTEN · Dosen, Chipstüten, Süßigkeiten-Beutel, Tüte
    Alle IDs pro Instanz eindeutig (uid), gemeinsame Licht-Verläufe in #ddDefs.
    ========================================================================== */
 const ART = (() => {
@@ -430,7 +430,7 @@ const ART = (() => {
       ${motif(I.motif, 30, 76, 1.05)}
       <text x="30" y="${121 + fs1 * .2}" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="${fs1.toFixed(1)}" fill="${ink}" letter-spacing=".3">${esc(w1)}</text>
       <text x="30" y="${133 + fs1 * .2}" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="${fs2.toFixed(1)}" fill="${ink}" letter-spacing="1.6" opacity=".9">${esc(w2)}</text>
-      <text x="30" y="42" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="6.2" fill="${ink}" letter-spacing="1.2" opacity=".85">DOM DROPS</text>
+      <text x="30" y="42" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="6.2" fill="${ink}" letter-spacing="1.2" opacity=".85">SÖMMERDA</text>
       <path d="M8 148h44" stroke="${ink}" stroke-width=".8" opacity=".35"/>
       <text x="30" y="156" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700" font-size="4.4" fill="${ink}" opacity=".7">${esc(p.weight)}</text>
     </g>`;
@@ -464,7 +464,7 @@ const ART = (() => {
         <circle cx="70" cy="80" r="26" fill="#fff" opacity=".22"/>
         ${motif(I.motif, 70, 80, 1.55)}
         <rect x="46" y="34" width="48" height="13" rx="6.5" fill="${ink}" opacity=".95"/>
-        <text x="70" y="43.6" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="8" fill="${I.c1}" letter-spacing="1">DOM DROPS</text>
+        <text x="70" y="43.6" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="8" fill="${I.c1}" letter-spacing="1">SÖMMERDA</text>
         <text x="70" y="${124 + fs1 * .2}" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="${fs1.toFixed(1)}" fill="${ink}" stroke="${I.stroke || 'none'}" stroke-width=".6">${esc(w1)}</text>
         <text x="70" y="${140 + fs2 * .2}" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="${fs2.toFixed(1)}" fill="${ink}" opacity=".92">${esc(w2)}</text>
         <rect x="14" y="20" width="112" height="140" fill="url(#ddPuff)"/>
@@ -490,7 +490,7 @@ const ART = (() => {
         <path d="M26 140C50 132 86 150 114 138V170H26Z" fill="${I.c2}" opacity=".9"/>
         <rect x="26" y="16" width="88" height="15" fill="#000" opacity=".12"/>
         <path d="M30 31H110" stroke="#000" stroke-opacity=".25" stroke-width="1" stroke-dasharray="2 2"/>
-        <text x="70" y="44" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="6.6" fill="${ink}" letter-spacing="1.4">DOM DROPS</text>
+        <text x="70" y="44" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="6.6" fill="${ink}" letter-spacing="1.4">SÖMMERDA</text>
         <text x="70" y="${y1.toFixed(1)}" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="${fs1.toFixed(1)}" fill="${ink}">${esc(w1)}</text>
         <text x="70" y="${y2.toFixed(1)}" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="${fs2.toFixed(1)}" fill="${ink}" opacity=".9">${esc(w2)}</text>
         <rect x="42" y="74" width="56" height="58" rx="22" fill="#fff"/>
@@ -561,9 +561,9 @@ const ART = (() => {
       <path d="M20 150L180 150" stroke="#000" stroke-opacity=".07" stroke-width="1.2"/>
       <path d="M100 84V194" stroke="#000" stroke-opacity=".05" stroke-width="1"/>
       <rect x="44" y="104" width="112" height="58" rx="10" fill="${o.panel || '#FFF8EC'}" opacity=".96" transform="rotate(-2 100 133)"/>
-      ${dom(70, 103, .74, '#220E18', o.panel || '#FFF8EC')}
-      <text x="100" y="${big ? 158 : 157}" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="20" fill="#D91E3A" transform="rotate(-2 100 150)" letter-spacing=".6">DOM DROPS</text>
-      ${big ? '<text x="100" y="180" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="6.4" fill="#220E18" letter-spacing="2.4" opacity=".7">DEIN MIX · DEIN DOM · ERFURT</text>' : ''}
+      <path d="M100 109l3.4 7.6 8.3.8-6.2 5.6 1.8 8.1-7.3-4.2-7.3 4.2 1.8-8.1-6.2-5.6 8.3-.8z" fill="#FFDC45" stroke="#220E18" stroke-width="1.8" stroke-linejoin="round" transform="rotate(-2 100 133)"/>
+      <text x="100" y="${big ? 158 : 157}" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="20" fill="#D91E3A" transform="rotate(-2 100 150)" letter-spacing=".6">SÖMMERDA</text>
+      ${big ? '<text x="100" y="180" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="6.4" fill="#220E18" letter-spacing="2.4" opacity=".7">DEIN MIX · DEIN DRINK</text>' : ''}
       <path d="M34 186l4-6 4 6M150 186l4-6 4 6" stroke="#220E18" stroke-opacity=".2" fill="none"/>
     </svg>`;
   }
@@ -571,14 +571,14 @@ const ART = (() => {
   /* ---------- Logo · Wortmarke ---------- */
   function logo(o = {}) {
     const f = o.fg || '#FFF8EC', b = o.bg || '#D91E3A';
-    return `<svg viewBox="0 0 168 50" role="img" aria-label="DOM DROPS"><g transform="rotate(-3 84 25)"><rect x="3" y="7" width="162" height="38" rx="11" fill="${o.shadow || '#220E18'}"/><rect x="1" y="3" width="162" height="38" rx="11" fill="${b}"/>
-      <text x="82" y="34" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="27" fill="${f}" letter-spacing="1.2">DOM DROPS</text>
+    return `<svg viewBox="0 0 168 50" role="img" aria-label="Sömmerda Drinks"><g transform="rotate(-3 84 25)"><rect x="3" y="7" width="162" height="38" rx="11" fill="${o.shadow || '#220E18'}"/><rect x="1" y="3" width="162" height="38" rx="11" fill="${b}"/>
+      <text x="82" y="34" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="27" fill="${f}" letter-spacing=".8" textLength="132" lengthAdjust="spacingAndGlyphs">SÖMMERDA</text>
       <path d="M152 -2l2.2 5 5.3.5-4 3.6 1.2 5.2-4.7-2.8-4.7 2.8 1.2-5.2-4-3.6 5.3-.5z" fill="#FFDC45" stroke="#220E18" stroke-width="1.4" stroke-linejoin="round"/></g></svg>`;
   }
 
   /* ---------- Stempelabdruck ---------- */
   function stampMark(col) {
-    return `<svg viewBox="0 0 60 60" aria-hidden="true"><g fill="none" stroke="${col}" stroke-width="2.4"><circle cx="30" cy="30" r="25" stroke-dasharray="3 2.2"/><circle cx="30" cy="30" r="19"/></g><path d="M30 17l3.4 7.6 8.3.8-6.2 5.6 1.8 8.1L30 34.9l-7.3 4.2 1.8-8.1-6.2-5.6 8.3-.8z" fill="${col}"/><text x="30" y="51" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="6" fill="${col}" letter-spacing="1">DROPS</text></svg>`;
+    return `<svg viewBox="0 0 60 60" aria-hidden="true"><g fill="none" stroke="${col}" stroke-width="2.4"><circle cx="30" cy="30" r="25" stroke-dasharray="3 2.2"/><circle cx="30" cy="30" r="19"/></g><path d="M30 17l3.4 7.6 8.3.8-6.2 5.6 1.8 8.1L30 34.9l-7.3 4.2 1.8-8.1-6.2-5.6 8.3-.8z" fill="${col}"/><text x="30" y="51" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="6" fill="${col}" letter-spacing="1">DRINKS</text></svg>`;
   }
 
   /* ---------- Rabatt-Sticker ---------- */
@@ -778,7 +778,7 @@ const QR = (() => {
 
 ;
 /* ==========================================================================
-   SÖMMERDA DRINKS · Variante von DOM DROPS · Konfiguration
+   SÖMMERDA DRINKS · Konfiguration
    Alle Werte sind Pilotwerte bzw. Beispieldaten. Adresse, Öffnungszeiten,
    Preise, Sorten und Mengen vor dem Start mit dem Inhaber abgleichen.
    ========================================================================== */
@@ -1877,7 +1877,6 @@ function rSetup() {
     <div id="srcErr" aria-live="polite"></div><button class="btn btn-g btn-s" type="button" data-act="srcAdd">${ic('plus')}Quelle anlegen</button>
     <p class="small"><b>Umfrage an der Kasse</b> · ${plural(sv.length, 'Antwort', 'Antworten')}</p>
     <p class="small muted">Erster Besuch: ja ${cnt('first', 'ja')} · nein ${cnt('first', 'nein')}<br>Auch ohne Reservierung gekommen: ja ${cnt('walk', 'ja')} · nein ${cnt('walk', 'nein')} · weiß nicht ${cnt('walk', 'weiß nicht')}</p></section>
-  <section class="card" aria-labelledby="s4"><h3 id="s4">Pilot-Rechner</h3><p class="small muted">Lohnt sich der Abholpilot? Formel, Schwelle, Gegenmaßnahmen und 14-Tage-Protokoll.</p><a class="btn btn-v" href="pilot">${ic('chart')}Rechner öffnen</a></section>
   <section class="card" aria-labelledby="s5"><h3 id="s5">Protokoll</h3><div class="audit">${db.audit.slice(0, 30).map((a) => `<div><span>${T.dateL(a.ts)} ${T.hm(a.ts)}</span><span><b>${esc(a.role)}</b> · ${esc(a.action)}${a.note ? ' · ' + esc(a.note) : ''}</span></div>`).join('') || '<p class="small muted">Noch keine Einträge.</p>'}</div></section>
   <section class="card" aria-labelledby="s6"><h3 id="s6">Demo zurücksetzen</h3><p class="small muted">Legt Bestand, Bestellungen, Testkonten und Demo-Uhr neu an. Fehlversuche am Teamzugang bleiben gespeichert.</p><button class="btn btn-r" type="button" data-act="reset">${ic('rotate')}Zurücksetzen</button></section>
   </div>`;

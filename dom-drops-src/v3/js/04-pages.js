@@ -200,14 +200,14 @@ function nameMix(L) {
   const ps = L.map((l) => prod(l.id)).filter(Boolean), n = ps.length || 1;
   const c = (f) => ps.filter(f).length / n;
   if (MX.fl.includes('sour') && c((p) => (p.tags || []).includes('sour')) >= .5) return ['Sour Attack', 'Sauer bis zum letzten Biss'];
-  if (MX.fl.includes('spicy') && c((p) => (p.tags || []).includes('spicy')) >= .5) return ['Hot Stuff', 'Scharf, schärfer, Dom'];
+  if (MX.fl.includes('spicy') && c((p) => (p.tags || []).includes('spicy')) >= .5) return ['Hot Stuff', 'Scharf, schärfer, am schärfsten'];
   if (c((p) => p.country === 'Japan') >= .4) return ['Tokyo Nights', 'Neon-Snacks aus Japan'];
   if (c((p) => p.country === 'Südkorea') >= .4) return ['Seoul Food', 'K-Snacks mit Wumms'];
   if (c((p) => p.country === 'USA') >= .55) return ['American Dream', 'Der Klassiker-Mix aus den USA'];
   if (new Set(ps.map((p) => p.country)).size >= 4) return ['Globetrotter', ps.length + ' Snacks, ' + new Set(ps.map((p) => p.country)).size + ' Länder'];
   if (c((p) => p.category === 'snacks') >= .5) return ['Crunch Club', 'Knusprig, würzig, laut'];
   if (MX.fl.length === 1 && MX.fl[0] === 'sweet') return ['Sweet Escape', 'Zuckerwatte-Laune'];
-  return ['Erfurt Special', 'Einmal quer durchs Regal am Dom'];
+  return ['Sömmerda Special', 'Einmal quer durchs ganze Regal'];
 }
 /* Greedy mit Bewertung: Geschmackstreffer, Abwechslung bei Kategorie & Herkunft, etwas Zufall. */
 function buildMix() {
@@ -288,7 +288,7 @@ function renderMix(quiet) {
 }
 async function shareMix() {
   const L = mixLines(); if (!L.length) return;
-  const text = `Mein DOM DROPS Mix „${MX.name}“: ${L.map((l) => l.qty + '× ' + l.name).join(', ')} – ${eur(mixTot().total)} inkl. Pfand.`;
+  const text = `Mein Sömmerda Drinks Mix „${MX.name}“: ${L.map((l) => l.qty + '× ' + l.name).join(', ')} – ${eur(mixTot().total)} inkl. Pfand.`;
   try {
     if (navigator.share) { await navigator.share({ title: MX.name, text }); return; }
     await navigator.clipboard.writeText(text); toast('Mix kopiert – jetzt einfügen und teilen.', 'save');
@@ -303,7 +303,7 @@ function renderSaved() {
 const ROTS = [-12, 8, -5, 14, -9, 6, -3, 11, -7, 4, -10, 9];
 function cardFront(m) {
   const req = S.settings.stampsReq;
-  return `<div class="f-top">${wordmark({ fg: '#FFF8EC', acc: '#FFDC45', label: 'DOM DROPS Club' })}<span class="f-tag">CLUB MEMBER<br>ERFURT · AM DOM</span></div>
+  return `<div class="f-top">${wordmark({ fg: '#FFF8EC', acc: '#FFDC45', label: 'Sömmerda Drinks Club' })}<span class="f-tag">CLUB MEMBER<br>SÖMMERDA</span></div>
     <div class="stamps" style="grid-template-columns:repeat(${Math.min(req, 6)},1fr)">${Array.from({ length: req }, (_, i) => { const on = i < m.stamps, last = i === req - 1; return `<span class="st${on ? ' on' : ''}${last && !on ? ' gift' : ''}" style="--rot:${ROTS[i]}deg">${ART.stampMark('#FFDC45')}${last && !on ? ICON.gift.replace('<svg', '<svg class="g"') : '<span>' + (i + 1) + '</span>'}</span>`; }).join('')}</div>
     <div class="f-bot"><div><small>Mitglied</small><b>${esc(meName())} · ${esc(m.no)}</b></div><span class="f-prog">${m.stamps}/${req}</span></div>`;
 }
@@ -311,7 +311,7 @@ function cardBack(m) {
   const set = S.settings;
   return `<div style="display:grid;gap:8px;align-content:start;position:relative;z-index:1"><span class="f-k">So funktioniert’s</span>
     <ul><li><b>1 Stempel</b> pro abgeholter Bestellung ab ${eur(set.stampMin)} Warenwert</li><li><b>${set.stampsReq} Stempel</b> = Gratis-Snack bis ${eur(set.rewardMax)}</li><li><b>${set.pct} %</b> bei Abholung ab ${eur(set.threshold)}</li><li>Status: <b>${m.stamps >= set.stampsReq ? 'Prämie bereit' : 'Aktiv · ' + m.stamps + '/' + set.stampsReq}</b></li></ul></div>
-    <div class="qrbox">${QR.svg('DOM DROPS CLUB ' + m.no, 'Kundencode ' + m.no)}</div>
+    <div class="qrbox">${QR.svg('SD CLUB ' + m.no, 'Kundencode ' + m.no)}</div>
     <div style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:end;position:relative;z-index:1"><span class="f-k" style="color:var(--ink)">Kundencode<br><b style="font-size:.9rem;letter-spacing:.12em">${esc(m.no)}</b></span><span style="font-size:.6rem;font-weight:700;opacity:.6">Demo-Karte · nur lokal</span></div>`;
 }
 let shownStamps = null;
@@ -323,7 +323,7 @@ function renderClub() {
   $('#cprog').innerHTML = `<b>${left ? 'Noch ' + left + ' Stempel bis zu deinem Gratis-Snack.' : 'Dein Gratis-Snack ist bereit!'}</b><div class="dots" aria-hidden="true">${Array.from({ length: req }, (_, i) => `<i class="${i < m.stamps ? 'on' : ''}"></i>`).join('')}</div><span style="font-size:.78rem;opacity:.7">Stempel gibt’s erst nach bestätigter Abholung – einer pro Bestellung.</span>`;
   const rs = rewardState(), rw = $('#reward');
   rw.hidden = !rs.full;
-  if (rs.full) rw.innerHTML = `<div class="voucher vc-club"><div class="vc-l"><span class="vc-k">DOM DROPS Reward · ${esc(rs.voucher.id)}</span><b>Gratis-Snack bereit</b><small>bis ${eur(S.settings.rewardMax)} · wird erst bei bestätigter Abholung verbraucht</small></div><div class="vc-r" aria-hidden="true">${SPARK4}<span>${req}/${req}</span></div></div>
+  if (rs.full) rw.innerHTML = `<div class="voucher vc-club"><div class="vc-l"><span class="vc-k">Sömmerda Drinks Reward · ${esc(rs.voucher.id)}</span><b>Gratis-Snack bereit</b><small>bis ${eur(S.settings.rewardMax)} · wird erst bei bestätigter Abholung verbraucht</small></div><div class="vc-r" aria-hidden="true">${SPARK4}<span>${req}/${req}</span></div></div>
     ${rs.chosen ? `<div class="rw-chosen"><span class="rw-chosen-art">${ART.product(rs.chosen, { plain: true })}</span><span><b>${esc(rs.chosen.name)}</b><small>gratis in deiner Tüte · regulär ${eur(rs.chosen.priceInCents)}</small></span><button class="btn btn-sm btn-g-l" type="button" data-rw-open>Ändern</button></div><button class="btn btn-k btn-sm" type="button" data-bag style="justify-self:start">${ICON.bag}Zur Tüte</button>` : `<button class="btn btn-y" type="button" data-rw-open>${ICON.gift}Gratis-Snack auswählen</button>`}`;
   const set = S.settings;
   $('#benefits').innerHTML = [['tag', set.pct + ' % bei Abholung', 'ab ' + eur(set.threshold) + ' Warenwert · Pfand ausgenommen'], ['star', 'Stempel sammeln', '1 pro Abholung ab ' + eur(set.stampMin)], ['gift', 'Gratis-Snack', 'nach ' + set.stampsReq + ' Stempeln · bis ' + eur(set.rewardMax)], ['sparkle', 'Neuheiten zuerst', 'Wunschprodukt der Woche mitbestimmen']].map(([i, b, s]) => `<div class="ben"><i>${ICON[i]}</i><span><b>${b}</b><small>${s}</small></span></div>`).join('');
@@ -384,7 +384,7 @@ function renderMe() {
   const saved = done.reduce((a, o) => a + o.totals.discount, 0), favs = S.favs.map(prod).filter(Boolean);
   const set = S.settings;
   $('#meBody').innerHTML = `
-    <div class="me-head"><span class="me-av" aria-hidden="true">${esc((meName()[0] || 'D').toUpperCase())}</span><div><h1>Hallo, ${esc(meName())}!</h1><p><span class="badge">${ICON.star.replace('<svg', '<svg width="12" height="12"')}DOM DROPS Club-Mitglied</span><span>Nr. ${esc(m.no)}</span>${u ? '' : '<span>· Demo-Profil</span>'}</p></div></div>
+    <div class="me-head"><span class="me-av" aria-hidden="true">${esc((meName()[0] || 'D').toUpperCase())}</span><div><h1>Hallo, ${esc(meName())}!</h1><p><span class="badge">${ICON.star.replace('<svg', '<svg width="12" height="12"')}Sömmerda Drinks Club-Mitglied</span><span>Nr. ${esc(m.no)}</span>${u ? '' : '<span>· Demo-Profil</span>'}</p></div></div>
     <div class="me-grid">
       <div style="display:grid;gap:14px">
         <section class="card" aria-labelledby="hTk"><h2 id="hTk">Aktive Abholung ${act ? '<span class="status-pill s-' + act.status + '">' + STATUS[act.status] + '</span>' : ''}</h2>${act ? tkHTML(act) : `<div class="emp">Gerade keine offene Abholung.<button class="btn btn-sm btn-p" type="button" data-go="shop">Tüte packen</button></div>`}</section>
@@ -395,7 +395,7 @@ function renderMe() {
           <div class="mlist" style="margin-top:10px"><button class="mrow2" type="button" data-go="club"><i>${ICON.card}</i><span><b>Stempelkarte</b><small>${m.stamps >= set.stampsReq ? 'Prämie bereit – jetzt auswählen' : 'Noch ' + (set.stampsReq - m.stamps) + ' bis zum Gratis-Snack'}</small></span>${ICON.chevR}</button>
           <button class="mrow2" type="button" id="meFavs"><i>${ICON.heart}</i><span><b>Favoriten</b><small>${favs.length ? favs.map((p) => p.name).slice(0, 3).join(', ') : 'Noch keine – tippe im Shop aufs Herz'}</small></span>${ICON.chevR}</button>
           <button class="mrow2" type="button" data-go="mix"><i>${ICON.save}</i><span><b>Gespeicherte Mixe</b><small>${S.mixes.length ? S.mixes.map((x) => x.name).slice(0, 2).join(', ') : 'Im Mix Studio speichern'}</small></span>${ICON.chevR}</button>
-          <button class="mrow2" type="button" data-open-loc><i>${ICON.pin}</i><span><b>Standort &amp; Route</b><small>${esc(set.address)}</small></span>${ICON.chevR}</button></div></section>
+          <button class="mrow2" type="button" data-open-loc><i>${ICON.pin}</i><span><b>Standort &amp; Infos</b><small>${esc(set.address)}</small></span>${ICON.chevR}</button></div></section>
         <section class="card" aria-labelledby="hSet"><h2 id="hSet">Einstellungen</h2><div class="mlist">
           <div class="mrow2"><i>${ICON.sparkle}</i><span><b>Weniger Bewegung</b><small>Animationen reduzieren</small></span><button class="tgl" type="button" role="switch" data-uset="rm" aria-checked="${!!S.ui.rm}" aria-label="Weniger Bewegung"></button></div>
           <div class="mrow2"><i>${ICON.star}</i><span><b>Haptisches Feedback</b><small>Kurzes Vibrieren beim Stempel – nur wenn dein Gerät es kann</small></span><button class="tgl" type="button" role="switch" data-uset="haptic" aria-checked="${!!S.ui.haptic}" aria-label="Haptisches Feedback"></button></div>

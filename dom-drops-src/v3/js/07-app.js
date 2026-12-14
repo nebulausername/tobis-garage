@@ -254,7 +254,7 @@ async function runScenario(k) {
     if (k === 'R') { if (restoreDemo(false)) toast('Demo-Daten zurückgesetzt.', 'refresh'); else { scBusy = false; askReset(); return; } }
     if (k === 'X') { if (Biz.isOpen()) { Biz.close(); await wait(400); } Reward.play({ replay: true }); }
     if (k === '1') {
-      const o = placeOrder({ lines: [{ id: 'melon-soda', qty: 2 }, { id: 'sour-ribbons', qty: 1 }, { id: 'berry-clouds', qty: 1 }, { id: 'chili-crunch', qty: 1 }], pickup: nextSlot(), name: 'Jonas', custId: 'g-1004', src: 'pres', code: order('DOM-5842') ? undefined : 'DOM-5842' });
+      const o = placeOrder({ lines: [{ id: 'melon-soda', qty: 2 }, { id: 'sour-ribbons', qty: 1 }, { id: 'berry-clouds', qty: 1 }, { id: 'chili-crunch', qty: 1 }], pickup: nextSlot(), name: 'Jonas', custId: 'g-1004', src: 'pres', code: order('SD-5842') ? undefined : 'SD-5842' });
       commit('orders', 'stock'); Biz.open(); Biz.V.of = 'open'; Biz.V.ov = 'cards'; Biz.V.hit = o.id; Biz.go('orders'); Biz.V.hit = o.id; Biz.render();
       await wait(350); Biz.toast('Neue Abholung · ' + o.code, 'bell'); const el = $('#oc-' + o.id); if (el) { el.classList.add('flash'); el.scrollIntoView({ block: 'center', behavior: RM() ? 'auto' : 'smooth' }); }
     }
@@ -336,7 +336,7 @@ function selfTest() {
     ok('15,00 € Warenwert: 1,50 € Rabatt', price([{ qty: 1, price: 1500, dep: 0 }]).discount === 150);
     const t = price([{ qty: 5, price: 300, dep: 25 }]); ok('Pfand wird nicht rabattiert', t.discount === 150 && t.dep === 125 && t.total === 1475);
     ok('Rundung kaufmännisch in Cent', price([{ qty: 1, price: 1505, dep: 0 }]).discount === 151 && price([{ qty: 1, price: 1504, dep: 0 }]).discount === 150);
-    ok('DOM-4827 = 14,42 € · 5 Produkte', order('DOM-4827').totals.total === 1442 && order('DOM-4827').totals.items === 5);
+    ok('SD-4827 = 14,42 € · 5 Produkte', order('SD-4827').totals.total === 1442 && order('SD-4827').totals.items === 5);
     const ms = prod('melon-soda'); ok('Melon Soda: 24 / 3 reserviert / 21 verfügbar / Min 10', ms.stock === 24 && reserved('melon-soda') === 3 && avail('melon-soda') === 21 && ms.min === 10);
     ok('4 Produkte am Mindestbestand', lowList().length === 4, lowList().map((p) => p.id).join());
     const a0 = avail('peach-rings');
@@ -378,7 +378,7 @@ function selfTest() {
     ['accepted', 'preparing', 'ready', 'done'].forEach((s) => setStatus(o4.id, s));
     ok('Prämie eingelöst → Karte neu + Stempel', dz.stamps === 1 && o4.rewardUsed && vs()[0].status === 'redeemed');
     let thr3 = false; try { placeOrder({ lines: [{ id: 'chili-crunch', qty: 1 }], reward: 'peach-rings', pickup: pk, name: 'Darius', custId: 'c-darius' }); } catch (e) { thr3 = true; } ok('Eingelöster Gutschein nicht erneut nutzbar', thr3);
-    S.settings.pct = 20; ok('Reservierungen behalten ihre Preise', order('DOM-4827').totals.total === 1442);
+    S.settings.pct = 20; ok('Reservierungen behalten ihre Preise', order('SD-4827').totals.total === 1442);
     ok('Neue Rabattstufe wirkt auf neue Warenkörbe', price([{ qty: 1, price: 2000, dep: 0 }]).discount === 400);
     S.settings.pct = 10;
     MX.fl = ['sour']; MX.budget = 1000; MX.lines = []; buildMix(); ok('Mix bleibt im Budget (10 €)', mixLines().length > 0 && mixTot().total <= 1000, eur(mixTot().total));
@@ -393,7 +393,7 @@ function selfTest() {
     ok('KPI Umsatz ≈ 12.480 €', near(k.revenue, 1248000, .06), eur(k.revenue)); ok('KPI Bestellungen ≈ 684', near(k.orders, 684, .06), k.orders);
     ok('KPI Ø Warenkorb ≈ 18,25 €', near(k.avg, 1825, .05), eur(k.avg)); ok('KPI Wiederkehrende ≈ 38 %', near(k.returning, .38, .12), (k.returning * 100).toFixed(1));
     ok('KPI Club-Mitglieder = 327', k.members === 327, k.members); ok('KPI Stempel ≈ 512', near(k.stamps, 512, .08), k.stamps); ok('KPI Prämien ≈ 48', near(k.rewards, 48, .2), k.rewards);
-    ok('Code-Prüfung', Biz.checkCode('4828').ok && !Biz.checkCode('DOM-4829').ok && !Biz.checkCode('DOM-0000').o);
+    ok('Code-Prüfung', Biz.checkCode('4828').ok && !Biz.checkCode('SD-4829').ok && !Biz.checkCode('SD-0000').o);
   } catch (e) { ok('Ausnahme: ' + e.message, false); }
   finally { S = JSON.parse(snap); Object.assign(MX, JSON.parse(mxSnap)); sandbox = wasSb; dirty(); invalidateCust(); }
   return res;
