@@ -532,10 +532,11 @@ function init() {
   initRouter();
   requestAnimationFrame(() => requestAnimationFrame(() => { $('#app').classList.add('ready'); Hint.init(); if (window.__sdReady) window.__sdReady(); }));
   if (document.readyState === 'complete') ric(PWA.reg); else addEventListener('load', () => ric(PWA.reg), { once: true });
+  XMAS.init();
   setTimeout(() => FX.probe(), 1400);
   setTimeout(() => Reward.checkDue(), 1800);
   if (!Store.ok()) setTimeout(() => toast('Speicher nicht verfügbar – die Demo läuft nur in diesem Tab.', 'info'), 900);
   save();
-  window.DD = { ai: { forecast, backtest, parseCmd, churnScore, churnOf, anomaly, revenueCheck, matchProd }, get S() { return S; }, price, totals, products, prod, avail, reserved, lowList, placeOrder, setStatus, go: (i, o) => Pager.go(i, o), page: () => Pager.cur(), pos: () => Pager.pos(), busy: () => Pager.busy(), selfTest, kpis: (p, c) => kpis(range(p, c)), checkCode: (c) => Biz.checkCode(c), reset: resetDemo, scenario: runScenario, biz: Biz, version: VERSION, storage: () => Store.ok(), reward: Reward, quality: () => FX.tier(), rewardState, vouchers: () => S.vouchers.slice(), endDemo, lazyDirty: () => [...LZ.dirty] };
+  window.DD = { ai: { forecast, backtest, parseCmd, churnScore, churnOf, anomaly, revenueCheck, matchProd }, get S() { return S; }, price, totals, products, prod, avail, reserved, lowList, placeOrder, setStatus, go: (i, o) => Pager.go(i, o), page: () => Pager.cur(), pos: () => Pager.pos(), busy: () => Pager.busy(), selfTest, kpis: (p, c) => kpis(range(p, c)), checkCode: (c) => Biz.checkCode(c), reset: resetDemo, scenario: runScenario, biz: Biz, version: VERSION, storage: () => Store.ok(), reward: Reward, quality: () => FX.tier(), rewardState, vouchers: () => S.vouchers.slice(), endDemo, lazyDirty: () => [...LZ.dirty], xmas: XMAS, kkBal: () => kkBal() };
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

@@ -218,7 +218,7 @@ function renderHomeMore() {
   const bal = kkBal(), nx = kkNext(), mk = kkMonth(), rows = kkBoard(mk), me = rows.find((r) => r.me), act = activeTicket();
   const news = promoLive().filter((p) => p.isNew).slice(0, 8);
   const pool = (news.length >= 3 ? news : news.concat(promoLive().filter((p) => !p.isNew && p.isFeatured))).slice(0, 8);
-  el.innerHTML = `${PWA.card()}
+  el.innerHTML = `${XMAS.card()}${PWA.card()}
     ${act ? `<button type="button" class="hm-card hm-tk" data-ticket="${act.id}"><span class="eb">Deine Abholung</span><b class="d">${esc(act.code)}</b><small>${STATUS[act.status]} · ${esc(act.pickup.label)}</small><span class="hm-go">Code zeigen ${ICON.arrow}</span></button>` : ''}
     <div class="hm-grid">
       <button type="button" class="hm-card hm-kk" data-go="punkte"><span class="hm-cap">${capSVG()}</span><span class="eb">Kronkorken</span><b class="d">${bal.toLocaleString('de-DE')}</b><small>${nx ? 'Noch ' + (nx.p - bal) + ' bis „' + esc(nx.t) + '“' : 'Alle Prämien frei'}</small><span class="hm-go">Prämien ansehen ${ICON.arrow}</span></button>

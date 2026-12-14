@@ -1195,3 +1195,66 @@ button, a, [role="button"], .pc-art, .cat, .fl { touch-action: manipulation; }
 .pwa-note { font-size: .78rem; color: var(--muted); margin-top: 10px; }
 .pwa-ok { color: #1E7B3A; display: grid; place-items: center; width: 36px; height: 36px; }
 .pwa-ok svg { width: 20px; height: 20px; }
+
+/* ==========================================================================
+   WINTERZAUBER · Schnee, Lichterkette, Adventskranz, Adventskalender
+   ========================================================================== */
+.xm-snow { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 35; pointer-events: none; }
+.xm-snow[hidden] { display: none; }
+.xm-lights { display: none; position: absolute; left: 0; right: 0; bottom: -13px; height: 16px; pointer-events: none; z-index: 2; }
+html.xm .xm-lights { display: block; }
+.xm-lights svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.xm-lights i { position: absolute; top: 7px; width: 7px; height: 10px; margin-left: -3.5px; border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%; background: radial-gradient(circle at 40% 35%, #fff 0 12%, var(--b) 45%); box-shadow: 0 0 8px 1px var(--b); animation: xmTw 2.2s ease-in-out var(--dl) infinite; }
+.xm-lights i::before { content: ""; position: absolute; left: 1.5px; top: -3px; width: 4px; height: 4px; border-radius: 1px; background: #3A3F36; }
+@keyframes xmTw { 0%, 100% { opacity: 1; filter: brightness(1.15); } 50% { opacity: .45; filter: brightness(.7); box-shadow: 0 0 2px 0 var(--b); } }
+html.xm .nav::before { content: ""; position: absolute; left: 16px; right: 16px; top: -6px; height: 12px; pointer-events: none; z-index: 1;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M0 9 C6 2 14 3 20 6 C28 0 38 2 44 6 C52 1 60 2 66 7 C74 3 86 1 94 6 C102 2 110 3 118 7 C126 1 138 2 146 6 C154 2 162 3 170 7 C178 1 190 2 200 8 L200 12 L0 12Z' fill='%23fff'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  filter: drop-shadow(0 -1px 1px rgba(90, 120, 170, .35)); }
+/* Adventskranz-Karte */
+.xm-card { position: relative; display: grid; grid-template-columns: 108px minmax(0, 1fr); align-items: center; gap: 6px; padding: 12px 16px 14px 6px; border-radius: 26px; overflow: hidden; color: #FFF6E4; isolation: isolate;
+  background: radial-gradient(70% 90% at 18% 70%, rgba(255, 176, 64, .28), transparent 70%), radial-gradient(130% 150% at 100% 0%, #24573C 0%, #143524 50%, #0B2116 100%); box-shadow: 0 18px 36px -24px rgba(8, 40, 22, .8), inset 0 1px 0 rgba(255, 255, 255, .08); }
+.xm-card::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; border: 1.5px solid rgba(242, 194, 90, .35); pointer-events: none; }
+.xm-stars { position: absolute; inset: 0; z-index: -1; opacity: .7; background-image: radial-gradient(1.4px 1.4px at 70% 18%, #fff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 90% 60%, #fff 50%, transparent 51%), radial-gradient(1.8px 1.8px at 56% 80%, #FFE6A6 50%, transparent 51%), radial-gradient(1.1px 1.1px at 82% 34%, #fff 50%, transparent 51%); }
+.xm-wr { width: 108px; height: auto; overflow: visible; }
+.xm-cd { cursor: pointer; }
+.xm-fl { animation: xmFl 1.3s ease-in-out var(--fd) infinite alternate; }
+.xm-glow { animation: xmGl 1.9s ease-in-out var(--fd) infinite alternate; }
+.xm-cd.puff .xm-fl { animation: xmPuff .7s ease; }
+@keyframes xmFl { 0% { transform: scale(1, 1) skewX(0); } 35% { transform: scale(.92, 1.08) skewX(4deg); } 70% { transform: scale(1.05, .94) skewX(-3deg); } 100% { transform: scale(.96, 1.04) skewX(2deg); } }
+@keyframes xmGl { to { opacity: .55; } }
+@keyframes xmPuff { 30% { transform: scale(.4, .5) skewX(18deg); opacity: .5; } 100% { transform: none; opacity: 1; } }
+.xm-tx { display: grid; gap: 3px; min-width: 0; }
+.xm-tx .eb { color: #F2C25A; }
+.xm-tx b { white-space: normal; overflow-wrap: anywhere; font-family: var(--f-d); font-weight: 400; font-size: clamp(1.2rem, 5.2vw, 1.6rem); line-height: 1; text-transform: uppercase; letter-spacing: .01em; }
+.xm-tx small { color: rgba(255, 246, 228, .72); font-size: .78rem; line-height: 1.3; }
+.xm-calb { justify-self: start; max-width: 100%; flex-wrap: wrap; white-space: normal; margin-top: 6px; gap: 6px; background: linear-gradient(180deg, #FFE7A8, #F2C25A); color: #3A2208; border-color: #B9832A; }
+.xm-calb svg { width: 16px; height: 16px; }
+.xm-calb em { font-style: normal; font-size: .68rem; font-weight: 800; padding: 3px 7px; border-radius: 99px; background: #B3132B; color: #fff; animation: xmBadge 1.6s ease-in-out infinite; }
+@keyframes xmBadge { 50% { transform: scale(1.08); } }
+/* Adventskalender */
+.xm-cal-note { margin: 0 0 12px; font-size: .82rem; line-height: 1.4; color: var(--ink-2, #5a4a52); }
+.xm-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; perspective: 700px; }
+.xm-door { position: relative; aspect-ratio: 1 / 1.12; border-radius: 10px; padding: 0; border: 0; background: #F3E7D3; cursor: pointer; transform-style: preserve-3d; box-shadow: inset 0 2px 6px rgba(60, 30, 10, .25); }
+.xm-in { position: absolute; inset: 0; display: grid; place-items: center; border-radius: inherit; font: 800 .78rem/1 var(--f-t); color: #8A5A10; background: radial-gradient(circle at 50% 40%, #FFF6DC, #F2D99A); }
+.xm-fr { position: absolute; inset: 0; display: grid; place-items: center; border-radius: inherit; color: #FFF6E4; transform-origin: 0 50%; backface-visibility: hidden; transition: transform .7s cubic-bezier(.3, 1.3, .5, 1);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--dc) 82%, #fff), var(--dc) 60%); box-shadow: inset 0 0 0 1.5px rgba(242, 194, 90, .65), 0 3px 8px -4px rgba(0, 0, 0, .5); }
+.xm-fr b { font-family: var(--f-d); font-weight: 400; font-size: 1.25rem; line-height: 1; }
+.xm-fr i { position: absolute; right: 3px; top: 2px; font-style: normal; font-size: .62rem; color: #F2C25A; }
+.xm-fr::after { content: ""; position: absolute; right: 5px; top: 50%; width: 3px; height: 8px; margin-top: -4px; border-radius: 2px; background: #F2C25A; }
+.xm-door.open .xm-fr { transform: rotateY(-108deg); }
+.xm-door.lock .xm-fr { filter: saturate(.55) brightness(.85); }
+.xm-door.today .xm-fr { box-shadow: inset 0 0 0 2px #FFE7A8, 0 0 0 2px #F2C25A, 0 0 16px 2px rgba(242, 194, 90, .75); animation: xmToday 1.6s ease-in-out infinite; }
+@keyframes xmToday { 50% { transform: rotateY(-14deg); } }
+.xm-door.nope { animation: xmNope .4s ease; }
+@keyframes xmNope { 25% { transform: translateX(-4px) rotate(-3deg); } 75% { transform: translateX(4px) rotate(3deg); } }
+.xm-rev:empty { display: none; }
+.xm-rv { margin-top: 12px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; padding: 12px; border-radius: 18px; background: linear-gradient(135deg, #143524, #0B2116); color: #FFF6E4; animation: xmRv .45s cubic-bezier(.2, 1.2, .4, 1); }
+.xm-rv-k { display: grid; justify-items: center; gap: 2px; }
+.xm-rv-k svg { width: 34px; height: 34px; }
+.xm-rv-k b { font-family: var(--f-d); font-weight: 400; font-size: 1.5rem; line-height: 1; color: #F2C25A; }
+.xm-rv-k small, .xm-rv-t small { font-size: .7rem; color: rgba(255, 246, 228, .7); }
+.xm-rv-t { display: grid; gap: 2px; justify-items: start; min-width: 0; }
+.xm-rv-t .link { color: #F2C25A; }
+@keyframes xmRv { from { opacity: 0; transform: translateY(8px) scale(.96); } }
+html.rm .xm-fl, html.rm .xm-glow, html.rm .xm-lights i, html.rm .xm-door.today .xm-fr, html.rm .xm-calb em { animation: none; }
+@media (prefers-reduced-motion: reduce) { .xm-fl, .xm-glow, .xm-lights i, .xm-door.today .xm-fr, .xm-calb em { animation: none; } .xm-fr { transition: none; } }

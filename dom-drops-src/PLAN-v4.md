@@ -16,7 +16,7 @@ Rolle: Senior Product Designer + Frontend Engineer + AI Engineer. Lokal laufende
 > - Bestehende Tests bleiben grün (`DD.selfTest()` 51/51, `sd/test.mjs` 88/88). Neue Logik bekommt eigene Selbsttests.
 > - Arbeit in Phasen (Abschnitt 8). Jede Phase wird gebaut, mit Playwright bei 320/390/1440 px getestet und erst dann deployed.
 > - Berichte nur über Tests, die wirklich gelaufen sind.
-> - Leistung: Build ≤ 720 KB roh (ab App-Installation; Phase 4: 700 KB, davor 650 KB; ausgeliefert wird komprimiert, gzip ≈ 227 KB, der Build gibt beides aus), Interaktion < 100 ms, Animationen nur über `transform`/`opacity`, `prefers-reduced-motion` respektieren.
+> - Leistung: Build ≤ 760 KB roh (ab Schneekugel + Winterzauber; App-Installation 720 KB, Phase 4: 700 KB, davor 650 KB; ausgeliefert wird komprimiert, gzip ≈ 238 KB, der Build gibt beides aus), Interaktion < 100 ms, Animationen nur über `transform`/`opacity`, `prefers-reduced-motion` respektieren.
 
 ---
 
@@ -370,5 +370,14 @@ Reihenfolge von oben nach unten. Jeder Block ist ein eigener Baustein und klickb
 - Icons in `/app-icons/` aus dem Logo (Instagram-Story, Sticker entfernt, Goldring ergänzt): 192/512, maskierbar 192/512, Apple-Touch 180, Favicon 48, `logo-disc.webp` für den Ladebildschirm.
 - `sw.js`: Startseite zuerst aus dem Netz, sonst aus dem Cache (läuft offline); Icons und Manifest aus dem Cache. Supabase und andere Seiten werden nicht angefasst. CSP um `manifest-src`, `worker-src`, `connect-src 'self'` erweitert.
 - Installieren: Karte auf „Entdecken“ und Zeile in „Mein Bereich“. Android/Chrome nutzt den Browser-Dialog; iPhone zeigt die Schritte (Safari → Teilen → „Zum Home-Bildschirm“); sonst die Schritte übers Browser-Menü.
-- Ladebildschirm (`v3/splash.html`): nur in der installierten App, einmal pro Sitzung, Vorschau mit `/?splash`. Nachthimmel, Polarlicht, Schneefall in 3 Ebenen, Logo mit Goldschein und Frostring, Fortschrittsbalken, Schneeverwehung; mindestens 2,1 s, Tippen überspringt, „Weniger Bewegung“ wird respektiert.
+- Ladebildschirm „Schneekugel“ (`v3/splash.html`): nur in der installierten App, einmal pro Sitzung, Vorschau mit `/?splash`. Logo in einer Glaskugel auf Holzsockel (CSS-3D, neigt sich mit Finger/Maus oder Lagesensor), Schnee und Goldglitzer in der Kugel als 3D-Teilchen (Canvas), die sich als Haufen absetzen; Antippen schüttelt (verlängert höchstens 2× um 1,1 s). Frostring zeigt den Fortschritt, Untertitel nach Datum („3. Advent · noch 10 Tage bis Heiligabend“). Abgang: Kamera fliegt in die Kugel, Schnee als Warp-Streifen, die App öffnet sich aus der Kugelmitte. Mindestens 2,6 s, spätestens nach 9 s fertig, „Überspringen“-Knopf, „Weniger Bewegung“ = kurzes Ausblenden.
 - Nicht enthalten: Push-Benachrichtigungen, Offline-Bestellungen.
+
+## 16. Winterzauber (`v3/js/06d-xmas.js`)
+
+- Saison nach Datum (Europe/Berlin): 1. Advent bis Ende Februar. 4. Advent = letzter Sonntag vor dem 25.12.
+- Schneefall über der Kunden-App (Canvas, Punkte + Kristalle, sichtbar auf hellem Grund), Wischgesten erzeugen Wind; aus im Händlerbereich, bei „Weniger Bewegung“ und im Hintergrund-Tab; drosselt sich bei langsamen Frames.
+- Lichterkette am Header, Schneehaube auf der Navigation.
+- Adventskranz-Karte auf „Entdecken“: Kerzen brennen nach Datum, antippen lässt sie flackern. Heiligabend/Feiertage mit eigenem Text.
+- Adventskalender 1.–24.12.: 24 Türchen, heutiges leuchtet, Zukunft gesperrt, verpasste nachholbar. Jede Tür: Kronkorken (Demo, nur auf diesem Gerät, einmal pro Tür) + Tipp aus dem Sortiment ohne 18+-Artikel.
+- Abschaltbar im Profil („Winterzauber“).
