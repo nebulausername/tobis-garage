@@ -613,3 +613,18 @@ Auftrag aus `MASTERPLAN-HOME.md`, Phase H4. Messungen lokal in Chromium (Playwri
 - **Weniger Bewegung:** System-Einstellung und App-Schalter getestet – keine Reveal-Animation, alles sofort sichtbar, kein Scale, keine View Transition, keine Vibration; Produktdetail öffnet trotzdem.
 - **Abnahme `ph4.js` 26/26.**
 
+## 29. H5 · Performance-Feinschliff
+
+Auftrag aus `MASTERPLAN-HOME.md`, Phase H5. Alle Zahlen lokal gemessen (Chromium, Playwright, Server mit den `vercel.json`-Headern). „Vorher“ = Stand nach H4 (`81c510c`).
+
+- **Wo die Zeit hingeht** (Trace, 390 px, 4× CPU): Layout der statischen Hülle (≈ 70 ms), Skript übersetzen/ausführen (≈ 110 ms), `init` (≈ 130 ms JS + 90 ms Stil/Layout), danach zwei Frames mit Stil/Layout/Paint (≈ 100 ms je). JS-Funktionen zusammen ≈ ¼ der Startzeit, der Rest ist Parsen, Stil, Layout und Paint. Lesbares Profil: `NOMANGLE=1 node build.mjs <ziel>` (neu, nur für Messungen).
+- **Gefunden und behoben:** `settleJobs()` setzte die Menge der „warmen“ Nachbarseiten sofort, nur der Klassenwechsel wartete 1,6 s (P5.1). Ein frühes `measure()` → `apply()` (bei `fonts.ready`, ~150 ms) hat die Shop-Seite deshalb doch schon im Start freigeschaltet – Layout und Paint von ~1 100 Elementen im Startfenster. Jetzt gilt „warm“ beim ersten Start erst mit dem verzögerten Job.
+- **Produktbilder zwischenspeichern:** nicht umgesetzt. Alle `ART.product()`-Aufrufe im Start ≈ 15 ms bei 4× CPU; jedes SVG braucht eigene Verlaufs-IDs (doppelte IDs brechen in ausgeblendeten Bereichen).
+- **content-visibility:** war schon da (Karten unter dem Hero, Shop-Raster, Seiten außerhalb `content-visibility: hidden`).
+- **Verworfen nach Messung:** `#homeMore` nur mit 3 Karten sofort und den Rest per `requestIdleCallback` nach dem ersten Bild. Eigene Messung leicht besser, Lighthouse aber schlechter (Score 64 statt 69, TBT 299 statt 187 ms, LCP 5,18 statt 4,71 s), weil die Arbeit nur hinter das erste Bild wandert und dort in TBT/TTI zählt.
+- **Schriften:** Anton deckt alle 59 genutzten Zeichen; Inter alle sichtbaren bis auf „≈“ und „❄“ (kommen aus der Systemschrift; die volle Inter-Quelle liegt nicht im Repo). `font-display: swap` bleibt; seit H4 kein Sprung beim Schriftwechsel.
+- **Lighthouse mobil** (Standard-Drossel, 5 Läufe, Median): Score 62 → 69 · FCP 4,51 → 4,47 s · LCP 4,82 → 4,71 s · TBT 401 → 187 ms · TTI 5,23 → 4,87 s · CLS 0 → 0. FCP/LCP sind von der Seitengröße (≈ 246 KB gzip über simuliertes langsames 4G) bestimmt, nicht vom Skript; real gemessen (ohne Drossel) liegt FCP = LCP bei 0,34–0,5 s.
+- **Long Tasks im Start** (390 px, 4× CPU, Median aus 5 Läufen, zwei Serien abwechselnd): TBT 502 / 509 / 505 → 308 / 391 / 385 / 437 ms; FCP 984 / 1020 / 1064 → 776 / 872 / 864 / 892 ms. Danach bleiben: Vorrendern der übrigen Seiten bei ~2,1 s (je 50–90 ms) und einmalig der Wisch-Hinweis bei ~4,3 s (90–150 ms, malt die Shop-Seite erstmals sichtbar; nur bis zum ersten Wischen, höchstens 3×).
+- **Speicher** nach 2 Min Scrollen der Startseite (63 Durchgänge, nach GC): JS-Heap 1,54 → 1,60 MB, DOM-Knoten 8 789 → 8 789, Listener 220 → 220 – kein Leck.
+- **Abnahme `ph5.js`:** Shop-Seite bleibt im Start aus (auch nach Größenänderung), ist nach ≥ 1,5 s vorgewärmt, Wischen danach funktioniert – 390 und 1440 px.
+

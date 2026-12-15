@@ -260,8 +260,10 @@ const Pager = (() => {
   }
   function settleJobs(i) {
     const want = new Set([i - 1, i, i + 1].filter((k) => k >= 0 && k < N()));
-    warm = want;
+    /* H5: beim ersten Start gilt „warm“ erst, wenn der verzögerte Job läuft – sonst wärmt ein frühes measure()/apply()
+       (fonts.ready, resize) die Nachbarseite schon nach ~150 ms an und kostet Layout + Paint im Start */
     const L = [];
+    if (booted) warm = want; else { warm = new Set([i]); L.push(() => { if (cur === i) warm = want; }); }
     /* zuerst die Nachbarn: der nächste Wisch braucht sie fertig */
     pages.forEach((p, k) => {
       if (k === i || !want.has(k) === p.classList.contains('off')) return;

@@ -69,11 +69,11 @@ const jsMin = js.replace(/^[ \t]*\/\*[\s\S]*?\*\/[ \t]*\n/gm, '')
   /* Einrückung am Zeilenanfang weg (spart ≈ 14 KB; in HTML-Vorlagen bedeutungslos, kein pre/pre-wrap im Projekt) */
   .replace(/^[ \t]+/gm, '');
 new Function(jsMin);
-/* terser: Leerraum weg und lokale Namen kürzen (keine Umformung der Logik: compress aus). Globale Namen bleiben. */
+/* terser: Leerraum weg und lokale Namen kürzen (keine Umformung der Logik: compress aus). Globale Namen bleiben. NOMANGLE=1 → lesbare Namen fürs Profiling */
 let jsOut = jsMin;
 try {
   const { minify } = await import('terser');
-  jsOut = (await minify(jsMin, { compress: false, mangle: true, format: { comments: false } })).code;
+  jsOut = (await minify(jsMin, { compress: false, mangle: !process.env.NOMANGLE, format: { comments: false } })).code;
 } catch (e) { if (e.code === 'ERR_MODULE_NOT_FOUND') throw new Error('terser fehlt: in dom-drops-src „npm install“ ausführen'); throw e; }
 new Function(jsOut);
 if (/<\/script/i.test(jsOut)) throw new Error('script close tag in JS');
@@ -121,7 +121,7 @@ ${jsOut}
 const outs = process.argv[2] ? [process.argv[2]] : ['../index.html'].map((f) => new URL(f, import.meta.url).pathname);
 /* QR-Leser für Browser ohne BarcodeDetector: jsQR (Apache-2.0) im Worker, nur beim Scannen geladen */
 const jsqr = readFileSync(D + 'node_modules/jsqr/dist/jsQR.js', 'utf8');
-const qrMin = (await (await import('terser')).minify(jsqr, { compress: true, mangle: true, format: { comments: false } })).code;
+const qrMin = (await (await import('terser')).minify(jsqr, { compress: true, mangle: !process.env.NOMANGLE, format: { comments: false } })).code;
 const qrWorker = `/* Sömmerda Drinks · QR-Worker (generiert von dom-drops-src/build.mjs)
    Enthält jsQR 1.4.0 · Copyright 2017 Cosmo Wolfe · Apache License 2.0 · https://github.com/cozmo/jsQR
    Liest ausschließlich Bildpunkte, die die Seite schickt; keine Netzwerkzugriffe. */

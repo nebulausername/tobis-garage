@@ -107,6 +107,8 @@ Reihenfolge nach Nutzen, regelbasiert und im Selbsttest geprüft:
 - Schriften: Untermengen prüfen, `font-display: swap` bleibt; keine Layout-Verschiebung durch Schriftwechsel.
 - **Abnahme:** Lighthouse 5×, Long Tasks beim Start, Speicher nach 2 Min Scrollen, alles mit Zahlen vorher/nachher.
 
+**Stand (erledigt):** Gemessen statt vermutet: Start-Arbeit ist vor allem Stil/Layout/Paint, JS nur ~¼; Produktbilder kosten ~15 ms (4× CPU) – Zwischenspeichern lohnt nicht (und eindeutige Verlaufs-IDs verbieten das Wiederverwenden). Gefunden: die Nachbarseite (Shop) wurde trotz P5.1-Verzögerung schon nach ~150 ms gemalt, weil `measure()` bei `fonts.ready` die „warm“-Menge zu früh las – behoben. Lighthouse mobil (5×, Median): Score 62 → 69, TBT 401 → 187 ms, LCP 4,82 → 4,71 s, TTI 5,23 → 4,87 s, CLS 0. Long Tasks im Start (4× CPU, je 5 Läufe, 2 Serien): TBT 502–509 → 308–437 ms, FCP 984–1064 → 776–892 ms. Speicher nach 2 Min Scrollen: Heap 1,54 → 1,60 MB, Knoten/Listener gleich. Verworfen nach Messung: die unteren Karten erst nach dem ersten Bild rendern (Lighthouse schlechter: Score 64, TBT 299, LCP 5,18 s). Schrift-Untermengen decken alle sichtbaren Zeichen bis auf „≈“ und „❄“ (Systemschrift). Abnahme `ph5.js`. Details: `PLAN-v4.md` Abschnitt 29.
+
 ### H6 · Barrierefreiheit und Inhalte
 - Überschriften-Hierarchie (eine `h1`), Landmarken, sinnvolle Lesereihenfolge für Screenreader, Live-Regionen nur für echte Änderungen.
 - Fokus sichtbar (3 px, Kontrast ≥ 3:1), Tastaturpfad durch die ganze Startseite ohne Falle.
