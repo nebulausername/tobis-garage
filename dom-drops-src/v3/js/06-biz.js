@@ -22,14 +22,17 @@ const Biz = (() => {
     if (isOpen()) return;
     V.pushed = !fromRoute; if (!fromRoute) history.pushState({ admin: 1 }, '', '#admin');
     V.ov = V.ov || (wide() ? 'table' : 'cards');
-    render(); openDlg($('#dlgBiz'));
-    const bb = $('#bizBody'); bb.setAttribute('tabindex', '-1'); bb.focus({ preventScroll: true });
+    /* Kunden-App liegt komplett verdeckt darunter: vorher ausblenden, dann zählt sie bei Stil/Layout/Malen nicht mit */
+    document.documentElement.classList.add('biz-on');
+    V.stage = V.page === 'overview'; render(); openDlg($('#dlgBiz'));
+    /* Fokus erst nach dem ersten Bild: focus() erzwingt sonst Layout im Öffnen-Task */
+    const bb = $('#bizBody'), ae = document.activeElement; bb.setAttribute('tabindex', '-1'); requestAnimationFrame(() => { if (isOpen() && document.activeElement === ae) bb.focus({ preventScroll: true }); });
   }
   function close(fromPop) {
     if (!isOpen()) return;
     closeDrawer(); side(false); $('#bzNotif').hidden = true; cmdClose(true);
     if (!fromPop && V.pushed && location.hash === '#admin') { V.pushed = false; history.back(); return; }
-    closeDlg($('#dlgBiz'));
+    document.documentElement.classList.remove('biz-on'); closeDlg($('#dlgBiz'));
     if (location.hash === '#admin') history.replaceState({ p: Pager.cur() }, '', '#' + PAGES[Pager.cur()]);
     V.pushed = false;
   }
@@ -46,30 +49,52 @@ const Biz = (() => {
     $('#bzBellN').textContent = unread; $('#bzBellN').hidden = !unread;
     $('#bzBell').setAttribute('aria-label', 'Benachrichtigungen' + (unread ? ', ' + unread + ' neu' : ''));
   }
+  let stg = 0;
   function render() {
     if (!$('#bzLogo').innerHTML) $('#bzLogo').innerHTML = wordmark({ fg: '#FFF8EC', acc: '#FFDC45', label: 'Sömmerda Drinks Business' }) + '<small>BUSINESS</small>';
-    chrome();
+    chrome(); stg++;
+    /* Beim Öffnen: Übersicht in Etappen – erst das Gerüst (sofort bedienbar), dann je Abschnitt ein eigener Task */
+    const staged = V.page === 'overview' && V.stage; V.stage = false;
     const R = { overview, orders, products, customers, settings }[V.page];
-    body().innerHTML = '<div class="bz-wrap' + (V.enter ? ' enter' : '') + '">' + R() + '</div>'; V.enter = false;
-    if (V.page === 'overview') wireChart();
+    body().innerHTML = '<div class="bz-wrap' + (V.enter ? ' enter' : '') + '">' + (staged ? overview(true) : R()) + '</div>'; V.enter = false;
+    if (V.page === 'overview') { if (staged) fillStaged(stg); else wireChart(); }
+    body().onscroll = null; if (V.page === 'orders') wireOrders();
     if (V.drawer) drawer(V.drawer.type, V.drawer.id, true);
+  }
+  function fillStaged(tok) {
+    const ks = OVS.slice(); body().firstElementChild.setAttribute('aria-busy', 'true');
+    const next = () => {
+      if (tok !== stg || !isOpen()) return;
+      const k = ks.shift(), ph = body().querySelector('[data-ovs="' + k + '"]');
+      if (ph) { ph.insertAdjacentHTML('afterend', ovSec(k)); ph.remove(); }
+      if (k === 'charts') wireChart();
+      if (ks.length) setTimeout(next, 0); else body().firstElementChild.removeAttribute('aria-busy');
+    };
+    /* erst nach dem gemalten Gerüst-Bild weiter (rAF → Nachricht nach dem Frame → Task) */
+    requestAnimationFrame(() => { const mc = new MessageChannel(); mc.port1.onmessage = () => setTimeout(next, 0); mc.port2.postMessage(0); });
   }
 
   /* ==========================================================================
      ÜBERSICHT
      ========================================================================== */
-  function overview() {
-    const R = range(V.period, V.custom), P = prevRange(R), k = kpis(R), p = kpis(P), b = breakdown(R), low = lowList();
-    const today = new Date(dayStart(0)), iso = (ago) => new Date(dayStart(ago)).toISOString().slice(0, 10);
-    const card = (ic, l, v, d) => `<div class="bkpi"><small>${ICON[ic]}${l}</small><b>${v}</b>${d}</div>`;
-    const catMax = Math.max(1, ...Object.values(b.cat)), hMax = Math.max(1, ...b.hours), top = b.top.slice(0, 5);
-    const ring = (v, col, big, sub) => { const C = 2 * Math.PI * 34; return `<div class="ring"><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="34" fill="none" stroke="#EEE9F2" stroke-width="10"/><circle cx="42" cy="42" r="34" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(C * clamp(v, 0, 1)).toFixed(1)} ${C.toFixed(1)}"/></svg><div><b>${big}</b><p>${sub}</p></div></div>`; };
+  const OVS = ['today', 'assist', 'kpi', 'charts', 'more'], OVH = { today: 430, assist: 330, kpi: 300, charts: 620, more: 720 };
+  function overview(staged) {
+    const R = range(V.period, V.custom), iso = (ago) => new Date(dayStart(ago)).toISOString().slice(0, 10);
     return `<div class="bz-h"><div><h2>Guten Tag, Sömmerda.</h2><p>Hier ist dein Geschäft im Überblick.</p></div><span class="bz-flag">${ICON.info.replace('<svg', '<svg width="14" height="14"')}Demodaten · Beispielgeschäft</span></div>
       <div class="periods" role="group" aria-label="Zeitraum">${PERIODS.map(([id, l]) => `<button type="button" data-per="${id}" aria-pressed="${V.period === id}">${l}</button>`).join('')}</div>
       ${V.period === 'custom' ? `<div class="custom-range"><label>Von <input class="b-inp" type="date" id="crA" min="${iso(GEN.days - 1)}" max="${iso(0)}" value="${iso(R.b)}"></label><label>Bis <input class="b-inp" type="date" id="crB" min="${iso(GEN.days - 1)}" max="${iso(0)}" value="${iso(R.a)}"></label><span style="color:var(--b-mut)">${R.b - R.a + 1} Tage · Vergleich mit den ${R.b - R.a + 1} Tagen davor</span></div>` : ''}
-      ${todayPanel(low)}
-      ${assistant()}
-      <h3 class="bz-sec">Zeitraum: ${R.label}</h3>
+      ${OVS.map((k) => (staged ? `<div class="bz-ph" data-ovs="${k}" style="min-height:${OVH[k]}px" aria-hidden="true"></div>` : ovSec(k))).join('')}`;
+  }
+  function ovSec(key) {
+    const R = range(V.period, V.custom), P = prevRange(R);
+    const card = (ic, l, v, d) => `<div class="bkpi"><small>${ICON[ic]}${l}</small><b>${v}</b>${d}</div>`;
+    const ring = (v, col, big, sub) => { const C = 2 * Math.PI * 34; return `<div class="ring"><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="34" fill="none" stroke="#EEE9F2" stroke-width="10"/><circle cx="42" cy="42" r="34" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(C * clamp(v, 0, 1)).toFixed(1)} ${C.toFixed(1)}"/></svg><div><b>${big}</b><p>${sub}</p></div></div>`; };
+    if (key === 'today') return todayPanel(lowList());
+    if (key === 'assist') return assistant();
+    const k = kpis(R);
+    if (key === 'kpi') {
+      const p = kpis(P);
+      return `<h3 class="bz-sec">Zeitraum: ${R.label}</h3>
       <div class="bk">
         ${card('euro', 'Umsatz', Math.round(k.revenue / 100).toLocaleString('de-DE') + ' €', delta(k.revenue, p.revenue))}
         ${card('receipt', 'Bestellungen', num(k.orders), delta(k.orders, p.orders))}
@@ -78,15 +103,22 @@ const Biz = (() => {
         ${card('users', 'Club-Mitglieder', num(k.members), `<span class="delta up">+${k.fresh} neu</span>`)}
         ${card('star', 'Vergebene Stempel', num(k.stamps), delta(k.stamps, p.stamps))}
         ${card('gift', 'Eingelöste Prämien', num(k.rewards), delta(k.rewards, p.rewards))}
-      </div>
-      <div class="bgrid two">
+      </div>`;
+    }
+    const b = breakdown(R);
+    if (key === 'charts') {
+      const catMax = Math.max(1, ...Object.values(b.cat)), s = series(R);
+      return `<div class="bgrid two">
         <section class="bcard"><h3>Umsatzverlauf <small>${R.label} · ${R.hourly ? 'pro Stunde' : 'pro Tag'}</small></h3>
           <div class="legend" style="margin:-4px 0 8px"><span><i></i>${R.label}</span>${V.cmp ? '<span><i class="c"></i>Vorperiode</span>' : ''}<label class="sw" style="margin-left:auto">Vergleich<button class="tgl" type="button" role="switch" id="bzCmp" aria-checked="${V.cmp}" aria-label="Mit Vorperiode vergleichen"></button></label></div>
-          <div class="chart draw" id="bzChart">${chartSVG(series(R), V.cmp ? series(P) : null)}<div class="tip" id="bzTip" hidden></div></div></section>
+          <div class="chart" id="bzChart" tabindex="0" role="img" aria-roledescription="Diagramm" aria-label="Umsatzverlauf ${esc(R.label)}, ${s.length} Datenpunkte, Summe ${eur(s.reduce((a, x) => a + x.v, 0))}. Pfeiltasten zeigen einzelne Werte, Plus und Minus zoomen."><canvas id="bzCv" aria-hidden="true"></canvas><div class="tip" id="bzTip" hidden></div><button type="button" class="cz-reset" id="bzZoomR" hidden>${ICON.refresh || ''}Ganzer Zeitraum</button></div>
+          <p class="cz-hint">Finger auf die Kurve: Wert ablesen · zwei Finger: Zeitraum zoomen</p></section>
         <section class="bcard"><h3>Umsatz nach Kategorie <small>Warenwert</small></h3><div class="hbars">${Object.entries(b.cat).map(([c, v]) => `<div><span>${CATL[c]}</span><i style="width:${(v / catMax * 100).toFixed(1)}%;background:${{ candy: '#D91E3A', drinks: '#6236E8', snacks: '#E5A800' }[c]}"></i><b>${short(v)}</b></div>`).join('')}</div>
           <div style="margin-top:18px">${ring(k.orders ? k.discN / k.orders : 0, '#15935A', pct(k.orders ? k.discN / k.orders : 0), 'der Bestellungen mit Abholrabatt · ' + short(k.disc) + ' gewährt')}</div></section>
-      </div>
-      <div class="bgrid three">
+      </div>`;
+    }
+    const hMax = Math.max(1, ...b.hours), top = b.top.slice(0, 5);
+    return `<div class="bgrid three">
         <section class="bcard"><h3>Bestellungen nach Uhrzeit <small>${num(k.orders)} gesamt</small></h3><div class="vbars">${b.hours.map((v, i) => `<div title="${12 + i} Uhr: ${v}"><i style="height:${(v / hMax * 100).toFixed(1)}%"></i><small>${12 + i}</small></div>`).join('')}</div></section>
         <section class="bcard"><h3>Top-Produkte <small>Umsatz</small></h3>${top.map((t) => { const p2 = prod(t.id) || base(t.id); return `<div class="toprow"><span class="art">${ART.product(p2, { plain: true })}</span><span><b>${esc(p2.name)}</b><small>${t.q}× verkauft</small></span><em>${short(t.rev)}</em></div>`; }).join('')}</section>
         <section class="bcard"><h3>Kundschaft <small>${num(k.uniq)} Kund:innen</small></h3>${ring(k.returning, '#6236E8', pct(k.returning), 'kommen im Zeitraum mehrfach')}<div style="height:12px"></div>${ring(k.memOrders / Math.max(1, k.orders), '#D91E3A', pct(k.memOrders / Math.max(1, k.orders)), 'der Bestellungen von Club-Mitgliedern · ' + num(k.rewards) + ' Prämien')}</section>
@@ -124,39 +156,83 @@ const Biz = (() => {
       <div class="td-grid">${tile('euro', 'Tagesumsatz', eur(t.revenue))}${tile('receipt', 'Aktive Bestellungen', open.length)}${tile('bag', 'Abholbereit', ready)}${tile('bag', 'Ø Warenkorb', t.orders ? eur(t.avg) : '—')}${tile('users', 'Neue Club-Mitglieder', t.fresh)}${tile('star', 'Stempel heute', t.stamps)}</div></section>
       <section class="bcard next"><h3>Als Nächstes zu erledigen</h3>${todo.length ? `<div class="nx-list">${todo.map(([txt, act, ic, k]) => `<button type="button" class="nx" data-nx="${k}"><i>${ICON[ic] || ICON.info}</i><span>${txt}</span><em>${act}${ICON.chevR}</em></button>`).join('')}</div>` : '<p class="nx-empty">Alles erledigt – nichts Dringendes offen.</p>'}</section>`;
   }
-  function chartSVG(s, c) {
-    const W = 640, H = 230, L = 50, Rr = 8, T = 12, B = 26, n = s.length;
-    const max = Math.max(1, ...s.map((x) => x.v), ...(c || []).map((x) => x.v)) * 1.1;
-    const X = (i) => L + (n > 1 ? i / (n - 1) : .5) * (W - L - Rr), Y = (v) => T + (1 - v / max) * (H - T - B);
-    const line = (arr) => arr.map((x, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(x.v).toFixed(1)).join('');
-    const len = (arr) => { let l = 0; for (let i = 1; i < arr.length; i++) l += Math.hypot(X(i) - X(i - 1), Y(arr[i].v) - Y(arr[i - 1].v)); return Math.ceil(l) + 2; };
-    const grid = [0, .25, .5, .75, 1].map((f) => { const v = max * f, y = Y(v); return `<line class="gl" x1="${L}" x2="${W - Rr}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/><text x="${L - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end">${short(Math.round(v / 100) * 100).replace(' €', '')}</text>`; }).join('');
-    const ticks = n > 1 ? [0, Math.floor((n - 1) / 2), n - 1].map((i) => `<text x="${X(i).toFixed(1)}" y="${H - 6}" text-anchor="${i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}">${esc(s[i].l)}</text>`).join('') : '';
-    const cc = c ? c.slice(0, n) : null;
-    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Umsatzverlauf, ${n} Datenpunkte, Summe ${eur(s.reduce((a, x) => a + x.v, 0))}"><defs><linearGradient id="bzGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6236E8" stop-opacity=".28"/><stop offset="1" stop-color="#6236E8" stop-opacity="0"/></linearGradient></defs>
-      ${grid}${ticks}
-      ${cc && cc.length > 1 ? `<path class="ln2" d="${line(cc)}" style="--len:${len(cc)}"/>` : ''}
-      ${n > 1 ? `<path class="ar" d="${line(s)}L${X(n - 1).toFixed(1)} ${H - B}L${L} ${H - B}Z"/><path class="ln" d="${line(s)}" style="--len:${len(s)}"/>` : `<circle class="dot" cx="${X(0)}" cy="${Y(s[0].v)}" r="5"/>`}
-      <line class="cur" id="bzCur" x1="0" x2="0" y1="${T}" y2="${H - B}" visibility="hidden"/><circle class="dot" id="bzDot" r="5" cx="0" cy="0" visibility="hidden"/></svg>`;
-  }
+  /* Umsatzkurve auf Canvas: Finger-Scrubbing mit Fadenkreuz + Wert-Blase, Zwei-Finger-Zoom auf den Zeitraum,
+     Tastatur (Pfeile, +/−, 0). Zeichnet nur bei Bedarf (rAF), keine DOM-Knoten pro Punkt. */
+  let chKey = '', chZoom = null;
   function wireChart() {
     const box = $('#bzChart'); if (!box) return;
-    const R = range(V.period, V.custom), s = series(R), c = V.cmp ? series(prevRange(R)) : null, n = s.length;
-    const svg = box.querySelector('svg'), tip = $('#bzTip'), cur = $('#bzCur'), dot = $('#bzDot');
-    const W = 640, H = 230, L = 50, Rr = 8, T = 12, B = 26, max = Math.max(1, ...s.map((x) => x.v), ...(c || []).map((x) => x.v)) * 1.1;
-    const show = (e) => {
-      const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W;
-      const i = clamp(Math.round((x - L) / (W - L - Rr) * (n - 1)), 0, n - 1);
-      const px = L + (n > 1 ? i / (n - 1) : .5) * (W - L - Rr), py = T + (1 - s[i].v / max) * (H - T - B);
-      cur.setAttribute('x1', px); cur.setAttribute('x2', px); cur.setAttribute('visibility', 'visible');
-      dot.setAttribute('cx', px); dot.setAttribute('cy', py); dot.setAttribute('visibility', 'visible');
-      tip.hidden = false; tip.innerHTML = `${esc(s[i].l)}<b>${eur(s[i].v)}</b>${c && c[i] ? '<span style="opacity:.7">Vorperiode ' + eur(c[i].v) + '</span>' : ''}`;
-      const bw = box.clientWidth; tip.style.left = clamp(px / W * bw, 70, bw - 70) + 'px'; tip.style.top = (py / H * box.clientHeight) + 'px';
-    };
-    const hide = () => { tip.hidden = true; cur.setAttribute('visibility', 'hidden'); dot.setAttribute('visibility', 'hidden'); };
-    box.addEventListener('pointermove', show); box.addEventListener('pointerdown', show); box.addEventListener('pointerleave', hide);
-    box.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') setTimeout(hide, 1600); });
-    if (RM()) box.classList.remove('draw'); else setTimeout(() => box.classList.remove('draw'), 1000);
+    const cv = $('#bzCv'), ctx = cv.getContext('2d'), tip = $('#bzTip'), zr = $('#bzZoomR');
+    const R = range(V.period, V.custom), s = series(R), c = V.cmp ? series(prevRange(R)).slice(0, s.length) : null, n = s.length;
+    const key = V.period + '|' + JSON.stringify(V.custom) + '|' + V.cmp; const fresh = key !== chKey; chKey = key;
+    if (fresh || !chZoom || chZoom.n !== n) chZoom = { a: 0, b: n - 1, n };
+    const Z = chZoom; let W = 0, H = 0, dpr = 1, cur = -1, anim = fresh && !RM() ? 0 : 1, raf = 0, t0 = 0;
+    const L = 46, Rr = 8, T = 12, B = 24;
+    const css = getComputedStyle(box), ACC = css.getPropertyValue('--b-acc').trim() || '#6236E8', INK = css.getPropertyValue('--b-ink').trim() || '#1C1622', MUT = css.getPropertyValue('--b-mut').trim() || '#6E6577';
+    const size = () => { const r = box.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1); W = Math.max(200, r.width); H = Math.round(clamp(W * .38, 180, 250)); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.height = H + 'px'; };
+    const vis = () => { const a = Math.max(0, Math.floor(Z.a)), b = Math.min(n - 1, Math.ceil(Z.b)); return [a, b]; };
+    const X = (i) => L + (Z.b > Z.a ? (i - Z.a) / (Z.b - Z.a) : .5) * (W - L - Rr);
+    let max = 1;
+    const Y = (v) => T + (1 - v / max) * (H - T - B);
+    function draw() {
+      raf = 0; const [a, b] = vis();
+      max = 1; for (let i = a; i <= b; i++) { max = Math.max(max, s[i].v, c && c[i] ? c[i].v : 0); } max *= 1.1;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+      ctx.font = '600 11px ' + (getComputedStyle(document.body).getPropertyValue('--f-t') || 'system-ui'); ctx.textBaseline = 'middle';
+      ctx.strokeStyle = '#EEE9F2'; ctx.lineWidth = 1; ctx.fillStyle = MUT; ctx.textAlign = 'right';
+      [0, .25, .5, .75, 1].forEach((f) => { const v = max * f, y = Math.round(Y(v)) + .5; ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(W - Rr, y); ctx.stroke(); ctx.fillText(short(Math.round(v / 100) * 100).replace(' €', ''), L - 8, y); });
+      ctx.textBaseline = 'alphabetic';
+      if (b > a) [a, Math.round((a + b) / 2), b].forEach((i, k) => { ctx.textAlign = k === 0 ? 'left' : k === 2 ? 'right' : 'center'; ctx.fillText(s[i].l, clamp(X(i), L, W - Rr), H - 6); });
+      ctx.save(); ctx.beginPath(); ctx.rect(L, 0, (W - L - Rr) * anim + 1, H); ctx.clip();
+      const path = (arr) => { ctx.beginPath(); for (let i = a; i <= b; i++) { const x = X(i), y = Y(arr[i].v); i === a ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } };
+      if (c && b > a) { path(c); ctx.setLineDash([5, 5]); ctx.strokeStyle = '#B8AEC4'; ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]); }
+      if (b > a) {
+        path(s); ctx.lineTo(X(b), H - B); ctx.lineTo(X(a), H - B); ctx.closePath();
+        const g = ctx.createLinearGradient(0, T, 0, H - B); g.addColorStop(0, 'rgba(98,54,232,.28)'); g.addColorStop(1, 'rgba(98,54,232,0)'); ctx.fillStyle = g; ctx.fill();
+        path(s); ctx.strokeStyle = ACC; ctx.lineWidth = 2.5; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke();
+      } else { ctx.beginPath(); ctx.arc(X(a), Y(s[a].v), 5, 0, 7); ctx.fillStyle = ACC; ctx.fill(); }
+      ctx.restore();
+      if (cur >= a && cur <= b) {
+        const x = Math.round(X(cur)) + .5, y = Y(s[cur].v);
+        ctx.setLineDash([3, 3]); ctx.strokeStyle = INK; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, T); ctx.lineTo(x, H - B); ctx.stroke(); ctx.setLineDash([]);
+        ctx.beginPath(); ctx.arc(x, y, 5, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = ACC; ctx.lineWidth = 2.5; ctx.stroke();
+        tip.hidden = false; tip.innerHTML = `${esc(s[cur].l)}<b>${eur(s[cur].v)}</b>${c && c[cur] ? '<span style="opacity:.7">Vorperiode ' + eur(c[cur].v) + '</span>' : ''}`;
+        tip.style.left = clamp(x, 70, W - 70) + 'px'; tip.style.top = y + 'px';
+      } else tip.hidden = true;
+      zr.hidden = Z.a <= 0 && Z.b >= n - 1;
+    }
+    const req = () => { if (!raf) raf = requestAnimationFrame(draw); };
+    size();
+    if (anim < 1) { const step = (now) => { if (!box.isConnected) return; if (!t0) t0 = now; anim = Math.min(1, (now - t0) / 700); anim = 1 - Math.pow(1 - anim, 3); draw(); if (anim < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); } else draw();
+    /* Gesten: 1 Finger = Scrubbing, 2 Finger = Zoom. touch-action: pan-y lässt senkrechtes Scrollen beim Browser. */
+    const P = new Map(); let pz = null, rect = null, hideT = 0;
+    const idx = (clientX) => { const x = clientX - rect.left; return clamp(Math.round(Z.a + (x - L) / (W - L - Rr) * (Z.b - Z.a)), Math.max(0, Math.ceil(Z.a)), Math.min(n - 1, Math.floor(Z.b))); };
+    const setZ = (a, b) => { const minW = Math.min(n - 1, 6); let w = clamp(b - a, minW, n - 1); a = clamp(a, 0, n - 1 - w); Z.a = a; Z.b = a + w; req(); };
+    box.addEventListener('pointerdown', (e) => {
+      rect = cv.getBoundingClientRect(); P.set(e.pointerId, e.clientX); clearTimeout(hideT);
+      if (P.size === 2) { const xs = [...P.values()]; pz = { d: Math.abs(xs[0] - xs[1]) || 1, a: Z.a, b: Z.b, mid: Z.a + ((xs[0] + xs[1]) / 2 - rect.left - L) / (W - L - Rr) * (Z.b - Z.a) }; cur = -1; req(); try { box.setPointerCapture(e.pointerId); } catch (er) { /* weg */ } return; }
+      cur = idx(e.clientX); req();
+    });
+    box.addEventListener('pointermove', (e) => {
+      if (!rect) rect = cv.getBoundingClientRect();
+      if (P.has(e.pointerId)) P.set(e.pointerId, e.clientX);
+      if (pz && P.size === 2) { const xs = [...P.values()], d = Math.abs(xs[0] - xs[1]) || 1, k = pz.d / d, w = (pz.b - pz.a) * k, f = (pz.mid - pz.a) / Math.max(1e-6, pz.b - pz.a); setZ(pz.mid - w * f, pz.mid - w * f + w); return; }
+      if (e.pointerType === 'mouse' || P.has(e.pointerId)) { cur = idx(e.clientX); req(); }
+    });
+    const up = (e) => { P.delete(e.pointerId); if (P.size < 2) pz = null; if (e.pointerType !== 'mouse' && !P.size) { clearTimeout(hideT); hideT = setTimeout(() => { cur = -1; req(); }, 1600); } };
+    box.addEventListener('pointerup', up); box.addEventListener('pointercancel', (e) => { up(e); cur = -1; req(); });
+    box.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { cur = -1; req(); } });
+    box.addEventListener('wheel', (e) => { if (!e.ctrlKey) return; e.preventDefault(); rect = cv.getBoundingClientRect(); const m = Z.a + (e.clientX - rect.left - L) / (W - L - Rr) * (Z.b - Z.a), k = Math.exp(e.deltaY * .01), w = (Z.b - Z.a) * k, f = (m - Z.a) / Math.max(1e-6, Z.b - Z.a); setZ(m - w * f, m - w * f + w); }, { passive: false });
+    box.addEventListener('keydown', (e) => {
+      const [a, b] = vis(), w = Z.b - Z.a;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); cur = clamp((cur < a ? (e.key === 'ArrowRight' ? a - 1 : b + 1) : cur) + (e.key === 'ArrowRight' ? 1 : -1), 0, n - 1); if (cur > Z.b) setZ(cur - w, cur); else if (cur < Z.a) setZ(cur, cur + w); else req(); $('#live').textContent = s[cur].l + ': ' + eur(s[cur].v); }
+      else if (e.key === '+' || e.key === '=') { e.preventDefault(); const m = cur >= 0 ? cur : (Z.a + Z.b) / 2; setZ(m - w * .35, m + w * .35); }
+      else if (e.key === '-') { e.preventDefault(); const m = (Z.a + Z.b) / 2; setZ(m - w * .7, m + w * .7); }
+      else if (e.key === '0' || e.key === 'Escape') { if (Z.a > 0 || Z.b < n - 1) { e.preventDefault(); e.stopPropagation(); setZ(0, n - 1); } cur = -1; req(); }
+    });
+    box.addEventListener('blur', () => { cur = -1; req(); });
+    zr.addEventListener('click', (e) => { e.stopPropagation(); setZ(0, n - 1); });
+    const ro = new ResizeObserver(() => { if (!box.isConnected) { ro.disconnect(); return; } const w0 = W; const r = box.getBoundingClientRect(); if (Math.abs(r.width - w0) < 1) return; size(); draw(); });
+    ro.observe(box);
   }
 
   /* ==========================================================================
@@ -196,27 +272,87 @@ const Biz = (() => {
     const b = A.map(([s, l, c]) => s === 'check' ? `<button class="bbtn ${c}" type="button" data-ocheck="${o.id}">${ICON.qr}${l}</button>` : `<button class="bbtn ${c}${s === 'done' && !o.adult ? ' hold' : ''}" type="button" data-os="${o.id}|${s}"${s === 'done' && !o.adult ? ' title="Gedrückt halten zum Bestätigen"' : ''}>${s === 'done' ? ICON.check : ''}<span>${l}</span>${s === 'done' ? '<em class="amt">' + eur(o.totals.total) + '</em>' : ''}</button>`).join('');
     return b + (OPEN.includes(o.status) && !compact ? `<button class="bbtn warn" type="button" data-os="${o.id}|cancelled">Stornieren</button>` : '') + `<button class="bbtn" type="button" data-od="${o.id}">Details</button>`;
   }
-  function oc(o) {
+  /* Nächster Schritt per Wisch nach rechts (Farbe + Symbol hinter der Karte) */
+  const NXT = { new: ['accepted', 'Annehmen', 'check', '#6236E8'], accepted: ['preparing', 'Vorbereiten', 'box', '#C27C00'], preparing: ['ready', 'Abholbereit', 'bag', '#15935A'], ready: ['done', 'Bezahlt & abgeholt', 'check', '#1C1622'] };
+  function ocBg(o) {
+    const nx = NXT[o.status], open = OPEN.includes(o.status);
+    const l = nx ? `<span class="sw-l" style="--c:${nx[3]}">${ICON[nx[2]] || ICON.check}<b>${nx[1]}${nx[0] === 'done' ? ' · ' + eur(o.totals.total) : ''}</b></span>` : '';
+    const r = open ? `<span class="sw-r" role="group" aria-label="Optionen zu ${esc(o.code)}">${o.status === 'ready' ? `<button type="button" class="ob" data-mnow="${o.id}" tabindex="-1">${ICON.bell}Erinnern</button>` : ''}<button type="button" class="ob" data-mshift="${o.id}" tabindex="-1">${ICON.clock}+15 Min</button><button type="button" class="ob warn hold" data-os="${o.id}|cancelled" tabindex="-1" title="Gedrückt halten zum Stornieren">${ICON.x}<span>Stornieren</span><small>halten</small></button></span>` : '';
+    return `<div class="oc-bg" aria-hidden="true">${l}${r}</div>`;
+  }
+  function oc(o, sw) {
     const n = o.totals.items + (o.reward ? 1 : 0);
-    return `<article class="oc${V.hit === o.id ? ' hit' : ''}" id="oc-${o.id}"><div class="oc-h"><code>${esc(o.code)}</code>${pill(o.status)}${o.here && OPEN.includes(o.status) ? `<span class="here">${ICON.pin}Ist da</span>` : ''}<span class="sp"></span><b>${eur(o.totals.total)}</b></div>
+    const art = `<article class="oc${V.hit === o.id ? ' hit' : ''}" id="oc-${o.id}"><div class="oc-h"><code>${esc(o.code)}</code>${pill(o.status)}${o.here && OPEN.includes(o.status) ? `<span class="here">${ICON.pin}Ist da</span>` : ''}<span class="sp"></span><b>${eur(o.totals.total)}</b></div>
       <div class="oc-m"><span>${esc(o.name)}</span><span>${ICON.clock.replace('<svg', '<svg width="13" height="13" style="display:inline;vertical-align:-2px"')} ${esc(o.pickup.label)}</span><span>${n} Produkte</span>${o.adult ? '<span class="b18">18+ · Ausweis prüfen</span>' : ''}${o.src === 'pres' ? '<span>Präsentation</span>' : ''}</div>
       ${stepper(o)}${msgBox(o)}<div class="oc-a">${acts(o)}</div>${extras(o)}</article>`;
+    return sw ? `<div class="ocw" data-oid="${o.id}" data-st="${o.status}">${ocBg(o)}${art}</div>` : art;
   }
+  /* Tabelle: virtuelle Liste (feste Zeilenhöhe, Puffer 6) · Karten: erst 24, dann in kleinen Etappen beim Scrollen */
+  let oList = [], ocKey = '';
+  const OC0 = 24, OCSTEP = 8, VBS = 12;
+  const RH = 58, orow = (o, i) => `<div class="vrow rowlink${o.status === 'cancelled' ? ' off' : ''}" role="row" aria-rowindex="${i + 2}" tabindex="0" data-od="${o.id}"><span role="cell"><b>${esc(o.code)}</b></span><span role="cell">${esc(o.name)}</span><span role="cell">${esc(o.pickup.label)}</span><span role="cell" class="num">${o.totals.items + (o.reward ? 1 : 0)}</span><span role="cell" class="num">${eur(o.totals.total)}</span><span role="cell">${pill(o.status)}</span><span role="cell"><span class="oc-a">${acts(o, true).replace(/<button class="bbtn" type="button" data-od="[^"]+">Details<\/button>/, '')}</span></span></div>`;
   function orders() {
     const list = S.orders.filter((o) => (OF.find((f) => f[0] === V.of) || OF[0])[2](o) && (!V.oq || norm(o.code + ' ' + o.name).includes(norm(V.oq))));
-    const view = V.ov;
+    const view = V.ov, key = view + '|' + V.of + '|' + V.oq;
+    if (key !== ocKey) { ocKey = key; V.ocN = OC0; }
+    oList = list;
     let content;
     if (!list.length && view !== 'kanban') content = `<div class="bcard" style="text-align:center;color:var(--b-mut)">Keine Bestellungen in dieser Ansicht.</div>`;
-    else if (view === 'table') content = `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Code</th><th>Kunde</th><th>Abholung</th><th class="num">Produkte</th><th class="num">Betrag</th><th>Status</th><th>Nächster Schritt</th></tr></thead><tbody>${list.map((o) => `<tr class="rowlink${o.status === 'cancelled' ? ' off' : ''}" data-od="${o.id}"><td><b>${esc(o.code)}</b></td><td>${esc(o.name)}</td><td>${esc(o.pickup.label)}</td><td class="num">${o.totals.items + (o.reward ? 1 : 0)}</td><td class="num">${eur(o.totals.total)}</td><td>${pill(o.status)}</td><td><div class="oc-a">${acts(o, true).replace(/<button class="bbtn" type="button" data-od="[^"]+">Details<\/button>/, '')}</div></td></tr>`).join('')}</tbody></table></div>`;
+    else if (view === 'table') content = `<div class="tbl-wrap"><div class="vtab" role="table" aria-label="Bestellungen" aria-rowcount="${list.length + 1}"><div class="vrow vhead" role="row">${['Code', 'Kunde', 'Abholung', 'Produkte', 'Betrag', 'Status', 'Nächster Schritt'].map((h, k) => `<span role="columnheader"${k === 3 || k === 4 ? ' class="num"' : ''}>${h}</span>`).join('')}</div><div class="vbody" id="bzOTB" role="rowgroup" style="height:${list.length * RH}px"></div></div></div>`;
     else if (view === 'kanban') {
-      const cols = [['Neu', ['new', 'accepted']], ['In Vorbereitung', ['preparing']], ['Abholbereit', ['ready']], ['Abgeschlossen', ['done']]];
-      content = `<div class="kanban">${cols.map(([l, ss]) => { const L2 = S.orders.filter((o) => ss.includes(o.status) && (!V.oq || norm(o.code + ' ' + o.name).includes(norm(V.oq)))).slice(0, 12); return `<section class="kcol" aria-label="${l}"><h4>${l}<span>${L2.length}</span></h4>${L2.map(oc).join('') || '<p style="font-size:.8rem;color:var(--b-mut);padding:6px">Leer</p>'}</section>`; }).join('')}</div>`;
-    } else content = `<div class="ocards${wide() ? ' grid2' : ''}">${list.map(oc).join('')}</div>`;
+      const cols = KCOLS.map(([l, ss, to]) => [l, ss, to]);
+      content = `<p class="k-hint">${ICON.info}Karte lange drücken und in die nächste Spalte ziehen.</p><div class="kanban" id="bzKan">${cols.map(([l, ss, to], ci) => { const L2 = S.orders.filter((o) => ss.includes(o.status) && (!V.oq || norm(o.code + ' ' + o.name).includes(norm(V.oq)))).slice(0, 12); return `<section class="kcol" data-kc="${ci}" data-to="${to}" aria-label="${l}"><h4>${l}<span>${L2.length}</span></h4>${L2.map((o) => oc(o)).join('') || '<p style="font-size:.8rem;color:var(--b-mut);padding:6px">Leer</p>'}</section>`; }).join('')}</div>`;
+    } else { const N = Math.min(list.length, V.ocN || OC0); content = `<div class="ocards${wide() ? ' grid2' : ''}" id="bzOcs">${list.slice(0, N).map((o) => oc(o, true)).join('')}</div>${N < list.length ? `<div class="oc-more" id="bzOcMore">${list.length - N} weitere werden beim Scrollen geladen</div>` : ''}`; }
     return `<div class="bz-h"><div><h2>Bestellungen</h2><p>Annehmen, vorbereiten, Code prüfen, übergeben – jeder Schritt genau einmal.</p></div></div>
       <form class="bcard" id="bzCode" style="display:grid;gap:8px"><h3 style="margin:0">Abholcode prüfen</h3><div class="bz-bar"><label class="sr" for="bzCodeIn">Abholcode</label><input class="b-inp" id="bzCodeIn" placeholder="z. B. SD-4828 oder 4828" autocomplete="off" autocapitalize="characters"><button class="bbtn pri" type="submit">${ICON.search}Prüfen</button></div><p id="bzCodeRes" aria-live="polite" style="font-weight:700;font-size:.9rem"></p></form>
       <div class="bz-bar"><label class="sr" for="bzOq">Bestellungen durchsuchen</label><input class="b-inp" id="bzOq" type="search" placeholder="Code oder Name suchen" value="${esc(V.oq)}"><div class="segb" role="group" aria-label="Ansicht">${[['cards', 'Karten', 'list'], ['table', 'Tabelle', 'table'], ['kanban', 'Board', 'kanban']].map(([k, l, i]) => `<button type="button" data-ov="${k}" aria-pressed="${view === k}">${ICON[i]}${l}</button>`).join('')}</div></div>
       ${view === 'kanban' ? '' : `<div class="ftabs" role="group" aria-label="Status filtern">${OF.map(([k, l, f]) => `<button type="button" data-of="${k}" aria-pressed="${V.of === k}">${l}<span>${S.orders.filter(f).length}</span></button>`).join('')}</div>`}
+      ${view === 'cards' && list.some((o) => NXT[o.status]) ? `<p class="k-hint">${ICON.info}Karte nach rechts wischen: nächster Schritt · nach links: Optionen.</p>` : ''}
       ${content}`;
+  }
+  /* Board-Spalten: Ablegen setzt den Status der Spalte – nur der jeweils nächste Schritt ist erlaubt */
+  const KCOLS = [['Neu', ['new', 'accepted'], 'accepted'], ['In Vorbereitung', ['preparing'], 'preparing'], ['Abholbereit', ['ready'], 'ready'], ['Abgeschlossen', ['done'], 'done']];
+  let vtOff = 0;
+  function wireOrders() {
+    const bb = body();
+    if (V.ov === 'table') {
+      /* Virtuelle Liste: feste Zeilenhöhe, Blöcke à 12 Zeilen absolut positioniert – Einfügen/Entfernen verschiebt nichts anderes */
+      const vb = $('#bzOTB'); if (!vb || !oList.length) return;
+      const top0 = vb.getBoundingClientRect().top - bb.getBoundingClientRect().top + bb.scrollTop, N = oList.length, NB = Math.ceil(N / VBS), H = bb.clientHeight, have = new Map(); let r0 = -1, r1 = -1;
+      const upd = () => {
+        vtOff = 0; if (!vb.isConnected) return;
+        const y = bb.scrollTop - top0, a = clamp(Math.floor(y / RH / VBS) - 1, 0, NB - 1), b2 = clamp(Math.floor((y + H) / RH / VBS) + 1, 0, NB - 1);
+        if (a === r0 && b2 === r1) return; r0 = a; r1 = b2;
+        have.forEach((el, k) => { if (k < a || k > b2) { el.remove(); have.delete(k); } });
+        for (let k = a; k <= b2; k++) {
+          if (have.has(k)) continue;
+          const el = document.createElement('div'), L = oList.slice(k * VBS, (k + 1) * VBS); el.className = 'vblk'; el.setAttribute('role', 'presentation');
+          el.style.cssText = `transform:translate3d(0,${k * VBS * RH}px,0);height:${L.length * RH}px`;
+          el.innerHTML = L.map((o, m) => orow(o, k * VBS + m)).join(''); vb.appendChild(el); have.set(k, el);
+        }
+      };
+      upd(); bb.onscroll = () => { if (!vtOff) vtOff = requestAnimationFrame(upd); };
+      return;
+    }
+    bb.onscroll = null;
+    if (V.ov === 'cards') {
+      const more = $('#bzOcMore'); if (!more) return;
+      const io = new IntersectionObserver((es) => {
+        if (!es[0].isIntersecting) return;
+        /* eine kleine Etappe pro Task, damit kein Frame lange blockiert */
+        const add = () => {
+          const box = $('#bzOcs'); if (!box || !more.isConnected) { io.disconnect(); return; }
+          const a = box.children.length, b2 = Math.min(oList.length, a + OCSTEP);
+          box.insertAdjacentHTML('beforeend', oList.slice(a, b2).map((o) => oc(o, true)).join('')); V.ocN = b2;
+          if (b2 >= oList.length) { io.disconnect(); more.remove(); return; }
+          more.textContent = (oList.length - b2) + ' weitere werden beim Scrollen geladen';
+          const r = more.getBoundingClientRect(), rb = bb.getBoundingClientRect();
+          if (r.top - rb.bottom < 1400) setTimeout(add, 0);
+        };
+        add();
+      }, { root: bb, rootMargin: '0px 0px 1400px 0px' });
+      io.observe(more);
+    }
   }
   function orderDrawer(o) {
     const t = o.totals, snap = o.snap || { pct: t.pct };
@@ -237,12 +373,14 @@ const Biz = (() => {
     const msg = { ready: '✓ ' + o.code + ' ist abholbereit · ' + o.name + ' · ' + eur(o.totals.total) + ' kassieren.', done: o.code + ' wurde bereits abgeholt.', cancelled: o.code + ' ist storniert – nicht ausgeben.', new: o.code + ' ist noch nicht angenommen.', accepted: o.code + ' ist angenommen, aber noch nicht vorbereitet.', preparing: o.code + ' ist noch in Vorbereitung.' }[o.status];
     return { ok: o.status === 'ready', msg, o };
   }
-  async function status(id, s) {
+  async function status(id, s, opt = {}) {
     const o = order(id); if (!o) return;
     if (s === 'done' && o.adult) { const k = await confirmDlg({ title: 'Ausweis geprüft?', html: `<p>${esc(o.code)} enthält Vape-Produkte (nur ab 18). Gib die Bestellung erst nach Ausweiskontrolle heraus.</p>`, actions: [{ k: 'y', label: 'Ausweis geprüft · 18+', cls: 'btn-k' }, { k: 'n', label: 'Abbrechen', cls: 'btn-g' }] }); if (k !== 'y') { render(); return; } }
-    if (s === 'cancelled') { const k = await confirmDlg({ title: o.code + ' stornieren?', html: `<p>Die Reservierung wird freigegeben, der Bestand steht sofort wieder zur Verfügung.</p>`, actions: [{ k: 'y', label: 'Stornieren', cls: 'btn-p' }, { k: 'n', label: 'Abbrechen', cls: 'btn-g' }] }); if (k !== 'y') return; }
+    if (s === 'cancelled' && !opt.held) { const k = await confirmDlg({ title: o.code + ' stornieren?', html: `<p>Die Reservierung wird freigegeben, der Bestand steht sofort wieder zur Verfügung.</p>`, actions: [{ k: 'y', label: 'Stornieren', cls: 'btn-p' }, { k: 'n', label: 'Abbrechen', cls: 'btn-g' }] }); if (k !== 'y') return; }
     const el0 = $('#oc-' + id), r0 = el0 && !RM() ? el0.getBoundingClientRect() : null;
     const snap = JSON.stringify(S), prev = o.status;
+    /* Board: „Neu“ direkt nach „In Vorbereitung“ = Annehmen + Vorbereiten in einem Schritt (ein Rückgängig) */
+    if (opt.via) { const r1 = setStatus(id, opt.via); if (!r1.ok) { bzToast('Dieser Schritt ist für ' + o.code + ' nicht mehr möglich.', 'info'); render(); return; } }
     const r = setStatus(id, s);
     if (!r.ok) { bzToast(r.why === 'same' ? 'Bereits erledigt.' : 'Dieser Schritt ist für ' + o.code + ' nicht mehr möglich.', 'info'); render(); return; }
     invalidateCust(); commit('orders', 'stock', 'club');
@@ -742,6 +880,7 @@ const Biz = (() => {
   /* ---------- Events ---------- */
   function wire() {
     const D = $('#dlgBiz');
+    D.addEventListener('close', () => document.documentElement.classList.remove('biz-on'));
     D.addEventListener('click', (e) => {
       if (cmdClick(e)) return;
       const c = (s) => e.target.closest(s); let b;
@@ -766,7 +905,9 @@ const Biz = (() => {
       if ((b = c('[data-ov]'))) { V.ov = b.dataset.ov; return render(); }
       if ((b = c('[data-of]'))) { V.of = b.dataset.of; return render(); }
       if (c('[data-bz-undo]')) { const f = bzAct; bzAct = null; $('#bzToast').classList.remove('on'); if (f) f(); return; }
-      if ((b = c('[data-os]'))) { if (b.classList.contains('hold') && e.detail !== 0 && !b.dataset.held) return; delete b.dataset.held; const [id, s] = b.dataset.os.split('|'); b.disabled = true; return status(id, s); }
+      if ((b = c('[data-os]'))) { if (b.classList.contains('hold') && e.detail !== 0 && !b.dataset.held) return; const held = !!b.dataset.held; delete b.dataset.held; const [id, s] = b.dataset.os.split('|'); b.disabled = true; const card = b.closest('.ocw') || b.closest('.oc'); if (card) card.classList.add('acting');
+        /* Sofort-Feedback: erst das gedrückte/gedimmte Bild malen, dann rechnen und neu aufbauen */
+        requestAnimationFrame(() => setTimeout(() => status(id, s, { held }), 0)); return; }
       if ((b = c('[data-ocheck]'))) { V.hit = b.dataset.ocheck; drawer('order', b.dataset.ocheck); setTimeout(() => { const i = $('#bzVIn'); if (i) i.focus(); }, 380); return; }
       if ((b = c('[data-od]'))) { if (c('button') && !c('[data-od]').matches('button')) return; return drawer('order', b.dataset.od); }
       if ((b = c('[data-mnow]'))) return remindNow(b.dataset.mnow);
@@ -797,7 +938,7 @@ const Biz = (() => {
     /* Gedrückt halten zum Bestätigen (700 ms); Tastatur löst direkt aus */
     let hT = null, hB = null;
     const hEnd = (ok) => { clearTimeout(hT); if (hB) { hB.classList.remove('holding'); if (!ok && !hB.dataset.held) { hB.classList.add('nope'); setTimeout(() => hB && hB.classList.remove('nope'), 420); bzToast('Gedrückt halten zum Bestätigen', 'info'); } } hB = null; };
-    D.addEventListener('pointerdown', (e) => { const b = e.target.closest && e.target.closest('.bbtn.hold'); if (!b || e.button) return; hB = b; b.classList.add('holding'); hT = setTimeout(() => { if (!hB) return; const t = hB; hB = null; t.classList.remove('holding'); t.dataset.held = '1'; if (navigator.vibrate && S.ui.haptic) try { navigator.vibrate(18); } catch (x) {} t.click(); }, 700); });
+    D.addEventListener('pointerdown', (e) => { const b = e.target.closest && e.target.closest('.bbtn.hold, .ob.hold'); if (!b || e.button) return; hB = b; b.classList.add('holding'); hT = setTimeout(() => { if (!hB) return; const t = hB; hB = null; t.classList.remove('holding'); t.dataset.held = '1'; if (navigator.vibrate && S.ui.haptic) try { navigator.vibrate(18); } catch (x) {} t.click(); }, 700); });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => D.addEventListener(ev, (e) => { if (hB && (ev !== 'pointerleave' || e.target === hB)) hEnd(false); }, true));
     D.addEventListener('keydown', (e) => { if (cmdKeys(e)) e.stopImmediatePropagation(); }, true);
     D.addEventListener('input', (e) => { if (e.target.id === 'bzCmdIn') cmdUpd(); });
@@ -808,7 +949,7 @@ const Biz = (() => {
       if (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey && cmdEl().hidden && ![...document.querySelectorAll('dialog[open]')].some((d) => d.id !== 'dlgBiz')) { e.preventDefault(); cmdOpen(); }
     });
     D.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#bzNotif').hidden) { e.preventDefault(); e.stopPropagation(); notifs(false); $('#bzBell').focus(); return; } });
-    D.addEventListener('keydown', (e) => { const r = e.target.closest && e.target.closest('tr[data-pe]'); if (r && r === e.target && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); drawer('prod', r.dataset.pe); } });
+    D.addEventListener('keydown', (e) => { const r = e.target.closest && e.target.closest('tr[data-pe], .vrow[data-od]'); if (r && r === e.target && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); r.dataset.pe ? drawer('prod', r.dataset.pe) : drawer('order', r.dataset.od); } });
     D.addEventListener('keydown', (e) => { const i = e.target; if (!i.matches || !i.matches('.qp-in')) return; if (e.key === 'Enter') { e.preventDefault(); qPriceSave(i); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); qPriceSave(i, true); } }, true);
     D.addEventListener('focusout', (e) => { const i = e.target; if (i.matches && i.matches('.qp-in')) setTimeout(() => qPriceSave(i), 0); });
     /* Bestand: gedrückt halten = Zehnerschritte */
@@ -839,6 +980,10 @@ const Biz = (() => {
       if (t.closest('#bzPForm') && t.matches('select')) { const f = t.closest('form'), p = prod(f.dataset.id); if (p) $('#bzPv').innerHTML = pvHTML(pDraft(p, new FormData(f))); }
       if (t.id === 'crA' || t.id === 'crB') { const toAgo = (v) => { const [y, m, d] = v.split('-').map(Number); return Math.round((dayStart(0) - Date.UTC(y, m - 1, d)) / DAY); }; let a = toAgo($('#crB').value || ''), b2 = toAgo($('#crA').value || ''); if (!Number.isFinite(a) || !Number.isFinite(b2)) return; if (a > b2) [a, b2] = [b2, a]; V.custom = { a: clamp(a, 0, GEN.days - 1), b: clamp(b2, 0, GEN.days - 1) }; render(); }
     });
+    BizTouch.init();
+    /* Absicht erkannt (Finger/Maus auf „Händlerbereich“): Demodatensatz schon vorher im Leerlauf aufbauen */
+    let warm = false; const prewarm = (e) => { if (warm || isOpen() || !(e.target.closest && e.target.closest('[data-biz-open], #demoAdmin'))) return; warm = true; ric(() => { genHistory(); demandMatrix(); }); };
+    document.addEventListener('pointerdown', prewarm, { passive: true, capture: true }); document.addEventListener('focusin', prewarm);
     let wasWide = wide();
     addEventListener('resize', () => { if (!isOpen()) return; if (wide() !== wasWide) { wasWide = wide(); render(); } }, { passive: true });
   }

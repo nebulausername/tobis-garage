@@ -86,6 +86,8 @@ Ziel: Die App soll sich auf einem Mittelklasse-Android-Handy wie eine native App
 
 **Abnahme:** Händlerbereich < 250 ms bis bedienbar, Wischgesten-Tests für Status und Optionen, Kanban-Drag-Test, Scroll-Test mit 500 Bestellungen ohne Frame > 50 ms.
 
+> **Stand P5.3 (umgesetzt, gemessen):** Erstes Bild des Händlerbereichs nach 38–107 ms (vorher 550–610 ms bis überhaupt etwas stand), Bestellkarten mit Wischgesten, Board per Finger-Drag, virtuelle Bestell-Tabelle, Umsatzkurve auf Canvas mit Scrubbing und Zwei-Finger-Zoom, Wischen zwischen den Bereichen. Playwright-Tests grün. Scrollen mit 500 Bestellungen: Tabelle 94–96 % < 17 ms (0–6 Frames > 50 ms), Karten 48–74 % (3–25 Frames > 50 ms) – Ziel „kein Frame > 50 ms“ **nicht durchgehend erreicht**. Details: `PLAN-v4.md` Abschnitt 22.
+
 ## Phase P5.4 · Händler-Dashboard: erweitern
 
 1. **Live-Modus „Theke“:** Vollbild-Ansicht für ein Tablet an der Kasse: nächste Abholungen groß, Countdown, „Ist da“-Hinweise, ein Tipp = Übergeben (Halten zum Bestätigen). Bildschirm bleibt an (Wake Lock, wo verfügbar).

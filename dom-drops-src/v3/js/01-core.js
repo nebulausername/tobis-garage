@@ -150,10 +150,16 @@ function defaultSettings() {
 }
 /* Uhrzeit "17:30" für heute in Europe/Berlin (Demo-Zeitstempel) */
 let BERLIN_F = null;
+/* Intl.formatToParts ist teuer (Händler-Übersicht ruft das hundertfach): Ergebnis pro Minute merken */
+const BERLIN_C = new Map();
 function berlin(d = new Date()) {
+  const k = Math.floor(d.getTime() / 60000), c = BERLIN_C.get(k);
+  if (c) return { date: c.date, min: c.min };
   const f = BERLIN_F || (BERLIN_F = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }));
   const o = {}; f.formatToParts(d).forEach((x) => (o[x.type] = x.value));
-  return { date: `${o.year}-${o.month}-${o.day}`, min: (+o.hour % 24) * 60 + +o.minute };
+  const r = { date: `${o.year}-${o.month}-${o.day}`, min: (+o.hour % 24) * 60 + +o.minute };
+  if (BERLIN_C.size > 4000) BERLIN_C.clear();
+  BERLIN_C.set(k, r); return { date: r.date, min: r.min };
 }
 const todayISO = () => berlin().date;
 /* Minuten-Raster für Benachrichtigungen (vor dem Laden des Zustands definiert) */

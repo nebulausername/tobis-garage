@@ -483,3 +483,33 @@ Messung (Wischen 0→4→0 per Touch, 390 × 844, 4× CPU-Drosselung, Headless-C
 | Style-Neuberechnung (Median) | 17,6 ms | 4,4 ms |
 
 Ehrlich: das Abnahmeziel (≥ 95 % < 16,7 ms, kein Frame > 50 ms) ist in dieser Umgebung **nicht erreicht**. Die übrigen langen Frames entstehen vor allem im Ruhezustand nach dem Einrasten (Rendern der Nachbarseiten, Schnee) und bei Seiten mit vielen Ebenen. index.html 763,9 KB · gzip 241,5 KB (Kommentarzeilen im App-JS werden jetzt beim Bauen entfernt).
+
+## 22. P5.3 · Händler-Dashboard: Touch und Tempo
+
+Umsetzung (`v3/js/06-biz.js`, neu `v3/js/06e-biztouch.js`, `v3/biz.css`):
+- **Schneller öffnen:** Die Kunden-App darunter wird per `content-visibility: hidden` ausgeblendet, solange der Händlerbereich offen ist. Die Übersicht kommt in Etappen: erst Kopf, Zeitraum und Platzhalter (sofort bedienbar), nach dem ersten gemalten Bild je Abschnitt ein eigener Task. Der Fokus springt erst nach dem ersten Bild in den Inhalt. `berlin()` (Zeitzonen-Umrechnung, hundertfach je Übersicht) merkt sich das Ergebnis pro Minute, die Lager-Prognose pro Produkt, Bestand und Tag. Finger oder Maus auf „Händlerbereich“ baut den Demodatensatz schon im Leerlauf auf.
+- **Untere Tab-Leiste** (gab es schon) plus **Wischen zwischen den Bereichen** auf schmalen Bildschirmen: Übersicht ↔ Bestellungen ↔ Lager ↔ Kunden ↔ Mehr, mit Gummiband an den Enden. Eigene leichte Umsetzung mit dem gleichen Gefühl wie die Kunden-App, nicht dieselbe Pager-Engine. Karten, Board, Tabelle, Diagramm und Filterleisten behalten ihre eigene waagerechte Geste.
+- **Bestellkarten wischen:** nach rechts erscheint hinter der Karte der nächste Schritt in seiner Farbe mit Symbol (Annehmen, Vorbereiten, Abholbereit, Bezahlt & abgeholt mit Betrag); ab 35 % Breite oder mit Schwung wird er ausgeführt, mit Rückgängig-Toast. Nach links öffnet sich ein Fach: Erinnern (nur abholbereit), +15 Min, Stornieren nur durch Gedrückthalten (dann ohne zweite Rückfrage). Alle Aktionen gibt es weiterhin als Knöpfe in der Karte.
+- **Board mit Finger:** lange drücken (380 ms, Maus 220 ms) hebt die Karte an; gültige Zielspalten leuchten grün, ungültige werden blass; am Rand scrollt das Board bzw. die Seite mit. Eine neue Bestellung darf direkt nach „In Vorbereitung“ (Annehmen + Vorbereiten, ein Rückgängig). Ungültiges Ablegen: Karte fliegt zurück, Hinweis „Nur der nächste Schritt ist möglich“.
+- **Virtuelle Listen:** Bestell-Tabelle mit fester Zeilenhöhe (58 px), Blöcke à 12 Zeilen absolut positioniert, ein Block Vorlauf je Richtung – beim Scrollen kommt höchstens ein Block dazu und einer fällt weg, ohne die anderen zu verschieben (vorher: alle Zeilen im DOM). Bestellkarten: erst 24, dann in Etappen à 8 beim Scrollen, Karten außerhalb des Bildschirms mit `content-visibility: auto`. Produkte (≈ 30) und Kundenclub (Seiten à 40, „Mehr laden“) blieben unverändert.
+- **Umsatzkurve auf Canvas:** Finger auf die Kurve zeigt Fadenkreuz und Wert-Blase (mit Vorperiode), zwei Finger zoomen den Zeitraum, „Ganzer Zeitraum“ setzt zurück; Strg + Mausrad zoomt; Tastatur: Pfeile lesen Werte vor (Live-Region), + / − zoomen, 0 setzt zurück.
+- **Sofort-Feedback:** Knöpfe, Tabs und Filter drücken beim Antippen ein (`:active`), Status-Knöpfe dimmen die Karte und malen das zuerst, gerechnet und neu aufgebaut wird im nächsten Task.
+- **Haptik** (Einstellung „Haptik“, Android): Einrasten beim Wischen, Anheben und Ablegen auf dem Board, Bereichswechsel.
+
+Funktionstest (`p53.js`, Playwright, Touch per CDP, 390 × 844, grün): Übersicht vollständig aufgebaut; Scrubbing zeigt Wert und Vorperiode; Zwei-Finger-Zoom zeigt „Ganzer Zeitraum“; Tastatur liest Werte vor, 0 setzt zurück; Wischen Übersicht → Bestellungen → zurück, am Rand bleibt es; Tab-Leiste; Karte nach rechts = Angenommen, Rückgängig = Neu; nach links öffnet das Fach, +15 Min verschiebt die Abholzeit; Stornieren nur angetippt → „Gedrückt halten“, gehalten → storniert ohne Dialog, Rückgängig; Board: Anheben markiert 1 gültige / 2 ungültige Spalten, Ziehen an den Rand scrollt zur Zielspalte, Ablegen = „In Vorbereitung“; ungültiges Ablegen → Hinweis, Status bleibt; Tabelle mit 500 Bestellungen rendert 48 von 500 Zeilen, Antippen öffnet das Detail; Selbsttest 110/110; keine Konsolenfehler. Alle bisherigen Testläufe (13) grün.
+
+Messung (390 × 844, 4× CPU-Drosselung, Headless-Chromium ohne GPU, je 3 Läufe):
+
+| | vorher | nachher |
+|---|---|---|
+| Händlerbereich: erstes Bild (bedienbar), kalt | 550–610 ms (bis zum ersten Bild, alles in einem Task) | 72–107 ms |
+| … erstes Bild, wiederholt | 550–610 ms | 38–50 ms |
+| … Übersicht komplett, kalt / wiederholt | – | 529–918 ms / 158–296 ms (in Etappen, je Abschnitt ein Task) |
+| Bestellseite mit 500 Bestellungen rendern | 1 987 ms | 36–76 ms |
+| Scrollen 500 Bestellungen, Karten: Frames < 17 ms | 0 % (jeder Frame > 50 ms) | 48–74 % |
+| … Karten: Frames > 50 ms | 299 von 299 | 3–25 |
+| Scrollen 500 Bestellungen, Tabelle: Frames < 17 ms | 78 % | 94–96 % |
+| … Tabelle: Frames > 50 ms | 17 | 0–6 |
+| Klick auf Status-Knopf → sichtbare Reaktion | – | 64–80 ms (Status danach 209–269 ms) |
+
+Ehrlich: „kein Frame über 50 ms“ ist für die Tabelle in einem von drei Läufen erreicht, für die Karten nicht (variable Kartenhöhe – echte Virtualisierung mit Messung wäre der nächste Schritt). „< 250 ms bis bedienbar“ ist erreicht, wenn man das erste Bild mit Navigation zählt; bis die ganze Übersicht steht, dauert es beim ersten Öffnen länger, weil der 180-Tage-Demodatensatz gebaut wird (≈ 170 ms bei 4×). index.html 775,4 KB · gzip 247,4 KB (Einrückung im App-JS wird beim Bauen jetzt entfernt).

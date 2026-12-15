@@ -53,7 +53,9 @@ const urls = (x) => JSON.stringify(x.match(/url\("[^"]*"\)/g) || []);
 if (urls(cssSrc) !== urls(css)) throw new Error('CSS-Verkleinerung hat eine URL verändert');
 const body = r('v3/body.html').replace('%%DEFS%%', () => r('v3/defs.html')).replace('%%AUTH%%', () => r('v3/auth.html'));
 /* Kommentarblöcke, die eine eigene Zeile beginnen, fliegen raus (Quelltext bleibt kommentiert); Syntax wird geprüft */
-const jsMin = js.replace(/^[ \t]*\/\*[\s\S]*?\*\/[ \t]*\n/gm, '');
+const jsMin = js.replace(/^[ \t]*\/\*[\s\S]*?\*\/[ \t]*\n/gm, '')
+  /* Einrückung am Zeilenanfang weg (spart ≈ 14 KB; in HTML-Vorlagen bedeutungslos, kein pre/pre-wrap im Projekt) */
+  .replace(/^[ \t]+/gm, '');
 new Function(jsMin);
 if (/<\/script/i.test(jsMin)) throw new Error('script close tag in JS');
 const html = `<!DOCTYPE html>

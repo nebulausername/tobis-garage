@@ -31,7 +31,14 @@ function holtFit(y, wd, a = AI.alpha, b = AI.beta) {
 }
 const holtAhead = (m, wds) => wds.map((d, h) => Math.max(0, (m.L + (h + 1) * m.T) * m.sf[d]));
 /* Prognose ab heute: reicht der verfügbare Bestand wie lange, wie viel nachbestellen? */
+const FC_C = new Map();
 function forecast(id, avl) {
+  const av0 = avl == null ? avail(id) : avl, key = id + '|' + av0 + '|' + todayISO();
+  const hit = FC_C.get(key); if (hit) return hit;
+  if (FC_C.size > 600) FC_C.clear();
+  const r = forecast0(id, av0); FC_C.set(key, r); return r;
+}
+function forecast0(id, avl) {
   const s = demandMatrix()[id] || new Array(GEN.days).fill(0), y = s.slice(-91, -1), wd = y.map((_, i) => wdAgo(90 - i));
   const m = holtFit(y, wd), next = holtAhead(m, Array.from({ length: 35 }, (_, h) => wdAgo(-h)));
   const av = avl == null ? avail(id) : avl;
