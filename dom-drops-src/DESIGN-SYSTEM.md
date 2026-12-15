@@ -93,6 +93,22 @@ Lücken, die H3–H4 schließen sollen: Hover und gedrückt bei Chip und Karte, 
 - Überschriften: eine `h1` je Ansicht; Abschnitte der Startseite `h2` (Klasse `.eb` bleibt); keine Ebene überspringen.
 - Fehlermeldungen sagen, was zu tun ist („Wähl eins unter 15 MB.“), nicht nur, was schiefging.
 
+### Glow-System (W1) · „Licht zeigt, was zählt“
+Tokens in `:root`: Farbkanäle `--glow-r` (Rot: jetzt tun), `--glow-y` (Gelb: Code), `--glow-g` (Grün: abholbereit), `--glow-v` (Lila: kreativ), `--glow-gold` (Gold: Belohnung), genutzt als `rgb(var(--glow-x) / a)`; Deckkraft `--glow-o` .55, `--glow-o-hi` .9, `--glow-o-dn` .35; Dauer `--d-glow-in` 180 ms, `--d-glow-pulse` 2,4 s.
+
+| Klasse | Wirkung |
+|---|---|
+| `.glow` | Stufe 2: Halo (weicher Schatten, vorgerendert in `::before`, `z-index: -1`) |
+| `.glow.l1` | Stufe 1: Kante (3-px-Lichtsaum) |
+| `.glow.l3` | Stufe 3: Hauptlicht (Lichtrand + starker Halo, Ruhe-Deckkraft .8). **Nie von Hand setzen** – `mainLight()` vergibt es nach der Wow-Karte an genau ein Element (`data-gl` = Grundstufe der Kandidaten). |
+| `.g-y` `.g-g` `.g-v` `.g-gold` | Farbe (Standard Rot) |
+| `.gl-s` (Kind-Element) | Glanzstreifen; läuft einmal bei `.sh` und bei Hover auf Stufe 3. Auch Behälter für die Touch-Welle, damit der Halo außen nicht abgeschnitten wird. |
+| `.pulse` | einziger Dauerpuls, nur „Abholung bereit“; außerhalb des Bildes pausiert (`.gl-off`, IntersectionObserver) |
+| `.done` | ein Puls nach Erfolg |
+
+Zustände: Ruhe .55 (Stufe 3: .8) → Hover/Fokus .9 → gedrückt .35 + `scale(.97)` → lädt (`.busy`) .35 → deaktiviert ohne Glow. Bewegt werden nur `opacity`/`transform` des Pseudo-Elements, nie `box-shadow`/`filter`. Karten mit `overflow: hidden` (`.hm-card`) tragen den Halo als eigenen statischen Schatten; ihr Puls liegt innen (`::after`). „Weniger Bewegung“ und `.q-rm`: gleiche Stufe, statisch (Puls als feste Lichtkante .7).
+Fokus: Der Ring bleibt getrennt vom Glow; auf den Hero-Knöpfen ist `--focus` dunkel (Lila auf rotem Halo maß 2,3 : 1, dunkel 6,4 : 1). Abnahme: `qa/pw1.js`.
+
 ## In H1 entfernt (nirgends mehr benutzt)
 
 Geprüft gegen `body.html` und alle JS-Dateien (auch zusammengesetzte Klassennamen):

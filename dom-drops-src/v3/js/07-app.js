@@ -43,6 +43,8 @@ const renderMeK = lazy(4, renderMeK0);
 const renderClubK = lazy(3, renderClubK0);
 const renderKKK = lazy(2, () => keepFocus($('#pg-punkte'), renderKK));
 /* Kronkorken: Missionen prüfen, Navigation, Seite und Startseiten-Kacheln aktualisieren */
+/* W2 · Hauptlicht: Glanzstreifen läuft einmal ≈ 650 ms nach dem Einfallen der Überschrift (nicht bei „Weniger Bewegung“) */
+function heroSheen() { setTimeout(() => { const g = $('#pg-entdecken .glow.l3'); if (!g || RM() || document.documentElement.classList.contains('q-rm')) return; if (!$(':scope > .gl-s', g)) g.insertAdjacentHTML('afterbegin', '<i class="gl-s" aria-hidden="true"></i>'); g.classList.add('sh'); setTimeout(() => g.classList.remove('sh'), 1000); }, 650); }
 function kkSync() { kkCheck(); renderKKNav(); renderKKK(); renderHomeMore(); }
 
 /* ---------- Abos auf den Event-Bus ---------- */
@@ -50,6 +52,7 @@ function wireBus() {
   const bizR = () => { if (Biz.isOpen()) Biz.render(); };
   on('cart', () => { renderHeader(); renderGrid(); if ($('#dlgCart').open) renderCart(); if ($('#dlgFav').open) renderFav(); if ($('#dlgSearch').open) renderSearch(); });
   on('cart', renderClubK);
+  on('cart', mainLight);
   on('favs', () => { renderGrid(); if ($('#dlgFav').open) renderFav(); renderMeK(); });
   on('orders', () => { renderGrid(); renderMeK(); renderClubK(); if ($('#dlgCart').open && CO.step === 4) renderCart(); });
   on('orders', bizR);
@@ -66,13 +69,19 @@ function wireBus() {
   ['products', 'stock', 'settings'].forEach((ev) => on(ev, renderHomeMore));
   /* H4 · Haptik: kurzer Tick beim Antippen einer Karte (nur mit Haptik-Schalter und ohne „Weniger Bewegung“, siehe buzz) */
   document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('button.hm-card, .hm-p, .s-cat, .promo-ban button, .pc [data-open]')) buzz(6); }, { passive: true });
+  /* W3 · Holo-Glanz der Abholkarte folgt Zeiger/Finger (rAF, nur transform über --hx/--hy) */
+  { let raf = 0, el = null, hx = 0, hy = 0;
+    document.addEventListener('pointermove', (e) => { const t = e.target.closest && e.target.closest('.hm-tk'); if (!t || RM() || document.documentElement.classList.contains('q-rm')) return; const r = t.getBoundingClientRect();
+      el = t; hx = clamp((e.clientX - r.left) / r.width * 2 - 1, -1, 1); hy = clamp((e.clientY - r.top) / r.height * 2 - 1, -1, 1);
+      if (!raf) raf = requestAnimationFrame(() => { raf = 0; el.style.setProperty('--hx', hx.toFixed(3)); el.style.setProperty('--hy', hy.toFixed(3)); }); }, { passive: true }); }
   /* Touch-Ripple: kurzer Lichtkreis an der Druckstelle */
   document.addEventListener('pointerdown', (e) => {
     if (RM() || e.button > 0) return;
     const h = e.target.closest('.btn, .bbtn:not(.hold), .ai-i button, .nt-i, .qa, .sp-add, .mrow2, .nx, .bz-nav button, .biz-bnav button, [data-per], .avs-p, .s-chip'); if (!h || h.disabled) return;
     const r = h.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2.2, sp = document.createElement('span');
     sp.className = 'rpl'; sp.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
-    h.classList.add('rpl-host'); h.appendChild(sp); setTimeout(() => sp.remove(), 560);
+    /* W1: Glow-Knöpfe nicht abschneiden (Halo liegt außen) – Welle läuft in der Glanz-Ebene */
+    if (h.classList.contains('glow')) { let g = h.querySelector(':scope > .gl-s'); if (!g) { g = document.createElement('i'); g.className = 'gl-s'; g.setAttribute('aria-hidden', 'true'); h.prepend(g); } g.appendChild(sp); } else { h.classList.add('rpl-host'); h.appendChild(sp); } setTimeout(() => sp.remove(), 560);
   }, { passive: true });
   document.addEventListener('change', (e) => { if (e.target.id === 'avFile') { avFromFile(e.target.files[0]); e.target.value = ''; } });
   on('page', () => { flushSoon(); if (Pager.cur() > 0 && !S.ui.hintSeen) { S.ui.hintSeen = true; save(); Hint.compact(); } setTimeout(stampWhenVisible, 80); });
@@ -175,6 +184,8 @@ function wireClicks() {
     if ((b = c('[data-again]'))) { const miss = reorder(b.dataset.again); toast(miss ? 'In der Tüte – ' + miss + ' Teil(e) nicht übernommen.' : 'Alles wieder in der Tüte.', 'bag'); if (!$('#dlgCart').open) openCart(1); else { CO.step = 1; renderCart(); } return; }
     if ((b = c('[data-reorder]'))) { const miss = reorder(b.dataset.reorder); toast(miss ? 'In der Tüte – ' + miss + ' Teil(e) nicht übernommen.' : 'Alles wieder in der Tüte.', 'bag'); if (!$('#dlgCart').open) openCart(1); else { CO.step = 1; renderCart(); } return; }
     if ((b = c('[data-vote]'))) { S.votes[POLL.id] = S.votes[POLL.id] === b.dataset.vote ? undefined : b.dataset.vote; commit('vote'); renderVote(); const n = $(`[data-vote="${b.dataset.vote}"]`); if (n) n.focus({ preventScroll: true }); return; }
+    if (c('#miniBag')) { miniBagGo(); return; }
+    if ((b = c('[data-rail]'))) { const r = b.closest('.hm-sec').querySelector('.hm-rail'); if (r) r.scrollBy({ left: +b.dataset.rail * Math.max(160, r.clientWidth * .8), behavior: RM() ? 'auto' : 'smooth' }); return; }
     if ((b = c('[data-ticket]'))) { $$('dialog[open]').forEach((d) => d.id !== 'dlgCart' && closeDlg(d)); openCart(4, b.dataset.ticket); return; }
     if ((b = c('[data-ocancel]'))) { customerCancel(b.dataset.ocancel); return; }
     if (c('[data-pwa]')) { PWA.install(); return; }
@@ -600,6 +611,7 @@ function init() {
     const out = msgTick();
     if (out.length) { out.forEach(({ o, m }) => { msgShow(o, m); if (m.st === 'sent' && (m.k === 'remind' || m.k === 'wait')) notify(MSG[m.k].l + ' angezeigt · ' + o.code, o.name + ' · App-Hinweis (Demo)', 'bell'); }); commit('orders'); }
     $$('time[data-cd]').forEach((el) => { el.textContent = inMin(+el.dataset.cd); });
+    $$('[data-prog]').forEach((el) => el.style.setProperty('--p', tkProg(order(el.dataset.prog)).toFixed(3)));
     renderHeroLive();
   };
   msgLoop(); setInterval(msgLoop, 15000);
@@ -610,7 +622,7 @@ function init() {
   const p0 = PAGES.indexOf((location.hash || '').slice(1)), c0 = p0 >= 0 ? p0 : 0, near = (i) => Math.abs(i - c0) <= 1;
   LZF[2] = () => keepFocus($('#pg-punkte'), renderKK);
   FX.decide(); /* Stufe aus Kernen/Speicher/Datensparen sofort – die Bildraten-Messung kann sie danach noch senken */
-  renderHome(); renderHomeMore(); renderHeader(); tiltCard(); sceneParallax();
+  renderHome(); renderHomeMore(); renderHeader(); tiltCard(); sceneParallax(); tileTilt();
   /* Shop-Raster + Mix: beim Start auf Entdecken erst nach dem ersten Frame (eigener Task) */
   LZF[1] = () => { renderCats(); renderGrid(); renderMixCtl(); renderMix(); };
   if (c0 === 0) { LZ.dirty.add(1); requestAnimationFrame(() => setTimeout(() => { if (LZ.dirty.delete(1)) LZF[1](); }, 0)); } else LZF[1]();
@@ -627,7 +639,7 @@ function init() {
   setTimeout(idleLazy, document.documentElement.classList.contains('spl-on') ? 0 : 1200);
   /* H4 · CLS: #app ist bis „ready“ unsichtbar (app.css). Erst wenn die eingebetteten Schriften dekodiert sind (max. 400 ms)
      und die fertig gebaute Seite gelayoutet ist, wird sie gezeigt → kein Sprung von Logo, Icons, Headline und Szene im ersten Frame. */
-  Promise.race([document.fonts ? document.fonts.ready : 0, new Promise((r) => setTimeout(r, 400))]).then(() => requestAnimationFrame(() => requestAnimationFrame(() => { $('#app').classList.add('ready'); (window.__splAfter || ((f) => f()))(() => Hint.init()); if (window.__sdReady) window.__sdReady(); })));
+  Promise.race([document.fonts ? document.fonts.ready : 0, new Promise((r) => setTimeout(r, 400))]).then(() => requestAnimationFrame(() => requestAnimationFrame(() => { $('#app').classList.add('ready'); (window.__splAfter || ((f) => f()))(() => { Hint.init(); heroSheen(); }); if (window.__sdReady) window.__sdReady(); })));
   if (document.readyState === 'complete') ric(PWA.reg); else addEventListener('load', () => ric(PWA.reg), { once: true });
   XMAS.init();
   setTimeout(() => FX.probe(), 1400);

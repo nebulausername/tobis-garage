@@ -237,15 +237,15 @@ function renderHomeMore() {
   const promos = promoLive().filter((p) => p.promo && ok(p)).slice(0, 3), ag = againOf(), m = me(), req = S.settings.stampsReq, v = openVoucher();
   const xm = XMAS.card(), pw = PWA.card(), stL = Math.max(0, req - m.stamps);
   const C = {
-    tk: () => `<div class="hm-card hm-tk"><h2 class="eb">Deine Abholung · ${STATUS[act.status]}</h2><b class="d hm-code">${esc(act.code)}</b><small>${esc(act.pickup.label)} Uhr${pickupAt(act) ? ` · <time data-cd="${pickupAt(act)}">${inMin(pickupAt(act))}</time>` : ''}</small><span class="hm-act"><button class="btn btn-sm btn-y" type="button" data-ticket="${act.id}">${ICON.qr}Code zeigen</button>${hereBtn(act)}</span></div>`,
+    tk: () => `<div class="hm-card hm-tk glow" data-gl="2"><span class="tk-holo" aria-hidden="true"></span><span class="tk-main"><h2 class="eb">Deine Abholung · ${STATUS[act.status]}</h2><b class="d hm-code">${esc(act.code)}</b><small>${esc(act.pickup.label)} Uhr${pickupAt(act) ? ` · <time data-cd="${pickupAt(act)}">${inMin(pickupAt(act))}</time>` : ''}</small></span><span class="hm-act"><button class="btn btn-sm btn-y" type="button" data-ticket="${act.id}">Code zeigen</button>${hereBtn(act)}</span><i class="tk-prog" data-prog="${act.id}" style="--p:${tkProg(act).toFixed(3)}" aria-hidden="true"></i></div>`,
     rw: () => { const C2 = 2 * Math.PI * 19, f = Math.min(1, m.stamps / req); return v || !stL
-      ? `<button type="button" class="hm-card hm-rw ready" data-rw-open><span class="hm-ring" aria-hidden="true">${ICON.gift}</span><span><span class="eb">Club · Prämie</span><b>Dein Gratis-Snack ist bereit</b><small>Bis ${eur(S.settings.rewardMax)} · bei der nächsten Abholung</small></span><span class="hm-go">Aussuchen ${ICON.arrow}</span></button>`
+      ? `<button type="button" class="hm-card hm-rw ready glow l1 g-gold" data-gl="1" data-rw-open><span class="hm-ring" aria-hidden="true">${ICON.gift}</span><span><span class="eb">Club · Prämie</span><b>Dein Gratis-Snack ist bereit</b><small>Bis ${eur(S.settings.rewardMax)} · bei der nächsten Abholung</small></span><span class="hm-go">Aussuchen ${ICON.arrow}</span></button>`
       : `<button type="button" class="hm-card hm-rw" data-go="club"><span class="hm-ring" role="img" aria-label="${m.stamps} von ${req} Stempeln"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19"/><circle class="on" cx="22" cy="22" r="19" stroke-dasharray="${(C2 * f).toFixed(1)} ${C2.toFixed(1)}"/></svg><b>${m.stamps}<small>/${req}</small></b></span><span><span class="eb">Club · Stempel</span><b>${m.stamps} von ${req} Stempeln</b><small>Noch ${stL} bis zum Gratis-Snack · 1 Stempel ab ${eur(S.settings.stampMin)} Abholung</small></span></button>`; },
-    promo: () => `<section class="hm-sec"><div class="hm-h"><h2 class="eb">Aktionen</h2></div><div class="promo-ban" id="promoBan" data-noswipe>${promos.map((p) => `<button type="button" data-open="${p.id}"><i>−${p.promo.pct} %</i><b>${esc(p.name)}</b><small>${eur(p.priceInCents)} statt ${eur(p.list)} · bis ${new Date(p.promo.to + 'T12:00:00Z').toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'UTC' })}</small></button>`).join('')}</div></section>`,
+    promo: () => `<section class="hm-sec"><div class="hm-h"><h2 class="eb">Aktionen</h2></div><div class="promo-ban" id="promoBan" data-noswipe>${promos.map((p, k) => `<button type="button" data-open="${p.id}">${k ? '' : '<span class="gl-s" aria-hidden="true"></span>'}<i>−${p.promo.pct} %</i><b>${esc(p.name)}</b><small>${eur(p.priceInCents)} statt ${eur(p.list)} · bis ${new Date(p.promo.to + 'T12:00:00Z').toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'UTC' })}</small></button>`).join('')}</div></section>`,
     xmas: () => xm, pwa: () => pw,
-    cats: () => `<section class="hm-sec"><div class="hm-h"><h2 class="eb">Stöbern</h2><button type="button" class="link" data-go="shop">Alle Produkte</button></div><div class="hm-cats">${HM_CATS.map((id) => CATS3.find((c) => c.id === id)).map((c) => [c, promoLive().filter((p) => c.test(p) && left(p) > 0).length]).filter(([, n]) => n).map(([c, n]) => `<button type="button" class="s-cat" data-hcat="${c.id}" style="--c:${c.bg}"><i>${c.svg}</i><b>${esc(c.label)}</b><small>${n} verfügbar</small></button>`).join('')}</div></section>`,
+    cats: () => `<section class="hm-sec"><div class="hm-h"><h2 class="eb">Stöbern</h2><button type="button" class="link" data-go="shop">Alle Produkte</button></div><div class="hm-cats">${HM_CATS.map((id) => CATS3.find((c) => c.id === id)).map((c) => [c, promoLive().filter((p) => c.test(p) && left(p) > 0).length]).filter(([, n]) => n).map(([c, n], k) => `<button type="button" class="s-cat" data-hcat="${c.id}" style="--c:${c.bg};--k:${Math.min(k, 7)}"><i>${c.svg}</i><b>${esc(c.label)}</b><small>${n} verfügbar</small></button>`).join('')}</div></section>`,
     again: () => { const n = ag.L.reduce((a, x) => a + x.qty, 0), sum = ag.L.reduce((a, x) => a + x.qty * x.p.priceInCents, 0); return `<div class="hm-card hm-again"><h2 class="eb">Nochmal wie letztes Mal</h2><span class="hm-arts" aria-hidden="true">${ag.L.filter((x) => !x.p.adult).slice(0, 4).map((x) => `<span style="background:${x.p.color}">${ART.product(x.p, { plain: true })}</span>`).join('')}</span><small>${n} ${n === 1 ? 'Produkt' : 'Produkte'} · ${eur(sum)}${ag.L.length < ag.o.lines.length ? ' · nur was gerade da ist' : ''}${(() => { const a = ag.L.filter((x) => x.p.adult).reduce((s, x) => s + x.qty, 0); return a ? ` · inkl. ${a}× 18+ (Ausweis bei Abholung)` : ''; })()}</small><button class="btn btn-sm btn-p" type="button" data-again="${ag.o.id}">${ICON.bag || ''}In die Tüte</button></div>`; },
-    rail: () => `<section class="hm-sec"><div class="hm-h"><h2 class="eb">Neu &amp; beliebt</h2><button type="button" class="link" data-go="shop">Alle ansehen</button></div>
+    rail: () => `<section class="hm-sec"><div class="hm-h"><h2 class="eb">Neu &amp; beliebt</h2><span class="rail-n"><button type="button" class="rail-b glow l1" data-rail="-1" aria-label="Neu &amp; beliebt zurückblättern">${ICON.arrow}</button><button type="button" class="rail-b glow l1" data-rail="1" aria-label="Neu &amp; beliebt weiterblättern">${ICON.arrow}</button></span><button type="button" class="link" data-go="shop">Alle ansehen</button></div>
       <div class="hm-rail" data-noswipe>${pool.map((p) => { const n = left(p); return `<button type="button" class="hm-p" data-open="${p.id}"><span class="hm-art" style="background:${p.color}">${artDeco(p, { plain: true })}${n <= 5 ? `<em class="hm-low">noch ${n} da</em>` : ''}</span><b>${esc(p.name)}</b><small>${eur(p.priceInCents)} · +${Math.floor(p.priceInCents * KK_PER_EURO / 100)} ${capSVG('mini-cap')}</small></button>`; }).join('')}</div></section>`,
     mix: () => `<button type="button" class="hm-card hm-mix" data-go="mix"><span class="eb">Mix Studio</span><b>Lass dir eine Tüte packen</b><small>Geschmack und Budget wählen – wir schlagen den Mix vor.</small><span class="hm-go">Mix starten ${ICON.arrow}</span></button>`,
     kk: () => `<div class="hm-grid">
@@ -257,7 +257,91 @@ function renderHomeMore() {
   const order = homeOrder({ tk: !!act, rw: v || !stL ? 'ready' : stL === 1 ? 'near' : 'prog', promo: promos.length > 0, again: !!ag, xmas: !!xm, pwa: !!pw });
   el.dataset.order = order.join(' ');
   el.innerHTML = order.map((k) => C[k]()).join('');
-  hmReveal(el);
+  hmReveal(el); mainLight(); hmOnce(el); railNav(el);
+}
+/* W4 · Einmal-Momente beim ersten Sichtbarwerden: Kategorie-Icons hüpfen gestaffelt; Aktionsbanner-Glanz nur 1× je Sitzung. Nie bei „Weniger Bewegung“. */
+let hmOnceIO = null;
+function hmOnce(el) {
+  if (RM() || document.documentElement.classList.contains('q-rm') || !('IntersectionObserver' in window)) return;
+  if (!hmOnceIO) hmOnceIO = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; const t = e.target; hmOnceIO.unobserve(t);
+    if (t.classList.contains('hm-cats')) { hmOnce.cats = 1; t.classList.add('pop'); setTimeout(() => t.classList.remove('pop'), 700); }
+    else { const b = $('button', t); try { sessionStorage.setItem('sd-promo-sh', '1'); } catch (x) { /* privat */ } if (b) { b.classList.add('sh'); setTimeout(() => b.classList.remove('sh'), 1000); } } }), { threshold: .6 });
+  hmOnceIO.disconnect(); /* nach jedem Neu-Rendern die aktuellen Elemente beobachten, bis der Moment einmal lief */
+  const c = $('.hm-cats', el); if (c && !hmOnce.cats) hmOnceIO.observe(c);
+  let seen = false; try { seen = !!sessionStorage.getItem('sd-promo-sh'); } catch (x) { seen = true; }
+  const p = $('#promoBan', el); if (p && !seen) hmOnceIO.observe(p);
+}
+/* W4 · Rail-Pfeile (Maus/Desktop): Stufe-1-Licht nur in Richtungen, in denen noch Inhalt ist */
+function railNav(el) {
+  const r = $('.hm-rail', el); if (!r) return;
+  const nv = $('.rail-n', el), upd = () => { const max = r.scrollWidth - r.clientWidth - 2; if (nv) nv.hidden = max <= 0; $$('[data-rail]', el).forEach((b) => { const on = +b.dataset.rail > 0 ? r.scrollLeft < max : r.scrollLeft > 2; b.disabled = !on; }); };
+  r.addEventListener('scroll', () => requestAnimationFrame(upd), { passive: true }); upd();
+}
+/* W4 · Produktkacheln: Lichtkante folgt dem Zeiger, Neigung ±4° (Maus) bzw. beim Berühren; federt zurück. Nur transform/opacity. */
+function tileTilt() {
+  let raf = 0, cur = null, tx = 0, ty = 0;
+  const off = () => RM() || document.documentElement.classList.contains('q-rm');
+  const set = (t, x, y) => { cur = t; tx = x; ty = y; if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (!cur) return; cur.style.setProperty('--tx', tx.toFixed(3)); cur.style.setProperty('--ty', ty.toFixed(3)); cur.classList.add('tl'); }); };
+  const rel = (t) => { if (!t) return; t.classList.remove('tl'); t.style.setProperty('--tx', 0); t.style.setProperty('--ty', 0); if (cur === t) cur = null; };
+  const at = (e) => { const t = e.target.closest && e.target.closest('#homeMore .hm-p'); if (!t || off()) return null; const r = t.getBoundingClientRect(); return [t, clamp((e.clientX - r.left) / r.width * 2 - 1, -1, 1), clamp((e.clientY - r.top) / r.height * 2 - 1, -1, 1)]; };
+  document.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return; const a = at(e); if (!a) { if (cur) rel(cur); return; } if (cur && cur !== a[0]) rel(cur); set(...a); }, { passive: true });
+  document.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'touch') return; const a = at(e); if (a) set(...a); }, { passive: true });
+  ['pointerup', 'pointercancel'].forEach((ev) => document.addEventListener(ev, (e) => { if (e.pointerType === 'touch' && cur) rel(cur); }, { passive: true }));
+  document.addEventListener('pointerout', (e) => { if (cur && e.target.closest && e.target.closest('.hm-p') === cur && !cur.contains(e.relatedTarget)) rel(cur); }, { passive: true });
+}
+
+/* W5 · Mini-Tüte über der Navigation (nur Startseite): „2 Artikel · 5,98 € · Reservieren“.
+   Ein Tipp öffnet direkt die Bestätigung, wenn Zeit (früheste freie) und Name vorausgefüllt werden können – sonst den Schritt Abholung.
+   Ziel: Reservieren ab Produktdetail in 3 Tipps (H7: 5). */
+function renderMiniBag() {
+  const el = $('#miniBag'); if (!el) return; const n = cartCount();
+  if (!n) { el.hidden = true; el.dataset.sig = ''; return; }
+  const t = totals(), html = `<span class="mb-ic">${ICON.bag}<i>${n}</i></span><span class="mb-t"><b>${n} Artikel</b><small>${eur(t.total)}</small></span><span class="mb-go">Reservieren${ICON.arrow}</span>`;
+  if (el.dataset.sig !== html) { el.innerHTML = html; el.dataset.sig = html; }
+  el.hidden = false;
+}
+function miniBagGo() {
+  const D = [dayInfo(0), dayInfo(1)]; if (!D[CO.day].slots.length && D[1].slots.length) CO.day = 1;
+  if (CO.time && !D[CO.day].slots.includes(CO.time)) CO.time = null;
+  if (!CO.time) CO.time = D[CO.day].slots[0] || null; if (!CO.name) CO.name = meName();
+  openCart(CO.time && String(CO.name || '').trim() ? 3 : 2);
+}
+/* W1 · Hauptlicht (Wow-Karte): genau EIN Element der Startseite trägt Stufe 3 – der erste zutreffende Rang.
+   1 Abholung bereit → Abholkarte (grün, einziger Dauerpuls) · 2 Abholung heute → „Code zeigen“ · 3 Tüte gefüllt → Mini-Tüte
+   4 Prämie bereit → Club-Karte (gold) · 5 sonst → „Jetzt entdecken“. Alle anderen Kandidaten fallen auf ihre Grundstufe (data-gl). */
+const pickToday = (o) => !!(o && o.pickup && o.pickup.date === berlin().date); /* Ladenzeit Berlin, nicht Gerätezeit */
+/* W3 · Fortschritt bis zur Abholzeit (0–1, aus Bestellzeit und echter Abholzeit; bereit = 1) */
+function tkProg(o) { if (!o) return 0; if (o.status === 'ready') return 1; const a = o.createdAt || (o.history && o.history[0] && o.history[0].t) || Date.now(), z = pickupAt(o); return z > a ? clamp((Date.now() - a) / (z - a), 0, .96) : 0; }
+/* W3 · Ticket-Leiste im Hero: „Code zeigen“ ohne Scrollen (H7: 376/0/384 px) – ein Tipp öffnet den Code */
+function heroTicket(act) {
+  const el = $('#heroTk'), loc = $('.home-foot .home-loc'); if (!el) return '';
+  const html = act ? `<span class="htk-l"><small>${act.status === 'ready' ? 'Abholbereit' : 'Deine Abholung · ' + STATUS[act.status]}</small><b class="d">${esc(act.code)}</b></span><span class="htk-r">${act.status === 'ready' ? 'Jetzt abholen' : esc(act.pickup.label) + ' Uhr'}<em>Code zeigen${ICON.arrow}</em></span>` : '';
+  if (el.dataset.sig !== html) { el.innerHTML = html; el.dataset.sig = html; }
+  el.hidden = !act; if (loc) loc.hidden = !!act; el.dataset.ticket = act ? act.id : ''; el.classList.toggle('ready', !!act && act.status === 'ready');
+  return html;
+}
+let tkSeen = '';
+function mainLight() {
+  const pg = $('#pg-entdecken'); if (!pg) return null;
+  const act = activeTicket(), tk = $('.hm-tk', pg), ready = !!(act && act.status === 'ready');
+  heroTicket(act); renderMiniBag(); const htk = act ? $('#heroTk') : null;
+  /* W3 · Statuswechsel auf „bereit“: genau 1 Ansage und 1 Vibration (nur wenn die Seite sichtbar ist) */
+  const k = act ? act.id + ':' + act.status : '';
+  if (ready && tkSeen && tkSeen.split(':')[0] === act.id && tkSeen !== k && !document.hidden) { buzz([40, 60, 40]); announce('Deine Abholung ' + act.code + ' ist abholbereit. Zeig den Code im Laden.'); }
+  tkSeen = k;
+  if (htk) { htk.classList.toggle('g-g', ready); htk.classList.toggle('g-y', !ready); htk.classList.toggle('pulse', ready); }
+  const main = [ready && (htk || tk), pickToday(act) && (htk || $('.hm-tk [data-ticket]', pg)), cartCount() > 0 && $('#miniBag:not([hidden])'), $('.hm-rw.ready', pg), $('.home-cta .btn-p', pg)].find(Boolean) || null;
+  $$('[data-gl]').forEach((e) => { const m = e === main; e.classList.toggle('l3', m); e.classList.toggle('l1', !m && e.dataset.gl === '1'); });
+  if (tk) { tk.classList.toggle('g-g', ready); tk.classList.toggle('pulse', ready && !htk); }
+  glowWatch();
+  return main;
+}
+/* Endlos-Animationen nur im Bild: außerhalb pausiert (.gl-off) */
+let glIO = null;
+function glowWatch() {
+  if (!('IntersectionObserver' in window)) return;
+  if (!glIO) glIO = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('gl-off', !e.isIntersecting)));
+  glIO.disconnect(); $$('.glow.pulse, #swipeHint, #homeMore > *, #homeMore .hm-cap').forEach((e) => glIO.observe(e)); /* W4: auch Wisch-Hinweis und Karten (Winter, Kronkorken …) ruhen außerhalb des Bildes */
 }
 
 /* H4 · Scroll-Reveal-Fallback: nur ohne Scroll-Timeline (animation-timeline: view()) – einmalig per IntersectionObserver.

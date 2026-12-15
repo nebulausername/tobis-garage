@@ -21,10 +21,10 @@
         <button class="hero-st rv" style="--i:0" type="button" id="homeStat" data-st="open" data-open-loc><span class="dot" aria-hidden="true"></span><span class="hs-tx"><b id="homeStatT">Sömmerda · Thüringen</b><small><span id="homeStatP"></span><span id="homeStatN">Zeiten vorläufig</span></small></span><span class="sr"> – Standort und Infos</span><i data-i="chevR" aria-hidden="true"></i></button>
         <div class="rv rv-h" style="--i:1">
           <h1 class="home-h" id="homeH"><span><span class="w" style="--w:0">Dein</span> <span class="w" style="--w:1">Mix.</span></span><span><span class="w" style="--w:2">Dein</span> <span class="w" style="--w:3">Drink.</span></span></h1>
-          <p class="home-sub" id="homeSub">Drinks &amp; Snacks aus aller Welt. Abholen in Sömmerda.</p>
+          <div class="home-row"><p class="home-sub" id="homeSub">Drinks &amp; Snacks aus aller Welt. Abholen in Sömmerda.</p><button class="home-stp glow l1 g-gold" type="button" id="homeStp" data-go="club" hidden></button></div>
         </div>
         <div class="scene" id="scene" aria-hidden="true" data-px="scene">
-          <div class="scene-bg"></div><div class="scene-ring"></div>
+          <div class="scene-bg"></div><div class="scene-lt"></div><div class="scene-ring"></div>
           <div id="sceneBack"></div>
           <div class="scene-bag" id="sceneBag"></div>
           <div id="sceneFront"></div>
@@ -33,11 +33,11 @@
         </div>
         <div class="rv" style="--i:3">
           <div class="home-cta">
-            <button class="btn btn-p" type="button" data-go="shop" data-i-after="arrow">Jetzt entdecken</button>
-            <button class="btn btn-g" type="button" data-go="mix">Eigenen Mix</button>
+            <button class="btn btn-p glow l1" type="button" data-go="shop" data-gl="1" data-i-after="arrow"><i class="gl-s" aria-hidden="true"></i>Jetzt entdecken</button>
+            <button class="btn btn-g glow l1 g-v" type="button" data-go="mix">Eigenen Mix</button>
           </div>
           <div class="home-foot">
-            <button class="home-loc" type="button" data-open-loc>Standort &amp; Infos</button>
+            <button class="home-loc" type="button" data-open-loc>Standort &amp; Infos</button><button class="hero-tk glow l1 g-y" type="button" id="heroTk" data-gl="1" hidden></button>
 
           </div>
         </div>
@@ -48,6 +48,7 @@
         </button>
       </div>
       <div class="home-more" id="homeMore"></div>
+      <button class="mini-bag glow l1" type="button" id="miniBag" data-gl="1" hidden></button>
       </div>
     </section>
 

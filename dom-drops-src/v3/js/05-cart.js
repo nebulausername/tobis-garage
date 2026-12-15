@@ -340,7 +340,7 @@ function celebrate(kind, fromEl, next, nm) {
   $('#celeKick').textContent = T[0]; $('#celeH').textContent = T[1]; $('#celeP').textContent = T[2]; $('#celeGo span').textContent = T[3];
   c.hidden = false; void c.offsetWidth; c.classList.add('on');
   buzz([18, 60, 28]); /* H4: respektiert den Haptik-Schalter */
-  setTimeout(() => confetti($('#celeFx')), RM() ? 0 : 950);
+  if (kind !== 'order' || myOrders().length <= 1) setTimeout(() => confetti($('#celeFx')), RM() ? 0 : 950); /* W5: Konfetti nur bei der ersten Bestellung */
   setTimeout(() => { if (!c.hidden) $('#celeGo').focus({ preventScroll: true }); }, RM() ? 50 : 1500);
   celeDone = () => {
     clearTimeout(celeT); celeDone = null;

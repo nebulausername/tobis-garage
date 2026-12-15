@@ -122,6 +122,20 @@ dialog.sheet::backdrop { opacity: var(--bd, 1); }
 @keyframes wIn { from { transform: translate3d(0, -.42em, 0) rotate(-5deg); } }
 .home-sub.hi { color: var(--ink); font-weight: 700; }
 .home-sub { font-size: var(--fs-16); font-weight: 600; color: var(--muted); margin-top: 6px; }
+/* W2 · Begrüßung + Stempel-Anzeige in einer Zeile (bricht um, wenn eng) */
+.home-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 6px; }
+.home-row .home-sub { margin-top: 0; flex: 1 1 16ch; }
+.home-stp { position: relative; flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px 0 8px; border-radius: var(--r-pill); background: var(--white); border: 1.5px solid var(--line-2); font-size: var(--fs-14); font-weight: 650; color: var(--ink); transition: scale var(--d-press) var(--ease); }
+.home-stp:active { scale: .97; }
+.home-stp b { font-weight: var(--w-strong); font-variant-numeric: tabular-nums; }
+.home-stp > svg { width: 20px; height: 20px; color: var(--cherry); }
+.hs-ring svg { width: 28px; height: 28px; rotate: -90deg; }
+.hs-ring circle { fill: none; stroke: rgba(34, 14, 24, .14); stroke-width: 3.5; }
+.hs-ring .on { stroke: var(--cherry); stroke-linecap: round; transform-origin: 14px 14px; }
+.ready .hs-ring .on { animation: hsIn 600ms var(--ease-x) 700ms both; }
+@keyframes hsIn { from { opacity: 0; transform: rotate(-160deg); } }
+html:is(.rm, .q-rm) .hs-ring .on { animation: none; }
+@media (prefers-reduced-motion: reduce) { .hs-ring .on { animation: none !important; } }
 @media (max-width: 420px) { .home-sub { font-size: .9375rem; } } /* LCP bleibt die Überschrift (gemessen 320–430 px) */
 .scene { position: relative; justify-self: center; height: 100%; max-height: 460px; max-width: 100%; aspect-ratio: 1; min-height: 0; align-self: center; --px: 0; --py: 0; }
 .scene-bg { position: absolute; inset: 6% 4% 2%; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fff 0, #FFC2D6 45%, #FF9DBE 100%); box-shadow: inset 0 -20px 40px rgba(217, 30, 58, .18); }
@@ -137,6 +151,12 @@ dialog.sheet::backdrop { opacity: var(--bd, 1); }
    Einzel-Eigenschaft translate, damit Drehung (Ring) und Schweben (Produkte) unberührt bleiben. Ruhelage = 0 → unverändertes Bild. */
 .scene-bg { translate: calc(var(--px) * -10px) calc(var(--py) * -8px); }
 .scene-ring { translate: calc(var(--px) * -18px) calc(var(--py) * -14px); }
+/* W2 · Lichtfläche folgt Finger/Maus (nur translate, max. ≈ 14 px; bei „Weniger Bewegung“ bleibt --px 0 → Mitte) */
+.scene-lt { position: absolute; left: 22%; top: 10%; width: 52%; aspect-ratio: 1; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, rgba(255, 255, 255, .78) 0, rgba(255, 255, 255, 0) 66%); translate: calc(var(--px) * 18px) calc(var(--py) * 16px); }
+/* W2 · Tageszeit-Stimmung (statisch, aus Ladenuhr + Öffnungszeiten): tags wie bisher, ab 17 Uhr warm, nach Ladenschluss/Ruhetag kühl */
+.scene[data-tod="eve"] .scene-bg { background: radial-gradient(circle at 40% 35%, #fff 0, #FFD3AE 45%, #FFA088 100%); box-shadow: inset 0 -20px 40px rgba(232, 96, 40, .22); }
+.scene[data-tod="night"] .scene-bg { background: radial-gradient(circle at 40% 35%, #F5F1FF 0, #CFC1FF 45%, #A08CF2 100%); box-shadow: inset 0 -20px 40px rgba(69, 32, 184, .28); }
+.scene[data-tod="night"] .scene-lt { background: radial-gradient(circle, rgba(255, 255, 255, .6) 0, rgba(255, 255, 255, 0) 66%); }
 .scene-bag { translate: calc(var(--px) * 8px) calc(var(--py) * 6px); rotate: calc(var(--px) * 1.5deg); }
 .scene-sticker { translate: calc(var(--px) * 30px) calc(var(--py) * 22px); }
 .scene-sp { translate: calc(var(--px) * 24px) calc(var(--py) * 18px); }
@@ -1147,6 +1167,38 @@ button, a, [role="button"], .pc-art, .cat, .fl { touch-action: manipulation; }
 /* H3 · Kontext-Karten */
 .hm-tk .hm-code { font-size: clamp(3rem, 2.4rem + 3vw, 4.2rem); letter-spacing: .02em; }
 .hm-tk time { font-weight: 800; color: var(--white); }
+/* W3 · Abholkarte als Ticket: Code links, Abriss rechts (Stanzkerben + Perforation), Holo-Glanz folgt dem Zeiger, Fortschritt bis zur Abholzeit */
+.hm-tk { grid-template-columns: minmax(0, 1fr); padding-bottom: 22px; }
+.hm-tk > :not(.tk-holo):not(.tk-prog) { position: relative; z-index: 1; }
+.tk-main { display: grid; gap: 2px; min-width: 0; }
+.hm-tk .hm-act { margin-top: 12px; padding-top: 12px; border-top: 2px dashed rgba(255, 255, 255, .4); }
+.tk-holo { position: absolute; inset: -30% -40%; pointer-events: none; z-index: 0; background: linear-gradient(115deg, transparent 34%, rgba(255, 240, 170, .34) 44%, rgba(200, 170, 255, .34) 51%, rgba(150, 255, 225, .3) 58%, transparent 68%); translate: calc(var(--hx, 0) * 18%) calc(var(--hy, 0) * 8%); transition: translate 140ms linear; }
+.tk-prog { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: rgba(255, 255, 255, .2); z-index: 1; }
+.tk-prog::before { content: ''; position: absolute; inset: 0; background: var(--yellow); transform: scaleX(var(--p, 0)); transform-origin: left; transition: transform 600ms var(--ease); }
+.hm-tk.g-g { background: linear-gradient(135deg, #0F5A35, var(--c-ok-t)); } .hm-tk.g-g .tk-prog::before { background: var(--mint); }
+@media (min-width: 440px) {
+  .hm-tk { --stub: 168px; grid-template-columns: minmax(0, 1fr) var(--stub); align-items: center; padding-bottom: 24px; }
+  .hm-tk .hm-act { margin: 0; padding: 0 0 0 18px; border-top: 0; border-left: 2px dashed rgba(255, 255, 255, .4); align-self: stretch; flex-direction: column; justify-content: center; }
+  .hm-tk::before { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 2; background: radial-gradient(circle 11px at calc(100% - var(--stub) - 18px) 0, var(--cream) 95%, transparent 100%), radial-gradient(circle 11px at calc(100% - var(--stub) - 18px) 100%, var(--cream) 95%, transparent 100%); }
+}
+html:is(.rm, .q-rm) .tk-holo, html:is(.rm, .q-rm) .tk-prog::before { transition: none; translate: none; }
+@media (prefers-reduced-motion: reduce) { .tk-holo, .tk-prog::before { transition: none !important; translate: none !important; } }
+/* W3 · Ticket-Leiste im ersten Bild (bei aktiver Abholung statt „Standort & Infos“) */
+.hero-tk { position: relative; flex: 1 1 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 58px; padding: 8px 16px; border-radius: var(--r-int); background: var(--ink); color: var(--cream); text-align: left; transition: scale var(--d-press) var(--ease); }
+.hero-tk:active { scale: .98; }
+.hero-tk.ready { background: linear-gradient(135deg, #0F5A35, var(--c-ok-t)); }
+.htk-l { display: grid; line-height: 1.1; min-width: 0; }
+.htk-l small { font-size: var(--fs-12); font-weight: 700; color: rgba(255, 248, 236, .8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.htk-l .d { font-size: 1.7rem; color: var(--yellow); letter-spacing: .02em; }
+.hero-tk.ready .htk-l .d { color: var(--white); }
+.htk-r { display: grid; justify-items: end; gap: 2px; font-size: var(--fs-12); font-weight: 650; color: rgba(255, 248, 236, .8); padding-left: 12px; border-left: 2px dashed rgba(255, 248, 236, .3); white-space: nowrap; }
+.htk-r em { display: inline-flex; align-items: center; gap: 4px; font-style: normal; font-size: var(--fs-14); font-weight: var(--w-strong); color: var(--cream); }
+.htk-r em svg { width: 16px; height: 16px; }
+.hero-tk:focus-visible { --focus: var(--ink); }
+/* Fokus in der Abholkarte: dunkel statt Gelb – der Holo-Glanz hellt den Grund auf (Gelb maß dort 2,4 : 1) */
+.hm-tk :focus-visible { --focus: var(--ink); } .hm-tk.g-g :focus-visible { --focus: var(--cream); }
+/* Sehr niedrige Handys (z. B. 320×568): bei aktiver Abholung weicht die Deko-Szene, damit „Code zeigen“ ohne Scrollen erreichbar bleibt */
+@media (max-height: 640px) and (max-width: 899px) { .home:has(.hero-tk:not([hidden])) { grid-template-rows: auto auto auto; min-height: 0; } .home:has(.hero-tk:not([hidden])) > :is(.scene, .swipe-me) { display: none; } }
 .hm-act { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .hm-act .btn { box-shadow: 0 3px 0 var(--ink); }
 .hm-rw { grid-template-columns: auto 1fr; align-items: center; column-gap: 14px; }
@@ -1383,12 +1435,14 @@ html.rm .s-cat, html.rm .s-pc, html.rm .s-top, html.rm .s-row { animation: none;
    Mit Scroll-Timeline (animation-timeline: view()) ohne JS; sonst einmalig per IntersectionObserver (.io/.in, 240 ms).
    „Weniger Bewegung“ (html.rm, System) und schwache Geräte (.q-rm): alles statisch, kein Scale. */
 .promo-ban button { transition: scale var(--d-press) var(--ease); } .promo-ban button:active { scale: .98; }
-@keyframes hmRv { from { opacity: 0; translate: 0 8px; } }
+@keyframes hmRv { from { opacity: 0; translate: 0 8px; scale: .98; } } /* W4: + minimale Tiefe */
 @supports (animation-timeline: view()) {
   .home-more > * { animation: hmRv linear both; animation-timeline: view(); animation-range: entry 0% entry 45%; }
 }
-.home-more.io > * { opacity: 0; translate: 0 8px; transition: opacity 240ms var(--ease), translate 240ms var(--ease); }
-.home-more.io > .in { opacity: 1; translate: none; }
+.home-more.io > * { opacity: 0; translate: 0 8px; scale: .98; transition: opacity 240ms var(--ease), translate 240ms var(--ease), scale 240ms var(--ease); }
+.home-more.io > .in { opacity: 1; translate: none; scale: none; }
+/* Tastatur: Karte mit Fokus ist sofort voll sichtbar (sonst halb eingeblendet am Rand → Fokusring zu blass) */
+.home-more > :focus-within { animation: none; opacity: 1; translate: none; scale: none; }
 html.rm .home-more > *, html.q-rm .home-more > * { animation: none; opacity: 1; translate: none; transition: none; }
 html.rm :is(.pc, .hm-card, .hm-p, .s-cat, .promo-ban button) { transition: none; scale: none; }
 .home-more.io.hm-now > * { transition: none; }
@@ -1396,3 +1450,50 @@ html.rm :is(.pc, .hm-card, .hm-p, .s-cat, .promo-ban button) { transition: none;
   .home-more > * { animation: none; opacity: 1; translate: none; transition: none; }
   :is(.pc, .hm-card, .hm-p, .s-cat, .promo-ban button), :is(.pc, .hm-card, .hm-p, .s-cat, .promo-ban button):active { transition: none; scale: none; }
 }
+
+/* ==========================================================================
+   W4 · Karten, Kacheln und Tiefe (nur transform/opacity; „Weniger Bewegung“ und .q-rm: statisch)
+   ========================================================================== */
+/* Produktkacheln: Neigung ±4° + Lichtkante am Zeiger; „noch X da“ warme Kante ohne Puls */
+.hm-p { position: relative; transform: perspective(700px) rotateX(calc(var(--ty, 0) * -4deg)) rotateY(calc(var(--tx, 0) * 4deg)); transition: scale var(--d-press) var(--ease), transform 420ms var(--spring); }
+.hm-p.tl { transition: scale var(--d-press) var(--ease), transform 90ms linear; }
+.hm-p::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity var(--d-glow-in) var(--ease);
+  background: radial-gradient(120px circle at calc(50% + var(--tx, 0) * 50%) calc(50% + var(--ty, 0) * 50%), rgba(255, 255, 255, .55), transparent 70%); box-shadow: inset 0 0 0 1.5px rgb(var(--glow-r) / .35); }
+.hm-p.tl::after { opacity: 1; }
+.hm-p:has(.hm-low) { border-color: rgb(var(--glow-gold) / .75); box-shadow: 0 0 0 3px rgb(var(--glow-gold) / .2), 0 10px 22px -16px rgb(var(--glow-gold) / .8); }
+/* Kategorien: Icon hüpft beim ersten Erscheinen gestaffelt (280 ms, je 40 ms, max. 8); Drücken leuchtet in der Pastellfarbe */
+.hm-cats.pop .s-cat i { animation: catPop 280ms var(--spring) both; animation-delay: calc(var(--k, 0) * 40ms); }
+@keyframes catPop { from { transform: scale(.4) rotate(-12deg); opacity: 0; } }
+.hm-cats .s-cat:active { box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 70%, #fff), 0 10px 22px -10px color-mix(in srgb, var(--c) 80%, var(--ink)); }
+/* Aktionsbanner: Glanz 1× je Sitzung (sessionStorage), gelblich auf weißem Grund */
+.promo-ban button { position: relative; overflow: hidden; }
+.promo-ban .gl-s::before { background: linear-gradient(100deg, transparent, rgba(255, 220, 69, .65), transparent); }
+/* Rail-Pfeile nur mit Maus/Desktop; Licht Stufe 1 nur in Richtungen mit Inhalt */
+.rail-n { display: none; gap: 6px; margin-left: auto; margin-right: 8px; }
+.rail-b { position: relative; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--white); border: 1.5px solid var(--line-2); color: var(--ink); transition: scale var(--d-press) var(--ease); }
+.rail-b svg { width: 18px; height: 18px; } .rail-b[data-rail="-1"] svg { rotate: 180deg; }
+.rail-b:active { scale: .94; } .rail-b[disabled] { opacity: .35; }
+@media (hover: hover) and (pointer: fine) and (min-width: 700px) { .rail-n { display: inline-flex; } }
+html:is(.rm, .q-rm) .hm-p, html:is(.rm, .q-rm) .hm-p::after, html:is(.rm, .q-rm) .hm-cats .s-cat i { transition: none !important; animation: none !important; transform: none !important; }
+html:is(.rm, .q-rm) .home-more > * { scale: none; }
+@media (prefers-reduced-motion: reduce) { .hm-p, .hm-p::after, .hm-cats .s-cat i { transition: none !important; animation: none !important; transform: none !important; } .home-more > * { scale: none !important; } }
+
+/* ==========================================================================
+   W5 · Mini-Tüte über der Navigation (Startseite, Hauptlicht Rang 3) – sticky am Ende des Seiteninhalts: bleibt über der Navigation stehen, scrollt nicht weg
+   ========================================================================== */
+.mini-bag { position: sticky; bottom: calc(var(--bnav) + var(--safe-b) + 24px); z-index: 40; align-self: center; margin-top: 16px; width: min(100%, 520px); flex: none; min-height: 56px; display: flex; align-items: center; gap: 12px; padding: 6px 8px 6px 10px; border-radius: var(--r-pill); background: var(--cherry); color: var(--white); text-align: left; box-shadow: 0 2px 0 var(--ink); transition: scale var(--d-press) var(--ease); }
+.mini-bag:not([hidden]) { animation: mbIn 320ms var(--spring) both; }
+@keyframes mbIn { from { opacity: 0; translate: 0 16px; } }
+.mini-bag:active { scale: .98; }
+.mb-ic { position: relative; flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .16); }
+.mb-ic svg { width: 22px; height: 22px; }
+.mb-ic i { position: absolute; top: -3px; right: -4px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: var(--r-pill); background: var(--yellow); color: var(--ink); font-style: normal; font-size: .72rem; font-weight: 800; display: grid; place-items: center; }
+.mb-t { display: grid; line-height: 1.15; min-width: 0; flex: 1; } .mb-t b { font-size: var(--fs-14); font-weight: var(--w-strong); } .mb-t small { font-size: var(--fs-12); font-weight: 700; opacity: .92; font-variant-numeric: tabular-nums; }
+.mb-go { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: var(--r-pill); background: var(--white); color: var(--cherry-d); font-weight: var(--w-strong); font-size: var(--fs-14); }
+.mb-go svg { width: 16px; height: 16px; }
+.mini-bag:focus-visible { --focus: var(--ink); }
+html:is(.rm, .q-rm) .mini-bag { animation: none; }
+@media (prefers-reduced-motion: reduce) { .mini-bag { animation: none !important; } }
+
+/* W6 · Fokus nie verdeckt (WCAG 2.4.11): Tab-Sprünge halten Abstand zur unteren Navigation und zur Mini-Tüte */
+.page { scroll-padding-bottom: calc(var(--bnav) + var(--safe-b) + 88px); scroll-padding-top: 12px; }

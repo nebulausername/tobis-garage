@@ -31,6 +31,9 @@
   --d-btn: 170ms; --d-press: 120ms; --d-ind: 300ms; --d-page: 400ms; --d-card: 300ms; --d-modal: 340ms; --d-fly: 480ms; --d-hero: 820ms; --d-rev: 620ms;
   --ease-out: var(--ease); --ease-in-out: var(--ease-io); --spring: cubic-bezier(.34, 1.56, .64, 1); --d-xs: var(--d-micro); --d-s: var(--d-btn);
   --d-m: var(--d-card); --d-l: var(--d-fly);
+  /* Glow (W1): Farbkanäle für rgb(var(--glow-x) / Deckkraft) – Farbe = Bedeutung: Rot jetzt tun, Gelb Code, Grün abholbereit, Lila kreativ, Gold Belohnung */
+  --glow-r: 217 30 58; --glow-y: 255 196 0; --glow-g: 38 196 106; --glow-v: 98 54 232; --glow-gold: 245 166 35;
+  --glow-o: .55; --glow-o-hi: .9; --glow-o-dn: .35; --d-glow-in: 180ms; --d-glow-pulse: 2.4s;
   /* Ebenen (z-index) */
   --z-nav: 50; --z-dlg: 100; --z-toast: 120; --z-skip: 200;
   /* Layout */

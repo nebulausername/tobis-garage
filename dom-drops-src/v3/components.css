@@ -395,3 +395,42 @@ dialog.auth[open] { display: grid; place-items: center; }
 .pd-sw > .pd-fav { position: absolute; top: 12px; right: 12px; width: 48px; height: 48px; z-index: 2; }
 .pd-buy .btn { padding-inline: .9rem; gap: .45rem; font-size: .95rem; }
 .pd-buy .qty button { width: 42px; }
+
+/* ==========================================================================
+   W1 · Glow-System „Licht zeigt, was zählt“ (Katalog: DESIGN-SYSTEM.md)
+   Stufen: .l1 Kante · (Standard) 2 Halo · .l3 Hauptlicht (Halo + Lichtrand, genau 1 je Bildschirm, setzt mainLight()).
+   Farbe: .g-r (Standard) .g-y .g-g .g-v .g-gold. Der Halo ist ein vorgerenderter Schatten in ::before;
+   bewegt werden nur opacity und transform. ::after bleibt frei (Lade-Kreisel .btn.busy).
+   Karten mit overflow:hidden tragen den Halo als eigenen statischen Schatten, der Puls liegt innen (::after).
+   ========================================================================== */
+.glow { --gc: var(--glow-r); --gs: 0 8px 22px -8px rgb(var(--gc) / .62), 0 0 20px -2px rgb(var(--gc) / .32); }
+.glow.l1 { --gs: 0 0 0 3px rgb(var(--gc) / .26), 0 6px 14px -8px rgb(var(--gc) / .5); }
+.glow.l3 { --gs: 0 0 0 2px rgb(var(--gc) / .5), 0 12px 30px -6px rgb(var(--gc) / .72), 0 0 36px 2px rgb(var(--gc) / .42); --glow-o: .8; }
+.g-y { --gc: var(--glow-y); } .g-g { --gc: var(--glow-g); } .g-v { --gc: var(--glow-v); } .g-gold { --gc: var(--glow-gold); }
+.glow:not(.hm-card)::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; box-shadow: var(--gs); opacity: var(--glow-o); transition: opacity var(--d-glow-in) var(--ease), transform var(--d-glow-in) var(--ease); }
+.glow:not(.hm-card):is(:focus-visible, :hover)::before { opacity: var(--glow-o-hi); }
+.glow:not(.hm-card):active::before { opacity: var(--glow-o-dn); transform: scale(.97); transition-duration: 90ms; }
+/* Fokusring bleibt getrennt vom Glow: auf hellem Grund dunkel (Lila auf rotem Halo war 2,3:1) */
+.home-cta .glow:focus-visible { --focus: var(--ink); }
+.glow.busy::before { opacity: var(--glow-o-dn); }
+.glow[disabled]::before, .glow[aria-disabled="true"]::before { display: none; }
+.hm-card.glow { box-shadow: var(--gs), var(--sh-card); }
+@media (hover: hover) { .hm-card.glow:hover { box-shadow: var(--gs), var(--sh-lift); } }
+/* Glanzstreifen (nur Hauptlicht): läuft einmal beim ersten Erscheinen (.sh) und bei Hover */
+.gl-s { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
+.gl-s::before { content: ''; position: absolute; top: -10%; bottom: -10%; left: 0; width: 42%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .5), transparent); transform: translateX(-140%) skewX(-18deg); }
+.sh > .gl-s::before { animation: glSh 900ms var(--ease) 1; }
+@media (hover: hover) { .glow.l3:hover .gl-s::before { animation: glSh 900ms var(--ease) 1; } }
+@keyframes glSh { to { transform: translateX(340%) skewX(-18deg); } }
+/* Erledigt: ein Puls, dann Ruhe · Bereit: einziger Dauerpuls, pausiert außerhalb des Bildes (.gl-off) */
+.glow.done::before { animation: glD 700ms var(--ease) 1; }
+@keyframes glD { 40% { opacity: 1; transform: scale(1.08); } }
+.glow.pulse:not(.hm-card)::before { animation: glP var(--d-glow-pulse) ease-in-out infinite; }
+@keyframes glP { 50% { opacity: 1; transform: scale(1.035); } }
+.hm-card.glow.pulse::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 1; box-shadow: inset 0 0 0 2px rgb(var(--gc) / .9), inset 0 0 28px rgb(var(--gc) / .6); opacity: 0; animation: glP2 var(--d-glow-pulse) ease-in-out infinite; }
+@keyframes glP2 { 50% { opacity: 1; } }
+.gl-off, .gl-off *, .gl-off::before, .gl-off::after, .gl-off *::before, .gl-off *::after, .home.zz .glow::before, .home.zz .glow::after { animation-play-state: paused !important; }
+/* „Weniger Bewegung“ und schwache Geräte: gleiche Lichtstufe, statisch */
+html:is(.rm, .q-rm) :is(.glow, .glow *)::before, html:is(.rm, .q-rm) .glow::after { animation: none !important; transition: none !important; }
+html:is(.rm, .q-rm) .hm-card.glow.pulse::after { opacity: .7; }
+@media (prefers-reduced-motion: reduce) { :is(.glow, .glow *)::before, .glow::after { animation: none !important; transition: none !important; } .hm-card.glow.pulse::after { opacity: .7; } }

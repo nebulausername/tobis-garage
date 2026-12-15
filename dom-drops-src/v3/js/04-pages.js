@@ -23,9 +23,25 @@ function renderHeroLive() {
   const el = $('#homeStat'); if (!el) return;
   const s = shopStatus(), u = user(), m = me(), req = S.settings.stampsReq, left = Math.max(0, req - m.stamps);
   const sub = u ? 'Hey ' + first(u.name) + ' – ' + (openVoucher() || !left ? 'dein Gratis-Snack wartet auf dich.' : `noch ${left} Stempel bis zum Gratis-Snack.`) : 'Drinks & Snacks aus aller Welt. Abholen in Sömmerda.';
-  const sig = [s.st, s.txt, s.pk && s.pk.txt, sub].join('|'); if (sig === heroSig) return; heroSig = sig;
+  const tod = heroTod(), stp = stampPill();
+  const act = activeTicket();
+  const sig = [s.st, s.txt, s.pk && s.pk.txt, sub, tod, stp, act ? act.id + act.status + act.pickup.label : ''].join('|'); if (sig === heroSig) return; heroSig = sig;
+  $('#scene').dataset.tod = tod; const sb = $('#homeStp'); sb.innerHTML = stp; sb.hidden = !stp; mainLight();
   el.dataset.st = s.st; $('#homeStatT').textContent = s.txt; $('#homeStatP').textContent = s.pk ? s.pk.txt : '';
   const p = $('#homeSub'); p.textContent = sub; p.classList.toggle('hi', !!u);
+}
+/* W2 · Tageszeit-Stimmung aus der echten Ladenuhr (Berlin) und den Öffnungszeiten: tags hell, ab 17 Uhr warm, nach Ladenschluss und am Ruhetag kühl */
+function heroTod(d = new Date(), set = S.settings) {
+  const b = berlin(d), [y, mo, da] = b.date.split('-').map(Number), sun = new Date(Date.UTC(y, mo - 1, da, 12)).getUTCDay() === 0;
+  return sun || b.min >= set.close || b.min < 360 ? 'night' : b.min >= 1020 ? 'eve' : 'day';
+}
+/* W2 · Stempel für alle sichtbar (H7: Gäste mussten 926–1141 px scrollen): Mini-Ring „4/6“, Tipp öffnet den Club.
+   0 Stempel → Hinweis aus den Einstellungen; Prämie offen → „Gratis-Snack bereit“. */
+function stampPill() {
+  const m = me(), req = S.settings.stampsReq, n = Math.min(m.stamps, req), C2 = 2 * Math.PI * 11;
+  if (openVoucher() || n >= req) return `${ICON.gift}<span>Gratis-Snack bereit</span>`;
+  if (!n) return `<i class="hs-ring" aria-hidden="true"><svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="11"/></svg></i><span>1 Stempel ab ${eur(S.settings.stampMin)} Abholung</span>`;
+  return `<i class="hs-ring" aria-hidden="true"><svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="11"/><circle class="on" cx="14" cy="14" r="11" stroke-dasharray="${(C2 * n / req).toFixed(1)} ${C2.toFixed(1)}"/></svg></i><span><b>${n}/${req}</b> Stempel</span>`;
 }
 function renderSticker() { $('#sceneSticker').innerHTML = stickerSVG(S.settings.pct, S.settings.threshold); }
 /* Parallax: Finger/Maus (und Neigung, wo erlaubt) bewegt die Ebenen unterschiedlich stark → Tiefe.
