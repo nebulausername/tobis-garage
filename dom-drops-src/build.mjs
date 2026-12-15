@@ -3,7 +3,7 @@ import { gzipSync } from 'node:zlib';
 const D = new URL('.', import.meta.url).pathname;
 const r = (p) => readFileSync(D + p, 'utf8');
 const b64 = (p) => readFileSync(p).toString('base64');
-const anton = b64(D + 'fonts/anton-sub.woff2');
+const anton = b64(D + 'fonts/anton-sub-nh.woff2');
 const inter = b64(D + 'fonts/inter-sub2.woff2');
 const fonts = `@font-face{font-family:'Anton';src:url(data:font/woff2;base64,${anton}) format('woff2');font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:'Inter';src:url(data:font/woff2;base64,${inter}) format('woff2');font-weight:400 800;font-style:normal;font-display:swap}`;

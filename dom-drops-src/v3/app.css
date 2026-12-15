@@ -1141,6 +1141,30 @@ button, a, [role="button"], .pc-art, .cat, .fl { touch-action: manipulation; }
 .hm-go svg { width: 16px; height: 16px; transition: transform var(--d-btn) var(--ease); }
 @media (hover: hover) { .hm-card:hover .hm-go svg { transform: translateX(4px); } }
 .hm-tk { background: linear-gradient(135deg, var(--cherry), #FF5C7A); color: #fff; border: 0; } .hm-tk small { color: rgba(255, 255, 255, .85); }
+/* H3 · Kontext-Karten */
+.hm-tk .hm-code { font-size: clamp(3rem, 2.4rem + 3vw, 4.2rem); letter-spacing: .02em; }
+.hm-tk time { font-weight: 800; color: var(--white); }
+.hm-act { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.hm-act .btn { box-shadow: 0 3px 0 var(--ink); }
+.hm-rw { grid-template-columns: auto 1fr; align-items: center; column-gap: 14px; }
+.hm-rw > span:nth-child(2) { display: grid; gap: 2px; }
+.hm-rw b { font-size: 1.05rem; font-weight: var(--w-strong); }
+.hm-rw .hm-go { grid-column: 1 / -1; }
+.hm-ring { position: relative; width: 64px; height: 64px; display: grid; place-items: center; }
+.hm-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; rotate: -90deg; fill: none; stroke-width: 5; stroke: var(--line); }
+.hm-ring svg .on { stroke: var(--cherry); stroke-linecap: round; }
+.hm-ring > b { font-family: var(--f-d); font-weight: 400; font-size: 1.5rem; line-height: 1; } .hm-ring > b small { font-size: .9rem; color: var(--muted); }
+.hm-rw.ready { background: linear-gradient(135deg, var(--yellow), #FFC83D); border: 0; } .hm-rw.ready small { color: rgba(34, 14, 24, .75); }
+.hm-rw.ready .hm-ring { border-radius: 50%; background: var(--ink); color: var(--yellow); } .hm-rw.ready .hm-ring svg { position: static; width: 30px; height: 30px; rotate: none; stroke: currentColor; stroke-width: 2; }
+.hm-cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.hm-cats .s-cat { animation: none; min-height: 92px; }
+.hm-cats .s-cat small { color: rgba(34, 14, 24, .72); }
+.hm-again { gap: 8px; } .hm-again .btn { justify-self: start; margin-top: 4px; }
+.hm-arts { display: flex; gap: 8px; } .hm-arts > span { width: 56px; height: 56px; border-radius: var(--r-int); display: grid; place-items: center; } .hm-arts svg { width: 76%; height: 76%; }
+.hm-art { position: relative; }
+.hm-low { position: absolute; left: 6px; bottom: 6px; font-style: normal; font-size: .68rem; font-weight: 800; padding: 3px 7px; border-radius: var(--r-pill); background: var(--ink); color: var(--cream); }
+.hm-mix { background: linear-gradient(135deg, var(--purple), var(--purple-d)); color: var(--white); border: 0; } .hm-mix small { color: rgba(255, 255, 255, .85); } .hm-mix b { font-size: 1.2rem; }
+.hm-loc b { font-size: 1.05rem; } .hm-loc .eb svg { color: var(--cherry); }
 .hm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
 .hm-kk { background: radial-gradient(120% 120% at 100% 0%, #7A1530 0, var(--nav-bg) 70%); color: var(--cream); border: 0; }
 .hm-kk .eb { color: var(--yellow); } .hm-kk .d { color: var(--yellow); } .hm-kk small { color: rgba(255, 248, 236, .8); }

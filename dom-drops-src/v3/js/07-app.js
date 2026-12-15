@@ -63,6 +63,7 @@ function wireBus() {
   on('user', () => { renderMeK(); renderClubK(); renderHdrAv(); });
   ['orders', 'club', 'user', 'favs'].forEach((ev) => on(ev, kkSync));
   ['settings', 'club', 'user', 'orders'].forEach((ev) => on(ev, renderHeroLive));
+  ['products', 'stock', 'settings'].forEach((ev) => on(ev, renderHomeMore));
   /* Touch-Ripple: kurzer Lichtkreis an der Druckstelle */
   document.addEventListener('pointerdown', (e) => {
     if (RM() || e.button > 0) return;
@@ -167,7 +168,9 @@ function wireClicks() {
     /* Club & Profil */
     if (c('[data-rw-open]')) { if (c('#dlgCart')) closeDlg($('#dlgCart'), () => Reward.openPicker()); else Reward.openPicker(); return; }
     if ((b = c('[data-rw]'))) { const ok = chooseReward(b.dataset.rw); if (ok) toast(S.reward ? prod(S.reward).name + ' kommt gratis in deine Tüte.' : 'Prämie entfernt.', 'gift'); return; }
-    if ((b = c('[data-reorder]'))) { const miss = reorder(b.dataset.reorder); toast(miss ? 'In der Tüte – ' + miss + ' Teil(e) gerade nicht verfügbar.' : 'Alles wieder in der Tüte.', 'bag'); if (!$('#dlgCart').open) openCart(1); else { CO.step = 1; renderCart(); } return; }
+    if ((b = c('[data-hcat]'))) { F.q = ''; F.cat = b.dataset.hcat; renderCats(); gridSig = ''; renderGrid(true); Pager.go(1); return; }
+    if ((b = c('[data-again]'))) { const miss = reorder(b.dataset.again); toast(miss ? 'In der Tüte – ' + miss + ' Teil(e) nicht übernommen.' : 'Alles wieder in der Tüte.', 'bag'); if (!$('#dlgCart').open) openCart(1); else { CO.step = 1; renderCart(); } return; }
+    if ((b = c('[data-reorder]'))) { const miss = reorder(b.dataset.reorder); toast(miss ? 'In der Tüte – ' + miss + ' Teil(e) nicht übernommen.' : 'Alles wieder in der Tüte.', 'bag'); if (!$('#dlgCart').open) openCart(1); else { CO.step = 1; renderCart(); } return; }
     if ((b = c('[data-vote]'))) { S.votes[POLL.id] = S.votes[POLL.id] === b.dataset.vote ? undefined : b.dataset.vote; commit('vote'); renderVote(); const n = $(`[data-vote="${b.dataset.vote}"]`); if (n) n.focus({ preventScroll: true }); return; }
     if ((b = c('[data-ticket]'))) { $$('dialog[open]').forEach((d) => d.id !== 'dlgCart' && closeDlg(d)); openCart(4, b.dataset.ticket); return; }
     if ((b = c('[data-ocancel]'))) { customerCancel(b.dataset.ocancel); return; }
@@ -542,6 +545,16 @@ function selfTest() {
       const csv = reportCSV(r), L = csv.replace(/^﻿/, '').split('\r\n'), i = L.findIndex((x) => x.startsWith('Uhrzeit;')), R2 = L.slice(i + 1).filter(Boolean).map((x) => x.split(';'));
       const cents = (v) => Math.round(parseFloat(v.replace(',', '.')) * 100), ab = R2.filter((x) => x[2] === 'abgeholt');
       ok('Tagesabschluss: CSV-Zeilen ergeben dieselbe Summe', csv.charCodeAt(0) === 0xFEFF && i > 0 && sum(ab, (x) => cents(x[7])) === r.rev && ab.length === r.done && R2.filter((x) => x[2] === 'storniert').length === cn.length, ab.length + ' Zeilen'); }
+    /* Startseiten-Karten (H3): Reihenfolge nach Nutzen in 5 Zuständen; keine Vapes in irgendeiner Karte */
+    { const R = (x) => homeOrder(x).join(' '), T = ' mix kk how loc';
+      ok('Karten: neu ohne alles → Stöbern vor Stempeln', R({ rw: 'prog' }) === 'cats rw rail' + T);
+      ok('Karten: Abholung zuerst, bereite Prämie direkt danach', R({ tk: true, rw: 'ready' }) === 'tk rw cats rail' + T);
+      ok('Karten: Aktionen und Saison vor Kategorien', R({ rw: 'prog', promo: true, xmas: true }) === 'promo xmas cats rw rail' + T);
+      ok('Karten: 1 Stempel fehlt → Stempel nach oben, „Nochmal“ nach Kategorien', R({ rw: 'near', again: true }) === 'rw cats again rail' + T);
+      ok('Karten: alles aktiv → volle Reihenfolge', R({ tk: true, rw: 'prog', promo: true, again: true, xmas: true, pwa: true }) === 'tk promo xmas cats again rw rail pwa' + T);
+      const hm = $('#homeMore'), ids = hm ? [...hm.querySelectorAll('[data-open]')].map((b) => b.dataset.open) : [];
+      ok('Karten: keine Vapes in Startseiten-Karten (' + ids.length + ' Produkte geprüft)', !!hm && ids.length > 0 && ids.every((id) => { const p = prod(id); return p && !p.adult && p.category !== 'vape'; }));
+      const ag = againOf(); ok('Karten: „Nochmal“ nur aktive, verfügbare Nicht-Vapes', !ag || ag.L.every((x) => !x.p.adult && x.p.active && avail(x.id) >= x.qty)); }
     /* Hero-Status (H2): Statuszeile aus Öffnungszeiten, Vorbereitungszeit und Ruhetag (Di 15.12., So 20.12., Sa 19.12.2026) */
     { const set = { open: 720, close: 1200, prep: 20 }, at = (iso) => shopStatus(new Date(iso), set), T = (r) => r.txt + ' | ' + (r.pk ? r.pk.txt : '');
       ok('Hero-Status: vor Öffnung', T(at('2026-12-15T09:00:00Z')) === 'Öffnet heute 12:00 | Abholung ab 12:00');
@@ -614,6 +627,6 @@ function init() {
   setTimeout(() => Reward.checkDue(), 1800);
   if (!Store.ok()) setTimeout(() => toast('Speicher nicht verfügbar – die Demo läuft nur in diesem Tab.', 'info'), 900);
   save();
-  window.DD = { dayReport, reportCSV, ai: { forecast, backtest, parseCmd, churnScore, churnOf, anomaly, revenueCheck, matchProd }, get S() { return S; }, price, totals, products, prod, avail, reserved, lowList, placeOrder, setStatus, go: (i, o) => Pager.go(i, o), page: () => Pager.cur(), pos: () => Pager.pos(), busy: () => Pager.busy(), selfTest, kpis: (p, c) => kpis(range(p, c)), checkCode: (c) => Biz.checkCode(c), reset: resetDemo, scenario: runScenario, biz: Biz, version: VERSION, storage: () => Store.ok(), reward: Reward, quality: () => FX.tier(), rewardState, vouchers: () => S.vouchers.slice(), endDemo, lazyDirty: () => [...LZ.dirty], xmas: XMAS, kkBal: () => kkBal(), hero: { status: (d, s) => shopStatus(d, s), render: () => renderHeroLive() } };
+  window.DD = { dayReport, reportCSV, ai: { forecast, backtest, parseCmd, churnScore, churnOf, anomaly, revenueCheck, matchProd }, get S() { return S; }, price, totals, products, prod, avail, reserved, lowList, placeOrder, setStatus, go: (i, o) => Pager.go(i, o), page: () => Pager.cur(), pos: () => Pager.pos(), busy: () => Pager.busy(), selfTest, kpis: (p, c) => kpis(range(p, c)), checkCode: (c) => Biz.checkCode(c), reset: resetDemo, scenario: runScenario, biz: Biz, version: VERSION, storage: () => Store.ok(), reward: Reward, quality: () => FX.tier(), rewardState, vouchers: () => S.vouchers.slice(), endDemo, lazyDirty: () => [...LZ.dirty], xmas: XMAS, kkBal: () => kkBal(), hero: { status: (d, s) => shopStatus(d, s), render: () => renderHeroLive(), more: () => { dirty(); renderHomeMore(); } } };
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

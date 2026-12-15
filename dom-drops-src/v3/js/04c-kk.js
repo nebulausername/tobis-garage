@@ -213,20 +213,49 @@ function renderKK() {
 }
 
 /* --- Startseite: Kronkorken- und Bestenliste-Kacheln, Neuheiten, So geht’s --- */
+/* H3 · Startseiten-Karten: Reihenfolge nach Nutzen, als reine Regel (im Selbsttest mit 5 Zuständen geprüft).
+   x = { tk: aktive Abholung, rw: 'ready' | 'near' | 'prog', promo: laufende Aktionen, again: letzte Bestellung wieder verfügbar, xmas, pwa }
+   1 Abholung · 2 Prämie bereit (oder nur noch 1 Stempel) · 3 Aktionen · Saison · 4 Kategorien · 5 Nochmal · Stempel-Fortschritt · 6 Neu & beliebt · App · 7 Mix, Kronkorken, So geht’s, Standort */
+function homeOrder(x) {
+  const hot = x.rw === 'ready' || x.rw === 'near';
+  return [x.tk && 'tk', hot && 'rw', x.promo && 'promo', x.xmas && 'xmas', 'cats', x.again && 'again', !hot && 'rw', 'rail', x.pwa && 'pwa', 'mix', 'kk', 'how', 'loc'].filter(Boolean);
+}
+/* „Nochmal wie letztes Mal“: letzte abgeholte Bestellung, nur aktive, verfügbare Produkte – nie Vapes */
+function againOf() {
+  const o = myOrders().filter((x) => x.status === 'done').sort((a, b) => b.createdAt - a.createdAt)[0]; if (!o) return null;
+  const L = o.lines.map((l) => ({ l, p: prod(l.id) })).filter(({ p }) => p && p.active && !p.adult && p.category !== 'vape' && avail(p.id) > 0).map(({ l, p }) => ({ id: p.id, qty: Math.min(l.qty, avail(p.id)), p }));
+  return L.length ? { o, L } : null;
+}
+const HM_CATS = ['drinks', 'candy', 'snacks', 'japan', 'usa', 'sour', 'spicy', 'new'];
 function renderHomeMore() {
   const el = $('#homeMore'); if (!el || !S.kk) return;
-  const bal = kkBal(), nx = kkNext(), mk = kkMonth(), rows = kkBoard(mk), me = rows.find((r) => r.me), act = activeTicket();
-  const news = promoLive().filter((p) => p.isNew).slice(0, 8);
-  const pool = (news.length >= 3 ? news : news.concat(promoLive().filter((p) => !p.isNew && p.isFeatured))).slice(0, 8);
-  el.innerHTML = `${XMAS.card()}${PWA.card()}
-    ${act ? `<button type="button" class="hm-card hm-tk" data-ticket="${act.id}"><span class="eb">Deine Abholung</span><b class="d">${esc(act.code)}</b><small>${STATUS[act.status]} · ${esc(act.pickup.label)}</small><span class="hm-go">Code zeigen ${ICON.arrow}</span></button>` : ''}
-    <div class="hm-grid">
+  const bal = kkBal(), nx = kkNext(), mk = kkMonth(), rows = kkBoard(mk), me0 = rows.find((r) => r.me), act = activeTicket(), rs = reservedMap();
+  const left = (p) => Math.max(0, p.stock - (rs[p.id] || 0)), ok = (p) => !p.adult && p.category !== 'vape';
+  const news = promoLive().filter((p) => p.isNew && left(p) > 0);
+  const pool = (news.length >= 3 ? news : news.concat(promoLive().filter((p) => !p.isNew && p.isFeatured && left(p) > 0))).filter(ok).slice(0, 8);
+  const promos = promoLive().filter((p) => p.promo && ok(p)).slice(0, 3), ag = againOf(), m = me(), req = S.settings.stampsReq, v = openVoucher();
+  const xm = XMAS.card(), pw = PWA.card(), stL = Math.max(0, req - m.stamps);
+  const C = {
+    tk: () => `<div class="hm-card hm-tk"><span class="eb">Deine Abholung · ${STATUS[act.status]}</span><b class="d hm-code">${esc(act.code)}</b><small>${esc(act.pickup.label)} Uhr${pickupAt(act) ? ` · <time data-cd="${pickupAt(act)}">${inMin(pickupAt(act))}</time>` : ''}</small><span class="hm-act"><button class="btn btn-sm btn-y" type="button" data-ticket="${act.id}">${ICON.qr}Code zeigen</button>${hereBtn(act)}</span></div>`,
+    rw: () => { const C2 = 2 * Math.PI * 19, f = Math.min(1, m.stamps / req); return v || !stL
+      ? `<button type="button" class="hm-card hm-rw ready" data-rw-open><span class="hm-ring" aria-hidden="true">${ICON.gift}</span><span><span class="eb">Club · Prämie</span><b>Dein Gratis-Snack ist bereit</b><small>Bis ${eur(S.settings.rewardMax)} · bei der nächsten Abholung</small></span><span class="hm-go">Aussuchen ${ICON.arrow}</span></button>`
+      : `<button type="button" class="hm-card hm-rw" data-go="club"><span class="hm-ring" role="img" aria-label="${m.stamps} von ${req} Stempeln"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19"/><circle class="on" cx="22" cy="22" r="19" stroke-dasharray="${(C2 * f).toFixed(1)} ${C2.toFixed(1)}"/></svg><b>${m.stamps}<small>/${req}</small></b></span><span><span class="eb">Club · Stempel</span><b>${m.stamps} von ${req} Stempeln</b><small>Noch ${stL} bis zum Gratis-Snack · 1 Stempel ab ${eur(S.settings.stampMin)} Abholung</small></span></button>`; },
+    promo: () => `<section class="hm-sec"><div class="hm-h"><span class="eb">Aktionen</span></div><div class="promo-ban" id="promoBan" data-noswipe>${promos.map((p) => `<button type="button" data-open="${p.id}"><i>−${p.promo.pct} %</i><b>${esc(p.name)}</b><small>${eur(p.priceInCents)} statt ${eur(p.list)} · bis ${new Date(p.promo.to + 'T12:00:00Z').toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'UTC' })}</small></button>`).join('')}</div></section>`,
+    xmas: () => xm, pwa: () => pw,
+    cats: () => `<section class="hm-sec"><div class="hm-h"><span class="eb">Stöbern</span><button type="button" class="link" data-go="shop">Alle Produkte</button></div><div class="hm-cats">${HM_CATS.map((id) => CATS3.find((c) => c.id === id)).map((c) => [c, promoLive().filter((p) => c.test(p) && left(p) > 0).length]).filter(([, n]) => n).map(([c, n]) => `<button type="button" class="s-cat" data-hcat="${c.id}" style="--c:${c.bg}"><i>${c.svg}</i><b>${esc(c.label)}</b><small>${n} verfügbar</small></button>`).join('')}</div></section>`,
+    again: () => { const n = ag.L.reduce((a, x) => a + x.qty, 0), sum = ag.L.reduce((a, x) => a + x.qty * x.p.priceInCents, 0); return `<div class="hm-card hm-again"><span class="eb">Nochmal wie letztes Mal</span><span class="hm-arts" aria-hidden="true">${ag.L.slice(0, 4).map((x) => `<span style="background:${x.p.color}">${ART.product(x.p, { plain: true })}</span>`).join('')}</span><small>${n} ${n === 1 ? 'Produkt' : 'Produkte'} · ${eur(sum)}${ag.L.length < ag.o.lines.length ? ' · nur was gerade da ist' : ''}</small><button class="btn btn-sm btn-p" type="button" data-again="${ag.o.id}">${ICON.bag || ''}In die Tüte</button></div>`; },
+    rail: () => `<section class="hm-sec"><div class="hm-h"><span class="eb">Neu &amp; beliebt</span><button type="button" class="link" data-go="shop">Alle ansehen</button></div>
+      <div class="hm-rail" data-noswipe>${pool.map((p) => { const n = left(p); return `<button type="button" class="hm-p" data-open="${p.id}"><span class="hm-art" style="background:${p.color}">${ART.product(p, { plain: true })}${n <= 5 ? `<em class="hm-low">noch ${n} da</em>` : ''}</span><b>${esc(p.name)}</b><small>${eur(p.priceInCents)} · +${Math.floor(p.priceInCents * KK_PER_EURO / 100)} ${capSVG('mini-cap')}</small></button>`; }).join('')}</div></section>`,
+    mix: () => `<button type="button" class="hm-card hm-mix" data-go="mix"><span class="eb">Mix Studio</span><b>Lass dir eine Tüte packen</b><small>Geschmack und Budget wählen – wir schlagen den Mix vor.</small><span class="hm-go">Mix starten ${ICON.arrow}</span></button>`,
+    kk: () => `<div class="hm-grid">
       <button type="button" class="hm-card hm-kk" data-go="punkte"><span class="hm-cap">${capSVG()}</span><span class="eb">Kronkorken</span><b class="d">${bal.toLocaleString('de-DE')}</b><small>${nx ? 'Noch ' + (nx.p - bal) + ' bis „' + esc(nx.t) + '“' : 'Alle Prämien frei'}</small><span class="hm-go">Prämien ansehen ${ICON.arrow}</span></button>
-      <button type="button" class="hm-card hm-top" data-go="punkte" data-kktab-go="top"><span class="eb">${ICON.trophy}Bestenliste ${KK_MON[+mk.slice(5) - 1]}</span><ol>${rows.slice(0, 3).map((r) => `<li${r.me ? ' class="me"' : ''}><span>${r.rank}</span>${esc(r.n)}<em>${r.p}</em></li>`).join('')}</ol><small>${me ? 'Du: Platz ' + me.rank : 'Mitmachen & gewinnen'} · Ziehung in ${kkMonthLeft()}</small><span class="hm-go">${esc(KK_PRIZE)} ${ICON.arrow}</span></button>
-    </div>
-    <section class="hm-sec"><div class="hm-h"><span class="eb">Neu &amp; beliebt</span><button type="button" class="link" data-go="shop">Alle ansehen</button></div>
-      <div class="hm-rail" data-noswipe>${pool.map((p) => `<button type="button" class="hm-p" data-open="${p.id}"><span class="hm-art" style="background:${p.color}">${ART.product(p, { plain: true })}</span><b>${esc(p.name)}</b><small>${eur(p.priceInCents)} · +${Math.floor(p.priceInCents * KK_PER_EURO / 100)} ${capSVG('mini-cap')}</small></button>`).join('')}</div></section>
-    <section class="hm-sec hm-how"><span class="eb">So funktioniert Click &amp; Collect</span><ol><li><b>1</b><span><strong>Auswählen</strong><small>Shop oder eigener Mix</small></span></li><li><b>2</b><span><strong>Abholzeit wählen</strong><small>Wir packen deine Tüte</small></span></li><li><b>3</b><span><strong>Code zeigen</strong><small>Bezahlen, mitnehmen, Kronkorken sammeln</small></span></li></ol></section>`;
+      <button type="button" class="hm-card hm-top" data-go="punkte" data-kktab-go="top"><span class="eb">${ICON.trophy}Bestenliste ${KK_MON[+mk.slice(5) - 1]}</span><ol>${rows.slice(0, 3).map((r) => `<li${r.me ? ' class="me"' : ''}><span>${r.rank}</span>${esc(r.n)}<em>${r.p}</em></li>`).join('')}</ol><small>${me0 ? 'Du: Platz ' + me0.rank : 'Mitmachen & gewinnen'} · Ziehung in ${kkMonthLeft()}</small><span class="hm-go">${esc(KK_PRIZE)} ${ICON.arrow}</span></button></div>`,
+    how: () => `<section class="hm-sec hm-how"><span class="eb">So funktioniert Click &amp; Collect</span><ol><li><b>1</b><span><strong>Auswählen</strong><small>Shop oder eigener Mix</small></span></li><li><b>2</b><span><strong>Abholzeit wählen</strong><small>Wir packen deine Tüte</small></span></li><li><b>3</b><span><strong>Code zeigen</strong><small>Bezahlen, mitnehmen, Kronkorken sammeln</small></span></li></ol></section>`,
+    loc: () => `<button type="button" class="hm-card hm-loc" data-open-loc><span class="eb">${ICON.pin}Standort &amp; Infos</span><b>${esc(S.settings.name)}</b><small>${esc(S.settings.address)} · ${esc(S.settings.hours)} (vorläufig)</small><span class="hm-go">Details ${ICON.arrow}</span></button>`
+  };
+  const order = homeOrder({ tk: !!act, rw: v || !stL ? 'ready' : stL === 1 ? 'near' : 'prog', promo: promos.length > 0, again: !!ag, xmas: !!xm, pwa: !!pw });
+  el.dataset.order = order.join(' ');
+  el.innerHTML = order.map((k) => C[k]()).join('');
 }
 
 /* --- Interaktion --- */

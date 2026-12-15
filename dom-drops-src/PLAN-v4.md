@@ -581,3 +581,19 @@ Auftrag aus `MASTERPLAN-HOME.md`, Phase H2.
 - **Knöpfe:** „Jetzt entdecken“ breiter und höher (62 px) in der Daumenzone, „Eigenen Mix“ als Zweitknopf.
 - **Größe:** Der CSS-Verkleinerer entfernt jetzt außerhalb von Strings auch Leerzeichen nach `Eigenschaft:`, nach Kommas und vor `!important` (−0,55 KB gzip; die 38 Screenshots, in denen der Hero nicht zu sehen ist, sind pixelgleich zur H1-Basis (≤ 0,001 %), die Prüfung auf unveränderte `url()` gilt jetzt auch für unquotierte URLs). `index.html` 745,0 KB · gzip 249,9 KB (Budget 250).
 - **Tests:** Selbsttest +5 (Status zu 5 festen Zeitpunkten inkl. Ruhetag und Samstagabend → Montag). Abnahme `ph2.js` (Playwright mit fester Uhr): 4 Uhrzeiten gegen `S.settings`, Live-Wechsel nach einer Minute, geänderte Schlusszeit, Antippen öffnet den Standort, Gast/angemeldet, Wörter ≤ 600 ms, Pause beim Wegscrollen, Parallax gegenläufig, „Weniger Bewegung“ ohne laufende Animation, schwaches Gerät still, LCP = Überschrift bei 390 und 1280 px.
+
+## 27. H3 · Kontext-Karten und Inhalte
+
+Auftrag aus `MASTERPLAN-HOME.md`, Phase H3. Code: `renderHomeMore()`, `homeOrder()`, `againOf()` in `04c-kk.js`.
+
+- **Reihenfolge als Regel** (`homeOrder`, reine Funktion): 1 aktive Abholung · 2 Prämie bereit oder nur noch 1 Stempel · 3 laufende Aktionen · Saison-Karte · 4 Kategorien · 5 „Nochmal wie letztes Mal“ · Stempel-Fortschritt (sonst) · 6 Neu & beliebt · App installieren · 7 Mix Studio, Kronkorken/Bestenliste, So funktioniert’s, Standort & Infos. Begründung: Was gerade zu tun ist (abholen, Prämie einlösen) steht vor dem Stöbern; ein normaler Stempel-Stand ist Info und steht hinter den Einkaufs-Einstiegen.
+- **Abholkarte:** Code groß, Status, Abholzeit mit Countdown (läuft in der bestehenden 15-s-Schleife), „Code zeigen“ und „Ich bin da“ (ab 2 Std. vorher, wie im Profil).
+- **Club-Karte:** Ring „4 von 6“ mit Text „Noch 2 bis zum Gratis-Snack“; ist die Prämie bereit, gelbe Karte „Dein Gratis-Snack ist bereit“, die direkt die Auswahl öffnet.
+- **Aktionen:** das Banner aus P5.4 sitzt jetzt als Karte in der Liste statt im Hero (gleiche ID `promoBan`), weiterhin ohne Vapes.
+- **Kategorien:** 8 Kacheln (Drinks, Candy, Snacks, Japan, USA, Sauer, Scharf, Neu) mit Anzahl der gerade verfügbaren Produkte (Bestand minus Reservierungen); Kacheln mit 0 fallen weg. Tipp öffnet den Shop gefiltert.
+- **„Nochmal wie letztes Mal“:** letzte abgeholte Bestellung, nur aktive und verfügbare Produkte, Menge höchstens der Bestand, nie Vapes. Ein Tipp legt sie in die Tüte und öffnet sie.
+- **Neu & beliebt:** nur verfügbare Produkte, nie Vapes; „noch X da“ nur bei echtem Bestand ≤ 5.
+- **Gefunden und behoben:** `reorder()` (Wiederbestellen im Profil und im leeren Warenkorb) hat Vapes wieder in die Tüte gelegt. Jetzt bleiben 18+-Positionen draußen und werden als „nicht übernommen“ gezählt.
+- **Klickpfad:** Im Checkout ist die früheste freie Abholzeit vorausgewählt (änderbar). Reservieren ab Startseite: „In die Tüte“ → „Weiter zur Abholung“ → „Weiter“ → „Verbindlich reservieren“ = 4 Tipps (vorher 5).
+- **Größe:** Anton ohne TrueType-Hinting eingebettet (`fonts/anton-sub-nh.woff2`, 15 600 → 9 288 Bytes, alle 202 Zeichen und Layout-Funktionen bleiben). Screenshot-Vergleich vorher/nachher in Chromium: 45 Bilder, höchstens 0,001 %. Auf Windows (das Hinting stärker nutzt) nicht getestet. `index.html` 743,9 KB · gzip 245,1 KB (vorher 249,9).
+- **Tests:** Selbsttest +7 (5 Reihenfolge-Zustände, keine Vapes in den gerenderten Karten, „Nochmal“-Filter). Abnahme `ph3.js` 14/14: Abholkarte mit „Ich bin da“, Kategorien-Anzahlen gegen eigene Zählung, Kachel öffnet gefilterten Shop, Gegenprobe mit allen 6 Vapes als neu/beliebt/knapp und in der letzten Bestellung (keine Vape-ID im Karten-HTML), „Nochmal“ legt nur Nicht-Vapes in die Tüte, Abholzeit vorausgewählt, Reservieren in 4 Tipps, „noch X da“ genau bei ≤ 5, Stempel-Regeln.

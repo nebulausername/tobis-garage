@@ -464,7 +464,9 @@ function custRef(id) {
 }
 function reorder(id) {
   const o = order(id); if (!o) return 0;
-  return addMany(o.lines.map((l) => ({ id: l.id, qty: l.qty })));
+  /* Wiederbestellen bewirbt nie Vapes: 18+-Positionen bleiben draußen (zählen als „nicht übernommen“) */
+  const ad = (l) => { const p = prod(l.id); return !p || p.adult || p.category === 'vape'; };
+  return addMany(o.lines.filter((l) => !ad(l)).map((l) => ({ id: l.id, qty: l.qty }))) + o.lines.filter(ad).reduce((a, l) => a + l.qty, 0);
 }
 
 /* ---------- Abholfenster aus den Einstellungen ---------- */

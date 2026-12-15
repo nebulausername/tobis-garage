@@ -14,7 +14,7 @@ function renderHome() {
     (i < 3 ? $('#sceneFront') : $('#sceneBack')).appendChild(el);
   });
   $$('[data-sp]').forEach((s) => (s.innerHTML = ART.SP));
-  renderSticker(); renderPromo(); renderHeroLive();
+  renderSticker(); renderHeroLive();
   $('#swipeHint').classList.toggle('compact', !!S.ui.hintSeen);
 }
 /* H2 · Statuszeile und Begrüßung: nur echte Werte (Einstellungen, Uhr, Stempel) – jede Minute und bei Änderungen neu */
@@ -27,11 +27,6 @@ function renderHeroLive() {
   el.dataset.st = s.st; $('#homeStatT').textContent = s.txt; $('#homeStatP').textContent = s.pk ? s.pk.txt : '';
   el.setAttribute('aria-label', s.txt + (s.pk ? ' · ' + s.pk.txt : '') + ' – Standort und Infos');
   const p = $('#homeSub'); p.textContent = sub; p.classList.toggle('hi', !!u);
-}
-/* Aktions-Banner (P5.4): nur laufende Aktionen aktiver Produkte – Vapes sind per Regel ausgeschlossen */
-function renderPromo() {
-  const el = $('#promoBan'); if (!el) return; const L = promoLive().filter((p) => p.promo).slice(0, 3);
-  el.hidden = !L.length; el.innerHTML = L.map((p) => `<button type="button" data-open="${p.id}"><i>−${p.promo.pct} %</i><b>${esc(p.name)}</b><small>${eur(p.priceInCents)} statt ${eur(p.list)} · bis ${new Date(p.promo.to + 'T12:00:00Z').toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'UTC' })}</small></button>`).join('');
 }
 function renderSticker() { $('#sceneSticker').innerHTML = stickerSVG(S.settings.pct, S.settings.threshold); }
 /* Parallax: Finger/Maus (und Neigung, wo erlaubt) bewegt die Ebenen unterschiedlich stark → Tiefe.

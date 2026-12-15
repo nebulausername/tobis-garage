@@ -84,6 +84,8 @@ function renderCart() {
     const D = [dayInfo(0), dayInfo(1)];
     if (!D[CO.day].slots.length && D[1].slots.length) CO.day = 1;
     if (CO.time && !D[CO.day].slots.includes(CO.time)) CO.time = null;
+    /* H3: früheste freie Zeit vorausgewählt (änderbar) – Reservieren in 4 Tipps */
+    if (!CO.time) CO.time = D[CO.day].slots[0] || null;
     if (!CO.name) CO.name = meName();
     const set = S.settings;
     body.innerHTML = `<div class="co-sec"><h3>Abholort</h3><div class="store-card"><i>${ICON.store}</i><div><b>${esc(set.name)}</b><small>${esc(set.address)}</small></div><button class="link" type="button" data-open-loc style="margin-left:auto">Details</button></div></div>

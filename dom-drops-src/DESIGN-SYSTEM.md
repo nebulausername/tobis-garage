@@ -75,6 +75,7 @@ Fokus gilt für alle Bauteile gemeinsam: `:focus-visible` zeichnet einen 3-px-Ri
 | Eingabe | `.inp`, `.b-inp` | ✓ | – | – | – | Fokus (`:focus`) |
 | Schalter | `.tgl` | ✓ | – | – | ✓ | an/aus |
 | Statuszeile (H2) | `.hero-st` + `data-st="open|soon|closed"` | ✓ | ✓ | ✓ | – | Punkt pulsiert nur bei „offen“, pausiert außerhalb des Sichtbereichs |
+| Startseiten-Karte (H3) | `.hm-tk` `.hm-rw` `.hm-again` `.hm-mix` `.hm-loc`, Kacheln `.hm-cats .s-cat` | ✓ | ✓ (`.hm-card`) | ✓ (Skalierung 0,98) | – | Prämie bereit: `.hm-rw.ready` (gelb) |
 | Banner | `.promo-ban` | ✓ | – | – | – | – |
 | Hinweis | `.toast`, `.bz-toast` | ✓ | – | – | – | ein/aus per Klasse |
 | Blatt / Dialog | `.sheet`, `dialog` | ✓ | – | – | – | offen/zu, `--z-dlg` |

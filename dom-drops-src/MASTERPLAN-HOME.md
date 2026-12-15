@@ -90,6 +90,8 @@ Reihenfolge nach Nutzen, regelbasiert und im Selbsttest geprüft:
 7. Mix-Teaser, Kronkorken/Bestenliste, „So funktioniert’s“, Standort & Infos.
 **Abnahme:** Selbsttests für die Reihenfolge-Regeln (5 Zustände), keine Vapes in irgendeiner Karte (Test über alle Karten), Klickpfad „reservieren“ ≤ 4 Tipps.
 
+**Stand (erledigt):** Reihenfolge als reine Regel `homeOrder()` (Abholung → bereite Prämie/1 Stempel fehlt → Aktionen → Saison → Kategorien → Nochmal → Stempel-Fortschritt → Neu & beliebt → App → Mix, Kronkorken, So geht’s, Standort), Selbsttest mit 5 Zuständen. Aktionsbanner vom Hero in die Karten verschoben. Kategorien mit Anzahl verfügbarer Produkte, „Nochmal wie letztes Mal“ ohne Vapes, „noch X da“ nur bei Bestand ≤ 5. Reservieren in 4 Tipps (früheste Abholzeit vorausgewählt). Abnahme `ph3.js` 14/14. Details: `PLAN-v4.md` Abschnitt 27.
+
 ### H4 · Bewegung und Mikrointeraktionen
 - **Scroll-gesteuerte Einblendungen** mit `animation-timeline: view()` (Fallback: einmaliges Einblenden per `IntersectionObserver`), höchstens 8 px Weg, 240 ms.
 - **View Transitions** (`document.startViewTransition`, wo vorhanden) von Produktkachel zu Produktdetail; sonst die bestehende Animation.
