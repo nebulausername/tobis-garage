@@ -550,6 +550,7 @@ function init() {
     goRaw(i, o);
   };
   on('drag', () => { if (LZ.dirty.size) flushLazy(false); });
+  PTR.init({ 0: () => { renderHome(); renderHomeMore(); }, 4: renderMeK0 });
   initRouter();
   /* Splash sichtbar (Animation läuft im Worker/Compositor): Seiten sofort im Hintergrund vorrendern, sonst nach 1,2 s */
   setTimeout(idleLazy, document.documentElement.classList.contains('spl-on') ? 0 : 1200);

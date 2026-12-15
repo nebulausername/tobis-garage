@@ -73,6 +73,8 @@ Ziel: Die App soll sich auf einem Mittelklasse-Android-Handy wie eine native App
 
 **Abnahme:** ≥ 95 % Frames unter 16,7 ms beim Wischen mit 4× Drosselung, kein Frame über 50 ms, Playwright-Test für Wurf, Überspringen, Gummiband, Kanten-Zurück, Karussell ohne Seitenwechsel.
 
+> **Stand P5.2 (umgesetzt, gemessen):** Wisch-Physik 2.0, Parallaxe + Abdunklung, Gummi-Indikator, Kanten-Zurück in Dialogen, Haptik, 30°-Winkel, Ziehen zum Aktualisieren, Club→Profil-Fehler behoben. Playwright-Test für alle Abnahme-Gesten grün (Überschwingen 0,6–0,7 %). Frame-Ziel **nicht erreicht**: 66–79 % < 17 ms (vorher 57–67 %), 23–32 Frames > 50 ms (vorher 14–40). Details: `PLAN-v4.md` Abschnitt 21.
+
 ## Phase P5.3 · Händler-Dashboard: Touch und Tempo
 
 1. **Untere Tab-Leiste mobil** (Übersicht, Bestellungen, Produkte, Kunden, Mehr) mit Wischen zwischen den Bereichen wie in der Kunden-App, gleiche Pager-Engine.

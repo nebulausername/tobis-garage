@@ -37,6 +37,17 @@
 .page { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; will-change: transform; transform-origin: 50% 40%; contain: layout paint; background: var(--pg-bg, var(--cream)); }
 .page.off { visibility: hidden; content-visibility: hidden; }
 .page.idle * { animation-play-state: paused !important; }
+/* P5.2 · Tiefe beim Wischen: Schatten zwischen linker (unten) und rechter Seite (oben) – nur opacity */
+.vp-shade { position: absolute; inset: 0; z-index: 2; background: #0B0614; opacity: 0; pointer-events: none; will-change: opacity; }
+/* Ziehen zum Aktualisieren (Entdecken, Mein Bereich): lokale Ansicht neu aufbauen */
+.ptr { position: absolute; z-index: 5; top: 0; left: 50%; width: 44px; height: 44px; margin-left: -22px; border-radius: 50%; display: grid; place-items: center; pointer-events: none; opacity: 0;
+  background: var(--cream, #FFF8EC); color: var(--ink, #1B0B12); box-shadow: 0 8px 22px -8px rgba(0, 0, 0, .45), 0 0 0 1px rgba(0, 0, 0, .06); transform: translate3d(0, -56px, 0); will-change: transform, opacity; }
+.ptr svg { width: 22px; height: 22px; }
+.ptr.go svg { animation: ptrSpin .7s linear infinite; }
+.ptr.back { transition: transform .32s cubic-bezier(.22, 1, .36, 1), opacity .25s ease; }
+@keyframes ptrSpin { to { transform: rotate(360deg); } }
+/* Kanten-Wischen „Zurück“ in Sheets: Hintergrund hellt mit auf (wo ::backdrop Variablen erbt) */
+dialog.sheet::backdrop { opacity: var(--bd, 1); }
 .pg { position: relative; max-width: var(--max); margin: 0 auto; padding: clamp(14px, 3vh, 28px) calc(var(--pad) + var(--safe-r)) calc(var(--bnav) + var(--safe-b) + 28px) calc(var(--pad) + var(--safe-l)); min-height: 100%; }
 .pg-h { font-family: var(--f-d); font-weight: 400; text-transform: uppercase; line-height: .9; font-size: clamp(2.5rem, 1.6rem + 4.6vw, 4.6rem); letter-spacing: .003em; }
 .pg-k { color: var(--acc); }

@@ -457,3 +457,29 @@ Messung (`?splash`, 390 × 844, 4× CPU-Drosselung, Headless-Chromium, je 3 Läu
 | Splash weg (Wiederholung) | 3,87–4,00 s | 2,71–2,98 s |
 
 Ehrlich: auch im Worker erreichen unter 4×-Drosselung nur ≈ 40–48 % der Kugel-Frames < 17 ms (Headless ohne GPU). Long Tasks des App-Starts bleiben (≈ 50–220 ms), stören die Kugel aber nicht mehr, weil sie nicht mehr im Main-Thread animiert wird. index.html 779,9 KB · gzip 248,7 KB.
+
+## 21. P5.2 · Touch zwischen den Seiten
+
+Umsetzung (`v3/js/03-shell.js`, Pager 2.0):
+- **Wisch-Physik:** Geschwindigkeit als Steigung über die letzten 80 ms; Wurfweite mit Reibung (Position + v·0,16 s), höchstens eine Seite weiter, zwei nur bei sehr schnellem Wurf (> 2,1 px/ms). Gummiband an den Rändern (höchstens 28 %). Einrasten mit gedämpfter Feder (ζ 0,8, in 4-ms-Schritten integriert), Überschwingen gemessen 0,6–0,7 %.
+- **Compositor-Arbeit beim Ziehen:** pro Frame nur `transform` der sichtbaren Seiten, `opacity` einer Abdunklungsfläche und `transform` des Indikators. Akzentfarben, `inert`, `aria-hidden`, Idle-Schalter und Nachbarseiten-Vorwärmen laufen erst nach dem Einrasten, verteilt auf kleine Aufgaben (34 ms Abstand, pausiert bei neuer Geste). Skalierung der linken Seite entfernt (erzwang Neuzeichnen: Paint 7,8 → 3,5 ms/Frame).
+- **Tiefe:** linke Seite fährt mit 0,92-facher Geschwindigkeit (Parallaxe), darüber eine leichte Abdunklung; der Nav-Indikator streckt sich zwischen zwei Tabs (bis 1,5-fach).
+- **Kanten-Zurück:** in allen Bottom-Sheets (z. B. Produktdetail) vom linken Rand (≤ 26 px) nach rechts ziehen; die Seite darunter wird sichtbar, ab ⅓ Breite oder schnellem Wurf schließt der Dialog. Touch-Events, weil der Browser die Pointer-Geste sonst abbricht.
+- **Haptik:** kurzes Vibrieren beim Einrasten auf eine neue Seite, bei „In die Tüte“ und beim Aktualisieren – nur mit Einstellung „Haptik“ und nur wenn das Gerät `navigator.vibrate` kann (Android; iPhone nicht).
+- **Karussells / Winkel:** horizontale Schienen (`data-noswipe`) behalten ihre Geste; Seitenwechsel erst, wenn die Bewegung höchstens 30° von der Waagerechten abweicht. Club-Karte blockiert nicht mehr (Club → Profil per Wisch ging vorher nicht).
+- **Ziehen zum Aktualisieren** auf Entdecken und Mein Bereich: baut die Ansicht aus den Daten auf diesem Gerät neu auf (Countdowns, Bestellstatus) und meldet „Aktualisiert“ – es wird nichts von einem Server geladen. Im Winter dreht sich eine Schneeflocke statt des Pfeils.
+
+Funktionstest (`p52.js`, Playwright, Touch per CDP, 390 × 844, zwei Läufe, beide grün): kurzer Wurf → nächste Seite; langsam ein Stück → zurück; sehr schneller Wurf → +2; Gummiband am Rand (−0,14) → zurück auf 0; 40° schräg → kein Wechsel; Karussell scrollt, Seite bleibt; Club-Karte → Profil; Kanten-Zurück schließt Produktdetail, kurzes Ziehen nicht; Ziehen zum Aktualisieren zeigt „Aktualisiert“ auf Entdecken, nicht im Shop; Selbsttest 110/110; keine Konsolenfehler.
+
+Messung (Wischen 0→4→0 per Touch, 390 × 844, 4× CPU-Drosselung, Headless-Chromium ohne GPU, je 3 Läufe; „in Bewegung“ = Frames während Geste und Feder):
+
+| | vorher | nachher |
+|---|---|---|
+| Frames < 17 ms gesamt | 64,8–73,6 % | 66–79 % |
+| Frames < 17 ms in Bewegung | 57,4–66,9 % | 70,5–82,5 % |
+| Frames > 50 ms gesamt | 14–40 | 23–32 |
+| Frames > 50 ms in Bewegung | 11–33 | 9–16 |
+| Median pro Animations-Frame | 38,6 ms | 23–29 ms |
+| Style-Neuberechnung (Median) | 17,6 ms | 4,4 ms |
+
+Ehrlich: das Abnahmeziel (≥ 95 % < 16,7 ms, kein Frame > 50 ms) ist in dieser Umgebung **nicht erreicht**. Die übrigen langen Frames entstehen vor allem im Ruhezustand nach dem Einrasten (Rendern der Nachbarseiten, Schnee) und bei Seiten mit vielen Ebenen. index.html 763,9 KB · gzip 241,5 KB (Kommentarzeilen im App-JS werden jetzt beim Bauen entfernt).

@@ -424,6 +424,8 @@ function tiltCard() {
   c.addEventListener('pointermove', (e) => { if (!t0 || e.pointerType === 'mouse' || RM()) return; const r = c.getBoundingClientRect(); c.classList.add('tilting'); c.style.setProperty('--ry', clamp((e.clientX - t0.x) / r.width * 30, -14, 14).toFixed(2) + 'deg'); c.style.setProperty('--rx', clamp((t0.y - e.clientY) / r.height * 24, -10, 10).toFixed(2) + 'deg'); c.style.setProperty('--gx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%'); });
   const end = () => { t0 = null; reset(); };
   c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
+  /* Wischt der Finger zur Nachbarseite, gibt die Karte die Geste ab */
+  on('drag', end);
   const flip = () => { c.classList.toggle('flip'); c.setAttribute('aria-label', c.classList.contains('flip') ? 'Mitgliedskarte Rückseite – zum Umdrehen tippen' : 'Mitgliedskarte Vorderseite – zum Umdrehen tippen'); };
   c.addEventListener('click', flip);
   c.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
@@ -541,7 +543,7 @@ function renderMe() {
           ${PWA.row()}
           ${XMAS.row()}
           <div class="mrow2"><i>${ICON.sparkle}</i><span><b>Weniger Bewegung</b><small>Animationen reduzieren</small></span><button class="tgl" type="button" role="switch" data-uset="rm" aria-checked="${!!S.ui.rm}" aria-label="Weniger Bewegung"></button></div>
-          <div class="mrow2"><i>${ICON.star}</i><span><b>Haptisches Feedback</b><small>Kurzes Vibrieren beim Stempel – nur wenn dein Gerät es kann</small></span><button class="tgl" type="button" role="switch" data-uset="haptic" aria-checked="${!!S.ui.haptic}" aria-label="Haptisches Feedback"></button></div>
+          <div class="mrow2"><i>${ICON.star}</i><span><b>Haptisches Feedback</b><small>Kurzes Vibrieren bei Stempel, Seitenwechsel und „In die Tüte“ – nur wenn dein Gerät es kann</small></span><button class="tgl" type="button" role="switch" data-uset="haptic" aria-checked="${!!S.ui.haptic}" aria-label="Haptisches Feedback"></button></div>
           <div class="mrow2"><i>${ICON.bell}</i><span><b>Abhol-Hinweise</b><small>Toast, wenn deine Tüte bereit ist</small></span><button class="tgl" type="button" role="switch" data-uset="notify" aria-checked="${!!S.ui.notify}" aria-label="Abhol-Hinweise"></button></div>
           ${u ? `<button class="mrow2" type="button" id="meLogout"><i>${ICON.logout}</i><span><b>Abmelden</b><small>${esc(u.email)}</small></span>${ICON.chevR}</button>` : `<button class="mrow2" type="button" id="meLogin"><i>${ICON.user}</i><span><b>Mit Konto anmelden</b><small>Demo-Kunde, Demo-Admin oder eigenes Konto</small></span>${ICON.chevR}</button>`}
         </div></section>

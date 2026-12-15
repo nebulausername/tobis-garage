@@ -50,6 +50,7 @@ function wireDialogs() {
     d.addEventListener('close', () => { const sin = d.querySelector('.sheet-in'); if (sin) { sin.style.transform = ''; sin.style.transition = ''; } if (lastFocus && !anyOpen() && document.contains(lastFocus)) { try { lastFocus.focus({ preventScroll: true }); } catch (e) { /* egal */ } } });
     d.addEventListener('click', (e) => { if (e.target === d && !d.classList.contains('biz') && !d.classList.contains('srch') && !d.classList.contains('rwfx')) closeDlg(d); if (e.target.closest('[data-close]') && e.target.closest('dialog') === d) closeDlg(d); });
     if (d.classList.contains('sheet')) sheetDrag(d);
+    if (d.classList.contains('sheet')) edgeBack(d);
   });
 }
 /* Wischgeste zum Schließen über Griff und Kopfzeile */
@@ -67,6 +68,34 @@ function sheetDrag(d) {
     else { sin.style.transform = ''; setTimeout(() => (sin.style.transition = ''), 320); }
   };
   d.addEventListener('pointerup', end); d.addEventListener('pointercancel', end);
+}
+/* Kanten-Wischen „Zurück“ (iOS-Gefühl): vom linken Rand nach rechts schließt das Sheet, die Seite darunter scheint durch */
+function edgeBack(d) {
+  /* Touch-Events statt Pointer: der Browser bricht die Pointer-Geste ab, sobald er selbst scrollen will */
+  const sin = d.querySelector('.sheet-in'); let g = null;
+  const pt = (e) => e.changedTouches[0];
+  d.addEventListener('touchstart', (e) => { const t = e.touches[0]; if (e.touches.length !== 1 || t.clientX > 26 || d.classList.contains('closing')) { g = null; return; } g = { x0: t.clientX, y0: t.clientY, on: false, s: [[t.clientX, e.timeStamp]], dx: 0 }; }, { passive: true });
+  d.addEventListener('touchmove', (e) => {
+    if (!g) return; const t = pt(e);
+    const dx = t.clientX - g.x0, dy = t.clientY - g.y0;
+    if (!g.on) {
+      if (dx >= 8 && dx > Math.abs(dy) * 1.732) { g.on = true; g.x0 = t.clientX; sin.style.transition = 'none'; }
+      else if (Math.hypot(dx, dy) > 14) { g = null; }
+      return;
+    }
+    g.dx = Math.max(0, t.clientX - g.x0); g.s.push([t.clientX, e.timeStamp]); while (g.s.length > 2 && e.timeStamp - g.s[0][1] > 80) g.s.shift();
+    sin.style.transform = `translate3d(${g.dx.toFixed(1)}px,0,0)`; d.style.setProperty('--bd', (1 - Math.min(1, g.dx / innerWidth) * .9).toFixed(3));
+  }, { passive: true });
+  const end = (e) => {
+    if (!g) return; const G = g; g = null; if (!G.on) return;
+    const a = G.s[0], b = G.s[G.s.length - 1], v = b[1] > a[1] ? (b[0] - a[0]) / (b[1] - a[1]) : 0;
+    sin.style.transition = 'transform 240ms cubic-bezier(.22,1,.36,1)';
+    if (e.type !== 'touchcancel' && (G.dx > innerWidth * .33 || (v > .45 && G.dx > 30))) {
+      sin.style.transform = 'translate3d(105%,0,0)'; d.style.setProperty('--bd', '0'); buzz(8);
+      setTimeout(() => { d.style.removeProperty('--bd'); if (d.open) d.close(); }, 220);
+    } else { sin.style.transform = ''; d.style.removeProperty('--bd'); setTimeout(() => (sin.style.transition = ''), 260); }
+  };
+  d.addEventListener('touchend', end); d.addEventListener('touchcancel', end);
 }
 function confirmDlg({ title, html, actions }) {
   return new Promise((res) => {
@@ -102,7 +131,9 @@ function fly(src, p) {
   const end = () => { el.remove(); flying = Math.max(0, flying - 1); bump(); };
   an.onfinish = end; an.oncancel = end;
 }
-function bump() { const el = $('#btnBag'); if (!el || RM()) return; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+/* Haptik: nur wenn in „Mein Bereich“ eingeschaltet und das Gerät es kann (Android) */
+function buzz(p) { if (!S.ui.haptic || RM() || !navigator.vibrate) return; try { navigator.vibrate(p); } catch (e) { /* nicht unterstützt */ } }
+function bump() { buzz(12); const el = $('#btnBag'); if (!el || RM()) return; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
 function sparks(host, n = 7) {
   if (RM() || !host) return;
   const r = host.getBoundingClientRect();
@@ -139,21 +170,22 @@ function renderBag(el, lines, o = {}) {
 }
 
 /* ==========================================================================
-   SWIPE-ENGINE · Gesten-Zustandsautomat
-   IDLE → PENDING (Finger unten, Richtung offen) → DRAGGING (horizontal gelockt)
-   → SETTLING (zeitbasierte Hermite-Kurve, übernimmt Wurfgeschwindigkeit)
+   SWIPE-ENGINE 2.0 · Gesten-Zustandsautomat
+   IDLE → PENDING (Finger unten, Richtung offen) → DRAGGING (horizontal gelockt, Winkel ≤ 30°)
+   → SETTLING (gedämpfte Feder, übernimmt Wurfgeschwindigkeit, Überschwingen ≤ 2 %)
    CANCELLED (pointercancel) → SETTLING zur nächstgelegenen Seite
-   Pro Frame höchstens ein visuelles Update, keine Layout-Messung während der Geste.
+   Leistung: während der Geste ändern sich nur transform/opacity (Seiten, Schatten, Indikator).
+   Akzentfarbe und Hintergrund wechseln nur beim Überqueren der Seitenmitte. Nachbarseiten
+   (aktuelle ± 1) bleiben fertig gerendert neben dem Bildschirm, alle anderen ruhen (content-visibility).
+   Tiefe: die rechte Seite liegt oben und folgt dem Finger 1:1, die linke fährt mit 0,92 und wird abgedunkelt.
    ========================================================================== */
 const Pager = (() => {
   const ST = { IDLE: 'IDLE', PENDING: 'PENDING', DRAGGING: 'DRAGGING', SETTLING: 'SETTLING', CANCELLED: 'CANCELLED' };
-  const CFG = { activate: 8, lockRatio: 1.15, dist: .27, vel: .38, minFlick: 20, edge: 16, sMin: 220, sMax: 380, scale: .025, fade: .06 };
+  const CFG = { activate: 8, lock: 1.732, dist: .27, vel: .38, skipVel: 2.1, minFlick: 20, edge: 16, vWin: 80, tau: .16, zeta: .8, omega: 26, par: .92, shade: .2, stretch: .5 };
   const EDGE_BG = ['#FFF8EC', '#FFF8EC', '#2C1180', '#1B0B33', '#F4FCF6'];
-  let state = ST.IDLE, pages = [], vp, ind, hdr, nav, W = 1, pos = 0, cur = 0, target = 0, raf = 0, fq = 0;
-  let centers = [], indW = 0, g = null, suppressClick = false, px = [], pxOn = [];
+  let state = ST.IDLE, pages = [], vp, ind, hdr, nav, shade, W = 1, pos = 0, vel = 0, cur = 0, target = 0, raf = 0, fq = 0;
+  let centers = [], indW = 0, g = null, suppressClick = false, px = [], pxOn = [], tf = [], zi = [], warm = new Set([0]), accI = -1, shO = '';
   const N = () => pages.length;
-  const hex = (c) => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
-  const mix = (a, b, t) => { const A = hex(a), B = hex(b); return '#' + A.map((v, k) => Math.round(v + (B[k] - v) * t).toString(16).padStart(2, '0')).join(''); };
   /* Parallax-Choreografie: wenige, eigene Ebenen pro Seite (data-px) */
   const PX = {
     scene: (d, a) => `translate3d(${(d * -64).toFixed(1)}px,0,0) rotate(${(d * -3).toFixed(2)}deg)`,
@@ -168,74 +200,109 @@ const Pager = (() => {
     centers = its.map((el) => { const r = el.getBoundingClientRect(); return r.left - nr.left + r.width / 2; });
     indW = its.length ? its[0].getBoundingClientRect().width - 4 : 60; ind.style.width = indW + 'px';
     px = pages.map((p) => $$('[data-px]', p).filter((el) => PX[el.dataset.px]));
-    apply(true);
+    tf = []; apply(true);
   }
   function indicatorX(c) {
     if (!centers.length) return 0;
     const i0 = Math.floor(c), i1 = Math.min(N() - 1, i0 + 1), t = c - i0;
     return (centers[i0] + ((centers[i1] ?? centers[i0]) - centers[i0]) * t) - indW / 2;
   }
+  const setT = (i, v) => { if (tf[i] !== v) { tf[i] = v; pages[i].style.transform = v; } };
+  const setZ = (i, v) => { if (zi[i] !== v) { zi[i] = v; pages[i].style.zIndex = v; } };
   function apply(full) {
-    const motion = !RM();
+    const motion = !RM(), max = N() - 1, fl = Math.floor(pos);
     pages.forEach((p, i) => {
       const d = i - pos, a = Math.abs(d);
       if (a >= 1) {
-        if (!p.classList.contains('off')) { p.classList.add('off'); p.style.transform = ''; p.style.opacity = ''; p.style.transformOrigin = ''; }
         if (pxOn[i]) { px[i].forEach((el) => (el.style.transform = '')); pxOn[i] = false; }
+        if (warm.has(i)) { if (p.classList.contains('off')) p.classList.remove('off'); setT(i, `translate3d(${d > 0 ? W + 2 : -W - 2}px,0,0)`); }
+        else if (!p.classList.contains('off')) { p.classList.add('off'); setT(i, ''); }
         return;
       }
       if (p.classList.contains('off')) p.classList.remove('off');
-      if (a < 1e-4) { p.style.transform = ''; p.style.opacity = ''; p.style.transformOrigin = ''; }
-      else {
-        p.style.transformOrigin = d < 0 ? '100% 0' : '0 0';
-        p.style.transform = `translate3d(${(d * W).toFixed(2)}px,0,0) scale(${(1 - CFG.scale * a).toFixed(4)})`;
-        p.style.opacity = (1 - CFG.fade * a).toFixed(3);
-      }
+      if (a < 1e-4) setT(i, '');
+      /* keine Skalierung: jede Skalenänderung zwingt Chromium zum Neumalen der Seite (gemessen: Paint 7,8 → 3,5 ms/Frame) */
+      else setT(i, `translate3d(${(d * W * (d > 0 || !motion ? 1 : CFG.par)).toFixed(1)}px,0,0)`);
+      setZ(i, d > 1e-4 ? '3' : '1');
       if (px[i] && px[i].length) {
         if (a < 1e-4 || !motion) { if (pxOn[i]) { px[i].forEach((el) => (el.style.transform = '')); pxOn[i] = false; } }
         else { px[i].forEach((el) => (el.style.transform = PX[el.dataset.px](d, a))); pxOn[i] = true; }
       }
     });
-    const c = clamp(pos, 0, N() - 1), i0 = Math.floor(c), t = c - i0, i1 = Math.min(N() - 1, i0 + 1);
-    ind.style.transform = `translate3d(${indicatorX(c).toFixed(2)}px,0,0)`;
-    const acc = t ? mix(ACC[i0], ACC[i1], t) : ACC[i0];
-    hdr.style.setProperty('--acc', acc); nav.style.setProperty('--acc', acc);
-    vp.style.backgroundColor = t ? mix(EDGE_BG[i0], EDGE_BG[i1], t) : EDGE_BG[i0];
-    if (full) document.documentElement.style.setProperty('--acc', ACC[Math.round(c)]);
+    /* Schatten über der linken Seite (unter der rechten): nur opacity */
+    const sh = motion && pos > 0 && pos < max ? ((pos - fl) * CFG.shade).toFixed(3) : '0';
+    if (sh !== shO) { shO = sh; shade.style.opacity = sh; }
+    const c = clamp(pos, 0, max), i0 = Math.floor(c), t = c - i0;
+    /* Indikator: folgt stufenlos und dehnt sich wie Gummi zwischen zwei Tabs */
+    const st = motion ? 1 + CFG.stretch * Math.sin(Math.PI * t) : 1;
+    ind.style.transform = `translate3d(${indicatorX(c).toFixed(1)}px,0,0) scaleX(${st.toFixed(3)})`;
+    const ri = Math.round(c);
+    /* Akzent (Kopf/Navigation: ~525 Elemente Stil) nur beim Einrasten – mitten in der Geste kostete das einen langen Frame */
+    if (full && ri !== accI) {
+      accI = ri;
+      hdr.style.setProperty('--acc', ACC[ri]); nav.style.setProperty('--acc', ACC[ri]);
+      vp.style.backgroundColor = EDGE_BG[ri];
+    }
   }
   /* höchstens ein Update pro Frame */
   const schedule = () => { if (!fq) fq = requestAnimationFrame(() => { fq = 0; apply(); }); };
-  function settle(i, push) {
+  /* Nacharbeit nach dem Einrasten: jede Teilaufgabe (inert, Akzent im Dokument, angehaltene Animationen,
+     Nachbarn vorrendern) ist ein eigener kurzer Task – nie im Frame der Bewegung, pausiert während einer Geste.
+     Grund (gemessen): jede dieser Änderungen berechnet den Stil einer ganzen Seite neu (1 400–2 400 Elemente). */
+  let wq = 0, booted = false, jobs = [];
+  function after(list, delay) {
+    jobs = list; clearTimeout(wq);
+    const next = () => {
+      if (state !== ST.IDLE) { wq = setTimeout(next, 120); return; }
+      const f = jobs.shift(); if (!f) return; f(); wq = setTimeout(next, 34);
+    };
+    wq = setTimeout(next, delay);
+  }
+  function settleJobs(i) {
+    const want = new Set([i - 1, i, i + 1].filter((k) => k >= 0 && k < N()));
+    warm = want;
+    const L = [];
+    /* zuerst die Nachbarn: der nächste Wisch braucht sie fertig */
+    pages.forEach((p, k) => {
+      if (k === i || !want.has(k) === p.classList.contains('off')) return;
+      L.push(() => { if (cur !== i || Math.abs(k - pos) < 1) return; if (warm.has(k)) { p.classList.remove('off'); setT(k, `translate3d(${k > pos ? W + 2 : -W - 2}px,0,0)`); } else { p.classList.add('off'); setT(k, ''); } });
+    });
+    pages.forEach((p, k) => { const on = k === i; if (p.inert === on) L.push(() => { if (cur === i) p.inert = !on; }); });
+    L.push(() => { if (cur === i) document.documentElement.style.setProperty('--acc', ACC[i]); });
+    pages.forEach((p, k) => { const on = k === i; if (p.classList.contains('idle') === on) L.push(() => { if (cur === i) p.classList.toggle('idle', !on); }); });
+    /* erster Start: Nachbarn erst nach dem Laden vorbereiten (kein Extra-Task im Start, P5.1) */
+    after(L, booted ? 40 : 1600); booted = true;
+  }
+  function settle(i, push, viaGesture) {
     const changed = i !== cur || !pages[i].hasAttribute('data-cur');
-    state = ST.IDLE; raf = 0; cur = i; pos = i; target = i; apply(true);
-    pages.forEach((p, k) => { const on = k === i; if (p.inert === on) p.inert = !on; p.toggleAttribute('data-cur', on); if (on) p.removeAttribute('aria-hidden'); else p.setAttribute('aria-hidden', 'true'); if (p.classList.contains('idle') === on) p.classList.toggle('idle', !on); });
+    state = ST.IDLE; raf = 0; cur = i; pos = i; vel = 0; target = i; apply(true);
+    /* sofort nötig: die neue Seite ist bedienbar, Screenreader sehen nur sie */
+    const P = pages[i]; if (P.inert) P.inert = false; P.classList.remove('idle');
+    pages.forEach((p, k) => { const on = k === i; p.toggleAttribute('data-cur', on); if (on) p.removeAttribute('aria-hidden'); else p.setAttribute('aria-hidden', 'true'); });
     $$('.nav-it').forEach((a, k) => { if (k === i) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     $('#pgPrev').disabled = i === 0; $('#pgNext').disabled = i === N() - 1;
     const h = '#' + PAGES[i];
     if (push && location.hash !== h) history.pushState({ p: i }, '', h);
     else if (!push && location.hash !== h && location.hash !== '#admin') history.replaceState({ p: i }, '', h);
-    if (changed) { S.ui.page = i; save(); emit('page'); document.title = PAGE_L[i] + ' · Sömmerda Drinks'; }
+    if (changed) { if (viaGesture) buzz(8); S.ui.page = i; save(); emit('page'); document.title = PAGE_L[i] + ' · Sömmerda Drinks'; }
+    settleJobs(i);
   }
-  /* zeitbasierte Hermite-Kurve: Startsteigung = Wurfgeschwindigkeit, Ende exakt auf der Seite */
-  function animateTo(to, vPages, push) {
+  /* Gedämpfte Feder (ζ = 0,8 → Überschwingen ≈ 1,5 %), Startgeschwindigkeit = Wurf in Seiten/s */
+  function animateTo(to, vPages, push, viaGesture) {
     cancelAnimationFrame(raf); raf = 0; target = to;
-    const from = pos, delta = to - from;
-    if (RM() || Math.abs(delta) < .0005) { settle(to, push); return; }
-    state = ST.SETTLING;
-    const dist = Math.abs(delta);
-    let T = CFG.sMin + (CFG.sMax - CFG.sMin) * Math.min(1, dist);
-    const sp = Math.abs(vPages || 0);
-    if (sp > 0 && Math.sign(vPages) === Math.sign(delta)) T = clamp(Math.min(T, (dist / sp) * 2.2), CFG.sMin, CFG.sMax);
-    let m0 = vPages && Math.sign(vPages) === Math.sign(delta) ? (vPages * T) / delta : 1.7;
-    m0 = clamp(m0, .9, 2.6);
-    const t0 = performance.now();
+    if (RM() || (Math.abs(to - pos) < .0005 && Math.abs(vPages || 0) < .02)) { settle(to, push, viaGesture); return; }
+    state = ST.SETTLING; vel = vPages || 0;
+    /* Seiten auf dem Weg sofort vorbereiten (ein Frame vor der Bewegung statt mitten drin) */
+    for (let k = Math.min(cur, to); k <= Math.max(cur, to); k++) warm.add(k);
+    let last = performance.now();
+    const w = CFG.omega, z = CFG.zeta;
     const step = (now) => {
-      const s = Math.min(1, (now - t0) / T), h = (s * s * s - 2 * s * s + s) * m0 + (-2 * s * s * s + 3 * s * s);
-      pos = from + delta * h;
-      if (s >= 1) { settle(to, push); return; }
+      let dt = Math.min(.05, (now - last) / 1000); last = now;
+      while (dt > 0) { const h = Math.min(.004, dt); dt -= h; const acc = -w * w * (pos - to) - 2 * z * w * vel; vel += acc * h; pos += vel * h; }
+      if (Math.abs(pos - to) < .0015 && Math.abs(vel) < .05) { settle(to, push, viaGesture); return; }
       apply(); raf = requestAnimationFrame(step);
     };
-    raf = requestAnimationFrame(step);
+    apply(); raf = requestAnimationFrame(step);
   }
   function go(i, o = {}) {
     i = clamp(int(i), 0, N() - 1);
@@ -245,13 +312,13 @@ const Pager = (() => {
     animateTo(i, o.vel || 0, o.push !== false);
   }
   /* ---------- Gesten ---------- */
-  function blocked(t) { return t.closest('[data-noswipe], input, select, textarea, [role=slider], .cats, .s-chips, .range, .frange, .pd-stage, .kanban, .tbl-wrap, .mcard, .rw-opts'); }
+  function blocked(t) { return t.closest('[data-noswipe], input, select, textarea, [role=slider], .cats, .s-chips, .range, .frange, .pd-stage, .kanban, .tbl-wrap, .rw-opts'); }
   function down(e) {
     if (e.pointerType === 'mouse' || !e.isPrimary || anyOpen()) return;
     if (e.clientX < CFG.edge || e.clientX > innerWidth - CFG.edge || blocked(e.target)) return;
     const wasSettling = state === ST.SETTLING;
-    if (wasSettling) { cancelAnimationFrame(raf); raf = 0; }      // laufende Animation übernehmen: sichtbare Position bleibt
-    g = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, p0: pos, base: wasSettling ? target : cur, interrupted: wasSettling, s: [[e.clientX, e.timeStamp]] };
+    if (wasSettling) { cancelAnimationFrame(raf); raf = 0; }      // laufende Feder übernehmen: sichtbare Position bleibt
+    g = { id: e.pointerId, x0: e.clientX, y0: e.clientY, p0: pos, base: wasSettling ? target : cur, interrupted: wasSettling, s: [[e.clientX, e.timeStamp]] };
     state = ST.PENDING;
     if (wasSettling) suppressClick = true;
   }
@@ -259,18 +326,20 @@ const Pager = (() => {
     if (!g || e.pointerId !== g.id) return;
     const dx = e.clientX - g.x0, dy = e.clientY - g.y0;
     if (state === ST.PENDING) {
-      if (Math.abs(dx) >= CFG.activate && Math.abs(dx) > Math.abs(dy) * CFG.lockRatio) {
-        state = ST.DRAGGING; g.x0 = e.clientX; g.p0 = pos;
+      /* Richtungs-Lock nach 8 px, horizontal nur bis 30° Abweichung */
+      if (Math.abs(dx) >= CFG.activate && Math.abs(dx) > Math.abs(dy) * CFG.lock) {
+        state = ST.DRAGGING; g.x0 = e.clientX; g.p0 = pos; g.s = [[e.clientX, e.timeStamp]];
         try { vp.setPointerCapture(e.pointerId); } catch (er) { /* Zeiger bereits weg */ }
         emit('drag');
-      } else if (Math.abs(dy) >= CFG.activate) { const G = g; g = null; state = ST.IDLE; if (G.interrupted) animateTo(G.base, 0, true); return; }
+      } else if (Math.hypot(dx, dy) >= CFG.activate * 1.5) { const G = g; g = null; state = ST.IDLE; if (G.interrupted) animateTo(G.base, 0, true); return; }
       else return;
     }
     let p = g.p0 - (e.clientX - g.x0) / W;
     const max = N() - 1;
+    /* Gummiband: Widerstand wächst mit dem Weg, höchstens 28 % */
     if (p < 0) p = -(1 - 1 / (1 + -p * 1.6)) * .28; else if (p > max) p = max + (1 - 1 / (1 + (p - max) * 1.6)) * .28;
     pos = p;
-    g.s.push([e.clientX, e.timeStamp]); while (g.s.length > 2 && e.timeStamp - g.s[0][1] > 90) g.s.shift();
+    g.s.push([e.clientX, e.timeStamp]); while (g.s.length > 2 && e.timeStamp - g.s[0][1] > CFG.vWin) g.s.shift();
     schedule();
   }
   function up(e) {
@@ -278,21 +347,27 @@ const Pager = (() => {
     const G = g; g = null;
     if (state !== ST.DRAGGING) { state = ST.IDLE; if (G.interrupted) animateTo(G.base, 0, true); setTimeout(() => (suppressClick = false), 0); return; }
     suppressClick = true; setTimeout(() => (suppressClick = false), 60);
-    if (fq) { cancelAnimationFrame(fq); fq = 0; }
-    let to;
-    if (e.type === 'pointercancel') { state = ST.CANCELLED; to = clamp(Math.round(pos), 0, N() - 1); animateTo(to, 0, true); return; }
+    if (fq) { cancelAnimationFrame(fq); fq = 0; apply(); }
+    const max = N() - 1;
+    if (e.type === 'pointercancel') { state = ST.CANCELLED; animateTo(clamp(Math.round(pos), 0, max), 0, true, true); return; }
+    /* Geschwindigkeit: Mittel über die letzten 80 ms (Steigung erster → letzter Punkt im Fenster) */
     const s = G.s, a = s[0], b = s[s.length - 1], dt = b[1] - a[1];
-    const fresh = e.timeStamp - b[1] < 80 && dt > 0;
+    const fresh = e.timeStamp - b[1] < CFG.vWin && dt > 0;
     const v = fresh ? (b[0] - a[0]) / dt : 0;                       // px/ms des Fingers
+    const vPages = -v / W * 1000;                                    // Seiten/s
     const moved = Math.abs((pos - G.p0) * W), d = pos - G.base;
-    to = G.base;
-    if (Math.abs(v) > CFG.vel && moved >= CFG.minFlick) to = G.base + (v < 0 ? 1 : -1);
-    else if (Math.abs(d) > CFG.dist) to = G.base + (d > 0 ? 1 : -1);
-    to = clamp(to, 0, N() - 1);
-    animateTo(to, -v / W, true);
+    let to = G.base;
+    if (Math.abs(v) > CFG.vel && moved >= CFG.minFlick) {
+      /* Wurfweite mit Reibung: Position + v·τ; sehr schneller Wurf darf eine Seite überspringen */
+      const proj = Math.round(pos + vPages * CFG.tau), dir = v < 0 ? 1 : -1;
+      to = G.base + dir * clamp(Math.abs(proj - G.base), 1, Math.abs(v) > CFG.skipVel ? 2 : 1);
+    } else if (Math.abs(d) > CFG.dist) to = G.base + (d > 0 ? 1 : -1);
+    to = clamp(to, 0, max);
+    animateTo(to, clamp(vPages, -12, 12), true, true);
   }
   function init() {
     vp = $('#vp'); ind = $('#navInd'); hdr = $('.hdr'); nav = $('#nav'); pages = $$('.page', vp); pxOn = pages.map(() => false);
+    shade = document.createElement('i'); shade.className = 'vp-shade'; shade.setAttribute('aria-hidden', 'true'); vp.appendChild(shade);
     vp.addEventListener('pointerdown', down, { passive: true });
     addEventListener('pointermove', move, { passive: true });
     addEventListener('pointerup', up); addEventListener('pointercancel', up);
@@ -328,7 +403,44 @@ const Pager = (() => {
     };
     raf = requestAnimationFrame(step); return true;
   }
-  return { init, go, peek, measure, cur: () => cur, pos: () => pos, target: () => target, page: (i) => pages[i], busy: () => state !== ST.IDLE, state: () => state };
+  return { init, go, peek, measure, cur: () => cur, pos: () => pos, target: () => target, page: (i) => pages[i], busy: () => state !== ST.IDLE, state: () => state, dragging: () => state === ST.DRAGGING, moving: () => state !== ST.IDLE && state !== ST.PENDING };
+})();
+
+/* ---------- Ziehen zum Aktualisieren · Entdecken und Mein Bereich ----------
+   Baut die Ansicht aus den Daten auf diesem Gerät neu auf (Countdowns, Bestellstatus aus dem Händler-Tab).
+   Ehrlich beschriftet: „Aktualisiert“ – es wird nichts von einem Server geladen. Touch-Events, weil der
+   Browser bei touch-action: pan-y die Pointer-Geste übernimmt. */
+const PTR = (() => {
+  const TH = 64, MAX = 96; let el = null, fns = {}, t = null, busy = false, fq = 0;
+  const SNOW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2M4 10.5l1-3.5-3.5-1M20 13.5l-1 3.5 3.5 1M4 13.5l1 3.5-3.5 1M20 10.5l-1-3.5 3.5-1"/></svg>';
+  const ARR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>';
+  function show(y, spin) { el.style.opacity = Math.min(1, y / TH).toFixed(2); el.style.transform = `translate3d(0,${(y - 56).toFixed(1)}px,0) rotate(${(spin || 0).toFixed(0)}deg)`; }
+  function hide() { el.classList.add('back'); el.classList.remove('go'); el.style.opacity = '0'; el.style.transform = 'translate3d(0,-56px,0)'; setTimeout(() => el.classList.remove('back'), 340); }
+  function init(map) {
+    fns = map; const vp = $('#vp'); el = document.createElement('div'); el.className = 'ptr'; el.setAttribute('aria-hidden', 'true'); vp.appendChild(el);
+    vp.addEventListener('touchstart', (e) => {
+      const i = Pager.cur(), pg = Pager.page(i);
+      if (busy || !fns[i] || e.touches.length !== 1 || anyOpen() || Pager.moving() || pg.scrollTop > 0) { t = null; return; }
+      t = { x: e.touches[0].clientX, y: e.touches[0].clientY, i, pull: 0, on: false };
+    }, { passive: true });
+    vp.addEventListener('touchmove', (e) => {
+      if (!t) return;
+      const dx = e.touches[0].clientX - t.x, dy = e.touches[0].clientY - t.y;
+      if (!t.on) { if (dy > 10 && dy > Math.abs(dx) * 1.732 && Pager.page(t.i).scrollTop <= 0) { t.on = true; el.innerHTML = document.documentElement.classList.contains('xm') ? SNOW : ARR; } else if (Math.abs(dx) > 10 || dy < -6) { t = null; } return; }
+      if (Pager.moving()) { t = null; hide(); return; }
+      t.pull = Math.max(0, Math.min(MAX, dy * .5));
+      if (!fq) fq = requestAnimationFrame(() => { fq = 0; if (t) show(t.pull, t.pull * 4); });
+    }, { passive: true });
+    const end = () => {
+      if (!t) return; const T = t; t = null; if (!T.on) return;
+      if (T.pull < TH) { hide(); return; }
+      busy = true; buzz(10); el.classList.add('go'); show(TH, 0);
+      /* Neuaufbau im nächsten Task: die Drehung startet zuerst sichtbar */
+      setTimeout(() => { try { fns[T.i](); } catch (er) { /* Ansicht bleibt wie sie war */ } announce('Aktualisiert'); setTimeout(() => { hide(); busy = false; toast('Aktualisiert', 'check'); }, 380); }, 60);
+    };
+    vp.addEventListener('touchend', end); vp.addEventListener('touchcancel', () => { if (t && t.on) hide(); t = null; });
+  }
+  return { init, busy: () => busy };
 })();
 
 /* ---------- Router · Hash-Routen mit sauberer History ---------- */

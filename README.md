@@ -134,6 +134,7 @@ Native wirkende, horizontal wischbare Mobile-App „Sömmerda Drinks – Dein Mi
 - Master-Plan für Performance, Touch und Händler-Dashboard: `dom-drops-src/MASTERPLAN-v5.md`
 - P5.1 Start-Performance: Schnee im Worker (`xm-snow.js`, OffscreenCanvas), Start in Etappen, `content-visibility`, Service Worker mit „Neue Version“-Hinweis; Messwerte in `dom-drops-src/PLAN-v4.md` Abschnitt 19
 - Ladebildschirm 2.0: Schneekugel zeichnet im Worker (`spl.js`), Animationen nur auf dem Compositor, kürzerer Wiederholungsstart, iOS-Startbilder (`app-icons/start/`); Messwerte in `dom-drops-src/PLAN-v4.md` Abschnitt 20
+- P5.2 Touch: Wisch-Physik mit Wurf und Feder, Parallaxe, Kanten-Zurück in Dialogen, Ziehen zum Aktualisieren (Entdecken, Mein Bereich), Haptik auf Android; Messwerte in `dom-drops-src/PLAN-v4.md` Abschnitt 21
 - Winterzauber (Advent bis Februar): Schneefall, Lichterkette, Adventskranz nach Datum, Adventskalender mit Demo-Kronkorken; im Profil abschaltbar
 - Quellen in `dom-drops-src/v3/` (+ `svg.js`, `data.js`, `qr.js`), Build: `node dom-drops-src/build.mjs`
 
