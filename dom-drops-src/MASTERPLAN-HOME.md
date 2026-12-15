@@ -67,6 +67,8 @@ Die Startseite soll in den ersten 3 Sekunden drei Fragen beantworten: **Was gibt
 ### H1 · Design-System und Aufräumen
 Tokens wie oben einführen, harte Werte in `app.css`/`components.css` ersetzen, doppelte Regeln entfernen. Selbsttest: Kontrast-Prüfung aller Token-Paare. **Abnahme:** Screenshot-Vergleich ohne sichtbare Änderung, CSS-Größe gemessen vorher/nachher.
 
+**Stand (erledigt):** Ein `:root`-Block statt vier, 225 feste Werte durch Tokens ersetzt, 35 tote Regeln entfernt, Build-Wächter gegen Markenfarben außerhalb der Tokens, Kontrast-Selbsttest (19 Paare, kleinster Wert 4,73 : 1). Screenshot-Vergleich 45 Bilder (15 Ansichten × 390/768/1440 px): größte Abweichung 0,001 %. Eingebettetes CSS 294 891 → 293 220 Bytes. Einzige gewollte Änderung: grüne Schrift auf `--c-ok-t` (#177447) für ausreichenden Kontrast. Doku: `DESIGN-SYSTEM.md`.
+
 ### H2 · Hero 2.0 „Heute bei uns“
 - **Live-Status** aus `S.settings`: „Geöffnet · bis 20:00“ / „Öffnet morgen 12:00“ / „Heute Ruhetag“, dazu „Nächste Abholung ab 18:40“ (aus den echten Slots). Kein erfundener Wert.
 - **Persönliche Begrüßung**, wenn angemeldet („Hey Darius – noch 2 Stempel bis zum Gratis-Snack“), sonst die Markenzeile.

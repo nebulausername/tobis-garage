@@ -48,6 +48,16 @@ const splash = r('v3/splash.html').replace(/<style>([\s\S]*?)<\/style>/, (m, c) 
 if (/<\/script/i.test(splEng)) throw new Error('script close tag in splash engine');
 const cssSrc = ['v3/base.css', 'v3/components.css', 'v3/app.css', 'v3/biz.css'].map(r).join('\n');
 /* vorsichtige Verkleinerung: Kommentare und Leerraum um { } ; (Strings/URLs bleiben unberührt, siehe Prüfung) */
+/* H1 · Design-System-Wächter: Markenfarben nur über Tokens, genau ein :root-Block mit Farben */
+{
+  const noCom = cssSrc.replace(/\/\*[\s\S]*?\*\//g, '').replace(/url\([^)]*\)/g, '');
+  const roots = noCom.match(/(^|\})\s*:root\s*\{[^}]*--cherry\s*:/g) || [];
+  if (roots.length !== 1) throw new Error('Design-System: genau ein :root-Block mit den Farb-Tokens erwartet, gefunden ' + roots.length);
+  const body = noCom.replace(/(^|\})\s*:root\s*\{[^}]*--cherry\s*:[^}]*\}/, '$1');
+  const PAL = { '#D91E3A': '--cherry', '#A8122A': '--cherry-d', '#FFBDD5': '--pink', '#FFD9E6': '--pink-2', '#6236E8': '--purple', '#4520B8': '--purple-d', '#1B0B33': '--violet-x', '#FFDC45': '--yellow', '#BDF5D0': '--mint', '#1F8F55': '--mint-d', '#220E18': '--ink', '#3A1A2A': '--ink-2', '#FFF8EC': '--cream', '#FFEFD6': '--cream-2', '#2A0F1C': '--nav-bg' };
+  const hits = [...body.matchAll(/#[0-9a-f]{6}\b/gi)].map((m) => m[0].toUpperCase()).filter((h) => PAL[h]);
+  if (hits.length) throw new Error('Design-System: Markenfarbe direkt im CSS statt Token – ' + [...new Set(hits)].map((h) => h + ' → var(' + PAL[h] + ')').join(', '));
+}
 const css = cssSrc.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, '\n').replace(/\s*([{};])\s*/g, '$1').replace(/\n+/g, '').replace(/;}/g, '}');
 const urls = (x) => JSON.stringify(x.match(/url\("[^"]*"\)/g) || []);
 if (urls(cssSrc) !== urls(css)) throw new Error('CSS-Verkleinerung hat eine URL verändert');

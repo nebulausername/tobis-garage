@@ -554,3 +554,17 @@ Tests:
 - Handy-Bildschirmfotos (Pixel 7), normal und „Weniger Bewegung“: Feier passt in die Breite, ohne Fallen bei „Weniger Bewegung“.
 
 Offen / ehrlich: Getestet mit Chromiums Test-Kamera, nicht mit einem echten Handy. Safari auf dem iPhone und Firefox nutzen den jsQR-Weg (kein `BarcodeDetector` dort); auf echten Geräten nicht geprüft. Kamera braucht HTTPS (auf Vercel gegeben) und die Erlaubnis der Person.
+
+## 25. H1 · Design-System und Aufräumen
+
+Auftrag aus `MASTERPLAN-HOME.md`, Phase H1. Doku der Tokens, Regeln und Bauteile: `DESIGN-SYSTEM.md`.
+
+- **Tokens:** vier `:root`-Blöcke (base.css ×2, app.css ×2, teils gegenseitig überschrieben) zu einem Block in `base.css` zusammengeführt, gegliedert nach Farbe (Marke/Bedeutung), Schrift, Abstand, Radius, Schatten, Bewegung, Ebenen, Layout. Wirksame Werte unverändert (`--r-card` 24 px, `--hdr` 60 px). Neu: `--c-*`-Bedeutungsfarben, `--line-d*`, Bewegungs-Kurznamen, `--z-*`.
+- **Feste Werte ersetzt (nur bei exakt gleichem Wert):** 135 Radien, 21 Dauer-Werte, 36 Paletten-Farben, 22 Linien-/Textfarben, 10 Kurven, 1 Schatten = 225.
+- **Tote Regeln entfernt:** 35 Selektoren ohne Verwendung in HTML/JS (Liste in `DESIGN-SYSTEM.md`), dazu wirkungslose `--hdr`-Werte in zwei Media-Queries.
+- **Build-Wächter (`build.mjs`):** bricht ab, wenn eine der 15 Markenfarben außerhalb des `:root`-Blocks steht oder es nicht genau einen `:root`-Block mit `--cherry` gibt. Gegenprobe mit absichtlich eingefügtem `#d91e3a`: Build bricht wie erwartet ab.
+- **Selbsttest:** „Design-Tokens: 19 Text/Fläche-Paare ≥ 4,5:1 (WCAG AA)“ (kleinster Wert 4,73 : 1, `--c-ok-t` auf Mint) und „genau ein :root-Block mit Markenfarben“.
+- **Gefunden und behoben:** `--mint-d` (#1F8F55) wurde an fünf Stellen als Schrift genutzt und hat auf Creme nur 3,89 : 1. Neu `--c-ok-t` #177447 (Creme 5,49, Weiß 5,79, Mint 4,73). Das ist die einzige gewollte sichtbare Änderung.
+- **Abnahme:** Screenshot-Vergleich (Playwright, feste Uhr und Zufallszahlen, 15 Ansichten × 390/768/1440 px = 45 Bilder, pixelmatch): größte Abweichung 0,001 %, keine über 0,5 %. Grundrauschen zweier Läufe ohne Änderung: 0,001 %.
+- **Größe:** CSS-Quellen 253 806 → 252 318 Bytes; eingebettetes, minifiziertes CSS 294 891 → 293 220 Bytes (gzip 91 099 → 90 713). `index.html` gesamt gzip 248,3 → 248,5 KB, weil die neuen Selbsttests dazukommen (Budget 250 KB).
+- **Noch offen (sichtbare Änderung nötig, daher H2–H4):** Radien 14/18/22 px, Abstände und Dauer-Werte außerhalb der Tokens.

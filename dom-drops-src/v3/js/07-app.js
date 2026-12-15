@@ -541,6 +541,16 @@ function selfTest() {
       const csv = reportCSV(r), L = csv.replace(/^﻿/, '').split('\r\n'), i = L.findIndex((x) => x.startsWith('Uhrzeit;')), R2 = L.slice(i + 1).filter(Boolean).map((x) => x.split(';'));
       const cents = (v) => Math.round(parseFloat(v.replace(',', '.')) * 100), ab = R2.filter((x) => x[2] === 'abgeholt');
       ok('Tagesabschluss: CSV-Zeilen ergeben dieselbe Summe', csv.charCodeAt(0) === 0xFEFF && i > 0 && sum(ab, (x) => cents(x[7])) === r.rev && ab.length === r.done && R2.filter((x) => x[2] === 'storniert').length === cn.length, ab.length + ' Zeilen'); }
+    /* Design-Tokens (H1): Kontrast jedes Text/Fläche-Paars, das die App nutzt (WCAG AA 4,5:1) */
+    { const cs = getComputedStyle(document.documentElement), tv = (k) => cs.getPropertyValue(k).trim();
+      const px = (v) => { const m = /^#([0-9a-f]{6})$/i.exec(v); if (m) return [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16)).concat(1); const r = /rgba?\(([^)]+)\)/.exec(v); return r ? r[1].split(',').map(Number).concat(1).slice(0, 4) : null; };
+      const lu = (c) => { const f = (x) => (x /= 255) <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); };
+      const on = (fg, bg) => fg[3] < 1 ? [0, 1, 2].map((i) => fg[i] * fg[3] + bg[i] * (1 - fg[3])) : fg;
+      const ratio = (a, b) => { const A = px(tv(a)) || px(a), B = px(tv(b)) || px(b), x = lu(on(A, B)), y = lu(B); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+      const PAIRS = [['--ink', '--cream'], ['--ink', '--white'], ['--ink', '--cream-2'], ['--cream', '--ink'], ['--cream', '--nav-bg'], ['--cream', '--violet-x'], ['--white', '--cherry'], ['--white', '--cherry-d'], ['--white', '--purple'], ['--ink', '--yellow'], ['--ink', '--mint'], ['--ink', '--pink'], ['--cherry-d', '--cream'], ['--purple', '--cream'], ['--c-ok-t', '--cream'], ['--c-ok-t', '--white'], ['--c-ok-t', '--mint'], ['--muted', '--cream'], ['--muted', '--white']];
+      const R = PAIRS.map(([a, b]) => [a + '/' + b, ratio(a, b)]), low = R.filter((x) => x[1] < 4.5);
+      ok('Design-Tokens: ' + PAIRS.length + ' Text/Fläche-Paare ≥ 4,5:1 (WCAG AA)', !low.length, low.length ? low.map((x) => x[0] + ' ' + x[1].toFixed(2)).join(', ') : 'kleinstes ' + Math.min(...R.map((x) => x[1])).toFixed(2));
+      ok('Design-Tokens: genau ein :root-Block mit Markenfarben', [...document.styleSheets].flatMap((s) => { try { return [...s.cssRules]; } catch (e) { return []; } }).filter((r) => r.selectorText === ':root' && r.style.getPropertyValue('--cherry')).length === 1); }
     { let keep = null; try { keep = localStorage.getItem('sd-stmsg'); localStorage.removeItem('sd-stmsg'); } catch (e) { /* privat */ }
       const A = Scan.MSG.map(() => Scan.pick(false)), B = Scan.FULL.map(() => Scan.pick(true)), nx = Scan.pick(false);
       ok('Stempel-Nachrichten: alle ' + A.length + ' einmal, bevor sich eine wiederholt', new Set(A).size === Scan.MSG.length && new Set(B).size === Scan.FULL.length);
