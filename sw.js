@@ -2,7 +2,8 @@
    Startseite: stale-while-revalidate – sofort aus dem Zwischenspeicher, im Hintergrund vom Netz
    aktualisiert. Hat sich die Seite geändert (ETag/Last-Modified), bekommt das offene Fenster die
    Nachricht „sd-update“ und zeigt „Neue Version · Neu laden“. Erster Besuch: direkt aus dem Netz.
-   Icons, Logo, Manifest, Schnee-, Ladebildschirm- und QR-Worker (dieser erst nach dem ersten Scannen): aus dem Zwischenspeicher, im Hintergrund aktualisiert.
+   Icons, Logo, Manifest, Schnee-, Ladebildschirm- und QR-Worker (dieser erst nach dem ersten Scannen) und der
+   Händlerbereich /biz.js (erst nach dem ersten Öffnen; die Adresse trägt eine Prüfsumme ?v=…, also nie alt zu neu): aus dem Zwischenspeicher, im Hintergrund aktualisiert.
    Andere Seiten und fremde Adressen (z. B. Supabase) bleiben unberührt. */
 const V = 'sd-v3';
 const SHELL = ['/', '/manifest.webmanifest', '/xm-snow.js', '/spl.js', '/app-icons/logo-disc.webp', '/app-icons/icon-192.png', '/app-icons/apple-touch-icon.png', '/app-icons/favicon-48.png'];
@@ -40,6 +41,17 @@ self.addEventListener('fetch', (e) => {
       if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
       return net.catch(() => caches.match('/'));
     })());
+    return;
+  }
+  /* Händlerbereich: Adresse mit Prüfsumme ist unveränderlich → genau diese Fassung aus dem Zwischenspeicher, sonst Netz;
+     ältere Fassungen werden beim Speichern entfernt (nie eine alte biz.js zu einer neuen Seite) */
+  if (u.pathname === '/biz.js') {
+    e.respondWith(caches.open(V).then(async (c) => {
+      const hit = await c.match(r); if (hit) return hit;
+      const res = await fetch(r);
+      if (res.ok && u.search) { for (const k of await c.keys()) if (new URL(k.url).pathname === '/biz.js') await c.delete(k); await c.put(r, res.clone()); }
+      return res;
+    }));
     return;
   }
   if (ASSET(u.pathname)) {

@@ -456,10 +456,10 @@ function initRouter() {
   const h = parseHash();
   const start = typeof h === 'number' && h > -1 ? h : (h === 'admin' ? clamp(int(S.ui.page), 0, 4) : 0);
   Pager.go(start, { instant: true, push: false });
-  if (h === 'admin') Biz.open(true);
+  if (h === 'admin') openBiz(true);
   addEventListener('popstate', () => {
     const r = parseHash();
-    if (r === 'admin') { if (!$('#dlgBiz').open) Biz.open(true); return; }
+    if (r === 'admin') { if (!$('#dlgBiz').open) openBiz(true); return; }
     if ($('#dlgBiz').open) Biz.close(true);
     $$('dialog[open]').forEach((d) => { if (d.id !== 'dlgBiz') closeDlg(d); });
     Pager.go(r > -1 ? r : 0, { push: false });

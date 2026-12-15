@@ -700,3 +700,41 @@ Befunde:
 5. **Öffnungszeiten und Adresse** sind weiter „vorläufig / Adresse folgt“. Erst nach Bestätigung durch den Inhaber eintragen, dann kann der Routen-Link kommen.
 6. **Schrift Inter** enthält „≈“ und „❄“ nicht; sie kommen aus der Systemschrift.
 7. **A4 ohne Anmeldung:** Stempel-Karte erst ab ca. 1 Bildschirm Scrollen. Je nach Testergebnis weiter nach oben holen.
+
+## 32. W0 · Platz schaffen und Grundlinie (Masterplan „Startseite WOW“)
+
+Auftrag aus `MASTERPLAN-HOME-WOW.md`, Phase W0, mit Entscheidung des Inhabers: Händlerbereich auslagern. Keine sichtbare Änderung.
+
+- **Schriften:** Anton und Inter ohne selten genutzte Sonderzeichen (z. B. ¡ ¢ ¤ ¦ ² ³ ¼ ½ ¾ ¿ ‹ › ™). Alle Buchstaben aus Latin-1 bleiben, auch für Namen, die der Inhaber eingibt; dazu Umlaute, €, „ “, –, •, … und ↑ ↓ −. Neue Dateien `fonts/anton-sub2-nh.woff2`, `fonts/inter-sub3.woff2`; die alten bleiben im Repo. Eingebettet −5,7 KB gzip. Abdeckung aller in der App angezeigten Zeichen geprüft: wie vorher, nur „≈“ und „❄“ kommen aus der Systemschrift.
+- **terser:** `compress: { passes: 2 }` statt nur kürzen: −0,8 KB.
+- **Händlerbereich ausgelagert:**
+  - `06-biz`, `06e-biztouch`, `06f-bizx`, `06g-scan` und `biz.css` liegen in `/biz.js` (191 KB, 59,2 KB gzip). Kunden laden die Datei nie.
+  - Laden beginnt beim Antippen von „Händlerbereich“ bzw. „Demo als Inhaber“ (`v3/js/05c-bizload.js`); `#admin` und der Klick öffnen danach. Lokal ist die Datei nach ~30 ms da.
+  - Ladefehler → Hinweis „Der Händlerbereich konnte nicht geladen werden. Prüf die Verbindung und versuch es noch einmal.“
+  - **Schnittstelle aus dem Quelltext:** `build.mjs` bestimmt mit `acorn` und `eslint-scope` (nur Build-Werkzeuge), welche Kern-Namen der Händlerteil liest (113). Neu zugewiesene Werte (nur `S`) liest er live über einen Getter. Der Build bricht ab, wenn der Kern direkt auf den Händlerteil zugreift oder der Händlerteil Kern-Variablen schreibt.
+  - `biz.css` wird beim Laden als `<style>` am Ende eingefügt (gleiche Reihenfolge wie vorher).
+  - **CSP** `script-src 'self' 'unsafe-inline'`: neu ist nur die eigene Domain.
+  - **Service Worker:** `biz.js?v=<Prüfsumme>` kommt nur in genau dieser Fassung aus dem Zwischenspeicher, ältere werden beim Speichern entfernt. Nie eine alte Fassung zu einer neuen Seite. Offline geht der Händlerbereich erst, nachdem er einmal online geöffnet wurde.
+  - Test-Haken: `DD.biz` lädt beim ersten Zugriff und liefert `undefined`, bis der Händlerteil da ist. `DD.loadBiz()` lädt ausdrücklich. `DD.selfTest()` meldet ohne geladenen Händlerteil einen Fehlschlag statt abzustürzen.
+- **Ergebnis Größe:** `index.html` 245,9 → **185,9 KB gzip**.
+- **Prüfungen:**
+  - Bildvergleich 45 Bilder gegen H6: 0,000 %.
+  - Kundenansichten *ohne* geladenen Händlerteil (27 Bilder): 0,000 %. Keine Kundenansicht hing an `biz.css`.
+  - Regression 24 Skripte grün (inkl. `ph2`–`ph6`, `h7`). `xm`, `p53`, `rb2` riefen `DD.biz.open()` bzw. `DD.selfTest()` sofort auf und laden jetzt vorher `DD.loadBiz()`; ihre Ergebnisse sind gleich, bei `p53` nur Zeitwerte im Rauschen.
+  - Selbsttest 142/142.
+  - Rauchtest unter echter CSP: kein Laden ohne Zutun, `#admin` öffnet, 0 Fehler.
+- **Lighthouse mobil** (5×, Median; alter Stand und neuer Stand direkt nacheinander auf demselben Rechner):
+
+  | | alt | neu |
+  |---|---|---|
+  | Score | 66 | **77** |
+  | FCP | 4,47 s | **3,43 s** |
+  | LCP | 4,72 s | **3,69 s** |
+  | TTI | 5,03 s | **3,96 s** |
+  | TBT | 268 ms | 253 ms (Läufe 140–341 bzw. 125–318 ms, also kein klarer Unterschied) |
+  | CLS | 0 | 0 |
+
+  Die H5-Werte (69 / 187 ms) stammen aus einer anderen Sitzung und sind nicht direkt vergleichbar.
+- **Grundlinie für W1–W6:** Score 77, LCP 3,69 s, TBT ≤ 253 ms, CLS 0, gzip 185,9 KB.
+- **Wow-Karte** (Lichtstufe je Element und Rangfolge des Hauptlichts): `MASTERPLAN-HOME-WOW.md`, W0.
+- **Nicht gemacht:** Frames bei 4× CPU und INP (kommen in W4/W7).

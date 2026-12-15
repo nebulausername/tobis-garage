@@ -1,15 +1,43 @@
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
+import { createHash } from 'node:crypto';
+import * as acorn from 'acorn';
+import * as eslintScope from 'eslint-scope';
 const D = new URL('.', import.meta.url).pathname;
 const r = (p) => readFileSync(D + p, 'utf8');
 const b64 = (p) => readFileSync(p).toString('base64');
-const anton = b64(D + 'fonts/anton-sub-nh.woff2');
-const inter = b64(D + 'fonts/inter-sub2.woff2');
+const anton = b64(D + 'fonts/anton-sub2-nh.woff2');
+const inter = b64(D + 'fonts/inter-sub3.woff2');
 const fonts = `@font-face{font-family:'Anton';src:url(data:font/woff2;base64,${anton}) format('woff2');font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:'Inter';src:url(data:font/woff2;base64,${inter}) format('woff2');font-weight:400 800;font-style:normal;font-display:swap}`;
-const v3js = readdirSync(D + 'v3/js').filter((f) => f.endsWith('.js')).sort().map((f) => r('v3/js/' + f)).join('\n');
+/* W0 · Händlerbereich (nur für den Laden) als eigene Datei /biz.js, lädt erst bei Bedarf (v3/js/05c-bizload.js) */
+const BIZ_FILES = ['06-biz.js', '06e-biztouch.js', '06f-bizx.js', '06g-scan.js'];
+const v3files = readdirSync(D + 'v3/js').filter((f) => f.endsWith('.js')).sort();
+const v3js = v3files.filter((f) => !BIZ_FILES.includes(f)).map((f) => r('v3/js/' + f)).join('\n');
+const bizSrc0 = BIZ_FILES.map((f) => r('v3/js/' + f)).join('\n');
 const snow = r('v3/snow-engine.js');
-const js = ['svg.js', 'data.js', 'qr.js'].map(r).join('\n;\n') + '\n;(() => {\n\'use strict\';\n' + snow + '\n' + v3js + '\n})();';
+const pre = ['svg.js', 'data.js', 'qr.js'].map(r).join('\n;\n');
+/* Schnittstelle Kern ↔ Händlerteil aus dem Quelltext bestimmen (keine Handliste): welche Kern-Namen liest der
+   Händlerteil, welche weist der Kern neu zu (→ Getter), und der Händlerteil darf keine Kern-Namen schreiben */
+const scope = (code) => { const ast = acorn.parse(code, { ecmaVersion: 'latest', ranges: true }); const g = eslintScope.analyze(ast, { ecmaVersion: 2022 }).globalScope;
+  return { decl: new Set(g.variables.map((v) => v.name)), through: g.through, reassigned: new Set(g.variables.filter((v) => v.references.some((x) => x.isWrite() && !x.init)).map((v) => v.name)) }; };
+const SC = scope(pre + '\n' + snow + '\n' + v3js), SB = scope(bizSrc0);
+const bizNeed = [...new Set(SB.through.map((x) => x.identifier.name))].filter((n) => SC.decl.has(n)).sort();
+const bizWrites = SB.through.filter((x) => x.isWrite() && SC.decl.has(x.identifier.name)).map((x) => x.identifier.name);
+if (bizWrites.length) throw new Error('Händlerteil schreibt Kern-Variablen: ' + [...new Set(bizWrites)].join(', '));
+const coreNeed = [...new Set(SC.through.map((x) => x.identifier.name))].filter((n) => SB.decl.has(n));
+if (coreNeed.length) throw new Error('Kern greift direkt auf Händlerteil zu (über loadBiz()/Biz gehen): ' + coreNeed.join(', '));
+for (const n of ['Biz', 'BizX', 'Scan']) if (!SB.decl.has(n)) throw new Error('Händlerteil exportiert ' + n + ' nicht');
+const bizLive = bizNeed.filter((n) => SC.reassigned.has(n)), bizFix = bizNeed.filter((n) => !SC.reassigned.has(n));
+/* lebende Bindungen (z. B. S) im Händlerteil über __K.<name> lesen */
+let bizSrc = bizSrc0;
+for (const x of SB.through.filter((x) => bizLive.includes(x.identifier.name)).sort((a, b) => b.identifier.range[0] - a.identifier.range[0])) bizSrc = bizSrc.slice(0, x.identifier.range[0]) + '__K.' + x.identifier.name + bizSrc.slice(x.identifier.range[1]);
+const stripJs = (x) => x.replace(/^[ \t]*\/\*[\s\S]*?\*\/[ \t]*\n/gm, '').replace(/^[ \t]+/gm, '');
+const terserOpt = { compress: { passes: 2 }, mangle: !process.env.NOMANGLE, format: { comments: false } };
+const bizPlaceholderCss = '%%BIZCSS%%';
+const bizBundle0 = `(() => {\n'use strict';\nconst __K = self.__SD;\nconst { ${bizFix.join(', ')} } = __K;\n{ const st = document.createElement('style'); st.id = 'bizCss'; st.textContent = ${JSON.stringify(bizPlaceholderCss)}; document.body.append(st); }\n${stripJs(bizSrc)}\n__K.Biz = Biz; __K.BizX = BizX; __K.Scan = Scan;\n})();`;
+new Function(bizBundle0);
+const js0 = (bizSrcUrl) => pre + '\n;(() => {\n\'use strict\';\n' + `const BIZ_SRC = ${JSON.stringify(bizSrcUrl)};\nconst bizScope = () => ({ ${bizLive.map((n) => `get ${n}() { return ${n}; }`).concat(bizFix).join(', ')} });\n` + snow + '\n' + v3js + '\n})();';
 /* Worker für den Winterzauber-Schnee (OffscreenCanvas) – gleiche Engine wie der Fallback in der App */
 const worker = `/* Sömmerda Drinks · Schnee-Worker (generiert von dom-drops-src/build.mjs aus v3/snow-engine.js) */
 'use strict';
@@ -46,7 +74,8 @@ self.onmessage = function (e) {
 const miniCss = (x) => x.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, '\n').replace(/\s*([{};])\s*/g, '$1').replace(/\n+/g, '');
 const splash = r('v3/splash.html').replace(/<style>([\s\S]*?)<\/style>/, (m, c) => '<style>' + miniCss(c) + '</style>').replace(/<script>([\s\S]*?)<\/script>/, (m, c) => '<script>' + c.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s+/gm, '') + '</script>').replace(/^\s+/gm, '').replace('%%SPLENGINE%%', () => splEng);
 if (/<\/script/i.test(splEng)) throw new Error('script close tag in splash engine');
-const cssSrc = ['v3/base.css', 'v3/components.css', 'v3/app.css', 'v3/biz.css'].map(r).join('\n');
+const cssMain = ['v3/base.css', 'v3/components.css', 'v3/app.css'].map(r).join('\n'), cssBiz = r('v3/biz.css');
+const cssSrc = cssMain + '\n' + cssBiz; /* Wächter prüft beide */
 /* vorsichtige Verkleinerung: Kommentare und Leerraum um { } ; (Strings/URLs bleiben unberührt, siehe Prüfung) */
 /* H1 · Design-System-Wächter: Markenfarben nur über Tokens, genau ein :root-Block mit Farben */
 {
@@ -58,23 +87,28 @@ const cssSrc = ['v3/base.css', 'v3/components.css', 'v3/app.css', 'v3/biz.css'].
   const hits = [...body.matchAll(/#[0-9a-f]{6}\b/gi)].map((m) => m[0].toUpperCase()).filter((h) => PAL[h]);
   if (hits.length) throw new Error('Design-System: Markenfarbe direkt im CSS statt Token – ' + [...new Set(hits)].map((h) => h + ' → var(' + PAL[h] + ')').join(', '));
 }
-const css0 = cssSrc.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, '\n').replace(/\s*([{};])\s*/g, '$1').replace(/\n+/g, '').replace(/;}/g, '}');
+const minCss = (cssSrc) => { const css0 = cssSrc.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, '\n').replace(/\s*([{};])\s*/g, '$1').replace(/\n+/g, '').replace(/;}/g, '}');
 /* H2 · außerhalb von Strings auch Leerraum nach „Eigenschaft:“, nach Kommas und vor !important weg (spart ≈ 0,55 KB gzip) */
 const css = css0.split(/("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/).map((p, i) => (i % 2 ? p : p.replace(/([{;][a-z0-9-]+):\s+/g, '$1:').replace(/,\s+/g, ',').replace(/\s+!important/g, '!important'))).join('');
 const urls = (x) => JSON.stringify(x.match(/url\("[^"]*"\)|url\([^"'][^)]*\)/g) || []);
 if (urls(cssSrc) !== urls(css)) throw new Error('CSS-Verkleinerung hat eine URL verändert');
+return css; };
+const css = minCss(cssMain), bizCss = minCss(cssBiz);
+/* /biz.js: Händlerteil + biz.css, verkleinert; Name mit Inhalts-Prüfsumme, damit nie eine alte Fassung zur neuen Seite passt */
+const { minify } = await import('terser');
+const bizOut = (await minify(bizBundle0.replace(JSON.stringify(bizPlaceholderCss), () => JSON.stringify(bizCss)), terserOpt)).code;
+new Function(bizOut);
+const bizFile = `/* Sömmerda Drinks · Händlerbereich (generiert von dom-drops-src/build.mjs, lädt erst bei Bedarf) */\n${bizOut}\n`;
+const BIZ_URL = '/biz.js?v=' + createHash('sha256').update(bizFile).digest('hex').slice(0, 10);
+const js = js0(BIZ_URL);
 const body = r('v3/body.html').replace('%%DEFS%%', () => r('v3/defs.html')).replace('%%AUTH%%', () => r('v3/auth.html'));
 /* Kommentarblöcke, die eine eigene Zeile beginnen, fliegen raus (Quelltext bleibt kommentiert); Syntax wird geprüft */
 const jsMin = js.replace(/^[ \t]*\/\*[\s\S]*?\*\/[ \t]*\n/gm, '')
   /* Einrückung am Zeilenanfang weg (spart ≈ 14 KB; in HTML-Vorlagen bedeutungslos, kein pre/pre-wrap im Projekt) */
   .replace(/^[ \t]+/gm, '');
 new Function(jsMin);
-/* terser: Leerraum weg und lokale Namen kürzen (keine Umformung der Logik: compress aus). Globale Namen bleiben. NOMANGLE=1 → lesbare Namen fürs Profiling */
-let jsOut = jsMin;
-try {
-  const { minify } = await import('terser');
-  jsOut = (await minify(jsMin, { compress: false, mangle: !process.env.NOMANGLE, format: { comments: false } })).code;
-} catch (e) { if (e.code === 'ERR_MODULE_NOT_FOUND') throw new Error('terser fehlt: in dom-drops-src „npm install“ ausführen'); throw e; }
+/* terser: Leerraum weg, lokale Namen kürzen, sichere Komprimierung (2 Durchgänge; W0). Globale Namen bleiben. NOMANGLE=1 → lesbare Namen fürs Profiling */
+const jsOut = (await minify(jsMin, terserOpt)).code;
 new Function(jsOut);
 if (/<\/script/i.test(jsOut)) throw new Error('script close tag in JS');
 const html = `<!DOCTYPE html>
@@ -128,5 +162,5 @@ const qrWorker = `/* Sömmerda Drinks · QR-Worker (generiert von dom-drops-src/
 ${qrMin}
 self.onmessage=function(e){var m=e.data||{},r=null;try{r=jsQR(new Uint8ClampedArray(m.b),m.w,m.h,{inversionAttempts:m.inv?'attemptBoth':'dontInvert'})}catch(x){}self.postMessage({v:r?r.data:null})};
 `;
-if (!process.argv[2]) { const wf = new URL('../xm-snow.js', import.meta.url).pathname; writeFileSync(wf, worker); console.log(wf, (worker.length / 1024).toFixed(1) + ' KB'); const sf = new URL('../spl.js', import.meta.url).pathname; writeFileSync(sf, splWorker); console.log(sf, (splWorker.length / 1024).toFixed(1) + ' KB'); const qf = new URL('../qr-scan.js', import.meta.url).pathname; writeFileSync(qf, qrWorker); console.log(qf, (qrWorker.length / 1024).toFixed(1) + ' KB · gzip ' + (gzipSync(qrWorker).length / 1024).toFixed(1) + ' KB'); }
+if (!process.argv[2]) { writeFileSync(new URL('../biz.js', import.meta.url).pathname, bizFile); console.log('biz.js', (bizFile.length / 1024).toFixed(1) + ' KB · gzip ' + (gzipSync(bizFile).length / 1024).toFixed(1) + ' KB · ' + bizNeed.length + ' Kern-Namen, live: ' + bizLive.join(', ')); const wf = new URL('../xm-snow.js', import.meta.url).pathname; writeFileSync(wf, worker); console.log(wf, (worker.length / 1024).toFixed(1) + ' KB'); const sf = new URL('../spl.js', import.meta.url).pathname; writeFileSync(sf, splWorker); console.log(sf, (splWorker.length / 1024).toFixed(1) + ' KB'); const qf = new URL('../qr-scan.js', import.meta.url).pathname; writeFileSync(qf, qrWorker); console.log(qf, (qrWorker.length / 1024).toFixed(1) + ' KB · gzip ' + (gzipSync(qrWorker).length / 1024).toFixed(1) + ' KB'); }
 for (const out of outs) { writeFileSync(out, html); console.log(out, (html.length / 1024).toFixed(1) + ' KB', '· gzip ' + (gzipSync(html).length / 1024).toFixed(1) + ' KB'); }

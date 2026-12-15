@@ -198,7 +198,7 @@ function wireClicks() {
     if (c('[data-sclear]')) { S.searchHist = []; save(); renderSearch(); $('#sq').focus({ preventScroll: true }); return; }
     if ((b = c('[data-sall]'))) { applySearch(b.dataset.sall); return; }
     /* Händler & Präsentation */
-    if (c('[data-biz-open]')) { Biz.open(); return; }
+    if (c('[data-biz-open]')) { openBiz(); return; }
     if (c('[data-pres]')) { openPres(); return; }
     if (c('[data-reset]')) { askReset(); return; }
     if ((b = c('[data-sc]'))) { runScenario(b.dataset.sc); return; }
@@ -207,7 +207,7 @@ function wireClicks() {
     if ((b = c('[data-switch]'))) { setMode(b.dataset.switch); return; }
     if ((b = c('[data-eye]'))) { const i = $('#' + b.dataset.eye), sh = i.type === 'password'; i.type = sh ? 'text' : 'password'; b.setAttribute('aria-pressed', String(sh)); b.setAttribute('aria-label', sh ? 'Passwort verbergen' : 'Passwort anzeigen'); return; }
     if ((b = c('#demoLogin'))) { demoLogin(b); return; }
-    if ((b = c('#demoAdmin'))) { closeDlg($('#dlgAuth')); Liq.stop(); setTimeout(() => Biz.open(), 260); return; }
+    if ((b = c('#demoAdmin'))) { closeDlg($('#dlgAuth')); Liq.stop(); setTimeout(() => openBiz(), 260); return; }
     if (c('#celeGo')) { if (celeDone) celeDone(); if (CO.step === 4) { /* Abholkarte bleibt sichtbar */ } return; }
   });
   document.addEventListener('input', (e) => {
@@ -300,6 +300,7 @@ async function runScenario(k) {
   try {
     closeDlg($('#dlgPres')); await wait(260);
     k = SC_ALIAS[k] || k;
+    if (['1', '2', '2a', '5'].includes(k)) await loadBiz();
     if (k === 'R') { if (restoreDemo(false)) toast('Demo-Daten zurückgesetzt.', 'refresh'); else { scBusy = false; askReset(); return; } }
     if (k === 'X') { if (Biz.isOpen()) { Biz.close(); await wait(400); } Reward.play({ replay: true }); }
     if (k === '1') {
@@ -378,6 +379,7 @@ function wireSync() {
 function selfTest() {
   const snap = JSON.stringify(S), mxSnap = JSON.stringify(MX), wasSb = sandbox; sandbox = true;
   const res = []; const ok = (n, c, info) => res.push({ n, ok: !!c, info });
+  if (!BizX) { sandbox = wasSb; ok('Händlerbereich geladen (vorher DD.loadBiz())', false); return res; }
   try {
     S = validate(JSON.parse(JSON.stringify(defaults()))); dirty(); invalidateCust();
     const pk = { date: todayISO(), time: '18:00', label: 'Heute 18:00' };
@@ -602,7 +604,7 @@ function init() {
   };
   msgLoop(); setInterval(msgLoop, 15000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) msgLoop(); });
-  wireDialogs(); wireToast(); Biz.wire(); Reward.wire(); wireBus(); wireClicks(); wireSync(); wireVis();
+  wireDialogs(); wireToast(); Reward.wire(); wireBus(); wireClicks(); wireSync(); wireVis();
   Pager.init();
   /* Start: nur sichtbare Seite ±1 sofort zeichnen, Rest im Leerlauf – kürzerer erster Long Task */
   const p0 = PAGES.indexOf((location.hash || '').slice(1)), c0 = p0 >= 0 ? p0 : 0, near = (i) => Math.abs(i - c0) <= 1;
@@ -632,6 +634,6 @@ function init() {
   setTimeout(() => Reward.checkDue(), 1800);
   if (!Store.ok()) setTimeout(() => toast('Speicher nicht verfügbar – die Demo läuft nur in diesem Tab.', 'info'), 900);
   save();
-  window.DD = { dayReport, reportCSV, ai: { forecast, backtest, parseCmd, churnScore, churnOf, anomaly, revenueCheck, matchProd }, get S() { return S; }, price, totals, products, prod, avail, reserved, lowList, placeOrder, setStatus, go: (i, o) => Pager.go(i, o), page: () => Pager.cur(), pos: () => Pager.pos(), busy: () => Pager.busy(), selfTest, kpis: (p, c) => kpis(range(p, c)), checkCode: (c) => Biz.checkCode(c), reset: resetDemo, scenario: runScenario, biz: Biz, version: VERSION, storage: () => Store.ok(), reward: Reward, quality: () => FX.tier(), rewardState, vouchers: () => S.vouchers.slice(), endDemo, lazyDirty: () => [...LZ.dirty], xmas: XMAS, kkBal: () => kkBal(), hero: { status: (d, s) => shopStatus(d, s), render: () => renderHeroLive(), more: () => { dirty(); renderHomeMore(); } } };
+  window.DD = { dayReport, reportCSV, ai: { forecast, backtest, parseCmd, churnScore, churnOf, anomaly, revenueCheck, matchProd }, get S() { return S; }, price, totals, products, prod, avail, reserved, lowList, placeOrder, setStatus, go: (i, o) => Pager.go(i, o), page: () => Pager.cur(), pos: () => Pager.pos(), busy: () => Pager.busy(), selfTest, kpis: (p, c) => kpis(range(p, c)), checkCode: (c) => Biz.checkCode(c), reset: resetDemo, scenario: runScenario, get biz() { if (!BizX) { loadBiz().catch(() => {}); return undefined; } return Biz; }, loadBiz: () => loadBiz().then(() => true), version: VERSION, storage: () => Store.ok(), reward: Reward, quality: () => FX.tier(), rewardState, vouchers: () => S.vouchers.slice(), endDemo, lazyDirty: () => [...LZ.dirty], xmas: XMAS, kkBal: () => kkBal(), hero: { status: (d, s) => shopStatus(d, s), render: () => renderHeroLive(), more: () => { dirty(); renderHomeMore(); } } };
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

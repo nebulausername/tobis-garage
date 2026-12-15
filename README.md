@@ -146,6 +146,7 @@ Native wirkende, horizontal wischbare Mobile-App „Sömmerda Drinks – Dein Mi
 - Startseite H5 Performance: Nachbarseite wird erst nach dem Start vorbereitet (vorher schon nach ~150 ms) – Lighthouse mobil Score 62 → 69, TBT 401 → 187 ms; Speicher nach 2 Min Scrollen stabil; Messwerte und verworfene Versuche in `dom-drops-src/PLAN-v4.md` Abschnitt 29
 - Startseite H6 Barrierefreiheit: axe-core 0 Befunde in 9 Ansichten × 2 Breiten, Lighthouse A11y 100, Tastaturpfad ohne Falle mit sichtbarem Fokus (≥ 3 : 1 auch auf dunklen Flächen), Fokus folgt beim Seitenwechsel, Fehlermeldungen mit nächstem Schritt; Details in `dom-drops-src/PLAN-v4.md` Abschnitt 30
 - Startseite H7 Abnahme: Screenshot-Set 390/768/1440 px und automatischer Pfad-Check der 5 Aufgaben (22/22) in `dom-drops-src/abnahme/`; Usability-Test mit 5 Personen vorbereitet (`dom-drops-src/abnahme/USABILITY-TEST.md`), noch nicht durchgeführt; Bilanz und offene Punkte in `dom-drops-src/PLAN-v4.md` Abschnitt 31
+- W0 (Masterplan „Startseite WOW“): Händlerbereich lädt erst bei Bedarf aus `/biz.js`, Schriften verschlankt → `index.html` 245,9 → 185,9 KB gzip, Lighthouse mobil 66 → 77 (gleiche Sitzung); Details in `dom-drops-src/PLAN-v4.md` Abschnitt 32
 - Winterzauber (Advent bis Februar): Schneefall, Lichterkette, Adventskranz nach Datum, Adventskalender mit Demo-Kronkorken; im Profil abschaltbar
 - Quellen in `dom-drops-src/v3/` (+ `svg.js`, `data.js`, `qr.js`), Build: einmalig `npm install` in `dom-drops-src` (terser, jsqr), dann `node dom-drops-src/build.mjs`
 

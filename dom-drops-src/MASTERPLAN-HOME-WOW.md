@@ -34,8 +34,8 @@ Glow ist hier kein Effekt um seiner selbst willen. **Licht markiert die eine nä
 
 | Thema | Stand | Quelle |
 |---|---|---|
-| Budget `index.html` gzip | **245,9 / 250 KB → nur ~4 KB frei** | H5 |
-| Lighthouse mobil | 69 (TBT 187 ms, LCP 4,71 s, CLS 0) | H5, 5× Median |
+| Budget `index.html` gzip | 245,9 / 250 KB vor W0 → **185,9 KB nach W0** | H5 / W0 |
+| Lighthouse mobil | 69 (TBT 187 ms, LCP 4,71 s, CLS 0); nach W0: 77 | H5 / W0, 5× Median |
 | A11y | axe 0, Lighthouse A11y 100, Tastatur `ph6.js` 29/29 | H6 |
 | Pfad „Abholcode zeigen“ | Knopf bei 390 px hinter der Navigation → Scroll 376 px | H7 |
 | Pfad „Stempel-Stand“ (Gast) | 926–1141 px tief | H7 |
@@ -54,7 +54,7 @@ Konsequenz: **Zuerst Bytes freimachen, dann Wow bauen.** Jedes neue Wow-Element 
 - **Nichts erfinden:** Öffnungszeiten nur aus `S.settings` („Zeiten vorläufig“ bleibt), Bestand nur echt. Keine erfundenen Bewertungen, Nutzerzahlen oder „XY hat gerade bestellt“. Demo-Funktionen tragen „Demo · auf diesem Gerät“.
 - **Performance:**
   - animiert werden nur `transform` und `opacity`; **kein** animiertes `box-shadow`, `filter` oder `backdrop-filter`. Ein Glow ist eine *vorgerenderte* Ebene (Pseudo-Element), deren `opacity`/`transform` sich ändert;
-  - Lighthouse mobil darf nicht unter 69 fallen, TBT nicht über 187 ms steigen, CLS bleibt 0;
+  - Lighthouse mobil darf nicht unter die W0-Grundlinie fallen (Score 77, LCP 3,69 s, TBT 253 ms), CLS bleibt 0;
   - Scroll-Frames 100 % im 60-Hz-Takt (Messung wie H4);
   - Endlos-Animationen pausieren außerhalb des Bildes (`animation-play-state` per IntersectionObserver) und im Hintergrund-Tab.
 - **Barrierefreiheit:**
@@ -64,7 +64,7 @@ Konsequenz: **Zuerst Bytes freimachen, dann Wow bauen.** Jedes neue Wow-Element 
   - Ziele ≥ 44 px;
   - Glow-Puls höchstens 3× pro Sekunde (eigentlich deutlich langsamer), kein Flackern.
 - **„Weniger Bewegung“ / `.q-rm`:** gleiche Lichtstufe, aber statisch. Keine Bewegung, kein Puls, keine Partikel.
-- **Keine neuen Abhängigkeiten,** CSP unverändert (nur Inline-Skripte, eigene Worker).
+- **Keine neuen Laufzeit-Abhängigkeiten.** CSP: Inline-Skripte und Skripte der eigenen Domain (`/biz.js` seit W0), eigene Worker.
 - **Selbsttest grün**, neue Logik → neue Selbsttests, neue Oberfläche → Playwright-Abnahme `pw*.js`.
 - **Berichte nur über tatsächlich Gemessenes.**
 
@@ -95,6 +95,58 @@ Ohne Bytes und ohne Messlatte kein Wow.
 **Abnahme**
 - ≥ 10 KB frei, keine sichtbare Änderung (Bildvergleich ≤ 0,01 %);
 - alle bisherigen Tests grün.
+
+**Stand (erledigt):**
+- **Budget:** `index.html` 245,9 → **185,9 KB gzip** (60 KB frei statt 4).
+  - Schriften ohne selten genutzte Sonderzeichen: −5,7 KB. Buchstaben, Umlaute, Akzente, €, Pfeile bleiben; Abdeckung aller angezeigten Zeichen geprüft.
+  - terser mit sicherer Komprimierung: −0,8 KB.
+  - **Händlerbereich ausgelagert** nach `/biz.js` (59,2 KB gzip, lädt erst beim Öffnen, schon beim Antippen vorgeladen). Der Build bestimmt die Schnittstelle selbst aus dem Quelltext: 113 Kern-Namen, `S` live. Er bricht ab, wenn der Kern direkt in den Händlerteil greift oder der Händlerteil Kern-Variablen schreibt.
+  - CSP: `script-src 'self' 'unsafe-inline'`. Der Service Worker liefert `biz.js` nur in der exakten Fassung (Prüfsumme in der Adresse).
+- **Messungen:**
+  - Bildvergleich 45 Bilder (mit Händlerteil) und 27 Kundenbilder (ohne Händlerteil): 0,000 %.
+  - Regression 24 Skripte grün; 3 Tests laden den Händlerteil jetzt vor dem ersten Zugriff.
+  - Selbsttest 142/142.
+  - Lighthouse mobil (5×, Median, alt/neu direkt nacheinander): Score **66 → 77**, FCP 4,47 → 3,43 s, LCP 4,72 → 3,69 s, TTI 5,03 → 3,96 s, TBT 268 → 253 ms (starke Streuung), CLS 0.
+- **Grundlinie für W1–W6** (diese Werte dürfen nicht schlechter werden): Score 77, LCP 3,69 s, TBT ≤ 253 ms, CLS 0, gzip 185,9 KB.
+- Details: `PLAN-v4.md` Abschnitt 32.
+
+#### Wow-Karte (Ergebnis W0, gilt für W1–W6)
+
+Lichtstufen: **0** kein Glow · **1** Kante/Akzent · **2** Halo · **3** Hauptlicht (Halo + Lichtrand, höchstens 1 je Bildschirmhöhe).
+
+**Wer ist das Hauptlicht?** Es gilt immer der erste zutreffende Zustand dieser Liste. Alle anderen Stufe-3-Kandidaten fallen auf 1.
+
+| Rang | Zustand (aus echten Daten) | Hauptlicht | Farbe |
+|---|---|---|---|
+| 1 | eigene Abholung „abholbereit“ | Abholkarte (Puls, einziger Dauerpuls) | Grün |
+| 2 | eigene Abholung heute, noch nicht bereit | „Code zeigen“ | Gelb |
+| 3 | Tüte gefüllt | Mini-Tüte „Reservieren →“ (W5) | Rot |
+| 4 | Prämie bereit | Club-Karte „Gratis-Snack ist bereit“ | Gold |
+| 5 | sonst | „Jetzt entdecken“ | Rot |
+
+| Element (Reihenfolge der Startseite) | Stufe | Anmerkung |
+|---|---|---|
+| Statuszeile „Geöffnet · bis …“ | 1 | Punkt atmet nur bei „offen“ |
+| Überschrift „Dein Mix. Dein Drink.“ | 0 | bleibt LCP, kein Glow |
+| Begrüßung + Stempel-Ring (W2) | 1 | Ring füllt sich einmal |
+| 3D-Szene | 2 | Lichtfläche folgt dem Finger, kein Halo um Knöpfe |
+| „Wisch mich“ | 1 | |
+| „Jetzt entdecken“ | 3 / 1 | 3 nur bei Rang 5 |
+| „Eigener Mix“ | 1 | Lila-Kante |
+| Abholkarte | 3 / 2 | 3 bei Rang 1, sonst Halo |
+| „Code zeigen“ | 3 / 1 | 3 bei Rang 2 |
+| Prämie/Stempel-Karte | 3 / 1 | 3 bei Rang 4 |
+| Aktionsbanner | 1 | Glanz einmal je Sitzung |
+| Winter-/Adventskarte | 1 | dunkle Fläche, nur Kante |
+| Kategorie-Kacheln | 0 → 1 beim Drücken | Icon-Pop beim Erscheinen |
+| „Nochmal wie letztes Mal“ | 1 | |
+| Neu & beliebt (Kacheln) | 0 → 1 bei Zeiger/Berührung | „noch X da“ warme Kante, kein Puls |
+| App-Karte | 1 | dunkel, nur Kante |
+| Mix Studio | 1 | Lila |
+| Kronkorken, So geht’s, Standort | 0 | ruhige Zone |
+| Navigation | 0 | Fokusring gelb (H6), kein Halo |
+| „Punkte“-Kronkorken | 1 | eigener Glanz, kein Halo |
+| **jedes 18+-Produkt (Vapes)** | **0** | nie Glow, nie Animation, nie Startseite (Gesetz: Werbeverbot für E-Zigaretten online, TabakerzG) |
 
 ### W1 · Glow-System (Tokens und Komponente)
 
@@ -280,7 +332,7 @@ Ohne Bytes und ohne Messlatte kein Wow.
 | Abholcode | 1 Tipp, 0 px Scroll bei 390/768/1440 |
 | Stempel-Stand | ohne Scroll, Gast und angemeldet |
 | CLS | 0 |
-| Lighthouse mobil / TBT | nicht schlechter als 69 / 187 ms |
+| Lighthouse mobil / LCP / TBT | nicht schlechter als W0: 77 / 3,69 s / 253 ms |
 | Frames | 100 % im 60-Hz-Takt (1×); ≥ 95 % (4× CPU) |
 | INP | < 100 ms (4× CPU, gemessen) |
 | A11y | axe 0, Lighthouse A11y 100, Fokus ≥ 3 : 1 neben dem Glow |
@@ -308,7 +360,7 @@ Ohne Bytes und ohne Messlatte kein Wow.
 Rolle: Du bist Senior Product Designer (UX/UI), Creative Technologist und Web-Performance-Engineer in einer Person.
 Du arbeitest gründlich, misst statt zu schätzen und berichtest nur über tatsächlich durchgeführte Tests.
 
-Projekt: „Sömmerda Drinks“ – Click & Collect für Drinks und Snacks in Sömmerda. Eine HTML-Datei, Vanilla JS/CSS,
+Projekt: „Sömmerda Drinks“ – Click & Collect für Drinks und Snacks in Sömmerda. Eine HTML-Datei für Kunden (Händlerbereich lädt bei Bedarf aus /biz.js), Vanilla JS/CSS,
 Quellen in dom-drops-src/v3/, Build: `node dom-drops-src/build.mjs` (vorher einmal `npm install` in dom-drops-src).
 Vorarbeit: MASTERPLAN-HOME.md (H1–H7 erledigt), Bilanz in PLAN-v4.md Abschnitt 31, Tokens in DESIGN-SYSTEM.md.
 
@@ -317,7 +369,7 @@ Phasen W0–W7. Leitidee „Licht zeigt, was zählt“: ein Glow-System, in dem 
 leuchtet (die nächste Handlung), Farbe = Bedeutung (Rot jetzt tun, Gold Belohnung, Grün abholbereit, Lila kreativ),
 Licht reagiert auf Finger/Maus/Drücken und ist dazwischen ruhig.
 
-Ausgangswerte (gemessen): gzip 245,9/250 KB, Lighthouse mobil 69, TBT 187 ms, CLS 0, axe 0, Fokus ≥ 3:1.
+Ausgangswerte nach W0 (gemessen): gzip 185,9/250 KB, Lighthouse mobil 77, LCP 3,69 s, TBT 253 ms, CLS 0, axe 0, Fokus ≥ 3:1.
 Befunde aus H7: „Code zeigen“ bei 390 px hinter der Navigation; Stempel-Stand für Gäste 926–1141 px tief;
 Reservieren 5 Tipps ab Produktdetail.
 
@@ -329,8 +381,8 @@ Harte Regeln:
   Endlos-Animationen nur für „Abholung bereit“ und pausiert außerhalb des Bildes.
 - „Weniger Bewegung“ und schwache Geräte (.q-rm): gleiche Lichtstufe, statisch, nach 1 s keine laufende Animation.
 - WCAG 2.2 AA, Fokusring getrennt vom Glow und ≥ 3:1, Text auf Leuchtflächen ≥ 4,5:1, Ziele ≥ 44 px.
-- Budget gzip ≤ 250 KB (deshalb W0: erst ≥ 10 KB freimachen), keine neuen Abhängigkeiten, CSP unverändert.
-- Lighthouse mobil nicht unter 69, TBT nicht über 187 ms, CLS 0, Scroll-Frames 100 % im 60-Hz-Takt.
+- Budget gzip ≤ 250 KB (nach W0: 185,9 KB), keine neuen Laufzeit-Abhängigkeiten; CSP nur Inline + eigene Domain.
+- Lighthouse mobil nicht unter 77, LCP nicht über 3,7 s, TBT nicht über 253 ms, CLS 0, Scroll-Frames 100 % im 60-Hz-Takt.
 - DD.selfTest() bleibt grün; neue Logik → Selbsttests; neue Oberfläche → Playwright-Abnahme je Phase (pw0…pw7).
 
 Phasen:
