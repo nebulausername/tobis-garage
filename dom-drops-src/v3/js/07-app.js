@@ -551,8 +551,9 @@ function init() {
   };
   on('drag', () => { if (LZ.dirty.size) flushLazy(false); });
   initRouter();
-  setTimeout(idleLazy, 1200);
-  requestAnimationFrame(() => requestAnimationFrame(() => { $('#app').classList.add('ready'); Hint.init(); if (window.__sdReady) window.__sdReady(); }));
+  /* Splash sichtbar (Animation läuft im Worker/Compositor): Seiten sofort im Hintergrund vorrendern, sonst nach 1,2 s */
+  setTimeout(idleLazy, document.documentElement.classList.contains('spl-on') ? 0 : 1200);
+  requestAnimationFrame(() => requestAnimationFrame(() => { $('#app').classList.add('ready'); (window.__splAfter || ((f) => f()))(() => Hint.init()); if (window.__sdReady) window.__sdReady(); }));
   if (document.readyState === 'complete') ric(PWA.reg); else addEventListener('load', () => ric(PWA.reg), { once: true });
   XMAS.init();
   setTimeout(() => FX.probe(), 1400);

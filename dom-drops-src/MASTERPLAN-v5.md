@@ -58,6 +58,8 @@ Ziel: Die App soll sich auf einem Mittelklasse-Android-Handy wie eine native App
 **Abnahme:** TBT < 150 ms, Lighthouse mobil ≥ 93 im Median, alle Testläufe grün, Größe gzip ≤ 250 KB.
 
 > **Stand P5.1 (umgesetzt, gemessen):** Median 83 → 91, TBT 610 → 356 ms, längster Task 507 → 234 ms, CLS 0,032 → 0,011, gzip 247,0 KB, alle Testläufe grün. TBT-Ziel und ≥ 93 noch offen. Details und Liste: `PLAN-v4.md` Abschnitt 19.
+>
+> **Zwischenschritt (auf Wunsch vor P5.2):** Ladebildschirm im Worker + Compositor, kürzerer Wiederholungsstart, iOS-Startbilder, Kugel mit Tannen/Glitzer – `PLAN-v4.md` Abschnitt 20.
 
 ## Phase P5.2 · Touch zwischen den Seiten
 

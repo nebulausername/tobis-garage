@@ -1,12 +1,12 @@
-/* Sömmerda Drinks · Service Worker (v2)
+/* Sömmerda Drinks · Service Worker (v3)
    Startseite: stale-while-revalidate – sofort aus dem Zwischenspeicher, im Hintergrund vom Netz
    aktualisiert. Hat sich die Seite geändert (ETag/Last-Modified), bekommt das offene Fenster die
    Nachricht „sd-update“ und zeigt „Neue Version · Neu laden“. Erster Besuch: direkt aus dem Netz.
-   Icons, Logo, Manifest, Schnee-Worker: aus dem Zwischenspeicher, im Hintergrund aktualisiert.
+   Icons, Logo, Manifest, Schnee- und Ladebildschirm-Worker: aus dem Zwischenspeicher, im Hintergrund aktualisiert.
    Andere Seiten und fremde Adressen (z. B. Supabase) bleiben unberührt. */
-const V = 'sd-v2';
-const SHELL = ['/', '/manifest.webmanifest', '/xm-snow.js', '/app-icons/logo-disc.webp', '/app-icons/icon-192.png', '/app-icons/apple-touch-icon.png', '/app-icons/favicon-48.png'];
-const ASSET = (p) => p.startsWith('/app-icons/') || p === '/manifest.webmanifest' || p === '/xm-snow.js';
+const V = 'sd-v3';
+const SHELL = ['/', '/manifest.webmanifest', '/xm-snow.js', '/spl.js', '/app-icons/logo-disc.webp', '/app-icons/icon-192.png', '/app-icons/apple-touch-icon.png', '/app-icons/favicon-48.png'];
+const ASSET = (p) => p.startsWith('/app-icons/') || p === '/manifest.webmanifest' || p === '/xm-snow.js' || p === '/spl.js';
 const tag = (res) => res && (res.headers.get('etag') || res.headers.get('last-modified'));
 
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });

@@ -128,7 +128,9 @@ const XMAS = (() => {
     lights();
     /* Schnee erst nach dem Start (Leerlauf) – kein erzwungenes Layout im ersten Task */
     const boot = () => { cv = document.createElement('canvas'); cv.className = 'xm-snow'; cv.setAttribute('aria-hidden', 'true'); cv.hidden = true; document.body.appendChild(cv); eng = engine(); size(); addEventListener('resize', size); sync(); };
-    setTimeout(() => ric(boot), 1500);
+    /* Während des Start-Splash (eigener Schnee im Worker) wartet der App-Schnee, danach 1,5 s Leerlauf */
+    const later = () => setTimeout(() => ric(boot), 1500);
+    if (window.__splAfter) window.__splAfter(later); else later();
     document.addEventListener('visibilitychange', sync);
     /* Wind aus Wischgesten: horizontale Bewegung schiebt den Schnee */
     let lx = null;

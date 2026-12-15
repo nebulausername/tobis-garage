@@ -22,6 +22,30 @@ self.onmessage = (e) => {
   if (E && typeof E[m.t] === 'function') E[m.t](...(m.a || []));
 };
 `;
+/* Ladebildschirm: Schneekugel-Engine – im Worker (/spl.js) und als Fallback inline im Splash */
+const splEng = r('v3/spl-engine.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s+/gm, '').replace(/\n+/g, '\n')
+  /* Leerzeichen um Operatoren weg (die Engine enthält keine Regex-Literale und kein „a - -b“; siehe Prüfung) */
+  .replace(/ *([=+\-*/<>(){}\[\],;:?&|!%]) */g, '$1');
+if (/[-+][-+]/.test(splEng.replace(/\+\+|--/g, ''))) throw new Error('Splash-Engine: unsichere Operatorfolge nach Verkleinerung');
+new Function(splEng);
+const splWorker = `/* Sömmerda Drinks · Ladebildschirm-Worker (generiert von dom-drops-src/build.mjs aus v3/spl-engine.js) */
+'use strict';
+${splEng}
+var E = null, raf = self.requestAnimationFrame ? function (f) { self.requestAnimationFrame(f); } : function (f) { setTimeout(f, 16); };
+self.onmessage = function (e) {
+  var m = e.data || {};
+  if (m.t === 'init') {
+    E = splEngine(m.bg, m.inn, function (n) { return new OffscreenCanvas(n, n); }, raf, m.o); E.size.apply(null, m.a); E.start();
+    raf(function () { raf(function () { self.postMessage({ t: 'up' }); }); });
+    if (m.st) setInterval(function () { self.postMessage({ t: 'st', a: E.stats() }); }, 500);
+    return;
+  }
+  if (E && typeof E[m.t] === 'function') E[m.t].apply(null, m.a || []);
+};
+`;
+const miniCss = (x) => x.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, '\n').replace(/\s*([{};])\s*/g, '$1').replace(/\n+/g, '');
+const splash = r('v3/splash.html').replace(/<style>([\s\S]*?)<\/style>/, (m, c) => '<style>' + miniCss(c) + '</style>').replace(/<script>([\s\S]*?)<\/script>/, (m, c) => '<script>' + c.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s+/gm, '') + '</script>').replace(/^\s+/gm, '').replace('%%SPLENGINE%%', () => splEng);
+if (/<\/script/i.test(splEng)) throw new Error('script close tag in splash engine');
 const cssSrc = ['v3/base.css', 'v3/components.css', 'v3/app.css', 'v3/biz.css'].map(r).join('\n');
 /* vorsichtige Verkleinerung: Kommentare und Leerraum um { } ; (Strings/URLs bleiben unberührt, siehe Prüfung) */
 const css = cssSrc.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, '\n').replace(/\s*([{};])\s*/g, '$1').replace(/\n+/g, '');
@@ -45,13 +69,24 @@ const html = `<!DOCTYPE html>
 <meta name="application-name" content="Sömmerda Drinks">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/app-icons/apple-touch-icon.png">
+<link rel="apple-touch-startup-image" media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3)" href="/app-icons/start/splash-1290x2796.png">
+<link rel="apple-touch-startup-image" media="(device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3)" href="/app-icons/start/splash-1179x2556.png">
+<link rel="apple-touch-startup-image" media="(device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3)" href="/app-icons/start/splash-1206x2622.png">
+<link rel="apple-touch-startup-image" media="(device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3)" href="/app-icons/start/splash-1320x2868.png">
+<link rel="apple-touch-startup-image" media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3)" href="/app-icons/start/splash-1170x2532.png">
+<link rel="apple-touch-startup-image" media="(device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3)" href="/app-icons/start/splash-1284x2778.png">
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3)" href="/app-icons/start/splash-1125x2436.png">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2)" href="/app-icons/start/splash-828x1792.png">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:3)" href="/app-icons/start/splash-1242x2688.png">
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2)" href="/app-icons/start/splash-750x1334.png">
+<link rel="apple-touch-startup-image" media="(device-width:320px) and (device-height:568px) and (-webkit-device-pixel-ratio:2)" href="/app-icons/start/splash-640x1136.png">
 <link rel="icon" type="image/png" sizes="48x48" href="/app-icons/favicon-48.png">
 <meta name="color-scheme" content="light">
 <style>${fonts}
 ${css}</style>
 </head>
 <body>
-${r('v3/splash.html')}
+${splash}
 ${body}
 <script>
 ${js}
@@ -60,5 +95,5 @@ ${js}
 </html>
 `;
 const outs = process.argv[2] ? [process.argv[2]] : ['../index.html'].map((f) => new URL(f, import.meta.url).pathname);
-if (!process.argv[2]) { const wf = new URL('../xm-snow.js', import.meta.url).pathname; writeFileSync(wf, worker); console.log(wf, (worker.length / 1024).toFixed(1) + ' KB'); }
+if (!process.argv[2]) { const wf = new URL('../xm-snow.js', import.meta.url).pathname; writeFileSync(wf, worker); console.log(wf, (worker.length / 1024).toFixed(1) + ' KB'); const sf = new URL('../spl.js', import.meta.url).pathname; writeFileSync(sf, splWorker); console.log(sf, (splWorker.length / 1024).toFixed(1) + ' KB'); }
 for (const out of outs) { writeFileSync(out, html); console.log(out, (html.length / 1024).toFixed(1) + ' KB', '· gzip ' + (gzipSync(html).length / 1024).toFixed(1) + ' KB'); }

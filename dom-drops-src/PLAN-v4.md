@@ -431,3 +431,29 @@ Nicht umgesetzt (bewusst, für P5.2+): CSS-Split und Händler-Code als `text/pla
 **Abnahme P5.1 nicht voll erreicht:** Ziel war Median ≥ 93 und TBT < 150 ms. Erreicht: 91 und 356 ms. Rest ist echte Layout-Arbeit beim ersten Aufbau (Startseite ≈ 1 270 Layout-Objekte, ein volles Relayout beim Font-Swap) – nächster Hebel: leichtere Produktmotive auf der Startseite und Schriften vor dem ersten Layout.
 
 Nächste Schritte: siehe `MASTERPLAN-v5.md` (Performance, Touch, Händler-Dashboard).
+
+## 20. Ladebildschirm & App-Start vom Home-Bildschirm (Schneekugel 2.0)
+
+Ziel: Kugel flüssig, während die App im Hintergrund startet; kürzere Wartezeit beim wiederholten Öffnen; schönere Kugel.
+
+Umsetzung:
+- **Zeichnen im Worker:** `/spl.js` (generiert aus `v3/spl-engine.js`) zeichnet über OffscreenCanvas den Hintergrund-Schnee, die 3D-Teilchen in der Kugel (mit Goldglitzer), den Schneehaufen und zwei verschneite Tannen mit Lichterkette. Fallback ohne OffscreenCanvas: dieselbe Engine inline im Splash (Main-Thread). Der Worker liegt im Service-Worker-Zwischenspeicher (`sd-v3`), funktioniert also auch offline (geprüft).
+- **Nur Compositor-Animationen:** Schweben (zwei verschachtelte `rotateX`/`rotateY`-Animationen im gleichen Takt wie die Worker-Teilchen), Logo-Parallaxe, Glanzpunkt/Fensterreflex, Glaskante, Lichtstreif, Halo, Sockel-Glühen, Schütteln (WAAPI, gedämpfte Schwingung) – alles `transform`/`opacity`. Vorher: pro Frame `style.transform` + 5 CSS-Variablen + `left/top`-Animationen (Layout).
+- Entfernt: `filter: blur()` am Polarlicht, `drop-shadow` an Ring und Fenstern, Masken-Animation beim Abflug, Ring-Übergänge (Neustart alle 100 ms).
+- **Abflug:** Kamera taucht in die Kugel (Scale), Warp-Schnee radial aus der Kugelmitte, Licht aus der Kugel öffnet die App (nur transform/opacity).
+- **App darunter:** wird während des Splash fertig aufgebaut, aber nicht gemalt (`visibility: hidden` bis zum Abflug); Seiten werden sofort vorgerendert; App-Schnee und Wisch-Hinweis starten erst nach dem Splash.
+- **Kürzer:** Mindestdauer erster Start 2,4 s (vorher 2,6 s), danach 1,5 s; Antippen der Kugel verlängert wie bisher, „Überspringen“ bleibt.
+- **iOS:** `apple-touch-startup-image` für 11 iPhone-Größen (dunkler Splash-Hintergrund) – statt weißem Bildschirm vor dem Splash. Wirkt erst nach erneutem „Zum Home-Bildschirm“ (iOS liest die Bilder beim Hinzufügen).
+
+Messung (`?splash`, 390 × 844, 4× CPU-Drosselung, Headless-Chromium, je 3 Läufe; Kugel-Frames = Worker-Frames, vorher Main-Thread-Frames):
+
+| | vorher | nachher |
+|---|---|---|
+| Kugel-Frames p95 | 200–217 ms | 30–36 ms |
+| Kugel-Frames > 50 ms | 17–29 | 1–2 |
+| längster Kugel-Frame | 267–383 ms | 52–72 ms |
+| Main-Thread-Frames < 17 ms | 0–6,9 % | 33–72 % |
+| Splash weg (erster Start) | 3,87–4,00 s | 3,67–3,80 s |
+| Splash weg (Wiederholung) | 3,87–4,00 s | 2,71–2,98 s |
+
+Ehrlich: auch im Worker erreichen unter 4×-Drosselung nur ≈ 40–48 % der Kugel-Frames < 17 ms (Headless ohne GPU). Long Tasks des App-Starts bleiben (≈ 50–220 ms), stören die Kugel aber nicht mehr, weil sie nicht mehr im Main-Thread animiert wird. index.html 779,9 KB · gzip 248,7 KB.
