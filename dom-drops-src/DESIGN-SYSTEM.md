@@ -74,11 +74,14 @@ Fokus gilt für alle Bauteile gemeinsam: `:focus-visible` zeichnet einen 3-px-Ri
 | Chip | `.s-chip`, `.loc-chip` | ✓ | – | – | – | aktiv über Klasse |
 | Eingabe | `.inp`, `.b-inp` | ✓ | – | – | – | Fokus (`:focus`) |
 | Schalter | `.tgl` | ✓ | – | – | ✓ | an/aus |
+| Statuszeile (H2) | `.hero-st` + `data-st="open|soon|closed"` | ✓ | ✓ | ✓ | – | Punkt pulsiert nur bei „offen“, pausiert außerhalb des Sichtbereichs |
 | Banner | `.promo-ban` | ✓ | – | – | – | – |
 | Hinweis | `.toast`, `.bz-toast` | ✓ | – | – | – | ein/aus per Klasse |
 | Blatt / Dialog | `.sheet`, `dialog` | ✓ | – | – | – | offen/zu, `--z-dlg` |
 
-Lücken, die H2–H4 schließen sollen: Hover und gedrückt bei Chip und Karte, ein gemeinsamer „lädt“-Zustand für Knöpfe (`aria-busy`).
+Bewegung im Hero (H2): Wörter der Überschrift `wIn` mit `--spring` (420 ms, Versatz 40 ms), Szenen-Ebenen über die Einzel-Eigenschaft `translate` mit `--px`/`--py`; `.home.zz` pausiert alles, `.q-std`/`.q-rm` schalten Ring und Schweben ab.
+
+Lücken, die H3–H4 schließen sollen: Hover und gedrückt bei Chip und Karte, ein gemeinsamer „lädt“-Zustand für Knöpfe (`aria-busy`).
 
 ## In H1 entfernt (nirgends mehr benutzt)
 

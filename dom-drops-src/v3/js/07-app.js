@@ -62,6 +62,7 @@ function wireBus() {
   on('club', bizR);
   on('user', () => { renderMeK(); renderClubK(); renderHdrAv(); });
   ['orders', 'club', 'user', 'favs'].forEach((ev) => on(ev, kkSync));
+  ['settings', 'club', 'user', 'orders'].forEach((ev) => on(ev, renderHeroLive));
   /* Touch-Ripple: kurzer Lichtkreis an der Druckstelle */
   document.addEventListener('pointerdown', (e) => {
     if (RM() || e.button > 0) return;
@@ -541,6 +542,13 @@ function selfTest() {
       const csv = reportCSV(r), L = csv.replace(/^﻿/, '').split('\r\n'), i = L.findIndex((x) => x.startsWith('Uhrzeit;')), R2 = L.slice(i + 1).filter(Boolean).map((x) => x.split(';'));
       const cents = (v) => Math.round(parseFloat(v.replace(',', '.')) * 100), ab = R2.filter((x) => x[2] === 'abgeholt');
       ok('Tagesabschluss: CSV-Zeilen ergeben dieselbe Summe', csv.charCodeAt(0) === 0xFEFF && i > 0 && sum(ab, (x) => cents(x[7])) === r.rev && ab.length === r.done && R2.filter((x) => x[2] === 'storniert').length === cn.length, ab.length + ' Zeilen'); }
+    /* Hero-Status (H2): Statuszeile aus Öffnungszeiten, Vorbereitungszeit und Ruhetag (Di 15.12., So 20.12., Sa 19.12.2026) */
+    { const set = { open: 720, close: 1200, prep: 20 }, at = (iso) => shopStatus(new Date(iso), set), T = (r) => r.txt + ' | ' + (r.pk ? r.pk.txt : '');
+      ok('Hero-Status: vor Öffnung', T(at('2026-12-15T09:00:00Z')) === 'Öffnet heute 12:00 | Abholung ab 12:00');
+      ok('Hero-Status: offen + nächste Abholung', T(at('2026-12-15T15:30:00Z')) === 'Geöffnet · bis 20:00 | Abholung ab 17:00');
+      ok('Hero-Status: 10 Min vor Schluss', T(at('2026-12-15T18:50:00Z')) === 'Schließt in 10 Min | Abholung morgen ab 12:00' && at('2026-12-15T18:50:00Z').st === 'soon');
+      ok('Hero-Status: Ruhetag', T(at('2026-12-20T13:00:00Z')) === 'Heute Ruhetag · öffnet morgen 12:00 | Abholung morgen ab 12:00');
+      ok('Hero-Status: Samstagabend → Montag', T(at('2026-12-19T20:00:00Z')) === 'Öffnet Mo 12:00 | Abholung Mo ab 12:00'); }
     /* Design-Tokens (H1): Kontrast jedes Text/Fläche-Paars, das die App nutzt (WCAG AA 4,5:1) */
     { const cs = getComputedStyle(document.documentElement), tv = (k) => cs.getPropertyValue(k).trim();
       const px = (v) => { const m = /^#([0-9a-f]{6})$/i.exec(v); if (m) return [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16)).concat(1); const r = /rgba?\(([^)]+)\)/.exec(v); return r ? r[1].split(',').map(Number).concat(1).slice(0, 4) : null; };
@@ -574,6 +582,7 @@ function init() {
     const out = msgTick();
     if (out.length) { out.forEach(({ o, m }) => { msgShow(o, m); if (m.st === 'sent' && (m.k === 'remind' || m.k === 'wait')) notify(MSG[m.k].l + ' angezeigt · ' + o.code, o.name + ' · App-Hinweis (Demo)', 'bell'); }); commit('orders'); }
     $$('time[data-cd]').forEach((el) => { el.textContent = inMin(+el.dataset.cd); });
+    renderHeroLive();
   };
   msgLoop(); setInterval(msgLoop, 15000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) msgLoop(); });
@@ -582,6 +591,7 @@ function init() {
   /* Start: nur sichtbare Seite ±1 sofort zeichnen, Rest im Leerlauf – kürzerer erster Long Task */
   const p0 = PAGES.indexOf((location.hash || '').slice(1)), c0 = p0 >= 0 ? p0 : 0, near = (i) => Math.abs(i - c0) <= 1;
   LZF[2] = () => keepFocus($('#pg-punkte'), renderKK);
+  FX.decide(); /* Stufe aus Kernen/Speicher/Datensparen sofort – die Bildraten-Messung kann sie danach noch senken */
   renderHome(); renderHomeMore(); renderHeader(); tiltCard(); sceneParallax();
   /* Shop-Raster + Mix: beim Start auf Entdecken erst nach dem ersten Frame (eigener Task) */
   LZF[1] = () => { renderCats(); renderGrid(); renderMixCtl(); renderMix(); };
@@ -604,6 +614,6 @@ function init() {
   setTimeout(() => Reward.checkDue(), 1800);
   if (!Store.ok()) setTimeout(() => toast('Speicher nicht verfügbar – die Demo läuft nur in diesem Tab.', 'info'), 900);
   save();
-  window.DD = { dayReport, reportCSV, ai: { forecast, backtest, parseCmd, churnScore, churnOf, anomaly, revenueCheck, matchProd }, get S() { return S; }, price, totals, products, prod, avail, reserved, lowList, placeOrder, setStatus, go: (i, o) => Pager.go(i, o), page: () => Pager.cur(), pos: () => Pager.pos(), busy: () => Pager.busy(), selfTest, kpis: (p, c) => kpis(range(p, c)), checkCode: (c) => Biz.checkCode(c), reset: resetDemo, scenario: runScenario, biz: Biz, version: VERSION, storage: () => Store.ok(), reward: Reward, quality: () => FX.tier(), rewardState, vouchers: () => S.vouchers.slice(), endDemo, lazyDirty: () => [...LZ.dirty], xmas: XMAS, kkBal: () => kkBal() };
+  window.DD = { dayReport, reportCSV, ai: { forecast, backtest, parseCmd, churnScore, churnOf, anomaly, revenueCheck, matchProd }, get S() { return S; }, price, totals, products, prod, avail, reserved, lowList, placeOrder, setStatus, go: (i, o) => Pager.go(i, o), page: () => Pager.cur(), pos: () => Pager.pos(), busy: () => Pager.busy(), selfTest, kpis: (p, c) => kpis(range(p, c)), checkCode: (c) => Biz.checkCode(c), reset: resetDemo, scenario: runScenario, biz: Biz, version: VERSION, storage: () => Store.ok(), reward: Reward, quality: () => FX.tier(), rewardState, vouchers: () => S.vouchers.slice(), endDemo, lazyDirty: () => [...LZ.dirty], xmas: XMAS, kkBal: () => kkBal(), hero: { status: (d, s) => shopStatus(d, s), render: () => renderHeroLive() } };
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

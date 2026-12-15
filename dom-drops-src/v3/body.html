@@ -18,10 +18,10 @@
   <main class="vp" id="vp" aria-roledescription="Seitenkarussell" tabindex="-1">
     <section class="page p-home" id="pg-entdecken" data-page="0" aria-label="Entdecken">
       <div class="pg"><div class="home">
-        <span class="loc-chip rv" style="--i:0"><i data-i="pin"></i>SÖMMERDA · THÜRINGEN<span class="dot" aria-hidden="true"></span></span>
+        <button class="hero-st rv" style="--i:0" type="button" id="homeStat" data-st="open" data-open-loc aria-describedby="homeStatN"><span class="dot" aria-hidden="true"></span><span class="hs-tx"><b id="homeStatT">Sömmerda · Thüringen</b><small><span id="homeStatP"></span><span id="homeStatN">Zeiten vorläufig</span></small></span><i data-i="chevR" aria-hidden="true"></i></button>
         <div class="rv rv-h" style="--i:1">
-          <h1 class="home-h" id="homeH"><span>Dein Mix.</span><span>Dein Drink.</span></h1>
-          <p class="home-sub">Drinks und Snacks aus aller Welt. Abholen in Sömmerda.</p>
+          <h1 class="home-h" id="homeH"><span><span class="w" style="--w:0">Dein</span> <span class="w" style="--w:1">Mix.</span></span><span><span class="w" style="--w:2">Dein</span> <span class="w" style="--w:3">Drink.</span></span></h1>
+          <p class="home-sub" id="homeSub">Drinks &amp; Snacks aus aller Welt. Abholen in Sömmerda.</p>
         </div>
         <div class="scene" id="scene" aria-hidden="true" data-px="scene">
           <div class="scene-bg"></div><div class="scene-ring"></div>
@@ -34,7 +34,7 @@
         <div class="rv" style="--i:3">
           <div class="home-cta">
             <button class="btn btn-p" type="button" data-go="shop" data-i-after="arrow">Jetzt entdecken</button>
-            <button class="btn btn-g" type="button" data-go="mix">Eigenen Mix erstellen</button>
+            <button class="btn btn-g" type="button" data-go="mix">Eigenen Mix</button>
           </div>
           <div class="promo-ban" id="promoBan" hidden></div>
           <div class="home-foot">

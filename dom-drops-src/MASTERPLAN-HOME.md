@@ -77,6 +77,8 @@ Tokens wie oben einführen, harte Werte in `app.css`/`components.css` ersetzen, 
 - **Hauptaktion** „Jetzt entdecken“ groß in der Daumenzone; „Eigenen Mix“ als Zweitknopf.
 - **Abnahme:** Playwright prüft Statuszeile gegen `S.settings` zu 4 Uhrzeiten (vor Öffnung, offen, 10 Min vor Schluss, Ruhetag); keine Bewegung mit „Weniger Bewegung“; LCP-Element ist die Überschrift.
 
+**Stand (erledigt):** Statuszeile mit Punkt (offen / schließt bald / zu), nächster Abholung und dem Hinweis „Zeiten vorläufig“ (die Öffnungszeiten sind noch nicht bestätigt); sie wird jede Minute und bei geänderten Einstellungen neu berechnet und öffnet beim Antippen „Standort & Infos“. Begrüßung mit Vorname und echtem Stempel-Stand. Szene mit Tiefe (5 Ebenen, Maus/Finger/Neigung), Pause außerhalb des Sichtbereichs, still auf schwachen Geräten und bei „Weniger Bewegung“. Überschrift: 4 Wörter fallen einmal ein (fertig nach 580 ms) und füllen auf dem Handy die Breite. Abnahme `ph2.js` 20/20, LCP = Überschrift bei 320–768 und 1280 px gemessen. Details: `PLAN-v4.md` Abschnitt 26.
+
 ### H3 · Kontext-Karten und Inhalte
 Reihenfolge nach Nutzen, regelbasiert und im Selbsttest geprüft:
 1. Aktive Abholung (Code groß, „Ist da“-Knopf, Countdown).

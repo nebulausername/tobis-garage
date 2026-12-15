@@ -58,8 +58,10 @@ const cssSrc = ['v3/base.css', 'v3/components.css', 'v3/app.css', 'v3/biz.css'].
   const hits = [...body.matchAll(/#[0-9a-f]{6}\b/gi)].map((m) => m[0].toUpperCase()).filter((h) => PAL[h]);
   if (hits.length) throw new Error('Design-System: Markenfarbe direkt im CSS statt Token – ' + [...new Set(hits)].map((h) => h + ' → var(' + PAL[h] + ')').join(', '));
 }
-const css = cssSrc.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, '\n').replace(/\s*([{};])\s*/g, '$1').replace(/\n+/g, '').replace(/;}/g, '}');
-const urls = (x) => JSON.stringify(x.match(/url\("[^"]*"\)/g) || []);
+const css0 = cssSrc.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, '\n').replace(/\s*([{};])\s*/g, '$1').replace(/\n+/g, '').replace(/;}/g, '}');
+/* H2 · außerhalb von Strings auch Leerraum nach „Eigenschaft:“, nach Kommas und vor !important weg (spart ≈ 0,55 KB gzip) */
+const css = css0.split(/("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/).map((p, i) => (i % 2 ? p : p.replace(/([{;][a-z0-9-]+):\s+/g, '$1:').replace(/,\s+/g, ',').replace(/\s+!important/g, '!important'))).join('');
+const urls = (x) => JSON.stringify(x.match(/url\("[^"]*"\)|url\([^"'][^)]*\)/g) || []);
 if (urls(cssSrc) !== urls(css)) throw new Error('CSS-Verkleinerung hat eine URL verändert');
 const body = r('v3/body.html').replace('%%DEFS%%', () => r('v3/defs.html')).replace('%%AUTH%%', () => r('v3/auth.html'));
 /* Kommentarblöcke, die eine eigene Zeile beginnen, fliegen raus (Quelltext bleibt kommentiert); Syntax wird geprüft */

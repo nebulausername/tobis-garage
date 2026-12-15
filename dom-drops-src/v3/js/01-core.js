@@ -473,6 +473,18 @@ function slotsFor(dayOffset, nowMin, set = S.settings) {
   for (let m = Math.ceil(set.open / 30) * 30; m <= set.close; m += 30) if (dayOffset > 0 || m >= nowMin + set.prep) out.push(hm(m));
   return out;
 }
+/* H2 · Live-Status für den Hero, nur aus S.settings und der Uhr (Sonntag Ruhetag wie in dayInfo) */
+const WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+function shopStatus(d = new Date(), set = S.settings) {
+  const b = berlin(d), [y, mo, da] = b.date.split('-').map(Number), wd = (k) => new Date(Date.UTC(y, mo - 1, da + k, 12)).getUTCDay();
+  const shut = (k) => wd(k) === 0, day = (k) => (k === 0 ? 'heute' : k === 1 ? 'morgen' : WD[wd(k)]);
+  let st, txt;
+  if (!shut(0) && b.min >= set.open && b.min < set.close) { const left = set.close - b.min; st = left <= 30 ? 'soon' : 'open'; txt = left <= 30 ? `Schließt in ${left} Min` : 'Geöffnet · bis ' + hm(set.close); }
+  else { let k = !shut(0) && b.min < set.open ? 0 : 1; while (shut(k) && k < 7) k++; st = 'closed'; txt = (shut(0) ? 'Heute Ruhetag · öffnet ' : 'Öffnet ') + day(k) + ' ' + hm(set.open); }
+  let pk = null;
+  for (let k = 0; k < 7 && !pk; k++) { if (shut(k)) continue; const s = slotsFor(k, k ? 0 : b.min, set); if (s.length) pk = { k, time: s[0], txt: 'Abholung ' + (k ? day(k) + ' ' : '') + 'ab ' + s[0] }; }
+  return { st, txt, pk };
+}
 function dayInfo(off) {
   const b = berlin(); const [y, mo, d] = b.date.split('-').map(Number);
   const dt = new Date(Date.UTC(y, mo - 1, d + off, 12));

@@ -14,8 +14,19 @@ function renderHome() {
     (i < 3 ? $('#sceneFront') : $('#sceneBack')).appendChild(el);
   });
   $$('[data-sp]').forEach((s) => (s.innerHTML = ART.SP));
-  renderSticker(); renderPromo();
+  renderSticker(); renderPromo(); renderHeroLive();
   $('#swipeHint').classList.toggle('compact', !!S.ui.hintSeen);
+}
+/* H2 · Statuszeile und Begrüßung: nur echte Werte (Einstellungen, Uhr, Stempel) – jede Minute und bei Änderungen neu */
+let heroSig = '';
+function renderHeroLive() {
+  const el = $('#homeStat'); if (!el) return;
+  const s = shopStatus(), u = user(), m = me(), req = S.settings.stampsReq, left = Math.max(0, req - m.stamps);
+  const sub = u ? 'Hey ' + first(u.name) + ' – ' + (openVoucher() || !left ? 'dein Gratis-Snack wartet auf dich.' : `noch ${left} Stempel bis zum Gratis-Snack.`) : 'Drinks & Snacks aus aller Welt. Abholen in Sömmerda.';
+  const sig = [s.st, s.txt, s.pk && s.pk.txt, sub].join('|'); if (sig === heroSig) return; heroSig = sig;
+  el.dataset.st = s.st; $('#homeStatT').textContent = s.txt; $('#homeStatP').textContent = s.pk ? s.pk.txt : '';
+  el.setAttribute('aria-label', s.txt + (s.pk ? ' · ' + s.pk.txt : '') + ' – Standort und Infos');
+  const p = $('#homeSub'); p.textContent = sub; p.classList.toggle('hi', !!u);
 }
 /* Aktions-Banner (P5.4): nur laufende Aktionen aktiver Produkte – Vapes sind per Regel ausgeschlossen */
 function renderPromo() {
@@ -23,13 +34,28 @@ function renderPromo() {
   el.hidden = !L.length; el.innerHTML = L.map((p) => `<button type="button" data-open="${p.id}"><i>−${p.promo.pct} %</i><b>${esc(p.name)}</b><small>${eur(p.priceInCents)} statt ${eur(p.list)} · bis ${new Date(p.promo.to + 'T12:00:00Z').toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'UTC' })}</small></button>`).join('');
 }
 function renderSticker() { $('#sceneSticker').innerHTML = stickerSVG(S.settings.pct, S.settings.threshold); }
-/* Parallax: Finger/Maus bewegt die Ebenen leicht */
+/* Parallax: Finger/Maus (und Neigung, wo erlaubt) bewegt die Ebenen unterschiedlich stark → Tiefe.
+   Aus bei „Weniger Bewegung“ und auf schwachen Geräten (FX-Stufe ≠ high); Szene pausiert außerhalb des Sichtbereichs. */
 function sceneParallax() {
-  const sc = $('#scene'); let tx = 0, ty = 0, cx = 0, cy = 0, run = false;
+  const sc = $('#scene'), pg = $('#pg-entdecken'), home = $('.home', pg); let tx = 0, ty = 0, cx = 0, cy = 0, run = false, vis = true;
+  const live = () => vis && !RM() && FX.tier() === 'high';
   const loop = () => { cx += (tx - cx) * .08; cy += (ty - cy) * .08; sc.style.setProperty('--px', cx.toFixed(3)); sc.style.setProperty('--py', cy.toFixed(3)); if (Math.abs(tx - cx) + Math.abs(ty - cy) > .002) requestAnimationFrame(loop); else run = false; };
-  const set = (x, y) => { if (RM()) return; tx = x; ty = y; if (!run) { run = true; requestAnimationFrame(loop); } };
-  $('#pg-entdecken').addEventListener('pointermove', (e) => { const r = sc.getBoundingClientRect(); set(clamp((e.clientX - r.left - r.width / 2) / r.width, -.8, .8), clamp((e.clientY - r.top - r.height / 2) / r.height, -.8, .8)); }, { passive: true });
-  $('#pg-entdecken').addEventListener('pointerleave', () => set(0, 0));
+  const set = (x, y) => { if (!live()) { x = 0; y = 0; if (!cx && !cy) return; } tx = x; ty = y; if (!run) { run = true; requestAnimationFrame(loop); } };
+  pg.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return; const r = sc.getBoundingClientRect(); set(clamp((e.clientX - r.left - r.width / 2) / r.width, -.8, .8), clamp((e.clientY - r.top - r.height / 2) / r.height, -.8, .8)); }, { passive: true });
+  pg.addEventListener('pointerleave', () => set(0, 0));
+  /* Finger: Ebenen folgen beim Berühren der Szene, federn beim Loslassen zurück */
+  sc.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') return; const r = sc.getBoundingClientRect(); set(clamp((e.clientX - r.left - r.width / 2) / r.width, -.8, .8), clamp((e.clientY - r.top - r.height / 2) / r.height, -.8, .8)); }, { passive: true });
+  ['pointerup', 'pointercancel'].forEach((t) => sc.addEventListener(t, (e) => { if (e.pointerType !== 'mouse') set(0, 0); }, { passive: true }));
+  /* Neigung: Android liefert sie ohne Rückfrage; iOS fragt einmal, wenn man die Szene antippt */
+  let tilt = false;
+  const onTilt = (e) => { if (e.gamma == null || Pager.cur() !== 0) return; set(clamp(e.gamma / 30, -.8, .8), clamp((e.beta - 40) / 30, -.8, .8)); };
+  const tiltOn = () => { if (tilt) return; tilt = true; addEventListener('deviceorientation', onTilt, { passive: true }); };
+  if (window.DeviceOrientationEvent && mq('(pointer: coarse)')) {
+    if (typeof DeviceOrientationEvent.requestPermission === 'function') sc.addEventListener('click', () => { if (!tilt && live()) DeviceOrientationEvent.requestPermission().then((r) => { if (r === 'granted') tiltOn(); }).catch(() => {}); });
+    else tiltOn();
+  }
+  /* Pause: Schweben, Ring und Status-Punkt laufen nur, solange der Hero zu sehen ist */
+  if ('IntersectionObserver' in window) new IntersectionObserver((es) => es.forEach((x) => { vis = x.isIntersecting; home.classList.toggle('zz', !vis); if (!vis) set(0, 0); }), { threshold: 0 }).observe(home);
 }
 
 /* ---------- 02 · SHOP ---------- */

@@ -140,6 +140,7 @@ Native wirkende, horizontal wischbare Mobile-App „Sömmerda Drinks – Dein Mi
 - Scanner überall nutzbar: Kamera mit `BarcodeDetector`, sonst QR-Lesen mit jsQR im Worker `qr-scan.js` (wird erst beim Öffnen des Scanners geladen; jsQR 1.4.0, Apache-2.0), Licht-Knopf wo die Kamera es kann, Demo-Scan ohne Kamera; nach dem Übergeben an Theke/Scanner eine Stempel-Feier mit wechselnden Nachrichten; Details in `dom-drops-src/PLAN-v4.md` Abschnitt 24
 - Masterplan für die neue Startseite (inkl. All-in-one-Prompt): `dom-drops-src/MASTERPLAN-HOME.md`
 - Design-System (Phase H1): alle Tokens in einem `:root`-Block, Build bricht bei Markenfarben außerhalb der Tokens ab, Kontrast-Selbsttest; Doku in `dom-drops-src/DESIGN-SYSTEM.md`
+- Startseite H2 „Heute bei uns“: Statuszeile live aus den Öffnungszeiten (geöffnet / schließt bald / öffnet …, nächste Abholung, „Zeiten vorläufig“), Begrüßung mit Stempel-Stand, Szene mit Tiefe (Maus/Finger/Neigung, pausiert außerhalb des Sichtbereichs), einfallende Überschrift; Details in `dom-drops-src/PLAN-v4.md` Abschnitt 26
 - Winterzauber (Advent bis Februar): Schneefall, Lichterkette, Adventskranz nach Datum, Adventskalender mit Demo-Kronkorken; im Profil abschaltbar
 - Quellen in `dom-drops-src/v3/` (+ `svg.js`, `data.js`, `qr.js`), Build: einmalig `npm install` in `dom-drops-src` (terser, jsqr), dann `node dom-drops-src/build.mjs`
 
