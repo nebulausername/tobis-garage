@@ -10,8 +10,9 @@ const RM = () => mq('(prefers-reduced-motion: reduce)') || document.documentElem
 const desk = () => mq('(min-width: 860px)');
 const wide = () => mq('(min-width: 1024px)');
 const fine = () => mq('(hover: hover) and (pointer: fine)');
-const eur = (c) => (c / 100).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
-const num = (n) => Math.round(n).toLocaleString('de-DE');
+const EUR_F = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }), NUM_F = new Intl.NumberFormat('de-DE');
+const eur = (c) => EUR_F.format(c / 100);
+const num = (n) => NUM_F.format(Math.round(n));
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const first = (n) => String(n || '').trim().split(/\s+/)[0] || '';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -148,8 +149,9 @@ function defaultSettings() {
   return { name: 'Sömmerda Drinks', address: 'Sömmerda · genaue Adresse folgt', hours: 'Mo–Sa 12–20 Uhr', open: 720, close: 1200, prep: 20, pct: 10, threshold: 1500, stampMin: 1000, stampsReq: 6, rewardMax: 300 };
 }
 /* Uhrzeit "17:30" für heute in Europe/Berlin (Demo-Zeitstempel) */
+let BERLIN_F = null;
 function berlin(d = new Date()) {
-  const f = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  const f = BERLIN_F || (BERLIN_F = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }));
   const o = {}; f.formatToParts(d).forEach((x) => (o[x.type] = x.value));
   return { date: `${o.year}-${o.month}-${o.day}`, min: (+o.hour % 24) * 60 + +o.minute };
 }

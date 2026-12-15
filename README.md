@@ -132,6 +132,7 @@ Native wirkende, horizontal wischbare Mobile-App „Sömmerda Drinks – Dein Mi
 - Als App installierbar (PWA): `manifest.webmanifest`, `sw.js`, Icons in `app-icons/`; Schneekugel-Ladebildschirm in 3D nur in der installierten App (Vorschau: `/?splash`); iPhone: Safari → Teilen → „Zum Home-Bildschirm“
 - Suche v2: Rangfolge, Tippfehler, Synonyme, Filter im Text („Drinks unter 3 €“, „aus Japan“), Facetten, Tastatur und Spracheingabe; 18+ nie in der Suche
 - Master-Plan für Performance, Touch und Händler-Dashboard: `dom-drops-src/MASTERPLAN-v5.md`
+- P5.1 Start-Performance: Schnee im Worker (`xm-snow.js`, OffscreenCanvas), Start in Etappen, `content-visibility`, Service Worker mit „Neue Version“-Hinweis; Messwerte in `dom-drops-src/PLAN-v4.md` Abschnitt 19
 - Winterzauber (Advent bis Februar): Schneefall, Lichterkette, Adventskranz nach Datum, Adventskalender mit Demo-Kronkorken; im Profil abschaltbar
 - Quellen in `dom-drops-src/v3/` (+ `svg.js`, `data.js`, `qr.js`), Build: `node dom-drops-src/build.mjs`
 

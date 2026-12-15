@@ -17,14 +17,24 @@ function lazy(i, fn) {
   return () => {
     const c = Pager.cur(), t = Pager.target ? Pager.target() : c;
     if (Math.abs(i - c) <= 1 || Math.abs(i - t) <= 1) { LZ.dirty.delete(i); fn(); return; }
-    LZ.dirty.add(i);
-    if (!LZ.idle) LZ.idle = ric(() => { LZ.idle = 0; flushLazy(true); });
+    LZ.dirty.add(i); idleLazy();
   };
 }
 const LZF = {};
-function flushLazy(all) {
-  const c = Pager.cur();
+function flushLazy(all, at) {
+  const c = at == null ? Pager.cur() : at;
   [...LZ.dirty].forEach((i) => { if (all || Math.abs(i - c) <= 1) { LZ.dirty.delete(i); if (LZF[i]) LZF[i](); } });
+}
+/* Nachbarseiten nach einem Seitenwechsel: je eine pro Task (nicht im Frame der Animation) */
+let LZsoon = 0;
+function flushSoon() {
+  if (LZsoon || !LZ.dirty.size) return;
+  LZsoon = setTimeout(() => { LZsoon = 0; const c = Pager.cur(), i = [...LZ.dirty].find((k) => Math.abs(k - c) <= 1); if (i == null) return; LZ.dirty.delete(i); if (LZF[i]) LZF[i](); flushSoon(); }, 0);
+}
+/* Leerlauf: je Idle-Slot nur eine Seite nachzeichnen – keine langen Tasks */
+function idleLazy() {
+  if (LZ.idle || !LZ.dirty.size) return;
+  LZ.idle = ric((dl) => { LZ.idle = 0; const i = [...LZ.dirty][0]; LZ.dirty.delete(i); if (LZF[i]) LZF[i](); idleLazy(); });
 }
 const renderMeK0 = () => keepFocus($('#pg-profil'), renderMe);
 const renderClubK0 = () => keepFocus($('#pg-club'), renderClub);
@@ -61,7 +71,7 @@ function wireBus() {
     h.classList.add('rpl-host'); h.appendChild(sp); setTimeout(() => sp.remove(), 560);
   }, { passive: true });
   document.addEventListener('change', (e) => { if (e.target.id === 'avFile') { avFromFile(e.target.files[0]); e.target.value = ''; } });
-  on('page', () => { flushLazy(false); if (Pager.cur() > 0 && !S.ui.hintSeen) { S.ui.hintSeen = true; save(); Hint.compact(); } setTimeout(stampWhenVisible, 80); });
+  on('page', () => { flushSoon(); if (Pager.cur() > 0 && !S.ui.hintSeen) { S.ui.hintSeen = true; save(); Hint.compact(); } setTimeout(stampWhenVisible, 80); });
   on('orders', demoWatch);
 }
 
@@ -89,7 +99,7 @@ const Hint = (() => {
     h.classList.toggle('compact', !!S.ui.hintSeen);
     clearTimeout(t1);
     t1 = setTimeout(() => { h.classList.add('in'); if (!S.ui.hintSeen && !RM()) h.classList.add('demo'); }, RM() ? 0 : 900);
-    if (!S.ui.hintSeen && !RM()) { idlePeek(2100); ['pointerdown', 'keydown', 'wheel'].forEach((ev) => addEventListener(ev, () => { if (!S.ui.hintSeen) idlePeek(7000); }, { passive: true })); }
+    if (!S.ui.hintSeen && !RM()) { idlePeek(3600); ['pointerdown', 'keydown', 'wheel'].forEach((ev) => addEventListener(ev, () => { if (!S.ui.hintSeen) idlePeek(7000); }, { passive: true })); }
   }
   function compact() { clearTimeout(t2); const h = el(); if (h) { h.classList.remove('demo'); h.classList.add('compact'); } }
   return { init, compact };
@@ -529,12 +539,19 @@ function init() {
   /* Start: nur sichtbare Seite ±1 sofort zeichnen, Rest im Leerlauf – kürzerer erster Long Task */
   const p0 = PAGES.indexOf((location.hash || '').slice(1)), c0 = p0 >= 0 ? p0 : 0, near = (i) => Math.abs(i - c0) <= 1;
   LZF[2] = () => keepFocus($('#pg-punkte'), renderKK);
-  renderHome(); renderHomeMore(); renderCats(); renderGrid(); renderHeader(); tiltCard(); sceneParallax(); renderMixCtl(); renderMix();
+  renderHome(); renderHomeMore(); renderHeader(); tiltCard(); sceneParallax();
+  /* Shop-Raster + Mix: beim Start auf Entdecken erst nach dem ersten Frame (eigener Task) */
+  LZF[1] = () => { renderCats(); renderGrid(); renderMixCtl(); renderMix(); };
+  if (c0 === 0) { LZ.dirty.add(1); requestAnimationFrame(() => setTimeout(() => { if (LZ.dirty.delete(1)) LZF[1](); }, 0)); } else LZF[1]();
   [[2, LZF[2]], [3, renderClub], [4, renderMe]].forEach(([i, fn]) => { if (near(i)) fn(); else LZ.dirty.add(i); });
-  if (LZ.dirty.size) LZ.idle = ric(() => { LZ.idle = 0; flushLazy(true); });
-  const goRaw = Pager.go; Pager.go = (i, o) => { if (LZ.dirty.size) flushLazy(true); goRaw(i, o); };
-  on('drag', () => { if (LZ.dirty.size) flushLazy(true); });
+  const goRaw = Pager.go; Pager.go = (i, o) => {
+    /* nur Seiten zeichnen, die die Animation wirklich zeigt (Weg von cur bis Ziel) – Nachbarn folgen über 'page' */
+    if (LZ.dirty.size) { const c = Pager.cur(); for (let k = Math.min(c, i); k <= Math.max(c, i); k++) if (k !== c && LZ.dirty.delete(k) && LZF[k]) LZF[k](); }
+    goRaw(i, o);
+  };
+  on('drag', () => { if (LZ.dirty.size) flushLazy(false); });
   initRouter();
+  setTimeout(idleLazy, 1200);
   requestAnimationFrame(() => requestAnimationFrame(() => { $('#app').classList.add('ready'); Hint.init(); if (window.__sdReady) window.__sdReady(); }));
   if (document.readyState === 'complete') ric(PWA.reg); else addEventListener('load', () => ric(PWA.reg), { once: true });
   XMAS.init();

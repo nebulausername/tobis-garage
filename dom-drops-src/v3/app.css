@@ -81,7 +81,8 @@
    PAGE 01 · ENTDECKEN
    ========================================================================== */
 .p-home { --pg-bg: radial-gradient(120% 70% at 70% 30%, #FFD3E2 0, #FFE8EF 38%, var(--cream) 72%); }
-.p-home::before { content: ''; position: absolute; inset: 0; background-image: var(--grain); pointer-events: none; }
+/* Körnung als Maske über Vollfarbe: optisch gleich, aber kein LCP-„Bild“ */
+.p-home::before { content: ''; position: absolute; inset: 0; background: rgb(33, 13, 23); -webkit-mask-image: var(--grain); mask-image: var(--grain); pointer-events: none; }
 .home { display: grid; grid-template-rows: auto auto minmax(190px, 1fr) auto; gap: clamp(6px, 1.4vh, 16px); flex: 1; min-height: 540px; grid-template-columns: minmax(0, 1fr); }
 .home > .rv:nth-child(1) { grid-row: 1; } .home > .rv:nth-child(2) { grid-row: 2; } .home > .scene { grid-row: 3; grid-column: 1; } .home > .rv:nth-child(4) { grid-row: 4; }
 #pg-entdecken > .pg { min-height: 100%; display: flex; flex-direction: column; }
@@ -89,7 +90,7 @@
 .loc-chip svg { width: 18px; height: 18px; color: var(--cherry); }
 .loc-chip .dot { width: 7px; height: 7px; border-radius: 50%; background: #22B45E; box-shadow: 0 0 0 3px rgba(34, 180, 94, .2); }
 .home-h { font-family: var(--f-d); font-weight: 400; text-transform: uppercase; font-size: clamp(3.6rem, 2rem + 9vw, 7.4rem); line-height: .84; letter-spacing: .002em; }
-.home-h span { display: block; }
+.home-h span { display: block; white-space: nowrap; } /* gleiche Höhe mit Fallback-Schrift → kein Sprung beim Font-Swap */
 .home-h span:last-child { color: var(--cherry); }
 .home-h .w { display: inline-block; }
 .home-sub { font-size: 1.04rem; font-weight: 600; color: var(--muted); margin-top: 6px; }
@@ -119,6 +120,10 @@
 .home .rv { opacity: 0; }
 .ready .home .rv { opacity: 1; }
 @keyframes rvIn { from { opacity: 0; transform: translate3d(0, 24px, 0); } }
+/* Hauptzeile ab dem ersten Paint sichtbar (LCP), nur Bewegung beim Einblenden */
+.home .rv.rv-h { opacity: 1; }
+.ready .home .rv.rv-h { animation-name: rvInH; }
+@keyframes rvInH { from { transform: translate3d(0, 14px, 0); } }
 .ready .scene .sp { animation: popIn 700ms var(--ease-x) both; animation-delay: calc(var(--i, 0) * 80ms + 260ms); }
 @keyframes popIn { from { opacity: 0; scale: .6; } }
 @media (min-width: 900px) {
@@ -158,6 +163,8 @@
 @media (min-width: 700px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; } }
 @media (min-width: 1024px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; } }
 .pc { min-width: 0; }
+/* P5.1: Karten außerhalb des Sichtbereichs nicht rendern (Peek/Swipe bleibt billig) */
+.grid > .pc { content-visibility: auto; contain-intrinsic-size: auto 300px; }
 .pc-body { padding: 2px 12px 12px; display: grid; gap: 2px; }
 .pc-meta { font-size: .72rem; font-weight: 700; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pc-name { font-size: .95rem; font-weight: 800; line-height: 1.2; min-height: 2.4em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -1106,6 +1113,8 @@ button, a, [role="button"], .pc-art, .cat, .fl { touch-action: manipulation; }
 
 /* Startseite: neue Bausteine */
 .home-more { display: grid; gap: 14px; max-width: var(--max); margin: 8px auto 0; }
+/* P5.1: Bereiche unter dem Falz erst rendern, wenn sie in die Nähe kommen (Kranz + PWA-Karte bleiben sofort) */
+.home-more > :nth-child(n+3) { content-visibility: auto; contain-intrinsic-size: auto 240px; }
 .hm-card { position: relative; display: grid; gap: 4px; text-align: left; padding: 18px; border-radius: 28px; color: var(--ink); background: #fff; border: 1.5px solid var(--line); box-shadow: var(--sh-card, 0 14px 30px -26px rgba(34, 14, 24, .5)); overflow: hidden; isolation: isolate; transition: transform var(--d-btn) var(--ease), box-shadow var(--d-btn) var(--ease); }
 .hm-card:active { transform: scale(.98); }
 @media (hover: hover) { .hm-card:hover { transform: translateY(-3px); box-shadow: 0 26px 40px -26px rgba(34, 14, 24, .55); } }
@@ -1204,9 +1213,9 @@ button, a, [role="button"], .pc-art, .cat, .fl { touch-action: manipulation; }
 .xm-lights { display: none; position: absolute; left: 0; right: 0; bottom: -13px; height: 16px; pointer-events: none; z-index: 2; }
 html.xm .xm-lights { display: block; }
 .xm-lights svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.xm-lights i { position: absolute; top: 7px; width: 7px; height: 10px; margin-left: -3.5px; border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%; background: radial-gradient(circle at 40% 35%, #fff 0 12%, var(--b) 45%); box-shadow: 0 0 8px 1px var(--b); animation: xmTw 2.2s ease-in-out var(--dl) infinite; }
+.xm-lights i { position: absolute; top: 7px; width: 7px; height: 10px; margin-left: -3.5px; border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%; background: radial-gradient(circle at 40% 35%, #fff 0 12%, var(--b) 45%); box-shadow: 0 0 8px 1px var(--b); will-change: opacity; animation: xmTw 2.2s ease-in-out var(--dl) infinite; }
 .xm-lights i::before { content: ""; position: absolute; left: 1.5px; top: -3px; width: 4px; height: 4px; border-radius: 1px; background: #3A3F36; }
-@keyframes xmTw { 0%, 100% { opacity: 1; filter: brightness(1.15); } 50% { opacity: .45; filter: brightness(.7); box-shadow: 0 0 2px 0 var(--b); } }
+@keyframes xmTw { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }
 html.xm .nav::before { content: ""; position: absolute; left: 16px; right: 16px; top: -6px; height: 12px; pointer-events: none; z-index: 1;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M0 9 C6 2 14 3 20 6 C28 0 38 2 44 6 C52 1 60 2 66 7 C74 3 86 1 94 6 C102 2 110 3 118 7 C126 1 138 2 146 6 C154 2 162 3 170 7 C178 1 190 2 200 8 L200 12 L0 12Z' fill='%23fff'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
   filter: drop-shadow(0 -1px 1px rgba(90, 120, 170, .35)); }
@@ -1217,8 +1226,9 @@ html.xm .nav::before { content: ""; position: absolute; left: 16px; right: 16px;
 .xm-stars { position: absolute; inset: 0; z-index: -1; opacity: .7; background-image: radial-gradient(1.4px 1.4px at 70% 18%, #fff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 90% 60%, #fff 50%, transparent 51%), radial-gradient(1.8px 1.8px at 56% 80%, #FFE6A6 50%, transparent 51%), radial-gradient(1.1px 1.1px at 82% 34%, #fff 50%, transparent 51%); }
 .xm-wr { width: 108px; height: auto; overflow: visible; }
 .xm-cd { cursor: pointer; }
-.xm-fl { animation: xmFl 1.3s ease-in-out var(--fd) infinite alternate; }
-.xm-glow { animation: xmGl 1.9s ease-in-out var(--fd) infinite alternate; }
+/* SVG-Kinder laufen nicht auf dem Compositor: Flackern in Stufen (≈4–5 Updates/s statt 60) */
+.xm-fl { animation: xmFl 1.3s steps(6, jump-none) var(--fd) infinite alternate; }
+.xm-glow { animation: xmGl 1.9s steps(4, jump-none) var(--fd) infinite alternate; }
 .xm-cd.puff .xm-fl { animation: xmPuff .7s ease; }
 @keyframes xmFl { 0% { transform: scale(1, 1) skewX(0); } 35% { transform: scale(.92, 1.08) skewX(4deg); } 70% { transform: scale(1.05, .94) skewX(-3deg); } 100% { transform: scale(.96, 1.04) skewX(2deg); } }
 @keyframes xmGl { to { opacity: .55; } }

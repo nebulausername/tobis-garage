@@ -57,6 +57,8 @@ Ziel: Die App soll sich auf einem Mittelklasse-Android-Handy wie eine native App
 
 **Abnahme:** TBT < 150 ms, Lighthouse mobil ≥ 93 im Median, alle Testläufe grün, Größe gzip ≤ 250 KB.
 
+> **Stand P5.1 (umgesetzt, gemessen):** Median 83 → 91, TBT 610 → 356 ms, längster Task 507 → 234 ms, CLS 0,032 → 0,011, gzip 247,0 KB, alle Testläufe grün. TBT-Ziel und ≥ 93 noch offen. Details und Liste: `PLAN-v4.md` Abschnitt 19.
+
 ## Phase P5.2 · Touch zwischen den Seiten
 
 1. **Wisch-Physik 2.0:** Geschwindigkeit über die letzten 80 ms gemittelt (statt letzter Punkt), Wurfweite mit Reibung berechnet (Seite überspringen bei sehr schnellem Wurf erlaubt, max. 1). Gummiband an den Rändern mit abnehmendem Widerstand. Feder zum Einrasten mit Überschwingen ≤ 2 %.
@@ -103,5 +105,5 @@ Ziel: Die App soll sich auf einem Mittelklasse-Android-Handy wie eine native App
 
 ## Lieferformat je Phase
 
-- Ein Commit pro Phase, Build läuft, Geheimnis-Prüfung (`grep -c "482915\|735104\|sbp_" index.html` = 0).
+- Ein Commit pro Phase, Build läuft, Geheimnis-Prüfung vor jedem Commit (keine Demo-PINs, keine Zugangs-Tokens in Dateien; Prüfmuster nur lokal, nie im Repo).
 - Kurzer Bericht auf Deutsch: Was ist neu, gemessene Zahlen vorher/nachher, welche Tests liefen, was offen ist.

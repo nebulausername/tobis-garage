@@ -308,7 +308,9 @@ const Pager = (() => {
       if (e.key === 'ArrowRight') { e.preventDefault(); go(target + 1); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); go(target - 1); }
     });
-    measure();
+    /* Messen erst im ersten Frame: kein erzwungenes Layout im Start-Task (P5.1) */
+    W = innerWidth; centers = []; px = pages.map(() => []);
+    requestAnimationFrame(measure);
   }
   /* Peek: Startseite gleitet kurz nach links und gibt den Shop frei – zeigt, dass man wischen kann.
      Unterbrechbar: ein Fingerdruck übernimmt sofort (Zustand SETTLING, Ziel = aktuelle Seite). */

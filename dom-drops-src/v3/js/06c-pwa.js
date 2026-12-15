@@ -15,6 +15,13 @@ const PWA = (() => {
     if (!('serviceWorker' in navigator) || !(location.protocol === 'https:' || location.hostname === 'localhost')) return;
     navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
   }
+  /* Service Worker liefert die Startseite aus dem Zwischenspeicher und prüft im Hintergrund:
+     ist eine neuere Version online, meldet er „sd-update“ → Hinweis mit „Neu laden“.
+     startMessages() früh, damit eine frühe Meldung nicht verloren geht. */
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('message', (e) => { if (e.data && e.data.t === 'sd-update') setTimeout(() => toast('Neue Version verfügbar', 'refresh', { label: 'Neu laden', fn: () => location.reload() }), 800); });
+    try { navigator.serviceWorker.startMessages(); } catch (e) { /* ältere Browser */ }
+  }
   const SHARE = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
   async function install() {
     const s = state();

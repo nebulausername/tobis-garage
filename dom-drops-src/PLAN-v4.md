@@ -16,7 +16,7 @@ Rolle: Senior Product Designer + Frontend Engineer + AI Engineer. Lokal laufende
 > - Bestehende Tests bleiben grün (`DD.selfTest()` 51/51, `sd/test.mjs` 88/88). Neue Logik bekommt eigene Selbsttests.
 > - Arbeit in Phasen (Abschnitt 8). Jede Phase wird gebaut, mit Playwright bei 320/390/1440 px getestet und erst dann deployed.
 > - Berichte nur über Tests, die wirklich gelaufen sind.
-> - Leistung: Build ≤ 780 KB roh (ab Suche v2; Schneekugel + Winterzauber 760 KB, App-Installation 720 KB, Phase 4: 700 KB, davor 650 KB; ausgeliefert wird komprimiert, gzip ≈ 245 KB, der Build gibt beides aus), Interaktion < 100 ms, Animationen nur über `transform`/`opacity`, `prefers-reduced-motion` respektieren.
+> - Leistung: Build ≤ 780 KB roh (ab Suche v2; Schneekugel + Winterzauber 760 KB, App-Installation 720 KB, Phase 4: 700 KB, davor 650 KB; ausgeliefert wird komprimiert, gzip ≈ 247 KB, der Build gibt beides aus), Interaktion < 100 ms, Animationen nur über `transform`/`opacity`, `prefers-reduced-motion` respektieren.
 
 ---
 
@@ -397,5 +397,37 @@ Reihenfolge von oben nach unten. Jeder Block ist ein eigener Baustein und klickb
 
 - Winterstadt am Horizont, deren Fenster mit dem Ladefortschritt angehen; Sternschnuppe; Schneehaufen in der Kugel bleibt sichtbar.
 - Schneller: Flocken als vorgerendertes Sprite (drawImage statt arc), weniger Teilchen und kleinere Auflösung auf schwachen Geräten (≤ 4 Kerne oder ≤ 2 GB).
+
+## 19. P5.1 · Start-Performance (Messwerte v5)
+
+Messung: Lighthouse 13 mobil (simuliert, Moto G, 4× CPU), je **5 Läufe, Median**, gleiche Maschine, Datei per Brotli ausgeliefert. „Vorher“ = Stand `1651915`.
+
+| Wert | vorher | nachher |
+|---|---|---|
+| Performance | 83 | **91** |
+| Total Blocking Time | 610 ms | **356 ms** |
+| Längster Task | 507 ms | **234 ms** |
+| FCP / LCP | 1,78 s / 1,78 s | 1,74 s / 1,74 s |
+| CLS | 0,032 | **0,011** |
+| Build | 769 KB · gzip 244,7 KB | 774 KB · gzip 247,0 KB (+ `xm-snow.js` 4,6 KB) |
+
+Dauerbetrieb nach dem Start (Startseite offen, 2 s, 4× CPU): Main-Thread-Arbeit **3549 → 209 ms**, Paints 104 → 6.
+Wischen + Tippen (eigener Lauf, 4× CPU, je 3 Läufe): Frames > 33 ms 102/80/89 → 36/51/59, INP-Max 352/376/344 → 280/256/312 ms. Bei 1× CPU kein messbarer Unterschied.
+
+Umgesetzt:
+- **Schnee im Worker:** `v3/snow-engine.js` läuft auf einem `OffscreenCanvas` in `/xm-snow.js` (vom Build erzeugt). Der Main-Thread rechnet keine Frames mehr für den Schnee; dadurch laufen die CSS-Animationen wieder rein auf dem Compositor. Fallback ohne Worker: dieselbe Engine im Main-Thread. CSP unverändert (`worker-src 'self'`).
+- **Schnee startet nach dem Start** (1,5 s + Leerlauf), Flocken als Sprite (drawImage).
+- **Start in Etappen:** Shop-Raster + Mix erst nach dem ersten Frame; Seiten 2–4 einzeln im Leerlauf; `Pager.go` zeichnet nur die Seiten auf dem Weg; Nachbarseiten nach einem Wechsel je ein Task. Vorher hat `initRouter` alle Seiten sofort gezeichnet.
+- **Kein erzwungenes Layout im Start-Task:** `Pager.measure` im ersten Frame.
+- **`content-visibility`:** Seiten 1–4 starten im HTML als `off`; Produktkarten und Startseiten-Abschnitte unter dem Falz (`auto`).
+- **LCP:** Hauptzeile ab dem ersten Paint sichtbar; Körnung als `mask-image` (kein „Bild“-LCP mehr); Zeilen der Überschrift ohne Umbruch → kein Sprung beim Font-Swap.
+- **Formatierer gecacht** (`Intl.DateTimeFormat`, `Intl.NumberFormat`) – vorher bei jedem Aufruf neu.
+- **Animationen:** Lichterkette nur `opacity` (vorher `filter` + `box-shadow`); Kerzenflammen (SVG) in Stufen (`steps()`), weil SVG-Kinder nicht auf dem Compositor laufen.
+- **Wisch-Hinweis** erst nach 3,6 s ohne Eingabe (vorher 2,1 s): der erste Shop-Render fällt nicht mehr in die ersten Sekunden.
+- **Service Worker v2:** Startseite stale-while-revalidate (Folgestarts sofort aus dem Cache). Ändert sich die Seite (ETag/Last-Modified), erscheint „Neue Version verfügbar · Neu laden“. `/xm-snow.js` ist offline verfügbar.
+
+Nicht umgesetzt (bewusst, für P5.2+): CSS-Split und Händler-Code als `text/plain` (geringer Messgewinn, da V8 ungenutzte Funktionen ohnehin nur vorparst); Produkt-Artwork als `<symbol>/<use>` (Motive sind je Produkt einmalig und enthalten Text in der Hausschrift – `<img>` würde die Schrift verlieren, `<use>` spart kaum Rechenzeit).
+
+**Abnahme P5.1 nicht voll erreicht:** Ziel war Median ≥ 93 und TBT < 150 ms. Erreicht: 91 und 356 ms. Rest ist echte Layout-Arbeit beim ersten Aufbau (Startseite ≈ 1 270 Layout-Objekte, ein volles Relayout beim Font-Swap) – nächster Hebel: leichtere Produktmotive auf der Startseite und Schriften vor dem ersten Layout.
 
 Nächste Schritte: siehe `MASTERPLAN-v5.md` (Performance, Touch, Händler-Dashboard).
