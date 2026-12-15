@@ -503,8 +503,8 @@ function selfTest() {
       ok('Nächste Benachrichtigung je Kunde', (msgNext('c-qa') || {}).m === pl[0]);
       pl[0].due = Date.now() - 1; const t = msgTick();
       ok('Fällige Erinnerung wird genau einmal ausgelöst', t.length === 1 && pl[0].st === 'sent' && msgTick().length === 0);
-      const w = msgPlanned(o)[0].due, mv = movePickup(o, 15);
-      ok('Abholzeit +15 Min plant neu (bis Ladenschluss)', mv ? msgPlanned(o).find((m) => m.k === 'wait').due === w + 15 * MIN && o.msgs.some((m) => m.k === 'moved') : o.pickup.time === pk.time);
+      const w = msgPlanned(o)[0].due, t0 = pickupAt(o), mv = movePickup(o, 15);
+      ok('Abholzeit +15 Min plant neu (bis Ladenschluss)', mv ? pickupAt(o) - t0 === Math.min(15, S.settings.close - (berlin(new Date(t0)).min)) * MIN && msgPlanned(o).find((m) => m.k === 'wait').due === w + (pickupAt(o) - t0) && o.msgs.some((m) => m.k === 'moved') : o.pickup.time === pk.time);
       S.mute['c-qa'] = true; ok('Hinweise aus: nichts wird angezeigt', msgNow(o).st === 'off');
       setStatus(o.id, 'done'); ok('Nach der Abholung entfallen geplante Hinweise', !msgPlanned(o).length && msgTick().length === 0); }
     ok('Produktfoto: nur echte Bild-data-URLs', okImg('data:image/jpeg;base64,AAAA') && !okImg('javascript:alert(1)') && !okImg('data:image/svg+xml;base64,AAAA') && ART.product({ img: 'data:image/png;base64,AAAA' }).startsWith('<img') && validate(Object.assign(JSON.parse(JSON.stringify(S)), { prod: { x: { img: 'x" onerror="alert(1)' } } })).prod.x.img === undefined);
@@ -541,6 +541,12 @@ function selfTest() {
       const csv = reportCSV(r), L = csv.replace(/^﻿/, '').split('\r\n'), i = L.findIndex((x) => x.startsWith('Uhrzeit;')), R2 = L.slice(i + 1).filter(Boolean).map((x) => x.split(';'));
       const cents = (v) => Math.round(parseFloat(v.replace(',', '.')) * 100), ab = R2.filter((x) => x[2] === 'abgeholt');
       ok('Tagesabschluss: CSV-Zeilen ergeben dieselbe Summe', csv.charCodeAt(0) === 0xFEFF && i > 0 && sum(ab, (x) => cents(x[7])) === r.rev && ab.length === r.done && R2.filter((x) => x[2] === 'storniert').length === cn.length, ab.length + ' Zeilen'); }
+    { let keep = null; try { keep = localStorage.getItem('sd-stmsg'); localStorage.removeItem('sd-stmsg'); } catch (e) { /* privat */ }
+      const A = Scan.MSG.map(() => Scan.pick(false)), B = Scan.FULL.map(() => Scan.pick(true)), nx = Scan.pick(false);
+      ok('Stempel-Nachrichten: alle ' + A.length + ' einmal, bevor sich eine wiederholt', new Set(A).size === Scan.MSG.length && new Set(B).size === Scan.FULL.length);
+      ok('Stempel-Nachrichten: neue Runde beginnt nicht mit der letzten', nx !== A[A.length - 1]);
+      ok('Stempel-Nachrichten: Platzhalter vollständig', Scan.MSG.concat(Scan.FULL).every((m) => m.includes('{n}') && !/\{[^nkqr]\}/.test(m)));
+      try { if (keep === null) localStorage.removeItem('sd-stmsg'); else localStorage.setItem('sd-stmsg', keep); } catch (e) { /* privat */ } }
   } catch (e) { ok('Ausnahme: ' + e.message, false); }
   finally { S = JSON.parse(snap); Object.assign(MX, JSON.parse(mxSnap)); sandbox = wasSb; dirty(); invalidateCust(); }
   return res;

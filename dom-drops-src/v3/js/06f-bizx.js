@@ -129,55 +129,12 @@ const BizX = (() => {
     if (foc || el.contains(document.activeElement) === false && document.activeElement === document.body) (el.querySelector(`[data-os="${foc}"]`) || el.querySelector('.thk-go, [data-thk-x]')).focus({ preventScroll: true });
   }
 
-  /* ---------- Scanner: BarcodeDetector + Kamera, wo der Browser es kann; sonst Eingabe ---------- */
-  let cam = null, camT = 0, scRet = null;
-  const scEl = () => $('#bzScan'), canCam = () => 'BarcodeDetector' in window && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
-  function scan() {
-    const el = scEl(); if (!el.hidden) return; scRet = document.activeElement; const has = canCam();
-    el.innerHTML = `<div class="scan-b" role="dialog" aria-modal="true" aria-labelledby="bzScL"><div class="scan-h"><h3 id="bzScL">Abholcode scannen</h3><button class="bz-ib" type="button" data-scan-x aria-label="Scanner schließen">${ICON.x}</button></div>
-      ${has ? `<div class="scan-v"><video id="bzScV" playsinline muted aria-label="Kamerabild"></video><i class="scan-f" aria-hidden="true"></i><button class="bbtn pri" type="button" data-scan-cam>${ICON.camera}Kamera starten</button></div><p class="fine">Das Kamerabild wird nur in diesem Browser ausgewertet. Nichts wird hochgeladen oder gespeichert.</p>`
-        : `<p class="scan-no" id="bzScNo">${ICON.info}<span>Dieser Browser kann Codes nicht mit der Kamera lesen. Bitte den Abholcode eintippen – er steht unter dem QR-Code in der Kunden-App.</span></p>`}
-      <form id="bzScF" class="bz-bar"><label class="sr" for="bzScIn">Abholcode</label><input class="b-inp" id="bzScIn" placeholder="z. B. SD-4828 oder 4828" autocomplete="off" autocapitalize="characters"><button class="bbtn pri" type="submit">${ICON.search}Prüfen</button></form>
-      <div id="bzScR" aria-live="polite"></div></div>`;
-    el.hidden = false; requestAnimationFrame(() => el.classList.add('on'));
-    (el.querySelector(has ? '[data-scan-cam]' : '#bzScIn') || el).focus({ preventScroll: true });
-  }
-  function scanClose() { const el = scEl(); if (el.hidden) return; camStop(); el.classList.remove('on'); el.hidden = true; el.innerHTML = ''; const r = scRet; scRet = null; if (r && r.isConnected) r.focus({ preventScroll: true }); }
-  function camStop() { clearTimeout(camT); if (cam) cam.getTracks().forEach((t) => t.stop()); cam = null; const v = $('#bzScV'); if (v) v.srcObject = null; const s = scEl(); if (s) s.classList.remove('live'); }
-  async function camStart() {
-    const v = $('#bzScV'), r = $('#bzScR'); if (!v || cam) return;
-    try {
-      const fm = BarcodeDetector.getSupportedFormats ? await BarcodeDetector.getSupportedFormats() : ['qr_code'];
-      if (!fm.includes('qr_code')) throw Object.assign(new Error('qr'), { name: 'NoQR' });
-      const det = new BarcodeDetector({ formats: ['qr_code'] });
-      cam = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
-      v.srcObject = cam; await v.play(); scEl().classList.add('live'); r.innerHTML = '<p class="scan-m">QR-Code der Kundin oder des Kunden in den Rahmen halten …</p>';
-      const tick = async () => {
-        if (!cam) return;
-        try { const hit = (await det.detect(v)).map((x) => x.rawValue).find((x) => /SD-?\s?\d{3,5}/i.test(x)); if (hit) return found(hit); } catch (e) { /* nächstes Bild */ }
-        camT = setTimeout(tick, 180);
-      };
-      tick();
-    } catch (e) {
-      camStop(); r.innerHTML = `<p class="scan-m bad">${e.name === 'NotAllowedError' ? 'Kamera-Zugriff wurde nicht erlaubt.' : e.name === 'NoQR' ? 'Dieser Browser kann keine QR-Codes erkennen.' : 'Kamera nicht verfügbar.'} Bitte den Code eintippen.</p>`; $('#bzScIn').focus();
-    }
-  }
-  function found(raw) {
-    camStop(); const m = /SD-?\s?(\d{3,5})/i.exec(raw), c = Biz.checkCode(m ? m[1] : raw), r = $('#bzScR'); if (!r) return;
-    if (navigator.vibrate && S.ui.haptic) try { navigator.vibrate(c.ok ? 20 : [20, 60, 20]); } catch (e) { /* egal */ }
-    r.innerHTML = `<div class="scan-res ${c.ok ? 'ok' : c.o ? 'warn' : 'bad'}"><p>${esc(c.msg)}</p>${c.o ? `<div class="oc-a">${c.ok ? `<button type="button" class="thk-go hold" data-os="${c.o.id}|done">${ICON.check}Halten zum Übergeben</button>` : ''}<button class="bbtn" type="button" data-scan-open="${c.o.id}">Bestellung öffnen</button></div>` : ''}</div>`;
-    const b = r.querySelector('button'); if (b) b.focus({ preventScroll: true });
-  }
-
   /* ---------- Ereignisse (aus Biz.wire delegiert) ---------- */
   function click(c) {
     let b;
+    if (Scan.click(c)) return true;
     if (c('[data-thk]')) { thk(true); return true; }
     if (c('[data-thk-x]')) { thk(false); return true; }
-    if (c('[data-scan-x]') || (c('#bzScan') && !c('.scan-b'))) { scanClose(); return true; }
-    if (c('[data-scan-cam]')) { camStart(); return true; }
-    if ((b = c('[data-scan-open]'))) { const id = b.dataset.scanOpen; scanClose(); thk(false); if (V().page !== 'orders') Biz.go('orders'); Biz.drawer('order', id); return true; }
-    if (c('[data-scan]')) { scan(); return true; }
     if (c('[data-report]')) { V().rd = 0; Biz.go('report'); return true; }
     if ((b = c('[data-rd]'))) { V().rd = int(b.dataset.rd); Biz.render(); return true; }
     if (c('[data-rep-print]')) { window.print(); return true; }
@@ -188,17 +145,17 @@ const BizX = (() => {
   }
   function submit(f) {
     if (f.id === 'bzPromo') { const x = pRead(f), p = prod(x.pid), e = promoErr(x, p); if (e) return promoPv(f); const mk = JSON.stringify(x); if (U().marg(salePrice(p.list, x.pct), p.cost) < .15 && f.dataset.mok !== mk) { f.dataset.mok = mk; return toast('Marge unter 15 %. Zum Bestätigen nochmal speichern.', 'alert'); } addPromo(x); }
-    if (f.id === 'bzScF') found($('#bzScIn').value);
+    if (f.id === 'bzScF') Scan.found($('#bzScIn').value);
   }
   function init(D) {
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape' || !Biz.isOpen()) return;
-      if (!scEl().hidden) { e.preventDefault(); e.stopImmediatePropagation(); scanClose(); } else if (thkOn()) { e.preventDefault(); e.stopImmediatePropagation(); thk(false); }
+      if (Scan.esc()) { e.preventDefault(); e.stopImmediatePropagation(); } else if (thkOn()) { e.preventDefault(); e.stopImmediatePropagation(); thk(false); }
     }, true);
-    D.addEventListener('close', () => { scanClose(); thk(false); });
-    document.addEventListener('visibilitychange', () => { if (thkOn() && document.visibilityState === 'visible') wake(true); if (document.hidden) camStop(); });
+    D.addEventListener('close', () => { Scan.close(); thk(false); });
+    document.addEventListener('visibilitychange', () => { if (thkOn() && document.visibilityState === 'visible') wake(true); if (document.hidden) Scan.camStop(); });
   }
   /* Nach jedem Neuaufbau des Dashboards: Theke mitziehen */
   const sync = () => { if (thkOn()) thkDraw(); };
-  return { goals, report, promoCard, promoForm, promoPv, promoErr, addPromo, fmtD, thk, scan, click, submit, init, sync, thkOn };
+  return { goals, report, promoCard, promoForm, promoPv, promoErr, addPromo, fmtD, thk, scan: () => Scan.open(), click, submit, init, sync, thkOn };
 })();

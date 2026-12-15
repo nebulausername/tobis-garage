@@ -3,6 +3,11 @@
   "private": true,
   "description": "Build für index.html (node build.mjs). terser verkleinert das eingebettete JavaScript.",
   "type": "module",
-  "scripts": { "build": "node build.mjs" },
-  "devDependencies": { "terser": "^5.31.0" }
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "jsqr": "^1.4.0",
+    "terser": "^5.31.0"
+  }
 }

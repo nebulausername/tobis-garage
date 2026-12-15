@@ -107,5 +107,14 @@ ${jsOut}
 </html>
 `;
 const outs = process.argv[2] ? [process.argv[2]] : ['../index.html'].map((f) => new URL(f, import.meta.url).pathname);
-if (!process.argv[2]) { const wf = new URL('../xm-snow.js', import.meta.url).pathname; writeFileSync(wf, worker); console.log(wf, (worker.length / 1024).toFixed(1) + ' KB'); const sf = new URL('../spl.js', import.meta.url).pathname; writeFileSync(sf, splWorker); console.log(sf, (splWorker.length / 1024).toFixed(1) + ' KB'); }
+/* QR-Leser für Browser ohne BarcodeDetector: jsQR (Apache-2.0) im Worker, nur beim Scannen geladen */
+const jsqr = readFileSync(D + 'node_modules/jsqr/dist/jsQR.js', 'utf8');
+const qrMin = (await (await import('terser')).minify(jsqr, { compress: true, mangle: true, format: { comments: false } })).code;
+const qrWorker = `/* Sömmerda Drinks · QR-Worker (generiert von dom-drops-src/build.mjs)
+   Enthält jsQR 1.4.0 · Copyright 2017 Cosmo Wolfe · Apache License 2.0 · https://github.com/cozmo/jsQR
+   Liest ausschließlich Bildpunkte, die die Seite schickt; keine Netzwerkzugriffe. */
+${qrMin}
+self.onmessage=function(e){var m=e.data||{},r=null;try{r=jsQR(new Uint8ClampedArray(m.b),m.w,m.h,{inversionAttempts:m.inv?'attemptBoth':'dontInvert'})}catch(x){}self.postMessage({v:r?r.data:null})};
+`;
+if (!process.argv[2]) { const wf = new URL('../xm-snow.js', import.meta.url).pathname; writeFileSync(wf, worker); console.log(wf, (worker.length / 1024).toFixed(1) + ' KB'); const sf = new URL('../spl.js', import.meta.url).pathname; writeFileSync(sf, splWorker); console.log(sf, (splWorker.length / 1024).toFixed(1) + ' KB'); const qf = new URL('../qr-scan.js', import.meta.url).pathname; writeFileSync(qf, qrWorker); console.log(qf, (qrWorker.length / 1024).toFixed(1) + ' KB · gzip ' + (gzipSync(qrWorker).length / 1024).toFixed(1) + ' KB'); }
 for (const out of outs) { writeFileSync(out, html); console.log(out, (html.length / 1024).toFixed(1) + ' KB', '· gzip ' + (gzipSync(html).length / 1024).toFixed(1) + ' KB'); }

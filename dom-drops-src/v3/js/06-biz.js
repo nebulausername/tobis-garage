@@ -388,6 +388,7 @@ const Biz = (() => {
     if (r0) requestAnimationFrame(() => requestAnimationFrame(() => { const n = $('#oc-' + id); if (!n) return; const r1 = n.getBoundingClientRect(), dx = r0.left - r1.left, dy = r0.top - r1.top; n.classList.add('moved'); if (Math.abs(dx) + Math.abs(dy) > 2) n.animate([{ transform: `translate3d(${dx}px,${dy}px,0)` }, { transform: 'none' }], { duration: 360, easing: 'cubic-bezier(.22,1,.36,1)' }); setTimeout(() => n.classList.remove('moved'), 1200); }));
     bzToast(o.code + ' · ' + STATUS[s] + (r.stamped ? ' · Stempel vergeben' : ''), s === 'cancelled' ? 'info' : 'check', { label: 'Rückgängig', fn: () => { restoreState(snap); invalidateCust(); commit('orders', 'stock', 'club', 'user'); bzToast(o.code + ' · zurück auf „' + STATUS[prev] + '“', 'refresh'); } });
     if (s === 'ready' && o.cust === S.me && S.ui.notify) toast('Deine Tüte ' + o.code + ' ist abholbereit!', 'bag');
+    if (s === 'done') Scan.handed(o, r);
   }
 
   const undoAct = (snap, what) => ({ label: 'Rückgängig', fn: () => { restoreState(snap); dirty(); invalidateCust(); commit('orders', 'stock', 'club', 'user', 'products'); bzToast((what || 'Änderung') + ' rückgängig gemacht.', 'refresh'); } });

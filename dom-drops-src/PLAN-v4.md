@@ -533,3 +533,24 @@ Playwright (`p54.js`, 51/51 grün, Chromium headless): Theke per Befehl, 4 offen
 Messung (390 × 844, 4× CPU-Drosselung, 2 Läufe, gleiches Skript wie in Abschnitt 22): erstes Bild des Händlerbereichs 34–58 ms, Übersicht komplett kalt 658–704 ms / wiederholt 160–274 ms (mit Tageszielen), 500 Bestellungen rendern 61–77 ms, Scrollen Karten 81–84 % Frames < 17 ms (1–2 über 50 ms), Tabelle 95–98 % (1 über 50 ms). Im Rahmen der P5.3-Werte, kein Rückschritt gemessen. Nicht gemessen: Lighthouse nach der terser-Umstellung.
 
 Offen / ehrlich: Der echte Kamera-Scan ist nur mit Attrappe getestet, nicht auf einem Gerät mit Kamera. `BarcodeDetector` gibt es nicht in jedem Browser (u. a. nicht in Firefox und nicht in Chrome auf Windows/Linux-Desktop) – dort bleibt die Eingabe. Wake Lock und Vollbild hängen vom Browser ab (iOS-Safari: Wake Lock ab 16.4, Vollbild nur eingeschränkt).
+
+## 24. Scanner voll funktionsfähig + Stempel-Feier
+
+Umsetzung (neu `v3/js/06g-scan.js`, Worker `qr-scan.js`, dazu `06f-bizx.js`, `06-biz.js`, `biz.css`, `body.html`, `build.mjs`, `sw.js`):
+- **Kamera überall, wo es eine gibt:** Erst `BarcodeDetector` (wenn der Browser QR kann), sonst **jsQR 1.4.0** (Apache-2.0) in einem eigenen Worker `/qr-scan.js` (127,6 KB, gzip 46,0 KB). Der Worker wird erst beim Öffnen des Scanners geladen – die Startseite bleibt gleich groß. Gelesen wird ein quadratischer Ausschnitt aus der Bildmitte, höchstens 480 px, etwa alle 110 ms, immer nur ein Bild gleichzeitig (kein Stau). Jedes 4. Bild auch invertiert. Die Bildpunkte gehen nur vom Seiten- an den Worker-Thread; nichts wird hochgeladen oder gespeichert.
+- **Sucher:** Eckwinkel, wandernder Laser, grünes Einrasten mit kurzem Leuchten, Hinweise im Bild („QR-Code in den Rahmen halten“, „Das ist die Club-Karte …“), Licht-Knopf, wenn die Kamera eine Taschenlampe anbietet. Fehler werden benannt (nicht erlaubt, keine Kamera, belegt).
+- **Demo-Scan:** ohne Kamera – nimmt eine abholbereite Bestellung, die einen Stempel bringt, oder legt eine an (zufälliger Club-Kunde, keine Vapes, Bestellwert über der Stempel-Grenze), schiebt die Abholkarte mit QR in den Sucher und „scannt“ sie. Beschriftet: „Demo · simulierter Scan, keine Kamera“.
+- **Stempel-Feier:** nach „Halten zum Übergeben“ in Theke oder Scanner, wenn die Abholung einen Stempel bringt. Stempelkarte mit allen Plätzen, Stempel fällt, drückt auf, Tinte spritzt, Karte federt, Konfetti; Überschrift mit Vornamen. **12 Nachrichten (normal) und 4 (Karte voll)**; ein „Beutel“ in `localStorage` sorgt dafür, dass jede einmal drankommt, bevor sich eine wiederholt – auch über Neuladen hinweg. Schließt nach 10 s, per „Nächsten Code scannen“/„Weiter“, Tippen daneben oder Esc. Rückgängig bleibt im Toast darüber erreichbar. Ohne Stempel steht im Ergebnis ehrlich, warum (unter der Stempel-Grenze, kein Club-Konto, schon vergeben). Mit „Weniger Bewegung“: kein Fallen, kein Konfetti, nur die fertige Karte.
+- **Fehler gefunden und behoben:** Der Händlerbereich (`.biz-app`) ließ sich programmgesteuert seitlich verschieben; im Kamera-Test verrutschte dadurch die ganze Ansicht um 488 px. Jetzt `overflow: clip` – der Rahmen kann nicht mehr scrollen.
+- Ein älterer Selbsttest („Abholzeit +15 Min“) schlug zwischen 18:45 und 19:00 Uhr fehl, weil die Verschiebung dann am Ladenschluss endet. Der Test rechnet jetzt mit der echten, gekappten Verschiebung; die App-Logik war richtig.
+- Größe: index.html 750,0 KB · gzip 248,3 KB (Budget 250).
+
+Tests:
+- Selbsttest 128/128 (neu: Nachrichten-Beutel ohne Wiederholung, neue Runde beginnt nicht mit der letzten, Platzhalter).
+- `p55.js` 17/17: Demo-Scan im Theke-Modus → Code erkannt → Halten → Stempel vergeben → Feier mit Vornamen, animierter Platz, Zähler, Demo-Kennzeichnung, Rückgängig erreichbar; 4 Feiern hintereinander = 4 verschiedene Nachrichten; je genau ein Stempel; keine Fehler.
+- `p55cam.js` 14/14 (3 Läufe): **echter Kamera-Weg** mit Chromiums Test-Kamera, die ein Video mit dem QR-Code „SD DEMO SD-7777“ abspielt (schräg gehalten). Chromium unter Linux hat keinen `BarcodeDetector` → jsQR-Worker. Erkannt nach 879–949 ms ab „Kamera starten“ (inklusive Kamerastart), Kamera danach aus, Übergeben → Feier, „Nächsten Code scannen“ startet neu. Leeres Kamerabild: nichts erkannt. Keine Anfragen an fremde Server, keine Fehler.
+- `p54.js` 52/52 (angepasst: Esc schließt zuerst die Feier; ohne BarcodeDetector gibt es jetzt den Kamera-Knopf, die Eingabe nur ohne Kamera).
+- Alle 15 älteren Testläufe grün.
+- Handy-Bildschirmfotos (Pixel 7), normal und „Weniger Bewegung“: Feier passt in die Breite, ohne Fallen bei „Weniger Bewegung“.
+
+Offen / ehrlich: Getestet mit Chromiums Test-Kamera, nicht mit einem echten Handy. Safari auf dem iPhone und Firefox nutzen den jsQR-Weg (kein `BarcodeDetector` dort); auf echten Geräten nicht geprüft. Kamera braucht HTTPS (auf Vercel gegeben) und die Erlaubnis der Person.
