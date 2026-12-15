@@ -339,7 +339,7 @@ function celebrate(kind, fromEl, next, nm) {
   }[kind];
   $('#celeKick').textContent = T[0]; $('#celeH').textContent = T[1]; $('#celeP').textContent = T[2]; $('#celeGo span').textContent = T[3];
   c.hidden = false; void c.offsetWidth; c.classList.add('on');
-  if (navigator.vibrate && !RM()) { try { navigator.vibrate([18, 60, 28]); } catch (e) { /* egal */ } }
+  buzz([18, 60, 28]); /* H4: respektiert den Haptik-Schalter */
   setTimeout(() => confetti($('#celeFx')), RM() ? 0 : 950);
   setTimeout(() => { if (!c.hidden) $('#celeGo').focus({ preventScroll: true }); }, RM() ? 50 : 1500);
   celeDone = () => {

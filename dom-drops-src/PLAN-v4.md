@@ -597,3 +597,19 @@ Auftrag aus `MASTERPLAN-HOME.md`, Phase H3. Code: `renderHomeMore()`, `homeOrder
 - **Klickpfad:** Im Checkout ist die früheste freie Abholzeit vorausgewählt (änderbar). Reservieren ab Startseite: „In die Tüte“ → „Weiter zur Abholung“ → „Weiter“ → „Verbindlich reservieren“ = 4 Tipps (vorher 5).
 - **Größe:** Anton ohne TrueType-Hinting eingebettet (`fonts/anton-sub-nh.woff2`, 15 600 → 9 288 Bytes, alle 202 Zeichen und Layout-Funktionen bleiben). Screenshot-Vergleich vorher/nachher in Chromium: 45 Bilder, höchstens 0,001 %. Auf Windows (das Hinting stärker nutzt) nicht getestet. `index.html` 743,9 KB · gzip 245,1 KB (vorher 249,9).
 - **Tests:** Selbsttest +7 (5 Reihenfolge-Zustände, keine Vapes in den gerenderten Karten, „Nochmal“-Filter). Abnahme `ph3.js` 14/14: Abholkarte mit „Ich bin da“, Kategorien-Anzahlen gegen eigene Zählung, Kachel öffnet gefilterten Shop, Gegenprobe mit allen 6 Vapes als neu/beliebt/knapp und in der letzten Bestellung (keine Vape-ID im Karten-HTML), „Nochmal“ legt nur Nicht-Vapes in die Tüte, Abholzeit vorausgewählt, Reservieren in 4 Tipps, „noch X da“ genau bei ≤ 5, Stempel-Regeln.
+
+## 28. H4 · Bewegung und Mikrointeraktionen
+
+Auftrag aus `MASTERPLAN-HOME.md`, Phase H4. Messungen lokal in Chromium (Playwright, 390×844 und 1440×900), Skript `ph4.js`.
+
+- **Layout-Verschiebung (CLS):** vorher 0,0325 (390) / 0,0843 (1440). Quelle laut Layout-Shift-Einträgen: das erste Bild vor dem Start der App (Logo ohne Inhalt, Einkaufstüte ohne Icon, Überschrift in Ersatzschrift → Szene 267 → 190 px; bei 1440 zusätzlich die ersten Karten). `font-display: block` allein half nicht (0,0253 / 0,0825). Lösung: `.app:not(.ready) { visibility: hidden }`; `.ready` kommt nach `document.fonts.ready` (höchstens 400 ms) und zwei Frames, Notbremse per CSS-Animation nach 2 s, falls das Skript scheitert. Nachher 0,0000 bei Laden und Scrollen, beide Breiten. LCP bleibt die Überschrift (lokal 192–232 ms bei 320–768 px).
+- **Skelett-Platzhalter:** nicht eingebaut – `#homeMore` wird beim Start synchron gefüllt, es gibt keinen Ladezustand, der einen Platzhalter bräuchte.
+- **Einblenden beim Scrollen:** Karten unter dem Hero mit `animation-timeline: view()` (opacity + 8 px `translate`, Bereich `entry 0–45 %`), läuft ohne JS auf dem Compositor. Ohne Scroll-Timeline: `.io` + IntersectionObserver setzt einmalig `.in` (240 ms); nach Neu-Rendern bleiben schon sichtbare Karten ohne erneute Überblendung stehen.
+- **Gedrückt-Zustand:** `.pc`, `.hm-card`, `.hm-p`, `.s-cat`, Aktions-Knöpfe einheitlich `scale: .98` in `--d-press` (120 ms).
+- **View Transition:** jetzt auch von den Kacheln „Neu & beliebt“ der Startseite ins Produktdetail (vorher nur Shop-Kacheln).
+- **Haptik:** kurzer Tick (6 ms) beim Antippen einer Karte. Alle Vibrationen laufen über `buzz()` und damit über den Haptik-Schalter – vorher vibrierten Bestell-Konfetti, Kronkorken-Fund, Adventstür und Scanner auch bei ausgeschaltetem Schalter bzw. bei „Weniger Bewegung“.
+- **Ruckler:** einziger Frame über 33 ms (50 ms bei 1440) kam vom Wisch-Hinweis, der nach 3,6 s ohne Eingabe die Shop-Seite erstmals malt – auch mitten im Scrollen. Er wartet jetzt, bis die Startseite oben ist, und Scrollen zählt als Aktivität.
+- **Frames beim Scrollen** (ganze Startseite runter und rauf, 24 px pro Frame): 390 → 100 % im 60-Hz-Takt, max 16,8 ms; 1440 → 100 %, max 16,8 ms (vorher max 50,1). Streng gezählt „< 16,7 ms“ sind es 68–74 %, weil der Vsync-Abstand selbst 16,67–16,8 ms misst; der Test zählt deshalb 0,5 ms Jitter als pünktlich.
+- **Weniger Bewegung:** System-Einstellung und App-Schalter getestet – keine Reveal-Animation, alles sofort sichtbar, kein Scale, keine View Transition, keine Vibration; Produktdetail öffnet trotzdem.
+- **Abnahme `ph4.js` 26/26.**
+

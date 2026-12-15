@@ -54,6 +54,9 @@ CSS-Reihenfolge im Build: `base.css` → `components.css` → `app.css` → `biz
 - Kurven: `--ease` (= `--ease-out`), `--ease-x` (stärker abbremsend), `--ease-io` (= `--ease-in-out`), `--spring` (Überschwingen).
 - Dauer: `--d-micro` 130 · `--d-btn` 170 · `--d-card` / `--d-ind` 300 · `--d-modal` 340 · `--d-page` 400 · `--d-fly` 480 · `--d-rev` 620 · `--d-hero` 820 ms.
 - Kurznamen: `--d-xs` (micro) · `--d-s` (btn) · `--d-m` (card) · `--d-l` (fly).
+- Gedrückt (H4): alle Karten `scale: .98` über `--d-press` 120 ms – die Einzel-Eigenschaft `scale`, damit Eingangs-Animationen auf `transform` nicht kollidieren.
+- Einblenden unter dem Hero (H4): `animation-timeline: view()`, höchstens 8 px; ohne Scroll-Timeline `.io`/`.in` per IntersectionObserver, 240 ms.
+- Vibration nur über `buzz()` (Haptik-Schalter + „Weniger Bewegung“). „Weniger Bewegung“ (`html.rm` oder System) schaltet Reveals, Scale und View Transitions ab.
 
 ### Ebenen und Layout
 - `--z-nav` 50 · `--z-dlg` 100 · `--z-toast` 120 · `--z-skip` 200.

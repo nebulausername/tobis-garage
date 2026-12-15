@@ -1,6 +1,9 @@
 /* ==========================================================================
    APPLICATION SHELL · Header · Viewport · Floating Navigation
    ========================================================================== */
+/* H4 · CLS: bis die App gebaut ist (Klasse .ready) nichts malen; Notbremse nach 2 s, falls das Skript scheitert */
+.app:not(.ready) { visibility: hidden; animation: appShow 0s 2s forwards; }
+@keyframes appShow { to { visibility: visible; } }
 .app { position: fixed; inset: 0; height: 100vh; height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); background: var(--ink); }
 
 /* ---------- Header ---------- */
@@ -852,8 +855,8 @@ dialog.rwfx::backdrop { background: transparent; -webkit-backdrop-filter: none; 
 
 /* Touch: kein Doppeltipp-Zoom-Verzug, klares Druck-Feedback */
 button, a, [role="button"], .pc-art, .cat, .fl { touch-action: manipulation; }
-.pc { transition: transform 160ms var(--ease); }
-.pc:active { transform: scale(.985); }
+.pc { transition: scale var(--d-press) var(--ease); }
+.pc:active { scale: .98; }
 .cat:active, .fl:active, .nav-it:active { transform: scale(.94); }
 
 /* Händlerbereich im Header, auf sehr schmalen Handys nur im Profil */
@@ -1131,8 +1134,8 @@ button, a, [role="button"], .pc-art, .cat, .fl { touch-action: manipulation; }
 .home-more { display: grid; gap: 14px; max-width: var(--max); margin: 8px auto 0; }
 /* P5.1: Bereiche unter dem Falz erst rendern, wenn sie in die Nähe kommen (Kranz + PWA-Karte bleiben sofort) */
 .home-more > :nth-child(n+3) { content-visibility: auto; contain-intrinsic-size: auto 240px; }
-.hm-card { position: relative; display: grid; gap: 4px; text-align: left; padding: 18px; border-radius: var(--r-l); color: var(--ink); background: #fff; border: 1.5px solid var(--line); box-shadow: var(--sh-card, 0 14px 30px -26px rgba(34, 14, 24, .5)); overflow: hidden; isolation: isolate; transition: transform var(--d-btn) var(--ease), box-shadow var(--d-btn) var(--ease); }
-.hm-card:active { transform: scale(.98); }
+.hm-card { position: relative; display: grid; gap: 4px; text-align: left; padding: 18px; border-radius: var(--r-l); color: var(--ink); background: #fff; border: 1.5px solid var(--line); box-shadow: var(--sh-card, 0 14px 30px -26px rgba(34, 14, 24, .5)); overflow: hidden; isolation: isolate; transition: scale var(--d-press) var(--ease), box-shadow var(--d-btn) var(--ease); }
+.hm-card:active { scale: .98; }
 @media (hover: hover) { .hm-card:hover { transform: translateY(-3px); box-shadow: 0 26px 40px -26px rgba(34, 14, 24, .55); } }
 .hm-card .eb { display: flex; align-items: center; gap: 6px; } .hm-card .eb svg { width: 15px; height: 15px; }
 .hm-card .d { font-size: clamp(2.2rem, 1.8rem + 2vw, 3rem); line-height: .95; }
@@ -1181,8 +1184,8 @@ button, a, [role="button"], .pc-art, .cat, .fl { touch-action: manipulation; }
 .hm-h .eb { color: var(--acc); }
 .hm-rail { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(140px, 160px); gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 2px 2px 8px; scrollbar-width: none; overscroll-behavior-x: contain; }
 .hm-rail::-webkit-scrollbar { display: none; }
-.hm-p { display: grid; gap: 4px; text-align: left; scroll-snap-align: start; padding: 8px; border-radius: 22px; background: #fff; border: 1.5px solid var(--line); transition: transform var(--d-btn) var(--ease); }
-.hm-p:active { transform: scale(.96); }
+.hm-p { display: grid; gap: 4px; text-align: left; scroll-snap-align: start; padding: 8px; border-radius: 22px; background: #fff; border: 1.5px solid var(--line); transition: scale var(--d-press) var(--ease); }
+.hm-p:active { scale: .98; }
 .hm-art { display: grid; place-items: center; aspect-ratio: 1; border-radius: var(--r-int); overflow: hidden; }
 .hm-art svg { width: 78%; height: 78%; transition: transform 500ms var(--ease-x); }
 @media (hover: hover) { .hm-p:hover .hm-art svg { transform: rotate(-6deg) scale(1.06); } }
@@ -1324,8 +1327,8 @@ html.rm .xm-fl, html.rm .xm-glow, html.rm .xm-lights i, html.rm .xm-door.today .
 .s-del { width: 34px; min-height: 40px; display: grid; place-items: center; opacity: .55; }
 .s-del svg { width: 13px; height: 13px; }
 .s-cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
-.s-cat { display: grid; justify-items: start; gap: 2px; padding: 12px; border-radius: 18px; background: var(--c); border: 1.5px solid rgba(34, 14, 24, .08); text-align: left; animation: sIn .35s var(--ease) both; animation-delay: calc(var(--i) * 30ms); transition: transform .15s var(--ease); }
-.s-cat:active { transform: scale(.96); }
+.s-cat { display: grid; justify-items: start; gap: 2px; padding: 12px; border-radius: 18px; background: var(--c); border: 1.5px solid rgba(34, 14, 24, .08); text-align: left; animation: sIn .35s var(--ease) both; animation-delay: calc(var(--i) * 30ms); transition: scale var(--d-press) var(--ease); }
+.s-cat:active { scale: .98; }
 .s-cat i svg { width: 30px; height: 30px; }
 .s-cat b { font-size: .9rem; }
 .s-cat small { font-size: .72rem; color: var(--muted); }
@@ -1373,3 +1376,23 @@ html.rm .s-cat, html.rm .s-pc, html.rm .s-top, html.rm .s-row { animation: none;
 .tag-sale { background: var(--cherry); color: #fff; }
 .pc-price s, .pd-price s { margin-left: 5px; font-size: .72em; font-weight: 600; color: var(--muted); }
 .pd-sale { color: var(--cherry) !important; font-weight: 800 !important; }
+
+/* ===== H4 · Bewegung & Mikrointeraktionen =====
+   Pressed: alle Karten scale .98 in --d-press (120 ms) über die eigene Eigenschaft „scale“ – kollidiert nicht mit transform-Animationen.
+   Reveals: Karten unter dem Hero blenden beim Scrollen ein (max. 8 px, nur opacity/translate → Compositor).
+   Mit Scroll-Timeline (animation-timeline: view()) ohne JS; sonst einmalig per IntersectionObserver (.io/.in, 240 ms).
+   „Weniger Bewegung“ (html.rm, System) und schwache Geräte (.q-rm): alles statisch, kein Scale. */
+.promo-ban button { transition: scale var(--d-press) var(--ease); } .promo-ban button:active { scale: .98; }
+@keyframes hmRv { from { opacity: 0; translate: 0 8px; } }
+@supports (animation-timeline: view()) {
+  .home-more > * { animation: hmRv linear both; animation-timeline: view(); animation-range: entry 0% entry 45%; }
+}
+.home-more.io > * { opacity: 0; translate: 0 8px; transition: opacity 240ms var(--ease), translate 240ms var(--ease); }
+.home-more.io > .in { opacity: 1; translate: none; }
+html.rm .home-more > *, html.q-rm .home-more > * { animation: none; opacity: 1; translate: none; transition: none; }
+html.rm :is(.pc, .hm-card, .hm-p, .s-cat, .promo-ban button) { transition: none; scale: none; }
+.home-more.io.hm-now > * { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .home-more > * { animation: none; opacity: 1; translate: none; transition: none; }
+  :is(.pc, .hm-card, .hm-p, .s-cat, .promo-ban button), :is(.pc, .hm-card, .hm-p, .s-cat, .promo-ban button):active { transition: none; scale: none; }
+}

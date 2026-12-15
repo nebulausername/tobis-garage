@@ -117,7 +117,7 @@ const XMAS = (() => {
     if (!was) { kkAdd(pts(n), 'Adventskalender · Tür ' + n, 'bonus', ref(s.y, n)); commit('club'); renderKKNav(); if (typeof renderKK === 'function' && $('#pg-punkte .kk-panel')) renderKK(); }
     btn.classList.add('open'); btn.classList.remove('today'); btn.querySelector('.xm-in').textContent = '+' + pts(n);
     const r = btn.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, was ? 10 : 34);
-    if (!was && S.ui.haptic && navigator.vibrate) navigator.vibrate([10, 40, 14]);
+    if (!was) buzz([10, 40, 14]);
     $('#xmRev').innerHTML = `<div class="xm-rv"><span class="xm-rv-k">${capSVG()}<b>+${pts(n)}</b><small>Kronkorken${was ? ' · schon gutgeschrieben' : ''}</small></span>
       <span class="xm-rv-t"><small>Türchen ${n}${n === 24 ? ' · Frohe Weihnachten!' : n === 6 ? ' · Nikolaus' : ''}</small>${p ? `<b>Tipp: ${esc(p.name)}</b><button type="button" class="link" data-open="${p.id}">Ansehen</button>` : ''}</span></div>`;
   }

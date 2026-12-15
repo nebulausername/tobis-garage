@@ -10,7 +10,7 @@ const Scan = (() => {
   const el = () => $('#bzScan'), isOpen = () => { const e = el(); return !!e && !e.hidden; };
   const camOK = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && window.isSecureContext !== false;
   const CODE = /SD-?\s?(\d{3,5})/i;
-  const hap = (p) => { if (navigator.vibrate && S.ui.haptic) try { navigator.vibrate(p); } catch (e) { /* egal */ } };
+  const hap = buzz;
 
   /* ---------- Worker (jsQR) – vorgeladen, sobald der Scanner aufgeht ---------- */
   function wkInit() {

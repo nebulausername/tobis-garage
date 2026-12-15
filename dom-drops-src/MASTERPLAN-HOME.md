@@ -90,7 +90,7 @@ Reihenfolge nach Nutzen, regelbasiert und im Selbsttest geprüft:
 7. Mix-Teaser, Kronkorken/Bestenliste, „So funktioniert’s“, Standort & Infos.
 **Abnahme:** Selbsttests für die Reihenfolge-Regeln (5 Zustände), keine Vapes in irgendeiner Karte (Test über alle Karten), Klickpfad „reservieren“ ≤ 4 Tipps.
 
-**Stand (erledigt):** Reihenfolge als reine Regel `homeOrder()` (Abholung → bereite Prämie/1 Stempel fehlt → Aktionen → Saison → Kategorien → Nochmal → Stempel-Fortschritt → Neu & beliebt → App → Mix, Kronkorken, So geht’s, Standort), Selbsttest mit 5 Zuständen. Aktionsbanner vom Hero in die Karten verschoben. Kategorien mit Anzahl verfügbarer Produkte, „Nochmal wie letztes Mal“ (Vapes nur nach Altersangabe, ohne Bild), „noch X da“ nur bei Bestand ≤ 5. Reservieren in 4 Tipps (früheste Abholzeit vorausgewählt). Abnahme `ph3.js` 14/14. Details: `PLAN-v4.md` Abschnitt 27.
+**Stand (erledigt):** Reihenfolge als reine Regel `homeOrder()` (Abholung → bereite Prämie/1 Stempel fehlt → Aktionen → Saison → Kategorien → Nochmal → Stempel-Fortschritt → Neu & beliebt → App → Mix, Kronkorken, So geht’s, Standort), Selbsttest mit 5 Zuständen. Aktionsbanner vom Hero in die Karten verschoben. Kategorien mit Anzahl verfügbarer Produkte, „Nochmal wie letztes Mal“ (Vapes nur nach Altersangabe, ohne Bild), „noch X da“ nur bei Bestand ≤ 5. Reservieren in 4 Tipps (früheste Abholzeit vorausgewählt). Abnahme `ph3.js` 16/16 (inkl. Gegenprobe ohne Altersangabe). Details: `PLAN-v4.md` Abschnitt 27.
 
 ### H4 · Bewegung und Mikrointeraktionen
 - **Scroll-gesteuerte Einblendungen** mit `animation-timeline: view()` (Fallback: einmaliges Einblenden per `IntersectionObserver`), höchstens 8 px Weg, 240 ms.
@@ -98,6 +98,8 @@ Reihenfolge nach Nutzen, regelbasiert und im Selbsttest geprüft:
 - **Gedrückt-Zustände** für alle Karten (Skalierung 0,98, 120 ms), optionale Vibration (Schalter vorhanden).
 - **Skelett-Platzhalter** statt Leerstellen für `#homeMore`, in exakt der späteren Größe (kein Layout-Springen, CLS < 0,02).
 - **Abnahme:** Frame-Messung beim Scrollen (Ziel oben), CLS gemessen, alles aus bei „Weniger Bewegung“ (Test).
+
+**Stand (erledigt):** CLS beim Laden war 0,0325 (390 px) bzw. 0,0843 (1440 px) – Ursache: das erste Bild zeigte die App vor dem Start (leeres Logo, fehlende Icons, Ersatzschrift). Jetzt bleibt `#app` bis „bereit“ unsichtbar (nach Schriften, max. 400 ms; Notbremse 2 s) → CLS 0,0000 bei Laden und Scrollen, LCP weiter die Überschrift (~200 ms lokal). Skelett-Platzhalter waren damit nicht nötig: `#homeMore` wird synchron gerendert, es gibt keinen Ladezustand. Reveals per Scroll-Timeline, Fallback IntersectionObserver (240 ms, 8 px); Gedrückt-Zustand überall `scale .98` in 120 ms; View Transition auch von den Rail-Kacheln; Vibration überall über den Haptik-Schalter. Ruckler 50 ms bei 1440 px kam vom Wisch-Hinweis mitten im Scrollen – der wartet jetzt, bis man oben ist. Abnahme `ph4.js` 26/26. Details: `PLAN-v4.md` Abschnitt 28.
 
 ### H5 · Performance-Feinschliff
 - `content-visibility: auto` mit `contain-intrinsic-size` für Abschnitte unterhalb des Hero.

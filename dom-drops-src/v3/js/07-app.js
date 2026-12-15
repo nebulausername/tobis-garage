@@ -64,6 +64,8 @@ function wireBus() {
   ['orders', 'club', 'user', 'favs'].forEach((ev) => on(ev, kkSync));
   ['settings', 'club', 'user', 'orders'].forEach((ev) => on(ev, renderHeroLive));
   ['products', 'stock', 'settings'].forEach((ev) => on(ev, renderHomeMore));
+  /* H4 · Haptik: kurzer Tick beim Antippen einer Karte (nur mit Haptik-Schalter und ohne „Weniger Bewegung“, siehe buzz) */
+  document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('button.hm-card, .hm-p, .s-cat, .promo-ban button, .pc [data-open]')) buzz(6); }, { passive: true });
   /* Touch-Ripple: kurzer Lichtkreis an der Druckstelle */
   document.addEventListener('pointerdown', (e) => {
     if (RM() || e.button > 0) return;
@@ -94,14 +96,15 @@ const Hint = (() => {
   /* Wer noch nie gewischt hat: Peek nach dem Erscheinen, danach höchstens zweimal bei Untätigkeit */
   function idlePeek(ms) {
     clearTimeout(t2); if (S.ui.hintSeen || peeks >= 3) return;
-    t2 = setTimeout(() => { if (Pager.cur() === 0 && !S.ui.hintSeen && Pager.peek()) { peeks++; const h = el(); if (h) { h.classList.remove('demo'); void h.offsetWidth; h.classList.add('demo'); } } idlePeek(7000); }, ms);
+    t2 = setTimeout(() => { const hp = $('.page.p-home'); /* H4: nur oben auf der Startseite – nicht mitten im Lesen/Scrollen (sonst Ruckler beim ersten Malen der Shop-Seite) */
+      if (Pager.cur() === 0 && !S.ui.hintSeen && (!hp || hp.scrollTop < 40) && Pager.peek()) { peeks++; const h = el(); if (h) { h.classList.remove('demo'); void h.offsetWidth; h.classList.add('demo'); } } idlePeek(7000); }, ms);
   }
   function init() {
     const h = el(); if (!h) return;
     h.classList.toggle('compact', !!S.ui.hintSeen);
     clearTimeout(t1);
     t1 = setTimeout(() => { h.classList.add('in'); if (!S.ui.hintSeen && !RM()) h.classList.add('demo'); }, RM() ? 0 : 900);
-    if (!S.ui.hintSeen && !RM()) { idlePeek(3600); ['pointerdown', 'keydown', 'wheel'].forEach((ev) => addEventListener(ev, () => { if (!S.ui.hintSeen) idlePeek(7000); }, { passive: true })); }
+    if (!S.ui.hintSeen && !RM()) { idlePeek(3600); ['pointerdown', 'keydown', 'wheel', 'scroll'].forEach((ev) => addEventListener(ev, () => { if (!S.ui.hintSeen) idlePeek(7000); }, { passive: true, capture: true })); }
   }
   function compact() { clearTimeout(t2); const h = el(); if (h) { h.classList.remove('demo'); h.classList.add('compact'); } }
   return { init, compact };
@@ -620,7 +623,9 @@ function init() {
   initRouter();
   /* Splash sichtbar (Animation läuft im Worker/Compositor): Seiten sofort im Hintergrund vorrendern, sonst nach 1,2 s */
   setTimeout(idleLazy, document.documentElement.classList.contains('spl-on') ? 0 : 1200);
-  requestAnimationFrame(() => requestAnimationFrame(() => { $('#app').classList.add('ready'); (window.__splAfter || ((f) => f()))(() => Hint.init()); if (window.__sdReady) window.__sdReady(); }));
+  /* H4 · CLS: #app ist bis „ready“ unsichtbar (app.css). Erst wenn die eingebetteten Schriften dekodiert sind (max. 400 ms)
+     und die fertig gebaute Seite gelayoutet ist, wird sie gezeigt → kein Sprung von Logo, Icons, Headline und Szene im ersten Frame. */
+  Promise.race([document.fonts ? document.fonts.ready : 0, new Promise((r) => setTimeout(r, 400))]).then(() => requestAnimationFrame(() => requestAnimationFrame(() => { $('#app').classList.add('ready'); (window.__splAfter || ((f) => f()))(() => Hint.init()); if (window.__sdReady) window.__sdReady(); })));
   if (document.readyState === 'complete') ric(PWA.reg); else addEventListener('load', () => ric(PWA.reg), { once: true });
   XMAS.init();
   setTimeout(() => FX.probe(), 1400);

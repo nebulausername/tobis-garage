@@ -226,7 +226,7 @@ function openProduct(id, srcEl) {
   const p = prod(id); if (!p) return;
   PD = { id, qty: 1 };
   const d = $('#dlgProd'), fill = () => { $('#pdKick').textContent = (CATL[p.category] || '') + ' · ' + p.country; $('#pdBody').innerHTML = pdHTML(p); };
-  const art = srcEl && srcEl.closest('.pc') ? srcEl.closest('.pc').querySelector('.pc-art svg') : null;
+  const tile = srcEl && srcEl.closest('.pc, .hm-p'), art = tile ? tile.querySelector('.pc-art svg, .hm-art svg') : null; /* H4: auch Rail-Kacheln der Startseite */
   const canVT = document.startViewTransition && !RM() && art && !d.open;
   if (canVT) {
     art.style.viewTransitionName = 'dd-art';

@@ -186,7 +186,7 @@ const Reward = (() => {
       const f = $('#rwCard .f-prog'); if (f) f.textContent = S.settings.stampsReq + '/' + S.settings.stampsReq;
       A(card, [{ transform: 'none' }, { transform: 'translate3d(0,4px,0) scale(.985)', offset: .35 }, { transform: 'none' }], { duration: 220, easing: 'ease-out', fill: 'none' });
       A($('#rwIn .rwfx-ring'), [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.7)', opacity: 0 }], { duration: 420 });
-      if (S.ui.haptic && navigator.vibrate) { try { navigator.vibrate(14); } catch (e) { /* nicht unterstützt */ } }
+      buzz(14);
     });
     A($('#rwIn .rwfx-wave'), [{ transform: 'translate3d(-130%,0,0) skewX(-18deg)', opacity: 0 }, { opacity: 1, offset: .2 }, { opacity: 1, offset: .8 }, { transform: 'translate3d(130%,0,0) skewX(-18deg)', opacity: 0 }], { duration: 520, delay: 480, easing: 'cubic-bezier(.45,0,.25,1)' });
     /* PHASE 3 · Kartenverwandlung 550–950 ms */

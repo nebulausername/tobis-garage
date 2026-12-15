@@ -142,6 +142,7 @@ Native wirkende, horizontal wischbare Mobile-App „Sömmerda Drinks – Dein Mi
 - Design-System (Phase H1): alle Tokens in einem `:root`-Block, Build bricht bei Markenfarben außerhalb der Tokens ab, Kontrast-Selbsttest; Doku in `dom-drops-src/DESIGN-SYSTEM.md`
 - Startseite H2 „Heute bei uns“: Statuszeile live aus den Öffnungszeiten (geöffnet / schließt bald / öffnet …, nächste Abholung, „Zeiten vorläufig“), Begrüßung mit Stempel-Stand, Szene mit Tiefe (Maus/Finger/Neigung, pausiert außerhalb des Sichtbereichs), einfallende Überschrift; Details in `dom-drops-src/PLAN-v4.md` Abschnitt 26
 - Startseite H3 Kontext-Karten: Reihenfolge nach Nutzen (Abholung mit „Ich bin da“, Prämie/Stempel-Ring, Aktionen, Kategorien mit verfügbarer Anzahl, „Nochmal wie letztes Mal“, Neu & beliebt mit „noch X da“), nie Vapes; Reservieren in 4 Tipps; Details in `dom-drops-src/PLAN-v4.md` Abschnitt 27
+- Startseite H4 Bewegung: CLS 0 (App erst sichtbar, wenn fertig gebaut), Einblenden per Scroll-Timeline mit IntersectionObserver-Fallback, Gedrückt-Zustand 120 ms, View Transition auch aus der Startseiten-Schiene, Vibration nur mit Haptik-Schalter, alles aus bei „Weniger Bewegung“; Details in `dom-drops-src/PLAN-v4.md` Abschnitt 28
 - Winterzauber (Advent bis Februar): Schneefall, Lichterkette, Adventskranz nach Datum, Adventskalender mit Demo-Kronkorken; im Profil abschaltbar
 - Quellen in `dom-drops-src/v3/` (+ `svg.js`, `data.js`, `qr.js`), Build: einmalig `npm install` in `dom-drops-src` (terser, jsqr), dann `node dom-drops-src/build.mjs`
 

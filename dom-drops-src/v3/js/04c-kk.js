@@ -257,6 +257,20 @@ function renderHomeMore() {
   const order = homeOrder({ tk: !!act, rw: v || !stL ? 'ready' : stL === 1 ? 'near' : 'prog', promo: promos.length > 0, again: !!ag, xmas: !!xm, pwa: !!pw });
   el.dataset.order = order.join(' ');
   el.innerHTML = order.map((k) => C[k]()).join('');
+  hmReveal(el);
+}
+
+/* H4 · Scroll-Reveal-Fallback: nur ohne Scroll-Timeline (animation-timeline: view()) – einmalig per IntersectionObserver.
+   Bei „Weniger Bewegung“ oder schwachem Gerät gar nicht. Nach einem Neu-Rendern bleiben schon sichtbare Karten sofort sichtbar (kein erneutes Einblenden). */
+let hmIO = null;
+function hmReveal(el) {
+  const H = document.documentElement;
+  if (RM() || H.classList.contains('q-rm') || !('IntersectionObserver' in window) || (window.CSS && CSS.supports('animation-timeline: view()'))) { el.classList.remove('io'); return; }
+  const root = el.closest('.page'), seen = el.classList.contains('io'), vh = (root || H).getBoundingClientRect().bottom;
+  el.classList.add('io');
+  if (seen) { el.classList.add('hm-now'); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('hm-now'))); } /* schon Sichtbares ohne Überblendung */
+  if (!hmIO) hmIO = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); hmIO.unobserve(e.target); } }), { root, rootMargin: '0px 0px -6% 0px' });
+  [...el.children].forEach((c) => { if (seen && c.getBoundingClientRect().top < vh) c.classList.add('in'); else hmIO.observe(c); });
 }
 
 /* --- Interaktion --- */
