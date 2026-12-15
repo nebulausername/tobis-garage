@@ -628,3 +628,22 @@ Auftrag aus `MASTERPLAN-HOME.md`, Phase H5. Alle Zahlen lokal gemessen (Chromium
 - **Speicher** nach 2 Min Scrollen der Startseite (63 Durchgänge, nach GC): JS-Heap 1,54 → 1,60 MB, DOM-Knoten 8 789 → 8 789, Listener 220 → 220 – kein Leck.
 - **Abnahme `ph5.js`:** Shop-Seite bleibt im Start aus (auch nach Größenänderung), ist nach ≥ 1,5 s vorgewärmt, Wischen danach funktioniert – 390 und 1440 px.
 
+## 30. H6 · Barrierefreiheit und Inhalte
+
+Auftrag aus `MASTERPLAN-HOME.md`, Phase H6. Prüfwerkzeuge nur lokal (axe-core 4 und Lighthouse im Scratchpad, nicht in der App).
+
+- **axe-core** (Tags wcag2a/aa, wcag21a/aa, wcag22aa, best-practice) in Startseite, Shop, Kronkorken, Club, Profil, Produktdetail, Tüte, Suche, „Standort & Infos“ – je 390 und 1440 px. Vorher:
+  - *Label in Name* (WCAG 2.5.3): Logo, Statuszeile, Wisch-Hinweis, „Punkte“, Mitgliedskarte, Produktbild-Knöpfe „Details zu …“ – das `aria-label` wich vom sichtbaren Text ab. Jetzt ergibt sich der Name aus dem sichtbaren Text, Zusätze („– zur Startseite“, „(Kronkorken)“) stehen in `.sr`. Produktbilder in Knöpfen mit eigenem Text sind über `artDeco()` dekorativ (sonst doppelt gelesen). Mitgliedskarte: die verdeckte Seite ist `aria-hidden`.
+  - *Kontrast*: „≈ +39 Kronkorken“ im Produktdetail 1,1 : 1 (der dunkle Hintergrund wurde von `.pd-meta span` überschrieben) → gelb auf dunkel.
+  - *Verschachtelte Bedienelemente*: Favorit-Knopf lag im Dreh-Regler der Dose (`role=slider`) → daneben, gleiche Position.
+  - *Überschriften-Reihenfolge*: „Passt dazu“ in der Tüte h4 → h3.
+  - *Scrollbereich per Tastatur*: Text in „Standort & Infos“ (Desktop) → `tabindex=0`, benannter Bereich.
+  - Nachher: 0 Befunde in allen 18 Läufen.
+- **Struktur:** eine sichtbare `h1` je Ansicht; Startseite jetzt mit `h2` für Abholung, Aktionen, Stöbern, Nochmal, Neu & beliebt, So funktioniert’s (Optik unverändert, Klasse `.eb`). Landmarken: Kopf, Hauptbereich, Navigation, benannte Abschnitte. Live-Regionen: in 5 Minuten ohne Zutun keine einzige Ansage (gemessen mit laufender Uhr).
+- **Fokus:** 3 px, Abstand 3 px. Auf dunklen Flächen war Lila zu schwach (Navigation 2,5–2,7 : 1, Abholkarte/Winterkarte 1,4–1,9 : 1, App-Karte 2,6 : 1) → dort Gelb, in der Navigation innen. Gemessen per Pixelvergleich (Bild mit/ohne Ring) an allen sichtbaren Stopps der Startseite: alle ≥ 3 : 1.
+- **Seitenwechsel per Tastatur:** Kategorie mit Enter öffnete den Shop, der Fokus fiel aber auf `body` (die Startseite wird inert). Jetzt springt er auf die Überschrift der neuen Seite.
+- **Texte:** Fehlermeldungen nennen den nächsten Schritt, z. B. „Das Foto ist zu groß. Wähl eins unter 15 MB.“, „Das Mikrofon ist gesperrt. Erlaube es in den Browser-Einstellungen oder tipp deine Suche ein.“, „Kein Tausch passt ins Budget. Erhöhe das Budget oder fixiere weniger Teile.“; Reservieren unterscheidet jetzt vergriffene Prämie, fehlendes Produkt und sonstige Fehler. Storno-Fehler sagt korrekt, dass die Abholung schon abgeschlossen oder storniert ist.
+- **Tastatur-Abnahme `ph6.js`** (390 und 1440 px): Tab läuft einmal ganz durch (Skip-Link → Kopf → Hero → Karten → Navigation) und zurück, keine Falle, nie Fokus in Verborgenem, Karten in Lesereihenfolge, alle sichtbaren Bedienelemente erreichbar, Ring ≥ 3 px und ≥ 3 : 1, Shift+Tab, Statuszeile → Dialog (Fokus bleibt im Dialog bzw. Browserleiste, Escape gibt ihn an die Statuszeile zurück), Kategorie per Enter mit Fokus auf der Shop-Überschrift, axe 0, genau eine h1 – 29/29. Gegenprobe mit dem Stand vor H6: 23/29.
+- **Bildvergleich** (45 Bilder, „Weniger Bewegung“): nur das Produktdetail auf dem Handy weicht ab (1,1 %) – der lesbare Kronkorken-Hinweis.
+- **Nicht gemacht:** Test mit echten Screenreadern (VoiceOver, TalkBack, NVDA) – geprüft ist nur der Accessibility-Baum in Chromium.
+

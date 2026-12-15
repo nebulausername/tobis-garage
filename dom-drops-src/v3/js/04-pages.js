@@ -25,7 +25,6 @@ function renderHeroLive() {
   const sub = u ? 'Hey ' + first(u.name) + ' – ' + (openVoucher() || !left ? 'dein Gratis-Snack wartet auf dich.' : `noch ${left} Stempel bis zum Gratis-Snack.`) : 'Drinks & Snacks aus aller Welt. Abholen in Sömmerda.';
   const sig = [s.st, s.txt, s.pk && s.pk.txt, sub].join('|'); if (sig === heroSig) return; heroSig = sig;
   el.dataset.st = s.st; $('#homeStatT').textContent = s.txt; $('#homeStatP').textContent = s.pk ? s.pk.txt : '';
-  el.setAttribute('aria-label', s.txt + (s.pk ? ' · ' + s.pk.txt : '') + ' – Standort und Infos');
   const p = $('#homeSub'); p.textContent = sub; p.classList.toggle('hi', !!u);
 }
 function renderSticker() { $('#sceneSticker').innerHTML = stickerSVG(S.settings.pct, S.settings.threshold); }
@@ -152,7 +151,7 @@ function card(p, i) {
   return `<article class="pc${q ? ' inbag' : ''}${out ? ' out' : ''}" data-id="${p.id}" style="--bg:${p.color};--i:${Math.min(i, 14)}">
     <div class="pc-tags">${p.adult ? '<span class="tag tag-18">18+</span>' : ''}${p.promo ? `<span class="tag tag-sale">−${p.promo.pct} %</span>` : ''}${p.isNew ? '<span class="tag tag-new">Neu</span>' : ''}${out ? '<span class="tag tag-out">Ausverkauft</span>' : av < 5 ? '<span class="tag tag-low">Nur noch ' + av + '</span>' : ''}</div>
     <button class="pc-fav" type="button" data-fav="${p.id}" aria-pressed="${fav}" aria-label="${nm} als Favorit merken">${ICON.heart}</button>
-    <button class="pc-art" type="button" data-open="${p.id}" aria-label="Details zu ${nm}">${ART.product(p)}</button>
+    <button class="pc-art" type="button" data-open="${p.id}"><span class="sr">Details zu ${nm}</span>${artDeco(p)}</button>
     <div class="pc-body">
       <span class="pc-meta">${esc(p.country)} · ${esc(p.weight)}</span>
       <h3 class="pc-name"><button type="button" data-open="${p.id}">${nm}</button></h3>
@@ -204,10 +203,11 @@ function renderFilter() {
 /* ---------- Produktdetail mit Shared-Element-Übergang ---------- */
 let PD = { id: null, qty: 1 };
 function related(p) { return (p.adult ? adultLive() : shopLive()).filter((x) => x.id !== p.id && avail(x.id) > 0).map((x) => [x, (x.category === p.category ? 2 : 0) + (x.tags || []).filter((t) => (p.tags || []).includes(t)).length + (x.country === p.country ? 1 : 0)]).sort((a, b) => b[1] - a[1]).slice(0, 3).map((x) => x[0]); }
+/* H6: Favorit sitzt neben (nicht in) der drehbaren Dose (role=slider) – keine verschachtelten Bedienelemente */
 function pdHTML(p) {
   const isCan = p.illustration.type === 'can', av = avail(p.id);
   return `<div class="pd">
-    <div class="pd-stage${isCan ? ' spin' : ''}" style="--bg:${p.color}" ${isCan ? 'tabindex="0" role="slider" aria-label="Dose drehen" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0"' : ''}>${ART.product(p)}${isCan ? '<span class="pd-hint">' + ICON.rotate + 'Zum Drehen wischen</span>' : ''}<button class="pd-fav" type="button" data-fav="${p.id}" aria-pressed="${S.favs.includes(p.id)}" aria-label="${esc(p.name)} als Favorit merken">${ICON.heart}</button></div>
+    <div class="pd-sw"><div class="pd-stage${isCan ? ' spin' : ''}" style="--bg:${p.color}" ${isCan ? 'tabindex="0" role="slider" aria-label="Dose drehen" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0"' : ''}>${ART.product(p)}${isCan ? '<span class="pd-hint">' + ICON.rotate + 'Zum Drehen wischen</span>' : ''}</div><button class="pd-fav" type="button" data-fav="${p.id}" aria-pressed="${S.favs.includes(p.id)}" aria-label="${esc(p.name)} als Favorit merken">${ICON.heart}</button></div>
     <div class="pd-info">
       <h2 id="pdTitle">${esc(p.name)}</h2>
       <div class="pd-meta"><span>Herkunft: ${esc(p.country)}</span><span>${esc(p.flavor || '')}</span><span>Inhalt: ${esc(p.weight)}</span>${p.isNew ? '<span>Neu</span>' : ''}${p.adult ? '' : `<span class="pd-kk" title="10 Kronkorken pro Euro auf den rabattierten Warenwert, ohne Pfand">${capSVG()}≈ +${Math.floor(p.priceInCents * KK_PER_EURO / 100)} Kronkorken</span>`}</div>
@@ -336,12 +336,12 @@ function mixEdit(kind, i) {
   const asLines = (arr) => arr.map((x) => { const p = prod(x.id); return { qty: x.qty, price: p.priceInCents, dep: p.depositInCents }; });
   if (kind === 'rm') MX.lines.splice(i, 1);
   else if (kind === 'lock') l.lock = !l.lock;
-  else if (kind === 'inc') { const t = MX.lines.slice(); t[i] = Object.assign({}, l, { qty: l.qty + 1 }); if (!fits(asLines(t))) return toast('Das sprengt dein Budget von ' + eur(MX.budget) + '.', 'info'); if (avail(l.id) - qtyOf(l.id) <= l.qty) return toast('Nicht mehr verfügbar.', 'info'); l.qty++; }
+  else if (kind === 'inc') { const t = MX.lines.slice(); t[i] = Object.assign({}, l, { qty: l.qty + 1 }); if (!fits(asLines(t))) return toast('Das sprengt dein Budget von ' + eur(MX.budget) + '.', 'info'); if (avail(l.id) - qtyOf(l.id) <= l.qty) return toast('Davon ist gerade nichts mehr da. Tausch das Teil gegen ein anderes.', 'info'); l.qty++; }
   else if (kind === 'dec') { if (l.qty > 1) l.qty--; else MX.lines.splice(i, 1); }
   else if (kind === 'swap') {
     const cur = prod(l.id), used = new Set(MX.lines.map((x) => x.id));
     const cands = mixPool(used).filter((p) => { const t = MX.lines.slice(); t[i] = { id: p.id, qty: 1 }; return fits(asLines(t)); }).sort((a, b) => Math.abs(a.priceInCents - cur.priceInCents) - Math.abs(b.priceInCents - cur.priceInCents));
-    if (!cands.length) return toast('Kein passender Tausch im Budget.', 'info');
+    if (!cands.length) return toast('Kein Tausch passt ins Budget. Erhöhe das Budget oder fixiere weniger Teile.', 'info');
     const pick = cands[Math.floor(Math.random() * Math.min(3, cands.length))];
     MX.lines[i] = { id: pick.id, qty: 1, lock: false };
   }
@@ -383,7 +383,7 @@ async function shareMix() {
   try {
     if (navigator.share) { await navigator.share({ title: MX.name, text }); return; }
     await navigator.clipboard.writeText(text); toast('Mix kopiert – jetzt einfügen und teilen.', 'save');
-  } catch (e) { if (e && e.name === 'AbortError') return; toast('Teilen nicht möglich.', 'info'); }
+  } catch (e) { if (e && e.name === 'AbortError') return; toast('Teilen klappt hier nicht. Mach einen Screenshot von deinem Mix und schick ihn so.', 'info'); }
 }
 function renderSaved() {
   const card = $('#mxSavedCard'); card.hidden = !S.mixes.length;
@@ -452,7 +452,8 @@ function tiltCard() {
   c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
   /* Wischt der Finger zur Nachbarseite, gibt die Karte die Geste ab */
   on('drag', end);
-  const flip = () => { c.classList.toggle('flip'); c.setAttribute('aria-label', c.classList.contains('flip') ? 'Mitgliedskarte Rückseite – zum Umdrehen tippen' : 'Mitgliedskarte Vorderseite – zum Umdrehen tippen'); };
+  /* H6: Name = sichtbarer Text der gezeigten Seite (Label in Name, WCAG 2.5.3); die verdeckte Seite ist aria-hidden */
+  const flip = () => { const b = c.classList.toggle('flip'); $('#mcFront').toggleAttribute('aria-hidden', b); $('#mcBack').toggleAttribute('aria-hidden', !b); };
   c.addEventListener('click', flip);
   c.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
 }
@@ -504,14 +505,14 @@ function renderAvSheet() {
     <p class="avs-note">${ICON.lock}Dein Bild bleibt nur in diesem Browser. Es wird nirgends hochgeladen.</p>`;
 }
 function avFromFile(f) {
-  if (!f || !/^image\//.test(f.type)) { toast('Bitte ein Bild wählen.', 'info'); return; }
-  if (f.size > 15e6) { toast('Das Bild ist zu groß (max. 15 MB).', 'info'); return; }
+  if (!f || !/^image\//.test(f.type)) { toast('Wähl ein Foto (JPG, PNG oder WebP).', 'info'); return; }
+  if (f.size > 15e6) { toast('Das Foto ist zu groß. Wähl eins unter 15 MB.', 'info'); return; }
   const r = new FileReader();
   r.onload = () => { const img = new Image(); img.onload = () => {
     const S2 = 320, c = document.createElement('canvas'); c.width = c.height = S2; const x = c.getContext('2d'), m = Math.min(img.width, img.height);
     x.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, S2, S2);
     setAv({ t: 'img', src: c.toDataURL('image/jpeg', .84) }); toast('Profilbild gespeichert', 'check');
-  }; img.onerror = () => toast('Dieses Bild kann ich nicht lesen.', 'info'); img.src = r.result; };
+  }; img.onerror = () => toast('Dieses Bild lässt sich nicht öffnen. Nimm ein JPG-, PNG- oder WebP-Foto.', 'info'); img.src = r.result; };
   r.readAsDataURL(f);
 }
 /* Smart-Picks · persönliche Empfehlungen, lokal aus Favoriten und Bestellungen berechnet */
@@ -555,7 +556,7 @@ function renderMe() {
       <div style="display:grid;gap:14px;align-content:start">
         <section class="card" aria-labelledby="hTk"><h2 id="hTk">Aktive Abholung ${act ? '<span class="status-pill s-' + act.status + '">' + STATUS[act.status] + '</span>' : ''}</h2>${act ? tkHTML(act) : `<div class="emp">Gerade keine offene Abholung.<button class="btn btn-sm btn-p" type="button" data-go="shop">Tüte packen</button></div>`}</section>
         <section class="card spk" aria-labelledby="hSp"><h2 id="hSp"><span class="sp-k">${ICON.sparkle}Smart-Picks für dich</span><small>lokal berechnet</small></h2>
-          ${picks.length ? `<div class="sp-list">${picks.map(({ p, why }) => `<div class="sp-i"><button type="button" class="sp-art" data-open="${p.id}" style="background:${p.color}" aria-label="${esc(p.name)} ansehen">${ART.product(p, { plain: true })}</button><span><small>${esc(why)}</small><b>${esc(p.name)}</b><em>${eur(p.priceInCents)}</em></span><button class="sp-add" type="button" data-add="${p.id}" aria-label="${esc(p.name)} in die Tüte">${ICON.plus}</button></div>`).join('')}</div>` : '<div class="emp">Markiere Favoriten im Shop, dann lernen die Smart-Picks deinen Geschmack.</div>'}
+          ${picks.length ? `<div class="sp-list">${picks.map(({ p, why }) => `<div class="sp-i"><button type="button" class="sp-art" data-open="${p.id}" style="background:${p.color}"><span class="sr">${esc(p.name)} ansehen</span>${artDeco(p, { plain: true })}</button><span><small>${esc(why)}</small><b>${esc(p.name)}</b><em>${eur(p.priceInCents)}</em></span><button class="sp-add" type="button" data-add="${p.id}" aria-label="${esc(p.name)} in die Tüte">${ICON.plus}</button></div>`).join('')}</div>` : '<div class="emp">Markiere Favoriten im Shop, dann lernen die Smart-Picks deinen Geschmack.</div>'}
           <p class="sp-note">Aus deinen Favoriten und Bestellungen in diesem Browser berechnet. Keine Daten verlassen dein Gerät.</p></section>
         <section class="card" aria-labelledby="hOrd"><h2 id="hOrd">Bestellungen <span>${mine.length}</span></h2>${mine.length ? mine.slice(0, 6).map((o) => `<div class="ord"><div class="ord-h"><b>${esc(o.code)}</b><span class="status-pill s-${o.status}">${STATUS[o.status]}</span></div><div class="ord-h"><span class="ord-th">${o.lines.slice(0, 5).map((l) => { const p = prod(l.id) || base(l.id); return p ? `<span>${ART.product(p, { plain: true })}</span>` : ''; }).join('')}</span><b>${eur(o.totals.total)}</b></div><small>${esc(o.pickup.label)} · ${o.totals.items} Artikel${o.stamp ? ' · Stempel erhalten' : ''}</small><div class="ord-act"><button class="btn btn-sm" type="button" data-ticket="${o.id}">${ICON.eye}Ansehen</button>${o.status === 'done' || o.status === 'cancelled' ? `<button class="btn btn-sm" type="button" data-reorder="${o.id}">${ICON.refresh}Erneut bestellen</button>` : ''}</div></div>`).join('') : '<div class="emp">Noch keine Bestellungen.</div>'}</section>
       </div>

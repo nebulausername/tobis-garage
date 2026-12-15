@@ -1209,13 +1209,13 @@ button, a, [role="button"], .pc-art, .cat, .fl { touch-action: manipulation; }
 .tk-ntf time { font-variant-numeric: tabular-nums; color: var(--yellow); }
 
 /* ===== v4 Phase 4: Kunden-App ===== */
-.pd-kk { display: inline-flex; align-items: center; gap: 5px; background: var(--ink); color: var(--yellow) !important; }
+.pd-meta .pd-kk { display: inline-flex; align-items: center; gap: 5px; background: var(--ink); color: var(--yellow) !important; } /* H6: Hintergrund wurde von .pd-meta span überschrieben → 1,1 : 1 */
 .pd-kk svg { width: 15px; height: 15px; }
 .kk-pv { display: flex; align-items: center; gap: 10px; margin: 12px 0 0; padding: 10px 12px; border-radius: 14px; background: var(--ink); color: var(--cream); font-size: .86rem; font-weight: 600; }
 .kk-pv svg { width: 22px; height: 22px; flex: none; }
 .kk-pv b { color: var(--yellow); }
 .pair { margin-top: 14px; display: grid; gap: 8px; }
-.pair h4 { font-size: .9rem; font-weight: 800; }
+.pair h3 { font-size: .9rem; font-weight: 800; }
 .pair-i { display: grid; grid-template-columns: 52px 1fr auto; gap: 10px; align-items: center; padding: 8px; border-radius: var(--r-int); background: var(--cream-2); border: 1.5px solid var(--line); }
 .pair-i .li-art { width: 52px; height: 52px; border-radius: var(--r-s); display: grid; place-items: center; overflow: hidden; }
 .pair-i b { display: block; font-size: .9rem; line-height: 1.2; }

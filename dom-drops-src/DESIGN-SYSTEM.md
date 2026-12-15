@@ -87,6 +87,12 @@ Bewegung im Hero (H2): Wörter der Überschrift `wIn` mit `--spring` (420 ms, Ve
 
 Lücken, die H3–H4 schließen sollen: Hover und gedrückt bei Chip und Karte, ein gemeinsamer „lädt“-Zustand für Knöpfe (`aria-busy`).
 
+### Fokus und Barrierefreiheit (H6)
+- Fokusring: `:focus-visible` 3 px, Abstand 3 px, Farbe `--focus` (Standard `--purple`). Für Elemente **in** dunklen Flächen (`.nav`, `.hm-tk`, `.hm-kk`, `.xm-card`, `.pwa-card`) wird `--focus` Gelb; in der Navigation sitzt der Ring innen (−3 px), weil er außen über den Rand der Leiste ragt. Ziel: ≥ 3 : 1 gegen den Untergrund, gemessen per Pixel in `ph6.js`.
+- Name = sichtbarer Text (WCAG 2.5.3): kein `aria-label`, das vom sichtbaren Text abweicht. Zusätze nur als `<span class="sr">…</span>`. Produktbilder in Knöpfen mit eigenem Text über `artDeco()` (SVG `aria-hidden`), sonst wird der Name doppelt gelesen.
+- Überschriften: eine `h1` je Ansicht; Abschnitte der Startseite `h2` (Klasse `.eb` bleibt); keine Ebene überspringen.
+- Fehlermeldungen sagen, was zu tun ist („Wähl eins unter 15 MB.“), nicht nur, was schiefging.
+
 ## In H1 entfernt (nirgends mehr benutzt)
 
 Geprüft gegen `body.html` und alle JS-Dateien (auch zusammengesetzte Klassennamen):

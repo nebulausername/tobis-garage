@@ -132,6 +132,8 @@ function fly(src, p) {
   an.onfinish = end; an.oncancel = end;
 }
 /* Haptik: nur wenn in „Mein Bereich“ eingeschaltet und das Gerät es kann (Android) */
+/* H6: Produktbild als reine Deko (z. B. in Knöpfen, deren Name schon im Text steht) – sonst liest der Screenreader den Namen doppelt */
+const artDeco = (p, o) => ART.product(p, o).replace(/ role="img" aria-label="[^"]*"/, ' aria-hidden="true"');
 function buzz(p) { if (!S.ui.haptic || RM() || !navigator.vibrate) return; try { navigator.vibrate(p); } catch (e) { /* nicht unterstützt */ } }
 function bump() { buzz(12); const el = $('#btnBag'); if (!el || RM()) return; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
 function sparks(host, n = 7) {
@@ -287,6 +289,9 @@ const Pager = (() => {
     if (push && location.hash !== h) history.pushState({ p: i }, '', h);
     else if (!push && location.hash !== h && location.hash !== '#admin') history.replaceState({ p: i }, '', h);
     if (changed) { if (viaGesture) buzz(8); S.ui.page = i; save(); emit('page'); document.title = PAGE_L[i] + ' · Sömmerda Drinks'; }
+    /* H6: lag der Fokus in der alten Seite (z. B. Kategorie per Enter), springt er auf die Überschrift der neuen –
+       sonst landet er auf <body>, wenn die alte Seite gleich inert wird. Fokus in Kopf/Navigation bleibt, wo er ist. */
+    if (changed) { const a = document.activeElement, old = a && a.closest && a.closest('.page'); if (old && old !== P) { const h = P.querySelector('.pg-h, h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } } }
     settleJobs(i);
   }
   /* Gedämpfte Feder (ζ = 0,8 → Überschwingen ≈ 1,5 %), Startgeschwindigkeit = Wurf in Seiten/s */
@@ -584,7 +589,7 @@ function voiceSearch() {
   if (SR.rec) { SR.rec.stop(); return; }
   const r = new Rc(); r.lang = 'de-DE'; r.interimResults = true; r.maxAlternatives = 1; SR.rec = r; b.classList.add('on'); b.setAttribute('aria-pressed', 'true');
   r.onresult = (e) => { $('#sq').value = [...e.results].map((x) => x[0].transcript).join(' '); renderSearch(); };
-  r.onerror = (e) => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') toast('Mikrofon ist im Browser nicht freigegeben.', 'info'); else if (e.error !== 'aborted' && e.error !== 'no-speech') toast('Spracheingabe gerade nicht möglich.', 'info'); };
+  r.onerror = (e) => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') toast('Das Mikrofon ist gesperrt. Erlaube es in den Browser-Einstellungen oder tipp deine Suche ein.', 'info'); else if (e.error !== 'aborted' && e.error !== 'no-speech') toast('Spracheingabe klappt gerade nicht. Tipp deine Suche einfach ein.', 'info'); };
   r.onend = () => { SR.rec = null; b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); };
   try { r.start(); } catch (x) { r.onend(); }
 }

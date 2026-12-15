@@ -357,7 +357,8 @@ dialog.auth[open] { display: grid; place-items: center; }
   @keyframes sideOut { to { transform: translate3d(105%, 0, 0); } }
   .steps { padding: 0 28px 14px; }
   .pd { grid-template-columns: 1.05fr 1fr; gap: 28px; align-items: start; }
-  .pd-stage { aspect-ratio: 1 / 1.08; position: sticky; top: 0; }
+  .pd-stage { aspect-ratio: 1 / 1.08; }
+  .pd-sw { position: sticky; top: 0; }
   .cfm { width: min(520px, calc(100% - 48px)); }
   .srch { width: min(640px, calc(100% - 48px)); inset: 8vh 0 auto; }
   .auth-shell { width: min(1000px, calc(100% - 3rem)); height: min(720px, calc(100% - 3rem)); flex-direction: row; border-radius: 32px; border: 2px solid var(--ink); box-shadow: 0 10px 0 var(--ink), 0 60px 120px -40px rgba(34, 14, 24, .7); }
@@ -390,6 +391,7 @@ dialog.auth[open] { display: grid; place-items: center; }
 .pd-info, .pd-buy .btn { min-width: 0; }
 .pd-buy .btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 380px) { .pd-buy { flex-wrap: wrap; } .pd-buy .btn { flex-basis: 100%; order: 3; } }
-.pd-stage .pd-fav { position: absolute; top: 12px; right: 12px; width: 48px; height: 48px; z-index: 2; }
+.pd-sw { position: relative; min-width: 0; }
+.pd-sw > .pd-fav { position: absolute; top: 12px; right: 12px; width: 48px; height: 48px; z-index: 2; }
 .pd-buy .btn { padding-inline: .9rem; gap: .45rem; font-size: .95rem; }
 .pd-buy .qty button { width: 42px; }

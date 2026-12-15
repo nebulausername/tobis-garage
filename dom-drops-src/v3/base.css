@@ -49,7 +49,7 @@ button { cursor: pointer; background: none; border: 0; padding: 0; -webkit-tap-h
 a { color: inherit; -webkit-tap-highlight-color: transparent; }
 h1, h2, h3, h4, p { margin: 0; }
 ul, ol { margin: 0; padding: 0; list-style: none; }
-:focus-visible { outline: 3px solid var(--purple); outline-offset: 3px; border-radius: var(--r-sm); }
+:focus-visible { outline: 3px solid var(--focus, var(--purple)); outline-offset: 3px; border-radius: var(--r-sm); }
 ::selection { background: var(--yellow); color: var(--ink); }
 [hidden] { display: none !important; }
 .sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -73,4 +73,7 @@ body { font-feature-settings: 'cv11', 'ss01'; font-optical-sizing: auto; }
 h1, h2, h3, h4, .d, .pg-h, .bz-h h2 { text-wrap: balance; }
 p, small, li { text-wrap: pretty; }
 .price, b, strong { font-variant-numeric: tabular-nums; }
-:focus-visible { outline-color: var(--purple); }
+:focus-visible { outline-color: var(--focus, var(--purple)); }
+/* H6: auf dunklen Flächen ist Lila zu schwach (gemessen 1,4–2,7 : 1) → Gelb für Elemente IN diesen Flächen; die Flächen selbst (Ring außen auf hellem Grund) bleiben Lila */
+:is(.nav, .hm-tk, .hm-kk, .xm-card, .pwa-card) :focus-visible { --focus: var(--yellow); }
+.nav :focus-visible { outline-offset: -3px; } /* Ring innen: außen ragte er über den Rand der Leiste auf hellen Inhalt */

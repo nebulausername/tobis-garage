@@ -228,7 +228,7 @@ const Reward = (() => {
   }
   function confirmPick() {
     if (!pick) return; const p = prod(pick);
-    if (S.reward !== pick) { if (!chooseReward(pick)) { toast('Diese Prämie ist gerade nicht verfügbar.', 'info'); renderPicker(); return; } }
+    if (S.reward !== pick) { if (!chooseReward(pick)) { toast('Diese Prämie ist gerade vergriffen. Wähl eine andere.', 'info'); renderPicker(); return; } }
     closeDlg($('#dlgRw'), () => { bump(); toast(p.name + ' ist gratis in deiner Tüte.', 'gift', { label: 'Zur Tüte', fn: () => openCart(1) }); });
   }
   function wire() {

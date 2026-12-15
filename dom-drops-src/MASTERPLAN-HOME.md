@@ -115,6 +115,8 @@ Reihenfolge nach Nutzen, regelbasiert und im Selbsttest geprüft:
 - Texte: kurz, aktiv, ohne Fachwörter; Fehlermeldungen sagen, was zu tun ist.
 - **Abnahme:** Lighthouse A11y 100, axe-core ohne Befunde (lokal als Test-Abhängigkeit, nicht in der App), Tastatur-Test in Playwright.
 
+**Stand (erledigt):** axe-core 4 (WCAG 2.0–2.2 A/AA + Best Practice) in 9 Ansichten × 2 Breiten: vorher 4 Regeln (Label-in-Name an Logo, Statuszeile, Wisch-Hinweis, Punkte-Knopf, Mitgliedskarte, Produktbild-Knöpfen; Kronkorken-Hinweis 1,1 : 1; Favorit im Dreh-Regler verschachtelt; Überschrift h2 → h4 in der Tüte; Standort-Text per Tastatur nicht scrollbar) → 0. Lighthouse A11y 100 (vorher auch 100, aber mit offener Label-in-Name-Prüfung). Startseite mit `h2` je Abschnitt. Fokusring auf dunklen Flächen gelb (vorher 1,4–2,7 : 1, gemessen per Pixel), Fokus folgt beim Seitenwechsel auf die neue Überschrift. Fehlermeldungen mit nächstem Schritt. Tastatur-Abnahme `ph6.js` 29/29 (Stand vor H6: 23/29). Details: `PLAN-v4.md` Abschnitt 30.
+
 ### H7 · Abnahme und Bericht
 - Screenshot-Set 390 × 844, 768 × 1024, 1440 × 900, hell, „Weniger Bewegung“.
 - Usability-Test mit 5 Personen und 5 Aufgaben (Produkt finden, reservieren, Abholcode zeigen, Stempel-Stand ablesen, Öffnungszeit ablesen), Protokoll mit Zeiten und Problemen.

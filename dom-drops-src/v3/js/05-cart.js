@@ -52,7 +52,7 @@ function pairUp(L, n = 2) {
 }
 function pairHTML(L) {
   const P = pairUp(L); if (!P.length) return '';
-  return `<section class="pair" aria-label="Passt dazu"><h4>Passt dazu</h4>${P.map(({ p, why }) => `<div class="pair-i"><button type="button" class="li-art" data-open="${p.id}" style="background:${p.color}" aria-label="${esc(p.name)} ansehen">${ART.product(p, { plain: true })}</button><span><b>${esc(p.name)}</b><small>${esc(why)} · ${eur(p.priceInCents)}</small></span><button class="btn btn-sm btn-y" type="button" data-add="${p.id}" aria-label="${esc(p.name)} in die Tüte">${ICON.plus}</button></div>`).join('')}</section>`;
+  return `<section class="pair" aria-label="Passt dazu"><h3>Passt dazu</h3>${P.map(({ p, why }) => `<div class="pair-i"><button type="button" class="li-art" data-open="${p.id}" style="background:${p.color}"><span class="sr">${esc(p.name)} ansehen</span>${artDeco(p, { plain: true })}</button><span><b>${esc(p.name)}</b><small>${esc(why)} · ${eur(p.priceInCents)}</small></span><button class="btn btn-sm btn-y" type="button" data-add="${p.id}" aria-label="${esc(p.name)} in die Tüte">${ICON.plus}</button></div>`).join('')}</section>`;
 }
 function renderCart() {
   const dlg = $('#dlgCart'); if (!dlg) return;
@@ -140,7 +140,7 @@ function doReserve(btn) {
       renderCart(); celebrate('order', btn);
     } catch (e) {
       const m = String(e.message);
-      const why = m === 'slot' ? 'Dieses Zeitfenster ist inzwischen vorbei. Bitte wähle ein neues.' : m.startsWith('stock') ? 'Ein Produkt ist nicht mehr in der gewünschten Menge verfügbar – die Tüte wurde angepasst.' : m === 'empty' ? 'Deine Tüte ist leer.' : 'Reservierung nicht möglich.';
+      const why = m === 'slot' ? 'Dieses Zeitfenster ist inzwischen vorbei. Bitte wähle ein neues.' : m.startsWith('stock') ? 'Ein Produkt ist nicht mehr in der gewünschten Menge verfügbar – die Tüte wurde angepasst.' : m === 'empty' ? 'Deine Tüte ist leer.' : m === 'voucher' ? 'Die gewählte Prämie ist gerade weg. Wähl eine andere oder reservier ohne.' : m.startsWith('inactive') ? 'Ein Produkt gibt es gerade nicht. Nimm es aus der Tüte und reservier erneut.' : 'Reservieren hat nicht geklappt. Prüf deine Tüte und versuch es noch einmal.';
       if (m.startsWith('stock')) { const id = m.split(':')[1]; setQty(id, avail(id)); }
       CO.busy = false; btn.classList.remove('busy'); btn.disabled = false;
       if (m === 'slot') { CO.step = 2; CO.time = null; renderCart(); }
@@ -153,7 +153,7 @@ async function customerCancel(id) {
   const k = await confirmDlg({ title: 'Abholung stornieren?', html: `<p>${esc(o.code)} wird storniert, die reservierten Produkte gehen zurück ins Regal.</p>`, actions: [{ k: 'yes', label: 'Ja, stornieren', cls: 'btn-p' }, { k: 'no', label: 'Behalten', cls: 'btn-g' }] });
   if (k !== 'yes') return;
   const r = setStatus(id, 'cancelled', o.name + ' (Kunde)');
-  if (r.ok) { commit('orders', 'cart'); toast('Abholung ' + o.code + ' storniert.', 'info'); } else toast('Diese Bestellung kann nicht mehr storniert werden.', 'info');
+  if (r.ok) { commit('orders', 'cart'); toast('Abholung ' + o.code + ' storniert.', 'info'); } else toast('Diese Abholung ist schon abgeschlossen oder storniert – da ist nichts mehr zu tun.', 'info');
 }
 
 /* ---------- Favoriten ---------- */
@@ -282,7 +282,7 @@ async function doReg(e) {
   e.preventDefault(); const err = $('#rgErr'), b = e.target.querySelector('[type=submit]'); err.textContent = '';
   const name = $('#rgName').value.trim(), mail = $('#rgMail').value.trim().toLowerCase(), tel = $('#rgTel').value.trim(), pw = $('#rgPw').value;
   if (name.length < 2) return fail(err, b, 'Bitte deinen Namen eingeben.', $('#rgName'));
-  if (!MAIL.test(mail)) return fail(err, b, 'Bitte eine gültige E-Mail-Adresse eingeben.', $('#rgMail'));
+  if (!MAIL.test(mail)) return fail(err, b, 'Prüf deine E-Mail-Adresse (z. B. name@beispiel.de).', $('#rgMail'));
   if (tel && !/^\+?[0-9][0-9 ()/.-]{5,19}$/.test(tel)) return fail(err, b, 'Die Handynummer sieht nicht gültig aus (z. B. +49 151 2345678).', $('#rgTel'));
   if (pw.length < 8) return fail(err, b, 'Das Passwort braucht mindestens 8 Zeichen.', $('#rgPw'));
   if (!$('#rgPriv').checked) return fail(err, b, 'Bitte bestätige den Demo-Hinweis.', $('#rgPriv'));
