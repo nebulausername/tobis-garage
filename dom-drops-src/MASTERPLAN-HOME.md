@@ -122,6 +122,8 @@ Reihenfolge nach Nutzen, regelbasiert und im Selbsttest geprüft:
 - Usability-Test mit 5 Personen und 5 Aufgaben (Produkt finden, reservieren, Abholcode zeigen, Stempel-Stand ablesen, Öffnungszeit ablesen), Protokoll mit Zeiten und Problemen.
 - Bericht in `PLAN-v4.md`: was umgesetzt, was gemessen, was offen.
 
+**Stand (Abnahme erledigt, Usability-Test offen):** Screenshot-Set 390/768/1440 px, hell, „Weniger Bewegung“ in `abnahme/h7/`. Automatischer Pfad-Check der 5 Aufgaben 22/22: Produkt finden 2 Tipps und Eingabe, Reservieren 5 Tipps ab Detailseite, Abholcode 1 Tipp, Öffnungszeit und Stempel ohne Tipp. Ohne Anmeldung liegt der Stempel-Stand aber 926–1141 px tief. Der Usability-Test mit 5 Personen ist vorbereitet (`abnahme/USABILITY-TEST.md`), aber noch nicht durchgeführt. Nicht erreicht: Lighthouse mobil 69 statt ≥ 95, TBT 187 statt < 150 ms. Bilanz und offene Punkte: `PLAN-v4.md` Abschnitt 31.
+
 ## Lieferformat je Phase
 
 1. Kurzplan (was, warum, Risiken) – max. 10 Zeilen.

@@ -647,3 +647,56 @@ Auftrag aus `MASTERPLAN-HOME.md`, Phase H6. Prüfwerkzeuge nur lokal (axe-core 4
 - **Bildvergleich** (45 Bilder, „Weniger Bewegung“): nur das Produktdetail auf dem Handy weicht ab (1,1 %) – der lesbare Kronkorken-Hinweis.
 - **Nicht gemacht:** Test mit echten Screenreadern (VoiceOver, TalkBack, NVDA) – geprüft ist nur der Accessibility-Baum in Chromium.
 
+
+## 31. H7 · Abnahme und Bericht (Startseite 2.0, H1–H7)
+
+Auftrag aus `MASTERPLAN-HOME.md`, Phase H7. An der App wurde in H7 nichts geändert (`index.html` identisch mit H6, Commit `9a115ad`).
+
+### Screenshot-Set
+- `abnahme/h7/aufgaben-390.jpg`, `-768.jpg`, `-1440.jpg`: je 9 Bilder (Start, Suche, Produkt, Abholzeit, „Deine Tüte wartet!“, Abholkarte, Stempel-Karte, Stempel in der Begrüßung (angemeldet), Öffnungszeiten). Aufgenommen in 390 × 844, 768 × 1024 und 1440 × 900, hell, „Weniger Bewegung“, feste Uhr (15.12.2026, 16:30).
+- Dazu das Vergleichs-Set aus H1–H6: 45 Bilder, 15 Ansichten × 3 Größen. H6 gegen H5: nur das Produktdetail bei 390 px weicht ab (1,1 %, beabsichtigt).
+
+### Automatischer Pfad-Check der 5 Aufgaben
+Playwright mit echten Klicks, Start auf der Startseite, frischer Demo-Zustand, alle 3 Größen: **22/22 bestanden, keine Seitenfehler**. Das ist **kein Usability-Test**. Gemessen wird der kürzeste Weg, nicht ob Menschen ihn finden.
+
+| Aufgabe | Tipps | Scrollweg 390 / 768 / 1440 px | Ziel sichtbar |
+|---|---|---|---|
+| A1 Produkt finden | 2 + Eingabe „melon“ | 0 / 0 / 0 | Detailseite „Melon Soda“ |
+| A2 Reservieren (ab Produktdetail) | 5 | 0 / 0 / 0 | „Deine Tüte wartet!“, Tüte leer |
+| A3 Abholcode zeigen | 1 | 376 / 0 / 384 | Code SD-4827 und QR im Bild |
+| A4 Stempel-Stand, nicht angemeldet | 0 | **1141 / 1020 / 926** | „4 von 6 Stempeln“ (Club-Karte) |
+| A4 Stempel-Stand, angemeldet | 0 | 0 / 0 / 0 | Begrüßung „Hey Darius – noch 2 Stempel …“ |
+| A5 Öffnungszeit | 0 (alle Zeiten: 1) | 0 / 0 / 0 | „Geöffnet · bis 20:00“, Dialog „Beispiel-Öffnungszeiten“ |
+
+Befunde:
+- **A4 ohne Anmeldung:** Die Stempel-Karte liegt erst nach Aktionen, Saison und Kategorien, also mehr als ein Bildschirm tief. Das ist die H3-Regel: nach oben rückt sie erst, wenn nur noch 1 Stempel fehlt oder die Prämie bereit ist. Ob das stört, soll der Usability-Test zeigen. Angemeldet steht der Stand schon im Hero.
+- **A3:** Die Abholkarte beginnt bei 390 px im ersten Bild. Der Knopf „Code zeigen“ liegt aber hinter der Navigation, deshalb ein kurzer Scroll.
+
+### Usability-Test
+- **Vorbereitet, nicht durchgeführt.** Leitfaden, Aufgabentexte, Erfolgskriterien und Protokoll stehen in `abnahme/USABILITY-TEST.md`.
+- Durchführen muss ihn ein Mensch mit 5 echten Personen. Bis dahin gibt es keine Zeiten und keine Problemliste von Nutzern.
+
+### Bilanz H1–H7
+
+| Ziel aus dem Masterplan | Stand (gemessen) | erreicht |
+|---|---|---|
+| H1 Tokens ohne sichtbare Änderung | 45 Bilder, größte Abweichung 0,001 %; Kontrast-Selbsttest 19 Paare ≥ 4,73 : 1 | ja |
+| H2 Live-Status nur aus Einstellungen, Überschrift ≤ 600 ms | `ph2.js` 20/20, Überschrift fertig nach 580 ms | ja |
+| H3 Karten-Reihenfolge getestet, keine Vape-Werbung | `ph3.js` 16/16, Selbsttest 5 Zustände | ja |
+| H4 CLS < 0,02 | CLS 0 bei 390 und 1440 px (Laden und Scrollen) | ja |
+| H5 Lighthouse mobil ≥ 95 | **69** (Median aus 5; vorher 62) | **nein** |
+| H5 TBT < 150 ms | **187 ms** (Lighthouse; vorher 401) | **nein** |
+| H5 Scrollen ≥ 95 % Frames < 16,7 ms bei 4× CPU | ohne Drosselung 100 % im 60-Hz-Takt (max. 16,8 ms); **mit 4× CPU nicht gemessen** | offen |
+| H5 INP < 100 ms | **nicht gemessen** | offen |
+| H6 axe ohne Befund, Lighthouse A11y 100 | axe 0 in 18 Läufen, A11y 100, Tastatur `ph6.js` 29/29 | ja |
+| Budget gzip ≤ 250 KB | 245,9 KB | ja |
+| Selbsttest grün | 142/142 | ja |
+
+### Offen
+1. **Usability-Test mit 5 Personen** nach `abnahme/USABILITY-TEST.md`, Ergebnisse hier nachtragen.
+2. **Lighthouse mobil 69 statt ≥ 95, TBT 187 statt < 150 ms.** Laut Trace kosten vor allem Parsen, Stil, Layout und Paint der einen großen HTML-Datei, nicht unser JS (≈ ¼). Weiter kommt man nur mit größerem Umbau, z. B. Seiten außer der Startseite erst nachladen. Die Regel „eine HTML-Datei“ müsste dafür gelockert werden; das entscheidet der Inhaber.
+3. **INP und Scroll-Frames bei 4× CPU** nicht gemessen.
+4. **Echte Screenreader** (VoiceOver, TalkBack, NVDA) nicht getestet; geprüft ist nur der Accessibility-Baum in Chromium.
+5. **Öffnungszeiten und Adresse** sind weiter „vorläufig / Adresse folgt“. Erst nach Bestätigung durch den Inhaber eintragen, dann kann der Routen-Link kommen.
+6. **Schrift Inter** enthält „≈“ und „❄“ nicht; sie kommen aus der Systemschrift.
+7. **A4 ohne Anmeldung:** Stempel-Karte erst ab ca. 1 Bildschirm Scrollen. Je nach Testergebnis weiter nach oben holen.
