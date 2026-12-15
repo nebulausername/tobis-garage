@@ -464,9 +464,10 @@ function custRef(id) {
 }
 function reorder(id) {
   const o = order(id); if (!o) return 0;
-  /* Wiederbestellen bewirbt nie Vapes: 18+-Positionen bleiben draußen (zählen als „nicht übernommen“) */
-  const ad = (l) => { const p = prod(l.id); return !p || p.adult || p.category === 'vape'; };
-  return addMany(o.lines.filter((l) => !ad(l)).map((l) => ({ id: l.id, qty: l.qty }))) + o.lines.filter(ad).reduce((a, l) => a + l.qty, 0);
+  /* Wiederbestellen übernimmt die eigene Bestellung ganz – Vapes (18+) aber nur, wenn die Altersangabe auf diesem Gerät bestätigt ist
+     (sonst „nicht übernommen“); Ausweis bei Abholung bleibt Pflicht */
+  const skip = (l) => { const p = prod(l.id); return !!p && p.adult && !S.ui.adult; };
+  return addMany(o.lines.filter((l) => !skip(l)).map((l) => ({ id: l.id, qty: l.qty }))) + o.lines.filter(skip).reduce((a, l) => a + l.qty, 0);
 }
 
 /* ---------- Abholfenster aus den Einstellungen ---------- */

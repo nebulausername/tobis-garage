@@ -554,7 +554,7 @@ function selfTest() {
       ok('Karten: alles aktiv → volle Reihenfolge', R({ tk: true, rw: 'prog', promo: true, again: true, xmas: true, pwa: true }) === 'tk promo xmas cats again rw rail pwa' + T);
       const hm = $('#homeMore'), ids = hm ? [...hm.querySelectorAll('[data-open]')].map((b) => b.dataset.open) : [];
       ok('Karten: keine Vapes in Startseiten-Karten (' + ids.length + ' Produkte geprüft)', !!hm && ids.length > 0 && ids.every((id) => { const p = prod(id); return p && !p.adult && p.category !== 'vape'; }));
-      const ag = againOf(); ok('Karten: „Nochmal“ nur aktive, verfügbare Nicht-Vapes', !ag || ag.L.every((x) => !x.p.adult && x.p.active && avail(x.id) >= x.qty)); }
+      const ag = againOf(); ok('Karten: „Nochmal“ nur aktive, verfügbare Produkte, 18+ nur nach Altersangabe', !ag || ag.L.every((x) => (!x.p.adult || S.ui.adult) && x.p.active && avail(x.id) >= x.qty)); }
     /* Hero-Status (H2): Statuszeile aus Öffnungszeiten, Vorbereitungszeit und Ruhetag (Di 15.12., So 20.12., Sa 19.12.2026) */
     { const set = { open: 720, close: 1200, prep: 20 }, at = (iso) => shopStatus(new Date(iso), set), T = (r) => r.txt + ' | ' + (r.pk ? r.pk.txt : '');
       ok('Hero-Status: vor Öffnung', T(at('2026-12-15T09:00:00Z')) === 'Öffnet heute 12:00 | Abholung ab 12:00');

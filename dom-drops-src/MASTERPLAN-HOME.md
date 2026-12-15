@@ -25,7 +25,7 @@ Die Startseite soll in den ersten 3 Sekunden drei Fragen beantworten: **Was gibt
 
 ## Feste Regeln
 
-1. **Vapes nie bewerben** – nicht im Hero, nicht in Schienen, Aktionen, Vorschlägen, „Wiederbestellen“. Altersabfrage bleibt.
+1. **Vapes nie bewerben** – nicht im Hero, nicht in Schienen, Aktionen, Vorschlägen. Wiederbestellen der eigenen Bestellung übernimmt Vapes (Entscheidung Inhaber), aber nur nach Altersangabe und ohne Produktbild auf der Startseite. Altersabfrage bleibt.
 2. **Ehrlich**: keine erfundenen Öffnungszeiten, Adressen, Bewertungen, Kundenzahlen oder Lieferversprechen. Öffnungszeiten nur aus `S.settings` (vom Händler gepflegt). Demo-Inhalte tragen „Demo“.
 3. **Barrierefreiheit**: WCAG 2.2 AA; Lighthouse Accessibility bleibt 100; jede Geste hat eine Tipp- und Tastatur-Alternative; Ziele mindestens 44 × 44 px; `prefers-reduced-motion` und „Weniger Bewegung“ schalten alle Bewegung ab, die nicht nötig ist.
 4. **Performance-Budget**: gzip ≤ 250 KB für index.html; kein neuer Long Task > 50 ms beim Start; Animationen nur über `transform`/`opacity`; nichts animiert, was nicht sichtbar ist.
@@ -90,7 +90,7 @@ Reihenfolge nach Nutzen, regelbasiert und im Selbsttest geprüft:
 7. Mix-Teaser, Kronkorken/Bestenliste, „So funktioniert’s“, Standort & Infos.
 **Abnahme:** Selbsttests für die Reihenfolge-Regeln (5 Zustände), keine Vapes in irgendeiner Karte (Test über alle Karten), Klickpfad „reservieren“ ≤ 4 Tipps.
 
-**Stand (erledigt):** Reihenfolge als reine Regel `homeOrder()` (Abholung → bereite Prämie/1 Stempel fehlt → Aktionen → Saison → Kategorien → Nochmal → Stempel-Fortschritt → Neu & beliebt → App → Mix, Kronkorken, So geht’s, Standort), Selbsttest mit 5 Zuständen. Aktionsbanner vom Hero in die Karten verschoben. Kategorien mit Anzahl verfügbarer Produkte, „Nochmal wie letztes Mal“ ohne Vapes, „noch X da“ nur bei Bestand ≤ 5. Reservieren in 4 Tipps (früheste Abholzeit vorausgewählt). Abnahme `ph3.js` 14/14. Details: `PLAN-v4.md` Abschnitt 27.
+**Stand (erledigt):** Reihenfolge als reine Regel `homeOrder()` (Abholung → bereite Prämie/1 Stempel fehlt → Aktionen → Saison → Kategorien → Nochmal → Stempel-Fortschritt → Neu & beliebt → App → Mix, Kronkorken, So geht’s, Standort), Selbsttest mit 5 Zuständen. Aktionsbanner vom Hero in die Karten verschoben. Kategorien mit Anzahl verfügbarer Produkte, „Nochmal wie letztes Mal“ (Vapes nur nach Altersangabe, ohne Bild), „noch X da“ nur bei Bestand ≤ 5. Reservieren in 4 Tipps (früheste Abholzeit vorausgewählt). Abnahme `ph3.js` 14/14. Details: `PLAN-v4.md` Abschnitt 27.
 
 ### H4 · Bewegung und Mikrointeraktionen
 - **Scroll-gesteuerte Einblendungen** mit `animation-timeline: view()` (Fallback: einmaliges Einblenden per `IntersectionObserver`), höchstens 8 px Weg, 240 ms.
@@ -137,7 +137,7 @@ dom-drops-src/MASTERPLAN-HOME.md. Ziel: In 3 Sekunden klar machen, was es gibt, 
 und was der nächste Schritt ist – schnell, ruhig, mit wenigen starken Momenten, wie eine native App.
 
 Regeln (immer):
-- Vapes nie bewerben (keine Karte, Schiene, Aktion, Empfehlung, Wiederbestellung). Altersabfrage bleibt.
+- Vapes nie bewerben (keine Karte, Schiene, Aktion, Empfehlung); Wiederbestellen der eigenen Bestellung übernimmt sie nach Altersangabe. Altersabfrage bleibt.
 - Nichts erfinden: Öffnungszeiten nur aus S.settings, Bestand nur aus echten Daten, keine Fake-Bewertungen/Adressen.
   Demo-Funktionen tragen „Demo · auf diesem Gerät“.
 - WCAG 2.2 AA, Lighthouse A11y 100, Ziele ≥ 44 px, jede Geste mit Tipp-/Tastatur-Alternative,
