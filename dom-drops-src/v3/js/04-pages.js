@@ -14,8 +14,13 @@ function renderHome() {
     (i < 3 ? $('#sceneFront') : $('#sceneBack')).appendChild(el);
   });
   $$('[data-sp]').forEach((s) => (s.innerHTML = ART.SP));
-  renderSticker();
+  renderSticker(); renderPromo();
   $('#swipeHint').classList.toggle('compact', !!S.ui.hintSeen);
+}
+/* Aktions-Banner (P5.4): nur laufende Aktionen aktiver Produkte – Vapes sind per Regel ausgeschlossen */
+function renderPromo() {
+  const el = $('#promoBan'); if (!el) return; const L = promoLive().filter((p) => p.promo).slice(0, 3);
+  el.hidden = !L.length; el.innerHTML = L.map((p) => `<button type="button" data-open="${p.id}"><i>−${p.promo.pct} %</i><b>${esc(p.name)}</b><small>${eur(p.priceInCents)} statt ${eur(p.list)} · bis ${new Date(p.promo.to + 'T12:00:00Z').toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'UTC' })}</small></button>`).join('');
 }
 function renderSticker() { $('#sceneSticker').innerHTML = stickerSVG(S.settings.pct, S.settings.threshold); }
 /* Parallax: Finger/Maus bewegt die Ebenen leicht */
@@ -124,14 +129,14 @@ function renderCats() {
 function card(p, i) {
   const q = qtyOf(p.id), fav = S.favs.includes(p.id), av = avail(p.id), out = av <= 0, nm = esc(p.name);
   return `<article class="pc${q ? ' inbag' : ''}${out ? ' out' : ''}" data-id="${p.id}" style="--bg:${p.color};--i:${Math.min(i, 14)}">
-    <div class="pc-tags">${p.adult ? '<span class="tag tag-18">18+</span>' : ''}${p.isNew ? '<span class="tag tag-new">Neu</span>' : ''}${out ? '<span class="tag tag-out">Ausverkauft</span>' : av < 5 ? '<span class="tag tag-low">Nur noch ' + av + '</span>' : ''}</div>
+    <div class="pc-tags">${p.adult ? '<span class="tag tag-18">18+</span>' : ''}${p.promo ? `<span class="tag tag-sale">−${p.promo.pct} %</span>` : ''}${p.isNew ? '<span class="tag tag-new">Neu</span>' : ''}${out ? '<span class="tag tag-out">Ausverkauft</span>' : av < 5 ? '<span class="tag tag-low">Nur noch ' + av + '</span>' : ''}</div>
     <button class="pc-fav" type="button" data-fav="${p.id}" aria-pressed="${fav}" aria-label="${nm} als Favorit merken">${ICON.heart}</button>
     <button class="pc-art" type="button" data-open="${p.id}" aria-label="Details zu ${nm}">${ART.product(p)}</button>
     <div class="pc-body">
       <span class="pc-meta">${esc(p.country)} · ${esc(p.weight)}</span>
       <h3 class="pc-name"><button type="button" data-open="${p.id}">${nm}</button></h3>
       <div class="pc-buy">
-        <span class="pc-price"><b>${eur(p.priceInCents)}</b><small>${p.depositInCents ? '+ ' + eur(p.depositInCents) + ' Pfand' : p.adult ? esc(p.nic || 'Zubehör') : esc(CATL[p.category] || '')}</small></span>
+        <span class="pc-price"><b>${eur(p.priceInCents)}${p.promo ? `<s>${eur(p.list)}</s>` : ''}</b><small>${p.depositInCents ? '+ ' + eur(p.depositInCents) + ' Pfand' : p.adult ? esc(p.nic || 'Zubehör') : esc(CATL[p.category] || '')}</small></span>
         <div class="pm" role="group" aria-label="Menge ${nm}"><button class="m" type="button" data-dec="${p.id}" aria-label="Eins weniger ${nm}"${q ? '' : ' tabindex="-1" aria-hidden="true"'}>${ICON.minus}</button><output aria-live="off"${q ? '' : ' aria-hidden="true"'}>${q}</output><button type="button" data-inc="${p.id}" aria-label="${q ? 'Eins mehr ' + nm : nm + ' in die Tüte'}"${out || q >= av ? ' disabled' : ''}>${ICON.plus}</button></div>
       </div>
     </div></article>`;
@@ -143,7 +148,7 @@ function renderGrid(anim) {
   $('#shopQ').textContent = F.q || 'Suche: Melone, sauer, Japan …';
   $('#fDot').hidden = !(F.max || F.country || F.inStock);
   $('#favDot').hidden = !S.favs.length;
-  const sig = L.map((p) => p.id + p.priceInCents + p.name + p.isNew).join();
+  const sig = L.map((p) => p.id + p.priceInCents + p.name + p.isNew + (p.promo ? p.promo.pct : '')).join();
   if (sig === gridSig && !anim) { syncCards(); return; }
   gridSig = sig;
   g.classList.remove('anim');
@@ -187,7 +192,7 @@ function pdHTML(p) {
       <div class="pd-meta"><span>Herkunft: ${esc(p.country)}</span><span>${esc(p.flavor || '')}</span><span>Inhalt: ${esc(p.weight)}</span>${p.isNew ? '<span>Neu</span>' : ''}${p.adult ? '' : `<span class="pd-kk" title="10 Kronkorken pro Euro auf den rabattierten Warenwert, ohne Pfand">${capSVG()}≈ +${Math.floor(p.priceInCents * KK_PER_EURO / 100)} Kronkorken</span>`}</div>
       <p class="pd-desc">${esc(p.description || '')}</p>
       ${p.adult ? `<div class="pd-adult">${hasNic(p) ? `<p class="nic-warn">${esc(NIC_WARN)}</p>` : ''}<p><b>Nur ab 18.</b> Abgabe ausschließlich bei Abholung nach Ausweiskontrolle. Kein Abholrabatt, keine Club-Stempel.${p.nic ? ' Nikotingehalt: ' + esc(p.nic) + '.' : ''}</p></div>` : ''}
-      <div class="pd-price"><b>${eur(p.priceInCents)}</b>${p.depositInCents ? '<small>zzgl. ' + eur(p.depositInCents) + ' Pfand</small>' : ''}<small>${av <= 0 ? 'Ausverkauft' : av < 5 ? 'Nur noch ' + av + ' verfügbar' : 'Verfügbar zur Abholung'}</small></div>
+      <div class="pd-price"><b>${eur(p.priceInCents)}</b>${p.promo ? `<s>${eur(p.list)}</s><small class="pd-sale">Aktion −${p.promo.pct} % bis ${new Date(p.promo.to + 'T12:00:00Z').toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', timeZone: 'UTC' })}</small>` : ''}${p.depositInCents ? '<small>zzgl. ' + eur(p.depositInCents) + ' Pfand</small>' : ''}<small>${av <= 0 ? 'Ausverkauft' : av < 5 ? 'Nur noch ' + av + ' verfügbar' : 'Verfügbar zur Abholung'}</small></div>
       <div class="pd-buy">
         <span class="qty" role="group" aria-label="Menge"><button type="button" data-pdq="-1" aria-label="Weniger">${ICON.minus}</button><output id="pdQ">1</output><button type="button" data-pdq="1" aria-label="Mehr">${ICON.plus}</button></span>
         <button class="btn btn-p" type="button" id="pdAdd"${av - qtyOf(p.id) <= 0 ? ' disabled' : ''}>${ICON.bag}<span id="pdAddT">In die Tüte · ${eur(p.priceInCents)}</span></button>

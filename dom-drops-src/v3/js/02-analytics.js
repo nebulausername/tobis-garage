@@ -76,7 +76,7 @@ const prevRange = (R) => { const n = R.b - R.a + 1; return { a: R.b + 1, b: R.b 
 const agoOf = (ts) => { const d = berlin(new Date(ts)).date.split('-').map(Number); return Math.round((dayStart(0) - Date.UTC(d[0], d[1] - 1, d[2])) / DAY); };
 /* Live-Bestellungen werden mit dem Demodatensatz zusammengeführt */
 function liveRows() {
-  return S.orders.filter((o) => o.status !== 'cancelled' && o.src !== 'seed-hist').map((o) => ({ ago: agoOf(o.createdAt), t: o.createdAt, h: Math.floor(berlin(new Date(o.createdAt)).min / 60), c: o.cust, L: o.lines.map((l) => [l.id, l.qty, l.price, l.dep, (prod(l.id) || base(l.id) || {}).category]), sub: o.totals.sub, disc: o.totals.discount, dep: o.totals.dep, total: o.totals.total, stamp: o.status === 'done' && o.stamp, rw: o.reward && o.status === 'done' ? o.reward.id : null, done: o.status === 'done', live: true }));
+  return S.orders.filter((o) => o.status !== 'cancelled' && o.src !== 'seed-hist').map((o) => ({ ago: agoOf(o.createdAt), t: o.createdAt, h: Math.floor(berlin(new Date(o.createdAt)).min / 60), c: o.cust, L: o.lines.map((l) => [l.id, l.qty, l.price, l.dep, (prod(l.id) || base(l.id) || {}).category]), sub: o.totals.sub, disc: o.totals.discount, dep: o.totals.dep, total: o.totals.total, stamp: o.status === 'done' && o.stamp, rw: o.reward && o.status === 'done' ? o.reward.id : null, done: o.status === 'done', live: true, code: o.code }));
 }
 function rows(R) { return genHistory().orders.concat(liveRows()).filter((o) => o.ago >= R.a && o.ago <= R.b); }
 function kpis(R) {
@@ -115,4 +115,26 @@ function series(R) {
 function prodStats(id, R = range('30')) {
   let q = 0, rev = 0; rows(R).forEach((o) => o.L.forEach((l) => { if (l[0] === id) { q += l[1]; rev += l[1] * l[2]; } }));
   return { q, rev };
+}
+
+/* ---------- Tagesabschluss (P5.4): dieselben Zeilen wie die Übersicht, Storno aus den Bestellungen dieser Demo ---------- */
+function dayReport(ago = 0) {
+  const R = { a: ago, b: ago, hourly: true }, rs = rows(R).sort((x, y) => x.t - y.t), done = rs.filter((o) => !o.live || o.done);
+  const canc = S.orders.filter((o) => o.status === 'cancelled' && agoOf(o.createdAt) === ago), kk = ((S.kk && S.kk.led) || []).filter((e) => agoOf(e.t) === ago);
+  const sum = (k) => done.reduce((a, o) => a + o[k], 0), n = rs.length + canc.length;
+  return { ago, date: new Date(dayStart(ago)).toISOString().slice(0, 10), rows: rs, canc, done: done.length, open: rs.length - done.length, rev: sum('total'), disc: sum('disc'), dep: sum('dep'),
+    storno: n ? canc.length / n : 0, top: breakdown(R).top.slice(0, 5), low: ago ? [] : lowList(), kkOut: kk.reduce((a, e) => a + Math.max(0, e.p), 0), kkIn: kk.reduce((a, e) => a - Math.min(0, e.p), 0) };
+}
+/* CSV für Tabellenprogramme (Semikolon, Dezimalkomma, UTF-8 mit BOM) – entsteht nur auf diesem Gerät */
+const csvC = (v) => { const s = String(v); return /[;"\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+const csvE = (c) => (c / 100).toFixed(2).replace('.', ',');
+function reportCSV(r) {
+  const nm = (id) => (prod(id) || base(id) || { name: id }).name, items = (L) => L.reduce((a, l) => a + l[1], 0);
+  const L = [['Tagesabschluss', r.date, 'Demo: Beispieldaten + Bestellungen dieser Demo'], [], ['Kennzahl', 'Wert'], ['Umsatz abgeholt (EUR)', csvE(r.rev)], ['Abholungen', r.done], ['Offen', r.open], ['Storniert', r.canc.length],
+    ['Storno-Quote (%)', (r.storno * 100).toFixed(1).replace('.', ',')], ['Abholrabatt (EUR)', csvE(r.disc)], ['Pfand (EUR)', csvE(r.dep)], ['Kronkorken ausgegeben', r.kkOut], ['Kronkorken eingelöst', r.kkIn], [],
+    ['Top-Produkt', 'Menge', 'Umsatz (EUR)'], ...r.top.map((t) => [nm(t.id), t.q, csvE(t.rev)]), [], ['Lagerwarnung', 'Verfügbar', 'Mindestbestand'], ...r.low.map((p) => [p.name, avail(p.id), p.min]), [],
+    ['Uhrzeit', 'Code', 'Status', 'Club', 'Artikel', 'Rabatt (EUR)', 'Pfand (EUR)', 'Summe (EUR)'],
+    ...r.rows.map((o) => [hm(berlin(new Date(o.t)).min), o.code || 'Beispiel', !o.live || o.done ? 'abgeholt' : 'offen', o.c ? 'ja' : 'nein', items(o.L), csvE(o.disc), csvE(o.dep), csvE(o.total)]),
+    ...r.canc.map((o) => [hm(berlin(new Date(o.createdAt)).min), o.code, 'storniert', S.cust.some((c) => c.id === o.cust) ? 'ja' : 'nein', o.totals.items, csvE(o.totals.discount), csvE(o.totals.dep), csvE(o.totals.total)])];
+  return '\uFEFF' + L.map((x) => x.map(csvC).join(';')).join('\r\n') + '\r\n';
 }

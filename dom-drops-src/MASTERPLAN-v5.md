@@ -100,6 +100,8 @@ Ziel: Die App soll sich auf einem Mittelklasse-Android-Handy wie eine native App
 
 **Abnahme:** Selbsttests für Aktionen (Marge, Vape-Sperre, Zeitraum), Tagesabschluss-Summen gegen Rohdaten, Playwright-Tests für Theke, Scanner-Fallback, CSV.
 
+> **Stand P5.4 (umgesetzt, getestet):** Theke-Modus, Scanner (Kamera wo möglich, sonst Eingabe), Tagesabschluss mit Druck und CSV, Tagesziele mit Serie und Vorwoche, Rabatt-Aktionen mit Margen-Vorschau und Shop-Banner (Vape-Sperre im Code und im Selbsttest), Mitteilungs-Filter, vier neue Befehle. Selbsttest 125/125, Playwright `p54.js` 51/51, alle bisherigen Testläufe grün. Kamera-Scan nur mit Test-Attrappe geprüft. gzip 242,2 KB (Build verkleinert JS jetzt mit terser). Details: `PLAN-v4.md` Abschnitt 23.
+
 ## Phase P5.5 · Feinschliff und Messbericht
 
 1. Einheitliche Bewegungs-Tokens (Dauern, Kurven, Federn) für Kunden-App und Händlerbereich.

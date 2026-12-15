@@ -3,7 +3,7 @@
    ========================================================================== */
 const Biz = (() => {
   const V = { sel: new Set(), page: 'overview', period: '30', custom: null, cmp: true, ov: null, of: 'open', oq: '', pf: 'all', pq: '', cq: '', cf: 'all', cn: 40, drawer: null, hit: null, pushed: false, draft: null };
-  const TITLES = { overview: 'Übersicht', orders: 'Bestellungen', products: 'Produkte & Lager', customers: 'Kundenclub', settings: 'Einstellungen' };
+  const TITLES = { overview: 'Übersicht', orders: 'Bestellungen', products: 'Produkte & Lager', customers: 'Kundenclub', settings: 'Einstellungen', report: 'Tagesabschluss' };
   const body = () => $('#bizBody');
   const isOpen = () => $('#dlgBiz').open;
   let tT2 = 0;
@@ -24,7 +24,7 @@ const Biz = (() => {
     V.ov = V.ov || (wide() ? 'table' : 'cards');
     /* Kunden-App liegt komplett verdeckt darunter: vorher ausblenden, dann zählt sie bei Stil/Layout/Malen nicht mit */
     document.documentElement.classList.add('biz-on');
-    V.stage = V.page === 'overview'; render(); openDlg($('#dlgBiz'));
+    V.stage = V.page === 'overview'; render(); openDlg($('#dlgBiz')); ric(fcNotify);
     /* Fokus erst nach dem ersten Bild: focus() erzwingt sonst Layout im Öffnen-Task */
     const bb = $('#bizBody'), ae = document.activeElement; bb.setAttribute('tabindex', '-1'); requestAnimationFrame(() => { if (isOpen() && document.activeElement === ae) bb.focus({ preventScroll: true }); });
   }
@@ -55,11 +55,12 @@ const Biz = (() => {
     chrome(); stg++;
     /* Beim Öffnen: Übersicht in Etappen – erst das Gerüst (sofort bedienbar), dann je Abschnitt ein eigener Task */
     const staged = V.page === 'overview' && V.stage; V.stage = false;
-    const R = { overview, orders, products, customers, settings }[V.page];
+    const R = { overview, orders, products, customers, settings, report: BizX.report }[V.page];
     body().innerHTML = '<div class="bz-wrap' + (V.enter ? ' enter' : '') + '">' + (staged ? overview(true) : R()) + '</div>'; V.enter = false;
     if (V.page === 'overview') { if (staged) fillStaged(stg); else wireChart(); }
     body().onscroll = null; if (V.page === 'orders') wireOrders();
     if (V.drawer) drawer(V.drawer.type, V.drawer.id, true);
+    BizX.sync();
   }
   function fillStaged(tok) {
     const ks = OVS.slice(); body().firstElementChild.setAttribute('aria-busy', 'true');
@@ -77,7 +78,7 @@ const Biz = (() => {
   /* ==========================================================================
      ÜBERSICHT
      ========================================================================== */
-  const OVS = ['today', 'assist', 'kpi', 'charts', 'more'], OVH = { today: 430, assist: 330, kpi: 300, charts: 620, more: 720 };
+  const OVS = ['today', 'assist', 'kpi', 'charts', 'more'], OVH = { today: 640, assist: 330, kpi: 300, charts: 620, more: 720 };
   function overview(staged) {
     const R = range(V.period, V.custom), iso = (ago) => new Date(dayStart(ago)).toISOString().slice(0, 10);
     return `<div class="bz-h"><div><h2>Guten Tag, Sömmerda.</h2><p>Hier ist dein Geschäft im Überblick.</p></div><span class="bz-flag">${ICON.info.replace('<svg', '<svg width="14" height="14"')}Demodaten · Beispielgeschäft</span></div>
@@ -89,7 +90,7 @@ const Biz = (() => {
     const R = range(V.period, V.custom), P = prevRange(R);
     const card = (ic, l, v, d) => `<div class="bkpi"><small>${ICON[ic]}${l}</small><b>${v}</b>${d}</div>`;
     const ring = (v, col, big, sub) => { const C = 2 * Math.PI * 34; return `<div class="ring"><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="34" fill="none" stroke="#EEE9F2" stroke-width="10"/><circle cx="42" cy="42" r="34" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(C * clamp(v, 0, 1)).toFixed(1)} ${C.toFixed(1)}"/></svg><div><b>${big}</b><p>${sub}</p></div></div>`; };
-    if (key === 'today') return todayPanel(lowList());
+    if (key === 'today') return BizX.goals() + todayPanel(lowList());
     if (key === 'assist') return assistant();
     const k = kpis(R);
     if (key === 'kpi') {
@@ -303,8 +304,8 @@ const Biz = (() => {
       const cols = KCOLS.map(([l, ss, to]) => [l, ss, to]);
       content = `<p class="k-hint">${ICON.info}Karte lange drücken und in die nächste Spalte ziehen.</p><div class="kanban" id="bzKan">${cols.map(([l, ss, to], ci) => { const L2 = S.orders.filter((o) => ss.includes(o.status) && (!V.oq || norm(o.code + ' ' + o.name).includes(norm(V.oq)))).slice(0, 12); return `<section class="kcol" data-kc="${ci}" data-to="${to}" aria-label="${l}"><h4>${l}<span>${L2.length}</span></h4>${L2.map((o) => oc(o)).join('') || '<p style="font-size:.8rem;color:var(--b-mut);padding:6px">Leer</p>'}</section>`; }).join('')}</div>`;
     } else { const N = Math.min(list.length, V.ocN || OC0); content = `<div class="ocards${wide() ? ' grid2' : ''}" id="bzOcs">${list.slice(0, N).map((o) => oc(o, true)).join('')}</div>${N < list.length ? `<div class="oc-more" id="bzOcMore">${list.length - N} weitere werden beim Scrollen geladen</div>` : ''}`; }
-    return `<div class="bz-h"><div><h2>Bestellungen</h2><p>Annehmen, vorbereiten, Code prüfen, übergeben – jeder Schritt genau einmal.</p></div></div>
-      <form class="bcard" id="bzCode" style="display:grid;gap:8px"><h3 style="margin:0">Abholcode prüfen</h3><div class="bz-bar"><label class="sr" for="bzCodeIn">Abholcode</label><input class="b-inp" id="bzCodeIn" placeholder="z. B. SD-4828 oder 4828" autocomplete="off" autocapitalize="characters"><button class="bbtn pri" type="submit">${ICON.search}Prüfen</button></div><p id="bzCodeRes" aria-live="polite" style="font-weight:700;font-size:.9rem"></p></form>
+    return `<div class="bz-h"><div><h2>Bestellungen</h2><p>Annehmen, vorbereiten, Code prüfen, übergeben – jeder Schritt genau einmal.</p></div><div class="bz-hb"><button class="bbtn" type="button" data-thk>${ICON.store}Theke</button><button class="bbtn" type="button" data-report>${ICON.receipt}Tagesabschluss</button></div></div>
+      <form class="bcard" id="bzCode" style="display:grid;gap:8px"><h3 style="margin:0">Abholcode prüfen</h3><div class="bz-bar"><label class="sr" for="bzCodeIn">Abholcode</label><input class="b-inp" id="bzCodeIn" placeholder="z. B. SD-4828 oder 4828" autocomplete="off" autocapitalize="characters"><button class="bbtn pri" type="submit">${ICON.search}Prüfen</button><button class="bbtn" type="button" data-scan>${ICON.camera}Scannen</button></div><p id="bzCodeRes" aria-live="polite" style="font-weight:700;font-size:.9rem"></p></form>
       <div class="bz-bar"><label class="sr" for="bzOq">Bestellungen durchsuchen</label><input class="b-inp" id="bzOq" type="search" placeholder="Code oder Name suchen" value="${esc(V.oq)}"><div class="segb" role="group" aria-label="Ansicht">${[['cards', 'Karten', 'list'], ['table', 'Tabelle', 'table'], ['kanban', 'Board', 'kanban']].map(([k, l, i]) => `<button type="button" data-ov="${k}" aria-pressed="${view === k}">${ICON[i]}${l}</button>`).join('')}</div></div>
       ${view === 'kanban' ? '' : `<div class="ftabs" role="group" aria-label="Status filtern">${OF.map(([k, l, f]) => `<button type="button" data-of="${k}" aria-pressed="${V.of === k}">${l}<span>${S.orders.filter(f).length}</span></button>`).join('')}</div>`}
       ${view === 'cards' && list.some((o) => NXT[o.status]) ? `<p class="k-hint">${ICON.info}Karte nach rechts wischen: nächster Schritt · nach links: Optionen.</p>` : ''}
@@ -412,6 +413,8 @@ const Biz = (() => {
 
   /* ---------- Prognose & Abwanderung (Formeln in 02b-ai.js) ---------- */
   const daysTxt = (d) => (d === null ? 'über 5 Wochen' : d < 1 ? 'keinen Tag mehr' : 'ca. ' + Math.floor(d) + ' Tag' + (d >= 2 ? 'e' : ''));
+  /* Prognose-Hinweise für die Benachrichtigungs-Zentrale: höchstens einer pro Produkt und Tag */
+  function fcNotify() { if (!isOpen()) return; let n = 0; reachList().filter((x) => x.f.days <= 3).forEach(({ p, f }) => { const id = 'fc-' + p.id + '-' + todayISO(); if (S.notifs.some((x) => x.id === id)) return; notify('Prognose · ' + p.name + ' reicht ' + daysTxt(f.days), 'Vorschlag: ' + f.order + ' nachbestellen · ' + f.av + ' verfügbar', 'chart', 'fc', id); n++; }); if (n) { save(); chrome(); } }
   function reachList() { const r = reservedMap(); return products_().filter((p) => p.active).map((p) => ({ p, f: forecast(p.id, Math.max(0, p.stock - (r[p.id] || 0))) })).filter((x) => x.f.perDay > 0 && x.f.days !== null && x.f.days <= 7).sort((a, b) => a.f.days - b.f.days); }
   function reach(p, r, short) {
     if (!p.active) return '<span class="rc">—</span>';
@@ -454,10 +457,11 @@ const Biz = (() => {
     const list = products_().filter((p) => pFilter(p, V.pf, r) && (!V.pq || norm(p.name + ' ' + p.sku + ' ' + p.country).includes(norm(V.pq))));
     const sel = V.sel, allSel = list.length > 0 && list.every((p) => sel.has(p.id));
     const qs = (p) => `<span class="qs"><button type="button" data-qs="${p.id}|-1" aria-label="${esc(p.name)}: Bestand minus 1, gedrückt halten minus 10">${ICON.minus}</button><b data-qsv="${p.id}">${p.stock}</b><button type="button" data-qs="${p.id}|1" aria-label="${esc(p.name)}: Bestand plus 1, gedrückt halten plus 10">${ICON.plus}</button></span>`;
-    const tbl = `<div class="tbl-wrap"><table class="tbl ptbl"><thead><tr><th class="sel"><input type="checkbox" data-psel-all aria-label="Alle sichtbaren Produkte auswählen"${allSel ? ' checked' : ''}></th><th></th><th>Produkt</th><th>SKU</th><th>Kategorie</th><th>Herkunft</th><th class="num">Preis</th><th class="num">EK (Bsp.)</th><th class="num">Pfand</th><th class="num">Bestand</th><th class="num">Reserviert</th><th class="num">Verfügbar</th><th class="num">Min.</th><th class="num" title="Prognose: Tage bis der verfügbare Bestand aufgebraucht ist">Reicht ca.</th><th>Status</th></tr></thead><tbody>${list.map((p) => `<tr class="rowlink${p.active ? '' : ' off'}${sel.has(p.id) ? ' on' : ''}" data-pe="${p.id}" tabindex="0"><td class="sel"><input type="checkbox" data-psel="${p.id}" aria-label="${esc(p.name)} auswählen"${sel.has(p.id) ? ' checked' : ''}></td><td>${pimgQ(p)}</td><td><b>${esc(p.name)}</b>${p.isNew ? ' <span class="stk ok" style="background:#EADFFF;color:#5126D8">Neu</span>' : ''}</td><td>${esc(p.sku)}</td><td>${CATL[p.category]}</td><td>${esc(p.country)}</td><td class="num"><button class="qp" type="button" data-qp="${p.id}" aria-label="Preis von ${esc(p.name)} ändern">${eur(p.priceInCents)}</button></td><td class="num">${eur(p.cost)}</td><td class="num">${eur(p.depositInCents)}</td><td class="num">${qs(p)}</td><td class="num">${r[p.id] || 0}</td><td class="num"><b>${Math.max(0, p.stock - (r[p.id] || 0))}</b></td><td class="num">${p.min}</td><td class="num">${reach(p, r)}</td><td>${stk(p, r)}</td></tr>`).join('')}</tbody></table></div>`;
-    const cards = `<div class="pcards">${list.map((p) => `<div class="pcard pq">${pimgQ(p)}<button class="pq-o" type="button" data-pe="${p.id}"><span style="min-width:0"><b>${esc(p.name)}</b><small>${esc(p.sku)} · ${eur(p.priceInCents)} · ${stk(p, r)}</small><small>reserviert ${r[p.id] || 0} · verfügbar ${Math.max(0, p.stock - (r[p.id] || 0))} · Min. ${p.min} · ${reach(p, r, true)}</small></span></button><span class="r">${qs(p)}<small>Bestand</small></span></div>`).join('')}</div>`;
+    const tbl = `<div class="tbl-wrap"><table class="tbl ptbl"><thead><tr><th class="sel"><input type="checkbox" data-psel-all aria-label="Alle sichtbaren Produkte auswählen"${allSel ? ' checked' : ''}></th><th></th><th>Produkt</th><th>SKU</th><th>Kategorie</th><th>Herkunft</th><th class="num">Preis</th><th class="num">EK (Bsp.)</th><th class="num">Pfand</th><th class="num">Bestand</th><th class="num">Reserviert</th><th class="num">Verfügbar</th><th class="num">Min.</th><th class="num" title="Prognose: Tage bis der verfügbare Bestand aufgebraucht ist">Reicht ca.</th><th>Status</th></tr></thead><tbody>${list.map((p) => `<tr class="rowlink${p.active ? '' : ' off'}${sel.has(p.id) ? ' on' : ''}" data-pe="${p.id}" tabindex="0"><td class="sel"><input type="checkbox" data-psel="${p.id}" aria-label="${esc(p.name)} auswählen"${sel.has(p.id) ? ' checked' : ''}></td><td>${pimgQ(p)}</td><td><b>${esc(p.name)}</b>${p.isNew ? ' <span class="stk ok" style="background:#EADFFF;color:#5126D8">Neu</span>' : ''}</td><td>${esc(p.sku)}</td><td>${CATL[p.category]}</td><td>${esc(p.country)}</td><td class="num"><button class="qp" type="button" data-qp="${p.id}" aria-label="Preis von ${esc(p.name)} ändern">${eur(p.list)}</button>${p.promo ? `<i class="pr-tag">−${p.promo.pct} %</i>` : ''}</td><td class="num">${eur(p.cost)}</td><td class="num">${eur(p.depositInCents)}</td><td class="num">${qs(p)}</td><td class="num">${r[p.id] || 0}</td><td class="num"><b>${Math.max(0, p.stock - (r[p.id] || 0))}</b></td><td class="num">${p.min}</td><td class="num">${reach(p, r)}</td><td>${stk(p, r)}</td></tr>`).join('')}</tbody></table></div>`;
+    const cards = `<div class="pcards">${list.map((p) => `<div class="pcard pq">${pimgQ(p)}<button class="pq-o" type="button" data-pe="${p.id}"><span style="min-width:0"><b>${esc(p.name)}</b><small>${esc(p.sku)} · ${eur(p.list)}${p.promo ? ` <i class="pr-tag">−${p.promo.pct} %</i>` : ''} · ${stk(p, r)}</small><small>reserviert ${r[p.id] || 0} · verfügbar ${Math.max(0, p.stock - (r[p.id] || 0))} · Min. ${p.min} · ${reach(p, r, true)}</small></span></button><span class="r">${qs(p)}<small>Bestand</small></span></div>`).join('')}</div>`;
     const bulk = sel.size ? `<div class="bulk" role="region" aria-label="Mehrfachauswahl"><b>${sel.size} ausgewählt</b><form id="bzBulk" class="bulk-f"><label class="sr" for="bzBv">Preisänderung</label><input class="b-inp" id="bzBv" name="v" placeholder="z. B. −10" inputmode="decimal" autocomplete="off"><select class="b-inp" name="u" aria-label="Einheit"><option value="pct">%</option><option value="eur">€</option></select><button class="bbtn pri" type="submit">Preise ändern</button></form><button class="bbtn" type="button" data-bulk="on">Aktivieren</button><button class="bbtn" type="button" data-bulk="off">Deaktivieren</button><button class="bbtn" type="button" data-bulk="new">Als „Neu“</button><button class="bbtn" type="button" data-bulk="clear">Auswahl aufheben</button></div>` : '';
     return `<div class="bz-h"><div><h2>Produkte &amp; Lager</h2><p>${mq('(min-width: 900px)') ? 'Preis antippen zum Ändern, Bestand mit − und + (gedrückt halten: Zehnerschritte), mehrere Produkte per Häkchen.' : 'Bestand mit − und + (gedrückt halten: Zehnerschritte). Für Preis, Foto und Details das Produkt antippen.'} Jede Änderung lässt sich rückgängig machen.</p></div><button class="bbtn pri" type="button" data-padd>${ICON.plus}Produkt hinzufügen</button></div>
+      ${BizX.promoCard()}
       ${low.length && V.pf !== 'low' ? `<button class="alert" type="button" data-bz-low>${ICON.alert}<span>${low.length} Produkte erreichen ihren Mindestbestand.</span><em>Filtern</em></button>` : ''}
       <div class="bz-bar"><label class="sr" for="bzPq">Produkte durchsuchen</label><input class="b-inp" id="bzPq" type="search" placeholder="Name, SKU oder Herkunft" value="${esc(V.pq)}"></div>
       <div class="ftabs" role="group" aria-label="Produkte filtern">${PF.map(([k, l]) => `<button type="button" data-pf="${k}" aria-pressed="${V.pf === k}">${l}<span>${products_().filter((p) => pFilter(p, k, r)).length}</span></button>`).join('')}</div>
@@ -478,7 +482,7 @@ const Biz = (() => {
     return q;
   }
   function prodDrawer(p) {
-    const r = reserved(p.id), av = Math.max(0, p.stock - r), st = prodStats(p.id), m = p.priceInCents - p.cost, mg = marg(p.priceInCents, p.cost), L = S.plog[p.id] || [];
+    const r = reserved(p.id), av = Math.max(0, p.stock - r), st = prodStats(p.id), m = p.list - p.cost, mg = marg(p.list, p.cost), L = S.plog[p.id] || [];
     return `<div class="pe-top"><label class="pv pv-drop" title="Foto ändern: antippen oder Bild hierher ziehen" data-pdrop="${p.id}"><span id="bzPv" aria-live="polite">${pvHTML(p)}</span><span class="pv-cam">${ICON.camera}${p.img ? 'Foto ändern' : 'Foto hinzufügen'}</span><input type="file" accept="image/jpeg,image/png,image/webp" data-pimg="${p.id}" class="sr" tabindex="-1" aria-hidden="true"></label><div class="pe-img"><b>${esc(p.name)}</b><small>${esc(p.sku)} · ${CATL[p.category]} · ${esc(p.country)}</small>${stk(p, reservedMap())}
         <div class="pe-ib"><label class="bbtn">${ICON.camera}${p.img ? 'Foto ersetzen' : 'Foto hochladen'}<input type="file" accept="image/jpeg,image/png,image/webp" data-pimg="${p.id}" class="sr"></label>${p.img ? `<button class="bbtn warn" type="button" data-pimg-del="${p.id}">Foto entfernen</button>` : ''}</div>
         <small>Bild antippen, hierher ziehen oder den Knopf nutzen. Das Foto wird auf diesem Gerät auf 400 × 500 px verkleinert und lokal gespeichert.</small></div></div>
@@ -487,7 +491,7 @@ const Biz = (() => {
       <div class="bcard" style="background:#F7F5F9;border:0"><h3 style="margin-bottom:8px">Letzte 30 Tage <small>Demodaten</small></h3><div class="dl" style="grid-template-columns:repeat(3,1fr)"><div style="background:#fff"><span>Verkauft</span><b>${st.q}×</b></div><div style="background:#fff"><span>Umsatz</span><b>${eur(st.rev)}</b></div><div style="background:#fff"><span>Marge (geschätzt)</span><b>${eur(m * st.q)}</b></div></div><p style="font-size:.76rem;color:var(--b-mut);margin-top:6px">Marge = (Preis − Beispiel-Einkaufspreis) × Menge · Schätzung, keine Buchhaltung.</p></div>
       <form class="bform" id="bzPForm" data-id="${p.id}" novalidate>
         <label class="full">Name<input class="b-inp" name="name" value="${esc(p.name)}" maxlength="40" required></label>
-        <label>Preis (€)<input class="b-inp" name="price" value="${eurIn(p.priceInCents)}" inputmode="decimal" required></label>
+        <label>Preis (€)<input class="b-inp" name="price" value="${eurIn(p.list)}" inputmode="decimal" required></label>
         <label>EK Beispiel (€)<input class="b-inp" name="cost" value="${eurIn(p.cost)}" inputmode="decimal"></label>
         <p class="full mg ${mg < .15 ? 'bad' : 'ok'}" id="bzPMg">Marge ${Math.round(mg * 100)} %${mg < .15 ? ' · unter 15 %' : ''}</p>
         <label>Farbe<select class="b-inp" name="col"${p.img ? ' disabled' : ''}><option value="">Wie bisher</option>${Object.entries(PCOL).map(([k, [l]]) => `<option value="${k}">${l}</option>`).join('')}</select></label>
@@ -505,15 +509,15 @@ const Biz = (() => {
   }
   function qPriceEdit(b) {
     const id = b.dataset.qp, p = prod(id); if (!p) return;
-    const i = document.createElement('input'); i.className = 'b-inp qp-in'; i.value = eurIn(p.priceInCents); i.inputMode = 'decimal'; i.dataset.qpi = id; i.setAttribute('aria-label', 'Neuer Preis für ' + p.name + ', Enter speichert, Esc bricht ab');
+    const i = document.createElement('input'); i.className = 'b-inp qp-in'; i.value = eurIn(p.list); i.inputMode = 'decimal'; i.dataset.qpi = id; i.setAttribute('aria-label', 'Neuer Preis für ' + p.name + ', Enter speichert, Esc bricht ab');
     b.replaceWith(i); i.focus(); i.select();
   }
   function qPriceSave(i, cancel) {
     if (i.dataset.done) return; i.dataset.done = '1';
     const id = i.dataset.qpi, p = prod(id), pr = parseEur(i.value);
-    if (cancel || !p || pr === p.priceInCents) return render();
+    if (cancel || !p || pr === p.list) return render();
     if (!(pr > 0 && pr <= 99999)) { bzToast('Preis bitte als Betrag, z. B. 3,49.', 'alert'); return render(); }
-    const snap = JSON.stringify(S), txt = 'Preis ' + eur(p.priceInCents) + ' → ' + eur(pr), mg = marg(pr, p.cost);
+    const snap = JSON.stringify(S), txt = 'Preis ' + eur(p.list) + ' → ' + eur(pr), mg = marg(pr, p.cost);
     setProd(id, { priceInCents: pr }); plog(id, txt + ' (Schnellbearbeitung)'); addLog(p.name + ': ' + txt); commit('products', 'stock');
     bzToast(p.name + ' · ' + eur(pr) + (mg < .15 ? ' · Achtung: Marge nur ' + Math.round(mg * 100) + ' %' : ''), mg < .15 ? 'alert' : 'check', undoAct(snap, 'Preis'));
   }
@@ -541,10 +545,10 @@ const Biz = (() => {
     const fd = new FormData(f), raw = String(fd.get('v') || '').trim().replace(/[−–]/g, '-').replace(',', '.'), v = parseFloat(raw), u = fd.get('u');
     if (!/^[+-]?\d+(\.\d{1,2})?$/.test(raw) || !v) return bzToast('Änderung bitte als Zahl, z. B. −10 oder 5.', 'alert');
     if (u === 'pct' && (v <= -90 || v > 200)) return bzToast('Prozent bitte zwischen −90 und +200.', 'alert');
-    const ids = [...V.sel].filter((id) => prod(id)), nw = ids.map((id) => { const p = prod(id); return [p, u === 'pct' ? Math.round(p.priceInCents * (1 + v / 100)) : p.priceInCents + Math.round(v * 100)]; });
+    const ids = [...V.sel].filter((id) => prod(id)), nw = ids.map((id) => { const p = prod(id); return [p, u === 'pct' ? Math.round(p.list * (1 + v / 100)) : p.list + Math.round(v * 100)]; });
     if (nw.some(([, x]) => !(x > 0 && x <= 99999))) return bzToast('Mindestens ein Preis würde unter 0,01 € fallen.', 'alert');
     const snap = JSON.stringify(S), low = nw.filter(([p, x]) => marg(x, p.cost) < .15).length;
-    nw.forEach(([p, x]) => { setProd(p.id, { priceInCents: x }); plog(p.id, 'Preis ' + eur(p.priceInCents) + ' → ' + eur(x) + ' (Mehrfachauswahl ' + (v > 0 ? '+' : '') + String(v).replace('.', ',') + (u === 'pct' ? ' %' : ' €') + ')'); });
+    nw.forEach(([p, x]) => { setProd(p.id, { priceInCents: x }); plog(p.id, 'Preis ' + eur(p.list) + ' → ' + eur(x) + ' (Mehrfachauswahl ' + (v > 0 ? '+' : '') + String(v).replace('.', ',') + (u === 'pct' ? ' %' : ' €') + ')'); });
     addLog(ids.length + ' Preise geändert (' + (v > 0 ? '+' : '') + String(v).replace('.', ',') + (u === 'pct' ? ' %' : ' €') + ')'); commit('products', 'stock');
     bzToast(ids.length + ' Preise geändert' + (low ? ' · ' + low + '× Marge unter 15 %' : '') + '.', low ? 'alert' : 'check', undoAct(snap, 'Preisänderung'));
   }
@@ -594,7 +598,7 @@ const Biz = (() => {
     const snap = JSON.stringify(S), dr = pDraft(p, fd), ch = [];
     if (dr.color !== p.color || dr.illustration.motif !== (p.illustration || {}).motif) ch.push('Aussehen geändert');
     if (cost !== p.cost) ch.push('EK ' + eur(p.cost) + ' → ' + eur(cost));
-    if (pr !== p.priceInCents) ch.push('Preis ' + eur(p.priceInCents) + ' → ' + eur(pr));
+    if (pr !== p.list) ch.push('Preis ' + eur(p.list) + ' → ' + eur(pr));
     if (stock !== p.stock) ch.push('Bestand ' + p.stock + ' → ' + stock + ' (' + fd.get('why') + ')');
     if (name !== p.name) ch.push('Name → ' + name);
     if (min !== p.min) ch.push('Mindestbestand → ' + min);
@@ -706,6 +710,7 @@ const Biz = (() => {
         <section class="bcard"><h3>Geschäft</h3><div class="bform">${f('name', 'Name', s.name, 'maxlength="40" class="b-inp full"')}${f('address', 'Adresse', s.address, 'maxlength="80"')}<label class="full">Öffnungszeiten (Beispiel)<input class="b-inp" name="hours" value="${esc(s.hours)}" maxlength="60"></label></div></section>
         <section class="bcard"><h3>Abholung</h3><div class="bform"><label>Abholung ab<input class="b-inp" type="time" name="open" value="${hm(s.open)}" step="1800"></label><label>Abholung bis<input class="b-inp" type="time" name="close" value="${hm(s.close)}" step="1800"></label>${f('prep', 'Vorbereitungszeit (Min.)', s.prep, 'inputmode="numeric"')}</div></section>
         <section class="bcard"><h3>Abholrabatt</h3><div class="bform">${f('pct', 'Rabatt (%)', s.pct, 'inputmode="numeric"')}${f('threshold', 'ab Warenwert (€)', eurIn(s.threshold), 'inputmode="decimal"')}</div><p style="font-size:.78rem;color:var(--b-mut);margin-top:8px">Pfand wird nie rabattiert. Kein Doppelrabatt. Standard: ${d.pct} % ab ${eur(d.threshold)}.</p></section>
+        <section class="bcard"><h3>Tagesziele</h3><div class="bform">${f('goalRev', 'Umsatzziel pro Tag (€)', eurIn(s.goalRev), 'inputmode="decimal"')}${f('goalPick', 'Abholungen pro Tag', s.goalPick, 'inputmode="numeric"')}</div></section>
         <section class="bcard"><h3>Club</h3><div class="bform">${f('stampMin', 'Stempel ab Warenwert (€)', eurIn(s.stampMin), 'inputmode="decimal"')}${f('stampsReq', 'Stempel bis Prämie', s.stampsReq, 'inputmode="numeric"')}${f('rewardMax', 'Prämie bis Warenwert (€)', eurIn(s.rewardMax), 'inputmode="decimal"')}</div></section>
         <p id="bzSErr" role="alert" style="color:var(--b-acc2);font-weight:700;font-size:.88rem"></p>
         <div class="oc-a"><button class="bbtn pri" type="submit">${ICON.save}Speichern</button><button class="bbtn" type="button" data-sdiscard>Verwerfen</button><button class="bbtn warn" type="button" data-reset>Demo zurücksetzen</button></div>
@@ -713,7 +718,7 @@ const Biz = (() => {
   }
   function saveSettings(f) {
     const fd = new FormData(f), err = $('#bzSErr'), t = (v) => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(v)); return m ? +m[1] * 60 + +m[2] : NaN; };
-    const n = { name: String(fd.get('name')).trim(), address: String(fd.get('address')).trim(), hours: String(fd.get('hours')).trim(), open: t(fd.get('open')), close: t(fd.get('close')), prep: int(fd.get('prep'), -1), pct: int(fd.get('pct'), -1), threshold: parseEur(fd.get('threshold')), stampMin: parseEur(fd.get('stampMin')), stampsReq: int(fd.get('stampsReq'), -1), rewardMax: parseEur(fd.get('rewardMax')) };
+    const n = { name: String(fd.get('name')).trim(), address: String(fd.get('address')).trim(), hours: String(fd.get('hours')).trim(), open: t(fd.get('open')), close: t(fd.get('close')), prep: int(fd.get('prep'), -1), pct: int(fd.get('pct'), -1), threshold: parseEur(fd.get('threshold')), stampMin: parseEur(fd.get('stampMin')), stampsReq: int(fd.get('stampsReq'), -1), rewardMax: parseEur(fd.get('rewardMax')), goalRev: parseEur(fd.get('goalRev')), goalPick: int(fd.get('goalPick'), -1) };
     if (n.name.length < 2 || n.address.length < 5) return (err.textContent = 'Name und Adresse ausfüllen.');
     if (!(n.open >= 0) || !(n.close > n.open)) return (err.textContent = 'Abholzeit „bis“ muss nach „ab“ liegen.');
     if (n.prep < 0 || n.prep > 240) return (err.textContent = 'Vorbereitungszeit: 0–240 Minuten.');
@@ -722,6 +727,7 @@ const Biz = (() => {
     if (!(n.stampMin >= 0)) return (err.textContent = 'Stempelschwelle als Betrag angeben.');
     if (n.stampsReq < 2 || n.stampsReq > 12) return (err.textContent = 'Stempel bis Prämie: 2–12.');
     if (!(n.rewardMax >= 0)) return (err.textContent = 'Prämienwert als Betrag angeben.');
+    if (!(n.goalRev >= 1000 && n.goalRev <= 1000000) || n.goalPick < 1 || n.goalPick > 500) return (err.textContent = 'Tagesziele: Umsatz 10–10.000 €, Abholungen 1–500.');
     const ch = Object.keys(n).filter((k) => n[k] !== S.settings[k]);
     S.settings = Object.assign({}, S.settings, n); V.draft = null;
     S.cust.forEach((c) => { c.stamps = Math.min(c.stamps, n.stampsReq); });
@@ -753,6 +759,14 @@ const Biz = (() => {
     const N = (p) => '<b>' + esc(p.name) + '</b>';
     if (r.k === 'err') return no(esc(r.msg));
     if (r.k === 'go') return { ok: true, ic: 'chevR', t: 'Öffnen: <b>' + TITLES[r.page] + '</b>', run: () => go(r.page) };
+    if (r.k === 'report') return { ok: true, ic: 'receipt', t: 'Öffnen: <b>Tagesabschluss</b> von heute', sub: 'Drucken und CSV-Export auf der Seite.', run: () => { V.rd = 0; go('report'); } };
+    if (r.k === 'theke') return { ok: true, ic: 'store', t: '<b>Theke-Modus</b> starten', sub: 'Vollbild mit den nächsten Abholungen · Esc beendet.', run: () => BizX.thk(true) };
+    if (r.k === 'scan') return { ok: true, ic: 'camera', t: '<b>Scanner</b> öffnen', sub: 'Kamera, wo der Browser es kann · sonst Code eintippen.', run: () => BizX.scan() };
+    if (r.k === 'promo') {
+      const p = r.p, x = { pid: p.id, pct: r.pct, from: todayISO(), to: r.to }, e = BizX.promoErr(x, p); if (e) return no(e);
+      const sp = salePrice(p.list, x.pct), m1 = marg(sp, p.cost);
+      return { ok: true, ic: 'tag', t: 'Aktion ' + N(p) + ' <b>−' + x.pct + ' %</b>: ' + eur(p.list) + ' → <b>' + eur(sp) + '</b> · heute bis ' + BizX.fmtD(x.to), sub: 'Marge ' + pct(marg(p.list, p.cost)) + ' → ' + pct(m1) + ' · Banner in der Kunden-App', warn: m1 < .15 ? 'Marge in der Aktion unter 15 %. Zum Bestätigen nochmal Enter oder „Ausführen“.' : '', run: () => BizX.addPromo(x) };
+    }
     if (r.k === 'status' || r.k === 'remind' || r.k === 'shift') {
       const o = cmdOrd(r.code); if (!o) return no('Keine Bestellung ' + esc(r.code) + ' gefunden.');
       const who = '<b>' + esc(o.code) + '</b> · ' + esc(o.name);
@@ -768,11 +782,11 @@ const Biz = (() => {
       return { ok: true, ic: 'clock', t: who + ': Abholzeit ' + esc(o.pickup.time) + ' → <b>' + hm(nm) + ' Uhr</b>', run: () => shiftPickup(o.id) };
     }
     if (r.k === 'price' || r.k === 'pricePct') {
-      const p = r.p, nv = r.k === 'price' ? r.cents : Math.round(p.priceInCents * (1 + r.pct / 100));
+      const p = r.p, nv = r.k === 'price' ? r.cents : Math.round(p.list * (1 + r.pct / 100));
       if (!(nv > 0 && nv <= 99999)) return no('Diesen Preis kann ich nicht setzen.');
-      if (nv === p.priceInCents) return no(N(p) + ' kostet schon ' + eur(nv) + '.');
+      if (nv === p.list) return no(N(p) + ' kostet schon ' + eur(nv) + '.');
       const mg = marg(nv, p.cost);
-      return { ok: true, ic: 'euro', t: 'Preis von ' + N(p) + ': ' + eur(p.priceInCents) + ' → <b>' + eur(nv) + '</b>', sub: 'Marge danach ' + Math.round(mg * 100) + ' %', warn: mg < .15 ? 'Marge unter 15 %. Zum Bestätigen nochmal Enter oder „Ausführen“.' : '', run: () => cmdSet(p.id, { priceInCents: nv }, 'Preis ' + eur(p.priceInCents) + ' → ' + eur(nv), 'Preis') };
+      return { ok: true, ic: 'euro', t: 'Preis von ' + N(p) + ': ' + eur(p.list) + ' → <b>' + eur(nv) + '</b>', sub: 'Marge danach ' + Math.round(mg * 100) + ' %', warn: mg < .15 ? 'Marge unter 15 %. Zum Bestätigen nochmal Enter oder „Ausführen“.' : '', run: () => cmdSet(p.id, { priceInCents: nv }, 'Preis ' + eur(p.list) + ' → ' + eur(nv), 'Preis') };
     }
     if (r.k === 'stockRel' || r.k === 'stockAbs') {
       const p = r.p, nv = clamp(r.k === 'stockRel' ? p.stock + r.d : r.v, 0, 9999);
@@ -794,7 +808,8 @@ const Biz = (() => {
     const o = S.orders.find((x) => x.status === 'preparing') || S.orders.find((x) => x.status === 'new') || S.orders.find((x) => x.status === 'accepted');
     const rl = reachList()[0], P = products_().filter((p) => p.active && !p.adult);
     const verb = o && { preparing: 'bereit', new: 'annehmen', accepted: 'vorbereiten' }[o.status];
-    return [rl ? 'Bestand ' + rl.p.name + ' +' + Math.max(6, rl.f.order) : P[0] && 'Bestand ' + P[0].name + ' +24', P[8] && 'Preis ' + P[8].name + ' ' + eurIn(P[8].priceInCents + 20), o && o.code + ' ' + verb, 'Preis Chips −10 %', 'Kunden'].filter(Boolean);
+    const pp = P.find((p) => !p.promo);
+    return ['Tagesabschluss', pp && 'Aktion ' + pp.name + ' −10 % bis Sonntag', 'Theke', rl ? 'Bestand ' + rl.p.name + ' +' + Math.max(6, rl.f.order) : P[0] && 'Bestand ' + P[0].name + ' +24', P[8] && 'Preis ' + P[8].name + ' ' + eurIn(P[8].list + 20), o && o.code + ' ' + verb, 'Preis Chips −10 %', 'Kunden'].filter(Boolean);
   }
   function cmdSearch(q) {
     const n = norm(q), ps = matchProd(q, products_()).slice(0, 4).map((x) => x.p);
@@ -807,7 +822,7 @@ const Biz = (() => {
   }
   function cmdDraw() {
     const out = $('#bzCmdOut'), r = cmdR;
-    if (r.k === 'none') { out.innerHTML = `<p class="cmd-h">Beispiele</p><div class="cmd-ex">${cmdEx().map((t) => `<button type="button" data-cmdex="${esc(t)}">${esc(t)}</button>`).join('')}</div><p class="cmd-h">Preis · Bestand · SD-Nummer + annehmen, bereit, abgeholt, erinnern oder +15 · aktivieren/ausblenden · Seitennamen · alles andere sucht. Vor jeder Änderung siehst du eine Vorschau, danach geht „Rückgängig“.</p>`; return; }
+    if (r.k === 'none') { out.innerHTML = `<p class="cmd-h">Beispiele</p><div class="cmd-ex">${cmdEx().map((t) => `<button type="button" data-cmdex="${esc(t)}">${esc(t)}</button>`).join('')}</div><p class="cmd-h">Preis · Bestand · SD-Nummer + annehmen, bereit, abgeholt, erinnern oder +15 · aktivieren/ausblenden · Aktion … −10 % bis Sonntag · Tagesabschluss · Theke · scanne · Seitennamen · alles andere sucht. Vor jeder Änderung siehst du eine Vorschau, danach geht „Rückgängig“.</p>`; return; }
     if (r.k === 'search') { out.innerHTML = cmdSearch(r.q); return; }
     const pl = cmdPlan(r); if (!pl) { out.innerHTML = ''; return; }
     out.innerHTML = `<div class="cmd-pv${pl.ok ? '' : ' no'}"><i>${ICON[pl.ic] || ICON.info}</i><div><p>${pl.t}</p>${pl.sub ? `<small>${pl.sub}</small>` : ''}${pl.warn ? `<small class="w">${pl.warn}</small>` : ''}</div>${pl.ok ? `<button class="bbtn pri" type="button" data-cmdrun>Ausführen<kbd>Enter</kbd></button>` : ''}</div>${r.alt && r.alt.length ? `<p class="cmd-alt">Anderes Produkt gemeint? ${r.alt.map((p, i) => `<button type="button" data-cmdalt="${i}">${esc(p.name)}</button>`).join('')}</p>` : ''}`;
@@ -846,9 +861,10 @@ const Biz = (() => {
     if (type === 'order') { const o = order(id); if (!o) return closeDrawer(); ttl = 'Bestellung ' + o.code; html = orderDrawer(o); }
     else if (type === 'prod') { const p = prod(id); if (!p) return closeDrawer(); ttl = p.name; html = prodDrawer(p); }
     else if (type === 'add') { ttl = 'Neues Produkt'; html = addDrawer(); }
+    else if (type === 'promo') { ttl = 'Aktion planen'; html = BizX.promoForm(id); }
     else if (type === 'cust') { const c = cust(id); if (!c) return closeDrawer(); ttl = c.name; html = custDrawer(c); }
     V.drawer = { type, id };
-    if (re && type === 'add') return;
+    if (re && (type === 'add' || type === 'promo')) return;
     if (re && type === 'prod' && b.querySelector('#bzPForm') && b.contains(document.activeElement) && document.activeElement.matches('input:not([type=file]),select')) return;
     const st = b.scrollTop; t.textContent = ttl; b.innerHTML = html; if (re) b.scrollTop = st;
     const d = $('#bzDrawer'); if (!d.classList.contains('open')) { d.classList.add('open'); $('#bizScrim').classList.add('on'); setTimeout(() => $('#bzDClose').focus({ preventScroll: true }), 60); }
@@ -864,11 +880,14 @@ const Biz = (() => {
     renderNotifs(); n.hidden = false; requestAnimationFrame(() => n.classList.add('in')); $('#bzBell').setAttribute('aria-expanded', 'true');
     const f = n.querySelector('button'); if (f) f.focus({ preventScroll: true });
   }
+  const NK = [['all', 'Alle'], ['un', 'Ungelesen'], ['order', 'Bestellungen'], ['here', 'Ist da'], ['low', 'Lager'], ['fc', 'Prognose']];
+  const nk = (x) => x.k || (/^Kunde ist da/.test(x.txt) ? 'here' : x.ic === 'alert' ? 'low' : /SD-\d/.test(x.txt) ? 'order' : 'other');
+  const nIn = (x, f) => f === 'all' || (f === 'un' ? !x.read : nk(x) === f);
   function renderNotifs() {
-    const L = S.notifs.slice(0, 20), un = S.notifs.filter((x) => !x.read).length;
-    $('#bzNotif').innerHTML = `<li class="nt-h"><h4>Mitteilungen</h4>${un ? `<em class="nt-n">${un} neu</em>` : ''}<span class="nt-sp"></span>${un ? `<button type="button" class="nt-all" data-nt-all aria-label="Alle als gelesen markieren">${ICON.check}<span>Alle gelesen</span></button>` : ''}<button class="nt-x" type="button" data-nt-close aria-label="Benachrichtigungen schließen">${ICON.x}</button></li>`
+    const f = V.nf || 'all', L = S.notifs.filter((x) => nIn(x, f)), un = S.notifs.filter((x) => !x.read).length;
+    $('#bzNotif').innerHTML = `<li class="nt-h"><h4>Mitteilungen</h4>${un ? `<em class="nt-n">${un} neu</em>` : ''}<span class="nt-sp"></span>${un ? `<button type="button" class="nt-all" data-nt-all aria-label="Alle als gelesen markieren">${ICON.check}<span>Alle gelesen</span></button>` : ''}<button class="nt-x" type="button" data-nt-close aria-label="Benachrichtigungen schließen">${ICON.x}</button></li><li class="nt-f" role="group" aria-label="Mitteilungen filtern">${NK.map(([k, l]) => { const c = S.notifs.filter((x) => nIn(x, k)).length; return `<button type="button" data-ntf="${k}" aria-pressed="${f === k}">${l}<span>${c}</span></button>`; }).join('')}</li>`
       + (L.length ? L.map((x) => `<li><button type="button" class="nt-i${x.read ? '' : ' un'}" data-nt="${esc(x.id)}"><i>${ICON[x.ic] || ICON.bell}</i><span><b>${esc(x.txt)}</b><small>${esc(x.sub || '')}${x.sub ? ' · ' : ''}${ago(x.t)}</small></span>${/SD-\d+/.test(x.txt) ? ICON.chevR : ''}</button></li>`).join('')
-        : `<li class="nt-e">${ICON.check}<span><b>Alles erledigt.</b><small>Neue Bestellungen erscheinen hier sofort.</small></span></li>`);
+        : `<li class="nt-e">${ICON.check}<span><b>${f === 'all' ? 'Alles erledigt.' : 'Nichts in diesem Filter.'}</b><small>Neue Bestellungen erscheinen hier sofort.</small></span></li>`);
   }
   function openNotif(id) {
     const x = S.notifs.find((n) => n.id === id); if (!x) return; x.read = true; save(); chrome();
@@ -886,6 +905,8 @@ const Biz = (() => {
       const c = (s) => e.target.closest(s); let b;
       if (!c('#bzNotif') && !c('#bzBell') && !$('#bzNotif').hidden) notifs(false);
       if (c('[data-nt-all]')) { S.notifs.forEach((x) => (x.read = true)); save(); chrome(); renderNotifs(); return; }
+      if ((b = c('[data-ntf]'))) { V.nf = b.dataset.ntf; renderNotifs(); const n = $('#bzNotif [data-ntf="' + V.nf + '"]'); if (n) n.focus(); return; }
+      if (BizX.click(c)) return;
       if (c('[data-nt-close]')) { notifs(false); $('#bzBell').focus(); return; }
       if ((b = c('[data-nt]'))) return openNotif(b.dataset.nt);
       if ((b = c('[data-ai]'))) { if (b.dataset.ai === 'churn') { V.cf = 'risk'; V.cn = 40; } return go(b.dataset.ai === 'churn' ? 'customers' : b.dataset.ai); }
@@ -938,7 +959,7 @@ const Biz = (() => {
     /* Gedrückt halten zum Bestätigen (700 ms); Tastatur löst direkt aus */
     let hT = null, hB = null;
     const hEnd = (ok) => { clearTimeout(hT); if (hB) { hB.classList.remove('holding'); if (!ok && !hB.dataset.held) { hB.classList.add('nope'); setTimeout(() => hB && hB.classList.remove('nope'), 420); bzToast('Gedrückt halten zum Bestätigen', 'info'); } } hB = null; };
-    D.addEventListener('pointerdown', (e) => { const b = e.target.closest && e.target.closest('.bbtn.hold, .ob.hold'); if (!b || e.button) return; hB = b; b.classList.add('holding'); hT = setTimeout(() => { if (!hB) return; const t = hB; hB = null; t.classList.remove('holding'); t.dataset.held = '1'; if (navigator.vibrate && S.ui.haptic) try { navigator.vibrate(18); } catch (x) {} t.click(); }, 700); });
+    D.addEventListener('pointerdown', (e) => { const b = e.target.closest && e.target.closest('button.hold'); if (!b || e.button) return; hB = b; b.classList.add('holding'); hT = setTimeout(() => { if (!hB) return; const t = hB; hB = null; t.classList.remove('holding'); t.dataset.held = '1'; if (navigator.vibrate && S.ui.haptic) try { navigator.vibrate(18); } catch (x) {} t.click(); }, 700); });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => D.addEventListener(ev, (e) => { if (hB && (ev !== 'pointerleave' || e.target === hB)) hEnd(false); }, true));
     D.addEventListener('keydown', (e) => { if (cmdKeys(e)) e.stopImmediatePropagation(); }, true);
     D.addEventListener('input', (e) => { if (e.target.id === 'bzCmdIn') cmdUpd(); });
@@ -967,11 +988,13 @@ const Biz = (() => {
       if (f.id === 'bzPForm') return saveProd(f);
       if (f.id === 'bzAdd') return addProd(f);
       if (f.id === 'bzSet') return saveSettings(f);
+      BizX.submit(f);
     });
     D.addEventListener('input', (e) => {
       const t = e.target;
       if (t.id === 'bzOq' || t.id === 'bzPq' || t.id === 'bzCq') { V[{ bzOq: 'oq', bzPq: 'pq', bzCq: 'cq' }[t.id]] = t.value; const pos = t.selectionStart; render(); const n = $('#' + t.id); n.focus(); try { n.setSelectionRange(pos, pos); } catch (er) { /* egal */ } }
       if (t.closest('#bzPForm')) { const f = t.closest('form'), p = prod(f.dataset.id); if (p) { const fd = new FormData(f), q = pDraft(p, fd), cost = fd.get('cost') ? parseEur(fd.get('cost')) : p.cost, mg = marg(q.priceInCents, cost), el = $('#bzPMg'); $('#bzPv').innerHTML = pvHTML(q); if (el && cost >= 0) { el.className = 'full mg ' + (mg < .15 ? 'bad' : 'ok'); el.textContent = 'Marge ' + Math.round(mg * 100) + ' %' + (mg < .15 ? ' · unter 15 %' : ''); } delete f.dataset.mok; } }
+      if (t.closest('#bzPromo')) BizX.promoPv(t.closest('form'));
       if (t.closest('#bzSet')) { const fd = new FormData(t.closest('form')); V.draft = Object.assign({}, S.settings, { name: fd.get('name'), address: fd.get('address'), hours: fd.get('hours') }); }
     });
     D.addEventListener('change', (e) => {
@@ -980,13 +1003,13 @@ const Biz = (() => {
       if (t.closest('#bzPForm') && t.matches('select')) { const f = t.closest('form'), p = prod(f.dataset.id); if (p) $('#bzPv').innerHTML = pvHTML(pDraft(p, new FormData(f))); }
       if (t.id === 'crA' || t.id === 'crB') { const toAgo = (v) => { const [y, m, d] = v.split('-').map(Number); return Math.round((dayStart(0) - Date.UTC(y, m - 1, d)) / DAY); }; let a = toAgo($('#crB').value || ''), b2 = toAgo($('#crA').value || ''); if (!Number.isFinite(a) || !Number.isFinite(b2)) return; if (a > b2) [a, b2] = [b2, a]; V.custom = { a: clamp(a, 0, GEN.days - 1), b: clamp(b2, 0, GEN.days - 1) }; render(); }
     });
-    BizTouch.init();
+    BizTouch.init(); BizX.init(D);
     /* Absicht erkannt (Finger/Maus auf „Händlerbereich“): Demodatensatz schon vorher im Leerlauf aufbauen */
     let warm = false; const prewarm = (e) => { if (warm || isOpen() || !(e.target.closest && e.target.closest('[data-biz-open], #demoAdmin'))) return; warm = true; ric(() => { genHistory(); demandMatrix(); }); };
     document.addEventListener('pointerdown', prewarm, { passive: true, capture: true }); document.addEventListener('focusin', prewarm);
     let wasWide = wide();
     addEventListener('resize', () => { if (!isOpen()) return; if (wide() !== wasWide) { wasWide = wide(); render(); } }, { passive: true });
   }
-  return { open, close, render, wire, go, isOpen, drawer, closeDrawer, drawerOpen, toast: bzToast, checkCode, V, status };
+  return { open, close, render, wire, go, isOpen, drawer, closeDrawer, drawerOpen, toast: bzToast, checkCode, V, status, U: { marg, eurIn, parseEur, undoAct, pct } };
 })();
 const products$ = () => products();

@@ -48,7 +48,7 @@ const splash = r('v3/splash.html').replace(/<style>([\s\S]*?)<\/style>/, (m, c) 
 if (/<\/script/i.test(splEng)) throw new Error('script close tag in splash engine');
 const cssSrc = ['v3/base.css', 'v3/components.css', 'v3/app.css', 'v3/biz.css'].map(r).join('\n');
 /* vorsichtige Verkleinerung: Kommentare und Leerraum um { } ; (Strings/URLs bleiben unberührt, siehe Prüfung) */
-const css = cssSrc.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, '\n').replace(/\s*([{};])\s*/g, '$1').replace(/\n+/g, '');
+const css = cssSrc.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, '\n').replace(/\s*([{};])\s*/g, '$1').replace(/\n+/g, '').replace(/;}/g, '}');
 const urls = (x) => JSON.stringify(x.match(/url\("[^"]*"\)/g) || []);
 if (urls(cssSrc) !== urls(css)) throw new Error('CSS-Verkleinerung hat eine URL verändert');
 const body = r('v3/body.html').replace('%%DEFS%%', () => r('v3/defs.html')).replace('%%AUTH%%', () => r('v3/auth.html'));
@@ -57,7 +57,14 @@ const jsMin = js.replace(/^[ \t]*\/\*[\s\S]*?\*\/[ \t]*\n/gm, '')
   /* Einrückung am Zeilenanfang weg (spart ≈ 14 KB; in HTML-Vorlagen bedeutungslos, kein pre/pre-wrap im Projekt) */
   .replace(/^[ \t]+/gm, '');
 new Function(jsMin);
-if (/<\/script/i.test(jsMin)) throw new Error('script close tag in JS');
+/* terser: Leerraum weg und lokale Namen kürzen (keine Umformung der Logik: compress aus). Globale Namen bleiben. */
+let jsOut = jsMin;
+try {
+  const { minify } = await import('terser');
+  jsOut = (await minify(jsMin, { compress: false, mangle: true, format: { comments: false } })).code;
+} catch (e) { if (e.code === 'ERR_MODULE_NOT_FOUND') throw new Error('terser fehlt: in dom-drops-src „npm install“ ausführen'); throw e; }
+new Function(jsOut);
+if (/<\/script/i.test(jsOut)) throw new Error('script close tag in JS');
 const html = `<!DOCTYPE html>
 <html lang="de">
 <head>
@@ -94,7 +101,7 @@ ${css}</style>
 ${splash}
 ${body}
 <script>
-${jsMin}
+${jsOut}
 </script>
 </body>
 </html>

@@ -1,0 +1,8 @@
+{
+  "name": "soemmerda-drinks-build",
+  "private": true,
+  "description": "Build für index.html (node build.mjs). terser verkleinert das eingebettete JavaScript.",
+  "type": "module",
+  "scripts": { "build": "node build.mjs" },
+  "devDependencies": { "terser": "^5.31.0" }
+}

@@ -322,11 +322,11 @@ async function runScenario(k) {
       commit('orders', 'stock'); Biz.V.pq = ''; Biz.V.pf = 'low'; Biz.render(); Biz.toast('Neue Abholung ' + o.code + ' · Mindestbestand erreicht: ' + p.name, 'alert');
     }
     if (k === '4') {
-      const id = 'melon-soda', p = prod(id), base0 = CATALOG.find((x) => x.id === id).priceInCents, np = p.priceInCents === 279 ? base0 : 279; setProd(id, { priceInCents: np }); addLog('Präsentation: Preis ' + p.name + ' ' + eur(p.priceInCents) + ' → ' + eur(np));
+      const id = 'melon-soda', p = prod(id), base0 = CATALOG.find((x) => x.id === id).priceInCents, np = p.list === 279 ? base0 : 279; setProd(id, { priceInCents: np }); addLog('Präsentation: Preis ' + p.name + ' ' + eur(p.priceInCents) + ' → ' + eur(np));
       commit('products', 'stock', 'cart'); if (Biz.isOpen()) { Biz.close(); await wait(400); }
       F.cat = 'all'; F.q = ''; renderCats(); gridSig = ''; renderGrid(); Pager.go(1); await wait(600);
       const el = $(`#grid .pc[data-id="${id}"]`); if (el) { el.scrollIntoView({ block: 'center', behavior: RM() ? 'auto' : 'smooth' }); await wait(450); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); sparks(el, 9); }
-      toast(p.name + ' jetzt ' + eur(np) + ' (vorher ' + eur(p.priceInCents) + ')', 'tag');
+      toast(p.name + ' jetzt ' + eur(np) + ' (vorher ' + eur(p.list) + ')', 'tag');
     }
     if (k === '6') {
       const old = S.settings.pct, n = old === 15 ? 10 : 15; S.settings.pct = n; addLog('Präsentation: Abholrabatt ' + old + ' % → ' + n + ' %');
@@ -514,6 +514,33 @@ function selfTest() {
     ok('KPI Ø Warenkorb ≈ 18,25 €', near(k.avg, 1825, .05), eur(k.avg)); ok('KPI Wiederkehrende ≈ 38 %', near(k.returning, .38, .12), (k.returning * 100).toFixed(1));
     ok('KPI Club-Mitglieder = 327', k.members === 327, k.members); ok('KPI Stempel ≈ 512', near(k.stamps, 512, .08), k.stamps); ok('KPI Prämien ≈ 48', near(k.rewards, 48, .2), k.rewards);
     ok('Code-Prüfung', Biz.checkCode('4828').ok && !Biz.checkCode('SD-4829').ok && !Biz.checkCode('SD-0000').o);
+    /* P5.4 · Aktionen: Vape-Sperre, Marge, Zeitraum */
+    { const d = todayISO(), V1 = 'vape-liquid-tabak', mk = (pid, pct, from, to) => ({ id: 't' + pid + from, pid, pct, from, to });
+      ok('Aktion: Regel sperrt Vapes (18+)', !promoOk(mk(V1, 10, d, d), prod(V1)) && promoOk(mk('melon-soda', 10, d, d), prod('melon-soda')) && /Vape/.test(BizX.promoErr(mk(V1, 10, d, d), prod(V1))));
+      ok('Aktion: Vape-Aktion fliegt beim Laden raus', validate(Object.assign(defaults(), { promos: [mk(V1, 20, d, d), mk('melon-soda', 10, d, d)] })).promos.map((x) => x.pid).join() === 'melon-soda');
+      S.promos = [mk(V1, 20, d, d)]; dirty(); ok('Aktion: auch manipuliert kein Vape-Aktionspreis', !prod(V1).promo && prod(V1).priceInCents === prod(V1).list);
+      S.promos = [mk('melon-soda', 10, d, d)]; dirty(); const ms = prod('melon-soda'), sp = ms.list - Math.floor((ms.list * 10 + 50) / 100), U2 = Biz.U;
+      ok('Aktion: Preis −10 % in Cent gerundet', ms.promo && ms.priceInCents === sp && salePrice(249, 10) === 224 && salePrice(1999, 15) === 1699, eur(ms.list) + ' → ' + eur(ms.priceInCents));
+      ok('Aktion: Marge = (Aktionspreis − EK) / Aktionspreis', Math.abs(U2.marg(sp, ms.cost) - (sp - ms.cost) / sp) < 1e-9 && U2.marg(sp, ms.cost) < U2.marg(ms.list, ms.cost), Math.round(U2.marg(sp, ms.cost) * 100) + ' %');
+      S.cart = [{ id: 'melon-soda', qty: 1 }]; ok('Aktion: neue Tüte mit Aktionspreis, Reservierungen unverändert', cartLines()[0].price === sp && order('SD-4827').totals.total === 1442); S.cart = [];
+      ok('Aktion: Banner zeigt nur Nicht-Vapes', promoLive().filter((p) => p.promo).every((p) => !p.adult) && promoLive().some((p) => p.id === 'melon-soda' && p.promo));
+      S.promos = [mk('melon-soda', 10, addDays(d, 1), addDays(d, 3)), mk('grape-pop', 10, addDays(d, -3), addDays(d, -1)), mk('corn-bites', 10, addDays(d, -2), d)]; dirty();
+      ok('Aktion: Zeitraum inklusive, geplante und abgelaufene ohne Wirkung', !prod('melon-soda').promo && !prod('grape-pop').promo && !!prod('corn-bites').promo);
+      ok('Aktion: ungültiger Zeitraum und Überschneidung abgelehnt', !!BizX.promoErr(mk('lemon-fizz', 10, d, addDays(d, -1)), prod('lemon-fizz')) && !!BizX.promoErr(mk('lemon-fizz', 60, d, d), prod('lemon-fizz')) && /schon eine Aktion/.test(BizX.promoErr(mk('melon-soda', 5, addDays(d, 2), addDays(d, 9)), prod('melon-soda'))) && !BizX.promoErr(mk('lemon-fizz', 10, d, addDays(d, 6)), prod('lemon-fizz')));
+      S.promos = []; dirty();
+      const [y, m0, dd] = d.split('-').map(Number), sun = addDays(d, (7 - new Date(Date.UTC(y, m0 - 1, dd)).getUTCDay()) % 7), r1 = parseCmd('Aktion Melon Soda −10 % bis Sonntag', PCL), r2 = parseCmd('aktion grape pop 15% bis 24.12.', PCL);
+      ok('Befehl „Aktion Melon Soda −10 % bis Sonntag“', r1.k === 'promo' && r1.p.id === 'melon-soda' && r1.pct === 10 && r1.to === sun, r1.to);
+      ok('Befehl „Aktion … bis 24.12.“ / Tagesabschluss / Theke / scanne', r2.k === 'promo' && /-12-24$/.test(r2.to) && r2.to >= d && parseCmd('Tagesabschluss').k === 'report' && parseCmd('Theke').k === 'theke' && parseCmd('scanne').k === 'scan' && parseCmd('Aktion Melon Soda −10 % bis Gestern', PCL).k === 'err'); }
+    /* P5.4 · Tagesabschluss: Summen gegen Rohdaten, CSV gegen Bericht */
+    { const r = dayReport(0), H = genHistory().orders.filter((o) => o.ago === 0), own = S.orders.filter((o) => o.src !== 'seed-hist' && agoOf(o.createdAt) === 0);
+      const dn = own.filter((o) => o.status === 'done'), cn = own.filter((o) => o.status === 'cancelled'), sum = (L, f) => L.reduce((a, o) => a + f(o), 0);
+      ok('Tagesabschluss: Umsatz und Abholungen = Rohdaten', r.rev === sum(H, (o) => o.total) + sum(dn, (o) => o.totals.total) && r.done === H.length + dn.length, eur(r.rev) + ' · ' + r.done);
+      ok('Tagesabschluss: Storno-Quote = Stornos / alle Bestellungen', cn.length > 0 && Math.abs(r.storno - cn.length / (H.length + own.length)) < 1e-9, (r.storno * 100).toFixed(1) + ' %');
+      const tp = {}; H.forEach((o) => o.L.forEach((l) => (tp[l[0]] = (tp[l[0]] || 0) + l[1] * l[2]))); own.filter((o) => o.status !== 'cancelled').forEach((o) => o.lines.forEach((l) => (tp[l.id] = (tp[l.id] || 0) + l.qty * l.price)));
+      ok('Tagesabschluss: Top-Produkt = Rohdaten', r.top.length && r.top[0].rev === Math.max(...Object.values(tp)));
+      const csv = reportCSV(r), L = csv.replace(/^﻿/, '').split('\r\n'), i = L.findIndex((x) => x.startsWith('Uhrzeit;')), R2 = L.slice(i + 1).filter(Boolean).map((x) => x.split(';'));
+      const cents = (v) => Math.round(parseFloat(v.replace(',', '.')) * 100), ab = R2.filter((x) => x[2] === 'abgeholt');
+      ok('Tagesabschluss: CSV-Zeilen ergeben dieselbe Summe', csv.charCodeAt(0) === 0xFEFF && i > 0 && sum(ab, (x) => cents(x[7])) === r.rev && ab.length === r.done && R2.filter((x) => x[2] === 'storniert').length === cn.length, ab.length + ' Zeilen'); }
   } catch (e) { ok('Ausnahme: ' + e.message, false); }
   finally { S = JSON.parse(snap); Object.assign(MX, JSON.parse(mxSnap)); sandbox = wasSb; dirty(); invalidateCust(); }
   return res;
@@ -561,6 +588,6 @@ function init() {
   setTimeout(() => Reward.checkDue(), 1800);
   if (!Store.ok()) setTimeout(() => toast('Speicher nicht verfügbar – die Demo läuft nur in diesem Tab.', 'info'), 900);
   save();
-  window.DD = { ai: { forecast, backtest, parseCmd, churnScore, churnOf, anomaly, revenueCheck, matchProd }, get S() { return S; }, price, totals, products, prod, avail, reserved, lowList, placeOrder, setStatus, go: (i, o) => Pager.go(i, o), page: () => Pager.cur(), pos: () => Pager.pos(), busy: () => Pager.busy(), selfTest, kpis: (p, c) => kpis(range(p, c)), checkCode: (c) => Biz.checkCode(c), reset: resetDemo, scenario: runScenario, biz: Biz, version: VERSION, storage: () => Store.ok(), reward: Reward, quality: () => FX.tier(), rewardState, vouchers: () => S.vouchers.slice(), endDemo, lazyDirty: () => [...LZ.dirty], xmas: XMAS, kkBal: () => kkBal() };
+  window.DD = { dayReport, reportCSV, ai: { forecast, backtest, parseCmd, churnScore, churnOf, anomaly, revenueCheck, matchProd }, get S() { return S; }, price, totals, products, prod, avail, reserved, lowList, placeOrder, setStatus, go: (i, o) => Pager.go(i, o), page: () => Pager.cur(), pos: () => Pager.pos(), busy: () => Pager.busy(), selfTest, kpis: (p, c) => kpis(range(p, c)), checkCode: (c) => Biz.checkCode(c), reset: resetDemo, scenario: runScenario, biz: Biz, version: VERSION, storage: () => Store.ok(), reward: Reward, quality: () => FX.tier(), rewardState, vouchers: () => S.vouchers.slice(), endDemo, lazyDirty: () => [...LZ.dirty], xmas: XMAS, kkBal: () => kkBal() };
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

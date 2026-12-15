@@ -146,7 +146,7 @@ const base = (id) => ALLP.find((p) => p.id === id);
 const SEED_STOCK = { 'melon-soda': 24, 'honey-butter-chips': 6, 'korean-strawberry-soda': 9, 'wasabi-crunch': 7, 'sour-apple-cubes': 8 };
 const SKU_C = { candy: 'CA', drinks: 'DR', snacks: 'SN', vape: 'VP' };
 function defaultSettings() {
-  return { name: 'Sömmerda Drinks', address: 'Sömmerda · genaue Adresse folgt', hours: 'Mo–Sa 12–20 Uhr', open: 720, close: 1200, prep: 20, pct: 10, threshold: 1500, stampMin: 1000, stampsReq: 6, rewardMax: 300 };
+  return { name: 'Sömmerda Drinks', address: 'Sömmerda · genaue Adresse folgt', hours: 'Mo–Sa 12–20 Uhr', open: 720, close: 1200, prep: 20, pct: 10, threshold: 1500, stampMin: 1000, stampsReq: 6, rewardMax: 300, goalRev: 50000, goalPick: 28 };
 }
 /* Uhrzeit "17:30" für heute in Europe/Berlin (Demo-Zeitstempel) */
 let BERLIN_F = null;
@@ -162,6 +162,13 @@ function berlin(d = new Date()) {
   BERLIN_C.set(k, r); return { date: r.date, min: r.min };
 }
 const todayISO = () => berlin().date;
+/* Aktionen: Prozent-Rabatt auf ein Produkt für einen Zeitraum (Tage inklusive, Europe/Berlin).
+   Regel: nie für Vape-Produkte (18+) – geprüft beim Anlegen, beim Laden und im Selbsttest. */
+const ISO = /^\d{4}-\d\d-\d\d$/;
+const promoOk = (x, p) => !!(x && p && !p.adult && p.category !== 'vape' && Number.isInteger(x.pct) && x.pct >= 1 && x.pct <= 50 && ISO.test(x.from) && ISO.test(x.to) && x.from <= x.to);
+const promoOn = (x, d = todayISO()) => x.from <= d && d <= x.to;
+const salePrice = (c, pct) => c - Math.floor((c * pct + 50) / 100);
+const addDays = (iso, n) => { const [y, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); };
 /* Minuten-Raster für Benachrichtigungen (vor dem Laden des Zustands definiert) */
 const MIN = 60000;
 const nowMin = () => Math.floor(Date.now() / MIN) * MIN;
@@ -196,7 +203,7 @@ function defaults() {
     v: VERSION, settings: set, prod: {}, custom: [], cart: [], reward: null, favs: ['melon-soda', 'peach-rings'],
     orders: seedOrders(set), cust: NAMED.map((c) => Object.assign({ rewards: 0, log: [] }, c, { favs: c.favs.slice() })), cadj: {},
     me: 'c-darius', mixes: [], searchHist: [], log: [], notifs: [{ id: 'n0', t: Date.now() - 6 * 60000, ic: 'receipt', txt: 'Neue Abholung · SD-4829', sub: 'Leon · 7 Produkte', read: false }],
-    seq: 5841, users: [], session: null, votes: {}, pending: 0, demo: null, plog: {}, mute: {}, wb: {},
+    seq: 5841, users: [], session: null, promos: [], votes: {}, pending: 0, demo: null, plog: {}, mute: {}, wb: {},
     vouchers: [{ id: 'RW-SEED-MIA', cust: 'c-mia', src: 'seed', at: Date.now() - 86400000 * 3, status: 'available', item: null, order: null, celebrated: true }],
     ui: { hintSeen: false, page: 0, rm: false, notify: true, haptic: false, adult: false }
   };
@@ -209,10 +216,11 @@ function validate(s) {
   const st = o.settings;
   st.pct = clamp(int(st.pct, 10), 0, 50); st.threshold = clamp(int(st.threshold, 1500), 0, 100000); st.stampMin = clamp(int(st.stampMin, 1000), 0, 100000);
   st.stampsReq = clamp(int(st.stampsReq, 6), 2, 12); st.rewardMax = clamp(int(st.rewardMax, 300), 0, 5000); st.prep = clamp(int(st.prep, 20), 0, 240);
+  st.goalRev = clamp(int(st.goalRev, 50000), 1000, 1000000); st.goalPick = clamp(int(st.goalPick, 28), 1, 500);
   st.open = clamp(int(st.open, 720), 0, 1410); st.close = clamp(int(st.close, 1200), st.open + 30, 1439);
   ['prod', 'cadj', 'votes', 'ui', 'plog', 'mute', 'wb'].forEach((k) => { if (!o[k] || typeof o[k] !== 'object' || Array.isArray(o[k])) o[k] = d[k]; });
   o.ui = Object.assign({}, d.ui, o.ui);
-  ['custom', 'cart', 'favs', 'orders', 'cust', 'mixes', 'searchHist', 'log', 'notifs', 'users', 'vouchers'].forEach((k) => { if (!Array.isArray(o[k])) o[k] = d[k]; });
+  ['custom', 'cart', 'favs', 'orders', 'cust', 'mixes', 'searchHist', 'log', 'notifs', 'users', 'vouchers', 'promos'].forEach((k) => { if (!Array.isArray(o[k])) o[k] = d[k]; });
   o.orders = o.orders.filter((x) => x && x.id && Array.isArray(x.lines) && STATUS[x.status]);
   o.cart = o.cart.filter((l) => l && typeof l.id === 'string').map((l) => ({ id: l.id, qty: clamp(int(l.qty, 1), 1, 99) }));
   o.vouchers = o.vouchers.filter((v) => v && typeof v.id === 'string' && typeof v.cust === 'string' && ['available', 'reserved', 'redeemed'].includes(v.status));
@@ -221,6 +229,8 @@ function validate(s) {
   /* Reservierte Gutscheine ohne offene Bestellung wieder freigeben */
   o.vouchers.forEach((v) => { if (v.status === 'reserved') { const ord = o.orders.find((x) => x.id === v.order); if (!ord || ord.status === 'cancelled') { v.status = 'available'; v.order = null; } else if (ord.status === 'done') v.status = 'redeemed'; } });
   if (o.reward && !o.vouchers.some((v) => v.cust === o.me && v.status === 'available')) o.reward = null;
+  /* Aktionen: nur gültige, nie für Vapes (18+) */
+  o.promos = o.promos.filter((x) => promoOk(x, base(x && x.pid) || o.custom.find((c) => c && c.id === x.pid))).slice(0, 40);
   o.favs = o.favs.filter((x) => typeof x === 'string');
   if (!o.cust.some((c) => c.id === o.me)) o.me = 'c-darius';
   if (!o.cust.length) o.cust = d.cust;
@@ -274,15 +284,16 @@ const commit = (...evs) => { save(); emit(...evs); };
 /* ==========================================================================
    PRODUKTE · Basiskatalog + Händler-Overrides + eigene Produkte
    ========================================================================== */
-let _P = null;
+let _P = null, _PD = '';
 const dirty = () => { _P = null; };
 function products() {
-  if (_P) return _P;
+  const td = todayISO(); if (_P && _PD === td) return _P; _PD = td;
   const list = ALLP.map((p, i) => Object.assign({}, p, {
     sku: 'DD-' + SKU_C[p.category] + '-' + String(101 + i), stock: SEED_STOCK[p.id] ?? p.stock, min: p.category === 'drinks' ? 10 : p.category === 'vape' ? 4 : 8,
     cost: Math.round(p.priceInCents * .52), custom: false
   }, S.prod[p.id] || {}));
   S.custom.forEach((c) => list.push(Object.assign({}, c, S.prod[c.id] || {}, { custom: true })));
+  list.forEach((p) => { p.list = p.priceInCents; const x = !p.adult && (S.promos || []).find((q) => q.pid === p.id && promoOn(q, td)); if (x) { p.promo = x; p.priceInCents = salePrice(p.list, x.pct); } });
   return (_P = list);
 }
 const prod = (id) => products().find((p) => p.id === id);
@@ -380,7 +391,7 @@ function chooseReward(id) {
   S.reward = id; commit('cart', 'club'); return true;
 }
 function addLog(txt, who) { S.log.unshift({ t: Date.now(), txt, who: who || 'Händler-Demo' }); S.log = S.log.slice(0, 80); }
-function notify(txt, sub, ic = 'receipt') { S.notifs.unshift({ id: 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), t: Date.now(), txt, sub, ic, read: false }); S.notifs = S.notifs.slice(0, 30); }
+function notify(txt, sub, ic = 'receipt', k, id) { S.notifs.unshift({ id: id || 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), t: Date.now(), txt, sub, ic, k, read: false }); S.notifs = S.notifs.slice(0, 30); }
 
 /* ==========================================================================
    BESTELLUNGEN · Zustandsautomat, idempotent

@@ -36,6 +36,7 @@
             <button class="btn btn-p" type="button" data-go="shop" data-i-after="arrow">Jetzt entdecken</button>
             <button class="btn btn-g" type="button" data-go="mix">Eigenen Mix erstellen</button>
           </div>
+          <div class="promo-ban" id="promoBan" hidden></div>
           <div class="home-foot">
             <button class="home-loc" type="button" data-open-loc>Standort &amp; Infos</button>
 
@@ -220,9 +221,11 @@
         <button type="button" data-bp="orders"><i data-i="receipt"></i>Bestellungen<span class="n" id="bzOrdN" hidden></span></button>
         <button type="button" data-bp="products"><i data-i="box"></i>Produkte &amp; Lager<span class="n" id="bzLowN" hidden></span></button>
         <button type="button" data-bp="customers"><i data-i="users"></i>Kundenclub</button>
+        <button type="button" data-bp="report"><i data-i="list"></i>Tagesabschluss</button>
         <button type="button" data-bp="settings"><i data-i="gear"></i>Einstellungen</button>
       </nav>
       <div class="bz-sfoot">
+        <button type="button" data-thk><i data-i="store"></i>Theke-Modus</button>
         <button type="button" class="pres-b" data-pres><i data-i="play"></i>Live-Demo starten</button>
         <button type="button" data-biz-close><i data-i="arrowL"></i>Zurück zum Shop</button>
       </div>
@@ -249,6 +252,8 @@
     <ul class="notif" id="bzNotif" hidden></ul>
     <div class="cmdk" id="bzCmd" hidden><div class="cmdk-b" role="dialog" aria-modal="true" aria-labelledby="bzCmdL"><h2 class="sr" id="bzCmdL">Befehlszeile</h2><div class="cmdk-in"><i data-i="search"></i><label class="sr" for="bzCmdIn">Befehl oder Suche</label><input id="bzCmdIn" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="Befehl oder Suche, z. B. Preis Melon Soda 2,79" aria-describedby="bzCmdOut"><kbd>Esc</kbd></div><div id="bzCmdOut" aria-live="polite"></div></div></div>
     <section class="bz-drawer" id="bzDrawer" aria-labelledby="bzDT" role="region"><div class="bz-dh"><h3 id="bzDT"></h3><button class="bz-ib" type="button" id="bzDClose" aria-label="Schließen" data-i="x"></button></div><div class="bz-db" id="bzDB"></div></section>
+    <div class="thk" id="bzThk" role="region" aria-label="Theke-Modus" hidden></div>
+    <div class="scan" id="bzScan" hidden></div>
     <div class="bz-toast" id="bzToast" role="status"></div>
   </div>
 </dialog>

@@ -1333,3 +1333,14 @@ html.rm .xm-fl, html.rm .xm-glow, html.rm .xm-lights i, html.rm .xm-door.today .
 @keyframes sIn { from { opacity: 0; transform: translateY(6px); } }
 @media (prefers-reduced-motion: reduce) { .s-cat, .s-pc, .s-top, .s-row { animation: none; } }
 html.rm .s-cat, html.rm .s-pc, html.rm .s-top, html.rm .s-row { animation: none; }
+
+/* P5.4 · Aktionen im Shop (nie für Vapes) */
+.promo-ban { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 14px 0 0; padding: 0 4px 4px 0; }
+.promo-ban::-webkit-scrollbar { display: none; }
+.promo-ban button { flex: none; display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: center; text-align: left; padding: 8px 14px 8px 8px; border-radius: 16px; background: #fff; border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+.promo-ban i { grid-row: span 2; font-style: normal; font-weight: 800; font-size: .9rem; padding: 8px 8px; border-radius: 12px; background: var(--cherry); color: #fff; }
+.promo-ban b { font-size: .9rem; line-height: 1.1; }
+.promo-ban small { font-size: .72rem; color: var(--muted); font-weight: 600; }
+.tag-sale { background: var(--cherry); color: #fff; }
+.pc-price s, .pd-price s { margin-left: 5px; font-size: .72em; font-weight: 600; color: var(--muted); }
+.pd-sale { color: var(--cherry) !important; font-weight: 800 !important; }
