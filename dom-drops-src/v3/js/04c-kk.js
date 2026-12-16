@@ -333,6 +333,8 @@ function mainLight() {
   const main = [ready && (htk || tk), pickToday(act) && (htk || $('.hm-tk [data-ticket]', pg)), cartCount() > 0 && $('#miniBag:not([hidden])'), $('.hm-rw.ready', pg), $('.home-cta .btn-p', pg)].find(Boolean) || null;
   $$('[data-gl]').forEach((e) => { const m = e === main; e.classList.toggle('l3', m); e.classList.toggle('l1', !m && e.dataset.gl === '1'); });
   if (tk) { tk.classList.toggle('g-g', ready); tk.classList.toggle('pulse', ready && !htk); }
+  /* W6 · Ist das Hauptlicht ein anderes Element im ersten Bild (Ticket-Leiste, Mini-Tüte), tritt „Jetzt entdecken“ als Umriss zurück */
+  const cta = $('.home-cta .btn-p', pg); if (cta) cta.classList.toggle('sec', !!main && main !== cta && (main === htk || main.id === 'miniBag'));
   glowWatch();
   return main;
 }

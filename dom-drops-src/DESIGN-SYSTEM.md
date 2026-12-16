@@ -125,3 +125,11 @@ Die Werte unten sind noch Zahlen statt Tokens. Sie lassen sich nur mit sichtbare
 - Schatten, die nur einmal vorkommen.
 
 Das wird in H2–H4 zusammen mit dem neuen Design umgestellt, jeweils mit eigenem Screenshot-Vergleich.
+
+### Klarheit (W6)
+
+- **Ein Hauptlicht je Bildschirm.** Liegt das Hauptlicht auf einem anderen Element im ersten Bild (Ticket-Leiste, Mini-Tüte), wird „Jetzt entdecken“ zum Umriss-Knopf (`.btn-p.sec`: weiß, Kirschrot-Text, Tintenrand).
+- **Hinweise sind leise.** Der Wisch-Hinweis ist eine helle Pille (Tinte auf Weiß 78 %), seine Bewegung läuft 2–3× und hört dann auf. Dauerhaft pulsiert nur die abholbereite Abholung.
+- **Textschrift-Stufen im Hero:** 12 / 14 / 16 / 18 px (`--fs-12` … `--fs-18`); dazu die Anzeigeschrift (Überschrift, Code, Wisch-Hinweis).
+- **Fokus nie verdeckt:** `.page` hat `scroll-padding-bottom` (Navigation + Mini-Tüte); eine Karte mit Tastaturfokus ist sofort voll sichtbar.
+- **Prüfung:** `qa/pw6.js` – Blur 8 px (Hauptlicht = auffälligster Fleck), Daumenzone, dunkle Flächen nur Stufe 1, Schriftstufen, leere Tüte mit Handlung.
