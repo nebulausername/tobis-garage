@@ -738,3 +738,88 @@ Auftrag aus `MASTERPLAN-HOME-WOW.md`, Phase W0, mit Entscheidung des Inhabers: H
 - **Grundlinie für W1–W6:** Score 77, LCP 3,69 s, TBT ≤ 253 ms, CLS 0, gzip 185,9 KB.
 - **Wow-Karte** (Lichtstufe je Element und Rangfolge des Hauptlichts): `MASTERPLAN-HOME-WOW.md`, W0.
 - **Nicht gemacht:** Frames bei 4× CPU und INP (kommen in W4/W7).
+
+## 33. W1–W7 · Startseite WOW (Masterplan „Startseite WOW“), Abnahme
+
+Auftrag: `MASTERPLAN-HOME-WOW.md`, Phasen W1–W7. Commits `9330d50` (W1–W5), `9dc5be7` (W6) und dieser Bericht (W7).
+Alle Zahlen unten sind gemessen, lokal im Container (Chromium ohne GPU), Server `localhost`. Vapes bekommen weiterhin weder Glow noch Animation noch Kachel (TabakerzG), geprüft in `pw5`.
+
+### Umgesetzt
+
+| Phase | Ergebnis |
+|---|---|
+| W1 Glow-System | Tokens in `:root`, Komponente `.glow` mit Stufe 1 (Kante), Halo, Stufe 3 (Hauptlicht). Zustände Ruhe / Hover-Fokus / Gedrückt / Lädt / Erledigt / Deaktiviert nur über `opacity`/`transform`. Glanzstreifen einmalig. Dauerpuls pausiert außerhalb des Bildes. RM: alles statisch. Rangliste „genau ein Hauptlicht“ (`mainLight`). |
+| W2 Hero | Stempel-Anzeige „4/6 Stempel“ für Gäste und Angemeldete (Tipp öffnet den Club; bei 0 Stempeln „1 Stempel ab … Abholung“). Tageszeit-Stimmung aus der Uhr (Tag / ab 17 Uhr / nach Ladenschluss und sonntags). Lichtfläche folgt dem Zeiger, bei RM fest. Glanz einmal nach dem Start. |
+| W3 Abholung | Ticket-Leiste im Hero: Code ohne Scrollen, 1 Tipp. Ticket-Karte mit Stanzkante, Holo-Glanz, Fortschritt bis zur Abholzeit. „Abholbereit“: grüner Puls (nur im Bild), genau 1 Ansage und 1 Vibration. |
+| W4 Karten | Tiefe beim Einblenden (Scale .98), Kachel-Tilt ±4°, „noch X da“ mit warmer Kante ohne Puls, Kategorie-Pop einmal, Aktions-Glanz einmal je Sitzung, Rail-Pfeile nur bei Überlauf. |
+| W5 Belohnung | Mini-Tüte über der Navigation („2 Artikel · 6,98 € · Reservieren →“), öffnet direkt die Bestätigung mit vorausgewählter Zeit. Flug ins Tüten-Symbol. Konfetti nur bei der ersten Bestellung, bei RM nie. Prämie bereit: Gold-Halo als Hauptlicht. |
+| W6 Klarheit | Wisch-Hinweis hell und ohne Dauer-Animation. „Jetzt entdecken“ wird Umriss-Knopf, wenn Ticket-Leiste oder Mini-Tüte das Hauptlicht ist. Textschrift im Hero auf 12/14/16/18 px. Fokus nie verdeckt (`scroll-padding`, Karte mit Tastaturfokus sofort sichtbar). |
+
+### Tests (alle grün)
+
+`pw1` 34/34 · `pw2` 29/29 · `pw3` 33/33 · `pw4` 24/24 · `pw5` 16/16 · `pw6` 16/16 · `h7w` 22/22 · `ph6` 29/29 (axe 0 Befunde) · `ph4` 26/26 · Regression 24 Skripte grün · Selbsttest 142/142.
+
+Unterwegs gefunden und behoben:
+- „Code zeigen“ lag nach dem Tab-Sprung bei 390 px hinter der Navigation (WCAG 2.4.11).
+- Die erste Fassung der Fokus-Regel hob das Eindrücken per Maus auf (`ph4`).
+
+### Messungen gegen W0 (W0 = Commit `f7e6c3d`, direkt nacheinander auf demselben Rechner)
+
+**Pfad-Check** (H7-Aufgaben, `h7` alt gegen `h7w` neu):
+
+| Aufgabe | vorher | jetzt |
+|---|---|---|
+| A2 Reservieren ab Produktdetail | 5 Tipps | **3 Tipps** (ab Startseite 4) |
+| A3 Abholcode, Scrollweg 390 / 768 / 1440 | 376 / 0 / 384 px | **0 / 0 / 0 px** |
+| A4 Stempel-Stand als Gast | 926–1141 px Scrollweg | **0 px** |
+
+**Lighthouse mobil** (5×, Median):
+
+| | W0 | jetzt |
+|---|---|---|
+| Score | 77 (76–79) | 75 (71–77) |
+| FCP | 3,44 s | 3,58 s |
+| LCP | 3,73 s | 3,90 s |
+| TBT | 269 ms | 240 ms |
+| TTI | 3,89 s | 4,06 s |
+| CLS | 0 | 0 |
+
+Ergebnis: FCP und LCP sind um etwa 0,15 s langsamer, TBT ist etwas besser, CLS bleibt 0. Die Startseite ist größer geworden: **185,9 → 190,7 KB gzip** (+4,8 KB; der Plan erlaubte für W1 allein +2 KB).
+
+**Frames beim Scrollen** (`pw4`, Median aus 3):
+- 1× CPU: 100 % unter 17,2 ms, p95 16,7 ms;
+- 4× CPU: 98,7–99,2 % unter 17,2 ms, längstes Bild 33 ms (Ziel ≥ 95 %).
+
+**INP** (`qa/inp.js`): 22 Interaktionen auf der Startseite, gemessen mit Event Timing (nur Ereignisse ≥ 16 ms):
+
+| | W0 Max / p75 | jetzt Max / p75 |
+|---|---|---|
+| 390, 4× CPU | 240–320 / 144–160 ms | 216–464 / 168–184 ms |
+| 1440, 4× CPU | 376–408 / 184–216 ms | 312–576 / 192–264 ms |
+| 390, 1× CPU | – | 64 / 56 ms |
+| 1440, 1× CPU | – | 312 / 80 ms |
+
+- **Ziel < 100 ms bei 4× CPU nicht erreicht**, weder von W0 noch jetzt. Zwischen den Läufen schwanken die Werte um bis zu Faktor 2. Einen klaren Unterschied zwischen W0 und jetzt kann ich deshalb nicht belegen.
+- Die langsamsten Interaktionen sind „In die Tüte“ (1440) und das Öffnen der Tüte.
+- Ein CPU-Profil von „In die Tüte“ zeigt 4 ms im JavaScript-Handler und das nächste Bild nach 63 ms. Der Rest ist Darstellung.
+- Wie sich ein echtes Gerät mit GPU verhält, ist nicht gemessen.
+
+**Bilder:** `abnahme/w7/home-{390,768,1440}.jpg` und `-rm.jpg` (Weniger Bewegung). Bildvergleich gegen W0: Nur die Startseiten-Bilder ändern sich deutlich (bis 27,7 %). Suche (0,8 %) und Tüte (1,5 %, bei 1440 px) ändern sich leicht; die Ursache dafür habe ich nicht einzeln untersucht.
+
+**Videos** (Playwright `recordVideo`, 390 × 844, je 6–9 s): Hero-Einstieg, In die Tüte, Abholbereit, Stempel → Club. Sie wurden dem Inhaber direkt geschickt und liegen nicht im Repo (3,4 MB).
+
+### Offen / nicht umgesetzt
+
+- **Usability-Test** (5 Personen) noch nicht durchgeführt. Die neue Frage „Was ist dir als Erstes aufgefallen?“ steht in `abnahme/USABILITY-TEST.md`. Ohne Protokoll gibt es keine Aussage, ob das Hauptlicht bei Menschen wirkt.
+- **INP < 100 ms bei 4× CPU** nicht erreicht (siehe oben).
+- **LCP/FCP +0,15 s** und **+4,8 KB gzip** gegenüber W0.
+- Anders als im Plan umgesetzt:
+  - W1: Statt des umlaufenden Lichtpunkts am Rand gibt es einen einmaligen Glanzstreifen.
+  - W2: Der Stempel-Ring dreht sich beim Start einmal ein, statt sich von 0 aufzufüllen.
+- Nicht umgesetzt:
+  - W2: „Geöffnet“-Punkt atmet nicht.
+  - W3: Kein Abschiedsglanz bei „Abgeholt“, kein Stempel-Flug in den Ring.
+  - W4: Kein Aufblitzen des Lichtrands je Karte, weil das zu viel Licht gleichzeitig wäre.
+  - W5: Kein Funkenkranz beim neuen Stempel; „Deine Tüte wartet!“ ohne gezeichneten Haken und Lichtring (nur die Konfetti-Regel ist neu).
+  - W6: Splash → Hero blendet wie bisher über Opacity über, ohne Layout-Sprung (CLS 0). Die Farbe der Kugel geht aber nicht an die Lichtfläche über.
+- W1–W5 wurden zusammen getestet und committet, weil alles im selben Arbeitsstand lag.

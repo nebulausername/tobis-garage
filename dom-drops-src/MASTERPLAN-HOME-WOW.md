@@ -184,6 +184,8 @@ Lichtstufen: **0** kein Glow · **1** Kante/Akzent · **2** Halo · **3** Hauptl
 - Fokusring ≥ 3 : 1 trotz Glow (Pixelvergleich wie H6);
 - +≤ 2 KB gzip.
 
+**Stand (erledigt, Commit `9330d50`):** `pw1` 34/34. Fokusring-Kontrast trotz Glow 6,4 : 1 (2. Perzentil). Statt des umlaufenden Lichtpunkts gibt es einen einmaligen Glanzstreifen. Details: `PLAN-v4.md` Abschnitt 33.
+
 ### W2 · Hero „Erster Eindruck“
 
 **Hauptaktion „Jetzt entdecken“** bekommt Stufe 3 (Rot):
@@ -212,6 +214,8 @@ Lichtstufen: **0** kein Glow · **1** Kante/Akzent · **2** Halo · **3** Hauptl
 - LCP bleibt die Überschrift;
 - CLS 0.
 
+**Stand (erledigt, `9330d50`):** `pw2` 29/29. Stempel-Anzeige ohne Scrollen für Gäste und Angemeldete, Tageszeit 10/18/21 Uhr/Sonntag, LCP = Überschrift, CLS 0. Nicht umgesetzt: atmender „Geöffnet“-Punkt; der Ring dreht sich beim Start ein, statt sich aufzufüllen.
+
 ### W3 · Abholkarte als „Ticket-Moment“
 
 **Fix:** „Code zeigen“ liegt bei 390 px im ersten Bild *über* der Navigation (H7: Scroll 376 → 0). Wege dahin:
@@ -238,6 +242,8 @@ Lichtstufen: **0** kein Glow · **1** Kante/Akzent · **2** Halo · **3** Hauptl
 - Puls nur bei „ready“ und nur im Bild;
 - Statuswechsel löst genau 1 Ansage (Live-Region) und 1 Vibration aus.
 
+**Stand (erledigt, `9330d50`):** `pw3` 33/33. Code bei 390/768/1440 ohne Scrollen: Ticket-Leiste im Hero, 376 → 0 px. Genau 1 Ansage und 1 Vibration beim Wechsel auf „bereit“. Nicht umgesetzt: Abschiedsglanz bei „Abgeholt“.
+
 ### W4 · Karten, Kacheln und Tiefe beim Scrollen
 
 **Scroll-Tiefe** (`animation-timeline: view()`, Fallback wie H4):
@@ -261,6 +267,8 @@ Lichtstufen: **0** kein Glow · **1** Kante/Akzent · **2** Halo · **3** Hauptl
 - Frames 100 % im 60-Hz-Takt;
 - **zusätzlich mit 4× CPU gemessen** (offen aus H5): Ziel ≥ 95 % Frames < 16,7 + 0,5 ms;
 - keine Animation läuft außerhalb des Bildes.
+
+**Stand (erledigt, `9330d50`):** `pw4` 24/24. Frames 1× CPU 100 %, 4× CPU 98,7–99,2 % unter 17,2 ms. Nicht umgesetzt: Aufblitzen des Lichtrands je Karte (zu viel Licht).
 
 ### W5 · Belohnungs-Momente („Dopamin, aber ehrlich“)
 
@@ -288,6 +296,8 @@ Lichtstufen: **0** kein Glow · **1** Kante/Akzent · **2** Halo · **3** Hauptl
 - RM: kein Flug, nur Zähler-Wechsel und Ansage;
 - keine Vape-Kachel bekommt Flug oder Glow.
 
+**Stand (erledigt, `9330d50`):** `pw5` 16/16. Reservieren ab Detail in 3 Tipps (vorher 5), ab Startseite in 4. Konfetti nur bei der ersten Bestellung. Nicht umgesetzt: Funkenkranz beim neuen Stempel, gezeichneter Haken mit Lichtring.
+
 ### W6 · Klarheit und Feinschliff (UX)
 
 **Hierarchie je Bildschirm:**
@@ -309,6 +319,8 @@ Lichtstufen: **0** kein Glow · **1** Kante/Akzent · **2** Halo · **3** Hauptl
 - Texte gegen `DESIGN-SYSTEM.md` geprüft;
 - axe 0, `ph6.js` grün.
 
+**Stand (erledigt, Commit `9dc5be7`):** `pw6` 16/16 (Blur 8 px an 390/768/1440, Daumenzone, dunkle Flächen nur Stufe 1, Textschrift 12/14/16/18), `ph6` 29/29, axe 0. Nicht umgesetzt: Farbübergabe Splash-Kugel → Lichtfläche (der Übergang bleibt ein Opacity-Abblenden, CLS 0).
+
 ### W7 · Abnahme und Bericht
 
 - Screenshot-Set 390/768/1440: hell, RM und **Video-Clips** (Playwright `recordVideo`, je 6 s) der Momente: Hero-Einstieg, In die Tüte, Abholbereit, Stempel.
@@ -320,6 +332,11 @@ Lichtstufen: **0** kein Glow · **1** Kante/Akzent · **2** Halo · **3** Hauptl
 - **Pfad-Check** der 5 Aufgaben (H7-Skript), Vergleich alt/neu.
 - **Usability-Test** nach `abnahme/USABILITY-TEST.md`, erweitert um eine Frage: „Was ist dir als Erstes aufgefallen?“ (prüft, ob das Hauptlicht wirkt). Wird von Menschen durchgeführt; ohne Protokoll keine Aussage.
 - **Bericht** in `PLAN-v4.md`: umgesetzt / gemessen / offen.
+
+**Stand (Messung erledigt, Usability-Test offen):** Bericht in `PLAN-v4.md` Abschnitt 33.
+- Gegen W0 unter gleichen Bedingungen: Score 77 → 75, LCP 3,73 → 3,90 s, TBT 269 → 240 ms, CLS 0, gzip 185,9 → 190,7 KB. **Die Grundlinie ist damit bei LCP und Größe verfehlt.**
+- INP-Ziel < 100 ms bei 4× CPU weder bei W0 noch jetzt erreicht.
+- Der Usability-Test mit Menschen ist noch nicht durchgeführt.
 
 ---
 

@@ -13,16 +13,17 @@ Der automatische Pfad-Check (`abnahme/h7/`) zeigt nur, dass jede Aufgabe technis
 3. **Aufgaben** einzeln vorlesen, in dieser Reihenfolge. Vor jeder Aufgabe die Startseite oben öffnen (Logo antippen).
    Die Zeit startet, wenn die Aufgabe fertig vorgelesen ist. Sie endet, wenn die Person die Lösung sagt oder zeigt, „aufgeben“ sagt oder nach **2 Minuten**.
 4. Nach jeder Aufgabe fragen: „Wie leicht war das, von 1 (sehr schwer) bis 7 (sehr leicht)?“
-5. **Zum Schluss:** „Was war am verwirrendsten? Was hat dir gefallen?“
+5. **Gleich nach dem ersten Öffnen, vor Aufgabe A1 (W7):** „Was ist dir als Erstes aufgefallen?“ Antwort wörtlich notieren. Damit prüfen wir, ob das Hauptlicht wirkt (Ruhe: „Jetzt entdecken“; mit Abholung: die Ticket-Leiste).
+6. **Zum Schluss:** „Was war am verwirrendsten? Was hat dir gefallen?“
 
 ## Die 5 Aufgaben
 
 | Nr. | Aufgabe (vorlesen) | gelöst, wenn … | kürzester Weg (automatisch gemessen) |
 |---|---|---|---|
 | A1 | „Finde die Melon Soda und schau dir an, was sie kostet.“ | Die Person nennt 2,99 € auf der Detailseite. | Lupe → „melon“ tippen → Treffer: 2 Tipps und Eingabe |
-| A2 | „Reserviere eine Melon Soda zum Abholen, so früh wie möglich.“ | Die Seite „Deine Tüte wartet!“ ist zu sehen. | ab Detailseite: In die Tüte → Tüte → Weiter → Weiter → Reservieren, 5 Tipps |
-| A3 | „Du stehst im Laden. Zeig den Code für deine Abholung.“ | Die Abholkarte mit Code und QR ist offen. | Karte „Deine Abholung“ → „Code zeigen“: 1 Tipp (Handy: kurz scrollen, 376 px) |
-| A4 | „Wie viele Stempel hast du schon gesammelt?“ | Die Person nennt „4 von 6“. | ohne Tipp. Nicht angemeldet: Club-Karte 1141 px weiter unten (Handy). Angemeldet: steht im Hero. |
+| A2 | „Reserviere eine Melon Soda zum Abholen, so früh wie möglich.“ | Die Seite „Deine Tüte wartet!“ ist zu sehen. | ab Detailseite: In die Tüte → Mini-Tüte → Reservieren, 3 Tipps (vor W5: 5 Tipps) |
+| A3 | „Du stehst im Laden. Zeig den Code für deine Abholung.“ | Die Abholkarte mit Code und QR ist offen. | Ticket-Leiste im Hero → 1 Tipp, ohne Scrollen (vor W3: 376 px scrollen) |
+| A4 | „Wie viele Stempel hast du schon gesammelt?“ | Die Person nennt „4 von 6“. | ohne Tipp: Stempel-Anzeige „4/6 Stempel“ im Hero, für Gäste und Angemeldete (vor W2: Gast 1141 px scrollen) |
 | A5 | „Bis wann hat der Laden heute geöffnet?“ | Die Person nennt „20 Uhr“. | ohne Tipp: Statuszeile oben, „Geöffnet · bis 20:00“ |
 
 Hinweis zu A2: Läuft der Test nach 20 Uhr oder sonntags, gibt es keine Zeit „heute“. Die früheste Zeit ist dann vorausgewählt; das zählt als gelöst.
