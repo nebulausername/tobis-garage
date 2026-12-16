@@ -272,10 +272,16 @@ function hmOnce(el) {
   const p = $('#promoBan', el); if (p && !seen) hmOnceIO.observe(p);
 }
 /* W4 · Rail-Pfeile (Maus/Desktop): Stufe-1-Licht nur in Richtungen, in denen noch Inhalt ist */
+/* Rail-Pfeile gibt es nur am Desktop mit Maus (CSS). Gemessen wird nur dort und ohne erzwungenes Layout:
+   ResizeObserver meldet sich nach dem ohnehin fälligen Layout, Scrollen über rAF (vorher: scrollWidth direkt nach jedem Neuzeichnen, ~70 ms beim Start) */
+const railMQ = window.matchMedia ? matchMedia('(hover: hover) and (pointer: fine) and (min-width: 700px)') : null;
+let railRO = null;
 function railNav(el) {
-  const r = $('.hm-rail', el); if (!r) return;
+  const r = $('.hm-rail', el); if (!r || !railMQ || !railMQ.matches) return;
   const nv = $('.rail-n', el), upd = () => { const max = r.scrollWidth - r.clientWidth - 2; if (nv) nv.hidden = max <= 0; $$('[data-rail]', el).forEach((b) => { const on = +b.dataset.rail > 0 ? r.scrollLeft < max : r.scrollLeft > 2; b.disabled = !on; }); };
-  r.addEventListener('scroll', () => requestAnimationFrame(upd), { passive: true }); upd();
+  r.addEventListener('scroll', () => requestAnimationFrame(upd), { passive: true });
+  if (railRO) railRO.disconnect();
+  if (window.ResizeObserver) { railRO = new ResizeObserver(() => upd()); railRO.observe(r); } else requestAnimationFrame(upd);
 }
 /* W4 · Produktkacheln: Lichtkante folgt dem Zeiger, Neigung ±4° (Maus) bzw. beim Berühren; federt zurück. Nur transform/opacity. */
 function tileTilt() {

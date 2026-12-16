@@ -103,10 +103,12 @@ dialog.sheet::backdrop { opacity: var(--bd, 1); }
 .hero-st:active { transform: scale(.97); }
 @media (hover: hover) { .hero-st:hover { background: var(--white); } }
 .hero-st .dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--c-ok); box-shadow: 0 0 0 4px rgba(31, 143, 85, .18); }
-.hero-st[data-st="open"] .dot { animation: stPulse 2.4s var(--ease-io) infinite; }
+/* Puls als Ring auf dem Compositor (transform/opacity) statt animiertem box-shadow: kein Paint je Frame */
+.hero-st[data-st="open"] .dot { position: relative; box-shadow: none; }
+.hero-st[data-st="open"] .dot::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; background: rgba(31, 143, 85, .18); animation: stPulse 2.4s var(--ease-io) infinite; }
 .hero-st[data-st="soon"] .dot { background: var(--yellow); box-shadow: 0 0 0 1.5px var(--ink), 0 0 0 5px rgba(255, 220, 69, .35); }
 .hero-st[data-st="closed"] .dot { background: transparent; box-shadow: inset 0 0 0 2px var(--muted); }
-@keyframes stPulse { 50% { box-shadow: 0 0 0 7px rgba(31, 143, 85, 0); } }
+@keyframes stPulse { 50% { transform: scale(1.33); opacity: 0; } }
 .hs-tx { display: grid; min-width: 0; line-height: 1.2; }
 .hs-tx b { font-size: var(--fs-14); font-weight: var(--w-strong); letter-spacing: -.005em; }
 .hs-tx small { font-size: var(--fs-12); font-weight: 650; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -161,7 +163,7 @@ html:is(.rm, .q-rm) .hs-ring .on { animation: none; }
 .scene-sticker { translate: calc(var(--px) * 30px) calc(var(--py) * 22px); }
 .scene-sp { translate: calc(var(--px) * 24px) calc(var(--py) * 18px); }
 /* Pause außerhalb des Sichtbereichs (IntersectionObserver setzt .zz) */
-.home.zz .scene *, .home.zz .scene, .home.zz .hero-st .dot { animation-play-state: paused !important; }
+.home.zz .scene *, .home.zz .scene, .home.zz .hero-st .dot::after { animation-play-state: paused !important; }
 /* Schwache Geräte (FX-Stufe standard) und „Weniger Bewegung“: Szene steht still */
 .q-std .scene-ring, .q-std .scene .sp > div, .q-rm .scene-ring, .q-rm .scene .sp > div { animation: none; }
 .scene-sticker { position: absolute; right: -2%; top: 8%; width: 30%; transform: rotate(10deg); filter: drop-shadow(0 8px 10px rgba(34, 14, 24, .25)); }
@@ -605,7 +607,7 @@ html:is(.rm, .q-rm) .hs-ring .on { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
   .home .rv { opacity: 1; }
-  .home-h .w, .home-sub, .hero-st .dot, .scene-ring, .scene .sp, .scene .sp > div { animation: none !important; }
+  .home-h .w, .home-sub, .hero-st .dot::after, .scene-ring, .scene .sp, .scene .sp > div { animation: none !important; }
   .srch-in { clip-path: none; }
 }
 

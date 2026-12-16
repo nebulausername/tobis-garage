@@ -338,6 +338,15 @@ Lichtstufen: **0** kein Glow · **1** Kante/Akzent · **2** Halo · **3** Hauptl
 - INP-Ziel < 100 ms bei 4× CPU weder bei W0 noch jetzt erreicht.
 - Der Usability-Test mit Menschen ist noch nicht durchgeführt.
 
+**Nachtrag (Grundlinie, `PLAN-v4.md` Abschnitt 34):** Der Ladebildschirm ist ausgelagert, `railNav` und die Pausen-Regel sind schlanker.
+- gzip 180,3 KB (unter W0).
+- Lighthouse im Wechsel mit W0, Median über 7 Läufe:
+  - Score 76 = 76;
+  - LCP 3,77 gegen 3,73 s;
+  - TBT 270 gegen 267 ms;
+  - CLS 0.
+- Die Grundlinie hält bei Größe, Score, TBT und CLS. LCP liegt 40 ms darüber, innerhalb der Streuung.
+
 ---
 
 ## 4 · Messbare Erfolgskriterien (Definition of Done)

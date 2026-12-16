@@ -823,3 +823,78 @@ Ergebnis: FCP und LCP sind um etwa 0,15 s langsamer, TBT ist etwas besser, CLS b
   - W5: Kein Funkenkranz beim neuen Stempel; „Deine Tüte wartet!“ ohne gezeichneten Haken und Lichtring (nur die Konfetti-Regel ist neu).
   - W6: Splash → Hero blendet wie bisher über Opacity über, ohne Layout-Sprung (CLS 0). Die Farbe der Kugel geht aber nicht an die Lichtfläche über.
 - W1–W5 wurden zusammen getestet und committet, weil alles im selben Arbeitsstand lag.
+
+## 34. Grundlinie zurück und Ladebildschirm 3.0
+
+Auftrag: LCP und Größe wieder auf die W0-Grundlinie bringen; der Ladebildschirm soll ein paar Sekunden länger dauern und mehr zeigen.
+
+### Was geändert wurde
+
+- **Ladebildschirm ausgelagert.**
+  - Splash-CSS, -Markup und -Skript stehen nicht mehr in `index.html`, sondern in `/spl-ui.js?v=<hash>`. Die Datei wird von `build.mjs` erzeugt; Größe 38 KB, gzip 12,7 KB.
+  - Ein kleiner Stub in `index.html` lädt sie nur in der installierten App, einmal je Sitzung, oder mit `?splash`.
+  - Normale Browser-Besucher laden davon nichts.
+  - `sw.js` hält die genaue Version vor (dieselbe Regel wie `biz.js`). Die App lädt sie 4 s nach der Registrierung vor, damit der nächste Start auch offline geht.
+- **`railNav`** (Pfeile an Karten-Reihen) liest Breiten nur noch auf Desktop mit Maus, über `ResizeObserver`. Vorher erzwang es nach jedem Aufbau der Reihen ein synchrones Layout.
+- **Pausen-Regel außerhalb des Bildes** (`.gl-off`) trifft nur noch die bekannten Endlos-Animationen statt jedes Kind-Element (`*`). Das spart Style-Arbeit beim Start; `pw4` bestätigt, dass außerhalb des Bildes keine Endlos-Animation läuft.
+- **Ladebildschirm 3.0**, ohne Vapes, in drei Akten:
+  1. Schneekugel wie bisher.
+  2. Ab 1,5 s (Wiederholung 1 s) kreisen sechs Motive um die Kugel und verschwinden hinter ihr: Dose, Lolli, Bonbon, Flasche, Gummibär, Stern.
+  3. Wenn alles bereit ist, kommen ein Strahlenkranz, ein Glanzlauf über „Drinks“, eine zweite Sternschnuppe und „Alles bereit ✨“.
+  - Sechs Ladesätze.
+  - Mindestdauer: erster Start 5,6 s (vorher 3,6 s), Wiederholung 3,6 s, „Weniger Bewegung“ 1,2 s.
+  - Antippen überspringt wie bisher.
+  - Sicherheitsnetz: spätestens nach 9 s gilt „bereit“, nach 13 s ist der Ladebildschirm weg.
+
+- **Status-Punkt „Geöffnet“.**
+  - Er pulsiert jetzt über einen Ring mit `transform`/`opacity` statt über animierten `box-shadow`, also ohne Paint je Frame.
+  - `pw1` meldete das während der Öffnungszeiten. W0 und W7 hatten denselben Befund; frühere Läufe fanden außerhalb der Öffnungszeiten statt.
+
+### Gemessen
+
+| | W0 | W7 | jetzt |
+|---|---|---|---|
+| `index.html` gzip | 185,9 KB | 190,7 KB | **180,3 KB** |
+
+**Lighthouse**, 7 Läufe je Stand, abwechselnd W0/jetzt im selben Container, Median:
+
+| | W0 | jetzt |
+|---|---|---|
+| Score | 76 | 76 |
+| FCP | 3,44 s | 3,56 s |
+| LCP | 3,73 s | 3,77 s |
+| TBT | 267 ms | 270 ms |
+| CLS | 0 | 0 |
+
+- Der Container war an diesem Tag langsamer als bei der W0-Messung (W0 damals 77 / 3,69 s).
+- Ein W0-Lauf war ein Ausreißer (LCP 4,46 s, TBT 1,9 s); der Median ist dadurch kaum betroffen.
+
+**Hauptthread bis zum ersten Bild**, Playwright-Trace ohne Drosselung: W0 FCP/LCP 203 ms, jetzt 208 ms.
+
+**Ladebildschirm** (`?splash`, Playwright):
+
+| Start | Dauer | |
+|---|---|---|
+| erster Start | 6,7 s | mit Abtauchen; vorher etwa 3,6 s |
+| Wiederholung offline | 4,7 s | |
+| Weniger Bewegung | 1,7 s | |
+| Überspringen | 1,05 s | bis er weg ist |
+
+- Alle 7 Sätze werden gezeigt.
+- Keine Konsolenfehler.
+- Keine neuen nicht-compositor-Animationen (`splanim`).
+
+### Ergebnis
+
+- **Größe:** Grundlinie hält wieder (−5,6 KB gegen W0).
+- **Score, TBT, CLS:** gleich wie W0.
+- **LCP:** 3,77 s gegen 3,73 s bei W0. Die verbleibenden 40 ms liegen innerhalb der Streuung der W0-Läufe (3,64–3,75 s). W7 lag 170 ms darüber.
+- **FCP:** 0,12 s später als bei W0. Ursache nicht einzeln untersucht.
+
+**Regression:**
+- `rb2` selfTest 142, keine Fehler.
+- `p54` 52/52, `p55` 17/17, `p55cam` 14/14.
+- `ph2`–`ph6` 20/16/26/7/29.
+- `h7`/`h7w` 22/22.
+- `pw1` 34/34, `pw2` 29/29, `pw3` 33/33, `pw4` 24/24, `pw5` 16/16, `pw6` 16/16.
+- Ladebildschirm-Tests `splchk`, `splrm`, `sploff`, `spldive` ohne Fehler.

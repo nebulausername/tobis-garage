@@ -429,7 +429,8 @@ dialog.auth[open] { display: grid; place-items: center; }
 @keyframes glP { 50% { opacity: 1; transform: scale(1.035); } }
 .hm-card.glow.pulse::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 1; box-shadow: inset 0 0 0 2px rgb(var(--gc) / .9), inset 0 0 28px rgb(var(--gc) / .6); opacity: 0; animation: glP2 var(--d-glow-pulse) ease-in-out infinite; }
 @keyframes glP2 { 50% { opacity: 1; } }
-.gl-off, .gl-off *, .gl-off::before, .gl-off::after, .gl-off *::before, .gl-off *::after, .home.zz .glow::before, .home.zz .glow::after { animation-play-state: paused !important; }
+/* Nur Elemente mit Endlos-Animation ansprechen (kein „.gl-off *“): sonst muss Chrome beim Umschalten den Style ganzer Karten neu berechnen (gemessen ~1200 Elemente beim Start) */
+.gl-off, .gl-off::before, .gl-off::after, .gl-off :is(.glow, .hm-cap, .xm-fl, .xm-glow, .xm-calb em, .xm-fr, .liq-balls i, .mx-empty-art svg), .gl-off .glow::before, .gl-off .glow::after, .home.zz .glow::before, .home.zz .glow::after { animation-play-state: paused !important; }
 /* „Weniger Bewegung“ und schwache Geräte: gleiche Lichtstufe, statisch */
 html:is(.rm, .q-rm) :is(.glow, .glow *)::before, html:is(.rm, .q-rm) .glow::after { animation: none !important; transition: none !important; }
 html:is(.rm, .q-rm) .hm-card.glow.pulse::after { opacity: .7; }

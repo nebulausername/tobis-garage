@@ -13,7 +13,10 @@ const PWA = (() => {
   function refresh() { if (typeof renderHomeMore === 'function') renderHomeMore(); const b = $('[data-pwa-row]'); if (b) b.outerHTML = row(); }
   function reg() {
     if (!('serviceWorker' in navigator) || !(location.protocol === 'https:' || location.hostname === 'localhost')) return;
-    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
+    navigator.serviceWorker.register('/sw.js', { scope: '/' }).then(() => {
+      /* Als App: Ladebildschirm dieser Version vorhalten, damit er beim nächsten Start auch offline erscheint (nur App-Nutzer laden ihn) */
+      if (app() && window.__splUrl) setTimeout(() => fetch(window.__splUrl).catch(() => {}), 4000);
+    }).catch(() => {});
   }
   /* Service Worker liefert die Startseite aus dem Zwischenspeicher und prüft im Hintergrund:
      ist eine neuere Version online, meldet er „sd-update“ → Hinweis mit „Neu laden“.

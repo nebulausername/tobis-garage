@@ -96,6 +96,34 @@ html.spl-hide #app { visibility: hidden; }
 .spl.dive .spl-t, .spl.dive .spl-s, .spl.dive .spl-msg, .spl.dive .spl-foot, .spl.dive .spl-pool, .spl.dive .spl-stand, .spl.dive .spl-ring { transition: opacity .25s ease; opacity: 0 !important; animation: none; }
 .spl.dive .spl-glass, .spl.dive .spl-shine, .spl.dive .spl-spec { transition: opacity .5s ease .2s; opacity: 0; }
 .spl.fade { transition: opacity .35s ease; opacity: 0; }
+/* Akt 2 · Produkte kreisen um die Kugel (nur transform/opacity, hinten blendet jedes aus = „hinter dem Glas“) */
+.spl-orb { position: absolute; left: 0; top: 0; width: var(--G); height: var(--G); z-index: 8; pointer-events: none; opacity: 0; transition: opacity .8s ease; }
+.spl.act2 .spl-orb { opacity: 1; }
+.spl.act3 .spl-orb { opacity: 0; transition-duration: .45s; }
+.spl-orb i { position: absolute; left: 50%; top: 50%; width: calc(var(--G) * .28); aspect-ratio: 1; margin: calc(var(--G) * -.14) 0 0 calc(var(--G) * -.14); border-radius: 50%; opacity: 0;
+  background: radial-gradient(circle, rgba(255, 232, 170, .62), rgba(255, 214, 130, .18) 46%, rgba(255, 214, 130, 0) 68%); animation: splOrb 4.2s linear infinite; animation-delay: calc(var(--k) * -.7s); will-change: transform, opacity; }
+.spl-orb svg { display: block; width: 70%; height: 70%; margin: 15%; }
+/* Akt 3 · Ring schließt sich: goldener Lichtkranz, Glanz über „DRINKS“, zweite Sternschnuppe */
+.spl-burst { position: absolute; left: calc(var(--G) * .5); top: calc(var(--G) * .5); width: 0; height: 0; z-index: 7; pointer-events: none; }
+.spl-burst b { position: absolute; left: -1.5px; top: calc(var(--G) * -.86); width: 3px; height: calc(var(--G) * .22); border-radius: 3px; opacity: 0;
+  background: linear-gradient(rgba(255, 233, 174, 0), #FFE9AE 70%, #fff); transform-origin: 1.5px calc(var(--G) * .86); rotate: var(--a); scale: .7; }
+.spl.act3 .spl-burst b { animation: splRay 1s cubic-bezier(.2, .8, .3, 1) forwards; animation-delay: calc(var(--j) * 22ms); }
+.spl.act3 .spl-ring .gl { transition: opacity .5s ease; opacity: .75; }
+.spl.act3 .spl-t .w2 span { animation: splFrost .01s forwards, splGlint2 1.2s ease-in-out forwards; animation-delay: 0s, calc(var(--i) * 55ms); }
+.spl-shoot.s2 { top: 8vh; left: 46vw; transform: rotate(28deg); animation-delay: 3.5s; }
+@keyframes splOrb {
+  0% { opacity: 1; transform: translate(0, calc(var(--G) * .19)) scale(1.06); }
+  12.5% { opacity: .95; transform: translate(calc(var(--G) * .48), calc(var(--G) * .14)) scale(.93); }
+  25% { opacity: .75; transform: translate(calc(var(--G) * .68), calc(var(--G) * .04)) scale(.78); }
+  37.5% { opacity: .3; transform: translate(calc(var(--G) * .48), calc(var(--G) * -.06)) scale(.62); }
+  44%, 56% { opacity: 0; }
+  62.5% { opacity: .3; transform: translate(calc(var(--G) * -.48), calc(var(--G) * -.06)) scale(.62); }
+  75% { opacity: .75; transform: translate(calc(var(--G) * -.68), calc(var(--G) * .04)) scale(.78); }
+  87.5% { opacity: .95; transform: translate(calc(var(--G) * -.48), calc(var(--G) * .14)) scale(.93); }
+  100% { opacity: 1; transform: translate(0, calc(var(--G) * .19)) scale(1.06); }
+}
+@keyframes splRay { 0% { opacity: 0; scale: .7; } 30% { opacity: 1; } 100% { opacity: 0; scale: 1.18; } }
+@keyframes splGlint2 { from { background-position: 100% 0; } to { background-position: 0% 0; } }
 @keyframes splAur { from { transform: translateX(-8%) skewY(-8deg) scaleY(.9); } to { transform: translateX(8%) skewY(-5deg) scaleY(1.15); } }
 @keyframes splBk { to { transform: translate(var(--dx), -14px) scale(1.15); } }
 @keyframes splFadeTo { to { opacity: 1; } }
@@ -112,6 +140,7 @@ html.spl-hide #app { visibility: hidden; }
 @keyframes splShoot { 0% { opacity: 0; transform: translate(0, 0) rotate(18deg) scaleX(.3); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(62vw, 20vh) rotate(18deg) scaleX(1); } }
 @keyframes splFlash { 0% { opacity: 0; transform: scale(.2); } 45% { opacity: 1; } 100% { opacity: 1; transform: scale(34); } }
 @media (prefers-reduced-motion: reduce) {
+  .spl-orb, .spl-burst, .spl-shoot.s2 { display: none; }
   .spl *, .spl *::after, .spl *::before { animation-duration: .01s !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; }
 }
 </style>
@@ -123,6 +152,13 @@ html.spl-hide #app { visibility: hidden; }
   <div class="spl-c" id="splC">
     <div class="spl-scene" aria-hidden="true">
       <i class="spl-pool"></i>
+      <svg width="0" height="0" style="position:absolute"><defs>
+        <symbol id="so0" viewBox="0 0 40 40"><rect x="12" y="6" width="16" height="28" rx="4" fill="#D91E3A"/><rect x="12" y="6" width="16" height="4" rx="2" fill="#E8EEF6"/><rect x="12" y="30" width="16" height="4" rx="2" fill="#C9D3E0"/><rect x="15" y="13" width="3" height="13" rx="1.5" fill="#fff" opacity=".55"/></symbol>
+        <symbol id="so1" viewBox="0 0 40 40"><rect x="18.8" y="22" width="2.4" height="15" rx="1.2" fill="#F4F8FF"/><circle cx="20" cy="15" r="10" fill="#FFC400"/><path d="M20 15a3 3 0 1 1 3 3a6 6 0 1 1 -6-6" fill="none" stroke="#D91E3A" stroke-width="2.2" stroke-linecap="round"/></symbol>
+        <symbol id="so2" viewBox="0 0 40 40"><path d="M11 20 3 13v14zM29 20l8-7v14z" fill="#8B6CFF"/><circle cx="20" cy="20" r="10" fill="#7A5CFF"/><path d="M14 16q6 3 12 0M14 24q6-3 12 0" stroke="#fff" stroke-width="1.6" fill="none" opacity=".6"/></symbol>
+        <symbol id="so3" viewBox="0 0 40 40"><rect x="17" y="2" width="6" height="4" rx="1" fill="#E8EEF6"/><path d="M17 5h6v7l4 6v16a3 3 0 0 1-3 3h-8a3 3 0 0 1-3-3V18l4-6z" fill="#26C46A"/><rect x="13" y="21" width="14" height="8" fill="#FFF8EC"/></symbol>
+        <symbol id="so4" viewBox="0 0 40 40"><g fill="#FF7A59"><circle cx="20" cy="12" r="6"/><circle cx="14.5" cy="7.5" r="2.6"/><circle cx="25.5" cy="7.5" r="2.6"/><ellipse cx="20" cy="25" rx="8" ry="9"/><circle cx="12" cy="20" r="3"/><circle cx="28" cy="20" r="3"/><circle cx="14" cy="33" r="3.2"/><circle cx="26" cy="33" r="3.2"/></g></symbol>
+        <symbol id="so5" viewBox="0 0 40 40"><path d="M20 4l4.7 9.6 10.6 1.5-7.7 7.5 1.8 10.5L20 28.1l-9.4 5 1.8-10.5-7.7-7.5 10.6-1.5z" fill="#F2C25A"/></symbol></defs></svg>
       <div class="spl-rise"><div class="spl-w spl-hand" id="splHand"><div class="spl-w spl-swx"><div class="spl-w spl-swy">
         <div class="spl-w spl-globe" id="splGlobe" title="Kugel schütteln">
           <div class="spl-stand"><svg viewBox="0 0 200 72" preserveAspectRatio="none"><defs><radialGradient id="splTop" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFD98A" stop-opacity=".95"/><stop offset=".55" stop-color="#9A6A26"/><stop offset="1" stop-color="#3A2410"/></radialGradient></defs><ellipse cx="100" cy="10" rx="92" ry="13" fill="url(#splTop)"/></svg><i class="spl-caus"></i></div>
@@ -144,12 +180,13 @@ html.spl-hide #app { visibility: hidden; }
             <text x="100" y="46.5" text-anchor="middle" fill="#F2C25A">WINTER-EDITION</text></svg></div>
         </div>
       </div></div></div></div>
+      <div class="spl-orb" id="splOrb"></div><i class="spl-burst" id="splBurst"></i>
     </div>
     <h1 class="spl-t" aria-label="Sömmerda Drinks"></h1>
     <p class="spl-s" id="splSub">Click &amp; Collect · Sömmerda</p>
     <p class="spl-msg" id="splMsg"></p>
   </div>
-  <i class="spl-shoot" aria-hidden="true"></i>
+  <i class="spl-shoot" aria-hidden="true"></i><i class="spl-shoot s2" aria-hidden="true"></i>
   <svg class="spl-town" id="splTown" viewBox="0 0 400 80" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
   <svg class="spl-bank" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="splG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#CFE3FA"/></linearGradient></defs><path d="M0 34 C40 18 70 30 110 24 S180 6 230 20 S320 34 360 16 S395 18 400 22 V60 H0Z" fill="#9DB9DD" opacity=".45"/><path d="M0 42 C50 28 90 44 140 36 S220 22 270 34 S350 46 400 32 V60 H0Z" fill="url(#splG)"/></svg>
   <i class="spl-flash" id="splFlash" aria-hidden="true"></i>
@@ -163,12 +200,12 @@ html.spl-hide #app { visibility: hidden; }
   try { seen = sessionStorage.getItem('sd.spl') === '1'; } catch (e) {}
   if (!(force || (app && !seen))) { s.parentNode.removeChild(s); window.__sdReady = function () {}; window.__splAfter = function (f) { f(); }; return; }
   try { sessionStorage.setItem('sd.spl', '1'); } catch (e) {}
-  /* Sicherheitsnetz zuerst: egal was danach scheitert, der Splash geht spätestens nach 9 s */
+  /* Sicherheitsnetz zuerst: egal was danach scheitert, der Splash geht spätestens nach 13 s */
   var ready = false, done = false, AQ = [], tmo = [];
   window.__sdReady = function () { ready = true; };
   window.__splAfter = function (f) { if (AQ) AQ.push(f); else f(); };
-  setTimeout(function () { ready = true; }, 6000);
-  setTimeout(function () { if (!done) { ready = true; try { finish(); } catch (e) { d.documentElement.classList.remove('spl-on', 'spl-hide'); if (s.parentNode) s.parentNode.removeChild(s); } } }, 9000);
+  setTimeout(function () { ready = true; }, 9000);
+  setTimeout(function () { if (!done) { ready = true; try { finish(); } catch (e) { d.documentElement.classList.remove('spl-on', 'spl-hide'); if (s.parentNode) s.parentNode.removeChild(s); } } }, 13000);
   var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   /* Erster Start zeigt die ganze Show, danach kürzer (Tippen verlängert) */
   var first = true; try { first = localStorage.getItem('sd.spl.n') !== '1'; localStorage.setItem('sd.spl.n', '1'); } catch (e) {}
@@ -203,6 +240,11 @@ html.spl-hide #app { visibility: hidden; }
   var bk = '', BC = ['rgba(255,196,110,.55)', 'rgba(255,224,160,.45)', 'rgba(150,200,255,.4)', 'rgba(255,170,90,.42)'];
   for (var b = 0; b < 11; b++) bk += '<b style="--x:' + (R() * 100 - 6).toFixed(1) + '%;--y:' + (68 + R() * 24).toFixed(1) + '%;--s:' + Math.round(26 + R() * 70) + 'px;--c:' + BC[b % 4] + ';--d:' + (4 + R() * 5).toFixed(1) + 's;--w:' + (.2 + R() * .9).toFixed(2) + 's;--dx:' + Math.round(R() * 30 - 15) + 'px"></b>';
   $('splBk').innerHTML = bk;
+  /* Akt 2: sechs Lieblinge aus dem Laden kreisen um die Kugel (Dose, Lolli, Bonbon, Limo, Gummibär, Stern) · Akt 3: zwölf Lichtstrahlen */
+  var ob = ''; for (var k = 0; k < 6; k++) ob += '<i style="--k:' + k + '"><svg viewBox="0 0 40 40"><use href="#so' + k + '"/></svg></i>';
+  $('splOrb').innerHTML = ob;
+  var ry = ''; for (var j = 0; j < 12; j++) ry += '<b style="--a:' + (j * 30) + 'deg;--j:' + j + '"></b>';
+  $('splBurst').innerHTML = ry;
 
   /* ---------- Zeichnen: Worker mit OffscreenCanvas, sonst dieselbe Engine im Main-Thread ---------- */
   var ball = $('splBall'), globe = $('splGlobe'), hand = $('splHand'), cv = $('splSnow'), ic = $('splIn'), Wk = null, E = null, bench = /[?&]splbench\b/.test(q);
@@ -246,17 +288,25 @@ html.spl-hide #app { visibility: hidden; }
   if (!rm) tmo.push(setTimeout(function () { shake(1); }, first ? 650 : 380));
 
   /* ---------- Fortschritt: echte Schritte (App bereit) plus Mindestdauer ---------- */
-  var ring = $('splRing'), ringG = $('splRingG'), msg = $('splMsg'), MSGS = ['Schnee wird geschüttelt …', 'Drinks werden kaltgestellt …', 'Regale werden aufgefüllt …', 'Gleich geht’s los …'], mi = -1, mt = null;
-  var MIN = rm ? 500 : first ? 2400 : 1500, ext = 0;
+  var ring = $('splRing'), ringG = $('splRingG'), msg = $('splMsg'), MSGS = ['Schnee wird geschüttelt …', 'Lichter am Markt gehen an …', 'Drinks werden kaltgestellt …', 'Candy wird sortiert …', 'Regale werden aufgefüllt …', 'Gleich geht’s los …'], mi = -1, mt = null;
+  /* Show-Dauer: erster Start 5,6 s, danach 3,6 s; „Weniger Bewegung“ 1,2 s. Überspringen und Tippen beenden sofort. */
+  var MIN = rm ? 1200 : first ? 5600 : 3600, ext = 0, A2 = first ? 1500 : 1000, a2 = false, a3 = false;
   function ringTo(v) { var o = (309.4 * (1 - v)).toFixed(1); ring.style.strokeDashoffset = o; ringG.style.strokeDashoffset = o; }
   function step() {
     if (done) return;
-    var p = Math.min(1, (performance.now() - t0) / MIN), v = (ready ? .3 : .15) + p * (ready ? .7 : .55);
+    var el = performance.now() - t0, p = Math.min(1, el / MIN), v = (ready ? .3 : .15) + p * (ready ? .7 : .55);
     ringTo(v); lightTo(v);
+    if (!a2 && !rm && el > A2) { a2 = true; s.classList.add('act2'); }
+    if (!a3 && ready && p >= .84) act3();
     var mm = Math.min(MSGS.length - 1, Math.floor(p * MSGS.length));
-    if (mm !== mi) { mi = mm; if (!mt) { mt = d.createElement('i'); mt.textContent = MSGS[mi]; msg.appendChild(mt); } else { mt.classList.add('sw'); setTimeout(function () { mt.textContent = MSGS[mi]; mt.classList.remove('sw'); }, 180); } }
+    if (!a3 && mm !== mi) { mi = mm; if (!mt) { mt = d.createElement('i'); mt.textContent = MSGS[mi]; msg.appendChild(mt); } else { mt.classList.add('sw'); setTimeout(function () { mt.textContent = MSGS[mi]; mt.classList.remove('sw'); }, 180); } }
     if (ready && p >= 1) return finish();
     setTimeout(step, 90);
+  }
+  /* Akt 3: Lichtkranz, Glanz, letzte Nachricht; danach (Rest der Mindestdauer) Abflug in die Kugel */
+  function act3() {
+    if (a3) return; a3 = true; s.classList.add('act3');
+    if (mt) { mt.classList.add('sw'); setTimeout(function () { mt.textContent = 'Alles bereit ✨'; mt.classList.remove('sw'); }, 180); }
   }
   function cleanup() {
     tmo.forEach(clearTimeout); tmo.forEach(clearInterval);
@@ -267,7 +317,7 @@ html.spl-hide #app { visibility: hidden; }
   }
   /* Abflug: Kamera fliegt in die Kugel, Schnee zieht als Streifen vorbei, Licht aus der Kugel öffnet die App */
   function finish() {
-    if (done) return; done = true; ringTo(1); lightTo(1); d.documentElement.classList.remove('spl-hide');
+    if (done) return; done = true; ringTo(1); lightTo(1); if (!rm) act3(); d.documentElement.classList.remove('spl-hide');
     if (meta) meta.content = oldTheme;
     if (rm) { s.classList.add('fade'); setTimeout(cleanup, 380); return; }
     setTimeout(function () {
