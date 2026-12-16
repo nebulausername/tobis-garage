@@ -16,6 +16,21 @@ Du bist Senior Full-Stack-Engineer (Vanilla JS, Supabase, Edge Functions) und Pr
 
 ---
 
+## Phase P6.0 · Mehrere Marken, ein System (vor P6.1)
+
+**Start mit 2 Marken:** Sömmerda Drinks (Sömmerda) und Vape am Dom (Erfurt). Später kommen weitere Läden dazu, jeder mit eigener Domain und eigenem Design, aber nach demselben Prinzip.
+
+1. **Eine Codebasis, ein Vercel-Projekt, eine Supabase-Datenbank.** Jede Marke ist ein Eintrag `brands` (id, slug, domains[], name, logo, farben, schriften, punkte_name, rechtstexte, funktionen{}). Alle Tabellen bekommen `brand_id`; RLS trennt die Marken.
+2. **Domain entscheidet die Marke:** Alle Domains zeigen auf dasselbe Vercel-Projekt. Beim Start liest die App `location.hostname` → lädt die Marke (Design-Tokens als CSS-Variablen, Logo, Texte, Manifest, App-Icon). Lokal/Preview: `?brand=soemmerda`.
+3. **Funktionen je Marke schaltbar** (`funktionen{}`): Mix Studio, Challenges, Bestenliste, App-Preise, Versand. Für **Vape am Dom** standardmäßig: Abholung mit Ausweis-Check bei Abholung, **keine** Punkte/Rabatte/Prämien auf Vapes und Liquids, keine Challenges mit Vape-Bezug, keine Werbe-Push zu Vape-Produkten.
+4. **Kundenkonten:** je Marke getrennt (eigene Punkte, eigene Bestenliste). Optional später: ein Login für alle Marken des Inhabers.
+5. **Inhaber-Bereich:** eine Übersicht über alle Marken und Läden; Team-Zugänge pro Laden.
+6. **Neuen Laden hinzufügen = Konfiguration, kein Code:** Marke anlegen, Domain in Vercel eintragen, Logo/Farben hochladen, Produkte importieren. Ziel: neuer Laden in unter 1 Stunde.
+
+**Abnahme:** Beide Domains (bzw. `?brand=`) zeigen dieselbe App mit unterschiedlichem Design und getrennten Daten; ein Konto aus Marke A existiert in Marke B nicht.
+
+---
+
 ## Phase P6.1 · Filialen (wichtigste Phase)
 
 1. **Datenmodell:** Tabelle `stores` (id, name, adresse, öffnungszeiten, aktiv, sortierung). `orders.store_id`, `products`-Bestand je Filiale (`store_stock`). Rollen: `owner` (alle Filialen), `staff` (eine oder mehrere Filialen). RLS: Team sieht nur Bestellungen der eigenen Filiale.
