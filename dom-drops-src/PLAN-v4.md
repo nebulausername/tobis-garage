@@ -1010,3 +1010,40 @@ Accessibility 100, Best Practices 96, SEO 66 – in beiden Ständen gleich.
 - gzip (zlib Standard), vor diesem Umbau (`bc36bd9`) → jetzt: `index.html` 187.464 → 191.239 B, `biz.js` 60.115 → 54.775 B. Beide zusammen sind kleiner; das Haupt-Bundle ist um rund 3,8 KB gewachsen, weil Wand und Challenges inline liegen.
 
 Nicht geprüft: echte Geräte, Wand-Bildschirm auf einem Fernseher im Laden, Lesbarkeit aus der Entfernung.
+
+## 37. Grundlinie nach der Wand wieder hergestellt (LCP, TBT)
+
+**Ausgangslage:** Nach WK1–WK9 lag die Startseite in Lighthouse (mobil, simuliert) über der Grundlinie `bc36bd9`. Die Ursachen waren rund 46 KB zusätzliches CSS für Wand, Ich, Challenges und Dialoge im kritischen Dokument sowie das Vorab-Rendern der Nachbarseiten im Messfenster.
+
+**Umsetzung**
+- **Späte Styles:** `build.mjs` trennt beim Bauen alle Regeln, die nur Wand, Challenges, Ich und die Dialoge „So funktioniert's“, Avatar und Anmeldung betreffen (`LATE`-Muster). Sie landen in `/late.js?v=<Prüfsumme>` (45,8 KB, gzip 9,6 KB). Kritisches CSS: 141,4 KB.
+  - Im Dokument steht nur ein leerer `<style id="cssLate" media="not all">`.
+  - `@keyframes` bleiben kritisch.
+  - Ausnahmen, die beim Start sichtbar sind: `.kk-n`, `.kk-fly`, `.nav-cap`, `.me-av`.
+- **Laden bei Bedarf:**
+  - `lateCss()` lädt die Styles, wenn ein Dialog geöffnet wird, eine Wand-, Challenge- oder Ich-Seite gerendert wird, die App direkt auf einer anderen Seite als Entdecken startet, oder bei der ersten Eingabe.
+  - `Pager.go` wartet beim ersten Wechsel auf Seite 2–4, bis die Styles da sind. Ohne Netz geht es nach einem Fehler ungestylt weiter.
+- **Vorab-Rendern erst nach der ersten Eingabe:** Sortiment und die Nachbarseiten werden erst nach Antippen, Taste oder Wischen im Leerlauf gerendert. Vorher gab es einen 4-Sekunden-Timer, der die TBT messbar erhöhte. Der Mix-Dialog rendert das Sortiment bei Bedarf sofort.
+- **Service Worker:** `/late.js` gehört zu den Adressen mit Prüfsumme (Cache-First).
+
+**Messung:** Lighthouse mobil, lokal, 7 abwechselnde Läufe, Median.
+
+| | Grundlinie `bc36bd9` | Neu |
+|---|---|---|
+| Score | 77 | 78 |
+| LCP | 4501 ms | 4427 ms |
+| TBT | 332 ms | 336 ms |
+| FCP | 1533 ms | 1513 ms |
+| Speed Index | 1664 | 1605 |
+| CLS | 0 | 0 |
+
+**Prüfungen auf diesem Stand**
+- selfTest 143/143.
+- Kunden- und Thekenabläufe fehlerfrei.
+- axe: 0 Verstöße in 7 Zuständen × 2 Breiten sowie in den Dialogen How, Challenge-Sheet, Avatar, Theke und Wall.
+- Früher Start auf `#wand` ist gestylt.
+- Ohne Eingabe bleibt das Sortiment 5,5 s lang ungerendert; der Mix-Dialog funktioniert trotzdem.
+
+**Grenzen**
+- Der erste Wechsel auf Wand, Challenges oder Ich kann kurz auf `late.js` warten (eine kleine Datei, danach aus dem Cache).
+- Die verbleibende TBT stammt aus denselben Start-Aufgaben wie bei der Grundlinie (Style/Layout etwa 1,1 s, Hauptaufgabe etwa 300 ms) und ist hier nicht weiter gesenkt.

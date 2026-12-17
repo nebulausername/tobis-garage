@@ -22,6 +22,16 @@ const CATL = { candy: 'Candy', drinks: 'Drinks', snacks: 'Snacks', vape: 'Vape �
 const PAGES = ['entdecken', 'sortiment', 'wand', 'challenges', 'ich'];
 /* Alte Adressen bleiben gültig: #shop → Sortiment, #punkte → Wand, #club/#profil → Ich (dort liegt jetzt die Club-Karte) */
 const PAGE_ALIAS = { shop: 'sortiment', punkte: 'wand', kronkorken: 'wand', club: 'ich', profil: 'ich', karte: 'ich' };
+/* Späte Styles (build.mjs: <style id="cssLate" media="not all">) einschalten – idempotent, vor dem ersten Zeichnen von Wand, Challenges, Ich und jedem Dialog */
+let lateP = 0;
+function lateLoad() {
+  const st = document.getElementById('cssLate'); if (lateP) return lateP;
+  if (!st || !st.dataset.src || st.textContent) return (lateP = Promise.resolve());
+  lateP = new Promise((res) => { const sc = document.createElement('script'); sc.src = st.dataset.src; sc.onload = res; sc.onerror = () => { st.removeAttribute('data-src'); res(); }; document.head.appendChild(sc); });
+  return lateP;
+}
+const lateReady = () => { const s = document.getElementById('cssLate'); return !s || !s.dataset.src || !!s.textContent; };
+function lateCss() { const s = document.getElementById('cssLate'); if (!s) return; if (s.media !== 'all') s.media = 'all'; lateLoad(); }
 const pageIdx = (n) => PAGES.indexOf(PAGE_ALIAS[n] || n);
 const PAGE_L = ['Entdecken', 'Shop', 'Mix Studio', 'Club', 'Mein Bereich'];
 const ACC = ['#D91E3A', '#E07A00', '#E3A300', '#8A4DFF', '#1F8F55'];

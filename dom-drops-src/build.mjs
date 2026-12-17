@@ -100,7 +100,34 @@ const css = css0.split(/("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/).map((p, i) => (i
 const urls = (x) => JSON.stringify(x.match(/url\("[^"]*"\)|url\([^"'][^)]*\)/g) || []);
 if (urls(cssSrc) !== urls(css)) throw new Error('CSS-Verkleinerung hat eine URL verändert');
 return css; };
-const css = minCss(cssMain), bizCss = minCss(cssBiz);
+const cssAll = minCss(cssMain), bizCss = minCss(cssBiz);
+/* LCP/TBT · Späte Styles: Regeln, die nur Seiten/Dialoge außerhalb der Startseite treffen (Wand, Challenges, Ich,
+   Kronkorken, „So funktioniert’s“, Avatar, Anmeldung, Produktdetail, Feier-Effekte), stehen in einem eigenen <style media="not all">.
+   Der Browser parst sie, gleicht sie aber beim ersten Bild nicht ab. lateCss() in der App schaltet sie vor dem ersten Zeichnen
+   einer dieser Seiten, beim ersten Antippen/Tastendruck oder im Leerlauf ein. Eine Regel wandert nur, wenn ALLE ihre Selektoren spät sind. */
+const LATE = /^(?:\.(?:wk|kk|me|how|avs|rwfx|auth|pd|vit|mw|ch)-|\.(?:p-kk|p-club|p-me|vit|how|wk-ch)(?![\w-])|#(?:dlgHow|dlgAv|dlgAuth|pg-punkte|pg-club|pg-profil|wandBody|kkBody|chBody|meBody)(?![\w-]))/;
+const LATE_KEEP = /\.kk-n(?![\w-])|\.kk-fly|\.nav-cap|\.me-av(?![\w-])/;
+function splitLate(src) {
+  const crit = [], late = []; let i = 0;
+  const block = (from) => { let d = 0, q = ''; for (let k = from; k < src.length; k++) { const ch = src[k]; if (q) { if (ch === '\\') k++; else if (ch === q) q = ''; continue; } if (ch === '"' || ch === "'") q = ch; else if (ch === '{') d++; else if (ch === '}') { d--; if (!d) return k; } } throw new Error('CSS: Klammer fehlt'); };
+  const isLate = (sel) => !LATE_KEEP.test(sel) && sel.split(',').every((x) => LATE.test(x.trim()));
+  while (i < src.length) {
+    const ob = src.indexOf('{', i); if (ob < 0) { crit.push(src.slice(i)); break; }
+    const head = src.slice(i, ob), end = block(ob), body = src.slice(ob + 1, end), all = src.slice(i, end + 1);
+    if (/^@media/.test(head)) {
+      const inner = splitLate(body);
+      if (inner.crit) crit.push(head + '{' + inner.crit + '}'); if (inner.late) late.push(head + '{' + inner.late + '}');
+    } else if (head[0] !== '@' && isLate(head)) late.push(all); else crit.push(all);
+    i = end + 1;
+  }
+  return { crit: crit.join(''), late: late.join('') };
+}
+const { crit: css, late: cssLate } = splitLate(cssAll);
+/* LCP: die späten Styles stehen nicht im Dokument (≈ 46 KB weniger HTML vor dem ersten Bild), sondern in /late.js?v=<Prüfsumme>.
+   CSP erlaubt nur Inline-Stile, deshalb schreibt das Skript den Text in den leeren <style id="cssLate">. */
+const lateFile = 'document.getElementById("cssLate").textContent=' + JSON.stringify(cssLate) + ';\n';
+const LATE_URL = '/late.js?v=' + createHash('sha256').update(lateFile).digest('hex').slice(0, 10);
+console.log('CSS kritisch', (css.length / 1024).toFixed(1) + ' KB · spät', (cssLate.length / 1024).toFixed(1) + ' KB');
 /* /biz.js: Händlerteil + biz.css, verkleinert; Name mit Inhalts-Prüfsumme, damit nie eine alte Fassung zur neuen Seite passt */
 const { minify } = await import('terser');
 const bizOut = (await minify(bizBundle0.replace(JSON.stringify(bizPlaceholderCss), () => JSON.stringify(bizCss)), terserOpt)).code;
@@ -155,6 +182,7 @@ const html = `<!DOCTYPE html>
 <meta name="color-scheme" content="light">
 <style>${fonts}
 ${css}</style>
+<style id="cssLate" media="not all" data-src="${LATE_URL}"></style>
 </head>
 <body>
 ${splStub}
@@ -175,5 +203,5 @@ const qrWorker = `/* Sömmerda Drinks · QR-Worker (generiert von dom-drops-src/
 ${qrMin}
 self.onmessage=function(e){var m=e.data||{},r=null;try{r=jsQR(new Uint8ClampedArray(m.b),m.w,m.h,{inversionAttempts:m.inv?'attemptBoth':'dontInvert'})}catch(x){}self.postMessage({v:r?r.data:null})};
 `;
-if (!process.argv[2]) { writeFileSync(new URL('../spl-ui.js', import.meta.url).pathname, splUi); console.log('spl-ui.js', (splUi.length / 1024).toFixed(1) + ' KB · gzip ' + (gzipSync(splUi).length / 1024).toFixed(1) + ' KB'); writeFileSync(new URL('../biz.js', import.meta.url).pathname, bizFile); writeFileSync(new URL('../scan-core.js', import.meta.url).pathname, scanFile); console.log('scan-core.js', (scanFile.length / 1024).toFixed(1) + ' KB · gzip ' + (gzipSync(scanFile).length / 1024).toFixed(1) + ' KB'); console.log('biz.js', (bizFile.length / 1024).toFixed(1) + ' KB · gzip ' + (gzipSync(bizFile).length / 1024).toFixed(1) + ' KB · ' + bizNeed.length + ' Kern-Namen, live: ' + bizLive.join(', ')); const wf = new URL('../xm-snow.js', import.meta.url).pathname; writeFileSync(wf, worker); console.log(wf, (worker.length / 1024).toFixed(1) + ' KB'); const sf = new URL('../spl.js', import.meta.url).pathname; writeFileSync(sf, splWorker); console.log(sf, (splWorker.length / 1024).toFixed(1) + ' KB'); const qf = new URL('../qr-scan.js', import.meta.url).pathname; writeFileSync(qf, qrWorker); console.log(qf, (qrWorker.length / 1024).toFixed(1) + ' KB · gzip ' + (gzipSync(qrWorker).length / 1024).toFixed(1) + ' KB'); }
+if (!process.argv[2]) { writeFileSync(new URL('../late.js', import.meta.url).pathname, lateFile); console.log('late.js', (lateFile.length / 1024).toFixed(1) + ' KB · gzip ' + (gzipSync(lateFile).length / 1024).toFixed(1) + ' KB'); writeFileSync(new URL('../spl-ui.js', import.meta.url).pathname, splUi); console.log('spl-ui.js', (splUi.length / 1024).toFixed(1) + ' KB · gzip ' + (gzipSync(splUi).length / 1024).toFixed(1) + ' KB'); writeFileSync(new URL('../biz.js', import.meta.url).pathname, bizFile); writeFileSync(new URL('../scan-core.js', import.meta.url).pathname, scanFile); console.log('scan-core.js', (scanFile.length / 1024).toFixed(1) + ' KB · gzip ' + (gzipSync(scanFile).length / 1024).toFixed(1) + ' KB'); console.log('biz.js', (bizFile.length / 1024).toFixed(1) + ' KB · gzip ' + (gzipSync(bizFile).length / 1024).toFixed(1) + ' KB · ' + bizNeed.length + ' Kern-Namen, live: ' + bizLive.join(', ')); const wf = new URL('../xm-snow.js', import.meta.url).pathname; writeFileSync(wf, worker); console.log(wf, (worker.length / 1024).toFixed(1) + ' KB'); const sf = new URL('../spl.js', import.meta.url).pathname; writeFileSync(sf, splWorker); console.log(sf, (splWorker.length / 1024).toFixed(1) + ' KB'); const qf = new URL('../qr-scan.js', import.meta.url).pathname; writeFileSync(qf, qrWorker); console.log(qf, (qrWorker.length / 1024).toFixed(1) + ' KB · gzip ' + (gzipSync(qrWorker).length / 1024).toFixed(1) + ' KB'); }
 for (const out of outs) { writeFileSync(out, html); console.log(out, (html.length / 1024).toFixed(1) + ' KB', '· gzip ' + (gzipSync(html).length / 1024).toFixed(1) + ' KB'); }

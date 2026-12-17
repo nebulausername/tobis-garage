@@ -28,7 +28,7 @@ function flushLazy(all, at) {
 /* Nachbarseiten nach einem Seitenwechsel: je eine pro Task (nicht im Frame der Animation) */
 let LZsoon = 0;
 function flushSoon() {
-  if (LZsoon || !LZ.dirty.size) return;
+  if (LZsoon || !LZ.dirty.size || !LZ.warm) return; /* vor dem Aufwärmen keine Nachbarseiten (Start bleibt frei) */
   LZsoon = setTimeout(() => { LZsoon = 0; const c = Pager.cur(), i = [...LZ.dirty].find((k) => Math.abs(k - c) <= 1); if (i == null) return; LZ.dirty.delete(i); if (LZF[i]) LZF[i](); flushSoon(); }, 0);
 }
 /* Leerlauf: je Idle-Slot nur eine Seite nachzeichnen – keine langen Tasks */
@@ -36,9 +36,9 @@ function idleLazy() {
   if (LZ.idle || !LZ.dirty.size) return;
   LZ.idle = ric((dl) => { LZ.idle = 0; const i = [...LZ.dirty][0]; LZ.dirty.delete(i); if (LZF[i]) LZF[i](); idleLazy(); });
 }
-const renderMeK0 = () => keepFocus($('#pg-profil'), () => { renderClub(); renderMe(); });
-const renderChK0 = () => keepFocus($('#pg-club'), () => { renderChallenges(); renderVote(); });
-const renderWandK0 = () => keepFocus($('#pg-punkte'), () => { renderWand(); renderKK(); });
+const renderMeK0 = () => lateCss() || keepFocus($('#pg-profil'), () => { renderClub(); renderMe(); });
+const renderChK0 = () => lateCss() || keepFocus($('#pg-club'), () => { renderChallenges(); renderVote(); });
+const renderWandK0 = () => lateCss() || keepFocus($('#pg-punkte'), () => { renderWand(); renderKK(); });
 LZF[4] = renderMeK0; LZF[3] = renderChK0; LZF[2] = renderWandK0;
 const renderMeK = lazy(4, renderMeK0);
 const renderClubK = renderMeK;
@@ -119,7 +119,7 @@ function wireVis() {
 /* ---------- Klicks (Event-Delegation) ---------- */
 function goPage(name) {
   if (name === 'so-gehts') { openHow(); return; }
-  if (name === 'mix') { const openM = $$('dialog[open]').filter((d) => d.id !== 'dlgBiz' && d.id !== 'dlgMix'), go = () => openDlg($('#dlgMix')); if (openM.length) { openM.forEach((d) => closeDlg(d)); setTimeout(go, RM() ? 0 : 240); } else go(); return; }
+  if (name === 'mix') { if (LZ.dirty.delete(1)) LZF[1](); const openM = $$('dialog[open]').filter((d) => d.id !== 'dlgBiz' && d.id !== 'dlgMix'), go = () => openDlg($('#dlgMix')); if (openM.length) { openM.forEach((d) => closeDlg(d)); setTimeout(go, RM() ? 0 : 240); } else go(); return; }
   const i = pageIdx(name); if (i < 0) return;
   if (pageIdx(name) === 2) renderKK();
   const openD = $$('dialog[open]').filter((d) => d.id !== 'dlgBiz');
@@ -571,13 +571,17 @@ function init() {
   Pager.init();
   /* Start: nur sichtbare Seite ±1 sofort zeichnen, Rest im Leerlauf – kürzerer erster Long Task */
   const p0 = pageIdx((location.hash || '').slice(1)), c0 = p0 >= 0 ? p0 : 0, near = (i) => Math.abs(i - c0) <= 1;
+  if (c0 !== 0) lateCss(); else ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((t) => addEventListener(t, lateCss, { once: true, capture: true, passive: true }));
   FX.decide(); /* Stufe aus Kernen/Speicher/Datensparen sofort – die Bildraten-Messung kann sie danach noch senken */
   renderHome(); renderHomeMore(); renderHeader(); tiltCard(); sceneParallax(); tileTilt();
   /* Shop-Raster + Mix: beim Start auf Entdecken erst nach dem ersten Frame (eigener Task) */
   LZF[1] = () => { renderCats(); renderGrid(); renderMixCtl(); renderMix(); };
-  if (c0 === 0) { LZ.dirty.add(1); requestAnimationFrame(() => setTimeout(() => { if (LZ.dirty.delete(1)) LZF[1](); }, 0)); } else LZF[1]();
+  /* TBT: Sortiment (≈ 2.400 Elemente) beim Start auf Entdecken erst beim Aufwärmen (erste Eingabe) oder beim Wechsel */
+  if (c0 === 0) LZ.dirty.add(1); else LZF[1]();
   [[2, LZF[2]], [3, LZF[3]], [4, LZF[4]]].forEach(([i, fn]) => { if (near(i)) fn(); else LZ.dirty.add(i); });
   const goRaw = Pager.go; Pager.go = (i, o) => {
+    /* späte Styles noch nicht da (sehr früher Wechsel): erst laden, dann wechseln – kein ungestyltes Aufblitzen */
+    if (i >= 2 && !lateReady()) { lateCss(); lateLoad().then(() => Pager.go(i, o)); return; }
     /* nur Seiten zeichnen, die die Animation wirklich zeigt (Weg von cur bis Ziel) – Nachbarn folgen über 'page' */
     if (LZ.dirty.size) { const c = Pager.cur(); for (let k = Math.min(c, i); k <= Math.max(c, i); k++) if (k !== c && LZ.dirty.delete(k) && LZF[k]) LZF[k](); }
     goRaw(i, o);
@@ -586,7 +590,11 @@ function init() {
   PTR.init({ 0: () => { renderHome(); renderHomeMore(); }, 4: renderMeK0 });
   initRouter();
   /* Splash sichtbar (Animation läuft im Worker/Compositor): Seiten sofort im Hintergrund vorrendern, sonst nach 1,2 s */
-  setTimeout(idleLazy, document.documentElement.classList.contains('spl-on') ? 0 : 1200);
+  /* LCP/TBT: ohne Splash erst bei der ersten Eingabe (Antippen, Taste, Wischen) vorzeichnen – Sortiment, Wand, Challenges und Ich
+     sind groß und sollen nicht in den Start fallen. Seitenwechsel zeichnen die Zielseite ohnehin sofort (Pager.go oben). */
+  if (c0 !== 0 || document.documentElement.classList.contains('spl-on')) { LZ.warm = true; setTimeout(idleLazy, 0); }
+  else { const ev = ['pointerdown', 'keydown', 'touchstart'], warm = () => { ev.forEach((t) => removeEventListener(t, warm, true)); LZ.warm = true; lateLoad(); idleLazy(); };
+    ev.forEach((t) => addEventListener(t, warm, { capture: true, passive: true })); }
   /* H4 · CLS: #app ist bis „ready“ unsichtbar (app.css). Erst wenn die eingebetteten Schriften dekodiert sind (max. 400 ms)
      und die fertig gebaute Seite gelayoutet ist, wird sie gezeigt → kein Sprung von Logo, Icons, Headline und Szene im ersten Frame. */
   Promise.race([document.fonts ? document.fonts.ready : 0, new Promise((r) => setTimeout(r, 400))]).then(() => requestAnimationFrame(() => requestAnimationFrame(() => { $('#app').classList.add('ready'); (window.__splAfter || ((f) => f()))(() => { Hint.init(); heroSheen(); }); if (window.__sdReady) window.__sdReady(); })));

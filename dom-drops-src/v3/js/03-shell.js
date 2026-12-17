@@ -34,7 +34,7 @@ function announce(msg) { const l = $('#live'); l.textContent = ''; setTimeout(()
 const anyOpen = () => $$('dialog').some((d) => d.open);
 let lastFocus = null;
 function openDlg(d) {
-  if (!d || d.open) return; lastFocus = document.activeElement;
+  if (!d || d.open) return; lateCss(); lastFocus = document.activeElement;
   d.classList.remove('closing'); d.showModal();
   const b = d.querySelector('.sh-body, .srch-body'); if (b) b.scrollTop = 0;
 }
