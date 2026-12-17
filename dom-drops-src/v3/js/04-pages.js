@@ -22,12 +22,11 @@ let heroSig = '';
 function renderHeroLive() {
   const el = $('#homeStat'); if (!el) return;
   const s = shopStatus(), u = user(), m = me(), req = S.settings.stampsReq, left = Math.max(0, req - m.stamps);
-  const sub = u ? 'Hey ' + first(u.name) + ' – ' + (openVoucher() || !left ? 'dein Gratis-Snack wartet auf dich.' : `noch ${left} Stempel bis zum Gratis-Snack.`) : 'Drinks & Snacks aus aller Welt. Abholen in Sömmerda.';
+  const sub = u ? 'Hey ' + first(u.name) + ' – ' + (openVoucher() || !left ? 'dein Gratis-Snack wartet auf dich.' : `noch ${left} Stempel bis zum Gratis-Snack.`) : 'Drinks & Snacks aus aller Welt – und die Wand der Sömmerdaer Krieger.';
   const tod = heroTod(), stp = stampPill();
-  const act = activeTicket();
-  const sig = [s.st, s.txt, s.pk && s.pk.txt, sub, tod, stp, act ? act.id + act.status + act.pickup.label : ''].join('|'); if (sig === heroSig) return; heroSig = sig;
+  const sig = [s.st, s.txt, sub, tod, stp].join('|'); if (sig === heroSig) return; heroSig = sig;
   $('#scene').dataset.tod = tod; const sb = $('#homeStp'); sb.innerHTML = stp; sb.hidden = !stp; mainLight();
-  el.dataset.st = s.st; $('#homeStatT').textContent = s.txt; $('#homeStatP').textContent = s.pk ? s.pk.txt : '';
+  el.dataset.st = s.st; $('#homeStatT').textContent = s.txt; $('#homeStatP').textContent = 'Stempel & Kronkorken an der Theke';
   const p = $('#homeSub'); p.textContent = sub; p.classList.toggle('hi', !!u);
 }
 /* W2 · Tageszeit-Stimmung aus der echten Ladenuhr (Berlin) und den Öffnungszeiten: tags hell, ab 17 Uhr warm, nach Ladenschluss und am Ruhetag kühl */
@@ -40,10 +39,10 @@ function heroTod(d = new Date(), set = S.settings) {
 function stampPill() {
   const m = me(), req = S.settings.stampsReq, n = Math.min(m.stamps, req), C2 = 2 * Math.PI * 11;
   if (openVoucher() || n >= req) return `${ICON.gift}<span>Gratis-Snack bereit</span>`;
-  if (!n) return `<i class="hs-ring" aria-hidden="true"><svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="11"/></svg></i><span>1 Stempel ab ${eur(S.settings.stampMin)} Abholung</span>`;
+  if (!n) return `<i class="hs-ring" aria-hidden="true"><svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="11"/></svg></i><span>1 Stempel ab ${eur(S.settings.stampMin)} Einkauf</span>`;
   return `<i class="hs-ring" aria-hidden="true"><svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="11"/><circle class="on" cx="14" cy="14" r="11" stroke-dasharray="${(C2 * n / req).toFixed(1)} ${C2.toFixed(1)}"/></svg></i><span><b>${n}/${req}</b> Stempel</span>`;
 }
-function renderSticker() { $('#sceneSticker').innerHTML = stickerSVG(S.settings.pct, S.settings.threshold); }
+function renderSticker() { $('#sceneSticker').innerHTML = stickerSVG(); }
 /* Parallax: Finger/Maus (und Neigung, wo erlaubt) bewegt die Ebenen unterschiedlich stark → Tiefe.
    Aus bei „Weniger Bewegung“ und auf schwachen Geräten (FX-Stufe ≠ high); Szene pausiert außerhalb des Sichtbereichs. */
 function sceneParallax() {
@@ -163,8 +162,8 @@ function renderCats() {
   $('#cats').innerHTML = CATS3.map((c) => `<button class="cat" type="button" data-cat="${c.id}" aria-pressed="${F.cat === c.id}" style="--c:${c.bg}"><i>${c.svg}</i>${c.label}</button>`).join('');
 }
 function card(p, i) {
-  const q = qtyOf(p.id), fav = S.favs.includes(p.id), av = avail(p.id), out = av <= 0, nm = esc(p.name);
-  return `<article class="pc${q ? ' inbag' : ''}${out ? ' out' : ''}" data-id="${p.id}" style="--bg:${p.color};--i:${Math.min(i, 14)}">
+  const fav = S.favs.includes(p.id), av = avail(p.id), out = av <= 0, nm = esc(p.name);
+  return `<article class="pc${fav ? ' inbag' : ''}${out ? ' out' : ''}" data-id="${p.id}" style="--bg:${p.color};--i:${Math.min(i, 14)}">
     <div class="pc-tags">${p.adult ? '<span class="tag tag-18">18+</span>' : ''}${p.promo ? `<span class="tag tag-sale">−${p.promo.pct} %</span>` : ''}${p.isNew ? '<span class="tag tag-new">Neu</span>' : ''}${out ? '<span class="tag tag-out">Ausverkauft</span>' : av < 5 ? '<span class="tag tag-low">Nur noch ' + av + '</span>' : ''}</div>
     <button class="pc-fav" type="button" data-fav="${p.id}" aria-pressed="${fav}" aria-label="${nm} als Favorit merken">${ICON.heart}</button>
     <button class="pc-art" type="button" data-open="${p.id}"><span class="sr">Details zu ${nm}</span>${artDeco(p)}</button>
@@ -173,7 +172,7 @@ function card(p, i) {
       <h3 class="pc-name"><button type="button" data-open="${p.id}">${nm}</button></h3>
       <div class="pc-buy">
         <span class="pc-price"><b>${eur(p.priceInCents)}${p.promo ? `<s>${eur(p.list)}</s>` : ''}</b><small>${p.depositInCents ? '+ ' + eur(p.depositInCents) + ' Pfand' : p.adult ? esc(p.nic || 'Zubehör') : esc(CATL[p.category] || '')}</small></span>
-        <div class="pm" role="group" aria-label="Menge ${nm}"><button class="m" type="button" data-dec="${p.id}" aria-label="Eins weniger ${nm}"${q ? '' : ' tabindex="-1" aria-hidden="true"'}>${ICON.minus}</button><output aria-live="off"${q ? '' : ' aria-hidden="true"'}>${q}</output><button type="button" data-inc="${p.id}" aria-label="${q ? 'Eins mehr ' + nm : nm + ' in die Tüte'}"${out || q >= av ? ' disabled' : ''}>${ICON.plus}</button></div>
+        ${p.adult ? '<span class="pc-kk pc-kk0">im Laden · 18+</span>' : `<span class="pc-kk" title="Kronkorken beim Kauf im Laden">${capSVG()}+${Math.floor(p.priceInCents * KK_PER_EURO / 100)}</span>`}
       </div>
     </div></article>`;
 }
@@ -191,16 +190,12 @@ function renderGrid(anim) {
   g.innerHTML = L.length ? L.map(card).join('') : `<div class="empty">${ART.bagFront({})}<h3>Nichts gefunden</h3><p class="muted">Andere Kategorie oder weniger Filter probieren.</p><button class="btn btn-k btn-sm" type="button" data-freset>Filter zurücksetzen</button></div>`;
   if (anim && !RM()) { void g.offsetWidth; g.classList.add('anim'); setTimeout(() => g.classList.remove('anim'), 1100); }
 }
-/* Mengen-Morph ohne Neuaufbau (behält Fokus und Scrollposition) */
+/* Merkliste-Status ohne Neuaufbau (behält Fokus und Scrollposition) */
 function syncCards() {
   $$('#grid .pc').forEach((c) => {
     const id = c.dataset.id, p = prod(id); if (!p) return;
-    const q = qtyOf(id), av = avail(id), nm = p.name, pm = c.querySelector('.pm'); if (!pm) return;
-    c.classList.toggle('inbag', q > 0); c.classList.toggle('out', av <= 0);
-    const [m, , pl] = pm.children, o = pm.querySelector('output');
-    o.textContent = q; if (q) { m.removeAttribute('tabindex'); m.removeAttribute('aria-hidden'); o.removeAttribute('aria-hidden'); } else { m.setAttribute('tabindex', '-1'); m.setAttribute('aria-hidden', 'true'); o.setAttribute('aria-hidden', 'true'); if (document.activeElement === m) pl.focus({ preventScroll: true }); }
-    pl.disabled = av <= 0 || q >= av; pl.setAttribute('aria-label', q ? 'Eins mehr ' + nm : nm + ' in die Tüte');
-    const f = c.querySelector('.pc-fav'); f.setAttribute('aria-pressed', String(S.favs.includes(id)));
+    const fav = S.favs.includes(id); c.classList.toggle('inbag', fav); c.classList.toggle('out', avail(id) <= 0);
+    const f = c.querySelector('.pc-fav'); if (f) f.setAttribute('aria-pressed', String(fav));
   });
 }
 function resetFilters() { Object.assign(F, { cat: 'all', q: '', max: 0, country: '', inStock: false, sort: 'feat' }); $('#fSort').value = 'feat'; renderCats(); renderGrid(true); }
@@ -226,13 +221,13 @@ function pdHTML(p) {
     <div class="pd-sw"><div class="pd-stage${isCan ? ' spin' : ''}" style="--bg:${p.color}" ${isCan ? 'tabindex="0" role="slider" aria-label="Dose drehen" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0"' : ''}>${ART.product(p)}${isCan ? '<span class="pd-hint">' + ICON.rotate + 'Zum Drehen wischen</span>' : ''}</div><button class="pd-fav" type="button" data-fav="${p.id}" aria-pressed="${S.favs.includes(p.id)}" aria-label="${esc(p.name)} als Favorit merken">${ICON.heart}</button></div>
     <div class="pd-info">
       <h2 id="pdTitle">${esc(p.name)}</h2>
-      <div class="pd-meta"><span>Herkunft: ${esc(p.country)}</span><span>${esc(p.flavor || '')}</span><span>Inhalt: ${esc(p.weight)}</span>${p.isNew ? '<span>Neu</span>' : ''}${p.adult ? '' : `<span class="pd-kk" title="10 Kronkorken pro Euro auf den rabattierten Warenwert, ohne Pfand">${capSVG()}≈ +${Math.floor(p.priceInCents * KK_PER_EURO / 100)} Kronkorken</span>`}</div>
+      <div class="pd-meta"><span>Herkunft: ${esc(p.country)}</span><span>${esc(p.flavor || '')}</span><span>Inhalt: ${esc(p.weight)}</span>${p.isNew ? '<span>Neu</span>' : ''}${p.adult ? '' : `<span class="pd-kk" title="10 Kronkorken pro Euro Warenwert beim Kauf im Laden, ohne Pfand">${capSVG()}≈ +${Math.floor(p.priceInCents * KK_PER_EURO / 100)} Kronkorken</span>`}</div>
       <p class="pd-desc">${esc(p.description || '')}</p>
-      ${p.adult ? `<div class="pd-adult">${hasNic(p) ? `<p class="nic-warn">${esc(NIC_WARN)}</p>` : ''}<p><b>Nur ab 18.</b> Abgabe ausschließlich bei Abholung nach Ausweiskontrolle. Kein Abholrabatt, keine Club-Stempel.${p.nic ? ' Nikotingehalt: ' + esc(p.nic) + '.' : ''}</p></div>` : ''}
-      <div class="pd-price"><b>${eur(p.priceInCents)}</b>${p.promo ? `<s>${eur(p.list)}</s><small class="pd-sale">Aktion −${p.promo.pct} % bis ${new Date(p.promo.to + 'T12:00:00Z').toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', timeZone: 'UTC' })}</small>` : ''}${p.depositInCents ? '<small>zzgl. ' + eur(p.depositInCents) + ' Pfand</small>' : ''}<small>${av <= 0 ? 'Ausverkauft' : av < 5 ? 'Nur noch ' + av + ' verfügbar' : 'Verfügbar zur Abholung'}</small></div>
+      ${p.adult ? `<div class="pd-adult">${hasNic(p) ? `<p class="nic-warn">${esc(NIC_WARN)}</p>` : ''}<p><b>Nur ab 18.</b> Verkauf nur im Laden nach Ausweiskontrolle. Keine Stempel, keine Kronkorken, kein Ruhm.${p.nic ? ' Nikotingehalt: ' + esc(p.nic) + '.' : ''}</p></div>` : ''}
+      <div class="pd-price"><b>${eur(p.priceInCents)}</b>${p.promo ? `<s>${eur(p.list)}</s><small class="pd-sale">Aktion −${p.promo.pct} % bis ${new Date(p.promo.to + 'T12:00:00Z').toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', timeZone: 'UTC' })}</small>` : ''}${p.depositInCents ? '<small>zzgl. ' + eur(p.depositInCents) + ' Pfand</small>' : ''}<small>${av <= 0 ? 'Ausverkauft' : av < 5 ? 'Nur noch ' + av + ' verfügbar' : 'Im Laden verfügbar'}</small></div>
       <div class="pd-buy">
-        <span class="qty" role="group" aria-label="Menge"><button type="button" data-pdq="-1" aria-label="Weniger">${ICON.minus}</button><output id="pdQ">1</output><button type="button" data-pdq="1" aria-label="Mehr">${ICON.plus}</button></span>
-        <button class="btn btn-p" type="button" id="pdAdd"${av - qtyOf(p.id) <= 0 ? ' disabled' : ''}>${ICON.bag}<span id="pdAddT">In die Tüte · ${eur(p.priceInCents)}</span></button>
+        <button class="btn btn-p" type="button" data-fav="${p.id}" aria-pressed="${S.favs.includes(p.id)}">${ICON.heart}<span>${S.favs.includes(p.id) ? 'Auf deiner Merkliste' : 'Merken für den Ladenbesuch'}</span></button>
+        <p class="pd-howbuy">${ICON.store}<span>Gekauft wird im Laden. Zeig an der Theke deine Club-Karte – dann gibt’s ${p.adult ? 'den Kauf nach Ausweiskontrolle (ohne Punkte)' : 'Stempel, Kronkorken und Ruhm'}.</span></p>
       </div>
       <span class="demo-tag">${ICON.info}Beispieldaten · Preis und Bestand sind Demo-Werte</span>
       <div class="pd-rel"><h3>Passt dazu</h3><div class="pd-rel-row">${related(p).map((r) => `<button class="rel" type="button" data-rel="${r.id}" style="--bg:${r.color}">${ART.product(r, { plain: true })}${esc(r.name)}<small>${eur(r.priceInCents)}</small></button>`).join('')}</div></div>
@@ -254,11 +249,6 @@ function openProduct(id, srcEl) {
   }
   fill(); if (d.open) $('#pdBody').scrollTop = 0; else openDlg(d);
   if (p.illustration.type === 'can') canSpin($('#pdBody .pd-stage'));
-}
-function pdQty(dl) {
-  const p = prod(PD.id); if (!p) return;
-  PD.qty = clamp(PD.qty + dl, 1, Math.max(1, Math.min(avail(p.id) - qtyOf(p.id), 20)));
-  $('#pdQ').textContent = PD.qty; $('#pdAddT').textContent = 'In die Tüte · ' + eur(p.priceInCents * PD.qty);
 }
 function canSpin(stage) {
   if (!stage || stage._spin) return; const mv = stage.querySelector('.lbl-mv'); if (!mv) return; stage._spin = 1;
@@ -293,14 +283,14 @@ const mixLines = () => MX.lines.map((l) => { const p = prod(l.id); return p ? { 
 const mixTot = () => price(mixLines());
 function mixPool(exclude) {
   const fl = MX.fl, any = !fl.length || fl.includes('surprise');
-  return promoLive().filter((p) => !exclude.has(p.id) && avail(p.id) - qtyOf(p.id) > 0 && (any || fl.some((f) => (p.tags || []).includes(f))));
+  return promoLive().filter((p) => !exclude.has(p.id) && avail(p.id) > 0 && (any || fl.some((f) => (p.tags || []).includes(f))));
 }
 function fits(lines) { return price(lines).total <= MX.budget; }
 /* Schätzung „≈ X Teile“ aus dem Durchschnittspreis des passenden Sortiments */
 function mixEstimate() {
   const pool = mixPool(new Set()); if (!pool.length) return 0;
   const avg = pool.reduce((a, p) => a + p.priceInCents + p.depositInCents, 0) / pool.length;
-  return Math.max(0, Math.floor(MX.budget / (avg * (1 - (S.settings.pct || 0) / 200))));
+  return Math.max(0, Math.floor(MX.budget / avg));
 }
 function nameMix(L) {
   const md = mood(); if (md) return [md.label, md.sub];
@@ -338,7 +328,7 @@ function buildMix() {
     const p = left.splice(i, 1)[0]; L.push({ id: p.id, qty: 1, lock: false });
   }
   /* Restbudget: Lieblingsstücke verdoppeln, ohne die Grenze zu reißen */
-  for (let pass = 0; pass < maxQ - 1; pass++) L.forEach((l, i) => { const test = toLines(); test[i] = Object.assign({}, test[i], { qty: l.qty + 1 }); if (!l.lock && l.qty < maxQ && avail(l.id) - qtyOf(l.id) > l.qty && price(test).total <= MX.budget - 150) l.qty++; });
+  for (let pass = 0; pass < maxQ - 1; pass++) L.forEach((l, i) => { const test = toLines(); test[i] = Object.assign({}, test[i], { qty: l.qty + 1 }); if (!l.lock && l.qty < maxQ && avail(l.id) > l.qty && price(test).total <= MX.budget - 150) l.qty++; });
   MX.lines = L; MX.made = true; MX.seq++; [MX.name, MX.sub] = nameMix(L);
 }
 /* Geschmacksprofil & Herkunft des aktuellen Mixes (stückgewichtet) */
@@ -352,7 +342,7 @@ function mixEdit(kind, i) {
   const asLines = (arr) => arr.map((x) => { const p = prod(x.id); return { qty: x.qty, price: p.priceInCents, dep: p.depositInCents }; });
   if (kind === 'rm') MX.lines.splice(i, 1);
   else if (kind === 'lock') l.lock = !l.lock;
-  else if (kind === 'inc') { const t = MX.lines.slice(); t[i] = Object.assign({}, l, { qty: l.qty + 1 }); if (!fits(asLines(t))) return toast('Das sprengt dein Budget von ' + eur(MX.budget) + '.', 'info'); if (avail(l.id) - qtyOf(l.id) <= l.qty) return toast('Davon ist gerade nichts mehr da. Tausch das Teil gegen ein anderes.', 'info'); l.qty++; }
+  else if (kind === 'inc') { const t = MX.lines.slice(); t[i] = Object.assign({}, l, { qty: l.qty + 1 }); if (!fits(asLines(t))) return toast('Das sprengt dein Budget von ' + eur(MX.budget) + '.', 'info'); if (avail(l.id) <= l.qty) return toast('Davon ist gerade nichts mehr da. Tausch das Teil gegen ein anderes.', 'info'); l.qty++; }
   else if (kind === 'dec') { if (l.qty > 1) l.qty--; else MX.lines.splice(i, 1); }
   else if (kind === 'swap') {
     const cur = prod(l.id), used = new Set(MX.lines.map((x) => x.id));
@@ -383,12 +373,12 @@ function renderMix(quiet) {
   res.innerHTML = `<div class="mx-stage"><div class="bv" id="mxBag"></div><div class="mx-title"><small>${esc(MX.sub)}</small><b>${esc(MX.name)}</b><span class="mx-total" id="mxTotal">${eur(t.total)}</span><div class="bbar" aria-hidden="true"><i style="width:${Math.min(100, t.total / MX.budget * 100).toFixed(1)}%"></i></div><small style="letter-spacing:0;text-transform:none;font-size:.78rem">Endbetrag inkl. Pfand · Rest ${eur(left)} von ${eur(MX.budget)}</small></div></div>
     <div class="mx-prof" aria-label="Geschmacksprofil">${pr.fl.map(({ f, v }) => `<div class="mp"><span>${f.label}</span><span class="mp-bar"><i style="--w:${(v * 100).toFixed(0)}%;--fc:${f.c}"></i></span><b>${Math.round(v * 100)}%</b></div>`).join('')}</div>
     <div class="mx-ctr"><small>Herkunft</small>${pr.ctr.map(([c, q]) => `<span>${esc(c)} <b>${q}</b></span>`).join('')}</div>
-    <div class="mx-calc"><div><small>Warenwert</small><b>${eur(t.sub)}</b></div><div><small>Ersparnis</small><b>${t.discount ? '− ' + eur(t.discount) : '—'}</b></div><div><small>Pfand</small><b>${eur(t.dep)}</b></div></div>
+    <div class="mx-calc"><div><small>Warenwert</small><b>${eur(t.sub)}</b></div><div><small>Kronkorken</small><b>+${Math.floor(t.eligible * KK_PER_EURO / 100)}</b></div><div><small>Pfand</small><b>${eur(t.dep)}</b></div></div>
     <ul class="mx-list${anim ? ' build' : ''}">${L.map((l, i) => { const p = prod(l.id); return `<li class="mrow${l.lock ? ' lock' : ''}" style="--i:${i}"><span class="ma" style="--bg:${p.color}">${ART.product(p, { plain: true })}</span><span class="mt"><b>${esc(p.name)}</b><small>${eur(p.priceInCents)}${p.depositInCents ? ' + Pfand' : ''} · ${esc(p.country)}${l.lock ? ' · fixiert' : ''}</small></span>
       <span class="mact"><span class="qty" role="group" aria-label="Menge ${esc(p.name)}"><button type="button" data-mx="dec|${i}" aria-label="Weniger ${esc(p.name)}">${ICON.minus}</button><output>${l.qty}</output><button type="button" data-mx="inc|${i}" aria-label="Mehr ${esc(p.name)}">${ICON.plus}</button></span>
       <button class="mini-b" type="button" data-mx="lock|${i}" aria-pressed="${!!l.lock}" aria-label="${esc(p.name)} ${l.lock ? 'lösen' : 'fixieren'}">${l.lock ? ICON.lock : ICON.unlock}</button><button class="mini-b" type="button" data-mx="swap|${i}" aria-label="${esc(p.name)} tauschen">${ICON.swap}</button><button class="mini-b" type="button" data-mx="rm|${i}" aria-label="${esc(p.name)} entfernen">${ICON.trash}</button></span></li>`; }).join('')}</ul>
     <p class="mx-tip">${ICON.lock}<span>Fixier deine Favoriten – „Neu mischen“ tauscht nur den Rest.</span></p>
-    <div class="mx-actions"><button class="btn btn-y" type="button" id="mxTake">${ICON.bag}In die Tüte · ${eur(t.total)}</button><button class="btn btn-g" type="button" id="mxAgain" aria-label="Neu mischen (fixierte bleiben)">${ICON.refresh}</button><button class="btn btn-g" type="button" id="mxSave" aria-label="Mix speichern">${ICON.save}</button><button class="btn btn-g" type="button" id="mxShare" aria-label="Mix teilen">${ICON.share}</button></div>`;
+    <div class="mx-actions"><button class="btn btn-y" type="button" id="mxTake">${ICON.heart}Auf die Merkliste · ${eur(t.total)}</button><button class="btn btn-g" type="button" id="mxAgain" aria-label="Neu mischen (fixierte bleiben)">${ICON.refresh}</button><button class="btn btn-g" type="button" id="mxSave" aria-label="Mix speichern">${ICON.save}</button><button class="btn btn-g" type="button" id="mxShare" aria-label="Mix teilen">${ICON.share}</button></div>`;
   renderBag($('#mxBag'), L, { max: 5 });
   if (anim) { const el = $('#mxTotal'); el._v = 0; tween(el, t.total, eur, 700); }
   renderSaved();
@@ -417,33 +407,28 @@ function cardFront(m) {
 function cardBack(m) {
   const set = S.settings;
   return `<div style="display:grid;gap:8px;align-content:start;position:relative;z-index:1"><span class="f-k">So funktioniert’s</span>
-    <ul><li><b>1 Stempel</b> pro abgeholter Bestellung ab ${eur(set.stampMin)} Warenwert</li><li><b>${set.stampsReq} Stempel</b> = Gratis-Snack bis ${eur(set.rewardMax)}</li><li><b>${set.pct} %</b> bei Abholung ab ${eur(set.threshold)}</li><li>Status: <b>${m.stamps >= set.stampsReq ? 'Prämie bereit' : 'Aktiv · ' + m.stamps + '/' + set.stampsReq}</b></li></ul></div>
+    <ul><li><b>Zeig diesen Code</b> an der Theke beim Bezahlen</li><li><b>1 Stempel</b> pro Tag ab ${eur(set.stampMin)} Einkauf</li><li><b>${set.stampsReq} Stempel</b> = Gratis-Snack bis ${eur(set.rewardMax)}</li><li>Status: <b>${m.stamps >= set.stampsReq ? 'Prämie bereit' : 'Aktiv · ' + m.stamps + '/' + set.stampsReq}</b></li></ul></div>
     <div class="qrbox">${QR.svg('SD CLUB ' + m.no, 'Kundencode ' + m.no)}</div>
     <div style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:end;position:relative;z-index:1"><span class="f-k" style="color:var(--ink)">Kundencode<br><b style="font-size:.9rem;letter-spacing:.12em">${esc(m.no)}</b></span><span style="font-size:.6rem;font-weight:700;opacity:.6">Demo-Karte · nur lokal</span></div>`;
 }
 let shownStamps = null;
 function renderClub() {
   const m = me(), req = S.settings.stampsReq, left = Math.max(0, req - m.stamps);
-  const pend = S.pending && Pager.cur() !== 3 ? Math.min(S.pending, m.stamps) : 0;
+  const pend = S.pending && Pager.cur() !== 4 ? Math.min(S.pending, m.stamps) : 0;
   let shown = m.stamps - pend; if (celebrationDue() && !Reward.isOpen()) shown = Math.min(shown, req - 1);
   $('#mcFront').innerHTML = cardFront(shown !== m.stamps ? Object.assign({}, m, { stamps: shown }) : m); $('#mcBack').innerHTML = cardBack(m);
-  $('#cprog').innerHTML = `<b>${left ? 'Noch ' + left + ' Stempel bis zu deinem Gratis-Snack.' : 'Dein Gratis-Snack ist bereit!'}</b><div class="dots" aria-hidden="true">${Array.from({ length: req }, (_, i) => `<i class="${i < m.stamps ? 'on' : ''}"></i>`).join('')}</div><span style="font-size:.78rem;opacity:.7">Stempel gibt’s erst nach bestätigter Abholung – einer pro Bestellung.</span>`;
+  $('#cprog').innerHTML = `<b>${left ? 'Noch ' + left + ' Stempel bis zu deinem Gratis-Snack.' : 'Dein Gratis-Snack ist bereit!'}</b><div class="dots" aria-hidden="true">${Array.from({ length: req }, (_, i) => `<i class="${i < m.stamps ? 'on' : ''}"></i>`).join('')}</div><span style="font-size:.78rem;opacity:.7">Stempel gibt’s an der Theke: Karte zeigen, ab ${eur(S.settings.stampMin)} Einkauf, höchstens einer pro Tag.</span>`;
   const rs = rewardState(), rw = $('#reward');
   rw.hidden = !rs.full;
-  if (rs.full) rw.innerHTML = `<div class="voucher vc-club"><div class="vc-l"><span class="vc-k">Sömmerda Drinks Reward · ${esc(rs.voucher.id)}</span><b>Gratis-Snack bereit</b><small>bis ${eur(S.settings.rewardMax)} · wird erst bei bestätigter Abholung verbraucht</small></div><div class="vc-r" aria-hidden="true">${SPARK4}<span>${req}/${req}</span></div></div>
-    ${rs.chosen ? `<div class="rw-chosen"><span class="rw-chosen-art">${ART.product(rs.chosen, { plain: true })}</span><span><b>${esc(rs.chosen.name)}</b><small>gratis in deiner Tüte · regulär ${eur(rs.chosen.priceInCents)}</small></span><button class="btn btn-sm btn-g-l" type="button" data-rw-open>Ändern</button></div><button class="btn btn-k btn-sm" type="button" data-bag style="justify-self:start">${ICON.bag}Zur Tüte</button>` : `<button class="btn btn-y" type="button" data-rw-open>${ICON.gift}Gratis-Snack auswählen</button>`}`;
-  const set = S.settings;
-  $('#benefits').innerHTML = [['tag', set.pct + ' % bei Abholung', 'ab ' + eur(set.threshold) + ' Warenwert · Pfand ausgenommen'], ['star', 'Stempel sammeln', '1 pro Abholung ab ' + eur(set.stampMin)], ['gift', 'Gratis-Snack', 'nach ' + set.stampsReq + ' Stempeln · bis ' + eur(set.rewardMax)], ['sparkle', 'Neuheiten zuerst', 'Wunschprodukt der Woche mitbestimmen']].map(([i, b, s]) => `<div class="ben"><i>${ICON[i]}</i><span><b>${b}</b><small>${s}</small></span></div>`).join('');
-  const past = S.orders.filter((o) => o.cust === S.me && o.status === 'done').slice(0, 3);
-  $('#again').hidden = !past.length;
-  $('#againList').innerHTML = past.map((o) => `<div class="again-it"><span class="th">${o.lines.slice(0, 4).map((l) => { const p = prod(l.id) || base(l.id); return p ? '<span>' + ART.product(p, { plain: true }) + '</span>' : ''; }).join('')}</span><span class="tx"><b>${esc(o.code)} · ${eur(o.totals.total)}</b><small>${o.lines.map((l) => l.qty + '× ' + l.name).join(', ')}</small></span><button class="btn btn-sm btn-y" type="button" data-reorder="${o.id}">Nochmal</button></div>`).join('');
+  if (rs.full) rw.innerHTML = `<div class="voucher vc-club"><div class="vc-l"><span class="vc-k">Sömmerda Drinks Reward · ${esc(rs.voucher.id)}</span><b>Gratis-Snack bereit</b><small>bis ${eur(S.settings.rewardMax)} · im Laden einlösen</small></div><div class="vc-r" aria-hidden="true">${SPARK4}<span>${req}/${req}</span></div></div>
+    ${rs.voucher.wish && prod(rs.voucher.wish) ? `<div class="rw-chosen"><span class="rw-chosen-art">${ART.product(prod(rs.voucher.wish), { plain: true })}</span><span><b>${esc(prod(rs.voucher.wish).name)}</b><small>dein Wunsch · Code an der Theke zeigen</small></span><button class="btn btn-sm btn-g-l" type="button" data-rw-open>Code</button></div>` : `<button class="btn btn-y btn-sm" type="button" data-rw-open>${ICON.gift}Snack aussuchen &amp; Code zeigen</button>`}`;
   renderVote();
 }
 /* Stempel-Animation, sobald der Club sichtbar ist. Der Stempel, der die Karte füllt,
    erscheint ausschließlich in der Golden-Stamp-Celebration. */
 let swLock = 0;
 function stampWhenVisible() {
-  if (Pager.cur() !== 3 || Pager.busy() || anyOpen() || document.visibilityState !== 'visible') return;
+  if (Pager.cur() !== 4 || Pager.busy() || anyOpen() || document.visibilityState !== 'visible') return;
   if (Date.now() < swLock || Reward.running() || Reward.isOpen()) return;
   const due = celebrationDue(); if (!S.pending && !due) return;
   const m = me(), req = S.settings.stampsReq, n = Math.min(S.pending || 0, m.stamps); S.pending = 0; save();
@@ -452,7 +437,7 @@ function stampWhenVisible() {
   const slots = $$('#mcFront .st'); let k = 0;
   for (let i = from; i < top; i++, k++) { const s = slots[i]; if (!s) continue; s.classList.remove('on'); setTimeout(() => { s.classList.add('on', 'press'); sparks(s, 6); }, 260 + k * 380); }
   const tEnd = 300 + k * 380; swLock = Date.now() + tEnd + 400;
-  if (due) { setTimeout(() => { if (Pager.cur() === 3 && !anyOpen()) Reward.play(); }, tEnd + 140); return; }
+  if (due) { setTimeout(() => { if (Pager.cur() === 4 && !anyOpen()) Reward.play(); }, tEnd + 140); return; }
   if (k) setTimeout(() => { announce('Neuer Stempel! ' + m.stamps + ' von ' + req + '.'); toast('Stempel erhalten · ' + m.stamps + ' von ' + req, 'star'); }, tEnd);
 }
 function tiltCard() {
@@ -479,32 +464,23 @@ function renderVote() {
   $('#voteTotal').textContent = v ? tot + ' Stimmen · Demo-Startwerte' : 'Tippe auf deinen Favoriten · Demo-Abstimmung';
 }
 
-/* ---------- 05 · MEIN BEREICH ---------- */
+/* ---------- 05 · ICH ---------- */
 function myOrders() { return S.orders.filter((o) => o.cust === S.me); }
-function activeTicket() { return myOrders().find((o) => OPEN.includes(o.status)) || null; }
-/* „Ich bin da“: nur eigene offene Bestellungen, ab 2 Std. vor der Abholzeit. Demo: Hinweis erscheint nur im Händlerbereich dieses Geräts. */
-function hereBtn(o) {
-  if (!o || o.cust !== S.me || !OPEN.includes(o.status)) return '';
-  if (o.here) return `<span class="tk-here">${ICON.check}Laden weiß Bescheid</span>`;
-  return pickupAt(o) - Date.now() <= 120 * MIN ? `<button class="btn btn-sm btn-y" type="button" data-here="${o.id}">${ICON.pin}Ich bin da</button>` : '';
-}
-function tkHTML(o, mini) {
-  const ti = trackIdx(o.status);
-  return `<div class="tk"><div class="tk-top"><small>Abholcode${o.status === 'cancelled' ? ' · storniert' : ''}</small><span class="tk-code">${esc(o.code)}</span><span class="tk-st status-pill s-${o.status}">${STATUS[o.status]}</span></div>
-    <div class="tk-mid"><div><small>Abholung</small><b>${esc(o.pickup.label)}</b>${OPEN.includes(o.status) && pickupAt(o) ? `<em class="tk-cd"><time data-cd="${pickupAt(o)}">${inMin(pickupAt(o))}</time></em>` : ''}</div><div><small>Produkte</small><b>${o.totals.items + (o.reward ? 1 : 0)}</b></div><div><small>Betrag</small><b>${eur(o.totals.total)}</b></div></div>
-    ${(() => { if (!OPEN.includes(o.status)) return ''; msgInit(o); const m = msgPlanned(o)[0]; return m && S.ui.notify ? `<p class="tk-ntf">${ICON.bell}<span>${MSG[m.k].l} ${dayWord(m.due)} um ${hhmm(m.due)} · <time data-cd="${m.due}">${inMin(m.due)}</time></span></p>` : o.status !== 'ready' && S.ui.notify ? `<p class="tk-ntf">${ICON.bell}<span>Wir sagen Bescheid, sobald deine Tüte bereit ist.</span></p>` : ''; })()}
-    ${o.status === 'cancelled' ? '' : `<ol class="tk-track" aria-label="Status">${TRACK.map((l, i) => `<li class="${i < ti || o.status === 'done' ? 'done' : i === ti ? 'cur' : ''}"${i === ti ? ' aria-current="step"' : ''}>${l}</li>`).join('')}</ol>`}
-    ${mini ? '' : `<div class="tk-act"><button class="btn btn-sm btn-y" type="button" data-ticket="${o.id}">${ICON.qr}Code zeigen</button>${hereBtn(o)}${OPEN.includes(o.status) && o.cust === S.me && !o.here ? `<button class="btn btn-sm btn-g" type="button" data-cscan>${ICON.camera}An der Theke scannen</button>` : ''}<button class="btn btn-sm btn-g" type="button" data-open-loc>${ICON.pin || ICON.route}Standort</button>${['new', 'accepted', 'preparing'].includes(o.status) ? `<button class="btn btn-sm btn-g" type="button" data-ocancel="${o.id}">Stornieren</button>` : ''}</div>`}</div>`;
-}
 /* ---------- Profilbild · Foto (lokal verkleinert) oder Sticker ---------- */
-const AVP = [['😎', '#FF5C7A', '#D91E3A'], ['🍬', '#FFE27A', '#F2A93B'], ['🥤', '#9BE88A', '#1FB264'], ['🍉', '#FF8BB0', '#6236E8'], ['🔥', '#FFB067', '#D91E3A'], ['👾', '#A78BFA', '#3B1D8F'], ['🌈', '#7DD3FC', '#6236E8'], ['⭐', '#FFE27A', '#6236E8']];
+const AVP = [['😎', '#FF5C7A', '#D91E3A'], ['🍬', '#FFE27A', '#F2A93B'], ['🥤', '#9BE88A', '#1FB264'], ['🍉', '#FF8BB0', '#6236E8'], ['🔥', '#FFB067', '#D91E3A'], ['👾', '#A78BFA', '#3B1D8F'], ['🌈', '#7DD3FC', '#6236E8'], ['⭐', '#FFE27A', '#6236E8'],
+  /* WK7 · Krieger-Motive */
+  ['⚔️', '#FFB59E', '#B3122D'], ['🛡️', '#9AD8FF', '#1F4FB2'], ['🐟', '#BDF5D0', '#1F8F5B'], ['🌶️', '#FFC36B', '#C8261B'], ['👑', '#FFF07A', '#C98A00'], ['🦁', '#FFD9A0', '#B86A00'], ['🐉', '#B8F5A0', '#2E7D32'], ['🥷', '#C9B8FF', '#1C1622']];
+/* Krieger-Rahmen: Liga-Ring immer, die anderen nach Abzeichen (aus echten Buchungen auf diesem Gerät) */
+const AV_FR = [['liga', 'Liga-Ring', null, ''], ['flamme', 'Flammen-Rahmen', '#FF5A1F', 'Schärfe-Leiter gewinnen'], ['helm', 'Fischkopf', '#2BB673', 'Den stinkendsten Fisch der Welt besiegen'], ['rec', 'Rekord-Rahmen', '#6236E8', 'Einen Rekord aufstellen'], ['gold', 'Gold', '#F2B500', 'Sömmerdaer Fünfkampf gewinnen']];
+function avFrames() { const has = S.wk ? new Set(wkBadges()) : new Set(); return AV_FR.map(([id, n, c, how]) => ({ id, n, c: id === 'liga' ? (S.wk ? wkLiga().l[3] : '#9AA4B2') : c, how, ok: id === 'liga' || has.has(id) })); }
+function avFrame() { const id = typeof S.ui.avfr === 'string' ? S.ui.avfr : ''; if (!id) return null; const f = avFrames().find((x) => x.id === id); return f && f.ok ? f : null; }
 const AV_OK = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
 function avData() { const u = user(); return (u ? u.avatar : S.ui.avatar) || null; }
 function avHTML(cls = '') {
-  const a = avData(), n = esc((meName()[0] || 'D').toUpperCase());
-  if (a && a.t === 'img' && AV_OK.test(a.src || '')) return `<span class="av ${cls}"><img src="${a.src}" alt=""></span>`;
-  if (a && a.t === 'p') { const p = AVP[a.i] || AVP[0]; return `<span class="av ${cls}" style="background:linear-gradient(135deg,${p[1]},${p[2]})"><span class="av-e">${p[0]}</span></span>`; }
-  return `<span class="av av-n ${cls}">${n}</span>`;
+  const a = avData(), n = esc((meName()[0] || 'D').toUpperCase()), fr = avFrame(), fc = fr ? ' av-fr' : '', fs = fr ? '--fr:' + fr.c + ';' : '';
+  if (a && a.t === 'img' && AV_OK.test(a.src || '')) return `<span class="av ${cls}${fc}"${fs ? ` style="${fs}"` : ''}><img src="${a.src}" alt=""></span>`;
+  if (a && a.t === 'p') { const p = AVP[a.i] || AVP[0]; return `<span class="av ${cls}${fc}" style="${fs}background:linear-gradient(135deg,${p[1]},${p[2]})"><span class="av-e">${p[0]}</span></span>`; }
+  return `<span class="av av-n ${cls}${fc}"${fs ? ` style="${fs}"` : ''}>${n}</span>`;
 }
 function setAv(a) { const u = user(); if (u) u.avatar = a; else S.ui.avatar = a; commit('user'); renderHdrAv(); renderAvSheet(); }
 function renderHdrAv() {
@@ -517,6 +493,8 @@ function renderAvSheet() {
   box.innerHTML = `<div class="avs-top">${avHTML('av-xl')}<div><b>${esc(meName())}</b><small>Tippe auf ein Motiv oder lade ein Foto hoch.</small></div></div>
     <label class="btn btn-p btn-wide avs-up">${ICON.camera}Foto aufnehmen oder wählen<input type="file" id="avFile" accept="image/*" hidden></label>
     <div class="avs-grid" role="radiogroup" aria-label="Sticker">${AVP.map((p, i) => `<button type="button" class="avs-p" role="radio" aria-checked="${!!(a && a.t === 'p' && a.i === i)}" data-avp="${i}" style="background:linear-gradient(135deg,${p[1]},${p[2]})" aria-label="Sticker ${i + 1}"><span>${p[0]}</span></button>`).join('')}</div>
+    <h3 class="avs-h">${ICON.shield}Krieger-Rahmen</h3>
+    <div class="avs-fr" role="radiogroup" aria-label="Rahmen"><button type="button" class="avs-f" role="radio" data-avfr="" aria-checked="${!avFrame()}"><i style="--fr:transparent"></i><span>Ohne</span></button>${avFrames().map((f) => `<button type="button" class="avs-f${f.ok ? '' : ' lock'}" role="radio" data-avfr="${f.id}" aria-checked="${!!(avFrame() && avFrame().id === f.id)}"${f.ok ? '' : ' aria-disabled="true"'}><i style="--fr:${f.c}"></i><span>${esc(f.n)}</span>${f.ok ? '' : `<small>${ICON.lock}${esc(f.how)}</small>`}</button>`).join('')}</div>
     <button class="btn btn-wide" type="button" data-avp="-1" aria-pressed="${!a}">Initiale „${esc((meName()[0] || 'D').toUpperCase())}“ verwenden</button>
     <p class="avs-note">${ICON.lock}Dein Bild bleibt nur in diesem Browser. Es wird nirgends hochgeladen.</p>`;
 }
@@ -531,70 +509,67 @@ function avFromFile(f) {
   }; img.onerror = () => toast('Dieses Bild lässt sich nicht öffnen. Nimm ein JPG-, PNG- oder WebP-Foto.', 'info'); img.src = r.result; };
   r.readAsDataURL(f);
 }
-/* Smart-Picks · persönliche Empfehlungen, lokal aus Favoriten und Bestellungen berechnet */
-function smartPicks(n = 3) {
-  const mine = myOrders(), bought = new Map(); mine.forEach((o) => o.lines.forEach((l) => bought.set(l.id, (bought.get(l.id) || 0) + l.qty)));
-  const liked = new Set([...S.favs, ...bought.keys()]), tags = {}, cats = {};
-  liked.forEach((id) => { const p = prod(id) || base(id); if (!p) return; (p.tags || []).forEach((t) => (tags[t] = (tags[t] || 0) + 1)); cats[p.category] = (cats[p.category] || 0) + 1; });
-  const TL = { sour: 'sauer', spicy: 'scharf', sweet: 'süß', fruity: 'fruchtig', salty: 'salzig', crunchy: 'knusprig' };
-  return promoLive().filter((p) => !liked.has(p.id) && avail(p.id) > 0).map((p) => {
-    const hit = (p.tags || []).filter((t) => tags[t]), sc = hit.reduce((a, t) => a + tags[t], 0) * 2 + (cats[p.category] || 0) + (p.isNew ? 1.5 : 0) + (p.isFeatured ? 1 : 0);
-    const why = hit.length ? 'Weil du ' + (TL[hit[0]] || hit[0]) + ' magst' : cats[p.category] ? 'Passt zu deinen ' + CATL[p.category] : p.isNew ? 'Neu im Regal' : 'Beliebt im Laden';
-    return { p, sc, why };
-  }).sort((a, b) => b.sc - a.sc).slice(0, n);
+/* WK6 · „Jetzt-Karte“: genau EINE nächste sinnvolle Aktion (Regel, im Selbsttest geprüft) */
+function meNow() {
+  const st = wkStats(), v = openVoucher(), req = WK_CH.find((c) => (S.wk.ch[c.id] || {}).st === 'req');
+  if (!user()) return { k: 'join', ic: 'user', t: 'Hol dir deine Club-Karte', s: 'Kostenlos anmelden – dann zählen Stempel, Kronkorken und Ruhm.', b: 'Jetzt anmelden', a: 'data-me-join' };
+  if (v) return { k: 'rw', ic: 'gift', t: 'Dein Gratis-Snack wartet', s: 'Such ihn aus und zeig den Code an der Theke.', b: 'Snack aussuchen', a: 'data-rw-open' };
+  if (req) return { k: 'req', ic: 'clock', t: 'Angefragt: ' + req.n + ' ' + req.e, s: 'Der Laden meldet sich mit einem Termin. Bis dahin: üben!', b: 'Details', a: `data-chopen="${req.id}"` };
+  if (!st.stamps) return { k: 'stamp', ic: 'store', t: 'Hol dir deinen ersten Stempel', s: 'Zeig deine Club-Karte beim Einkauf ab ' + eur(S.settings.stampMin) + '. Danach gehen die Challenges auf.', b: 'So geht’s', a: 'data-go="so-gehts"' };
+  const free = WK_CH.find((c) => wkState(c, st) === 'frei' || wkState(c, st) === 'lost');
+  if (free) return { k: 'ch', ic: 'flame', t: 'Bereit für: ' + free.n + ' ' + free.e, s: free.prize + ' · +' + WK_STUFE[free.st][1] + ' Ruhm bei Sieg', b: 'Antreten', a: `data-chopen="${free.id}"` };
+  const lk = WK_CH.find((c) => wkState(c, st) === 'gesperrt');
+  if (lk) { const u = wkUnlock(lk, st), p = u.ps[u.best].find((x) => !x.ok); return { k: 'lock', ic: 'lock', t: 'Als Nächstes: ' + lk.n + ' ' + lk.e, s: p ? 'Dir fehlt noch: ' + p.t[0] + ' (' + (p.k === 'spend' ? eur(p.have) : p.have) + ' von ' + (p.k === 'spend' ? eur(p.n) : p.k === 'liga' ? WK_LIGEN[p.n][1] : p.n) + ')' : '', b: 'Was fehlt?', a: `data-chhelp="${lk.id}"` }; }
+  return { k: 'done', ic: 'trophy', t: 'Alle Challenges gemeistert', s: 'Halte deine Rekorde – die Saison läuft noch.', b: 'Zur Wand', a: 'data-go="wand"' };
 }
-const TIERS = [[0, 'Starter', '#F2A93B'], [3, 'Stammgast', '#6236E8'], [8, 'Legende', '#D91E3A']];
 function renderMe() {
-  const m = me(), u = user(), mine = myOrders(), act = activeTicket(), done = mine.filter((o) => o.status === 'done');
-  const saved = done.reduce((a, o) => a + o.totals.discount, 0), favs = S.favs.map(prod).filter(Boolean), set = S.settings;
-  const ti = TIERS.reduce((a, t, i) => (done.length >= t[0] ? i : a), 0), tier = TIERS[ti], nxt = TIERS[ti + 1];
-  const tp = nxt ? (done.length - tier[0]) / (nxt[0] - tier[0]) : 1, C = 2 * Math.PI * 46, sp = Math.min(1, m.stamps / set.stampsReq);
-  const last = done[0] || mine.find((o) => o.status === 'cancelled'), picks = smartPicks(3);
+  const m = me(), u = user(), mine = myOrders(), set = S.settings, L = wkLiga(), st = wkStats(), C = 2 * Math.PI * 46;
+  const now = meNow(), T = wkTurnier(), bdg = wkBadges(), bal = kkBal(), vch = vouchersOf(S.me).filter((v) => v.status === 'available'), kkOpen = S.kk.rw.filter((v) => v.st === 'open');
   const h = new Date().getHours(), hi = h < 11 ? 'Guten Morgen' : h < 18 ? 'Hallo' : 'Guten Abend';
   $('#meBody').innerHTML = `
-    <div class="pg-head me-head"><span class="eb pg-k">Mein Bereich · Profil</span></div>
-    <section class="me-hero" aria-label="Profil">
-      <button class="me-avb" type="button" data-av-edit aria-label="Profilbild ändern">
-        <svg class="me-ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="5"/><circle cx="50" cy="50" r="46" fill="none" stroke="#FFDC45" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(C * sp).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 50 50)"/></svg>
-        ${avHTML('av-lg')}<span class="me-cam">${ICON.camera}</span></button>
+    <section class="me-hero wk-head" aria-label="Krieger-Profil" style="--lc:${L.l[3]}">
+      <button class="me-avb" type="button" data-av-edit aria-label="Krieger-Avatar ändern">
+        <svg class="me-ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="5"/><circle cx="50" cy="50" r="46" fill="none" stroke="${L.l[3]}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(C * L.f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 50 50)"/></svg>
+        ${avHTML('av-lg')}<span class="me-cam">${ICON.edit}</span></button>
       <div class="me-hi"><small>${hi},</small><h1>${esc(meName())}!</h1>
-        <p><span class="tier" style="--tc:${tier[2]}">${ICON.star}${tier[1]}</span><span class="me-no">Nr. ${esc(m.no)}</span>${u ? '' : '<span class="me-no">· Demo-Profil</span>'}</p>
-        <div class="me-lvl"><i style="width:${(tp * 100).toFixed(0)}%"></i></div><small class="me-lvt">${nxt ? `Noch ${nxt[0] - done.length} Abholung${nxt[0] - done.length > 1 ? 'en' : ''} bis „${nxt[1]}“` : 'Höchste Stufe erreicht'}</small></div>
-      <div class="me-stats"><div><b>${m.stamps}<em>/${set.stampsReq}</em></b><small>Stempel</small></div><div><b>${done.length}</b><small>Abholungen</small></div><div><b>${eur(saved)}</b><small>gespart</small></div></div>
+        <p>${wkLgPill(L.l)}<span class="me-no">Nr. ${esc(m.no)}</span>${u ? '' : '<span class="me-no">· Demo-Profil</span>'}</p>
+        <div class="me-lvl"><i style="width:${(L.f * 100).toFixed(0)}%"></i></div><small class="me-lvt">${L.nx ? `Noch ${L.nx[2] - L.r} Ruhm bis Liga „${L.nx[1]}“` : 'Höchste Liga erreicht'}</small></div>
+      <div class="me-stats"><div><b>${L.r}</b><small>Ruhm</small></div><div><b>${m.stamps}<em>/${set.stampsReq}</em></b><small>Stempel</small></div><div><b>${bal}</b><small>Kronkorken</small></div></div>
     </section>
-    <div class="me-qa" role="group" aria-label="Schnellaktionen">
-      ${act ? `<button type="button" class="qa" data-ticket="${act.id}"><i>${ICON.qr}</i>Code zeigen</button>` : `<button type="button" class="qa" data-go="shop"><i>${ICON.bag}</i>Tüte packen</button>`}
-      ${act ? `<button type="button" class="qa" data-cscan><i>${ICON.camera}</i>Scannen</button>` : last ? `<button type="button" class="qa" data-reorder="${last.id}"><i>${ICON.refresh}</i>Nochmal</button>` : `<button type="button" class="qa" data-go="mix"><i>${ICON.sparkle}</i>Mix Studio</button>`}
-      <button type="button" class="qa" id="meFavs"><i>${ICON.heart}</i>Favoriten${favs.length ? `<em>${favs.length}</em>` : ''}</button>
-      <button type="button" class="qa" data-go="punkte"><i>${ICON.star}</i>Kronkorken</button>
-    </div>
+    <section class="me-now k-${now.k}" aria-labelledby="hNow"><i>${ICON[now.ic]}</i><span><small class="eb">Jetzt dran</small><b id="hNow">${esc(now.t)}</b><small>${esc(now.s)}</small></span><button type="button" class="btn btn-sm btn-y" ${now.a}>${esc(now.b)}${ICON.arrow}</button></section>
     <div class="me-grid">
       <div style="display:grid;gap:14px;align-content:start">
-        <section class="card" aria-labelledby="hTk"><h2 id="hTk">Aktive Abholung ${act ? '<span class="status-pill s-' + act.status + '">' + STATUS[act.status] + '</span>' : ''}</h2>${act ? tkHTML(act) : `<div class="emp">Gerade keine offene Abholung.<button class="btn btn-sm btn-p" type="button" data-go="shop">Tüte packen</button></div>`}</section>
-        <section class="card spk" aria-labelledby="hSp"><h2 id="hSp"><span class="sp-k">${ICON.sparkle}Smart-Picks für dich</span><small>lokal berechnet</small></h2>
-          ${picks.length ? `<div class="sp-list">${picks.map(({ p, why }) => `<div class="sp-i"><button type="button" class="sp-art" data-open="${p.id}" style="background:${p.color}"><span class="sr">${esc(p.name)} ansehen</span>${artDeco(p, { plain: true })}</button><span><small>${esc(why)}</small><b>${esc(p.name)}</b><em>${eur(p.priceInCents)}</em></span><button class="sp-add" type="button" data-add="${p.id}" aria-label="${esc(p.name)} in die Tüte">${ICON.plus}</button></div>`).join('')}</div>` : '<div class="emp">Markiere Favoriten im Shop, dann lernen die Smart-Picks deinen Geschmack.</div>'}
-          <p class="sp-note">Aus deinen Favoriten und Bestellungen in diesem Browser berechnet. Keine Daten verlassen dein Gerät.</p></section>
-        <section class="card" aria-labelledby="hOrd"><h2 id="hOrd">Bestellungen <span>${mine.length}</span></h2>${mine.length ? mine.slice(0, 6).map((o) => `<div class="ord"><div class="ord-h"><b>${esc(o.code)}</b><span class="status-pill s-${o.status}">${STATUS[o.status]}</span></div><div class="ord-h"><span class="ord-th">${o.lines.slice(0, 5).map((l) => { const p = prod(l.id) || base(l.id); return p ? `<span>${ART.product(p, { plain: true })}</span>` : ''; }).join('')}</span><b>${eur(o.totals.total)}</b></div><small>${esc(o.pickup.label)} · ${o.totals.items} Artikel${o.stamp ? ' · Stempel erhalten' : ''}</small><div class="ord-act"><button class="btn btn-sm" type="button" data-ticket="${o.id}">${ICON.eye}Ansehen</button>${o.status === 'done' || o.status === 'cancelled' ? `<button class="btn btn-sm" type="button" data-reorder="${o.id}">${ICON.refresh}Erneut bestellen</button>` : ''}</div></div>`).join('') : '<div class="emp">Noch keine Bestellungen.</div>'}</section>
+        <section class="card wk-tour me-tour" aria-labelledby="hTour"><h2 id="hTour">${ICON.sword}Dein Turnierweg</h2><ol>${T.map((x, i) => `<li class="${x.ok ? 'ok' : i && !T[i - 1].ok ? 'lock' : 'cur'}"><span class="wk-tn">${x.ok ? ICON.check : i + 1}</span><span><b>${x.n}</b><small>${esc(x.s)}</small>${x.secret ? '' : `<span class="kk-mb"><i style="width:${(x.h / x.z * 100).toFixed(0)}%"></i></span>`}</span><em>${x.secret ? '?' : x.h + '/' + x.z}</em></li>`).join('')}</ol><button type="button" class="btn btn-sm btn-k" data-go="challenges">${ICON.flame}Alle Challenges</button></section>
+        <section class="card me-wallet" aria-labelledby="hWal"><h2 id="hWal">${ICON.gift}Wallet</h2>
+          <div class="mw-row"><span class="mw-cap">${capSVG()}</span><span><b>${bal.toLocaleString('de-DE')} Kronkorken</b><small>${kkNext() ? 'Noch ' + (kkNext().p - bal) + ' bis „' + esc(kkNext().t) + '“' : 'Alle Prämien frei'}</small></span><button type="button" class="btn btn-sm btn-g" data-go="wand">Prämien</button></div>
+          ${vch.map((v) => `<div class="mw-row mw-v"><span class="mw-ic">${ICON.gift}</span><span><b>Gratis-Snack · ${esc(v.id)}</b><small>bis ${eur(set.rewardMax)} · an der Theke zeigen</small></span><button type="button" class="btn btn-sm btn-y" data-rw-open>Code</button></div>`).join('')}
+          ${kkOpen.map((v) => `<div class="mw-row"><span class="mw-ic">${ICON.qr}</span><span><b>${esc(v.title)}</b><small>Code ${esc(v.id)} · an der Kasse zeigen</small></span></div>`).join('')}
+          ${!vch.length && !kkOpen.length ? '<p class="kk-note">Gutscheine und eingelöste Prämien erscheinen hier.</p>' : ''}</section>
+        <section class="card me-vit" aria-labelledby="hVit"><h2 id="hVit">${ICON.medal}Vitrine <span>${bdg.length}/${Object.keys(WK_BADGES).length}</span></h2>
+          <div class="vit">${Object.entries(WK_BADGES).map(([k, [e, n]]) => { const on = bdg.includes(k); return `<span class="vit-b${on ? ' on' : ''}" title="${esc(n)}${on ? '' : ' · noch nicht verdient'}"><i aria-hidden="true">${on ? e : '?'}</i><small>${on ? esc(n) : '???'}</small></span>`; }).join('')}</div></section>
       </div>
       <div style="display:grid;gap:14px;align-content:start">
-        <section class="card" aria-labelledby="hBen"><h2 id="hBen">Deine Vorteile</h2>
-          <div class="mlist"><button class="mrow2" type="button" data-go="club"><i>${ICON.card}</i><span><b>Stempelkarte</b><small>${m.stamps >= set.stampsReq ? 'Prämie bereit – jetzt auswählen' : 'Noch ' + (set.stampsReq - m.stamps) + ' bis zum Gratis-Snack'}</small></span>${ICON.chevR}</button>
-          <button class="mrow2" type="button" data-av-edit><i>${ICON.camera}</i><span><b>Profilbild</b><small>Foto oder Sticker wählen</small></span>${ICON.chevR}</button>
-          <button class="mrow2" type="button" data-go="mix"><i>${ICON.save}</i><span><b>Gespeicherte Mixe</b><small>${S.mixes.length ? S.mixes.map((x) => esc(x.name)).slice(0, 2).join(', ') : 'Im Mix Studio speichern'}</small></span>${ICON.chevR}</button>
+        <section class="card" aria-labelledby="hOrd"><h2 id="hOrd">${ICON.receipt}Deine Einkäufe <span>${mine.length}</span></h2>${mine.length ? mine.slice(0, 6).map((o) => `<div class="ord"><div class="ord-h"><b>${esc(o.code)}</b><small>${new Date(o.createdAt).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' })}</small></div><div class="ord-h">${o.lines.length ? `<span class="ord-th">${o.lines.slice(0, 5).map((l) => { const p = prod(l.id) || base(l.id); return p ? `<span>${ART.product(p, { plain: true })}</span>` : ''; }).join('')}</span>` : '<span class="ord-amt">Betrag an der Theke</span>'}<b>${eur(o.totals.total)}</b></div><small>${o.stamp ? '+1 Stempel · ' : ''}+${kkPts(o)} Kronkorken</small></div>`).join('') : '<div class="emp">Noch keine Einkäufe. Zeig deine Club-Karte beim nächsten Einkauf an der Theke.</div>'}</section>
+        <section class="card" aria-labelledby="hBen"><h2 id="hBen">Mehr</h2>
+          <div class="mlist">
+          <button class="mrow2" type="button" data-av-edit><i>${ICON.camera}</i><span><b>Krieger-Avatar</b><small>Motiv, Rahmen – oder Foto</small></span>${ICON.chevR}</button>
+          <button class="mrow2" type="button" id="meFavs"><i>${ICON.heart}</i><span><b>Merkliste</b><small>${S.favs.length ? S.favs.length + ' gemerkt' : 'Herz im Sortiment tippen'}</small></span>${ICON.chevR}</button>
+          <button class="mrow2" type="button" data-go="mix"><i>${ICON.save}</i><span><b>Mix Studio</b><small>${S.mixes.length ? S.mixes.map((x) => esc(x.name)).slice(0, 2).join(', ') : 'Mix vorschlagen lassen'}</small></span>${ICON.chevR}</button>
+          <button class="mrow2" type="button" data-go="so-gehts"><i>${ICON.help}</i><span><b>So funktioniert’s</b><small>Anmelden, Stempel, Ruhm, Challenges</small></span>${ICON.chevR}</button>
           <button class="mrow2" type="button" data-open-loc><i>${ICON.pin}</i><span><b>Standort &amp; Infos</b><small>${esc(set.address)}</small></span>${ICON.chevR}</button></div></section>
         <section class="card" aria-labelledby="hSet"><h2 id="hSet">Einstellungen</h2><div class="mlist">
           ${PWA.row()}
           ${XMAS.row()}
           <div class="mrow2"><i>${ICON.sparkle}</i><span><b>Weniger Bewegung</b><small>Animationen reduzieren</small></span><button class="tgl" type="button" role="switch" data-uset="rm" aria-checked="${!!S.ui.rm}" aria-label="Weniger Bewegung"></button></div>
-          <div class="mrow2"><i>${ICON.star}</i><span><b>Haptisches Feedback</b><small>Kurzes Vibrieren bei Stempel, Seitenwechsel und „In die Tüte“ – nur wenn dein Gerät es kann</small></span><button class="tgl" type="button" role="switch" data-uset="haptic" aria-checked="${!!S.ui.haptic}" aria-label="Haptisches Feedback"></button></div>
-          <div class="mrow2"><i>${ICON.bell}</i><span><b>Abhol-Hinweise</b><small>Toast, wenn deine Tüte bereit ist</small></span><button class="tgl" type="button" role="switch" data-uset="notify" aria-checked="${!!S.ui.notify}" aria-label="Abhol-Hinweise"></button></div>
+          <div class="mrow2"><i>${ICON.star}</i><span><b>Haptisches Feedback</b><small>Kurzes Vibrieren bei Stempel, Sieg und Seitenwechsel – nur wenn dein Gerät es kann</small></span><button class="tgl" type="button" role="switch" data-uset="haptic" aria-checked="${!!S.ui.haptic}" aria-label="Haptisches Feedback"></button></div>
+          <div class="mrow2"><i>${ICON.bell}</i><span><b>Hinweise</b><small>Toast bei Stempel, Prämie und Challenge-Antwort</small></span><button class="tgl" type="button" role="switch" data-uset="notify" aria-checked="${!!S.ui.notify}" aria-label="Hinweise"></button></div>
           ${u ? `<button class="mrow2" type="button" id="meLogout"><i>${ICON.logout}</i><span><b>Abmelden</b><small>${esc(u.email)}</small></span>${ICON.chevR}</button>` : `<button class="mrow2" type="button" id="meLogin"><i>${ICON.user}</i><span><b>Mit Konto anmelden</b><small>Demo-Kunde, Demo-Admin oder eigenes Konto</small></span>${ICON.chevR}</button>`}
         </div></section>
         <section class="card me-adm" aria-labelledby="hAdm"><h2 id="hAdm">Für Händler</h2><div class="mlist">
-          <button class="mrow2" type="button" data-biz-open><i>${ICON.store}</i><span><b>Händlerbereich öffnen</b><small>Bestellungen, Lager, Kundenclub · auch über /#admin</small></span>${ICON.chevR}</button>
-          <button class="mrow2" type="button" data-pres><i>${ICON.play}</i><span><b>Live-Demo starten</b><small>6 Szenarien automatisch vorgeführt</small></span>${ICON.chevR}</button>
+          <button class="mrow2" type="button" data-biz-open><i>${ICON.store}</i><span><b>Händlerbereich öffnen</b><small>Theke, Lager, Kundenclub · auch über /#admin</small></span>${ICON.chevR}</button>
+          <button class="mrow2" type="button" data-pres><i>${ICON.play}</i><span><b>Live-Demo starten</b><small>Szenarien automatisch vorgeführt</small></span>${ICON.chevR}</button>
           <button class="mrow2" type="button" data-reset><i>${ICON.refresh}</i><span><b>Demo zurücksetzen</b><small>Alle Beispieldaten neu anlegen</small></span>${ICON.chevR}</button></div></section>
       </div>
     </div>
-    <p class="demo-tag me-foot">${ICON.info}Demo-Prototyp · keine echte Anmeldung, kein Server · Daten nur in diesem Browser</p>`;
+    <p class="demo-tag me-foot">${ICON.info}Demo · auf diesem Gerät · keine echte Anmeldung, kein Server</p>`;
 }

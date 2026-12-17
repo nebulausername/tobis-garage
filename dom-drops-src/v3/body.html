@@ -4,11 +4,11 @@
   <!-- A · Global Header -->
   <header class="hdr" id="hdr">
     <div class="hdr-in">
-      <a class="logo" href="#entdecken" id="logoTop"><span id="logoMark"></span><span class="logo-sub">Click &amp; Collect<br>Thüringen</span><span class="sr"> – zur Startseite</span></a>
+      <a class="logo" href="#entdecken" id="logoTop"><span id="logoMark"></span><span class="logo-sub">Wand der<br>Krieger</span><span class="sr"> – zur Startseite</span></a>
       <button class="hb hb-biz" type="button" data-biz-open aria-label="Händlerbereich (Admin) öffnen" title="Händlerbereich" data-i="store"></button>
       <button class="hb" type="button" id="btnSearch" aria-label="Suche öffnen" aria-haspopup="dialog" data-i="search"></button>
-      <button class="bagbtn" type="button" id="btnBag" aria-label="Einkaufstüte öffnen, 0 Artikel" aria-haspopup="dialog">
-        <span class="bag-ic"><i data-i="bag"></i><span class="bag-n" id="bagN" hidden>0</span></span><span class="bag-t" id="bagT" aria-hidden="true"></span>
+      <button class="bagbtn" type="button" id="btnBag" aria-label="Merkliste öffnen, 0 gemerkt" aria-haspopup="dialog">
+        <span class="bag-ic"><i data-i="heart"></i><span class="bag-n" id="bagN" hidden>0</span></span><span class="bag-t" id="bagT" aria-hidden="true"></span>
       </button>
       <button class="hb hb-av" type="button" id="hdrAv" aria-label="Anmelden oder Profil öffnen"></button>
     </div>
@@ -52,14 +52,14 @@
       </div>
     </section>
 
-    <section class="page p-shop off idle" id="pg-shop" data-page="1" aria-label="Shop">
+    <section class="page p-shop off idle" id="pg-shop" data-page="1" aria-label="Sortiment">
       <div class="pg">
-        <div class="pg-head" data-px="head"><span class="eb pg-k">Shop · Click &amp; Collect</span><h2 class="pg-h">Finde deinen Geschmack.</h2></div>
+        <div class="pg-head" data-px="head"><span class="eb pg-k">Sortiment · im Laden kaufen</span><h2 class="pg-h">Finde deinen Geschmack.</h2><p class="pg-sub">Stöbern, merken, im Laden holen. An der Theke gibt’s Stempel, Kronkorken und Ruhm.</p></div>
         <div class="shop-top" id="shopTop">
           <div class="tools">
             <button class="sfield" type="button" id="shopSearch" aria-haspopup="dialog"><i data-i="search"></i><span id="shopQ">Suche: Melone, sauer, Japan …</span></button>
             <button class="tb" type="button" id="btnFilter" aria-label="Filter und Sortierung" aria-haspopup="dialog"><i data-i="sliders"></i><span class="dot" id="fDot" hidden></span></button>
-            <button class="tb" type="button" id="btnFavs" aria-label="Favoriten" aria-haspopup="dialog"><i data-i="heart"></i><span class="dot" id="favDot" hidden></span></button>
+            <button class="tb" type="button" id="btnFavs" aria-label="Merkliste" aria-haspopup="dialog"><i data-i="heart"></i><span class="dot" id="favDot" hidden></span></button>
           </div>
           <div class="cats" id="cats" role="toolbar" aria-label="Kategorien" data-noswipe></div>
         </div>
@@ -69,34 +69,34 @@
       </div>
     </section>
 
-    <section class="page p-kk off idle" id="pg-punkte" data-page="2" aria-label="Kronkorken">
+    <section class="page p-kk off idle" id="pg-punkte" data-page="2" aria-label="Wand der Krieger">
       <div class="pg">
-        <div class="pg-head" data-px="head"><span class="eb" style="color:var(--yellow)">Kronkorken · Club-Punkte</span><h2 class="pg-h">Sammeln. Aufsteigen. Gewinnen.</h2></div>
+        <div class="pg-head" data-px="head"><span class="eb" style="color:var(--yellow)">Wand der Sömmerdaer Krieger</span><h2 class="pg-h">Sammeln. Aufsteigen. Siegen.</h2></div>
+        <div id="wandBody"></div>
         <div id="kkBody"></div>
       </div>
     </section>
 
-    <section class="page p-club off idle" id="pg-club" data-page="3" aria-label="Club">
+    <section class="page p-club p-ch off idle" id="pg-club" data-page="3" aria-label="Challenges">
       <div class="pg">
-        <div class="pg-head" data-px="head"><span class="eb" style="color:var(--yellow)">Sömmerda Drinks Club</span><h2 class="pg-h">Sammeln. Genießen. Wiederkommen.</h2></div>
-        <div class="club-grid">
-          <div class="club-left">
-            <div class="mc-wrap" data-px="card"><div class="mcard" id="mcard" role="button" tabindex="0"><div class="face front" id="mcFront"></div><div class="face back" id="mcBack" aria-hidden="true"></div><span class="sr"> – Mitgliedskarte, zum Umdrehen tippen</span></div></div>
-            <p class="mc-hint"><i data-i="rotate"></i>Tippen zum Umdrehen</p>
-            <div class="cprog" id="cprog" style="margin-top:14px"></div>
-          </div>
-          <div style="display:grid;gap:16px">
-            <div class="reward" id="reward" hidden></div>
-            <div class="c-sec"><h3>Deine Vorteile</h3><div class="benefits" id="benefits"></div></div>
-            <div class="c-sec" id="again" hidden><h3>Vergangene Einkäufe</h3><div id="againList"></div></div>
-            <div class="c-sec"><h3>Wunschprodukt der Woche</h3><div id="vote"></div><p id="voteTotal" style="font-size:.76rem;opacity:.7;margin-top:6px"></p></div>
-          </div>
-        </div>
+        <div class="pg-head" data-px="head"><span class="eb" style="color:var(--yellow)">Challenges · Mut wird belohnt</span><h2 class="pg-h">Traust du dich?</h2></div>
+        <div id="chBody"></div>
+        <div class="c-sec ch-vote"><h3>Wunschprodukt der Woche</h3><div id="vote"></div><p id="voteTotal" style="font-size:.76rem;opacity:.7;margin-top:6px"></p></div>
       </div>
     </section>
 
-    <section class="page p-me off idle" id="pg-profil" data-page="4" aria-label="Mein Bereich">
-      <div class="pg" id="meBody" data-px="lift"></div>
+    <section class="page p-me off idle" id="pg-profil" data-page="4" aria-label="Ich">
+      <div class="pg" data-px="lift">
+        <div class="me-cardzone" aria-labelledby="hCard">
+          <h2 class="sr" id="hCard">Deine Club-Karte</h2>
+          <button class="btn btn-y btn-wide me-scan" type="button" data-cscan><i data-i="camera"></i><span><b>QR-Code jetzt scannen</b><small>Theken-Code im Laden scannen</small></span></button>
+          <div class="mc-wrap" data-px="card"><div class="mcard" id="mcard" role="button" tabindex="0"><div class="face front" id="mcFront"></div><div class="face back" id="mcBack" aria-hidden="true"></div><span class="sr"> – Club-Karte, zum Umdrehen tippen</span></div></div>
+          <p class="mc-hint"><i data-i="rotate"></i>Tippen zum Umdrehen · hinten ist dein Club-Code für die Theke</p>
+          <div class="cprog" id="cprog"></div>
+          <div class="reward" id="reward" hidden></div>
+        </div>
+        <div id="meBody"></div>
+      </div>
     </section>
 
     <button class="pg-arrow l" type="button" id="pgPrev" aria-label="Vorherige Seite" data-i="chevL"></button>
@@ -107,10 +107,10 @@
   <nav class="nav" id="nav" aria-label="Hauptnavigation">
     <span class="nav-ind" id="navInd" aria-hidden="true"></span>
     <a class="nav-it" href="#entdecken" data-nav="0"><i data-i="compass"></i><span class="lbl">Entdecken</span></a>
-    <a class="nav-it" href="#shop" data-nav="1"><i data-i="grid"></i><span class="lbl">Shop</span></a>
-    <a class="nav-it nav-mix nav-kk" href="#punkte" data-nav="2"><span class="mixbtn kkbtn" id="kkBtn" aria-hidden="true"></span><span class="lbl">Punkte</span><span class="sr"> (Kronkorken)</span></a>
-    <a class="nav-it" href="#club" data-nav="3"><i data-i="card"></i><span class="lbl">Club</span></a>
-    <a class="nav-it" href="#profil" data-nav="4"><i data-i="user"></i><span class="lbl">Profil</span></a>
+    <a class="nav-it" href="#sortiment" data-nav="1"><i data-i="grid"></i><span class="lbl">Sortiment</span></a>
+    <a class="nav-it nav-mix nav-kk" href="#wand" data-nav="2"><span class="mixbtn kkbtn" id="kkBtn" aria-hidden="true"></span><span class="lbl">Wand</span><span class="sr"> der Krieger</span></a>
+    <a class="nav-it" href="#challenges" data-nav="3"><i data-i="flame"></i><span class="lbl">Challenges</span></a>
+    <a class="nav-it" href="#ich" data-nav="4"><i data-i="user"></i><span class="lbl">Ich</span></a>
   </nav>
 </div>
 
@@ -130,19 +130,10 @@
   <div class="sh-body" id="pdBody"></div>
 </div></dialog>
 
-<!-- Warenkorb & Checkout -->
-<dialog class="sheet tall" id="dlgCart" aria-labelledby="cartTitle"><div class="sheet-in">
-  <div class="grab" data-grab aria-hidden="true"></div>
-  <div class="sh-head" data-grab><h2 id="cartTitle">Deine Tüte</h2><button class="x" type="button" data-close aria-label="Schließen" data-i="x"></button></div>
-  <ol class="steps" id="steps" aria-label="Fortschritt"><li>Tüte</li><li>Abholung</li><li>Bestätigung</li></ol>
-  <div class="sh-body" id="cartBody"></div>
-  <div class="sh-foot" id="cartFoot"></div>
-</div></dialog>
-
 <!-- Favoriten -->
 <dialog class="sheet" id="dlgFav" aria-labelledby="favTitle"><div class="sheet-in">
   <div class="grab" data-grab aria-hidden="true"></div>
-  <div class="sh-head" data-grab><h2 id="favTitle">Favoriten</h2><button class="x" type="button" data-close aria-label="Schließen" data-i="x"></button></div>
+  <div class="sh-head" data-grab><h2 id="favTitle">Deine Merkliste</h2><button class="x" type="button" data-close aria-label="Schließen" data-i="x"></button></div>
   <div class="sh-body" id="favBody"></div><div class="sh-foot" id="favFoot"></div>
 </div></dialog>
 
@@ -157,14 +148,20 @@
 <!-- Standort -->
 <dialog class="sheet cscan" id="dlgScan" aria-labelledby="scTitle"><div class="sheet-in">
   <div class="grab" data-grab aria-hidden="true"></div>
-  <div class="sh-head" data-grab><h2 id="scTitle">An der Theke scannen</h2><button class="x" type="button" data-close aria-label="Schließen" data-i="x"></button></div>
+  <div class="sh-head" data-grab><h2 id="scTitle">QR-Code an der Theke scannen</h2><button class="x" type="button" data-close aria-label="Schließen" data-i="x"></button></div>
   <div class="sh-body" id="scBody"></div>
 </div></dialog>
 
 <dialog class="sheet" id="dlgLoc" aria-labelledby="locTitle"><div class="sheet-in">
   <div class="grab" data-grab aria-hidden="true"></div>
-  <div class="sh-head" data-grab><h2 id="locTitle">Abholen in Sömmerda.</h2><button class="x" type="button" data-close aria-label="Schließen" data-i="x"></button></div>
+  <div class="sh-head" data-grab><h2 id="locTitle">Dein Laden in Sömmerda.</h2><button class="x" type="button" data-close aria-label="Schließen" data-i="x"></button></div>
   <div class="sh-body" id="locBody" tabindex="0" role="region" aria-labelledby="locTitle"></div>
+</div></dialog>
+
+<dialog class="sheet how" id="dlgHow" aria-labelledby="howTitle"><div class="sheet-in">
+  <div class="grab" data-grab aria-hidden="true"></div>
+  <div class="sh-head" data-grab><h2 id="howTitle">So funktioniert’s</h2><button class="x" type="button" data-close aria-label="Schließen" data-i="x"></button></div>
+  <div class="sh-body" id="howBody" tabindex="0" role="region" aria-labelledby="howTitle"></div>
 </div></dialog>
 
 <dialog class="sheet" id="dlgAv" aria-labelledby="avTitle"><div class="sheet-in">
@@ -224,14 +221,14 @@
       <div class="bz-logo" id="bzLogo"></div>
       <nav class="bz-nav" id="bzNav">
         <button type="button" data-bp="overview"><i data-i="chart"></i>Übersicht</button>
-        <button type="button" data-bp="orders"><i data-i="receipt"></i>Bestellungen<span class="n" id="bzOrdN" hidden></span></button>
+        <button type="button" data-bp="orders"><i data-i="receipt"></i>Theke<span class="n" id="bzOrdN" hidden></span></button>
         <button type="button" data-bp="products"><i data-i="box"></i>Produkte &amp; Lager<span class="n" id="bzLowN" hidden></span></button>
         <button type="button" data-bp="customers"><i data-i="users"></i>Kundenclub</button>
         <button type="button" data-bp="report"><i data-i="list"></i>Tagesabschluss</button>
         <button type="button" data-bp="settings"><i data-i="gear"></i>Einstellungen</button>
       </nav>
       <div class="bz-sfoot">
-        <button type="button" data-thk><i data-i="store"></i>Theke-Modus</button>
+        <button type="button" data-thk><i data-i="trophy"></i>Wand-Bildschirm</button>
         <button type="button" class="pres-b" data-pres><i data-i="play"></i>Live-Demo starten</button>
         <button type="button" data-biz-close><i data-i="arrowL"></i>Zurück zum Shop</button>
       </div>
@@ -250,7 +247,7 @@
     <main class="biz-body" id="bizBody"></main>
     <nav class="biz-bnav" id="bizBnav" aria-label="Schnellzugriff">
       <button type="button" data-bp="overview"><i data-i="chart"></i>Übersicht</button>
-      <button type="button" data-bp="orders"><i data-i="receipt"></i>Bestellungen</button>
+      <button type="button" data-bp="orders"><i data-i="receipt"></i>Theke</button>
       <button type="button" data-bp="products"><i data-i="box"></i>Lager</button>
       <button type="button" data-bp="customers"><i data-i="users"></i>Kunden</button>
       <button type="button" data-bp="settings"><i data-i="gear"></i>Mehr</button>
@@ -258,7 +255,7 @@
     <ul class="notif" id="bzNotif" hidden></ul>
     <div class="cmdk" id="bzCmd" hidden><div class="cmdk-b" role="dialog" aria-modal="true" aria-labelledby="bzCmdL"><h2 class="sr" id="bzCmdL">Befehlszeile</h2><div class="cmdk-in"><i data-i="search"></i><label class="sr" for="bzCmdIn">Befehl oder Suche</label><input id="bzCmdIn" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="Befehl oder Suche, z. B. Preis Melon Soda 2,79" aria-describedby="bzCmdOut"><kbd>Esc</kbd></div><div id="bzCmdOut" aria-live="polite"></div></div></div>
     <section class="bz-drawer" id="bzDrawer" aria-labelledby="bzDT" role="region"><div class="bz-dh"><h3 id="bzDT"></h3><button class="bz-ib" type="button" id="bzDClose" aria-label="Schließen" data-i="x"></button></div><div class="bz-db" id="bzDB"></div></section>
-    <div class="thk" id="bzThk" role="region" aria-label="Theke-Modus" hidden></div>
+    <div class="thk" id="bzThk" role="region" aria-label="Wand-Bildschirm" hidden></div>
     <div class="scan" id="bzScan" hidden></div>
     <div class="stp" id="bzStamp" hidden></div>
     <div class="bz-toast" id="bzToast" role="status"></div>

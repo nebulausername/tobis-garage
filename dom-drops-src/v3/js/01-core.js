@@ -1,7 +1,7 @@
 /* ==========================================================================
    SÖMMERDA DRINKS · Kern
    Hilfsfunktionen · Icons · Persistenz · zentraler State · Preise · Bestand
-   Bestellungen · Club · Event-Bus
+   Einkäufe an der Theke · Club · Event-Bus
    ========================================================================== */
 'use strict';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -19,14 +19,12 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const int = (v, d = 0) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? n : d; };
 const MAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const CATL = { candy: 'Candy', drinks: 'Drinks', snacks: 'Snacks', vape: 'Vape · 18+' };
-const PAGES = ['entdecken', 'shop', 'punkte', 'club', 'profil'];
+const PAGES = ['entdecken', 'sortiment', 'wand', 'challenges', 'ich'];
+/* Alte Adressen bleiben gültig: #shop → Sortiment, #punkte → Wand, #club/#profil → Ich (dort liegt jetzt die Club-Karte) */
+const PAGE_ALIAS = { shop: 'sortiment', punkte: 'wand', kronkorken: 'wand', club: 'ich', profil: 'ich', karte: 'ich' };
+const pageIdx = (n) => PAGES.indexOf(PAGE_ALIAS[n] || n);
 const PAGE_L = ['Entdecken', 'Shop', 'Mix Studio', 'Club', 'Mein Bereich'];
 const ACC = ['#D91E3A', '#E07A00', '#E3A300', '#8A4DFF', '#1F8F55'];
-const OPEN = ['new', 'accepted', 'preparing', 'ready'];
-const STATUS = { new: 'Neu', accepted: 'Angenommen', preparing: 'In Vorbereitung', ready: 'Abholbereit', done: 'Abgeschlossen', cancelled: 'Storniert' };
-const NEXT = { new: ['accepted', 'cancelled'], accepted: ['preparing', 'cancelled'], preparing: ['ready', 'cancelled'], ready: ['done', 'cancelled'] };
-const TRACK = ['Bestellt', 'In Vorbereitung', 'Abholbereit', 'Abgeholt'];
-const trackIdx = (s) => ({ new: 0, accepted: 0, preparing: 1, ready: 2, done: 3 }[s] ?? -1);
 const DAY = 864e5;
 
 /* ---------- Icons ---------- */
@@ -76,6 +74,11 @@ const ICON = {
   trophy: I('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/>'),
   crown: I('<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z"/>'),
   flash: I('<path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/>'),
+  flame: I('<path d="M12 22c-4.4 0-7-2.9-7-6.6 0-3.5 2.3-5.6 3.6-8.1.4 1.6 1.2 2.7 2.4 3.4C11 7 12.6 4.3 15 2c.4 3.7 4 6.6 4 11.6C19 18.6 16.4 22 12 22z"/><path d="M12 22c-1.7 0-3-1.2-3-3 0-1.9 1.6-2.8 2.4-4.4.9 1.2 3.6 2.2 3.6 4.4 0 1.8-1.3 3-3 3z"/>'),
+  shield: I('<path d="M12 3l8 3v6c0 4.6-3.4 8.2-8 9-4.6-.8-8-4.4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>'),
+  sword: I('<path d="M14.5 3H21v6.5L10 20.5 3.5 14z"/><path d="M6 15.5l-3 3 2.5 2.5 3-3M13 8l3 3"/>'),
+  help: I('<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.8M12 17.2v.3"/>'),
+  medal: I('<circle cx="12" cy="15" r="5"/><path d="M8.5 11.5L6 3h4l2 5 2-5h4l-2.5 8.5M12 13v4"/>'),
   camera: I('<path d="M4 8h3.2l1.8-2.6h6l1.8 2.6H20v11H4z"/><circle cx="12" cy="13.2" r="3.6"/>'),
   list: I('<path d="M9 6h11M9 12h11M9 18h11M4 6h.5M4 12h.5M4 18h.5"/>'),
   kanban: I('<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="10" rx="1.5"/><rect x="17" y="4" width="4" height="13" rx="1.5"/>'),
@@ -112,15 +115,14 @@ function wordmark(o = {}) {
 /* Candy-Swirl für den Mix-Button */
 const MIXSVG = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="#FFF8EC"/><path d="M20 20m-12 0a12 12 0 1 1 24 0 9 9 0 1 1-18 0 6 6 0 1 1 12 0 3 3 0 1 1-6 0" fill="none" stroke="#D91E3A" stroke-width="3.6" stroke-linecap="round"/><circle cx="20" cy="20" r="16" fill="none" stroke="#220E18" stroke-width="2.2"/><path d="M11 11.5a12 12 0 0 1 6-3.6" stroke="#fff" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>';
 
-/* Rabatt-Sticker aus den aktuellen Einstellungen */
-function stickerSVG(pct, thr) {
+/* Hero-Sticker: Wand der Krieger (statt Abholrabatt) */
+function stickerSVG() {
   let d = ''; const N = 14;
   for (let i = 0; i < N * 2; i++) { const a = Math.PI * i / N, r = i % 2 ? 46 : 50; d += (i ? 'L' : 'M') + (60 + Math.cos(a) * r).toFixed(1) + ' ' + (60 + Math.sin(a) * r).toFixed(1); }
-  const t = (thr / 100).toLocaleString('de-DE', { maximumFractionDigits: 2 });
-  return `<svg viewBox="0 0 120 120" role="img" aria-label="${pct} Prozent bei Abholung ab ${t} Euro"><path d="${d}Z" fill="#FFDC45" stroke="#220E18" stroke-width="2.4" stroke-linejoin="round"/>
-    <text x="60" y="56" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="30" fill="#220E18">${pct} %</text>
-    <text x="60" y="70" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="10" fill="#D91E3A" letter-spacing=".6">BEI ABHOLUNG</text>
-    <text x="60" y="84" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="9.6" fill="#220E18">AB ${t} €</text></svg>`;
+  return `<svg viewBox="0 0 120 120" role="img" aria-label="Wand der Krieger: Traust du dich?"><path d="${d}Z" fill="#FFDC45" stroke="#220E18" stroke-width="2.4" stroke-linejoin="round"/>
+    <text x="60" y="47" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="11" fill="#D91E3A" letter-spacing=".8">WAND DER</text>
+    <text x="60" y="68" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="21" fill="#220E18">KRIEGER</text>
+    <text x="60" y="84" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="9" fill="#220E18">TRAUST DU DICH?</text></svg>`;
 }
 
 /* ==========================================================================
@@ -147,7 +149,7 @@ const base = (id) => ALLP.find((p) => p.id === id);
 const SEED_STOCK = { 'melon-soda': 24, 'honey-butter-chips': 6, 'korean-strawberry-soda': 9, 'wasabi-crunch': 7, 'sour-apple-cubes': 8 };
 const SKU_C = { candy: 'CA', drinks: 'DR', snacks: 'SN', vape: 'VP' };
 function defaultSettings() {
-  return { name: 'Sömmerda Drinks', address: 'Sömmerda · genaue Adresse folgt', hours: 'Mo–Sa 12–20 Uhr', open: 720, close: 1200, prep: 20, pct: 10, threshold: 1500, stampMin: 1000, stampsReq: 6, rewardMax: 300, goalRev: 50000, goalPick: 28 };
+  return { name: 'Sömmerda Drinks', address: 'Sömmerda · genaue Adresse folgt', hours: 'Mo–Sa 12–20 Uhr', open: 720, close: 1200, stampMin: 1000, stampsReq: 6, rewardMax: 300, goalRev: 50000, goalPick: 28 };
 }
 /* Uhrzeit "17:30" für heute in Europe/Berlin (Demo-Zeitstempel) */
 let BERLIN_F = null;
@@ -175,20 +177,18 @@ const MIN = 60000;
 const nowMin = () => Math.floor(Date.now() / MIN) * MIN;
 const hm = (m) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
 function mkLines(spec) { return spec.map(([id, qty]) => { const p = base(id); return { id, name: p.name, qty, price: p.priceInCents, dep: p.depositInCents }; }); }
-function seedOrders(set) {
-  const now = Date.now(), d = todayISO();
-  const mk = (code, cust, name, spec, status, time, agoMin) => {
-    const lines = mkLines(spec), totals = price(lines, set);
-    const flow = ['new', 'accepted', 'preparing', 'ready', 'done'], k = flow.indexOf(status);
-    const history = flow.slice(0, k + 1).map((s, i) => ({ s, t: now - (agoMin - i * 6) * 60000 }));
-    return { id: code, code, cust, name, lines, reward: null, totals, snap: { pct: set.pct, threshold: set.threshold }, pickup: { date: d, time, label: 'Heute ' + time }, status, history, createdAt: now - agoMin * 60000, stamp: status === 'done', src: 'seed' };
-  };
+/* Einkauf = sofort abgeschlossener Beleg an der Theke (das Abholsystem ist entfernt, Archiv: dom-drops-src/archiv/abholsystem-v3) */
+function mkBuy({ code, cust, name, lines, amount, ex = 0, at, src = 'theke', stamp = false }) {
+  const t = lines && lines.length ? price(lines) : { sub: amount, dep: 0, total: amount, eligible: Math.max(0, amount - ex), items: 0, ex };
+  return { id: code, code, cust, name, lines: lines || [], totals: t, status: 'done', history: [{ s: 'done', t: at }], createdAt: at, stamp, src };
+}
+function seedBuys() {
+  const now = Date.now(), mk = (code, cust, name, spec, agoMin) => mkBuy({ code, cust, name, lines: mkLines(spec), at: now - agoMin * 60000, src: 'seed', stamp: true });
   return [
-    mk('SD-4827', 'c-darius', 'Darius', [['melon-soda', 1], ['sour-ribbons', 1], ['peach-rings', 1], ['corn-bites', 1], ['chili-crunch', 1]], 'preparing', '17:30', 34),
-    mk('SD-4828', 'c-sophie', 'Sophie', [['melon-soda', 1], ['berry-clouds', 1], ['strawberry-twists', 1], ['honey-butter-chips', 1]], 'ready', '16:45', 52),
-    mk('SD-4829', 'c-leon', 'Leon', [['melon-soda', 1], ['flaming-nachos', 1], ['blue-raspberry-gummies', 1], ['grape-pop', 2], ['corn-bites', 1], ['rainbow-candy', 1]], 'new', '18:00', 6),
-    mk('SD-4830', 'c-mia', 'Mia', [['japanese-peach-soda', 1], ['watermelon-bites', 1], ['sweet-potato-crisps', 1]], 'done', '15:30', 140),
-    mk('SD-4831', 'c-max', 'Max', [['bbq-monster-chips', 1], ['lemon-fizz', 2], ['sour-ribbons', 1], ['peach-rings', 1], ['wasabi-crunch', 1]], 'preparing', '17:15', 21)
+    mk('EK-4831', 'c-max', 'Max', [['bbq-monster-chips', 1], ['lemon-fizz', 2], ['sour-ribbons', 1], ['peach-rings', 1], ['wasabi-crunch', 1]], 21),
+    mk('EK-4830', 'c-mia', 'Mia', [['japanese-peach-soda', 1], ['watermelon-bites', 1], ['sweet-potato-crisps', 1]], 140),
+    mk('EK-4829', 'c-sophie', 'Sophie', [['melon-soda', 1], ['berry-clouds', 1], ['strawberry-twists', 1], ['honey-butter-chips', 1]], 52 + 60 * 26),
+    mk('EK-4828', 'c-darius', 'Darius', [['melon-soda', 1], ['sour-ribbons', 1], ['peach-rings', 1], ['corn-bites', 1], ['chili-crunch', 1]], 60 * 24 * 3 + 34)
   ];
 }
 const NAMED = [
@@ -201,9 +201,9 @@ const NAMED = [
 function defaults() {
   const set = defaultSettings();
   return {
-    v: VERSION, settings: set, prod: {}, custom: [], cart: [], reward: null, favs: ['melon-soda', 'peach-rings'],
-    orders: seedOrders(set), cust: NAMED.map((c) => Object.assign({ rewards: 0, log: [] }, c, { favs: c.favs.slice() })), cadj: {},
-    me: 'c-darius', mixes: [], searchHist: [], log: [], notifs: [{ id: 'n0', t: Date.now() - 6 * 60000, ic: 'receipt', txt: 'Neue Abholung · SD-4829', sub: 'Leon · 7 Produkte', read: false }],
+    v: VERSION, settings: set, prod: {}, custom: [], favs: ['melon-soda', 'peach-rings'],
+    orders: seedBuys(), cust: NAMED.map((c) => Object.assign({ rewards: 0, log: [] }, c, { favs: c.favs.slice() })), cadj: {},
+    me: 'c-darius', mixes: [], searchHist: [], log: [], notifs: [{ id: 'n0', t: Date.now() - 21 * 60000, ic: 'receipt', txt: 'Einkauf an der Theke · EK-4831', sub: 'Max · +1 Stempel', read: false }],
     seq: 5841, users: [], session: null, promos: [], votes: {}, pending: 0, demo: null, plog: {}, mute: {}, wb: {},
     vouchers: [{ id: 'RW-SEED-MIA', cust: 'c-mia', src: 'seed', at: Date.now() - 86400000 * 3, status: 'available', item: null, order: null, celebrated: true }],
     ui: { hintSeen: false, page: 0, rm: false, notify: true, haptic: false, adult: false }
@@ -211,25 +211,27 @@ function defaults() {
 }
 function validate(s) {
   const d = defaults();
-  if (!s || typeof s !== 'object' || s.v !== VERSION) { kkInit(d); d.orders.forEach((x) => msgInit(x, d)); return d; }
+  if (!s || typeof s !== 'object' || s.v !== VERSION) { kkInit(d); wkInit(d); return d; }
   const o = Object.assign({}, d, s);
   o.settings = Object.assign({}, d.settings, s.settings || {});
   const st = o.settings;
-  st.pct = clamp(int(st.pct, 10), 0, 50); st.threshold = clamp(int(st.threshold, 1500), 0, 100000); st.stampMin = clamp(int(st.stampMin, 1000), 0, 100000);
-  st.stampsReq = clamp(int(st.stampsReq, 6), 2, 12); st.rewardMax = clamp(int(st.rewardMax, 300), 0, 5000); st.prep = clamp(int(st.prep, 20), 0, 240);
+  /* WK1: Abholrabatt, Schwelle und Vorbereitungszeit gibt es nicht mehr */
+  ['pct', 'threshold', 'prep'].forEach((k) => delete st[k]); delete o.cart; delete o.reward;
+  st.stampMin = clamp(int(st.stampMin, 1000), 0, 100000);
+  st.stampsReq = clamp(int(st.stampsReq, 6), 2, 12); st.rewardMax = clamp(int(st.rewardMax, 300), 0, 5000);
   st.goalRev = clamp(int(st.goalRev, 50000), 1000, 1000000); st.goalPick = clamp(int(st.goalPick, 28), 1, 500);
   st.open = clamp(int(st.open, 720), 0, 1410); st.close = clamp(int(st.close, 1200), st.open + 30, 1439);
   ['prod', 'cadj', 'votes', 'ui', 'plog', 'mute', 'wb'].forEach((k) => { if (!o[k] || typeof o[k] !== 'object' || Array.isArray(o[k])) o[k] = d[k]; });
   o.ui = Object.assign({}, d.ui, o.ui);
-  ['custom', 'cart', 'favs', 'orders', 'cust', 'mixes', 'searchHist', 'log', 'notifs', 'users', 'vouchers', 'promos'].forEach((k) => { if (!Array.isArray(o[k])) o[k] = d[k]; });
-  o.orders = o.orders.filter((x) => x && x.id && Array.isArray(x.lines) && STATUS[x.status]);
-  o.cart = o.cart.filter((l) => l && typeof l.id === 'string').map((l) => ({ id: l.id, qty: clamp(int(l.qty, 1), 1, 99) }));
+  ['custom', 'favs', 'orders', 'cust', 'mixes', 'searchHist', 'log', 'notifs', 'users', 'vouchers', 'promos'].forEach((k) => { if (!Array.isArray(o[k])) o[k] = d[k]; });
+  /* WK1-Migration: nur abgeschlossene Einkäufe bleiben; offene Abholungen aus alten Ständen entfallen (nie bezahlt) */
+  o.orders = o.orders.filter((x) => x && x.id && Array.isArray(x.lines) && x.status === 'done' && x.totals);
+  o.orders.forEach((x) => { ['pickup', 'msgs', 'here', 'snap', 'reward', 'voucher', 'noshow'].forEach((k) => delete x[k]); });
   o.vouchers = o.vouchers.filter((v) => v && typeof v.id === 'string' && typeof v.cust === 'string' && ['available', 'reserved', 'redeemed'].includes(v.status));
   /* Migration: volle Karte ohne Gutschein (ältere Stände) → Gutschein nachtragen, ohne erneute Celebration */
   (o.cust || []).forEach((c) => { if (c && c.stamps >= st.stampsReq && !o.vouchers.some((v) => v.cust === c.id && v.status !== 'redeemed')) o.vouchers.push({ id: 'RW-MIG-' + c.id, cust: c.id, src: 'migration', at: Date.now(), status: 'available', item: null, order: null, celebrated: true }); });
-  /* Reservierte Gutscheine ohne offene Bestellung wieder freigeben */
-  o.vouchers.forEach((v) => { if (v.status === 'reserved') { const ord = o.orders.find((x) => x.id === v.order); if (!ord || ord.status === 'cancelled') { v.status = 'available'; v.order = null; } else if (ord.status === 'done') v.status = 'redeemed'; } });
-  if (o.reward && !o.vouchers.some((v) => v.cust === o.me && v.status === 'available')) o.reward = null;
+  /* Früher „reserviert“ (in einer Abholung) → wieder einlösbar an der Theke */
+  o.vouchers.forEach((v) => { if (v.status === 'reserved') { v.status = 'available'; v.order = null; } });
   /* Aktionen: nur gültige, nie für Vapes (18+) */
   o.promos = o.promos.filter((x) => promoOk(x, base(x && x.pid) || o.custom.find((c) => c && c.id === x.pid))).slice(0, 40);
   o.favs = o.favs.filter((x) => typeof x === 'string');
@@ -239,12 +241,11 @@ function validate(s) {
   /* Produktfotos nur als echte Bild-data-URL zulassen */
   Object.keys(o.prod).forEach((k) => { const x = o.prod[k]; if (x && x.img != null && !okImg(x.img)) delete x.img; });
   Object.keys(o.plog).forEach((k) => { if (!Array.isArray(o.plog[k])) delete o.plog[k]; });
-  o.orders.forEach((x) => msgInit(x, o));
-  kkInit(o);
+  kkInit(o); wkInit(o);
   return o;
 }
 const okImg = (v) => typeof v === 'string' && v.length < 400000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v);
-/* Kronkorken-Konto anlegen bzw. prüfen. Erstbefüllung: Willkommensbonus + Abholungen aus den (Demo-)Bestellungen */
+/* Kronkorken-Konto anlegen bzw. prüfen. Erstbefüllung: Willkommensbonus + Einkäufe aus den (Demo-)Belegen */
 function kkInit(s) {
   const k = s.kk && typeof s.kk === 'object' && !Array.isArray(s.kk) ? s.kk : {};
   s.kk = { led: Array.isArray(k.led) ? k.led.filter((e) => e && Number.isFinite(e.p) && Number.isFinite(e.t)) : [], opt: !!k.opt, nick: typeof k.nick === 'string' ? k.nick.slice(0, 16) : '',
@@ -254,18 +255,29 @@ function kkInit(s) {
     const mine = (s.orders || []).filter((o) => o.cust === s.me && o.status === 'done');
     const t0 = Math.min(Date.now() - 86400000 * 40, ...mine.map((o) => o.createdAt || Date.now()));
     s.kk.led.push({ id: 'k-welcome', t: t0, p: 50, why: 'Willkommensbonus', k: 'bonus', ref: null });
-    mine.forEach((o) => { const p = Math.max(0, Math.floor((o.totals ? o.totals.eligible : 0) / 10)); if (p > 0) s.kk.led.push({ id: 'k-' + o.id, t: o.createdAt || Date.now(), p, why: 'Abholung ' + o.code, k: 'order', ref: o.id }); });
+    mine.forEach((o) => { const p = Math.max(0, Math.floor((o.totals ? o.totals.eligible : 0) / 10)); if (p > 0) s.kk.led.push({ id: 'k-' + o.id, t: o.createdAt || Date.now(), p, why: 'Einkauf ' + o.code, k: 'order', ref: o.id }); });
     s.kk.init = true;
+  }
+}
+/* Wand der Krieger: Ruhm-Konto anlegen bzw. prüfen (Logik in 04d-wand.js) */
+function wkInit(s) {
+  const k = s.wk && typeof s.wk === 'object' && !Array.isArray(s.wk) ? s.wk : {};
+  s.wk = { led: Array.isArray(k.led) ? k.led.filter((e) => e && Number.isFinite(e.p) && Number.isFinite(e.t)) : [], ch: k.ch && typeof k.ch === 'object' ? k.ch : {}, bell: k.bell && typeof k.bell === 'object' ? k.bell : {},
+    inv: Array.isArray(k.inv) ? k.inv.filter((x) => x && typeof x.n === 'string') : [], rec: k.rec && typeof k.rec === 'object' ? k.rec : {}, tab: typeof k.tab === 'string' ? k.tab : 'saison', init: !!k.init, seen: Number.isFinite(k.seen) ? k.seen : 0 };
+  if (!s.wk.init) {
+    /* Startstand aus den vorhandenen (Demo-)Einkäufen: je Tag mit Stempel +10 Ruhm, volle Karten +50 */
+    const mine = (s.orders || []).filter((o) => o.cust === s.me && o.status === 'done' && o.totals && o.totals.eligible > 0), days = new Set();
+    mine.forEach((o) => { const d = berlin(new Date(o.createdAt)).date; if (days.has(d)) return; days.add(d); s.wk.led.push({ id: 'w-' + o.id, t: o.createdAt, p: 10, why: 'Einkauf ' + o.code, k: 'buy', ref: o.id }); });
+    s.wk.init = true;
   }
 }
 function migrate() {
   const old = Store.get('domdrops.v2'), s = defaults();
   if (old && typeof old === 'object') {
     if (Array.isArray(old.favs)) s.favs = old.favs.filter((id) => base(id));
-    if (Array.isArray(old.cart)) s.cart = old.cart.filter((l) => l && base(l.id)).map((l) => ({ id: l.id, qty: clamp(int(l.qty, 1), 1, 20) }));
     if (Array.isArray(old.users)) s.users = old.users.filter((u) => u && u.email && u.hash);
   }
-  kkInit(s);
+  kkInit(s); wkInit(s);
   return s;
 }
 let sandbox = false;
@@ -305,65 +317,26 @@ const shopLive = () => live();
 const adultLive = () => live().filter((p) => p.adult);
 const promoLive = () => live().filter((p) => !p.adult);
 function setProd(id, patch) { S.prod[id] = Object.assign({}, S.prod[id] || {}, patch); dirty(); }
-/* Reservierung: abgeleitet aus offenen Bestellungen → konsistent per Konstruktion */
-function reservedMap() {
-  const m = {};
-  S.orders.forEach((o) => { if (!OPEN.includes(o.status)) return; o.lines.forEach((l) => (m[l.id] = (m[l.id] || 0) + l.qty)); if (o.reward) m[o.reward.id] = (m[o.reward.id] || 0) + 1; });
-  return m;
-}
-const reserved = (id) => reservedMap()[id] || 0;
-const avail = (id) => { const p = prod(id); return p ? Math.max(0, p.stock - reserved(id)) : 0; };
-const isLow = (p, r) => p.active && Math.max(0, p.stock - (r ? r[p.id] || 0 : reserved(p.id))) <= p.min;
-function lowList() { const r = reservedMap(); return products().filter((p) => isLow(p, r)); }
+/* WK1: keine Reservierungen mehr (Abholsystem entfernt) → verfügbar = Bestand */
+const avail = (id) => { const p = prod(id); return p ? Math.max(0, p.stock) : 0; };
+const isLow = (p) => p.active && Math.max(0, p.stock) <= p.min;
+function lowList() { return products().filter((p) => isLow(p)); }
 
 /* ==========================================================================
-   PREISE · ausschließlich Cent-Integer
-   10 % ab Schwelle (Warenwert), Pfand nie rabattiert, kein Doppelrabatt
+   PREISE · ausschließlich Cent-Integer · kein Rabatt mehr (Abholrabatt entfernt)
+   ex = ausgeschlossene Positionen (Vape 18+): zählen zum Preis, aber nie zu Stempel, Kronkorken oder Ruhm
    ========================================================================== */
-function price(lines, set = S.settings) {
-  let sub = 0, dep = 0, items = 0;
-  let ex = 0;   // ausgeschlossene Positionen (Vape 18+): zählen zum Preis, aber nicht zu Rabatt und Stempel
+function price(lines) {
+  let sub = 0, dep = 0, items = 0, ex = 0;
   lines.forEach((l) => { const q = Math.max(0, int(l.qty)); sub += int(l.price) * q; dep += int(l.dep) * q; items += q; if (l.ex) ex += int(l.price) * q; });
-  const base = sub - ex;
-  const discount = set.pct > 0 && base >= set.threshold && base > 0 ? Math.floor((base * set.pct + 50) / 100) : 0;
-  return { sub, dep, discount, total: sub - discount + dep, eligible: base - discount, items, ex, pct: set.pct, threshold: set.threshold };
-}
-const cartLines = () => S.cart.map((l) => { const p = prod(l.id); return p && p.active ? { id: p.id, name: p.name, qty: l.qty, price: p.priceInCents, dep: p.depositInCents, ex: !!p.adult } : null; }).filter(Boolean);
-const cartAdult = () => S.cart.some((l) => { const p = prod(l.id); return p && p.adult; });
-const totals = () => price(cartLines());
-const cartCount = () => S.cart.reduce((a, l) => a + l.qty, 0) + (S.reward ? 1 : 0);
-function progMsg(t, set = S.settings) {
-  if (!t.items) return ['Deine Tüte ist noch leer.', 'Ab ' + eur(set.threshold) + ' Warenwert gibt’s ' + set.pct + ' % bei Abholung.'];
-  if (!set.pct) return ['Abholung im Laden – bezahlt wird vor Ort.', ''];
-  if (t.discount) return ['Du sparst heute ' + eur(t.discount) + '.', set.pct + ' % Abholrabatt aktiv · Pfand wird nicht rabattiert.'];
-  return ['Noch ' + eur(set.threshold - (t.sub - (t.ex || 0))) + ' bis zu ' + set.pct + ' % Rabatt.', 'Rabatt gilt auf den Warenwert, nicht aufs Pfand.'];
+  return { sub, dep, total: sub + dep, eligible: sub - ex, items, ex };
 }
 
-/* ---------- Warenkorb ---------- */
-const qtyOf = (id) => { const l = S.cart.find((x) => x.id === id); return l ? l.qty : 0; };
-function setQty(id, q) {
-  const p = prod(id); if (!p) return false;
-  q = clamp(int(q), 0, Math.max(0, Math.min(avail(id) - (S.reward === id ? 1 : 0), 99)));
-  const i = S.cart.findIndex((l) => l.id === id);
-  if (q <= 0) { if (i > -1) S.cart.splice(i, 1); } else if (i > -1) S.cart[i].qty = q; else S.cart.push({ id, qty: q });
-  commit('cart'); return true;
-}
-function add(id, n = 1) {
-  const p = prod(id); if (!p || !p.active) return 0;
-  const before = qtyOf(id); setQty(id, before + n); const got = qtyOf(id) - before;
-  if (got < n) toast(got ? 'Nur noch ' + avail(id) + ' verfügbar.' : p.name + ' ist gerade nicht mehr verfügbar.', 'info');
-  return got;
-}
-function addMany(lines, replace) {
-  if (replace) S.cart = [];
-  let miss = 0;
-  lines.forEach((l) => { const p = prod(l.id); if (!p || !p.active) { miss += l.qty; return; } const want = qtyOf(l.id) + l.qty; const can = Math.min(want, avail(l.id) - (S.reward === l.id ? 1 : 0)); const i = S.cart.findIndex((x) => x.id === l.id); if (can <= 0) { miss += l.qty; return; } miss += want - can; if (i > -1) S.cart[i].qty = can; else S.cart.push({ id: l.id, qty: can }); });
-  commit('cart'); return miss;
-}
+/* ---------- Favoriten (Merkliste, ersetzt die Tüte) ---------- */
 function toggleFav(id) { const i = S.favs.indexOf(id); if (i > -1) S.favs.splice(i, 1); else S.favs.push(id); commit('favs'); return i < 0; }
 
 /* ==========================================================================
-   CLUB · Stempel nur nach bestätigter Abholung, je Bestellung höchstens einer
+   CLUB · Stempel nur für einen an der Theke gebuchten Einkauf, höchstens einer pro Tag
    ========================================================================== */
 const cust = (id) => custs().find((c) => c.id === id) || null;
 const me = () => S.cust.find((c) => c.id === S.me) || S.cust[0];
@@ -376,82 +349,74 @@ function issueVoucher(cid, src) {
   if (S.vouchers.some((v) => v.src === src && v.cust === cid)) return null;
   if (S.vouchers.some((v) => v.cust === cid && v.status !== 'redeemed')) return null;
   const v = { id: 'RW-' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase(), cust: cid, src, at: Date.now(), status: 'available', item: null, order: null, celebrated: cid !== S.me };
-  S.vouchers.push(v); addLog('Gutschein ' + v.id + ' für ' + ((S.cust.find((c) => c.id === cid) || {}).name || cid) + ' erzeugt (Quelle ' + src + ')', 'System');
+  S.vouchers.push(v); wkOnCard(v); addLog('Gutschein ' + v.id + ' für ' + ((S.cust.find((c) => c.id === cid) || {}).name || cid) + ' erzeugt (Quelle ' + src + ')', 'System');
   return v;
 }
 const celebrationDue = () => S.vouchers.find((v) => v.cust === S.me && v.status === 'available' && !v.celebrated) || null;
 function rewardState() {
   const m = me(), req = S.settings.stampsReq, v = openVoucher();
-  return { full: !!v, voucher: v, stamps: m.stamps, req, chosen: S.reward ? prod(S.reward) : null, opts: REWARDS.map(prod).filter((p) => p && p.active && p.priceInCents <= S.settings.rewardMax && avail(p.id) > qtyOf(p.id)) };
+  return { full: !!v, voucher: v, stamps: m.stamps, req, opts: rewardOptions().filter((p) => p.active && avail(p.id) > 0) };
 }
 function rewardOptions() { return REWARDS.map(prod).filter((p) => p && p.priceInCents <= S.settings.rewardMax); }
-function chooseReward(id) {
-  const rs = rewardState(); if (!rs.full) return false;
-  if (S.reward === id) { S.reward = null; commit('cart', 'club'); return true; }
-  if (!rs.opts.some((p) => p.id === id)) return false;
-  S.reward = id; commit('cart', 'club'); return true;
+/* Kunde merkt sich seinen Wunsch-Snack am Gutschein (nur Anzeige für die Theke, keine Reservierung) */
+function wishReward(id) { const v = openVoucher(); if (!v || !rewardOptions().some((p) => p.id === id && p.active && avail(id) > 0)) return false; v.wish = id; commit('club'); return true; }
+/* Gutschein an der Theke einlösen (Händler-Demo): Prämie aus dem Regal, Bestand −1, Stempelkarte startet neu */
+function redeemVoucher(vid, itemId, who) {
+  const v = S.vouchers.find((x) => x.id === vid); if (!v || v.status !== 'available') return { ok: false, why: 'voucher' };
+  const p = itemId ? prod(itemId) : null; if (itemId && (!p || !rewardOptions().some((r) => r.id === itemId) || avail(itemId) < 1)) return { ok: false, why: 'item' };
+  if (p) setProd(p.id, { stock: Math.max(0, p.stock - 1) });
+  v.status = 'redeemed'; v.redeemedAt = Date.now(); v.item = p ? p.id : null;
+  const c = custRef(v.cust); if (c) { c.stamps = 0; c.rewards = (c.rewards || 0) + 1; }
+  addLog('Gutschein ' + v.id + ' eingelöst' + (p ? ' · ' + p.name : ''), who);
+  return { ok: true, voucher: v };
 }
+function plog(id, txt, who) { const L = (S.plog[id] = S.plog[id] || []); L.unshift({ t: Date.now(), txt, who: who || 'Händler-Demo' }); S.plog[id] = L.slice(0, 25); }
 function addLog(txt, who) { S.log.unshift({ t: Date.now(), txt, who: who || 'Händler-Demo' }); S.log = S.log.slice(0, 80); }
 function notify(txt, sub, ic = 'receipt', k, id) { S.notifs.unshift({ id: id || 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), t: Date.now(), txt, sub, ic, k, read: false }); S.notifs = S.notifs.slice(0, 30); }
 
 /* ==========================================================================
-   BESTELLUNGEN · Zustandsautomat, idempotent
+   EINKÄUFE AN DER THEKE · ersetzt das Abholsystem
+   Der Händler bucht einen Einkauf (Betrag oder Positionen) für ein Club-Mitglied.
+   Daraus folgen Stempel (max. 1 pro Tag, ab Mindestwert), Kronkorken und später Ruhm.
+   Vape-/Pfand-Anteil (ex) zählt nie.
    ========================================================================== */
 const order = (id) => S.orders.find((o) => o.id === id || o.code === id);
-function newCode() { let c; do { S.seq += 1; c = 'SD-' + S.seq; } while (S.orders.some((o) => o.code === c)); return c; }
-/* Reserviert Bestand und legt eine Bestellung an. Wirft bei ungültigem Zustand. */
-function placeOrder({ lines, reward, pickup, name, custId, src = 'shop', code }) {
-  const clean = lines.map((l) => ({ id: l.id, qty: clamp(int(l.qty), 0, 99) })).filter((l) => l.qty > 0);
-  if (!clean.length && !reward) throw new Error('empty');
-  const need = {}; clean.forEach((l) => (need[l.id] = (need[l.id] || 0) + l.qty)); if (reward) need[reward] = (need[reward] || 0) + 1;
-  for (const id in need) { const p = prod(id); if (!p || !p.active) throw new Error('inactive:' + id); if (avail(id) < need[id]) throw new Error('stock:' + id); }
-  const L = clean.map((l) => { const p = prod(l.id); return { id: p.id, name: p.name, qty: l.qty, price: p.priceInCents, dep: p.depositInCents, ex: !!p.adult }; });
-  const t = price(L), now = Date.now(), c = code && !S.orders.some((o) => o.code === code) ? code : newCode();
-  const rp = reward ? prod(reward) : null;
-  const vch = rp ? openVoucher(custId || S.me) : null;
-  if (rp && !vch) throw new Error('voucher');
-  if (rp && !rewardOptions().some((p) => p.id === rp.id)) throw new Error('voucher');
-  const o = { msgs: [], id: c, code: c, cust: custId || S.me, name: name || meName(), lines: L, reward: rp ? { id: rp.id, name: rp.name } : null, totals: t, snap: { pct: S.settings.pct, threshold: S.settings.threshold }, pickup, status: 'new', history: [{ s: 'new', t: now }], createdAt: now, stamp: false, src, voucher: vch ? vch.id : null, adult: L.some((l) => l.ex) };
-  if (vch) { vch.status = 'reserved'; vch.order = c; vch.item = rp.id; }
-  S.orders.unshift(o);
-  notify('Neue Abholung · ' + o.code, o.name + ' · ' + (t.items + (rp ? 1 : 0)) + ' Produkte · ' + eur(t.total));
-  checkLow(Object.keys(need));
-  return o;
+const buys = () => S.orders;
+function newCode() { let c; do { S.seq += 1; c = 'EK-' + S.seq; } while (S.orders.some((o) => o.code === c)); return c; }
+const sameDay = (a, b) => berlin(new Date(a)).date === berlin(new Date(b)).date;
+const stampedToday = (cid, t = Date.now()) => S.orders.some((o) => o.cust === cid && o.stamp && sameDay(o.createdAt, t));
+function bookBuy({ custId, amount, ex = 0, lines, name, src = 'theke', who }) {
+  const c0 = cust(custId); if (!c0) throw new Error('cust');
+  let L = null;
+  if (lines && lines.length) {
+    L = lines.map((l) => { const p = prod(l.id); return p ? { id: p.id, name: p.name, qty: clamp(int(l.qty, 1), 1, 99), price: p.priceInCents, dep: p.depositInCents, ex: !!p.adult } : null; }).filter(Boolean);
+    if (!L.length) throw new Error('empty');
+  } else { amount = clamp(int(amount), 0, 100000); ex = clamp(int(ex), 0, amount); if (!amount) throw new Error('amount'); }
+  const c = newCode(), now = Date.now();
+  const o = mkBuy({ code: c, cust: custId, name: name || c0.name, lines: L, amount, ex, at: now, src });
+  S.orders.unshift(o); S.orders = S.orders.slice(0, 400);
+  const stamped = complete(o);
+  addLog('Einkauf ' + c + ' · ' + o.name + ' · ' + eur(o.totals.total) + (stamped ? ' · +1 Stempel' : ''), who);
+  return { order: o, stamped };
 }
 function checkLow(ids) {
-  const r = reservedMap();
-  ids.forEach((id) => { const p = prod(id); if (p && isLow(p, r)) notify('Mindestbestand erreicht · ' + p.name, 'Verfügbar: ' + Math.max(0, p.stock - (r[id] || 0)) + ' · Mindestbestand ' + p.min, 'alert'); });
+  ids.forEach((id) => { const p = prod(id); if (p && isLow(p)) notify('Mindestbestand erreicht · ' + p.name, 'Bestand: ' + Math.max(0, p.stock) + ' · Mindestbestand ' + p.min, 'alert'); });
 }
-/* Statuswechsel nur entlang erlaubter Übergänge → Mehrfachklicks bleiben wirkungslos */
-function setStatus(id, s, who) {
-  const o = order(id); if (!o) return { ok: false, why: 'missing' };
-  if (o.status === s) return { ok: false, why: 'same' };
-  if (!(NEXT[o.status] || []).includes(s)) return { ok: false, why: 'invalid' };
-  o.status = s; o.history.push({ s, t: Date.now() });
-  msgOn(o, s);
-  let stamped = false;
-  if (s === 'done') stamped = complete(o);
-  if (s === 'cancelled') { const v = o.voucher && S.vouchers.find((x) => x.id === o.voucher); if (v && v.status === 'reserved') { v.status = 'available'; v.order = null; } addLog('Bestellung ' + o.code + ' storniert · Reservierung freigegeben' + (v ? ' · Prämie bleibt erhalten' : ''), who); }
-  else addLog(o.code + ' → ' + STATUS[s], who);
-  return { ok: true, stamped, order: o };
-}
-/* Abholung bestätigt: Bestand abbuchen, Prämie einlösen, Stempel (max. 1, nur einmal) */
+/* Einkauf verbuchen: Bestand abbuchen (bei Positionen), Stempel (max. 1 pro Tag), Kronkorken */
 function complete(o) {
   if (o.completed) return false;
   o.completed = true;
   o.lines.forEach((l) => { const p = prod(l.id); if (p) setProd(l.id, { stock: Math.max(0, p.stock - l.qty) }); });
-  if (o.reward) { const p = prod(o.reward.id); if (p) setProd(o.reward.id, { stock: Math.max(0, p.stock - 1) }); }
   const c = custRef(o.cust); let stamped = false;
   if (c) {
-    if (o.reward) { c.stamps = 0; c.rewards = (c.rewards || 0) + 1; o.rewardUsed = true; const v = S.vouchers.find((x) => x.id === o.voucher); if (v) { v.status = 'redeemed'; v.redeemedAt = Date.now(); } }
-    if (!o.stamp && o.totals.eligible >= S.settings.stampMin) {
+    if (!o.stamp && o.totals.eligible >= S.settings.stampMin && !stampedToday(o.cust, o.createdAt)) {
       const before = c.stamps; c.stamps = Math.min(S.settings.stampsReq, c.stamps + 1); o.stamp = true; stamped = true;
       if (c.id === S.me) S.pending = (S.pending || 0) + 1;
       if (before < S.settings.stampsReq && c.stamps >= S.settings.stampsReq) issueVoucher(c.id, o.id);
     }
     c.last = Date.now();
   }
-  if (o.cust === S.me) kkOrder(o);
+  if (o.cust === S.me) { kkOrder(o); wkOnBuy(o); }
   checkLow(o.lines.map((l) => l.id));
   return stamped;
 }
@@ -462,20 +427,7 @@ function custRef(id) {
   const adj = S.cadj[id] = S.cadj[id] || {};
   return { get id() { return id; }, get stamps() { return adj.stamps ?? g.stamps; }, set stamps(v) { adj.stamps = v; }, get rewards() { return adj.rewards ?? g.rewards; }, set rewards(v) { adj.rewards = v; }, set last(v) { adj.last = v; } };
 }
-function reorder(id) {
-  const o = order(id); if (!o) return 0;
-  /* Wiederbestellen übernimmt die eigene Bestellung ganz – Vapes (18+) aber nur, wenn die Altersangabe auf diesem Gerät bestätigt ist
-     (sonst „nicht übernommen“); Ausweis bei Abholung bleibt Pflicht */
-  const skip = (l) => { const p = prod(l.id); return !!p && p.adult && !S.ui.adult; };
-  return addMany(o.lines.filter((l) => !skip(l)).map((l) => ({ id: l.id, qty: l.qty }))) + o.lines.filter(skip).reduce((a, l) => a + l.qty, 0);
-}
 
-/* ---------- Abholfenster aus den Einstellungen ---------- */
-function slotsFor(dayOffset, nowMin, set = S.settings) {
-  const out = [];
-  for (let m = Math.ceil(set.open / 30) * 30; m <= set.close; m += 30) if (dayOffset > 0 || m >= nowMin + set.prep) out.push(hm(m));
-  return out;
-}
 /* H2 · Live-Status für den Hero, nur aus S.settings und der Uhr (Sonntag Ruhetag wie in dayInfo) */
 const WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 function shopStatus(d = new Date(), set = S.settings) {
@@ -484,14 +436,5 @@ function shopStatus(d = new Date(), set = S.settings) {
   let st, txt;
   if (!shut(0) && b.min >= set.open && b.min < set.close) { const left = set.close - b.min; st = left <= 30 ? 'soon' : 'open'; txt = left <= 30 ? `Schließt in ${left} Min` : 'Geöffnet · bis ' + hm(set.close); }
   else { let k = !shut(0) && b.min < set.open ? 0 : 1; while (shut(k) && k < 7) k++; st = 'closed'; txt = (shut(0) ? 'Heute Ruhetag · öffnet ' : 'Öffnet ') + day(k) + ' ' + hm(set.open); }
-  let pk = null;
-  for (let k = 0; k < 7 && !pk; k++) { if (shut(k)) continue; const s = slotsFor(k, k ? 0 : b.min, set); if (s.length) pk = { k, time: s[0], txt: 'Abholung ' + (k ? day(k) + ' ' : '') + 'ab ' + s[0] }; }
-  return { st, txt, pk };
-}
-function dayInfo(off) {
-  const b = berlin(); const [y, mo, d] = b.date.split('-').map(Number);
-  const dt = new Date(Date.UTC(y, mo - 1, d + off, 12));
-  const label = dt.toLocaleDateString('de-DE', { timeZone: 'UTC', weekday: 'short', day: '2-digit', month: '2-digit' });
-  const closed = dt.getUTCDay() === 0;
-  return { date: dt.toISOString().slice(0, 10), label, name: off ? 'Morgen' : 'Heute', closed, slots: closed ? [] : slotsFor(off, b.min) };
+  return { st, txt };
 }

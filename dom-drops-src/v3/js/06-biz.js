@@ -3,7 +3,7 @@
    ========================================================================== */
 const Biz = (() => {
   const V = { sel: new Set(), page: 'overview', period: '30', custom: null, cmp: true, ov: null, of: 'open', oq: '', pf: 'all', pq: '', cq: '', cf: 'all', cn: 40, drawer: null, hit: null, pushed: false, draft: null };
-  const TITLES = { overview: 'Übersicht', orders: 'Bestellungen', products: 'Produkte & Lager', customers: 'Kundenclub', settings: 'Einstellungen', report: 'Tagesabschluss' };
+  const TITLES = { overview: 'Übersicht', orders: 'Theke', products: 'Produkte & Lager', customers: 'Kundenclub', settings: 'Einstellungen', report: 'Tagesabschluss' };
   const body = () => $('#bizBody');
   const isOpen = () => $('#dlgBiz').open;
   let tT2 = 0;
@@ -13,7 +13,6 @@ const Biz = (() => {
   const pct = (x) => (x * 100).toLocaleString('de-DE', { maximumFractionDigits: 0 }) + ' %';
   const delta = (a, b) => { if (!b) return '<span class="delta eq">neu</span>'; const d = (a - b) / b; const cls = Math.abs(d) < .005 ? 'eq' : d > 0 ? 'up' : 'dn'; return `<span class="delta ${cls}">${d > 0 ? '▲' : d < 0 ? '▼' : '•'} ${Math.abs(d * 100).toLocaleString('de-DE', { maximumFractionDigits: 1 })} %</span>`; };
   const fmtT = (t) => new Date(t).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-  const pill = (s) => `<span class="status-pill s-${s}">${STATUS[s]}</span>`;
   const parseEur = (v) => { const s = String(v).trim().replace(/\s|€/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'); if (!/^\d+(\.\d{1,2})?$/.test(s)) return NaN; return Math.round(parseFloat(s) * 100); };
   const eurIn = (c) => (c / 100).toFixed(2).replace('.', ',');
 
@@ -37,13 +36,13 @@ const Biz = (() => {
     V.pushed = false;
   }
   function side(on) { $('#bizSide').classList.toggle('open', on); $('#bizScrim').classList.toggle('on', on); $('#bzMenu').setAttribute('aria-expanded', String(on)); }
-  function go(p) { V.enter = V.page !== p; V.page = p; V.drawer = null; closeDrawer(); side(false); render(); body().scrollTop = 0; }
+  function go(p) { if (p === 'theke') p = 'orders'; V.enter = V.page !== p; V.page = p; V.drawer = null; closeDrawer(); side(false); render(); body().scrollTop = 0; }
 
   /* ---------- Shell ---------- */
   function chrome() {
     $$('[data-bp]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.bp === V.page)));
     $('#bzTitle').innerHTML = `<span>${TITLES[V.page]}</span>`;
-    const openN = S.orders.filter((o) => ['new', 'accepted', 'preparing', 'ready'].includes(o.status)).length, lowN = lowList().length, unread = S.notifs.filter((n) => !n.read).length;
+    const openN = reqs().length + openVs().length, lowN = lowList().length, unread = S.notifs.filter((n) => !n.read).length;
     $('#bzOrdN').textContent = openN; $('#bzOrdN').hidden = !openN;
     $('#bzLowN').textContent = lowN; $('#bzLowN').hidden = !lowN;
     $('#bzBellN').textContent = unread; $('#bzBellN').hidden = !unread;
@@ -58,7 +57,7 @@ const Biz = (() => {
     const R = { overview, orders, products, customers, settings, report: BizX.report }[V.page];
     body().innerHTML = '<div class="bz-wrap' + (V.enter ? ' enter' : '') + '">' + (staged ? overview(true) : R()) + '</div>'; V.enter = false;
     if (V.page === 'overview') { if (staged) fillStaged(stg); else wireChart(); }
-    body().onscroll = null; if (V.page === 'orders') wireOrders();
+    body().onscroll = null;
     if (V.drawer) drawer(V.drawer.type, V.drawer.id, true);
     BizX.sync();
   }
@@ -98,7 +97,7 @@ const Biz = (() => {
       return `<h3 class="bz-sec">Zeitraum: ${R.label}</h3>
       <div class="bk">
         ${card('euro', 'Umsatz', Math.round(k.revenue / 100).toLocaleString('de-DE') + ' €', delta(k.revenue, p.revenue))}
-        ${card('receipt', 'Bestellungen', num(k.orders), delta(k.orders, p.orders))}
+        ${card('receipt', 'Einkäufe', num(k.orders), delta(k.orders, p.orders))}
         ${card('bag', 'Ø Warenkorb', eur(k.avg), delta(k.avg, p.avg))}
         ${card('repeat', 'Wiederkehrende', pct(k.returning), delta(k.returning, p.returning))}
         ${card('users', 'Club-Mitglieder', num(k.members), `<span class="delta up">+${k.fresh} neu</span>`)}
@@ -115,46 +114,45 @@ const Biz = (() => {
           <div class="chart" id="bzChart" tabindex="0" role="img" aria-roledescription="Diagramm" aria-label="Umsatzverlauf ${esc(R.label)}, ${s.length} Datenpunkte, Summe ${eur(s.reduce((a, x) => a + x.v, 0))}. Pfeiltasten zeigen einzelne Werte, Plus und Minus zoomen."><canvas id="bzCv" aria-hidden="true"></canvas><div class="tip" id="bzTip" hidden></div><button type="button" class="cz-reset" id="bzZoomR" hidden>${ICON.refresh || ''}Ganzer Zeitraum</button></div>
           <p class="cz-hint">Finger auf die Kurve: Wert ablesen · zwei Finger: Zeitraum zoomen</p></section>
         <section class="bcard"><h3>Umsatz nach Kategorie <small>Warenwert</small></h3><div class="hbars">${Object.entries(b.cat).map(([c, v]) => `<div><span>${CATL[c]}</span><i style="width:${(v / catMax * 100).toFixed(1)}%;background:${{ candy: '#D91E3A', drinks: '#6236E8', snacks: '#E5A800' }[c]}"></i><b>${short(v)}</b></div>`).join('')}</div>
-          <div style="margin-top:18px">${ring(k.orders ? k.discN / k.orders : 0, '#15935A', pct(k.orders ? k.discN / k.orders : 0), 'der Bestellungen mit Abholrabatt · ' + short(k.disc) + ' gewährt')}</div></section>
+          <div style="margin-top:18px">${ring(k.orders ? k.stamps / k.orders : 0, '#15935A', pct(k.orders ? k.stamps / k.orders : 0), 'der Einkäufe mit Stempel · ' + num(k.stamps) + ' vergeben')}</div></section>
       </div>`;
     }
     const hMax = Math.max(1, ...b.hours), top = b.top.slice(0, 5);
     return `<div class="bgrid three">
-        <section class="bcard"><h3>Bestellungen nach Uhrzeit <small>${num(k.orders)} gesamt</small></h3><div class="vbars">${b.hours.map((v, i) => `<div title="${12 + i} Uhr: ${v}"><i style="height:${(v / hMax * 100).toFixed(1)}%"></i><small>${12 + i}</small></div>`).join('')}</div></section>
+        <section class="bcard"><h3>Einkäufe nach Uhrzeit <small>${num(k.orders)} gesamt</small></h3><div class="vbars">${b.hours.map((v, i) => `<div title="${12 + i} Uhr: ${v}"><i style="height:${(v / hMax * 100).toFixed(1)}%"></i><small>${12 + i}</small></div>`).join('')}</div></section>
         <section class="bcard"><h3>Top-Produkte <small>Umsatz</small></h3>${top.map((t) => { const p2 = prod(t.id) || base(t.id); return `<div class="toprow"><span class="art">${ART.product(p2, { plain: true })}</span><span><b>${esc(p2.name)}</b><small>${t.q}× verkauft</small></span><em>${short(t.rev)}</em></div>`; }).join('')}</section>
-        <section class="bcard"><h3>Kundschaft <small>${num(k.uniq)} Kund:innen</small></h3>${ring(k.returning, '#6236E8', pct(k.returning), 'kommen im Zeitraum mehrfach')}<div style="height:12px"></div>${ring(k.memOrders / Math.max(1, k.orders), '#D91E3A', pct(k.memOrders / Math.max(1, k.orders)), 'der Bestellungen von Club-Mitgliedern · ' + num(k.rewards) + ' Prämien')}</section>
+        <section class="bcard"><h3>Kundschaft <small>${num(k.uniq)} Kund:innen</small></h3>${ring(k.returning, '#6236E8', pct(k.returning), 'kommen im Zeitraum mehrfach')}<div style="height:12px"></div>${ring(k.memOrders / Math.max(1, k.orders), '#D91E3A', pct(k.memOrders / Math.max(1, k.orders)), 'der Einkäufe von Club-Mitgliedern · ' + num(k.rewards) + ' Prämien')}</section>
       </div>
-      <p style="font-size:.78rem;color:var(--b-mut)">Alle Kennzahlen werden live aus einem reproduzierbaren Beispieldatensatz (180 Tage) plus den Bestellungen dieser Demo berechnet. Keine echten Geschäftszahlen.</p>`;
+      <p style="font-size:.78rem;color:var(--b-mut)">Alle Kennzahlen werden live aus einem reproduzierbaren Beispieldatensatz (180 Tage) plus den Einkäufen dieser Demo berechnet. Keine echten Geschäftszahlen.</p>`;
   }
   /* Assistent · Hinweise, lokal aus Demodaten berechnet (Regeln + Statistik, kein externer Dienst) */
   function assistant() {
     const R7 = range('7'), b = breakdown(R7), k = kpis(R7), kp = kpis(prevRange(R7)), out = [];
     const peak = b.hours.indexOf(Math.max(...b.hours)), top = b.top[0] && (prod(b.top[0].id) || base(b.top[0].id));
-    const nNew = S.orders.filter((o) => o.status === 'new').length; if (nNew) out.push(['bell', `<b>${nNew} neue Bestellung${nNew > 1 ? 'en' : ''}</b> warten auf Annahme.`, 'Jetzt annehmen', 'new']);
+    const nR = reqs().length; if (nR) out.push(['flame', `<b>${nR} Challenge-Anfrage${nR > 1 ? 'n' : ''}</b> warten auf ein Ergebnis.`, 'Zur Theke', 'theke']);
     reachList().slice(0, 2).forEach(({ p, f }) => out.push(['alert', `<b>${esc(p.name)}</b> reicht laut Prognose noch <b>${daysTxt(f.days)}</b> (${f.av} verfügbar). Vorschlag: <b>${f.order} nachbestellen</b>.`, 'Prognose', 'pe:' + p.id]));
     const rc = revenueCheck(), wn = WDL[rc.wd], when = rc.part ? 'heute bis ' + hm(rc.cut) + ' Uhr' : 'am letzten ' + wn;
     out.push(rc.flag ? ['alert', `Umsatz ${when} ist <b>ungewöhnlich ${rc.z > 0 ? 'hoch' : 'niedrig'}</b>: ${eur(Math.round(rc.x))}. Üblich an ${wn}en: ${eur(Math.round(rc.lo))}–${eur(Math.round(rc.hi))}.`, null, null]
       : ['chart', `Umsatz ${when} im üblichen Rahmen: <b>${eur(Math.round(rc.x))}</b> (${wn}e der letzten 8 Wochen: ${eur(Math.round(rc.lo))}–${eur(Math.round(rc.hi))}).`, null, null]);
     const nr = churnMap().size; if (nr) out.push(['users', `<b>${nr} Mitglied${nr > 1 ? 'er' : ''}</b> ${nr > 1 ? 'waren' : 'war'} deutlich länger nicht da als sonst.`, 'Ansehen', 'churn']);
     if (top) out.push(['star', `<b>${esc(top.name)}</b> ist dein Bestseller der Woche (${b.top[0].q}× verkauft).`, 'Produkt öffnen', 'pe:' + top.id]);
-    out.push(['clock', `Stoßzeit: <b>${12 + peak}–${13 + peak} Uhr</b>. Plane dort eine zweite Person zum Packen ein.`, null, null]);
+    out.push(['clock', `Stoßzeit: <b>${12 + peak}–${13 + peak} Uhr</b>. Plane dort eine zweite Person an der Theke ein.`, null, null]);
     const dr = kp.revenue ? (k.revenue - kp.revenue) / kp.revenue : 0;
     out.push([dr >= 0 ? 'chart' : 'repeat', dr >= 0 ? `Umsatz <b>+${Math.round(dr * 100)} %</b> zur Vorwoche. Weiter so!` : `Umsatz <b>${Math.round(dr * 100)} %</b> zur Vorwoche. Eine Stempel-Aktion kann Stammkunden zurückholen.`, dr >= 0 ? null : 'Kundenclub', dr >= 0 ? null : 'cust']);
-    return `<section class="bcard ai"><h3><span class="ai-k">${ICON.sparkle}Assistent</span><small>lokal berechnet aus Demodaten</small></h3><div class="ai-list">${out.slice(0, 6).map(([ic, t, l, k2], i) => `<div class="ai-i" style="--i:${i}"><i>${ICON[ic] || ICON.info}</i><p>${t}</p>${l ? `<button type="button" ${k2.startsWith('pe:') ? `data-pe="${esc(k2.slice(3))}"` : `${k2 === 'low' || k2 === 'new' ? 'data-nx' : 'data-ai'}="${k2 === 'cust' ? 'customers' : k2 === 'set' ? 'settings' : k2}"`}>${l}${ICON.chevR}</button>` : ''}</div>`).join('')}</div></section>`;
+    return `<section class="bcard ai"><h3><span class="ai-k">${ICON.sparkle}Assistent</span><small>lokal berechnet aus Demodaten</small></h3><div class="ai-list">${out.slice(0, 6).map(([ic, t, l, k2], i) => `<div class="ai-i" style="--i:${i}"><i>${ICON[ic] || ICON.info}</i><p>${t}</p>${l ? `<button type="button" ${k2.startsWith('pe:') ? `data-pe="${esc(k2.slice(3))}"` : `${k2 === 'low' || k2 === 'theke' ? 'data-nx' : 'data-ai'}="${k2 === 'cust' ? 'customers' : k2 === 'set' ? 'settings' : k2}"`}>${l}${ICON.chevR}</button>` : ''}</div>`).join('')}</div></section>`;
   }
   /* Heute im Überblick + Als Nächstes zu erledigen – alles aus echten Demo-Zuständen berechnet */
   function todayPanel(low) {
-    const t = kpis(range('today')), open = S.orders.filter((o) => OPEN.includes(o.status)), ready = open.filter((o) => o.status === 'ready').length;
-    const nNew = S.orders.filter((o) => o.status === 'new').length, nSoon = S.orders.filter(dueSoon).length, nRw = S.vouchers.filter((v) => v.status === 'reserved').length + S.vouchers.filter((v) => v.status === 'available').length;
+    const t = kpis(range('today')), nR = reqs().length, nRw = openVs().length, here = hereNow().length;
     const tile = (ic, l, v, sub) => `<div class="td-k"><small>${ICON[ic]}${l}</small><b>${v}</b>${sub ? `<em>${sub}</em>` : ''}</div>`;
     const todo = [
-      nNew && [`${nNew} neue Bestellung${nNew > 1 ? 'en' : ''}`, 'annehmen', 'receipt', 'new'],
-      nSoon && [`${nSoon} Abholung${nSoon > 1 ? 'en' : ''} in den nächsten 20 Min.`, 'vorbereiten', 'clock', 'soon'],
-      low.length && [`${low.length} Produkt${low.length > 1 ? 'e' : ''} mit niedrigem Bestand`, 'nachbestellen', 'alert', 'low'],
-      nRw && [`${nRw} wartende Prämie${nRw > 1 ? 'n' : ''}`, 'ansehen', 'gift', 'reward']
+      here && [`${here} Kund${here > 1 ? 'en' : 'e'} an der Theke eingecheckt`, 'Einkauf buchen', 'pin', 'theke'],
+      nR && [`${nR} Challenge-Anfrage${nR > 1 ? 'n' : ''} offen`, 'Ergebnis eintragen', 'flame', 'theke'],
+      nRw && [`${nRw} offene${nRw > 1 ? '' : 'r'} Gutschein${nRw > 1 ? 'e' : ''}`, 'einlösen', 'gift', 'theke'],
+      low.length && [`${low.length} Produkt${low.length > 1 ? 'e' : ''} mit niedrigem Bestand`, 'nachbestellen', 'alert', 'low']
     ].filter(Boolean);
     return `<section class="bcard today"><h3>Heute im Überblick <small>${new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</small></h3>
-      <div class="td-grid">${tile('euro', 'Tagesumsatz', eur(t.revenue))}${tile('receipt', 'Aktive Bestellungen', open.length)}${tile('bag', 'Abholbereit', ready)}${tile('bag', 'Ø Warenkorb', t.orders ? eur(t.avg) : '—')}${tile('users', 'Neue Club-Mitglieder', t.fresh)}${tile('star', 'Stempel heute', t.stamps)}</div></section>
+      <div class="td-grid">${tile('euro', 'Tagesumsatz', eur(t.revenue))}${tile('receipt', 'Einkäufe', t.orders)}${tile('bag', 'Ø Bon', t.orders ? eur(t.avg) : '—')}${tile('star', 'Stempel heute', t.stamps)}${tile('users', 'Neue Club-Mitglieder', t.fresh)}${tile('flame', 'Challenge-Anfragen', nR)}</div></section>
       <section class="bcard next"><h3>Als Nächstes zu erledigen</h3>${todo.length ? `<div class="nx-list">${todo.map(([txt, act, ic, k]) => `<button type="button" class="nx" data-nx="${k}"><i>${ICON[ic] || ICON.info}</i><span>${txt}</span><em>${act}${ICON.chevR}</em></button>`).join('')}</div>` : '<p class="nx-empty">Alles erledigt – nichts Dringendes offen.</p>'}</section>`;
   }
   /* Umsatzkurve auf Canvas: Finger-Scrubbing mit Fadenkreuz + Wert-Blase, Zwei-Finger-Zoom auf den Zeitraum,
@@ -237,186 +235,115 @@ const Biz = (() => {
   }
 
   /* ==========================================================================
-     BESTELLUNGEN
+     THEKE · ersetzt das Abholsystem
+     Einkauf buchen (Stempel max. 1 pro Tag ab Mindestwert, Vape/Pfand zählen nie),
+     Gutscheine einlösen, Challenge-Ergebnisse eintragen. Alles Demo auf diesem Gerät.
      ========================================================================== */
-  const OF = [['open', 'Offen', (o) => OPEN.includes(o.status)], ['new', 'Neu', (o) => o.status === 'new'], ['accepted', 'Angenommen', (o) => o.status === 'accepted'], ['preparing', 'In Vorbereitung', (o) => o.status === 'preparing'], ['ready', 'Abholbereit', (o) => o.status === 'ready'], ['done', 'Abgeschlossen', (o) => o.status === 'done'], ['cancelled', 'Storniert', (o) => o.status === 'cancelled'], ['all', 'Alle', () => true], ['soon', 'Bald fällig', (o) => dueSoon(o)], ['reward', 'Mit Prämie', (o) => !!o.reward && OPEN.includes(o.status)]];
-  /* offene Abholung in den nächsten 20 Minuten (oder überfällig, heute) */
-  function dueSoon(o) {
-    if (!OPEN.includes(o.status) || !o.pickup || o.pickup.date !== todayISO()) return false;
-    const [h, m] = String(o.pickup.time || '').split(':').map(Number); if (!Number.isFinite(h)) return false;
-    const d = new Date(), now = d.getHours() * 60 + d.getMinutes(), t = h * 60 + (m || 0);
-    return t - now <= 20;
-  }
-  const STEPS = [['new', 'Neu'], ['accepted', 'Angenommen'], ['preparing', 'Vorbereitung'], ['ready', 'Abholbereit'], ['done', 'Übergeben']];
-  function stepper(o) {
-    if (o.status === 'cancelled') return o.noshow ? '<p class="oc-hint warn">' + ICON.info + 'Nicht abgeholt · Bestand freigegeben</p>' : '';
-    const i = STEPS.findIndex((x) => x[0] === o.status);
-    return `<ol class="oc-st" aria-label="Fortschritt">${STEPS.map(([k, l], j) => `<li class="${j < i || o.status === 'done' ? 'is-d' : j === i ? 'is-c' : ''}"${j === i ? ' aria-current="step"' : ''}><i></i><span>${l}</span></li>`).join('')}</ol>`;
-  }
-  function msgBox(o) {
-    msgInit(o);
-    if (['new', 'accepted', 'preparing'].includes(o.status)) return `<p class="oc-hint">${ICON.bell}${chanOn(o.cust) ? 'Kunde wird bei „Abholbereit“ automatisch benachrichtigt.' : 'Abhol-Hinweise sind bei dieser Person aus.'}</p>`;
-    if (o.status !== 'ready') return '';
-    const sent = o.msgs.slice().reverse().find((m) => m.k === 'ready'), nx = msgPlanned(o)[0], pt = pickupAt(o);
-    const a = sent && sent.st === 'sent' ? `<div class="ntf ok"><i>${ICON.check}</i><span><b>Kunde wurde benachrichtigt</b><small>App-Hinweis an ${esc(o.name)} · ${hhmm(sent.at)} · Demo auf diesem Gerät</small></span></div>`
-      : `<div class="ntf off"><i>${ICON.bell}</i><span><b>Kein Hinweis gesendet</b><small>${esc(o.name)} hat Abhol-Hinweise ausgeschaltet</small></span></div>`;
-    const b = nx ? `<div class="ntf plan"><i>${ICON.clock}</i><span><b>${nx.k === 'remind' ? 'Erinnerung geplant' : MSG[nx.k].l + ' geplant'}</b><small>${nx.k === 'remind' ? '15 Min vor Abholzeit' : '20 Min nach Abholzeit'} · ${hhmm(nx.due)} · <time data-cd="${nx.due}">${inMin(nx.due)}</time></small></span></div>` : '';
-    const c = noShowDue(o) ? `<div class="ntf warn"><i>${ICON.alert}</i><span><b>Abholzeit ${hhmm(pt)} ist über 30 Min her</b><small>Vorschlag: als „Nicht abgeholt“ markieren. Der Bestand wird dann frei.</small></span></div>` : '';
-    return `<div class="oc-n">${a}${b}${c}</div>`;
-  }
-  function extras(o) {
-    if (o.status !== 'ready') return '';
-    return `<div class="oc-x" role="group" aria-label="Weitere Aktionen zu ${esc(o.code)}"><button class="xbtn" type="button" data-mnow="${o.id}">${ICON.bell}Erinnerung jetzt</button><button class="xbtn" type="button" data-mshift="${o.id}">${ICON.clock}Abholzeit +15 Min</button>${noShowDue(o) ? `<button class="xbtn warn" type="button" data-noshow="${o.id}">${ICON.x}Nicht abgeholt</button>` : ''}</div>`;
-  }
-  function acts(o, compact) {
-    const A = { new: [['accepted', 'Annehmen', 'pri']], accepted: [['preparing', 'Vorbereitung starten', 'pri']], preparing: [['ready', 'Abholbereit', 'ok']], ready: [['check', 'Code prüfen', 'dark'], ['done', 'Bezahlt & abgeholt', 'ok']] }[o.status] || [];
-    const b = A.map(([s, l, c]) => s === 'check' ? `<button class="bbtn ${c}" type="button" data-ocheck="${o.id}">${ICON.qr}${l}</button>` : `<button class="bbtn ${c}${s === 'done' && !o.adult ? ' hold' : ''}" type="button" data-os="${o.id}|${s}"${s === 'done' && !o.adult ? ' title="Gedrückt halten zum Bestätigen"' : ''}>${s === 'done' ? ICON.check : ''}<span>${l}</span>${s === 'done' ? '<em class="amt">' + eur(o.totals.total) + '</em>' : ''}</button>`).join('');
-    return b + (OPEN.includes(o.status) && !compact ? `<button class="bbtn warn" type="button" data-os="${o.id}|cancelled">Stornieren</button>` : '') + `<button class="bbtn" type="button" data-od="${o.id}">Details</button>`;
-  }
-  /* Nächster Schritt per Wisch nach rechts (Farbe + Symbol hinter der Karte) */
-  const NXT = { new: ['accepted', 'Annehmen', 'check', '#6236E8'], accepted: ['preparing', 'Vorbereiten', 'box', '#C27C00'], preparing: ['ready', 'Abholbereit', 'bag', '#15935A'], ready: ['done', 'Bezahlt & abgeholt', 'check', '#1C1622'] };
-  function ocBg(o) {
-    const nx = NXT[o.status], open = OPEN.includes(o.status);
-    const l = nx ? `<span class="sw-l" style="--c:${nx[3]}">${ICON[nx[2]] || ICON.check}<b>${nx[1]}${nx[0] === 'done' ? ' · ' + eur(o.totals.total) : ''}</b></span>` : '';
-    const r = open ? `<span class="sw-r" role="group" aria-label="Optionen zu ${esc(o.code)}">${o.status === 'ready' ? `<button type="button" class="ob" data-mnow="${o.id}" tabindex="-1">${ICON.bell}Erinnern</button>` : ''}<button type="button" class="ob" data-mshift="${o.id}" tabindex="-1">${ICON.clock}+15 Min</button><button type="button" class="ob warn hold" data-os="${o.id}|cancelled" tabindex="-1" title="Gedrückt halten zum Stornieren">${ICON.x}<span>Stornieren</span><small>halten</small></button></span>` : '';
-    return `<div class="oc-bg" aria-hidden="true">${l}${r}</div>`;
-  }
-  function oc(o, sw) {
-    const n = o.totals.items + (o.reward ? 1 : 0);
-    const art = `<article class="oc${V.hit === o.id ? ' hit' : ''}" id="oc-${o.id}"><div class="oc-h"><code>${esc(o.code)}</code>${pill(o.status)}${o.here && OPEN.includes(o.status) ? `<span class="here">${ICON.pin}Ist da</span>` : ''}<span class="sp"></span><b>${eur(o.totals.total)}</b></div>
-      <div class="oc-m"><span>${esc(o.name)}</span><span>${ICON.clock.replace('<svg', '<svg width="13" height="13" style="display:inline;vertical-align:-2px"')} ${esc(o.pickup.label)}</span><span>${n} Produkte</span>${o.adult ? '<span class="b18">18+ · Ausweis prüfen</span>' : ''}${o.src === 'pres' ? '<span>Präsentation</span>' : ''}</div>
-      ${stepper(o)}${msgBox(o)}<div class="oc-a">${acts(o)}</div>${extras(o)}</article>`;
-    return sw ? `<div class="ocw" data-oid="${o.id}" data-st="${o.status}">${ocBg(o)}${art}</div>` : art;
-  }
-  /* Tabelle: virtuelle Liste (feste Zeilenhöhe, Puffer 6) · Karten: erst 24, dann in kleinen Etappen beim Scrollen */
-  let oList = [], ocKey = '';
-  const OC0 = 24, OCSTEP = 8, VBS = 12;
-  const RH = 58, orow = (o, i) => `<div class="vrow rowlink${o.status === 'cancelled' ? ' off' : ''}" role="row" aria-rowindex="${i + 2}" tabindex="0" data-od="${o.id}"><span role="cell"><b>${esc(o.code)}</b></span><span role="cell">${esc(o.name)}</span><span role="cell">${esc(o.pickup.label)}</span><span role="cell" class="num">${o.totals.items + (o.reward ? 1 : 0)}</span><span role="cell" class="num">${eur(o.totals.total)}</span><span role="cell">${pill(o.status)}</span><span role="cell"><span class="oc-a">${acts(o, true).replace(/<button class="bbtn" type="button" data-od="[^"]+">Details<\/button>/, '')}</span></span></div>`;
-  function orders() {
-    const list = S.orders.filter((o) => (OF.find((f) => f[0] === V.of) || OF[0])[2](o) && (!V.oq || norm(o.code + ' ' + o.name).includes(norm(V.oq))));
-    const view = V.ov, key = view + '|' + V.of + '|' + V.oq;
-    if (key !== ocKey) { ocKey = key; V.ocN = OC0; }
-    oList = list;
-    let content;
-    if (!list.length && view !== 'kanban') content = `<div class="bcard" style="text-align:center;color:var(--b-mut)">Keine Bestellungen in dieser Ansicht.</div>`;
-    else if (view === 'table') content = `<div class="tbl-wrap"><div class="vtab" role="table" aria-label="Bestellungen" aria-rowcount="${list.length + 1}"><div class="vrow vhead" role="row">${['Code', 'Kunde', 'Abholung', 'Produkte', 'Betrag', 'Status', 'Nächster Schritt'].map((h, k) => `<span role="columnheader"${k === 3 || k === 4 ? ' class="num"' : ''}>${h}</span>`).join('')}</div><div class="vbody" id="bzOTB" role="rowgroup" style="height:${list.length * RH}px"></div></div></div>`;
-    else if (view === 'kanban') {
-      const cols = KCOLS.map(([l, ss, to]) => [l, ss, to]);
-      content = `<p class="k-hint">${ICON.info}Karte lange drücken und in die nächste Spalte ziehen.</p><div class="kanban" id="bzKan">${cols.map(([l, ss, to], ci) => { const L2 = S.orders.filter((o) => ss.includes(o.status) && (!V.oq || norm(o.code + ' ' + o.name).includes(norm(V.oq)))).slice(0, 12); return `<section class="kcol" data-kc="${ci}" data-to="${to}" aria-label="${l}"><h4>${l}<span>${L2.length}</span></h4>${L2.map((o) => oc(o)).join('') || '<p style="font-size:.8rem;color:var(--b-mut);padding:6px">Leer</p>'}</section>`; }).join('')}</div>`;
-    } else { const N = Math.min(list.length, V.ocN || OC0); content = `<div class="ocards${wide() ? ' grid2' : ''}" id="bzOcs">${list.slice(0, N).map((o) => oc(o, true)).join('')}</div>${N < list.length ? `<div class="oc-more" id="bzOcMore">${list.length - N} weitere werden beim Scrollen geladen</div>` : ''}`; }
-    return `<div class="bz-h"><div><h2>Bestellungen</h2><p>Annehmen, vorbereiten, Code prüfen, übergeben – jeder Schritt genau einmal.</p></div><div class="bz-hb"><button class="bbtn" type="button" data-thk>${ICON.store}Theke</button><button class="bbtn" type="button" data-report>${ICON.receipt}Tagesabschluss</button></div></div>
-      <form class="bcard" id="bzCode" style="display:grid;gap:8px"><h3 style="margin:0">Abholcode prüfen</h3><div class="bz-bar"><label class="sr" for="bzCodeIn">Abholcode</label><input class="b-inp" id="bzCodeIn" placeholder="z. B. SD-4828 oder 4828" autocomplete="off" autocapitalize="characters"><button class="bbtn pri" type="submit">${ICON.search}Prüfen</button><button class="bbtn" type="button" data-scan>${ICON.camera}Scannen</button></div><p id="bzCodeRes" aria-live="polite" style="font-weight:700;font-size:.9rem"></p></form>
-      <div class="bz-bar"><label class="sr" for="bzOq">Bestellungen durchsuchen</label><input class="b-inp" id="bzOq" type="search" placeholder="Code oder Name suchen" value="${esc(V.oq)}"><div class="segb" role="group" aria-label="Ansicht">${[['cards', 'Karten', 'list'], ['table', 'Tabelle', 'table'], ['kanban', 'Board', 'kanban']].map(([k, l, i]) => `<button type="button" data-ov="${k}" aria-pressed="${view === k}">${ICON[i]}${l}</button>`).join('')}</div></div>
-      ${view === 'kanban' ? '' : `<div class="ftabs" role="group" aria-label="Status filtern">${OF.map(([k, l, f]) => `<button type="button" data-of="${k}" aria-pressed="${V.of === k}">${l}<span>${S.orders.filter(f).length}</span></button>`).join('')}</div>`}
-      ${view === 'cards' && list.some((o) => NXT[o.status]) ? `<p class="k-hint">${ICON.info}Karte nach rechts wischen: nächster Schritt · nach links: Optionen.</p>` : ''}
-      ${content}`;
-  }
-  /* Board-Spalten: Ablegen setzt den Status der Spalte – nur der jeweils nächste Schritt ist erlaubt */
-  const KCOLS = [['Neu', ['new', 'accepted'], 'accepted'], ['In Vorbereitung', ['preparing'], 'preparing'], ['Abholbereit', ['ready'], 'ready'], ['Abgeschlossen', ['done'], 'done']];
-  let vtOff = 0;
-  function wireOrders() {
-    const bb = body();
-    if (V.ov === 'table') {
-      /* Virtuelle Liste: feste Zeilenhöhe, Blöcke à 12 Zeilen absolut positioniert – Einfügen/Entfernen verschiebt nichts anderes */
-      const vb = $('#bzOTB'); if (!vb || !oList.length) return;
-      const top0 = vb.getBoundingClientRect().top - bb.getBoundingClientRect().top + bb.scrollTop, N = oList.length, NB = Math.ceil(N / VBS), H = bb.clientHeight, have = new Map(); let r0 = -1, r1 = -1;
-      const upd = () => {
-        vtOff = 0; if (!vb.isConnected) return;
-        const y = bb.scrollTop - top0, a = clamp(Math.floor(y / RH / VBS) - 1, 0, NB - 1), b2 = clamp(Math.floor((y + H) / RH / VBS) + 1, 0, NB - 1);
-        if (a === r0 && b2 === r1) return; r0 = a; r1 = b2;
-        have.forEach((el, k) => { if (k < a || k > b2) { el.remove(); have.delete(k); } });
-        for (let k = a; k <= b2; k++) {
-          if (have.has(k)) continue;
-          const el = document.createElement('div'), L = oList.slice(k * VBS, (k + 1) * VBS); el.className = 'vblk'; el.setAttribute('role', 'presentation');
-          el.style.cssText = `transform:translate3d(0,${k * VBS * RH}px,0);height:${L.length * RH}px`;
-          el.innerHTML = L.map((o, m) => orow(o, k * VBS + m)).join(''); vb.appendChild(el); have.set(k, el);
-        }
-      };
-      upd(); bb.onscroll = () => { if (!vtOff) vtOff = requestAnimationFrame(upd); };
-      return;
-    }
-    bb.onscroll = null;
-    if (V.ov === 'cards') {
-      const more = $('#bzOcMore'); if (!more) return;
-      const io = new IntersectionObserver((es) => {
-        if (!es[0].isIntersecting) return;
-        /* eine kleine Etappe pro Task, damit kein Frame lange blockiert */
-        const add = () => {
-          const box = $('#bzOcs'); if (!box || !more.isConnected) { io.disconnect(); return; }
-          const a = box.children.length, b2 = Math.min(oList.length, a + OCSTEP);
-          box.insertAdjacentHTML('beforeend', oList.slice(a, b2).map((o) => oc(o, true)).join('')); V.ocN = b2;
-          if (b2 >= oList.length) { io.disconnect(); more.remove(); return; }
-          more.textContent = (oList.length - b2) + ' weitere werden beim Scrollen geladen';
-          const r = more.getBoundingClientRect(), rb = bb.getBoundingClientRect();
-          if (r.top - rb.bottom < 1400) setTimeout(add, 0);
-        };
-        add();
-      }, { root: bb, rootMargin: '0px 0px 1400px 0px' });
-      io.observe(more);
-    }
-  }
-  function orderDrawer(o) {
-    const t = o.totals, snap = o.snap || { pct: t.pct };
-    msgInit(o);
-    const ML = o.msgs.slice().sort((a, b) => (a.at || a.due) - (b.at || b.due));
-    return `${stepper(o)}${msgBox(o)}<div class="dl"><div><span>Abholcode</span><b>${esc(o.code)}</b></div><div><span>Status</span><b>${pill(o.status)}</b></div><div><span>Kunde</span><b>${esc(o.name)}</b></div><div><span>Abholung</span><b>${esc(o.pickup.label)} Uhr</b></div><div><span>Eingegangen</span><b>${fmtT(o.createdAt)}</b></div><div><span>Club-Stempel</span><b>${o.stamp ? 'vergeben' : o.status === 'done' ? 'nicht berechtigt' : t.eligible >= S.settings.stampMin ? 'nach Abholung' : 'unter ' + eur(S.settings.stampMin)}</b></div></div>
-      <div class="olines">${o.lines.map((l) => `<div><span>${l.qty}× ${esc(l.name)}</span><span>${eur(l.price * l.qty)}</span></div>`).join('')}${o.reward ? `<div><span>1× ${esc(o.reward.name)} (Prämie)</span><span>0,00 €</span></div>` : ''}
-        <div class="m"><span>Warenwert</span><span>${eur(t.sub)}</span></div><div class="m"><span>Abholrabatt ${snap.pct} %</span><span>${t.discount ? '− ' + eur(t.discount) : '—'}</span></div><div class="m"><span>Pfand</span><span>${eur(t.dep)}</span></div><div class="t"><span>Zu zahlen</span><span>${eur(t.total)}</span></div></div>
-      ${o.status === 'ready' ? `<form class="bcard" id="bzVerify" style="display:grid;gap:8px;background:#F7F5F9"><b style="font-size:.9rem">Code der Kundschaft prüfen</b><div class="bz-bar"><label class="sr" for="bzVIn">Genannter Code</label><input class="b-inp" id="bzVIn" placeholder="${esc(o.code)}" autocomplete="off"><button class="bbtn dark" type="submit">Prüfen</button></div><p id="bzVRes" aria-live="polite" style="font-weight:700;font-size:.88rem"></p></form>` : ''}
-      <div class="oc-a">${acts(o).replace(/<button class="bbtn" type="button" data-od="[^"]+">Details<\/button>/, '')}</div>${extras(o)}
-      <div class="bcard msgs"><h3>Mitteilungen an ${esc(o.name)} <small>Demo · auf diesem Gerät</small></h3><ul class="mlog">${ML.map((m) => `<li class="st-${m.st}"><i></i><span><b>${MSG[m.k].l}</b><small>${m.st === 'plan' ? dayWord(m.due) + ' ' + hhmm(m.due) + ' · <time data-cd="' + m.due + '">' + inMin(m.due) + '</time>' : hhmm(m.at || m.due)}</small></span><em>${MSG_ST[m.st]}</em></li>`).join('') || '<li class="st-skip"><i></i><span><b>Noch keine Mitteilungen</b><small>Die erste kommt bei „Angenommen“.</small></span></li>'}</ul><p class="fine">Echter Versand per SMS, Push oder E-Mail braucht einen angebundenen Dienst. In dieser Demo erscheinen Hinweise nur in der App auf diesem Gerät.</p></div>
-      <div><b style="font-size:.84rem">Verlauf</b><ul class="log" style="margin-top:6px">${o.history.slice().reverse().map((h) => `<li><b>${STATUS[h.s]}</b> · ${fmtT(h.t)}</li>`).join('')}</ul></div>`;
-  }
-  function checkCode(raw) {
-    let c = String(raw || '').trim().toUpperCase().replace(/\s/g, ''); if (/^\d{3,5}$/.test(c)) c = 'SD-' + c; if (/^SD\d/.test(c)) c = c.replace('SD', 'SD-');
-    const o = S.orders.find((x) => x.code === c);
-    if (!o) return { ok: false, msg: c ? 'Kein Auftrag mit dem Code ' + c + '.' : 'Bitte einen Code eingeben.' };
-    const msg = { ready: '✓ ' + o.code + ' ist abholbereit · ' + o.name + ' · ' + eur(o.totals.total) + ' kassieren.', done: o.code + ' wurde bereits abgeholt.', cancelled: o.code + ' ist storniert – nicht ausgeben.', new: o.code + ' ist noch nicht angenommen.', accepted: o.code + ' ist angenommen, aber noch nicht vorbereitet.', preparing: o.code + ' ist noch in Vorbereitung.' }[o.status];
-    return { ok: o.status === 'ready', msg, o };
-  }
-  async function status(id, s, opt = {}) {
-    const o = order(id); if (!o) return;
-    if (s === 'done' && o.adult) { const k = await confirmDlg({ title: 'Ausweis geprüft?', html: `<p>${esc(o.code)} enthält Vape-Produkte (nur ab 18). Gib die Bestellung erst nach Ausweiskontrolle heraus.</p>`, actions: [{ k: 'y', label: 'Ausweis geprüft · 18+', cls: 'btn-k' }, { k: 'n', label: 'Abbrechen', cls: 'btn-g' }] }); if (k !== 'y') { render(); return; } }
-    if (s === 'cancelled' && !opt.held) { const k = await confirmDlg({ title: o.code + ' stornieren?', html: `<p>Die Reservierung wird freigegeben, der Bestand steht sofort wieder zur Verfügung.</p>`, actions: [{ k: 'y', label: 'Stornieren', cls: 'btn-p' }, { k: 'n', label: 'Abbrechen', cls: 'btn-g' }] }); if (k !== 'y') return; }
-    const el0 = $('#oc-' + id), r0 = el0 && !RM() ? el0.getBoundingClientRect() : null;
-    const snap = JSON.stringify(S), prev = o.status;
-    /* Board: „Neu“ direkt nach „In Vorbereitung“ = Annehmen + Vorbereiten in einem Schritt (ein Rückgängig) */
-    if (opt.via) { const r1 = setStatus(id, opt.via); if (!r1.ok) { bzToast('Dieser Schritt ist für ' + o.code + ' nicht mehr möglich.', 'info'); render(); return; } }
-    const r = setStatus(id, s);
-    if (!r.ok) { bzToast(r.why === 'same' ? 'Bereits erledigt.' : 'Dieser Schritt ist für ' + o.code + ' nicht mehr möglich.', 'info'); render(); return; }
-    invalidateCust(); commit('orders', 'stock', 'club');
-    if (r0) requestAnimationFrame(() => requestAnimationFrame(() => { const n = $('#oc-' + id); if (!n) return; const r1 = n.getBoundingClientRect(), dx = r0.left - r1.left, dy = r0.top - r1.top; n.classList.add('moved'); if (Math.abs(dx) + Math.abs(dy) > 2) n.animate([{ transform: `translate3d(${dx}px,${dy}px,0)` }, { transform: 'none' }], { duration: 360, easing: 'cubic-bezier(.22,1,.36,1)' }); setTimeout(() => n.classList.remove('moved'), 1200); }));
-    bzToast(o.code + ' · ' + STATUS[s] + (r.stamped ? ' · Stempel vergeben' : ''), s === 'cancelled' ? 'info' : 'check', { label: 'Rückgängig', fn: () => { restoreState(snap); invalidateCust(); commit('orders', 'stock', 'club', 'user'); bzToast(o.code + ' · zurück auf „' + STATUS[prev] + '“', 'refresh'); } });
-    if (s === 'ready' && o.cust === S.me && S.ui.notify) toast('Deine Tüte ' + o.code + ' ist abholbereit!', 'bag');
-    if (s === 'done') Scan.handed(o, r);
-  }
-
+  const hhm = (t) => hm(berlin(new Date(t)).min);
   const undoAct = (snap, what) => ({ label: 'Rückgängig', fn: () => { restoreState(snap); dirty(); invalidateCust(); commit('orders', 'stock', 'club', 'user', 'products'); bzToast((what || 'Änderung') + ' rückgängig gemacht.', 'refresh'); } });
-  function remindNow(id) {
-    const o = order(id); if (!o || o.status !== 'ready') return; const snap = JSON.stringify(S);
-    const m = msgNow(o); addLog(o.code + ' · Erinnerung manuell ausgelöst'); commit('orders'); msgShow(o, m);
-    bzToast(m.st === 'sent' ? 'Erinnerung an ' + o.name + ' angezeigt (Demo).' : o.name + ' hat Hinweise aus. Nichts angezeigt.', 'bell', undoAct(snap, 'Erinnerung'));
+  const reqs = () => Object.entries(S.wk.ch).filter(([, r]) => r && r.st === 'req').map(([id, r]) => ({ ch: WK_CH.find((x) => x.id === id), r })).filter((x) => x.ch);
+  const openVs = () => S.vouchers.filter((v) => v.status === 'available');
+  const hereNow = () => S.notifs.filter((n) => /^Kunde an der Theke/.test(n.txt) && Date.now() - n.t < 30 * MIN);
+  const cName = (id) => (cust(id) || { name: '?' }).name;
+  function custOpts(sel) {
+    const L = S.cust.slice().sort((a, b) => (b.id === S.me) - (a.id === S.me) || a.name.localeCompare(b.name, 'de'));
+    if (sel && !L.some((c) => c.id === sel)) { const g = cust(sel); if (g) L.unshift(g); }
+    return L.map((c) => `<option value="${esc(c.id)}"${c.id === sel ? ' selected' : ''}>${esc(c.name)} · Nr. ${esc(c.no)}${c.id === S.me ? ' · Demo-Profil' : ''}</option>`).join('');
   }
-  function shiftPickup(id) {
-    const o = order(id); if (!o) return; const snap = JSON.stringify(S), old = o.pickup.time;
-    if (!movePickup(o, 15)) return bzToast('Später geht nicht: Ladenschluss.', 'info');
-    addLog(o.code + ' · Abholzeit ' + old + ' → ' + o.pickup.time); commit('orders'); msgShow(o, o.msgs[o.msgs.length - 1]);
-    bzToast(o.code + ' · neue Abholzeit ' + o.pickup.time + ' Uhr', 'clock', undoAct(snap, 'Verschiebung'));
+  function orders() {
+    const R = reqs(), Vs = openVs(), sel = V.tk && cust(V.tk) ? V.tk : S.me, min = S.settings.stampMin, H = hereNow();
+    const L = S.orders.slice().sort((a, b) => b.createdAt - a.createdAt).slice(0, 10), RO = rewardOptions().filter((p) => p.active && avail(p.id) > 0);
+    return `<div class="bz-h"><div><h2>Theke</h2><p>Einkauf buchen, Stempel vergeben, Gutscheine einlösen und Challenge-Ergebnisse eintragen.</p></div><span class="bz-flag">Demo · auf diesem Gerät</span></div>
+      <div class="tk-top"><button class="bbtn pri" type="button" data-scan>${ICON.qr}Club-Karte scannen</button><button class="bbtn" type="button" data-thk>${ICON.trophy}Wand-Bildschirm</button><button class="bbtn" type="button" data-report>${ICON.receipt}Tagesabschluss</button></div>
+      ${H.length ? `<div class="tk-here" role="status">${ICON.pin}<span><b>An der Theke eingecheckt:</b> ${H.map((n) => esc(n.txt.replace(/^Kunde an der Theke · /, ''))).join(' · ')}</span></div>` : ''}
+      <div class="bgrid two tk-g">
+        <section class="bcard tk-buy"><h3>Einkauf buchen <small>Stempel ab ${eur(min)} · max. 1 pro Tag</small></h3>
+          <form id="bzBuy" class="tk-f" autocomplete="off" novalidate>
+            <label>Club-Mitglied<select class="b-inp" name="cust">${custOpts(sel)}</select></label>
+            <div class="tk-2"><label>Betrag gesamt<input class="b-inp" name="amt" inputmode="decimal" placeholder="12,50" aria-describedby="bzBuyPv"></label>
+            <label>davon Vape/Pfand<input class="b-inp" name="ex" inputmode="decimal" placeholder="0,00"></label></div>
+            <label class="tk-inv"${sel === S.me ? ' hidden' : ''}><input type="checkbox" name="inv"><span>Erster Einkauf, eingeladen von <b>${esc(meName())}</b> (Demo-Profil) · zählt als verifizierte Einladung</span></label>
+            <p class="tk-pv" id="bzBuyPv" aria-live="polite">Betrag eingeben, z. B. 12,50</p>
+            <button class="bbtn pri tk-go" type="submit">${ICON.check}Einkauf buchen</button>
+            <small class="tk-note">Vape- und Pfand-Anteil zählen nie für Stempel, Kronkorken oder Ruhm.</small>
+          </form></section>
+        <section class="bcard tk-ch"><h3>Challenge-Anfragen <small>${R.length} offen</small></h3>
+          ${R.length ? R.map(({ ch, r }) => `<article class="tk-req"><div class="tk-rh"><span class="tk-e" aria-hidden="true">${ch.e}</span><span class="tk-rt"><b>${esc(ch.n)}</b><small>${esc(kkMeName())} · Stufe ${ch.st} · ${ago(r.t)}</small></span></div>
+            ${ch.rec ? `<label class="tk-rec"><span>Ergebnis für die Rekordliste (optional, Rekord: ${esc(String(wkRecord(ch).v))})</span><input class="b-inp" data-wkrec="${ch.id}" inputmode="decimal" placeholder="z. B. ${esc(String(wkRecord(ch).v))}"></label>` : ''}
+            <div class="oc-a"><button class="bbtn ok" type="button" data-wkres="${ch.id}|1">${ICON.trophy}Gewonnen</button><button class="bbtn" type="button" data-wkres="${ch.id}|0">Nicht geschafft</button></div></article>`).join('')
+            : '<p class="nx-empty">Keine offenen Anfragen. Kundschaft fragt in der App unter „Challenges“ an.</p>'}
+          <p class="tk-note">${ICON.shield}Fair Play: Alter und Allergien vor dem Antreten prüfen. Niemand muss etwas essen oder trinken, Abbrechen ist jederzeit okay.</p></section>
+      </div>
+      <div class="bgrid two">
+        <section class="bcard tk-rw"><h3>Gutscheine einlösen <small>${Vs.length} offen</small></h3>
+          ${Vs.length ? Vs.slice(0, 8).map((v) => { const P = RO.slice().sort((a, b) => (b.id === v.wish) - (a.id === v.wish)); return `<div class="tk-v"><span class="tk-vn"><b>${esc(cName(v.cust))}</b><small>${esc(v.id)}${v.wish && prod(v.wish) ? ' · Wunsch: ' + esc(prod(v.wish).name) : ''}</small></span><label class="sr" for="rd-${esc(v.id)}">Snack für ${esc(cName(v.cust))}</label><select class="b-inp" id="rd-${esc(v.id)}" data-rdsel="${esc(v.id)}">${P.map((p) => `<option value="${p.id}"${p.id === v.wish ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}<option value="">Ohne Auswahl</option></select><button class="bbtn ok" type="button" data-rdv="${esc(v.id)}">Einlösen</button></div>`; }).join('') : '<p class="nx-empty">Keine offenen Gutscheine. Eine volle Stempelkarte erzeugt einen.</p>'}
+          <small class="tk-note">Der Scanner erkennt auch den Gutschein-Code aus der App.</small></section>
+        <section class="bcard tk-last"><h3>Letzte Einkäufe <small>dieser Demo</small></h3>
+          ${L.length ? `<ul class="tk-l">${L.map((o) => `<li><button type="button" class="rowlink" data-od="${o.id}"><code>${esc(o.code)}</code><span>${esc(o.name)}</span><small>${hhm(o.createdAt)}</small>${o.stamp ? `<i class="tk-st" title="Stempel vergeben">${ICON.star}</i>` : '<i></i>'}<b>${eur(o.totals.total)}</b></button></li>`).join('')}</ul>` : '<p class="nx-empty">Noch keine Einkäufe.</p>'}</section>
+      </div>`;
   }
-  async function noShow(id) {
-    const o = order(id); if (!o || !noShowDue(o)) return;
-    const k = await confirmDlg({ title: o.code + ' nicht abgeholt?', html: `<p>Abholzeit war ${hhmm(pickupAt(o))} Uhr (${inMin(pickupAt(o))}). Die Bestellung wird storniert und der reservierte Bestand ist sofort wieder frei. ${esc(o.name)} sieht einen Hinweis (Demo).</p>`, actions: [{ k: 'y', label: 'Als nicht abgeholt markieren', cls: 'btn-p' }, { k: 'n', label: 'Abbrechen', cls: 'btn-g' }] });
+  function buyCalc(f) {
+    const fd = new FormData(f), amt = parseEur(fd.get('amt') || ''), ex0 = String(fd.get('ex') || '').trim(), ex = ex0 ? parseEur(ex0) : 0, cid = String(fd.get('cust') || '');
+    return { cid, amt, ex, inv: !!fd.get('inv'), ok: Number.isFinite(amt) && amt > 0 && Number.isFinite(ex) && ex >= 0 && ex <= amt && !!cust(cid) };
+  }
+  function buyPv(f) {
+    const x = buyCalc(f), out = $('#bzBuyPv'); if (!out) return;
+    const iv = f.querySelector('.tk-inv'); if (iv) iv.hidden = !x.cid || x.cid === S.me;
+    if (!x.ok) { out.innerHTML = Number.isFinite(x.amt) && x.amt > 0 ? '<span class="w">Vape/Pfand muss zwischen 0 und dem Betrag liegen.</span>' : 'Betrag eingeben, z. B. 12,50'; return; }
+    const el = x.amt - x.ex, min = S.settings.stampMin;
+    const st = el < min ? 'kein Stempel (unter ' + eur(min) + ')' : stampedToday(x.cid) ? 'kein Stempel (heute schon gestempelt)' : '<b>+1 Stempel</b>';
+    out.innerHTML = `Zählt: <b>${eur(el)}</b> · ${st}${x.cid === S.me ? ' · Kronkorken und Ruhm fürs Demo-Profil' : ''}`;
+  }
+  function buySubmit(f) {
+    const x = buyCalc(f); if (!x.ok) { buyPv(f); const i = f.elements.amt; if (i) i.focus(); return null; }
+    const snap = JSON.stringify(S), c = cust(x.cid); let r;
+    try { r = bookBuy({ custId: x.cid, amount: x.amt, ex: x.ex, who: 'Theke' }); } catch (e) { bzToast('Buchung nicht möglich.', 'alert'); return null; }
+    if (x.inv && x.cid !== S.me) wkInvite(c.name);
+    V.tk = x.cid; invalidateCust(); commit('orders', 'stock', 'club', 'user'); if (V.page === 'orders') render();
+    bzToast(r.order.code + ' · ' + eur(r.order.totals.total) + (r.stamped ? ' · Stempel vergeben' : ''), 'check', undoAct(snap, 'Buchung'));
+    Scan.handed(r.order, r);
+    return r;
+  }
+  function buyDrawer(o) {
+    const t = o.totals;
+    return `<div class="dl"><div><span>Beleg</span><b>${esc(o.code)}</b></div><div><span>Kunde</span><b>${esc(o.name)}</b></div><div><span>Zeit</span><b>${fmtT(o.createdAt)}</b></div><div><span>Stempel</span><b>${o.stamp ? 'ja' : 'nein'}</b></div></div>
+      <div class="olines">${o.lines.map((l) => `<div><span>${l.qty}× ${esc(l.name)}</span><span>${eur(l.price * l.qty)}</span></div>`).join('')}
+        <div class="m"><span>Zählt für Stempel (ohne Vape/Pfand)</span><span>${eur(t.eligible)}</span></div>${t.dep ? `<div class="m"><span>Pfand</span><span>${eur(t.dep)}</span></div>` : ''}<div class="t"><span>Summe</span><span>${eur(t.total)}</span></div></div>
+      <p class="fine">${o.src === 'seed' ? 'Beispiel-Einkauf.' : 'An der Theke gebucht.'} Demo · auf diesem Gerät.</p>`;
+  }
+  async function rdv(vid) {
+    const v = S.vouchers.find((x) => x.id === vid); if (!v || v.status !== 'available') return;
+    const sel = body().querySelector('[data-rdsel="' + vid + '"]'), item = sel ? sel.value : (v.wish || ''), p = item ? prod(item) : null;
+    const k = await confirmDlg({ title: 'Gutschein einlösen?', html: `<p>${esc(cName(v.cust))} bekommt <b>${p ? esc(p.name) : 'einen Gratis-Snack'}</b> (bis ${eur(S.settings.rewardMax)}). Die Stempelkarte startet danach wieder bei 0.</p>`, actions: [{ k: 'y', label: 'Einlösen', cls: 'btn-k' }, { k: 'n', label: 'Abbrechen', cls: 'btn-g' }] });
     if (k !== 'y') return;
-    const snap = JSON.stringify(S); o.noshow = true; const r = setStatus(id, 'cancelled'); if (!r.ok) return render();
-    const m = msgAdd(o, 'noshow', Date.now()); addLog(o.code + ' · nicht abgeholt'); invalidateCust(); commit('orders', 'stock', 'club'); msgShow(o, m);
-    bzToast(o.code + ' · nicht abgeholt, Bestand frei', 'info', undoAct(snap, 'Markierung'));
+    const snap = JSON.stringify(S), r = redeemVoucher(vid, item || null, 'Theke');
+    if (!r.ok) { bzToast(r.why === 'item' ? 'Dieser Snack ist gerade nicht verfügbar.' : 'Gutschein ist nicht mehr offen.', 'info'); return render(); }
+    invalidateCust(); commit('club', 'stock', 'products', 'user'); render();
+    bzToast('Gutschein eingelöst · ' + cName(v.cust), 'gift', undoAct(snap, 'Einlösung'));
+  }
+  function wkRes(id, won) {
+    const x = reqs().find((q) => q.ch.id === id); if (!x) return;
+    const inp = body().querySelector('[data-wkrec="' + id + '"]'), rv = inp && inp.value.trim() ? parseFloat(inp.value.replace(',', '.')) : NaN;
+    const snap = JSON.stringify(S), r = wkResult(id, won, rv, 'Theke'); if (!r.ok) return render();
+    commit('club', 'user'); render();
+    bzToast(x.ch.n + ' · ' + (won ? 'gewonnen' : 'nicht geschafft') + (r.rec ? ' · neuer Rekord' : ''), won ? 'trophy' : 'info', undoAct(snap, 'Ergebnis'));
+  }
+  /* Gescannter Code (Kamera, Demo oder eingetippt) → was ist das? */
+  function codeInfo(raw) {
+    const s = String(raw || '').trim(), u = s.toUpperCase().replace(/\s+/g, ' '); let m;
+    if ((m = u.match(/^SD CLUB ([A-Z0-9 ]+)$/))) { m[1] = m[1].replace(/ /g, ''); const c = custs().find((x) => String(x.no).toUpperCase().replace(/\s/g, '') === m[1]); return c ? { ok: true, k: 'club', c, msg: '✓ Club-Karte Nr. ' + c.no + ' · ' + c.name } : { ok: false, msg: 'Keine Club-Karte mit der Nummer ' + m[1] + '.' }; }
+    if ((m = u.match(/^SD RW (\S+)$/)) || (m = u.match(/^(RW-[A-Z0-9]+)$/))) { const v = S.vouchers.find((x) => x.id.toUpperCase() === m[1]); return !v ? { ok: false, msg: 'Gutschein ' + m[1] + ' nicht gefunden.' } : v.status !== 'available' ? { ok: false, warn: true, msg: 'Gutschein ' + v.id + ' wurde bereits eingelöst.' } : { ok: true, k: 'rw', v, msg: '✓ Gutschein von ' + cName(v.cust) + ' ist gültig.' }; }
+    if ((m = u.match(/EK-? ?(\d{3,6})/))) { const o = S.orders.find((x) => x.code === 'EK-' + m[1]); return o ? { ok: true, k: 'buy', o, msg: 'Einkauf ' + o.code + ' · ' + o.name + ' · ' + eur(o.totals.total) } : { ok: false, msg: 'Kein Einkauf EK-' + m[1] + '.' }; }
+    if (/^SD HERE/.test(u)) return { ok: false, msg: 'Das ist der Theke-Code zum Selbst-Einchecken für Kunden.' };
+    if (/^SD DEMO|^SD-? ?\d/.test(u)) return { ok: false, warn: true, msg: 'Abholcodes gibt es nicht mehr. Bitte die Club-Karte aus der App zeigen lassen.' };
+    return { ok: false, msg: s ? 'Kein Code von Sömmerda Drinks.' : 'Bitte einen Code eingeben.' };
   }
 
   /* ---------- Prognose & Abwanderung (Formeln in 02b-ai.js) ---------- */
   const daysTxt = (d) => (d === null ? 'über 5 Wochen' : d < 1 ? 'keinen Tag mehr' : 'ca. ' + Math.floor(d) + ' Tag' + (d >= 2 ? 'e' : ''));
   /* Prognose-Hinweise für die Benachrichtigungs-Zentrale: höchstens einer pro Produkt und Tag */
   function fcNotify() { if (!isOpen()) return; let n = 0; reachList().filter((x) => x.f.days <= 3).forEach(({ p, f }) => { const id = 'fc-' + p.id + '-' + todayISO(); if (S.notifs.some((x) => x.id === id)) return; notify('Prognose · ' + p.name + ' reicht ' + daysTxt(f.days), 'Vorschlag: ' + f.order + ' nachbestellen · ' + f.av + ' verfügbar', 'chart', 'fc', id); n++; }); if (n) { save(); chrome(); } }
-  function reachList() { const r = reservedMap(); return products_().filter((p) => p.active).map((p) => ({ p, f: forecast(p.id, Math.max(0, p.stock - (r[p.id] || 0))) })).filter((x) => x.f.perDay > 0 && x.f.days !== null && x.f.days <= 7).sort((a, b) => a.f.days - b.f.days); }
+  function reachList() { return products_().filter((p) => p.active).map((p) => ({ p, f: forecast(p.id, Math.max(0, p.stock)) })).filter((x) => x.f.perDay > 0 && x.f.days !== null && x.f.days <= 7).sort((a, b) => a.f.days - b.f.days); }
   function reach(p, r, short) {
     if (!p.active) return '<span class="rc">—</span>';
     const f = forecast(p.id, Math.max(0, p.stock - (r[p.id] || 0))); if (!(f.perDay > 0)) return '<span class="rc">—</span>';
@@ -454,12 +381,12 @@ const Biz = (() => {
   function pFilter(p, f, r) { const av = Math.max(0, p.stock - (r[p.id] || 0)); return f === 'all' || (f === 'low' && isLow(p, r)) || (f === 'out' && av <= 0 && p.active) || (f === 'off' && !p.active) || (f === 'new' && p.isNew); }
   function stk(p, r) { const av = Math.max(0, p.stock - (r[p.id] || 0)); if (!p.active) return '<span class="stk off">Inaktiv</span>'; if (av <= 0) return '<span class="stk out">Ausverkauft</span>'; if (av <= p.min) return '<span class="stk low">Niedrig</span>'; return '<span class="stk ok">OK</span>'; }
   function products() {
-    const r = reservedMap(), low = lowList();
+    const r = {}, low = lowList();
     const list = products_().filter((p) => pFilter(p, V.pf, r) && (!V.pq || norm(p.name + ' ' + p.sku + ' ' + p.country).includes(norm(V.pq))));
     const sel = V.sel, allSel = list.length > 0 && list.every((p) => sel.has(p.id));
     const qs = (p) => `<span class="qs"><button type="button" data-qs="${p.id}|-1" aria-label="${esc(p.name)}: Bestand minus 1, gedrückt halten minus 10">${ICON.minus}</button><b data-qsv="${p.id}">${p.stock}</b><button type="button" data-qs="${p.id}|1" aria-label="${esc(p.name)}: Bestand plus 1, gedrückt halten plus 10">${ICON.plus}</button></span>`;
-    const tbl = `<div class="tbl-wrap"><table class="tbl ptbl"><thead><tr><th class="sel"><input type="checkbox" data-psel-all aria-label="Alle sichtbaren Produkte auswählen"${allSel ? ' checked' : ''}></th><th></th><th>Produkt</th><th>SKU</th><th>Kategorie</th><th>Herkunft</th><th class="num">Preis</th><th class="num">EK (Bsp.)</th><th class="num">Pfand</th><th class="num">Bestand</th><th class="num">Reserviert</th><th class="num">Verfügbar</th><th class="num">Min.</th><th class="num" title="Prognose: Tage bis der verfügbare Bestand aufgebraucht ist">Reicht ca.</th><th>Status</th></tr></thead><tbody>${list.map((p) => `<tr class="rowlink${p.active ? '' : ' off'}${sel.has(p.id) ? ' on' : ''}" data-pe="${p.id}" tabindex="0"><td class="sel"><input type="checkbox" data-psel="${p.id}" aria-label="${esc(p.name)} auswählen"${sel.has(p.id) ? ' checked' : ''}></td><td>${pimgQ(p)}</td><td><b>${esc(p.name)}</b>${p.isNew ? ' <span class="stk ok" style="background:#EADFFF;color:#5126D8">Neu</span>' : ''}</td><td>${esc(p.sku)}</td><td>${CATL[p.category]}</td><td>${esc(p.country)}</td><td class="num"><button class="qp" type="button" data-qp="${p.id}" aria-label="Preis von ${esc(p.name)} ändern">${eur(p.list)}</button>${p.promo ? `<i class="pr-tag">−${p.promo.pct} %</i>` : ''}</td><td class="num">${eur(p.cost)}</td><td class="num">${eur(p.depositInCents)}</td><td class="num">${qs(p)}</td><td class="num">${r[p.id] || 0}</td><td class="num"><b>${Math.max(0, p.stock - (r[p.id] || 0))}</b></td><td class="num">${p.min}</td><td class="num">${reach(p, r)}</td><td>${stk(p, r)}</td></tr>`).join('')}</tbody></table></div>`;
-    const cards = `<div class="pcards">${list.map((p) => `<div class="pcard pq">${pimgQ(p)}<button class="pq-o" type="button" data-pe="${p.id}"><span style="min-width:0"><b>${esc(p.name)}</b><small>${esc(p.sku)} · ${eur(p.list)}${p.promo ? ` <i class="pr-tag">−${p.promo.pct} %</i>` : ''} · ${stk(p, r)}</small><small>reserviert ${r[p.id] || 0} · verfügbar ${Math.max(0, p.stock - (r[p.id] || 0))} · Min. ${p.min} · ${reach(p, r, true)}</small></span></button><span class="r">${qs(p)}<small>Bestand</small></span></div>`).join('')}</div>`;
+    const tbl = `<div class="tbl-wrap"><table class="tbl ptbl"><thead><tr><th class="sel"><input type="checkbox" data-psel-all aria-label="Alle sichtbaren Produkte auswählen"${allSel ? ' checked' : ''}></th><th></th><th>Produkt</th><th>SKU</th><th>Kategorie</th><th>Herkunft</th><th class="num">Preis</th><th class="num">EK (Bsp.)</th><th class="num">Pfand</th><th class="num">Bestand</th><th class="num">Verfügbar</th><th class="num">Min.</th><th class="num" title="Prognose: Tage bis der verfügbare Bestand aufgebraucht ist">Reicht ca.</th><th>Status</th></tr></thead><tbody>${list.map((p) => `<tr class="rowlink${p.active ? '' : ' off'}${sel.has(p.id) ? ' on' : ''}" data-pe="${p.id}" tabindex="0"><td class="sel"><input type="checkbox" data-psel="${p.id}" aria-label="${esc(p.name)} auswählen"${sel.has(p.id) ? ' checked' : ''}></td><td>${pimgQ(p)}</td><td><b>${esc(p.name)}</b>${p.isNew ? ' <span class="stk ok" style="background:#EADFFF;color:#5126D8">Neu</span>' : ''}</td><td>${esc(p.sku)}</td><td>${CATL[p.category]}</td><td>${esc(p.country)}</td><td class="num"><button class="qp" type="button" data-qp="${p.id}" aria-label="Preis von ${esc(p.name)} ändern">${eur(p.list)}</button>${p.promo ? `<i class="pr-tag">−${p.promo.pct} %</i>` : ''}</td><td class="num">${eur(p.cost)}</td><td class="num">${eur(p.depositInCents)}</td><td class="num">${qs(p)}</td><td class="num"><b>${Math.max(0, p.stock - (r[p.id] || 0))}</b></td><td class="num">${p.min}</td><td class="num">${reach(p, r)}</td><td>${stk(p, r)}</td></tr>`).join('')}</tbody></table></div>`;
+    const cards = `<div class="pcards">${list.map((p) => `<div class="pcard pq">${pimgQ(p)}<button class="pq-o" type="button" data-pe="${p.id}"><span style="min-width:0"><b>${esc(p.name)}</b><small>${esc(p.sku)} · ${eur(p.list)}${p.promo ? ` <i class="pr-tag">−${p.promo.pct} %</i>` : ''} · ${stk(p, r)}</small><small>verfügbar ${Math.max(0, p.stock)} · Min. ${p.min} · ${reach(p, r, true)}</small></span></button><span class="r">${qs(p)}<small>Bestand</small></span></div>`).join('')}</div>`;
     const bulk = sel.size ? `<div class="bulk" role="region" aria-label="Mehrfachauswahl"><b>${sel.size} ausgewählt</b><form id="bzBulk" class="bulk-f"><label class="sr" for="bzBv">Preisänderung</label><input class="b-inp" id="bzBv" name="v" placeholder="z. B. −10" inputmode="decimal" autocomplete="off"><select class="b-inp" name="u" aria-label="Einheit"><option value="pct">%</option><option value="eur">€</option></select><button class="bbtn pri" type="submit">Preise ändern</button></form><button class="bbtn" type="button" data-bulk="on">Aktivieren</button><button class="bbtn" type="button" data-bulk="off">Deaktivieren</button><button class="bbtn" type="button" data-bulk="new">Als „Neu“</button><button class="bbtn" type="button" data-bulk="clear">Auswahl aufheben</button></div>` : '';
     return `<div class="bz-h"><div><h2>Produkte &amp; Lager</h2><p>${mq('(min-width: 900px)') ? 'Preis antippen zum Ändern, Bestand mit − und + (gedrückt halten: Zehnerschritte), mehrere Produkte per Häkchen.' : 'Bestand mit − und + (gedrückt halten: Zehnerschritte). Für Preis, Foto und Details das Produkt antippen.'} Jede Änderung lässt sich rückgängig machen.</p></div><button class="bbtn pri" type="button" data-padd>${ICON.plus}Produkt hinzufügen</button></div>
       ${BizX.promoCard()}
@@ -483,11 +410,11 @@ const Biz = (() => {
     return q;
   }
   function prodDrawer(p) {
-    const r = reserved(p.id), av = Math.max(0, p.stock - r), st = prodStats(p.id), m = p.list - p.cost, mg = marg(p.list, p.cost), L = S.plog[p.id] || [];
-    return `<div class="pe-top"><label class="pv pv-drop" title="Foto ändern: antippen oder Bild hierher ziehen" data-pdrop="${p.id}"><span id="bzPv" aria-live="polite">${pvHTML(p)}</span><span class="pv-cam">${ICON.camera}${p.img ? 'Foto ändern' : 'Foto hinzufügen'}</span><input type="file" accept="image/jpeg,image/png,image/webp" data-pimg="${p.id}" class="sr" tabindex="-1" aria-hidden="true"></label><div class="pe-img"><b>${esc(p.name)}</b><small>${esc(p.sku)} · ${CATL[p.category]} · ${esc(p.country)}</small>${stk(p, reservedMap())}
+    const r = 0, av = Math.max(0, p.stock), st = prodStats(p.id), m = p.list - p.cost, mg = marg(p.list, p.cost), L = S.plog[p.id] || [];
+    return `<div class="pe-top"><label class="pv pv-drop" title="Foto ändern: antippen oder Bild hierher ziehen" data-pdrop="${p.id}"><span id="bzPv" aria-live="polite">${pvHTML(p)}</span><span class="pv-cam">${ICON.camera}${p.img ? 'Foto ändern' : 'Foto hinzufügen'}</span><input type="file" accept="image/jpeg,image/png,image/webp" data-pimg="${p.id}" class="sr" tabindex="-1" aria-hidden="true"></label><div class="pe-img"><b>${esc(p.name)}</b><small>${esc(p.sku)} · ${CATL[p.category]} · ${esc(p.country)}</small>${stk(p, {})}
         <div class="pe-ib"><label class="bbtn">${ICON.camera}${p.img ? 'Foto ersetzen' : 'Foto hochladen'}<input type="file" accept="image/jpeg,image/png,image/webp" data-pimg="${p.id}" class="sr"></label>${p.img ? `<button class="bbtn warn" type="button" data-pimg-del="${p.id}">Foto entfernen</button>` : ''}</div>
         <small>Bild antippen, hierher ziehen oder den Knopf nutzen. Das Foto wird auf diesem Gerät auf 400 × 500 px verkleinert und lokal gespeichert.</small></div></div>
-      <div class="dl"><div><span>Bestand</span><b>${p.stock}</b></div><div><span>Reserviert</span><b>${r}</b></div><div><span>Verfügbar</span><b>${av}</b></div><div><span>Mindestbestand</span><b>${p.min}</b></div></div>
+      <div class="dl"><div><span>Bestand</span><b>${p.stock}</b></div><div><span>Verfügbar</span><b>${av}</b></div><div><span>Mindestbestand</span><b>${p.min}</b></div></div>
       ${fcCard(p, av)}
       <div class="bcard" style="background:#F7F5F9;border:0"><h3 style="margin-bottom:8px">Letzte 30 Tage <small>Demodaten</small></h3><div class="dl" style="grid-template-columns:repeat(3,1fr)"><div style="background:#fff"><span>Verkauft</span><b>${st.q}×</b></div><div style="background:#fff"><span>Umsatz</span><b>${eur(st.rev)}</b></div><div style="background:#fff"><span>Marge (geschätzt)</span><b>${eur(m * st.q)}</b></div></div><p style="font-size:.76rem;color:var(--b-mut);margin-top:6px">Marge = (Preis − Beispiel-Einkaufspreis) × Menge · Schätzung, keine Buchhaltung.</p></div>
       <form class="bform" id="bzPForm" data-id="${p.id}" novalidate>
@@ -608,7 +535,7 @@ const Biz = (() => {
     setProd(id, Object.assign({ name, priceInCents: pr, cost, min, stock, isNew: !!fd.get('isNew'), active: !!fd.get('active') }, dr.color !== p.color || dr.illustration.motif !== (p.illustration || {}).motif ? { color: dr.color, illustration: dr.illustration } : {}));
     if (ch.length) plog(id, ch.join(' · '));
     addLog(p.name + ': ' + (ch.join(' · ') || 'gespeichert'));
-    if (stock < reserved(id)) bzToast('Achtung: Bestand liegt unter den Reservierungen.', 'alert', undoAct(snap)); else bzToast(name + ' gespeichert.', 'check', undoAct(snap));
+    bzToast(name + ' gespeichert.', 'check', undoAct(snap));
     if (stock !== p.stock) checkLow([id]);
     commit('stock', 'products');
   }
@@ -651,26 +578,22 @@ const Biz = (() => {
       <div class="bz-bar"><label class="sr" for="bzCq">Mitglieder suchen</label><input class="b-inp" id="bzCq" type="search" placeholder="Name oder Kundennummer" value="${esc(V.cq)}"></div>
       <div class="ftabs" role="group" aria-label="Mitglieder filtern"><button type="button" data-cfl="all" aria-pressed="${V.cf !== 'risk'}">Alle<span>${cs.length}</span></button><button type="button" data-cfl="risk" aria-pressed="${V.cf === 'risk'}">Abwanderungs-Risiko<span>${risk.size}</span></button></div>
       ${V.cf === 'risk' ? `<p class="bz-note">${ICON.info}Regel: seit dem letzten Besuch mindestens ${String(AI.churnK).replace('.', ',')}× so lange wie der persönliche übliche Abstand und mindestens 7 Tage. Erst ab 3 Besuchen.</p>` : ''}
-      <div class="pcards">${list.slice(0, V.cn).map((c) => `<button class="pcard" type="button" data-cu="${c.id}"><span class="art" style="display:grid;place-items:center;border-radius:12px;background:${c.gen ? '#F1EDF5' : '#1C1622'};color:${c.gen ? '#1C1622' : '#FFDC45'};font-weight:800;font-size:1.2rem;height:44px">${esc(c.name[0])}</span><span style="min-width:0"><b>${esc(c.name)}${c.id === S.me ? ' · Demo-Profil' : ''}</b><small>Nr. ${esc(c.no)} · ${c.gen ? 'Beispielmitglied' : 'Präsentationskunde'}</small>${(() => { const nx = msgNext(c.id); return nx ? `<small class="nx">${ICON.bell}${MSG[nx.m.k].l} · ${esc(nx.o.code)} · ${hhmm(nx.m.due)}</small>` : ''; })()}${risk.has(c.id) ? `<small class="rk">${ICON.alert}Risiko · ${risk.get(c.id).since} T nicht da</small>` : ''}</span><span class="r"><b>${c.stamps}/${req}</b><span class="stk ${c.stamps >= req ? 'ok' : 'off'}">${c.stamps >= req ? 'Prämie bereit' : 'Stempel'}</span></span></button>`).join('')}</div>
+      <div class="pcards">${list.slice(0, V.cn).map((c) => `<button class="pcard" type="button" data-cu="${c.id}"><span class="art" style="display:grid;place-items:center;border-radius:12px;background:${c.gen ? '#F1EDF5' : '#1C1622'};color:${c.gen ? '#1C1622' : '#FFDC45'};font-weight:800;font-size:1.2rem;height:44px">${esc(c.name[0])}</span><span style="min-width:0"><b>${esc(c.name)}${c.id === S.me ? ' · Demo-Profil' : ''}</b><small>Nr. ${esc(c.no)} · ${c.gen ? 'Beispielmitglied' : 'Präsentationskunde'}</small>${risk.has(c.id) ? `<small class="rk">${ICON.alert}Risiko · ${risk.get(c.id).since} T nicht da</small>` : ''}</span><span class="r"><b>${c.stamps}/${req}</b><span class="stk ${c.stamps >= req ? 'ok' : 'off'}">${c.stamps >= req ? 'Prämie bereit' : 'Stempel'}</span></span></button>`).join('')}</div>
       ${list.length ? '' : '<div class="bcard" style="text-align:center;color:var(--b-mut)">Niemand in diesem Filter.</div>'}${list.length > V.cn ? `<button class="bbtn" type="button" data-cmore>Weitere ${Math.min(40, list.length - V.cn)} von ${list.length - V.cn} anzeigen</button>` : ''}
       <section class="bcard"><h3>Änderungsprotokoll <small>lokal</small></h3><ul class="log">${S.log.slice(0, 8).map((l) => `<li><b>${fmtT(l.t)}</b> · ${esc(l.txt)}</li>`).join('') || '<li>Noch keine Einträge.</li>'}</ul></section>`;
   }
   function custDrawer(c) {
-    const st = custStats(c), req = S.settings.stampsReq, nx = msgNext(c.id), on = chanOn(c.id), H = msgHist(c.id, 6), op = S.orders.some((o) => o.cust === c.id && OPEN.includes(o.status));
-    const ntc = `<div class="bcard ntc"><h3>Benachrichtigungen <small>Demo · auf diesem Gerät</small></h3>
-      <div class="ntc-n${nx ? ' on' : ''}"><i>${nx ? ICON.clock : ICON.bell}</i><span><small>Nächste Benachrichtigung</small><b>${nx ? MSG[nx.m.k].l + ' zu ' + esc(nx.o.code) + ' · ' + dayWord(nx.m.due) + ' ' + hhmm(nx.m.due) : 'Keine geplant'}</b><small>${nx ? '<time data-cd="' + nx.m.due + '">' + inMin(nx.m.due) + '</time>' : op ? 'Wird bei „Abholbereit“ geplant' : 'Keine offene Abholung'}</small></span></div>
-      <div class="ntc-t"><span><b>Abhol-Hinweise</b><small>${c.id === S.me ? 'Stellt die Person selbst im Profil ein' : on ? 'An: Hinweise erscheinen in der App' : 'Aus: es wird nichts angezeigt'}</small></span><button class="tgl" type="button" role="switch" data-cmute="${c.id}" aria-checked="${on}" aria-label="Abhol-Hinweise für ${esc(c.name)}"${c.id === S.me ? ' disabled' : ''}></button></div>
-      <ul class="log">${H.map(({ o, m }) => `<li><b>${fmtT(m.at)}</b> · ${MSG[m.k].l} · ${esc(o.code)}${m.st === 'off' ? ' · nicht angezeigt (Hinweise aus)' : ''}</li>`).join('') || '<li>Noch keine Mitteilungen.</li>'}</ul></div>`;
+    const st = custStats(c), req = S.settings.stampsReq, ntc = '';
     const ch = churnOf(c), wb = S.wb[c.id], wbOn = wb && Date.now() - wb < 14 * DAY;
     const chc = ch ? `<div class="bcard churn${ch.risk ? ' on' : ''}"><h3>${ch.risk ? 'Abwanderungs-Risiko' : 'Besuchsrhythmus'} <small>Regel, lokal berechnet</small></h3>
       <p>${ch.risk ? `War <b>${ch.since} Tage</b> nicht da, kommt sonst etwa alle <b>${ch.med} Tage</b> (${ch.visits} Besuche).` : `Kommt etwa alle ${ch.med} Tage, zuletzt vor ${ch.since === 0 ? 'weniger als einem Tag' : ch.since + ' Tag' + (ch.since === 1 ? '' : 'en')} (${ch.visits} Besuche).`}</p>
       ${ch.risk ? (wbOn ? `<p class="wb-d">${ICON.check}Rückhol-Bonus am ${new Date(wb).toLocaleDateString('de-DE')} angeboten.</p>` : `<button class="bbtn ok" type="button" data-winback="${c.id}">${ICON.gift}Rückhol-Bonus anbieten</button><small>${c.id === S.me ? 'Demo-Profil: +50 Kronkorken werden direkt gutgeschrieben.' : 'Demo: wird nur protokolliert, es wird nichts gesendet.'}</small>`) : ''}</div>` : '';
     return `${chc}${ntc}<div class="dl"><div><span>Kundennummer</span><b>${esc(c.no)}</b></div><div><span>Mitglied seit</span><b>${new Date(dayStart(c.joined || 0)).toLocaleDateString('de-DE', { timeZone: 'UTC', month: 'short', year: 'numeric' })}</b></div><div><span>Besuche</span><b>${st.visits}</b></div><div><span>Ø Warenkorb</span><b>${eur(st.avg)}</b></div><div><span>Letzter Besuch</span><b>${st.last ? new Date(st.last).toLocaleDateString('de-DE') : '—'}</b></div><div><span>Prämien eingelöst</span><b>${c.rewards || 0}</b></div></div>
       <div class="bcard" style="background:#F7F5F9;border:0"><h3>Stempelkarte <small>${c.stamps}/${req}</small></h3><div style="display:flex;gap:6px;margin-bottom:12px">${Array.from({ length: req }, (_, i) => `<i style="flex:1;height:10px;border-radius:5px;background:${i < c.stamps ? '#6236E8' : '#E2DCE8'}"></i>`).join('')}</div>
-        <div class="oc-a"><button class="bbtn" type="button" data-cst="${c.id}|-1"${c.stamps <= 0 ? ' disabled' : ''}>${ICON.minus}Stempel</button><button class="bbtn" type="button" data-cst="${c.id}|1"${c.stamps >= req ? ' disabled' : ''}>${ICON.plus}Stempel</button><button class="bbtn ok" type="button" data-crd="${c.id}"${c.stamps >= req ? '' : ' disabled'}>${ICON.gift}Prämie einlösen</button></div>
+        <div class="oc-a"><button class="bbtn" type="button" data-cst="${c.id}|-1"${c.stamps <= 0 ? ' disabled' : ''}>${ICON.minus}Stempel</button><button class="bbtn" type="button" data-cst="${c.id}|1"${c.stamps >= req ? ' disabled' : ''}>${ICON.plus}Stempel</button><button class="bbtn ok" type="button" data-crd="${c.id}"${c.stamps >= req ? '' : ' disabled'}>${ICON.gift}Prämie einlösen</button><button class="bbtn pri" type="button" data-tk-for="${c.id}">${ICON.receipt}Einkauf buchen</button></div>
         <p style="font-size:.76rem;color:var(--b-mut);margin-top:8px">Manuelle Änderungen werden bestätigt und im lokalen Protokoll vermerkt.</p></div>
       <div><b style="font-size:.84rem">Lieblingsprodukte</b><div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap">${st.favs.map((id) => { const p = prod(id) || base(id); return p ? `<span class="stk off" style="background:#F1EDF5;color:#1C1622">${esc(p.name)}</span>` : ''; }).join('') || '<span style="color:var(--b-mut);font-size:.84rem">Noch keine Daten.</span>'}</div></div>
-      <div><b style="font-size:.84rem">Verlauf</b><ul class="log" style="margin-top:6px">${st.hs.slice(0, 8).map((o) => `<li><b>${new Date(o.t).toLocaleDateString('de-DE')}</b> · ${eur(o.total)}${o.live ? ' · ' + esc(o.code) + ' (' + STATUS[o.status] + ')' : ''}</li>`).join('') || '<li>Keine Besuche.</li>'}</ul></div>
+      <div><b style="font-size:.84rem">Verlauf</b><ul class="log" style="margin-top:6px">${st.hs.slice(0, 8).map((o) => `<li><b>${new Date(o.t).toLocaleDateString('de-DE')}</b> · ${eur(o.total)}${o.live ? ' · ' + esc(o.code) : ''}</li>`).join('') || '<li>Keine Besuche.</li>'}</ul></div>
       ${(c.log || []).length ? `<div><b style="font-size:.84rem">Protokoll</b><ul class="log" style="margin-top:6px">${c.log.slice(0, 6).map((l) => `<li><b>${fmtT(l.t)}</b> · ${esc(l.txt)}</li>`).join('')}</ul></div>` : ''}`;
   }
   async function adjStamp(id, d) {
@@ -680,7 +603,7 @@ const Biz = (() => {
     if (k !== 'y') return;
     const ref = custRef(id); const before = ref.stamps; ref.stamps = nv; logCust(id, 'Stempel manuell ' + (d > 0 ? '+1' : '−1') + ' → ' + nv + '/' + req);
     if (before < req && nv >= req) issueVoucher(id, 'adj-' + Date.now().toString(36));
-    if (before >= req && nv < req) { const v = openVoucher(id); if (v) { S.vouchers = S.vouchers.filter((x) => x !== v); if (id === S.me) S.reward = null; logCust(id, 'Offener Gutschein ' + v.id + ' zurückgezogen'); } }
+    if (before >= req && nv < req) { const v = openVoucher(id); if (v) { S.vouchers = S.vouchers.filter((x) => x !== v); logCust(id, 'Offener Gutschein ' + v.id + ' zurückgezogen'); } }
     invalidateCust(); commit('club'); bzToast(c.name + ': ' + nv + '/' + req + ' Stempel');
   }
   async function redeem(id) {
@@ -689,8 +612,7 @@ const Biz = (() => {
     if (k !== 'y') return;
     const ref = custRef(id); if (ref.stamps < S.settings.stampsReq) return; ref.stamps = 0; ref.rewards = (ref.rewards || 0) + 1;
     const v = openVoucher(id); if (v) { v.status = 'redeemed'; v.redeemedAt = Date.now(); v.instore = true; }
-    if (id === S.me && S.reward) S.reward = null;
-    logCust(id, 'Prämie im Laden eingelöst'); invalidateCust(); commit('club', 'cart'); bzToast('Prämie für ' + c.name + ' eingelöst.', 'gift');
+    logCust(id, 'Prämie im Laden eingelöst'); invalidateCust(); commit('club'); bzToast('Prämie für ' + c.name + ' eingelöst.', 'gift');
   }
   function winback(id) {
     const c = cust(id); if (!c) return; const snap = JSON.stringify(S); S.wb[id] = Date.now();
@@ -706,12 +628,11 @@ const Biz = (() => {
   function settings() {
     const s = V.draft || S.settings, d = defaultSettings();
     const f = (n, l, v, a = '') => `<label>${l}<input class="b-inp" name="${n}" value="${esc(v)}" ${a}></label>`;
-    return `<div class="bz-h"><div><h2>Einstellungen</h2><p>Neue Warenkörbe nutzen die neuen Werte sofort. Bestehende Reservierungen behalten ihre Preise.</p></div></div>
+    return `<div class="bz-h"><div><h2>Einstellungen</h2><p>Änderungen gelten sofort für neue Einkäufe an der Theke.</p></div></div>
       <form id="bzSet" novalidate style="display:grid;gap:14px">
         <section class="bcard"><h3>Geschäft</h3><div class="bform">${f('name', 'Name', s.name, 'maxlength="40" class="b-inp full"')}${f('address', 'Adresse', s.address, 'maxlength="80"')}<label class="full">Öffnungszeiten (Beispiel)<input class="b-inp" name="hours" value="${esc(s.hours)}" maxlength="60"></label></div></section>
-        <section class="bcard"><h3>Abholung</h3><div class="bform"><label>Abholung ab<input class="b-inp" type="time" name="open" value="${hm(s.open)}" step="1800"></label><label>Abholung bis<input class="b-inp" type="time" name="close" value="${hm(s.close)}" step="1800"></label>${f('prep', 'Vorbereitungszeit (Min.)', s.prep, 'inputmode="numeric"')}</div></section>
-        <section class="bcard"><h3>Abholrabatt</h3><div class="bform">${f('pct', 'Rabatt (%)', s.pct, 'inputmode="numeric"')}${f('threshold', 'ab Warenwert (€)', eurIn(s.threshold), 'inputmode="decimal"')}</div><p style="font-size:.78rem;color:var(--b-mut);margin-top:8px">Pfand wird nie rabattiert. Kein Doppelrabatt. Standard: ${d.pct} % ab ${eur(d.threshold)}.</p></section>
-        <section class="bcard"><h3>Tagesziele</h3><div class="bform">${f('goalRev', 'Umsatzziel pro Tag (€)', eurIn(s.goalRev), 'inputmode="decimal"')}${f('goalPick', 'Abholungen pro Tag', s.goalPick, 'inputmode="numeric"')}</div></section>
+        <section class="bcard"><h3>Theke</h3><div class="bform"><label>Geöffnet ab (Beispiel)<input class="b-inp" type="time" name="open" value="${hm(s.open)}" step="1800"></label><label>Geöffnet bis (Beispiel)<input class="b-inp" type="time" name="close" value="${hm(s.close)}" step="1800"></label></div></section>
+        <section class="bcard"><h3>Tagesziele</h3><div class="bform">${f('goalRev', 'Umsatzziel pro Tag (€)', eurIn(s.goalRev), 'inputmode="decimal"')}${f('goalPick', 'Einkäufe pro Tag', s.goalPick, 'inputmode="numeric"')}</div></section>
         <section class="bcard"><h3>Club</h3><div class="bform">${f('stampMin', 'Stempel ab Warenwert (€)', eurIn(s.stampMin), 'inputmode="decimal"')}${f('stampsReq', 'Stempel bis Prämie', s.stampsReq, 'inputmode="numeric"')}${f('rewardMax', 'Prämie bis Warenwert (€)', eurIn(s.rewardMax), 'inputmode="decimal"')}</div></section>
         <p id="bzSErr" role="alert" style="color:var(--b-acc2);font-weight:700;font-size:.88rem"></p>
         <div class="oc-a"><button class="bbtn pri" type="submit">${ICON.save}Speichern</button><button class="bbtn" type="button" data-sdiscard>Verwerfen</button><button class="bbtn warn" type="button" data-reset>Demo zurücksetzen</button></div>
@@ -719,22 +640,18 @@ const Biz = (() => {
   }
   function saveSettings(f) {
     const fd = new FormData(f), err = $('#bzSErr'), t = (v) => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(v)); return m ? +m[1] * 60 + +m[2] : NaN; };
-    const n = { name: String(fd.get('name')).trim(), address: String(fd.get('address')).trim(), hours: String(fd.get('hours')).trim(), open: t(fd.get('open')), close: t(fd.get('close')), prep: int(fd.get('prep'), -1), pct: int(fd.get('pct'), -1), threshold: parseEur(fd.get('threshold')), stampMin: parseEur(fd.get('stampMin')), stampsReq: int(fd.get('stampsReq'), -1), rewardMax: parseEur(fd.get('rewardMax')), goalRev: parseEur(fd.get('goalRev')), goalPick: int(fd.get('goalPick'), -1) };
+    const n = { name: String(fd.get('name')).trim(), address: String(fd.get('address')).trim(), hours: String(fd.get('hours')).trim(), open: t(fd.get('open')), close: t(fd.get('close')), stampMin: parseEur(fd.get('stampMin')), stampsReq: int(fd.get('stampsReq'), -1), rewardMax: parseEur(fd.get('rewardMax')), goalRev: parseEur(fd.get('goalRev')), goalPick: int(fd.get('goalPick'), -1) };
     if (n.name.length < 2 || n.address.length < 5) return (err.textContent = 'Name und Adresse ausfüllen.');
-    if (!(n.open >= 0) || !(n.close > n.open)) return (err.textContent = 'Abholzeit „bis“ muss nach „ab“ liegen.');
-    if (n.prep < 0 || n.prep > 240) return (err.textContent = 'Vorbereitungszeit: 0–240 Minuten.');
-    if (n.pct < 0 || n.pct > 50) return (err.textContent = 'Rabatt: 0–50 %.');
-    if (!(n.threshold >= 0)) return (err.textContent = 'Rabattschwelle als Betrag angeben, z. B. 15,00.');
+    if (!(n.open >= 0) || !(n.close > n.open)) return (err.textContent = 'Öffnungszeit „bis“ muss nach „ab“ liegen.');
     if (!(n.stampMin >= 0)) return (err.textContent = 'Stempelschwelle als Betrag angeben.');
     if (n.stampsReq < 2 || n.stampsReq > 12) return (err.textContent = 'Stempel bis Prämie: 2–12.');
     if (!(n.rewardMax >= 0)) return (err.textContent = 'Prämienwert als Betrag angeben.');
-    if (!(n.goalRev >= 1000 && n.goalRev <= 1000000) || n.goalPick < 1 || n.goalPick > 500) return (err.textContent = 'Tagesziele: Umsatz 10–10.000 €, Abholungen 1–500.');
+    if (!(n.goalRev >= 1000 && n.goalRev <= 1000000) || n.goalPick < 1 || n.goalPick > 500) return (err.textContent = 'Tagesziele: Umsatz 10–10.000 €, Einkäufe 1–500.');
     const ch = Object.keys(n).filter((k) => n[k] !== S.settings[k]);
     S.settings = Object.assign({}, S.settings, n); V.draft = null;
     S.cust.forEach((c) => { c.stamps = Math.min(c.stamps, n.stampsReq); });
-    if (S.reward && !rewardState().full) S.reward = null;
     addLog('Einstellungen geändert: ' + (ch.join(', ') || 'keine Änderung'));
-    invalidateCust(); commit('settings', 'cart', 'club', 'products'); bzToast('Einstellungen gespeichert.');
+    invalidateCust(); commit('settings', 'club', 'products'); bzToast('Einstellungen gespeichert.');
   }
 
   /* ---------- Befehlszeile (Strg+K oder /): Regel-Parser aus 02b-ai.js, Vorschau vor jeder Änderung ---------- */
@@ -754,33 +671,18 @@ const Biz = (() => {
     if (silent) return; const r = cmdRet; cmdRet = null; (r && r.isConnected && r !== document.body ? r : $('#bzCmdB')).focus({ preventScroll: true });
   }
   function cmdUpd() { const v = cmdIn().value; cmdArm = null; cmdR = v.trim() ? parseCmd(v, products_()) : { k: 'none' }; cmdDraw(); }
-  const cmdOrd = (code) => S.orders.find((o) => o.code === code);
   const no = (t) => ({ ok: false, ic: 'info', t });
   function cmdPlan(r) {
     const N = (p) => '<b>' + esc(p.name) + '</b>';
     if (r.k === 'err') return no(esc(r.msg));
     if (r.k === 'go') return { ok: true, ic: 'chevR', t: 'Öffnen: <b>' + TITLES[r.page] + '</b>', run: () => go(r.page) };
     if (r.k === 'report') return { ok: true, ic: 'receipt', t: 'Öffnen: <b>Tagesabschluss</b> von heute', sub: 'Drucken und CSV-Export auf der Seite.', run: () => { V.rd = 0; go('report'); } };
-    if (r.k === 'theke') return { ok: true, ic: 'store', t: '<b>Theke-Modus</b> starten', sub: 'Vollbild mit den nächsten Abholungen · Esc beendet.', run: () => BizX.thk(true) };
+    if (r.k === 'theke') return { ok: true, ic: 'store', t: '<b>Wand-Bildschirm</b> starten', sub: 'Vollbild mit der Bestenliste der Krieger · Esc beendet.', run: () => BizX.thk(true) };
     if (r.k === 'scan') return { ok: true, ic: 'camera', t: '<b>Scanner</b> öffnen', sub: 'Kamera, wo der Browser es kann · sonst Code eintippen.', run: () => BizX.scan() };
     if (r.k === 'promo') {
       const p = r.p, x = { pid: p.id, pct: r.pct, from: todayISO(), to: r.to }, e = BizX.promoErr(x, p); if (e) return no(e);
       const sp = salePrice(p.list, x.pct), m1 = marg(sp, p.cost);
       return { ok: true, ic: 'tag', t: 'Aktion ' + N(p) + ' <b>−' + x.pct + ' %</b>: ' + eur(p.list) + ' → <b>' + eur(sp) + '</b> · heute bis ' + BizX.fmtD(x.to), sub: 'Marge ' + pct(marg(p.list, p.cost)) + ' → ' + pct(m1) + ' · Banner in der Kunden-App', warn: m1 < .15 ? 'Marge in der Aktion unter 15 %. Zum Bestätigen nochmal Enter oder „Ausführen“.' : '', run: () => BizX.addPromo(x) };
-    }
-    if (r.k === 'status' || r.k === 'remind' || r.k === 'shift') {
-      const o = cmdOrd(r.code); if (!o) return no('Keine Bestellung ' + esc(r.code) + ' gefunden.');
-      const who = '<b>' + esc(o.code) + '</b> · ' + esc(o.name);
-      if (r.k === 'status') {
-        if (o.status === r.s) return no(who + ' ist schon „' + STATUS[r.s] + '“.');
-        const nx = NEXT[o.status] || []; if (!nx.includes(r.s)) return no(nx.length ? who + ': von „' + STATUS[o.status] + '“ geht es nur zu ' + nx.map((x) => '„' + STATUS[x] + '“').join(' oder ') + '.' : who + ' ist schon „' + STATUS[o.status] + '“. Da lässt sich nichts mehr ändern.');
-        return { ok: true, ic: 'check', t: who + ': „' + STATUS[o.status] + '“ → <b>„' + STATUS[r.s] + '“</b>', sub: r.s === 'cancelled' || (r.s === 'done' && o.adult) ? 'Danach folgt eine Rückfrage.' : '', run: () => status(o.id, r.s) };
-      }
-      if (r.k === 'remind') return o.status === 'ready' ? { ok: true, ic: 'bell', t: who + ': Erinnerung <b>jetzt</b> anzeigen', sub: 'Demo · es wird nichts gesendet.', run: () => remindNow(o.id) } : no(who + ' ist nicht abholbereit. Erinnern geht erst bei „Abholbereit“.');
-      if (!OPEN.includes(o.status)) return no(who + ' ist bereits abgeschlossen.');
-      const [h, m] = String(o.pickup.time).split(':').map(Number), nm = h * 60 + m + 15;
-      if (!(nm <= S.settings.close)) return no(who + ': später als ' + o.pickup.time + ' Uhr geht nicht (Ladenschluss ' + hm(S.settings.close) + ').');
-      return { ok: true, ic: 'clock', t: who + ': Abholzeit ' + esc(o.pickup.time) + ' → <b>' + hm(nm) + ' Uhr</b>', run: () => shiftPickup(o.id) };
     }
     if (r.k === 'price' || r.k === 'pricePct') {
       const p = r.p, nv = r.k === 'price' ? r.cents : Math.round(p.list * (1 + r.pct / 100));
@@ -792,7 +694,7 @@ const Biz = (() => {
     if (r.k === 'stockRel' || r.k === 'stockAbs') {
       const p = r.p, nv = clamp(r.k === 'stockRel' ? p.stock + r.d : r.v, 0, 9999);
       if (nv === p.stock) return no(N(p) + ': Bestand ist schon ' + nv + '.');
-      return { ok: true, ic: 'box', t: 'Bestand von ' + N(p) + ': ' + p.stock + ' → <b>' + nv + '</b>', sub: 'Verfügbar danach ' + Math.max(0, nv - reserved(p.id)) + ' (reserviert ' + reserved(p.id) + ')', run: () => cmdSet(p.id, { stock: nv }, 'Bestand ' + p.stock + ' → ' + nv, 'Bestand') };
+      return { ok: true, ic: 'box', t: 'Bestand von ' + N(p) + ': ' + p.stock + ' → <b>' + nv + '</b>', run: () => cmdSet(p.id, { stock: nv }, 'Bestand ' + p.stock + ' → ' + nv, 'Bestand') };
     }
     if (r.k === 'active') {
       const p = r.p; if (p.active === r.on) return no(N(p) + ' ist schon ' + (r.on ? 'aktiv' : 'ausgeblendet') + '.');
@@ -806,11 +708,8 @@ const Biz = (() => {
     commit('products', 'stock'); bzToast(p.name + ' · ' + txt, 'check', undoAct(snap, what));
   }
   function cmdEx() {
-    const o = S.orders.find((x) => x.status === 'preparing') || S.orders.find((x) => x.status === 'new') || S.orders.find((x) => x.status === 'accepted');
-    const rl = reachList()[0], P = products_().filter((p) => p.active && !p.adult);
-    const verb = o && { preparing: 'bereit', new: 'annehmen', accepted: 'vorbereiten' }[o.status];
-    const pp = P.find((p) => !p.promo);
-    return ['Tagesabschluss', pp && 'Aktion ' + pp.name + ' −10 % bis Sonntag', 'Theke', rl ? 'Bestand ' + rl.p.name + ' +' + Math.max(6, rl.f.order) : P[0] && 'Bestand ' + P[0].name + ' +24', P[8] && 'Preis ' + P[8].name + ' ' + eurIn(P[8].list + 20), o && o.code + ' ' + verb, 'Preis Chips −10 %', 'Kunden'].filter(Boolean);
+    const rl = reachList()[0], P = products_().filter((p) => p.active && !p.adult), pp = P.find((p) => !p.promo);
+    return ['Theke', 'Wand', 'Tagesabschluss', pp && 'Aktion ' + pp.name + ' −10 % bis Sonntag', rl ? 'Bestand ' + rl.p.name + ' +' + Math.max(6, rl.f.order) : P[0] && 'Bestand ' + P[0].name + ' +24', P[8] && 'Preis ' + P[8].name + ' ' + eurIn(P[8].list + 20), 'Preis Chips −10 %', 'Kunden'].filter(Boolean);
   }
   function cmdSearch(q) {
     const n = norm(q), ps = matchProd(q, products_()).slice(0, 4).map((x) => x.p);
@@ -818,12 +717,12 @@ const Biz = (() => {
     const cs = n.length >= 2 ? custs().filter((c) => norm(c.name + ' ' + c.no).includes(n)).slice(0, 3) : [];
     const row = (k, id, ic, t, sm) => `<button type="button" class="cmd-r" data-cmdgo="${k}|${esc(id)}"><i>${ICON[ic]}</i><b>${t}</b><small>${sm}</small></button>`;
     const all = ps.map((p) => row('prod', p.id, 'box', esc(p.name), eur(p.priceInCents) + ' · ' + avail(p.id) + ' verfügbar'))
-      .concat(os.map((o) => row('order', o.id, 'receipt', esc(o.code) + ' · ' + esc(o.name), STATUS[o.status])), cs.map((c) => row('cust', c.id, 'users', esc(c.name), 'Nr. ' + esc(c.no))));
-    return all.length ? `<p class="cmd-h">Suche nach „${esc(q)}“</p><div class="cmd-rs">${all.join('')}</div>` : `<div class="cmd-pv no"><i>${ICON.info}</i><div><p>Nichts zu „${esc(q)}“ gefunden.</p><small>Befehle beginnen z. B. mit Preis, Bestand, SD-Nummer oder einem Seitennamen.</small></div></div>`;
+      .concat(os.map((o) => row('order', o.id, 'receipt', esc(o.code) + ' · ' + esc(o.name), eur(o.totals.total) + ' · Einkauf')), cs.map((c) => row('cust', c.id, 'users', esc(c.name), 'Nr. ' + esc(c.no))));
+    return all.length ? `<p class="cmd-h">Suche nach „${esc(q)}“</p><div class="cmd-rs">${all.join('')}</div>` : `<div class="cmd-pv no"><i>${ICON.info}</i><div><p>Nichts zu „${esc(q)}“ gefunden.</p><small>Befehle beginnen z. B. mit Preis, Bestand, EK-Nummer oder einem Seitennamen.</small></div></div>`;
   }
   function cmdDraw() {
     const out = $('#bzCmdOut'), r = cmdR;
-    if (r.k === 'none') { out.innerHTML = `<p class="cmd-h">Beispiele</p><div class="cmd-ex">${cmdEx().map((t) => `<button type="button" data-cmdex="${esc(t)}">${esc(t)}</button>`).join('')}</div><p class="cmd-h">Preis · Bestand · SD-Nummer + annehmen, bereit, abgeholt, erinnern oder +15 · aktivieren/ausblenden · Aktion … −10 % bis Sonntag · Tagesabschluss · Theke · scanne · Seitennamen · alles andere sucht. Vor jeder Änderung siehst du eine Vorschau, danach geht „Rückgängig“.</p>`; return; }
+    if (r.k === 'none') { out.innerHTML = `<p class="cmd-h">Beispiele</p><div class="cmd-ex">${cmdEx().map((t) => `<button type="button" data-cmdex="${esc(t)}">${esc(t)}</button>`).join('')}</div><p class="cmd-h">Preis · Bestand · aktivieren/ausblenden · Aktion … −10 % bis Sonntag · Tagesabschluss · Theke · Wand · scanne · Seitennamen · alles andere sucht. Vor jeder Änderung siehst du eine Vorschau, danach geht „Rückgängig“.</p>`; return; }
     if (r.k === 'search') { out.innerHTML = cmdSearch(r.q); return; }
     const pl = cmdPlan(r); if (!pl) { out.innerHTML = ''; return; }
     out.innerHTML = `<div class="cmd-pv${pl.ok ? '' : ' no'}"><i>${ICON[pl.ic] || ICON.info}</i><div><p>${pl.t}</p>${pl.sub ? `<small>${pl.sub}</small>` : ''}${pl.warn ? `<small class="w">${pl.warn}</small>` : ''}</div>${pl.ok ? `<button class="bbtn pri" type="button" data-cmdrun>Ausführen<kbd>Enter</kbd></button>` : ''}</div>${r.alt && r.alt.length ? `<p class="cmd-alt">Anderes Produkt gemeint? ${r.alt.map((p, i) => `<button type="button" data-cmdalt="${i}">${esc(p.name)}</button>`).join('')}</p>` : ''}`;
@@ -859,7 +758,7 @@ const Biz = (() => {
   function drawer(type, id, re) {
     const t = $('#bzDT'), b = $('#bzDB');
     let ttl = '', html = '';
-    if (type === 'order') { const o = order(id); if (!o) return closeDrawer(); ttl = 'Bestellung ' + o.code; html = orderDrawer(o); }
+    if (type === 'order') { const o = order(id); if (!o) return closeDrawer(); ttl = 'Einkauf ' + o.code; html = buyDrawer(o); }
     else if (type === 'prod') { const p = prod(id); if (!p) return closeDrawer(); ttl = p.name; html = prodDrawer(p); }
     else if (type === 'add') { ttl = 'Neues Produkt'; html = addDrawer(); }
     else if (type === 'promo') { ttl = 'Aktion planen'; html = BizX.promoForm(id); }
@@ -881,19 +780,19 @@ const Biz = (() => {
     renderNotifs(); n.hidden = false; requestAnimationFrame(() => n.classList.add('in')); $('#bzBell').setAttribute('aria-expanded', 'true');
     const f = n.querySelector('button'); if (f) f.focus({ preventScroll: true });
   }
-  const NK = [['all', 'Alle'], ['un', 'Ungelesen'], ['order', 'Bestellungen'], ['here', 'Ist da'], ['low', 'Lager'], ['fc', 'Prognose']];
-  const nk = (x) => x.k || (/^Kunde ist da/.test(x.txt) ? 'here' : x.ic === 'alert' ? 'low' : /SD-\d/.test(x.txt) ? 'order' : 'other');
+  const NK = [['all', 'Alle'], ['un', 'Ungelesen'], ['order', 'Theke'], ['here', 'An der Theke'], ['low', 'Lager'], ['fc', 'Prognose']];
+  const nk = (x) => x.k || (/^Kunde (ist da|an der Theke)/.test(x.txt) ? 'here' : x.ic === 'alert' ? 'low' : /EK-\d|Challenge-Anfrage/.test(x.txt) ? 'order' : 'other');
   const nIn = (x, f) => f === 'all' || (f === 'un' ? !x.read : nk(x) === f);
   function renderNotifs() {
     const f = V.nf || 'all', L = S.notifs.filter((x) => nIn(x, f)), un = S.notifs.filter((x) => !x.read).length;
     $('#bzNotif').innerHTML = `<li class="nt-h"><h4>Mitteilungen</h4>${un ? `<em class="nt-n">${un} neu</em>` : ''}<span class="nt-sp"></span>${un ? `<button type="button" class="nt-all" data-nt-all aria-label="Alle als gelesen markieren">${ICON.check}<span>Alle gelesen</span></button>` : ''}<button class="nt-x" type="button" data-nt-close aria-label="Benachrichtigungen schließen">${ICON.x}</button></li><li class="nt-f" role="group" aria-label="Mitteilungen filtern">${NK.map(([k, l]) => { const c = S.notifs.filter((x) => nIn(x, k)).length; return `<button type="button" data-ntf="${k}" aria-pressed="${f === k}">${l}<span>${c}</span></button>`; }).join('')}</li>`
-      + (L.length ? L.map((x) => `<li><button type="button" class="nt-i${x.read ? '' : ' un'}" data-nt="${esc(x.id)}"><i>${ICON[x.ic] || ICON.bell}</i><span><b>${esc(x.txt)}</b><small>${esc(x.sub || '')}${x.sub ? ' · ' : ''}${ago(x.t)}</small></span>${/SD-\d+/.test(x.txt) ? ICON.chevR : ''}</button></li>`).join('')
-        : `<li class="nt-e">${ICON.check}<span><b>${f === 'all' ? 'Alles erledigt.' : 'Nichts in diesem Filter.'}</b><small>Neue Bestellungen erscheinen hier sofort.</small></span></li>`);
+      + (L.length ? L.map((x) => `<li><button type="button" class="nt-i${x.read ? '' : ' un'}" data-nt="${esc(x.id)}"><i>${ICON[x.ic] || ICON.bell}</i><span><b>${esc(x.txt)}</b><small>${esc(x.sub || '')}${x.sub ? ' · ' : ''}${ago(x.t)}</small></span>${/EK-\d+|Challenge-Anfrage|^Kunde an der Theke/.test(x.txt) ? ICON.chevR : ''}</button></li>`).join('')
+        : `<li class="nt-e">${ICON.check}<span><b>${f === 'all' ? 'Alles erledigt.' : 'Nichts in diesem Filter.'}</b><small>Neue Einkäufe und Challenge-Anfragen erscheinen hier sofort.</small></span></li>`);
   }
   function openNotif(id) {
     const x = S.notifs.find((n) => n.id === id); if (!x) return; x.read = true; save(); chrome();
-    const m = /SD-\d+/.exec(x.txt), o = m && S.orders.find((q) => q.code === m[0]);
-    notifs(false); if (o) { if (V.page !== 'orders') { V.page = 'orders'; render(); } drawer('order', o.id); }
+    const m = /EK-\d+/.exec(x.txt), o = m && S.orders.find((q) => q.code === m[0]);
+    notifs(false); if (o) { if (V.page !== 'orders') { V.page = 'orders'; render(); } drawer('order', o.id); } else if (/Challenge-Anfrage|^Kunde an der Theke/.test(x.txt)) go('orders');
   }
 
 
@@ -922,21 +821,15 @@ const Biz = (() => {
       if (c('#bzBell')) return notifs();
       if ((b = c('[data-per]'))) { V.period = b.dataset.per; if (V.period === 'custom' && !V.custom) V.custom = { a: 0, b: 13 }; return render(); }
       if (c('#bzCmp')) { V.cmp = !V.cmp; return render(); }
-      if ((b = c('[data-nx]'))) { const k = b.dataset.nx; if (k === 'low') { V.page = 'products'; V.pf = 'low'; closeDrawer(); render(); body().scrollTop = 0; return; } V.page = 'orders'; V.of = k; if (V.ov === 'kanban') V.ov = 'cards'; closeDrawer(); render(); body().scrollTop = 0; return; }
+      if ((b = c('[data-nx]'))) { const k = b.dataset.nx; if (k === 'low') { V.page = 'products'; V.pf = 'low'; closeDrawer(); render(); body().scrollTop = 0; return; } closeDrawer(); go('orders'); return; }
       if (c('[data-bz-low]')) { V.page = 'products'; V.pf = 'low'; closeDrawer(); render(); body().scrollTop = 0; return; }
-      if ((b = c('[data-ov]'))) { V.ov = b.dataset.ov; return render(); }
-      if ((b = c('[data-of]'))) { V.of = b.dataset.of; return render(); }
       if (c('[data-bz-undo]')) { const f = bzAct; bzAct = null; $('#bzToast').classList.remove('on'); if (f) f(); return; }
-      if ((b = c('[data-os]'))) { if (b.classList.contains('hold') && e.detail !== 0 && !b.dataset.held) return; const held = !!b.dataset.held; delete b.dataset.held; const [id, s] = b.dataset.os.split('|'); b.disabled = true; const card = b.closest('.ocw') || b.closest('.oc'); if (card) card.classList.add('acting');
-        /* Sofort-Feedback: erst das gedrückte/gedimmte Bild malen, dann rechnen und neu aufbauen */
-        requestAnimationFrame(() => setTimeout(() => status(id, s, { held }), 0)); return; }
-      if ((b = c('[data-ocheck]'))) { V.hit = b.dataset.ocheck; drawer('order', b.dataset.ocheck); setTimeout(() => { const i = $('#bzVIn'); if (i) i.focus(); }, 380); return; }
+      if ((b = c('[data-wkres]'))) { const [id, w] = b.dataset.wkres.split('|'); return wkRes(id, w === '1'); }
+      if ((b = c('[data-rdv]'))) return rdv(b.dataset.rdv);
+      if ((b = c('[data-tk-for]'))) { V.tk = b.dataset.tkFor; closeDrawer(); go('orders'); setTimeout(() => { const i = $('#bzBuy [name=amt]'); if (i) i.focus({ preventScroll: true }); }, 60); return; }
       if ((b = c('[data-od]'))) { if (c('button') && !c('[data-od]').matches('button')) return; return drawer('order', b.dataset.od); }
-      if ((b = c('[data-mnow]'))) return remindNow(b.dataset.mnow);
-      if ((b = c('[data-mshift]'))) return shiftPickup(b.dataset.mshift);
-      if ((b = c('[data-noshow]'))) return noShow(b.dataset.noshow);
       if ((b = c('[data-pf]'))) { V.pf = b.dataset.pf; return render(); }
-      if ((b = c('[data-psel-all]'))) { const r = reservedMap(), L = products_().filter((p) => pFilter(p, V.pf, r) && (!V.pq || norm(p.name + ' ' + p.sku + ' ' + p.country).includes(norm(V.pq)))); if (b.checked) L.forEach((p) => V.sel.add(p.id)); else L.forEach((p) => V.sel.delete(p.id)); return render(); }
+      if ((b = c('[data-psel-all]'))) { const r = {}, L = products_().filter((p) => pFilter(p, V.pf, r) && (!V.pq || norm(p.name + ' ' + p.sku + ' ' + p.country).includes(norm(V.pq)))); if (b.checked) L.forEach((p) => V.sel.add(p.id)); else L.forEach((p) => V.sel.delete(p.id)); return render(); }
       if ((b = c('[data-psel]'))) { V.sel[b.checked ? 'add' : 'delete'](b.dataset.psel); return render(); }
       if (c('td.sel')) return;
       if ((b = c('[data-bulk]'))) return bulkAct(b.dataset.bulk);
@@ -945,7 +838,6 @@ const Biz = (() => {
       if ((b = c('[data-qs]'))) { if (b.dataset.lp) { delete b.dataset.lp; return; } const [id, d] = b.dataset.qs.split('|'); return qStep(id, int(d)); }
       if (c('.qs')) return;
       if ((b = c('[data-pimg-del]'))) { const p = prod(b.dataset.pimgDel), snap = JSON.stringify(S); setProd(p.id, { img: null }); plog(p.id, 'Foto entfernt'); addLog(p.name + ': Foto entfernt'); commit('products', 'stock'); return bzToast('Foto entfernt · Illustration aktiv.', 'check', undoAct(snap, 'Entfernen')); }
-      if ((b = c('[data-cmute]'))) { if (b.disabled) return; const id = b.dataset.cmute; S.mute[id] = !S.mute[id]; if (!S.mute[id]) delete S.mute[id]; logCust(id, 'Abhol-Hinweise ' + (S.mute[id] ? 'aus' : 'an')); commit('club'); render(); return bzToast('Abhol-Hinweise ' + (S.mute[id] ? 'aus' : 'an') + '.', 'bell'); }
       if (c('.pimg-q') || c('.pv-drop')) return;
       if ((b = c('[data-pe]'))) return drawer('prod', b.dataset.pe);
       if (c('[data-padd]')) return drawer('add');
@@ -984,8 +876,7 @@ const Biz = (() => {
     D.addEventListener('submit', (e) => {
       e.preventDefault(); const f = e.target;
       if (f.id === 'bzBulk') return bulkPrice(f);
-      if (f.id === 'bzCode') { const r = checkCode($('#bzCodeIn').value); $('#bzCodeRes').textContent = r.msg; $('#bzCodeRes').style.color = r.ok ? 'var(--b-ok)' : r.o ? 'var(--b-warn)' : 'var(--b-acc2)'; if (r.o) { V.hit = r.o.id; drawer('order', r.o.id); const el = $('#oc-' + r.o.id); if (el) { el.classList.add('hit'); el.scrollIntoView({ block: 'nearest' }); } } return; }
-      if (f.id === 'bzVerify') { const o = order(V.drawer.id), v = checkCode($('#bzVIn').value), res = $('#bzVRes'); const ok = v.o && v.o.id === o.id && v.ok; res.textContent = ok ? '✓ Code stimmt. Jetzt kassieren und „Bezahlt & abgeholt“ tippen.' : v.o && v.o.id !== o.id ? '✗ Der Code gehört zu ' + v.o.code + ', nicht zu dieser Bestellung.' : '✗ ' + v.msg; res.style.color = ok ? 'var(--b-ok)' : 'var(--b-acc2)'; return; }
+      if (f.id === 'bzBuy') return buySubmit(f);
       if (f.id === 'bzPForm') return saveProd(f);
       if (f.id === 'bzAdd') return addProd(f);
       if (f.id === 'bzSet') return saveSettings(f);
@@ -996,6 +887,7 @@ const Biz = (() => {
       if (t.id === 'bzOq' || t.id === 'bzPq' || t.id === 'bzCq') { V[{ bzOq: 'oq', bzPq: 'pq', bzCq: 'cq' }[t.id]] = t.value; const pos = t.selectionStart; render(); const n = $('#' + t.id); n.focus(); try { n.setSelectionRange(pos, pos); } catch (er) { /* egal */ } }
       if (t.closest('#bzPForm')) { const f = t.closest('form'), p = prod(f.dataset.id); if (p) { const fd = new FormData(f), q = pDraft(p, fd), cost = fd.get('cost') ? parseEur(fd.get('cost')) : p.cost, mg = marg(q.priceInCents, cost), el = $('#bzPMg'); $('#bzPv').innerHTML = pvHTML(q); if (el && cost >= 0) { el.className = 'full mg ' + (mg < .15 ? 'bad' : 'ok'); el.textContent = 'Marge ' + Math.round(mg * 100) + ' %' + (mg < .15 ? ' · unter 15 %' : ''); } delete f.dataset.mok; } }
       if (t.closest('#bzPromo')) BizX.promoPv(t.closest('form'));
+      if (t.closest('#bzBuy')) buyPv(t.closest('form'));
       if (t.closest('#bzSet')) { const fd = new FormData(t.closest('form')); V.draft = Object.assign({}, S.settings, { name: fd.get('name'), address: fd.get('address'), hours: fd.get('hours') }); }
     });
     D.addEventListener('change', (e) => {
@@ -1011,6 +903,6 @@ const Biz = (() => {
     let wasWide = wide();
     addEventListener('resize', () => { if (!isOpen()) return; if (wide() !== wasWide) { wasWide = wide(); render(); } }, { passive: true });
   }
-  return { open, close, render, wire, go, isOpen, drawer, closeDrawer, drawerOpen, toast: bzToast, checkCode, V, status, U: { marg, eurIn, parseEur, undoAct, pct } };
+  return { open, close, render, wire, go, isOpen, drawer, closeDrawer, drawerOpen, toast: bzToast, codeInfo, book: buySubmit, wall: () => BizX.thk(true), V, U: { marg, eurIn, parseEur, undoAct, pct } };
 })();
 const products$ = () => products();

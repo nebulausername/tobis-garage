@@ -451,12 +451,13 @@ const PTR = (() => {
 })();
 
 /* ---------- Router · Hash-Routen mit sauberer History ---------- */
-function parseHash() { const h = location.hash.replace('#', ''); if (h === 'admin') return 'admin'; const i = PAGES.indexOf(h); return i; }
+function parseHash() { const h = location.hash.replace('#', ''); if (h === 'admin') return 'admin'; const i = pageIdx(h); return i; }
 function initRouter() {
   const h = parseHash();
   const start = typeof h === 'number' && h > -1 ? h : (h === 'admin' ? clamp(int(S.ui.page), 0, 4) : 0);
   Pager.go(start, { instant: true, push: false });
   if (h === 'admin') openBiz(true);
+  if (location.hash === '#so-gehts') setTimeout(openHow, 0);
   addEventListener('popstate', () => {
     const r = parseHash();
     if (r === 'admin') { if (!$('#dlgBiz').open) openBiz(true); return; }
@@ -467,14 +468,14 @@ function initRouter() {
   $('#nav').addEventListener('click', (e) => { const a = e.target.closest('[data-nav]'); if (!a) return; e.preventDefault(); const i = +a.dataset.nav; if (i === Pager.cur()) { const pg = Pager.page(i); pg.scrollTo({ top: 0, behavior: RM() ? 'auto' : 'smooth' }); } else Pager.go(i); });
 }
 
-/* ---------- Header · Tüte mit Live-Zähler ---------- */
+/* ---------- Header · Merkliste mit Live-Zähler (WK1: ersetzt die Einkaufstüte) ---------- */
 let prevCount = -1;
 function renderHeader() {
-  const n = cartCount(), t = totals(), b = $('#btnBag'), bn = $('#bagN');
+  const n = S.favs.filter((id) => prod(id)).length, b = $('#btnBag'), bn = $('#bagN');
   if (!n) bn.hidden = true; else { const wasHidden = bn.hidden; bn.hidden = false; if (wasHidden) bn.innerHTML = '<span class="rn">' + n + '</span>'; else rollNum(bn, n, prevCount > -1 && n < prevCount ? -1 : 1); }
-  tween($('#bagT'), t.total, eur, 360);
+  $('#bagT').textContent = n ? 'Merkliste' : '';
   b.classList.toggle('has', n > 0);
-  b.setAttribute('aria-label', 'Einkaufstüte öffnen, ' + n + ' Artikel' + (n ? ', ' + eur(t.total) : ''));
+  b.setAttribute('aria-label', 'Merkliste öffnen, ' + n + ' gemerkt');
   if (prevCount > -1 && n > prevCount && !flying) bump();
   prevCount = n;
 }
@@ -554,19 +555,19 @@ function renderSearch() {
     body = `<div class="s-none">${ICON.search}<b>Nichts gefunden für „${esc(q)}“</b>${dym ? `<p>Meintest du <button type="button" class="link" data-sq="${esc(dym)}">„${esc(dym)}“</button>?</p>` : '<p>Probier ein anderes Wort oder einen der Vorschläge.</p>'}<div class="s-chips">${POPULAR.slice(0, 5).map((x) => sChip(x, ICON.sparkle)).join('')}</div></div>`;
   } else {
     const t = shown[0], tp = t.p, out = avail(tp.id) <= 0;
-    body = `<div class="s-sec"><h3>${res.length} Treffer <button type="button" data-sall="${esc(q)}">Alle im Shop zeigen</button></h3>
+    body = `<div class="s-sec"><h3>${res.length} Treffer <button type="button" data-sall="${esc(q)}">Alle im Sortiment zeigen</button></h3>
       <div class="s-res" role="listbox" id="sList" aria-label="Suchergebnisse">
         <div class="s-top" role="option" id="sr0" data-sopen="${tp.id}" aria-selected="false"><span class="s-top-art" style="background:${tp.color}">${ART.product(tp, { plain: true })}</span>
-          <span class="s-top-t"><small>Bester Treffer · ${esc(tp.country)}</small><b>${hiName(tp.name, o.toks)}</b><span>${esc(tp.flavor || '')}</span><em>${eur(tp.priceInCents)}${out ? ' · ausverkauft' : ` · +${Math.floor(tp.priceInCents * KK_PER_EURO / 100)} Kronkorken`}</em></span>
-          <button class="mini-b s-add" type="button" data-add="${tp.id}" aria-label="${esc(tp.name)} in die Tüte"${out ? ' disabled' : ''}>${ICON.plus}</button></div>
+          <span class="s-top-t"><small>Bester Treffer · ${esc(tp.country)}</small><b>${hiName(tp.name, o.toks)}</b><span>${esc(tp.flavor || '')}</span><em>${eur(tp.priceInCents)}${out ? ' · ausverkauft' : ` · +${Math.floor(tp.priceInCents * KK_PER_EURO / 100)} Kronkorken beim Kauf im Laden`}</em></span>
+          <button class="mini-b s-add" type="button" data-add="${tp.id}" aria-label="${esc(tp.name)} merken"${out ? ' disabled' : ''}>${ICON.plus}</button></div>
         ${shown.slice(1, 15).map((x, i) => resRow(x.p, o.toks, i + 1)).join('')}</div></div>`;
   }
   box.innerHTML = chips + fac + body;
   $('#sqLive').textContent = res.length ? res.length + ' Treffer' : 'Keine Treffer';
 }
 function resRow(p, toks = [], i = 0) {
-  const out = avail(p.id) <= 0, q = qtyOf(p.id), av = avail(p.id);
-  return `<div class="li s-row" role="option" id="sr${i}" data-sopen="${p.id}" aria-selected="false" style="--i:${i}"><span class="li-art" style="background:${p.color}">${ART.product(p, { plain: true })}</span><span class="li-t"><b>${hiName(p.name, toks)}</b><small>${esc(p.country)} · ${eur(p.priceInCents)}${out ? ' · ausverkauft' : av <= 3 ? ' · nur noch ' + av : ''}</small></span><span class="li-act">${q ? `<span class="s-inbag">${q}×</span>` : ''}<button class="mini-b" type="button" data-add="${p.id}" aria-label="${esc(p.name)} in die Tüte" style="background:var(--ink);color:var(--cream)"${out ? ' disabled' : ''}>${ICON.plus}</button></span></div>`;
+  const out = avail(p.id) <= 0, q = S.favs.includes(p.id), av = avail(p.id);
+  return `<div class="li s-row" role="option" id="sr${i}" data-sopen="${p.id}" aria-selected="false" style="--i:${i}"><span class="li-art" style="background:${p.color}">${ART.product(p, { plain: true })}</span><span class="li-t"><b>${hiName(p.name, toks)}</b><small>${esc(p.country)} · ${eur(p.priceInCents)}${out ? ' · ausverkauft' : av <= 3 ? ' · nur noch ' + av : ''}</small></span><span class="li-act">${q ? `<span class="s-inbag">♥</span>` : ''}<button class="mini-b" type="button" data-add="${p.id}" aria-label="${esc(p.name)} merken" style="background:var(--ink);color:var(--cream)"${out ? ' disabled' : ''}>${ICON.plus}</button></span></div>`;
 }
 /* Tastatur: Pfeile wählen einen Treffer, Enter öffnet ihn, sonst Shop mit der Suche */
 function searchKey(e) {

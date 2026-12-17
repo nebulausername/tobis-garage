@@ -91,8 +91,7 @@ function revenueCheck() {
 }
 
 /* ---------- Befehlszeile (Händler): Regel-Parser, führt nichts selbst aus ---------- */
-const CMD_GO = { 'übersicht': 'overview', start: 'overview', dashboard: 'overview', bestellungen: 'orders', 'aufträge': 'orders', produkte: 'products', lager: 'products', kunden: 'customers', kundenclub: 'customers', club: 'customers', einstellungen: 'settings' };
-const CMD_ST = { annehmen: 'accepted', angenommen: 'accepted', akzeptieren: 'accepted', vorbereiten: 'preparing', vorbereitung: 'preparing', packen: 'preparing', bereit: 'ready', abholbereit: 'ready', fertig: 'ready', abgeholt: 'done', 'übergeben': 'done', erledigt: 'done', stornieren: 'cancelled', storno: 'cancelled' };
+const CMD_GO = { 'übersicht': 'overview', start: 'overview', dashboard: 'overview', theke: 'orders', kasse: 'orders', 'einkäufe': 'orders', bestellungen: 'orders', produkte: 'products', lager: 'products', kunden: 'customers', kundenclub: 'customers', club: 'customers', einstellungen: 'settings' };
 function lev(a, b) { if (Math.abs(a.length - b.length) > 2) return 9; const d = Array.from({ length: b.length + 1 }, (_, j) => j); for (let i = 1; i <= a.length; i++) { let p = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t; } } return d[b.length]; }
 function matchProd(q, list) {
   const n = norm(q); if (!n) return [];
@@ -126,15 +125,10 @@ function parseCmd(raw, list) {
   const P = list || products();
   const prodI = (k, q, extra) => { const c = matchProd(q, P); return c.length ? Object.assign({ k, p: c[0].p, alt: c.slice(1, 4).map((x) => x.p), q }, extra) : { k: 'err', msg: 'Kein Produkt „' + q + '“ gefunden.' }; };
   let m;
-  if ((m = n.match(/^(?:gehe? zu |geh zu |öffne |zeige? |zu )?(übersicht|start|dashboard|bestellungen|aufträge|produkte|lager|kunden|kundenclub|club|einstellungen)$/))) return { k: 'go', page: CMD_GO[m[1]] };
-  /* Bestellungen: „SD-4829 bereit“, „bereit 4829“, „erinnere SD-4829“, „SD-4829 +15“ */
-  if ((m = n.match(/^(?:sd-? ?)?(\d{3,5}) (?:ist |auf |als )?([a-zäöü]+)$/)) && CMD_ST[m[2]]) return { k: 'status', code: 'SD-' + m[1], s: CMD_ST[m[2]] };
-  if ((m = n.match(/^([a-zäöü]+) (?:sd-? ?)?(\d{3,5})$/)) && CMD_ST[m[1]]) return { k: 'status', code: 'SD-' + m[2], s: CMD_ST[m[1]] };
-  if ((m = n.match(/^(?:erinnere|erinnerung|erinnern)(?: an)? (?:sd-? ?)?(\d{3,5})$/)) || (m = n.match(/^(?:sd-? ?)?(\d{3,5}) (?:erinnern|erinnerung)$/))) return { k: 'remind', code: 'SD-' + m[1] };
-  if ((m = n.match(/^(?:verschiebe |verschieben )?(?:sd-? ?)?(\d{3,5}) (?:um )?\+ ?15(?: ?min(?:uten)?)?$/))) return { k: 'shift', code: 'SD-' + m[1] };
-  /* P5.4: Tagesabschluss, Theke, Scanner, Aktionen („Aktion Melon Soda −10 % bis Sonntag“) */
+  if ((m = n.match(/^(?:gehe? zu |geh zu |öffne |zeige? |zu )?(übersicht|start|dashboard|theke|kasse|einkäufe|bestellungen|produkte|lager|kunden|kundenclub|club|einstellungen)$/))) return { k: 'go', page: CMD_GO[m[1]] };
+  /* P5.4: Tagesabschluss, Wand-Bildschirm, Scanner, Aktionen („Aktion Melon Soda −10 % bis Sonntag“) */
   if (/^(?:tages|kassen)?abschluss$|^tagesbericht$/.test(n)) return { k: 'report' };
-  if (/^theke(?:n?-?modus)?$|^live-?modus$/.test(n)) return { k: 'theke' };
+  if (/^(?:theke-?modus|live-?modus|wand(?:-?bildschirm)?|bestenliste)$/.test(n)) return { k: 'theke' };
   if (/^(?:scan|scanne|scannen|scanner|code scannen)$/.test(n)) return { k: 'scan' };
   if ((m = s.match(/^aktion (.+?) -? ?(\d{1,3}) ?%(?: bis(?: zum| am)? (.+))?$/i))) { const to = untilISO(m[3]); return to ? prodI('promo', m[1], { pct: parseInt(m[2], 10), to }) : { k: 'err', msg: '„' + m[3] + '“ verstehe ich nicht als Enddatum. Beispiele: bis Sonntag, bis morgen, bis 24.12.' }; }
   /* Preis: absolut oder in Prozent */

@@ -103,7 +103,7 @@ const Reward = (() => {
   const A = (el, kf, o) => { if (!el) return null; const a = el.animate(kf, Object.assign({ fill: 'both', easing: 'cubic-bezier(.22,1,.36,1)' }, o)); anims.push(a); return a; };
   function voucherHTML() {
     const set = S.settings;
-    return `<div class="voucher" id="rwVoucher"><div class="vc-l"><span class="vc-k">Sömmerda Drinks Reward</span><b>Gratis-Snack</b><small>bis ${eur(set.rewardMax)} · bei deiner nächsten Abholung</small></div><div class="vc-r" aria-hidden="true">${SPARK4}<span>6/6</span></div></div>`;
+    return `<div class="voucher" id="rwVoucher"><div class="vc-l"><span class="vc-k">Sömmerda Drinks Reward</span><b>Gratis-Snack</b><small>bis ${eur(set.rewardMax)} · bei deinem nächsten Ladenbesuch</small></div><div class="vc-r" aria-hidden="true">${SPARK4}<span>6/6</span></div></div>`;
   }
   function build() {
     const m = me(), req = S.settings.stampsReq;
@@ -166,7 +166,7 @@ const Reward = (() => {
       return;
     }
     /* PHASE 1 · Anticipation 0–250 ms */
-    const src = !replay && Pager.cur() === 3 ? $('#mcard').getBoundingClientRect() : null, cr = card.getBoundingClientRect();
+    const src = !replay && Pager.cur() === 4 ? $('#mcard').getBoundingClientRect() : null, cr = card.getBoundingClientRect();
     const from = src && src.width ? `translate3d(${(src.left + src.width / 2) - (cr.left + cr.width / 2)}px,${(src.top + src.height / 2) - (cr.top + cr.height / 2)}px,0) scale(${(src.width / cr.width).toFixed(3)})` : 'translate3d(0,40px,0) scale(.92)';
     A($('#rwIn .rwfx-dim'), [{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' });
     A(card, [{ transform: from, opacity: src ? 1 : 0 }, { transform: 'none', opacity: 1 }], { duration: 300 });
@@ -206,20 +206,21 @@ const Reward = (() => {
   /* Auslösen: nur wenn ein nicht gezeigter Gutschein existiert */
   function checkDue() {
     const v = celebrationDue(); if (!v) return;
-    if (Pager.cur() === 3) { if (!anyOpen() && document.visibilityState === 'visible') stampWhenVisible(); return; }
-    if (!toasted.has(v.id)) { toasted.add(v.id); toast('Deine Belohnung ist bereit!', 'gift', { label: 'Ansehen', fn: () => { $$('dialog[open]').forEach((x) => x.id !== 'dlgBiz' && closeDlg(x)); if ($('#dlgBiz').open) Biz.close(); setTimeout(() => Pager.go(3), 260); } }); }
+    if (Pager.cur() === 4) { if (!anyOpen() && document.visibilityState === 'visible') stampWhenVisible(); return; }
+    if (!toasted.has(v.id)) { toasted.add(v.id); toast('Deine Belohnung ist bereit!', 'gift', { label: 'Ansehen', fn: () => { $$('dialog[open]').forEach((x) => x.id !== 'dlgBiz' && closeDlg(x)); if ($('#dlgBiz').open) Biz.close(); setTimeout(() => Pager.go(4), 260); } }); }
   }
   /* ---------- Prämienauswahl ---------- */
   let pick = null;
   function openPicker() {
     if (!openVoucher()) { toast('Noch keine Prämie freigeschaltet.', 'info'); return; }
-    pick = S.reward || null; renderPicker(); openDlg($('#dlgRw'));
+    const v = openVoucher(); pick = (v && v.wish) || null; renderPicker(); openDlg($('#dlgRw'));
   }
   function renderPicker() {
-    const opts = rewardOptions();
-    $('#rwPickBody').innerHTML = `<p class="rw-lead">Ein Snack bis ${eur(S.settings.rewardMax)} ist gratis – er kommt als eigene Position in deine Tüte und zählt nicht zum Rabatt.</p>
-      <div class="rw-grid" role="radiogroup" aria-label="Gratis-Snack wählen">${opts.map((p) => { const left = avail(p.id) - qtyOf(p.id), out = left <= 0 || !p.active; return `<button class="rwc${pick === p.id ? ' sel' : ''}" type="button" role="radio" aria-checked="${pick === p.id}" data-rwp="${p.id}"${out ? ' disabled' : ''} style="--c:${p.color}"><span class="rwc-art">${ART.product(p, { plain: true })}</span><span class="rwc-badge">Gratis</span><b>${esc(p.name)}</b><span class="rwc-pr"><s>${eur(p.priceInCents)}</s> <em>0,00 €</em></span><small>${out ? 'Gerade vergriffen' : 'Noch ' + left + ' verfügbar'}</small><span class="rwc-chk" aria-hidden="true">${ICON.check}</span></button>`; }).join('')}</div>`;
-    $('#rwPickFoot').innerHTML = `<button class="btn btn-p btn-wide" type="button" data-rwp-ok${pick ? '' : ' disabled'}>${ICON.bag}Gratis in meine Tüte</button>${S.reward ? '<button class="btn btn-g btn-wide" type="button" data-rwp-rm style="margin-top:8px">Prämie aus der Tüte nehmen</button>' : ''}`;
+    const opts = rewardOptions(), v = openVoucher();
+    $('#rwPickBody').innerHTML = `<p class="rw-lead">Ein Snack bis ${eur(S.settings.rewardMax)} ist gratis. Such dir hier schon mal deinen Wunsch aus – an der Theke zeigst du den Gutschein-Code, und der Laden gibt dir den Snack.</p>
+      ${v ? `<div class="rw-code">${QR.svg('SD RW ' + v.id, 'Gutschein-Code ' + v.id)}<span><small>Gutschein an der Theke zeigen</small><b>${esc(v.id)}</b><em>${pick ? 'Wunsch: ' + esc((prod(pick) || {}).name || '') : 'Noch kein Wunsch gewählt'}</em></span></div>` : ''}
+      <div class="rw-grid" role="radiogroup" aria-label="Gratis-Snack wählen">${opts.map((p) => { const left = avail(p.id), out = left <= 0 || !p.active; return `<button class="rwc${pick === p.id ? ' sel' : ''}" type="button" role="radio" aria-checked="${pick === p.id}" data-rwp="${p.id}"${out ? ' disabled' : ''} style="--c:${p.color}"><span class="rwc-art">${ART.product(p, { plain: true })}</span><span class="rwc-badge">Gratis</span><b>${esc(p.name)}</b><span class="rwc-pr"><s>${eur(p.priceInCents)}</s> <em>0,00 €</em></span><small>${out ? 'Gerade vergriffen' : 'Noch ' + left + ' verfügbar'}</small><span class="rwc-chk" aria-hidden="true">${ICON.check}</span></button>`; }).join('')}</div>`;
+    $('#rwPickFoot').innerHTML = `<button class="btn btn-p btn-wide" type="button" data-rwp-ok${pick ? '' : ' disabled'}>${ICON.gift}Als Wunsch merken</button><p class="rw-foot-n">${ICON.store}Eingelöst wird nur im Laden – der Snack muss da sein. Demo · auf diesem Gerät.</p>`;
   }
   function selectPick(id, el) {
     pick = id; $$('#rwPickBody .rwc').forEach((b) => { const on = b.dataset.rwp === id; b.classList.toggle('sel', on); b.setAttribute('aria-checked', String(on)); });
@@ -228,21 +229,20 @@ const Reward = (() => {
   }
   function confirmPick() {
     if (!pick) return; const p = prod(pick);
-    if (S.reward !== pick) { if (!chooseReward(pick)) { toast('Diese Prämie ist gerade vergriffen. Wähl eine andere.', 'info'); renderPicker(); return; } }
-    closeDlg($('#dlgRw'), () => { bump(); toast(p.name + ' ist gratis in deiner Tüte.', 'gift', { label: 'Zur Tüte', fn: () => openCart(1) }); });
+    if (!wishReward(pick)) { toast('Diese Prämie ist gerade vergriffen. Wähl eine andere.', 'info'); renderPicker(); return; }
+    renderPicker(); toast(p.name + ' ist dein Wunsch · zeig den Code an der Theke.', 'gift');
   }
   function wire() {
     const dlg = d();
     dlg.addEventListener('click', (e) => {
       if (e.target.closest('#rwSkip')) { if (running) skip(); else close(); return; }
-      if (e.target.closest('[data-rw-later]')) { close(); toast('Deine Prämie wartet im Club auf dich.', 'gift'); return; }
+      if (e.target.closest('[data-rw-later]')) { close(); toast('Deine Prämie wartet unter „Ich“ auf dich.', 'gift'); return; }
       if (e.target.closest('[data-rw-pick]')) { skip(); closeDlg(dlg, () => { anims.forEach((a) => a.cancel()); anims = []; renderClub(); openPicker(); }); return; }
       if (running && !e.target.closest('button')) skip();
     });
     $('#dlgRw').addEventListener('click', (e) => {
       const b = e.target.closest('[data-rwp]'); if (b && !b.disabled) { selectPick(b.dataset.rwp, b); return; }
       if (e.target.closest('[data-rwp-ok]')) { confirmPick(); return; }
-      if (e.target.closest('[data-rwp-rm]')) { if (S.reward) chooseReward(S.reward); closeDlg($('#dlgRw')); toast('Prämie aus der Tüte genommen – sie bleibt dir erhalten.', 'gift'); }
     });
     $('#dlgRw').addEventListener('keydown', (e) => {
       if (!['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'].includes(e.key)) return;

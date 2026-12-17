@@ -1,6 +1,6 @@
 /* ==========================================================================
    HÄNDLER-DASHBOARD · Erweiterungen (P5.4)
-   Theke-Modus, Scanner, Tagesabschluss (Drucken + CSV), Tagesziele, Aktionen.
+   Wand-Bildschirm, Scanner, Tagesabschluss (Drucken + CSV), Tagesziele, Aktionen.
    Alles läuft lokal auf diesem Gerät: kein Server, kein Upload.
    ========================================================================== */
 const BizX = (() => {
@@ -20,7 +20,7 @@ const BizX = (() => {
     let streak = 0; for (let a = 1; a < GEN.days; a++) { const d = T[a]; if (!d) continue; if (d.rev >= st.goalRev) streak++; else break; }
     const cmp = (x, y, f) => (y ? `<span class="delta ${x >= y ? 'up' : 'dn'}">${x >= y ? '▲' : '▼'} ${Math.abs(Math.round((x - y) / y * 100))} %</span> zur Vorwoche (${f(y)})` : 'Vorwoche: keine Daten');
     return `<section class="bcard goals"><h3>Tagesziele <small>bis ${hm(now)} Uhr · <button type="button" class="lnk" data-bp="settings">Ziele ändern</button></small></h3>
-      <div class="gl-row">${ringX(r.rev / st.goalRev, '#15935A', eur(r.rev), 'von ' + eur(st.goalRev) + ' Umsatz · ' + cmp(r.rev, lwRev, eur))}${ringX(r.done / st.goalPick, '#6236E8', r.done + ' / ' + st.goalPick, 'Abholungen · ' + cmp(r.done, lw.length, String))}</div>
+      <div class="gl-row">${ringX(r.rev / st.goalRev, '#15935A', eur(r.rev), 'von ' + eur(st.goalRev) + ' Umsatz · ' + cmp(r.rev, lwRev, eur))}${ringX(r.done / st.goalPick, '#6236E8', r.done + ' / ' + st.goalPick, 'Einkäufe · ' + cmp(r.done, lw.length, String))}</div>
       <p class="gl-st">${ICON.trophy}<span>${streak ? `<b>${streak} Öffnungstag${streak > 1 ? 'e' : ''} in Folge</b> Umsatzziel erreicht` : 'Gestern wurde das Umsatzziel nicht erreicht – heute neu starten.'}${r.rev >= st.goalRev ? ' · <b>heute schon geschafft</b>' : ''}</span></p></section>`;
   }
 
@@ -29,14 +29,15 @@ const BizX = (() => {
     const v = V(), r = dayReport(v.rd || 0), nm = (id) => (prod(id) || base(id) || { name: id }).name;
     const card = (ic, l, val, sub) => `<div class="bkpi"><small>${ICON[ic]}${l}</small><b>${val}</b>${sub ? `<span class="delta eq">${sub}</span>` : ''}</div>`;
     const own = S.orders.filter((o) => agoOf(o.createdAt) === r.ago).sort((a, b) => a.createdAt - b.createdAt);
-    return `<div class="bz-h"><div><h2>Tagesabschluss</h2><p>${fmtD(r.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} · Beispieldaten plus Bestellungen dieser Demo.</p></div><div class="bz-hb rep-act"><button class="bbtn" type="button" data-rep-print>${ICON.receipt}Drucken</button><button class="bbtn pri" type="button" data-rep-csv>${ICON.save}CSV exportieren</button></div></div>
+    const ruhm = ((S.wk && S.wk.led) || []).filter((e) => agoOf(e.t) === r.ago).reduce((a, e) => a + Math.max(0, e.p), 0);
+    return `<div class="bz-h"><div><h2>Tagesabschluss</h2><p>${fmtD(r.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} · Beispieldaten plus Einkäufe dieser Demo.</p></div><div class="bz-hb rep-act"><button class="bbtn" type="button" data-rep-print>${ICON.receipt}Drucken</button><button class="bbtn pri" type="button" data-rep-csv>${ICON.save}CSV exportieren</button></div></div>
       <div class="periods rep-days" role="group" aria-label="Tag">${[0, 1, 2, 3, 4, 5, 6].map((a) => `<button type="button" data-rd="${a}" aria-pressed="${r.ago === a}">${a === 0 ? 'Heute' : a === 1 ? 'Gestern' : fmtD(new Date(dayStart(a)).toISOString().slice(0, 10))}</button>`).join('')}</div>
-      <div class="bk">${card('euro', 'Umsatz (abgeholt)', eur(r.rev), 'Rabatt ' + eur(r.disc) + ' · Pfand ' + eur(r.dep))}${card('bag', 'Abholungen', r.done, r.open ? r.open + ' noch offen' : '')}${card('x', 'Storno-Quote', pc(r.storno), r.canc.length + ' storniert')}${card('star', 'Kronkorken', '+' + num(r.kkOut), r.kkIn ? num(r.kkIn) + ' eingelöst' : 'Demo-Konto')}</div>
+      <div class="bk">${card('euro', 'Umsatz', eur(r.rev), 'Pfand ' + eur(r.dep))}${card('bag', 'Einkäufe', r.done, '')}${card('trophy', 'Ruhm vergeben', '+' + num(ruhm), 'Demo-Profil')}${card('star', 'Kronkorken', '+' + num(r.kkOut), r.kkIn ? num(r.kkIn) + ' eingelöst' : 'Demo-Konto')}</div>
       <div class="bgrid two">
         <section class="bcard"><h3>Top-Produkte <small>Umsatz</small></h3>${r.top.map((t) => `<div class="toprow"><span class="art">${ART.product(prod(t.id) || base(t.id), { plain: true })}</span><span><b>${esc(nm(t.id))}</b><small>${t.q}× verkauft</small></span><em>${eur(t.rev)}</em></div>`).join('') || '<p class="nx-empty">Keine Verkäufe.</p>'}</section>
         <section class="bcard"><h3>Lagerwarnungen <small>${r.ago ? 'nur für heute' : r.low.length + ' Produkte'}</small></h3>${r.low.length ? `<ul class="rep-low">${r.low.map((p) => `<li><b>${esc(p.name)}</b><span>${avail(p.id)} verfügbar · Min. ${p.min}</span></li>`).join('')}</ul>` : '<p class="nx-empty">Keine Warnungen.</p>'}</section>
       </div>
-      <section class="bcard"><h3>Bestellungen dieser Demo <small>${own.length} · dazu ${r.rows.filter((o) => !o.live).length} Beispiel-Bestellungen</small></h3>${own.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Zeit</th><th>Code</th><th>Kunde</th><th>Status</th><th class="num">Summe</th></tr></thead><tbody>${own.map((o) => `<tr><td>${hhmm(o.createdAt)}</td><td><b>${esc(o.code)}</b></td><td>${esc(o.name)}</td><td><span class="status-pill s-${o.status}">${STATUS[o.status]}</span></td><td class="num">${eur(o.totals.total)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="nx-empty">An diesem Tag keine Bestellungen in dieser Demo.</p>'}</section>
+      <section class="bcard"><h3>Einkäufe dieser Demo <small>${own.length} · dazu ${r.rows.filter((o) => !o.live).length} Beispiel-Einkäufe</small></h3>${own.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Zeit</th><th>Code</th><th>Kunde</th><th>Stempel</th><th class="num">Summe</th></tr></thead><tbody>${own.map((o) => `<tr><td>${hm(berlin(new Date(o.createdAt)).min)}</td><td><b>${esc(o.code)}</b></td><td>${esc(o.name)}</td><td>${o.stamp ? '✓' : '—'}</td><td class="num">${eur(o.totals.total)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="nx-empty">An diesem Tag keine Einkäufe in dieser Demo.</p>'}</section>
       <p class="fine">Drucken nutzt den Druckdialog des Browsers. Die CSV-Datei wird auf diesem Gerät erzeugt, nichts wird hochgeladen. Kronkorken: nur das Demo-Konto auf diesem Gerät.</p>`;
   }
   function csv() {
@@ -62,11 +63,11 @@ const BizX = (() => {
     const snap = JSON.stringify(S), n = { id: 'pr' + Date.now().toString(36), pid: p.id, pct: x.pct, from: x.from, to: x.to, t: Date.now() };
     if (!promoOk(n, p)) return toast('Aktion nicht möglich.', 'info');
     S.promos.push(n); const txt = 'Aktion −' + n.pct + ' % ' + fmtD(n.from) + '–' + fmtD(n.to); plog(p.id, txt); addLog(p.name + ': ' + txt);
-    dirty(); commit('products', 'stock', 'cart'); Biz.closeDrawer(); toast(p.name + ' · ' + txt, 'tag', U().undoAct(snap, 'Aktion'));
+    dirty(); commit('products', 'stock'); Biz.closeDrawer(); toast(p.name + ' · ' + txt, 'tag', U().undoAct(snap, 'Aktion'));
   }
   function delPromo(id) {
     const x = S.promos.find((q) => q.id === id); if (!x) return; const snap = JSON.stringify(S), p = prod(x.pid);
-    S.promos = S.promos.filter((q) => q !== x); addLog((p ? p.name : x.pid) + ': Aktion entfernt'); dirty(); commit('products', 'stock', 'cart'); toast('Aktion entfernt.', 'check', U().undoAct(snap, 'Entfernen'));
+    S.promos = S.promos.filter((q) => q !== x); addLog((p ? p.name : x.pid) + ': Aktion entfernt'); dirty(); commit('products', 'stock'); toast('Aktion entfernt.', 'check', U().undoAct(snap, 'Entfernen'));
   }
   function promoCard() {
     const d = todayISO(), L = S.promos.slice().sort((a, b) => (pState(a, d) === 'vorbei') - (pState(b, d) === 'vorbei') || a.from.localeCompare(b.from));
@@ -81,7 +82,7 @@ const BizX = (() => {
       <label>Rabatt (%)<input class="b-inp" name="pct" value="10" inputmode="numeric" maxlength="2"></label><span></span>
       <label>Von<input class="b-inp" type="date" name="from" value="${d}" min="${d}"></label><label>Bis<input class="b-inp" type="date" name="to" value="${addDays(d, 6)}" min="${d}"></label>
       <div class="full pr-pv" id="bzPrPv" aria-live="polite"></div>
-      <p class="full fine">Vape-Produkte (18+) sind ausgeschlossen. Der Aktionspreis gilt für neue Warenkörbe; bestehende Reservierungen behalten ihre Preise. Abholrabatt kommt wie gewohnt dazu.</p>
+      <p class="full fine">Vape-Produkte (18+) sind ausgeschlossen. Der Aktionspreis gilt ab sofort im Sortiment der App und an der Theke.</p>
       <div class="full oc-a"><button class="bbtn pri" type="submit">${ICON.tag}Aktion speichern</button></div></form>`;
   }
   const pRead = (f) => { const fd = new FormData(f); return { pid: String(fd.get('pid')), pct: int(fd.get('pct'), 0), from: String(fd.get('from')), to: String(fd.get('to')) }; };
@@ -92,7 +93,7 @@ const BizX = (() => {
     el.className = 'full pr-pv' + (m1 < .15 ? ' bad' : ''); el.innerHTML = `<b>${eur(p.list)} → ${eur(sp)}</b> · Marge ${pc(m0)} → <b>${pc(m1)}</b>${m1 < .15 ? ' · unter 15 %' : ''}<br><small>Einkauf (Bsp.) ${eur(p.cost)} · ${fmtD(x.from)} bis ${fmtD(x.to)} · Banner: „${esc(p.name)} −${x.pct} %“</small>`;
   }
 
-  /* ---------- Theke: Vollbild für das Tablet an der Kasse ---------- */
+  /* ---------- Wand-Bildschirm: Vollbild für das Tablet oder den Fernseher an der Theke ---------- */
   let thkI = 0, wl = null;
   const thkEl = () => $('#bzThk'), thkOn = () => !!thkEl() && !thkEl().hidden;
   async function wake(on) {
@@ -113,21 +114,24 @@ const BizX = (() => {
   }
   function thkDraw() {
     const el = thkEl(); if (!el || el.hidden) return;
-    const L = S.orders.filter((o) => OPEN.includes(o.status)).sort((a, b) => (!!(b.here && b.status === 'ready') - !!(a.here && a.status === 'ready')) || pickupAt(a) - pickupAt(b));
-    const here = L.filter((o) => o.here), ready = L.filter((o) => o.status === 'ready').length;
-    const nx = { new: ['accepted', 'Annehmen'], accepted: ['preparing', 'Vorbereiten'], preparing: ['ready', 'Abholbereit'] };
-    const foc = document.activeElement && el.contains(document.activeElement) ? document.activeElement.dataset.os || document.activeElement.className : '';
-    el.innerHTML = `<header class="thk-h"><b>Theke</b><span class="thk-clock">${hm(berlin().min)}</span><span class="thk-wl${wl ? ' on' : ''}">${wl ? 'Bildschirm bleibt an' : navigator.wakeLock ? 'Bildschirm kann ausgehen' : 'Bildschirm-Sperre: vom Browser nicht steuerbar'}</span><span class="thk-sp"></span><span class="thk-n">${ready} abholbereit · ${L.length} offen</span><button class="bbtn" type="button" data-scan aria-label="Abholcode scannen">${ICON.camera}<span>Scannen</span></button><button class="bbtn" type="button" data-thk-x aria-label="Theke beenden">${ICON.x}<span>Beenden</span></button></header>
-      ${here.length ? `<div class="thk-here" role="status">${ICON.pin}<b>Ist da:</b> ${here.map((o) => esc(o.code) + ' · ' + esc(o.name)).join(' · ')}</div>` : ''}
-      <aside class="thk-qr" aria-label="QR-Code zum Selbst-Einchecken">${QR.svg(HERE_QR, 'QR-Code: Schon da? Mit der App scannen')}<span><b>Schon da?</b><small>Mit der App scannen („Mein Bereich“ → Scannen). Dann siehst du hier „Ist da“.</small></span></aside>
-      <div class="thk-g">${L.slice(0, 12).map((o) => { const t = pickupAt(o), late = t && t < Date.now() - 5 * MIN, n2 = nx[o.status]; return `<article class="thk-c st-${o.status}${o.here ? ' here' : ''}${late ? ' late' : ''}" data-thk-o="${o.id}">
-        <div class="thk-ct"><code>${esc(o.code)}</code>${o.here ? `<span class="here">${ICON.pin}Ist da</span>` : ''}</div><b class="thk-nm">${esc(o.name)}</b>
-        <span class="thk-t">${esc(o.pickup.time)} Uhr · <time>${t ? inMin(t) : ''}</time></span><span class="status-pill s-${o.status}">${STATUS[o.status]}</span>
-        <small>${o.totals.items + (o.reward ? 1 : 0)} Produkte · ${eur(o.totals.total)}${o.adult ? ' · <b class="thk-18">18+ Ausweis</b>' : ''}</small>
-        ${o.status === 'ready' ? `<button type="button" class="thk-go hold" data-os="${o.id}|done">${ICON.check}Halten zum Übergeben</button>` : n2 ? `<button type="button" class="bbtn" data-os="${o.id}|${n2[0]}">${n2[1]}</button>` : ''}</article>`; }).join('') || '<p class="thk-e">Keine offenen Abholungen.</p>'}</div>
-      <p class="thk-f">Demo · auf diesem Gerät · Esc beendet</p>`;
-    /* Fokus bleibt in der Theke, auch wenn die fokussierte Karte gerade übergeben wurde */
-    if (foc || el.contains(document.activeElement) === false && document.activeElement === document.body) (el.querySelector(`[data-os="${foc}"]`) || el.querySelector('.thk-go, [data-thk-x]')).focus({ preventScroll: true });
+    const tab = el.dataset.v || 'woche', L = wkBoard(tab).slice(0, 10), sn = wkSeason(), days = wkDays(wkSeasonEnd(sn));
+    const R = Object.entries(S.wk.ch).filter(([, r]) => r && r.st === 'req').map(([id]) => WK_CH.find((c) => c.id === id)).filter(Boolean);
+    const recs = WK_CH.filter((c) => c.rec).map((c) => ({ c, r: wkRecord(c) }));
+    const foc = document.activeElement && el.contains(document.activeElement) ? document.activeElement.dataset.thkV || '' : '';
+    el.innerHTML = `<header class="thk-h"><b>Wand der Krieger</b><span class="thk-clock">${hm(berlin().min)}</span><span class="thk-wl${wl ? ' on' : ''}">${wl ? 'Bildschirm bleibt an' : navigator.wakeLock ? 'Bildschirm kann ausgehen' : 'Bildschirm-Sperre: vom Browser nicht steuerbar'}</span><span class="thk-sp"></span>
+      <span class="thk-tabs" role="group" aria-label="Bestenliste">${[['woche', 'Diese Woche'], ['saison', 'Saison']].map(([k, l]) => `<button type="button" class="bbtn${k === tab ? ' pri' : ''}" data-thk-v="${k}" aria-pressed="${k === tab}">${l}</button>`).join('')}</span>
+      <button class="bbtn" type="button" data-scan aria-label="Club-Karte scannen">${ICON.camera}<span>Scannen</span></button><button class="bbtn" type="button" data-thk-x aria-label="Wand-Bildschirm beenden">${ICON.x}<span>Beenden</span></button></header>
+      <div class="wl-g">
+        <ol class="wl-board" aria-label="Bestenliste ${tab === 'woche' ? 'diese Woche' : 'Saison ' + (sn + 1)}">${L.map((r) => `<li class="wl-r${r.me ? ' me' : ''}${r.rank <= 3 ? ' t' + r.rank : ''}"><span class="wl-rk">${r.rank}</span>${wkAv(r)}<b class="wl-n">${esc(r.n)}</b>${wkLgPill(r.lg)}<em>${num(r.p)} Ruhm</em></li>`).join('')}</ol>
+        <aside class="wl-side">
+          <div class="wl-card"><small>Saison ${sn + 1}</small><b>noch ${days} Tag${days === 1 ? '' : 'e'}</b><span>Ruhm gibt es für Einkäufe, volle Stempelkarten, Challenges und Rekorde.</span></div>
+          <div class="wl-card"><small>Rekorde</small>${recs.map(({ c, r }) => `<p><span>${c.e} ${esc(c.n)}</span><b>${esc(String(r.v))}</b><em>${esc(r.who)}</em></p>`).join('')}</div>
+          ${R.length ? `<div class="wl-card hot"><small>Tritt gerade an</small>${R.map((c) => `<p><span>${c.e} ${esc(c.n)}</span><em>${esc(kkMeName())}</em></p>`).join('')}</div>` : ''}
+          <div class="thk-qr">${QR.svg(HERE_QR, 'QR-Code: An der Theke einchecken')}<span><b>Schon da?</b><small>In der App unter „Ich“ → „QR-Code jetzt scannen“. Auf der Wand erscheinst du nur mit Spitznamen und Zustimmung.</small></span></div>
+        </aside></div>
+      <p class="thk-f">Demo · auf diesem Gerät · Mitspielende außer dir sind Beispiel-Krieger · Esc beendet</p>`;
+    if (foc) { const b = el.querySelector('[data-thk-v="' + foc + '"]'); if (b) b.focus({ preventScroll: true }); }
+    else if (document.activeElement === document.body) { const b = el.querySelector('[data-thk-x]'); if (b) b.focus({ preventScroll: true }); }
   }
 
   /* ---------- Ereignisse (aus Biz.wire delegiert) ---------- */
@@ -136,6 +140,7 @@ const BizX = (() => {
     if (Scan.click(c)) return true;
     if (c('[data-thk]')) { thk(true); return true; }
     if (c('[data-thk-x]')) { thk(false); return true; }
+    if ((b = c('[data-thk-v]'))) { thkEl().dataset.v = b.dataset.thkV; thkDraw(); return true; }
     if (c('[data-report]')) { V().rd = 0; Biz.go('report'); return true; }
     if ((b = c('[data-rd]'))) { V().rd = int(b.dataset.rd); Biz.render(); return true; }
     if (c('[data-rep-print]')) { window.print(); return true; }
@@ -156,7 +161,7 @@ const BizX = (() => {
     D.addEventListener('close', () => { Scan.close(); thk(false); });
     document.addEventListener('visibilitychange', () => { if (thkOn() && document.visibilityState === 'visible') wake(true); if (document.hidden) Scan.camStop(); });
   }
-  /* Nach jedem Neuaufbau des Dashboards: Theke mitziehen */
+  /* Nach jedem Neuaufbau des Dashboards: Wand mitziehen */
   const sync = () => { if (thkOn()) thkDraw(); };
   return { goals, report, promoCard, promoForm, promoPv, promoErr, addPromo, fmtD, thk, scan: () => Scan.open(), click, submit, init, sync, thkOn };
 })();

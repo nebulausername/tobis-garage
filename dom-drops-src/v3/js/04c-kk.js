@@ -5,7 +5,7 @@
    ========================================================================== */
 const KK_PER_EURO = 10;
 const KK_TIERS = [['bronze', 'Bronze', 0, '#D08A4E'], ['silber', 'Silber', 500, '#B9C2CC'], ['gold', 'Gold', 1500, '#F2B500'], ['platin', 'Platin', 4000, '#8FE3F2']];
-const KK_TIER_PERK = { bronze: 'Kronkorken auf jede Abholung', silber: '+10 % Missions-Bonus', gold: 'Abholung 10 Min früher reservierbar', platin: 'Monatlich 1 Extra-Los im Gewinnspiel' };
+const KK_TIER_PERK = { bronze: 'Kronkorken auf jeden Einkauf im Laden', silber: '+10 % Missions-Bonus', gold: 'Goldener Rahmen an der Wand', platin: 'Monatlich 1 Extra-Los im Gewinnspiel' };
 const KK_REW = [
   { id: 'snack', p: 150, t: 'Gratis-Snack', s: 'Ein Snack bis 3 € nach Wahl', ic: 'gift' },
   { id: 'drink', p: 300, t: 'Gratis-Drink', s: 'Ein Drink bis 4 € nach Wahl', ic: 'star' },
@@ -44,24 +44,24 @@ function kkTier() {
 const kkNext = () => KK_REW.find((r) => r.p > kkBal()) || null;
 function kkCode() { let c; do { c = 'KK-' + String(1000 + Math.floor(Math.random() * 9000)); } while (S.kk.rw.some((v) => v.id === c)); return c; }
 
-/* Gutschrift bei bestätigter Abholung (aus complete() in 01-core) */
+/* Gutschrift für einen an der Theke gebuchten Einkauf (aus complete() in 01-core) */
 function kkOrder(o) {
   if (!S.kk || S.kk.led.some((e) => e.k === 'order' && e.ref === o.id)) return 0;
-  const p = kkPts(o); if (p > 0) { kkAdd(p, 'Abholung ' + o.code, 'order', o.id); S.kk.pop = (S.kk.pop || 0) + p; }
+  const p = kkPts(o); if (p > 0) { kkAdd(p, 'Einkauf ' + o.code, 'order', o.id); S.kk.pop = (S.kk.pop || 0) + p; }
   return p;
 }
 
 /* --- Missionen (feste Werte, kein Zufall) --- */
 const KK_MIS = [
-  { id: 'first', t: 'Erste Abholung', s: 'Hol deine erste Bestellung ab.', p: 50, per: 'once', ic: 'bag', g: (D) => [Math.min(1, D.filter((o) => kkPts(o) > 0).length), 1] },
+  { id: 'first', t: 'Erster Einkauf', s: 'Zeig beim ersten Einkauf deine Club-Karte an der Theke.', p: 50, per: 'once', ic: 'bag', g: (D) => [Math.min(1, D.filter((o) => kkPts(o) > 0).length), 1] },
   { id: 'avatar', t: 'Profilbild setzen', s: 'Foto oder Sticker im Profil wählen.', p: 20, per: 'once', ic: 'camera', g: () => [avData() ? 1 : 0, 1] },
   { id: 'favs', t: '3 Favoriten merken', s: 'Tipp aufs Herz bei Produkten, die du magst.', p: 15, per: 'once', ic: 'heart', g: () => [Math.min(3, S.favs.length), 3] },
-  { id: 'new', t: 'Neue Sorte probieren', s: 'Diese Woche etwas abholen, das du noch nie hattest.', p: 30, per: 'week', ic: 'sparkle', g: (D) => {
+  { id: 'new', t: 'Neue Sorte probieren', s: 'Diese Woche im Laden etwas kaufen, das du noch nie hattest.', p: 30, per: 'week', ic: 'sparkle', g: (D) => {
     const wk = kkWeek(), seen = new Set(); let hit = 0;
     D.slice().sort((a, b) => kkDoneT(a) - kkDoneT(b)).forEach((o) => { const ids = o.lines.filter((l) => !l.ex).map((l) => l.id); if (kkWeek(kkDoneT(o)) === wk && ids.some((id) => !seen.has(id))) hit = 1; ids.forEach((id) => seen.add(id)); });
     return [hit, 1];
   } },
-  { id: 'three', t: '3 Abholungen im Monat', s: 'Dreimal in diesem Monat abholen.', p: 50, per: 'month', ic: 'repeat', g: () => [Math.min(3, kkMonthDone()), 3] }
+  { id: 'three', t: '3 Einkäufe im Monat', s: 'Dreimal in diesem Monat an der Theke einkaufen.', p: 50, per: 'month', ic: 'repeat', g: () => [Math.min(3, kkMonthDone()), 3] }
 ];
 const kkMisKey = (m) => m.id + ':' + (m.per === 'once' ? 'x' : m.per === 'week' ? kkWeek() : kkMonth());
 function kkMisBonus(p) { return kkTier().t[0] === 'bronze' ? p : Math.round(p * 1.1); }
@@ -183,7 +183,7 @@ function renderKK() {
   if (tab === 'rew') {
     const open = S.kk.rw.filter((v) => v.st === 'open');
     body = `<div class="kk-rew">${KK_REW.map((r, i) => { const ok = bal >= r.p; return `<article class="kk-r${ok ? ' ok' : ''}" style="--i:${i}"><i>${ICON[r.ic]}</i><b>${esc(r.t)}</b><small>${esc(r.s)}</small><div class="kk-rb"><i style="width:${Math.min(100, bal / r.p * 100).toFixed(0)}%"></i></div><button type="button" class="btn btn-sm ${ok ? 'btn-y' : 'btn-g'}" data-kkr="${r.id}" ${ok ? '' : 'aria-disabled="true"'}>${capSVG('mini-cap')}${r.p}${ok ? ' · Einlösen' : ''}</button></article>`; }).join('')}</div>
-      ${open.length ? `<section class="card kk-codes"><h2>Deine Codes <small>an der Kasse zeigen</small></h2>${open.map((v) => `<div class="kk-code"><code>${esc(v.id)}</code><span><b>${esc(v.title)}</b><small>${new Date(v.t).toLocaleDateString('de-DE')}${v.r === 'win' || v.r === 'top' ? ' · Gewinn' : ''}</small></span>${v.r === 'win' || v.r === 'top' ? '' : `<button type="button" class="btn btn-sm btn-g" data-kkback="${esc(v.id)}">Zurückgeben</button>`}</div>`).join('')}<p class="kk-note">Demo: Codes werden nur auf diesem Gerät gespeichert und noch nicht automatisch in der Bestellung verrechnet.</p></section>` : ''}`;
+      ${open.length ? `<section class="card kk-codes"><h2>Deine Codes <small>an der Kasse zeigen</small></h2>${open.map((v) => `<div class="kk-code"><code>${esc(v.id)}</code><span><b>${esc(v.title)}</b><small>${new Date(v.t).toLocaleDateString('de-DE')}${v.r === 'win' || v.r === 'top' ? ' · Gewinn' : ''}</small></span>${v.r === 'win' || v.r === 'top' ? '' : `<button type="button" class="btn btn-sm btn-g" data-kkback="${esc(v.id)}">Zurückgeben</button>`}</div>`).join('')}<p class="kk-note">Demo · auf diesem Gerät: Codes werden nur hier gespeichert und an der Theke von Hand verrechnet.</p></section>` : ''}`;
   } else if (tab === 'mis') {
     const D = kkMine();
     body = `<div class="kk-mis">${KK_MIS.map((m, i) => { const [a, b] = m.g(D), done = !!S.kk.miss[kkMisKey(m)]; return `<article class="kk-m${done ? ' done' : ''}" style="--i:${i}"><i>${done ? ICON.check : ICON[m.ic]}</i><span><b>${esc(m.t)}</b><small>${esc(m.s)}</small><span class="kk-mb"><i style="width:${(a / b * 100).toFixed(0)}%"></i></span></span><em>${done ? 'erledigt' : '+' + kkMisBonus(m.p)}<small>${m.per === 'week' ? 'pro Woche' : m.per === 'month' ? 'pro Monat' : 'einmalig'}</small></em></article>`; }).join('')}</div>
@@ -195,7 +195,7 @@ function renderKK() {
     const mine = me ? (() => { const ab = rows[me.rank - 2]; return `<div class="kk-mine">${avHTML('av-sm')}<span><b>Du: Platz ${me.rank}</b><small>${ab ? (ab.p - me.p + 1) + ' Kronkorken bis Platz ' + ab.rank : 'Du führst!'}</small></span><button type="button" class="btn btn-sm btn-g" data-kkout>Austreten</button></div>`; })()
       : `<form class="kk-join" id="kkJoin"><b>Mitmachen in der Bestenliste</b><small>Nur mit Spitznamen. Dein echter Name wird nie angezeigt. Austreten jederzeit.</small><div><label class="sr" for="kkNick">Spitzname</label><input class="inp" id="kkNick" maxlength="16" autocomplete="nickname" placeholder="Dein Spitzname" value="${esc(S.kk.nick || '')}"><button class="btn btn-p btn-sm" type="submit">Mitmachen</button></div></form>`;
     const draw = `<section class="kk-draw"><div class="kk-dh"><span class="eb">Monats-Ziehung · ${kkMonthName(mk)}</span><b class="d">${esc(KK_PRIZE)}</b><small>${res ? 'Gezogen' : 'Ziehung in ' + kkMonthLeft()}</small></div>
-      <ul class="kk-rules"><li>Automatisch dabei: alle in der Bestenliste mit mindestens 1 Abholung im Monat.</li><li>1 Los + 1 je 100 Kronkorken im Monat, höchstens 5. Platz 1 gewinnt zusätzlich fest.</li><li>Ohne Kauf: 1 Gratis-Los pro Monat.</li></ul>
+      <ul class="kk-rules"><li>Automatisch dabei: alle in der Bestenliste mit mindestens 1 Einkauf im Monat.</li><li>1 Los + 1 je 100 Kronkorken im Monat, höchstens 5. Platz 1 gewinnt zusätzlich fest.</li><li>Ohne Kauf: 1 Gratis-Los pro Monat.</li></ul>
       <div class="kk-dact">${S.kk.opt ? (me && kkMonthDone(mk) ? `<span class="kk-in">${ICON.check}Du bist mit ${kkLose(me, mk)} Los${kkLose(me, mk) > 1 ? 'en' : ''} dabei</span>` : S.kk.free[mk] ? `<span class="kk-in">${ICON.check}Gratis-Los gesichert</span>` : '<button type="button" class="btn btn-sm btn-y" data-kkfree>Gratis-Los ohne Kauf sichern</button>') : '<span class="kk-in off">Erst in der Bestenliste mitmachen</span>'}<button type="button" class="link" data-kkterms>Teilnahmebedingungen</button></div>
       <div class="kk-fair"><b>${ICON.lock}Fair und nachprüfbar</b><small>Vorab veröffentlichter Fingerabdruck (SHA-256) des geheimen Zufallswerts:</small><code id="kkHash">${d ? esc(d.hash || 'nicht verfügbar') : '…'}</code>
         ${res ? `<div class="kk-res"><span>${ICON.trophy}<b>Gewinn: ${esc(kkWho(res.w))}</b></span><small>Platz 1: ${esc(kkWho(res.top))} · ${res.n} Lose${res.demo ? ' · Demo-Ziehung' : ''}</small><small>Offengelegter Zufallswert: <code>${esc(d.seed)}</code></small><button type="button" class="btn btn-sm btn-k" data-kkverify>Ziehung prüfen</button><span id="kkVer" class="kk-ver" aria-live="polite"></span></div>`
@@ -207,54 +207,46 @@ function renderKK() {
     const L = S.kk.led.slice().sort((a, b) => b.t - a.t).slice(0, 40);
     body = `<section class="card kk-log"><h2>Verlauf <small>${S.kk.led.length} Buchungen</small></h2>${L.length ? L.map((e) => `<div class="kk-le"><i class="${e.p < 0 ? 'neg' : ''}">${ICON[e.k === 'order' ? 'bag' : e.k === 'mission' ? 'sparkle' : e.k === 'redeem' ? 'gift' : e.k === 'refund' ? 'refresh' : 'star']}</i><span><b>${esc(e.why)}</b><small>${new Date(e.t).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</small></span><em class="${e.p < 0 ? 'neg' : ''}">${e.p > 0 ? '+' : ''}${e.p}</em></div>`).join('') : '<p class="kk-note">Noch keine Buchungen.</p>'}</section>`;
   }
-  const how = `<section class="kk-how"><h3>So funktioniert’s</h3><div><span>${ICON.bag}<b>Abholen</b><small>1 € = ${KK_PER_EURO} Kronkorken, gutgeschrieben nach der Abholung</small></span><span>${ICON.sparkle}<b>Missionen</b><small>Extra-Kronkorken für kleine Aufgaben</small></span><span>${ICON.gift}<b>Einlösen</b><small>Code an der Kasse zeigen</small></span></div><p class="kk-note">Vape-Artikel und Pfand bringen keine Kronkorken. Demo: Punkte werden nur auf diesem Gerät gespeichert.</p></section>`;
+  const how = `<section class="kk-how"><h3>So funktioniert’s</h3><div><span>${ICON.bag}<b>Im Laden kaufen</b><small>1 € = ${KK_PER_EURO} Kronkorken, gebucht an der Theke</small></span><span>${ICON.sparkle}<b>Missionen</b><small>Extra-Kronkorken für kleine Aufgaben</small></span><span>${ICON.gift}<b>Einlösen</b><small>Code an der Kasse zeigen</small></span></div><p class="kk-note">Vape-Artikel und Pfand bringen keine Kronkorken. Demo: Punkte werden nur auf diesem Gerät gespeichert.</p></section>`;
   B.innerHTML = hero + seg + `<div class="kk-panel" role="tabpanel">${body}</div>` + how;
   countUp($('#kkBal'), bal);
 }
 
 /* --- Startseite: Kronkorken- und Bestenliste-Kacheln, Neuheiten, So geht’s --- */
 /* H3 · Startseiten-Karten: Reihenfolge nach Nutzen, als reine Regel (im Selbsttest mit 5 Zuständen geprüft).
-   x = { tk: aktive Abholung, rw: 'ready' | 'near' | 'prog', promo: laufende Aktionen, again: letzte Bestellung wieder verfügbar, xmas, pwa }
-   1 Abholung · 2 Prämie bereit (oder nur noch 1 Stempel) · 3 Aktionen · Saison · 4 Kategorien · 5 Nochmal · Stempel-Fortschritt · 6 Neu & beliebt · App · 7 Mix, Kronkorken, So geht’s, Standort */
+   x = { rw: 'ready' | 'near' | 'prog', promo: laufende Aktionen, xmas, pwa }
+   1 Prämie bereit (oder nur noch 1 Stempel) · 2 Wand der Krieger · 3 Aktionen · Saison · 4 Kategorien · Stempel-Fortschritt · 5 Neu & beliebt · App · 6 Mix, Kronkorken, So geht’s, Standort */
 function homeOrder(x) {
   const hot = x.rw === 'ready' || x.rw === 'near';
-  return [x.tk && 'tk', hot && 'rw', x.promo && 'promo', x.xmas && 'xmas', 'cats', x.again && 'again', !hot && 'rw', 'rail', x.pwa && 'pwa', 'mix', 'kk', 'how', 'loc'].filter(Boolean);
-}
-/* „Nochmal wie letztes Mal“: letzte abgeholte Bestellung, nur aktive, verfügbare Produkte. Vapes aus der eigenen Bestellung
-   bleiben drin, wenn die Altersangabe bestätigt ist – ohne Produktbild, nur als „18+“-Hinweis (keine Werbung auf der Startseite) */
-function againOf() {
-  const o = myOrders().filter((x) => x.status === 'done').sort((a, b) => b.createdAt - a.createdAt)[0]; if (!o) return null;
-  const L = o.lines.map((l) => ({ l, p: prod(l.id) })).filter(({ p }) => p && p.active && (!p.adult || S.ui.adult) && avail(p.id) > 0).map(({ l, p }) => ({ id: p.id, qty: Math.min(l.qty, avail(p.id)), p }));
-  return L.length ? { o, L } : null;
+  return [hot && 'rw', 'wand', x.promo && 'promo', x.xmas && 'xmas', 'cats', !hot && 'rw', 'rail', x.pwa && 'pwa', 'mix', 'kk', 'how', 'loc'].filter(Boolean);
 }
 const HM_CATS = ['drinks', 'candy', 'snacks', 'japan', 'usa', 'sour', 'spicy', 'new'];
 function renderHomeMore() {
   const el = $('#homeMore'); if (!el || !S.kk) return;
-  const bal = kkBal(), nx = kkNext(), mk = kkMonth(), rows = kkBoard(mk), me0 = rows.find((r) => r.me), act = activeTicket(), rs = reservedMap();
-  const left = (p) => Math.max(0, p.stock - (rs[p.id] || 0)), ok = (p) => !p.adult && p.category !== 'vape';
+  const bal = kkBal(), nx = kkNext(), mk = kkMonth(), rows = kkBoard(mk), me0 = rows.find((r) => r.me);
+  const left = (p) => avail(p.id), ok = (p) => !p.adult && p.category !== 'vape';
   const news = promoLive().filter((p) => p.isNew && left(p) > 0);
   const pool = (news.length >= 3 ? news : news.concat(promoLive().filter((p) => !p.isNew && p.isFeatured && left(p) > 0))).filter(ok).slice(0, 8);
-  const promos = promoLive().filter((p) => p.promo && ok(p)).slice(0, 3), ag = againOf(), m = me(), req = S.settings.stampsReq, v = openVoucher();
+  const promos = promoLive().filter((p) => p.promo && ok(p)).slice(0, 3), m = me(), req = S.settings.stampsReq, v = openVoucher();
   const xm = XMAS.card(), pw = PWA.card(), stL = Math.max(0, req - m.stamps);
   const C = {
-    tk: () => `<div class="hm-card hm-tk glow" data-gl="2"><span class="tk-holo" aria-hidden="true"></span><span class="tk-main"><h2 class="eb">Deine Abholung · ${STATUS[act.status]}</h2><b class="d hm-code">${esc(act.code)}</b><small>${esc(act.pickup.label)} Uhr${pickupAt(act) ? ` · <time data-cd="${pickupAt(act)}">${inMin(pickupAt(act))}</time>` : ''}</small></span><span class="hm-act"><button class="btn btn-sm btn-y" type="button" data-ticket="${act.id}">Code zeigen</button>${hereBtn(act)}</span><i class="tk-prog" data-prog="${act.id}" style="--p:${tkProg(act).toFixed(3)}" aria-hidden="true"></i></div>`,
+    wand: () => (typeof wandHomeCard === 'function' ? wandHomeCard() : ''),
     rw: () => { const C2 = 2 * Math.PI * 19, f = Math.min(1, m.stamps / req); return v || !stL
-      ? `<button type="button" class="hm-card hm-rw ready glow l1 g-gold" data-gl="1" data-rw-open><span class="hm-ring" aria-hidden="true">${ICON.gift}</span><span><span class="eb">Club · Prämie</span><b>Dein Gratis-Snack ist bereit</b><small>Bis ${eur(S.settings.rewardMax)} · bei der nächsten Abholung</small></span><span class="hm-go">Aussuchen ${ICON.arrow}</span></button>`
-      : `<button type="button" class="hm-card hm-rw" data-go="club"><span class="hm-ring" role="img" aria-label="${m.stamps} von ${req} Stempeln"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19"/><circle class="on" cx="22" cy="22" r="19" stroke-dasharray="${(C2 * f).toFixed(1)} ${C2.toFixed(1)}"/></svg><b>${m.stamps}<small>/${req}</small></b></span><span><span class="eb">Club · Stempel</span><b>${m.stamps} von ${req} Stempeln</b><small>Noch ${stL} bis zum Gratis-Snack · 1 Stempel ab ${eur(S.settings.stampMin)} Abholung</small></span></button>`; },
+      ? `<button type="button" class="hm-card hm-rw ready glow l1 g-gold" data-gl="1" data-rw-open><span class="hm-ring" aria-hidden="true">${ICON.gift}</span><span><span class="eb">Club · Prämie</span><b>Dein Gratis-Snack ist bereit</b><small>Bis ${eur(S.settings.rewardMax)} · beim nächsten Ladenbesuch</small></span><span class="hm-go">Aussuchen ${ICON.arrow}</span></button>`
+      : `<button type="button" class="hm-card hm-rw" data-go="ich"><span class="hm-ring" role="img" aria-label="${m.stamps} von ${req} Stempeln"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19"/><circle class="on" cx="22" cy="22" r="19" stroke-dasharray="${(C2 * f).toFixed(1)} ${C2.toFixed(1)}"/></svg><b>${m.stamps}<small>/${req}</small></b></span><span><span class="eb">Club · Stempel</span><b>${m.stamps} von ${req} Stempeln</b><small>Noch ${stL} bis zum Gratis-Snack · 1 Stempel ab ${eur(S.settings.stampMin)} Einkauf</small></span></button>`; },
     promo: () => `<section class="hm-sec"><div class="hm-h"><h2 class="eb">Aktionen</h2></div><div class="promo-ban" id="promoBan" data-noswipe>${promos.map((p, k) => `<button type="button" data-open="${p.id}">${k ? '' : '<span class="gl-s" aria-hidden="true"></span>'}<i>−${p.promo.pct} %</i><b>${esc(p.name)}</b><small>${eur(p.priceInCents)} statt ${eur(p.list)} · bis ${new Date(p.promo.to + 'T12:00:00Z').toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'UTC' })}</small></button>`).join('')}</div></section>`,
     xmas: () => xm, pwa: () => pw,
-    cats: () => `<section class="hm-sec"><div class="hm-h"><h2 class="eb">Stöbern</h2><button type="button" class="link" data-go="shop">Alle Produkte</button></div><div class="hm-cats">${HM_CATS.map((id) => CATS3.find((c) => c.id === id)).map((c) => [c, promoLive().filter((p) => c.test(p) && left(p) > 0).length]).filter(([, n]) => n).map(([c, n], k) => `<button type="button" class="s-cat" data-hcat="${c.id}" style="--c:${c.bg};--k:${Math.min(k, 7)}"><i>${c.svg}</i><b>${esc(c.label)}</b><small>${n} verfügbar</small></button>`).join('')}</div></section>`,
-    again: () => { const n = ag.L.reduce((a, x) => a + x.qty, 0), sum = ag.L.reduce((a, x) => a + x.qty * x.p.priceInCents, 0); return `<div class="hm-card hm-again"><h2 class="eb">Nochmal wie letztes Mal</h2><span class="hm-arts" aria-hidden="true">${ag.L.filter((x) => !x.p.adult).slice(0, 4).map((x) => `<span style="background:${x.p.color}">${ART.product(x.p, { plain: true })}</span>`).join('')}</span><small>${n} ${n === 1 ? 'Produkt' : 'Produkte'} · ${eur(sum)}${ag.L.length < ag.o.lines.length ? ' · nur was gerade da ist' : ''}${(() => { const a = ag.L.filter((x) => x.p.adult).reduce((s, x) => s + x.qty, 0); return a ? ` · inkl. ${a}× 18+ (Ausweis bei Abholung)` : ''; })()}</small><button class="btn btn-sm btn-p" type="button" data-again="${ag.o.id}">${ICON.bag || ''}In die Tüte</button></div>`; },
-    rail: () => `<section class="hm-sec"><div class="hm-h"><h2 class="eb">Neu &amp; beliebt</h2><span class="rail-n"><button type="button" class="rail-b glow l1" data-rail="-1" aria-label="Neu &amp; beliebt zurückblättern">${ICON.arrow}</button><button type="button" class="rail-b glow l1" data-rail="1" aria-label="Neu &amp; beliebt weiterblättern">${ICON.arrow}</button></span><button type="button" class="link" data-go="shop">Alle ansehen</button></div>
+    cats: () => `<section class="hm-sec"><div class="hm-h"><h2 class="eb">Stöbern</h2><button type="button" class="link" data-go="sortiment">Alle Produkte</button></div><div class="hm-cats">${HM_CATS.map((id) => CATS3.find((c) => c.id === id)).map((c) => [c, promoLive().filter((p) => c.test(p) && left(p) > 0).length]).filter(([, n]) => n).map(([c, n], k) => `<button type="button" class="s-cat" data-hcat="${c.id}" style="--c:${c.bg};--k:${Math.min(k, 7)}"><i>${c.svg}</i><b>${esc(c.label)}</b><small>${n} verfügbar</small></button>`).join('')}</div></section>`,
+    rail: () => `<section class="hm-sec"><div class="hm-h"><h2 class="eb">Neu &amp; beliebt</h2><span class="rail-n"><button type="button" class="rail-b glow l1" data-rail="-1" aria-label="Neu &amp; beliebt zurückblättern">${ICON.arrow}</button><button type="button" class="rail-b glow l1" data-rail="1" aria-label="Neu &amp; beliebt weiterblättern">${ICON.arrow}</button></span><button type="button" class="link" data-go="sortiment">Alle ansehen</button></div>
       <div class="hm-rail" data-noswipe>${pool.map((p) => { const n = left(p); return `<button type="button" class="hm-p" data-open="${p.id}"><span class="hm-art" style="background:${p.color}">${artDeco(p, { plain: true })}${n <= 5 ? `<em class="hm-low">noch ${n} da</em>` : ''}</span><b>${esc(p.name)}</b><small>${eur(p.priceInCents)} · +${Math.floor(p.priceInCents * KK_PER_EURO / 100)} ${capSVG('mini-cap')}</small></button>`; }).join('')}</div></section>`,
-    mix: () => `<button type="button" class="hm-card hm-mix" data-go="mix"><span class="eb">Mix Studio</span><b>Lass dir eine Tüte packen</b><small>Geschmack und Budget wählen – wir schlagen den Mix vor.</small><span class="hm-go">Mix starten ${ICON.arrow}</span></button>`,
+    mix: () => `<button type="button" class="hm-card hm-mix" data-go="mix"><span class="eb">Mix Studio</span><b>Lass dir einen Mix vorschlagen</b><small>Geschmack und Budget wählen – dann im Laden holen.</small><span class="hm-go">Mix starten ${ICON.arrow}</span></button>`,
     kk: () => `<div class="hm-grid">
-      <button type="button" class="hm-card hm-kk" data-go="punkte"><span class="hm-cap">${capSVG()}</span><span class="eb">Kronkorken</span><b class="d">${bal.toLocaleString('de-DE')}</b><small>${nx ? 'Noch ' + (nx.p - bal) + ' bis „' + esc(nx.t) + '“' : 'Alle Prämien frei'}</small><span class="hm-go">Prämien ansehen ${ICON.arrow}</span></button>
-      <button type="button" class="hm-card hm-top" data-go="punkte" data-kktab-go="top"><span class="eb">${ICON.trophy}Bestenliste ${KK_MON[+mk.slice(5) - 1]}</span><ol>${rows.slice(0, 3).map((r) => `<li${r.me ? ' class="me"' : ''}><span>${r.rank}</span>${esc(r.n)}<em>${r.p}</em></li>`).join('')}</ol><small>${me0 ? 'Du: Platz ' + me0.rank : 'Mitmachen & gewinnen'} · Ziehung in ${kkMonthLeft()}</small><span class="hm-go">${esc(KK_PRIZE)} ${ICON.arrow}</span></button></div>`,
-    how: () => `<section class="hm-sec hm-how"><h2 class="eb">So funktioniert Click &amp; Collect</h2><ol><li><b>1</b><span><strong>Auswählen</strong><small>Shop oder eigener Mix</small></span></li><li><b>2</b><span><strong>Abholzeit wählen</strong><small>Wir packen deine Tüte</small></span></li><li><b>3</b><span><strong>Code zeigen</strong><small>Bezahlen, mitnehmen, Kronkorken sammeln</small></span></li></ol></section>`,
+      <button type="button" class="hm-card hm-kk" data-go="wand"><span class="hm-cap">${capSVG()}</span><span class="eb">Kronkorken</span><b class="d">${bal.toLocaleString('de-DE')}</b><small>${nx ? 'Noch ' + (nx.p - bal) + ' bis „' + esc(nx.t) + '“' : 'Alle Prämien frei'}</small><span class="hm-go">Prämien ansehen ${ICON.arrow}</span></button>
+      <button type="button" class="hm-card hm-top" data-go="wand" data-kktab-go="top"><span class="eb">${ICON.trophy}Bestenliste ${KK_MON[+mk.slice(5) - 1]}</span><ol>${rows.slice(0, 3).map((r) => `<li${r.me ? ' class="me"' : ''}><span>${r.rank}</span>${esc(r.n)}<em>${r.p}</em></li>`).join('')}</ol><small>${me0 ? 'Du: Platz ' + me0.rank : 'Mitmachen & gewinnen'} · Ziehung in ${kkMonthLeft()}</small><span class="hm-go">${esc(KK_PRIZE)} ${ICON.arrow}</span></button></div>`,
+    how: () => `<section class="hm-sec hm-how"><h2 class="eb">So funktioniert die Wand</h2><ol><li><b>1</b><span><strong>Club-Karte holen</strong><small>Kostenlos anmelden, Karte liegt unter „Ich“</small></span></li><li><b>2</b><span><strong>Im Laden kaufen</strong><small>Karte an der Theke zeigen: Stempel, Kronkorken, Ruhm</small></span></li><li><b>3</b><span><strong>Challenges meistern</strong><small>Aufsteigen und an die Wand kommen</small></span></li></ol><button type="button" class="btn btn-sm btn-k" data-go="so-gehts">Alles erklärt ${ICON.arrow}</button></section>`,
     loc: () => `<button type="button" class="hm-card hm-loc" data-open-loc><span class="eb">${ICON.pin}Standort &amp; Infos</span><b>${esc(S.settings.name)}</b><small>${esc(S.settings.address)} · ${esc(S.settings.hours)} (vorläufig)</small><span class="hm-go">Details ${ICON.arrow}</span></button>`
   };
-  const order = homeOrder({ tk: !!act, rw: v || !stL ? 'ready' : stL === 1 ? 'near' : 'prog', promo: promos.length > 0, again: !!ag, xmas: !!xm, pwa: !!pw });
+  const order = homeOrder({ rw: v || !stL ? 'ready' : stL === 1 ? 'near' : 'prog', promo: promos.length > 0, xmas: !!xm, pwa: !!pw });
   el.dataset.order = order.join(' ');
   el.innerHTML = order.map((k) => C[k]()).join('');
   hmReveal(el); mainLight(); hmOnce(el); railNav(el);
@@ -296,51 +288,11 @@ function tileTilt() {
   document.addEventListener('pointerout', (e) => { if (cur && e.target.closest && e.target.closest('.hm-p') === cur && !cur.contains(e.relatedTarget)) rel(cur); }, { passive: true });
 }
 
-/* W5 · Mini-Tüte über der Navigation (nur Startseite): „2 Artikel · 5,98 € · Reservieren“.
-   Ein Tipp öffnet direkt die Bestätigung, wenn Zeit (früheste freie) und Name vorausgefüllt werden können – sonst den Schritt Abholung.
-   Ziel: Reservieren ab Produktdetail in 3 Tipps (H7: 5). */
-function renderMiniBag() {
-  const el = $('#miniBag'); if (!el) return; const n = cartCount();
-  if (!n) { el.hidden = true; el.dataset.sig = ''; return; }
-  const t = totals(), html = `<span class="mb-ic">${ICON.bag}<i>${n}</i></span><span class="mb-t"><b>${n} Artikel</b><small>${eur(t.total)}</small></span><span class="mb-go">Reservieren${ICON.arrow}</span>`;
-  if (el.dataset.sig !== html) { el.innerHTML = html; el.dataset.sig = html; }
-  el.hidden = false;
-}
-function miniBagGo() {
-  const D = [dayInfo(0), dayInfo(1)]; if (!D[CO.day].slots.length && D[1].slots.length) CO.day = 1;
-  if (CO.time && !D[CO.day].slots.includes(CO.time)) CO.time = null;
-  if (!CO.time) CO.time = D[CO.day].slots[0] || null; if (!CO.name) CO.name = meName();
-  openCart(CO.time && String(CO.name || '').trim() ? 3 : 2);
-}
-/* W1 · Hauptlicht (Wow-Karte): genau EIN Element der Startseite trägt Stufe 3 – der erste zutreffende Rang.
-   1 Abholung bereit → Abholkarte (grün, einziger Dauerpuls) · 2 Abholung heute → „Code zeigen“ · 3 Tüte gefüllt → Mini-Tüte
-   4 Prämie bereit → Club-Karte (gold) · 5 sonst → „Jetzt entdecken“. Alle anderen Kandidaten fallen auf ihre Grundstufe (data-gl). */
-const pickToday = (o) => !!(o && o.pickup && o.pickup.date === berlin().date); /* Ladenzeit Berlin, nicht Gerätezeit */
-/* W3 · Fortschritt bis zur Abholzeit (0–1, aus Bestellzeit und echter Abholzeit; bereit = 1) */
-function tkProg(o) { if (!o) return 0; if (o.status === 'ready') return 1; const a = o.createdAt || (o.history && o.history[0] && o.history[0].t) || Date.now(), z = pickupAt(o); return z > a ? clamp((Date.now() - a) / (z - a), 0, .96) : 0; }
-/* W3 · Ticket-Leiste im Hero: „Code zeigen“ ohne Scrollen (H7: 376/0/384 px) – ein Tipp öffnet den Code */
-function heroTicket(act) {
-  const el = $('#heroTk'), loc = $('.home-foot .home-loc'); if (!el) return '';
-  const html = act ? `<span class="htk-l"><small>${act.status === 'ready' ? 'Abholbereit' : 'Deine Abholung · ' + STATUS[act.status]}</small><b class="d">${esc(act.code)}</b></span><span class="htk-r">${act.status === 'ready' ? 'Jetzt abholen' : esc(act.pickup.label) + ' Uhr'}<em>Code zeigen${ICON.arrow}</em></span>` : '';
-  if (el.dataset.sig !== html) { el.innerHTML = html; el.dataset.sig = html; }
-  el.hidden = !act; if (loc) loc.hidden = !!act; el.dataset.ticket = act ? act.id : ''; el.classList.toggle('ready', !!act && act.status === 'ready');
-  return html;
-}
-let tkSeen = '';
+/* W1 · Hauptlicht (Wow-Karte): genau EIN Element der Startseite trägt Stufe 3 – Prämie bereit (gold) oder sonst „Jetzt entdecken“. */
 function mainLight() {
   const pg = $('#pg-entdecken'); if (!pg) return null;
-  const act = activeTicket(), tk = $('.hm-tk', pg), ready = !!(act && act.status === 'ready');
-  heroTicket(act); renderMiniBag(); const htk = act ? $('#heroTk') : null;
-  /* W3 · Statuswechsel auf „bereit“: genau 1 Ansage und 1 Vibration (nur wenn die Seite sichtbar ist) */
-  const k = act ? act.id + ':' + act.status : '';
-  if (ready && tkSeen && tkSeen.split(':')[0] === act.id && tkSeen !== k && !document.hidden) { buzz([40, 60, 40]); announce('Deine Abholung ' + act.code + ' ist abholbereit. Zeig den Code im Laden.'); }
-  tkSeen = k;
-  if (htk) { htk.classList.toggle('g-g', ready); htk.classList.toggle('g-y', !ready); htk.classList.toggle('pulse', ready); }
-  const main = [ready && (htk || tk), pickToday(act) && (htk || $('.hm-tk [data-ticket]', pg)), cartCount() > 0 && $('#miniBag:not([hidden])'), $('.hm-rw.ready', pg), $('.home-cta .btn-p', pg)].find(Boolean) || null;
+  const main = [$('.hm-rw.ready', pg), $('.home-cta .btn-p', pg)].find(Boolean) || null;
   $$('[data-gl]').forEach((e) => { const m = e === main; e.classList.toggle('l3', m); e.classList.toggle('l1', !m && e.dataset.gl === '1'); });
-  if (tk) { tk.classList.toggle('g-g', ready); tk.classList.toggle('pulse', ready && !htk); }
-  /* W6 · Ist das Hauptlicht ein anderes Element im ersten Bild (Ticket-Leiste, Mini-Tüte), tritt „Jetzt entdecken“ als Umriss zurück */
-  const cta = $('.home-cta .btn-p', pg); if (cta) cta.classList.toggle('sec', !!main && main !== cta && (main === htk || main.id === 'miniBag'));
   glowWatch();
   return main;
 }
@@ -375,7 +327,7 @@ function kkClick(e) {
   if (c('[data-kkfree]')) { S.kk.free[kkMonth()] = true; commit('club'); toast('Gratis-Los für ' + KK_MON[+kkMonth().slice(5) - 1] + ' gesichert', 'check'); return true; }
   if (c('[data-kkdraw]')) { kkReveal(kkMonth(), true).then((r) => { toast(r && r.w && r.w.startsWith('du:') ? 'Glückwunsch! Du hast gewonnen.' : 'Ziehung erfolgt · Gewinn: ' + kkWho(r && r.w), r && r.w && r.w.startsWith('du:') ? 'gift' : 'star'); }); return true; }
   if (c('[data-kkverify]')) { kkVerify(kkMonth()).then((v) => { const o = $('#kkVer'); if (!o) return; o.className = 'kk-ver ' + (v && v.hash && v.pick ? 'ok' : 'bad'); o.textContent = !v ? 'Keine Ziehung.' : v.hash === null ? 'Prüfung in diesem Browser nicht verfügbar.' : v.hash && v.pick ? '✓ Fingerabdruck passt und Gewinn ergibt sich aus dem Zufallswert.' : '✗ Prüfung fehlgeschlagen.'; }); return true; }
-  if (c('[data-kkterms]')) { confirmDlg({ title: 'Teilnahmebedingungen (Entwurf)', html: `<p><b>Veranstalter:</b> Sömmerda Drinks (Demo). <b>Zeitraum:</b> jeweils ein Kalendermonat. <b>Preis:</b> ${esc(KK_PRIZE)}, ohne Alkohol, Tabak oder Nikotin.</p><p><b>Teilnahme:</b> ab 16 Jahren, nur mit Einwilligung in die Bestenliste. Automatisch mit mindestens einer Abholung im Monat oder kostenlos über das Gratis-Los.</p><p><b>Ermittlung:</b> Losziehung mit vorab veröffentlichtem SHA-256-Fingerabdruck. Platz 1 der Bestenliste erhält zusätzlich einen festen Preis. Benachrichtigung in der App, Einlösung innerhalb von 30 Tagen.</p><p class="cfm-small">Demo-Entwurf, vor dem Echtbetrieb rechtlich prüfen lassen.</p>`, actions: [{ k: 'y', label: 'Verstanden', cls: 'btn-k' }] }); return true; }
+  if (c('[data-kkterms]')) { confirmDlg({ title: 'Teilnahmebedingungen (Entwurf)', html: `<p><b>Veranstalter:</b> Sömmerda Drinks (Demo). <b>Zeitraum:</b> jeweils ein Kalendermonat. <b>Preis:</b> ${esc(KK_PRIZE)}, ohne Alkohol, Tabak oder Nikotin.</p><p><b>Teilnahme:</b> ab 16 Jahren, nur mit Einwilligung in die Bestenliste. Automatisch mit mindestens einem Einkauf im Monat oder kostenlos über das Gratis-Los.</p><p><b>Ermittlung:</b> Losziehung mit vorab veröffentlichtem SHA-256-Fingerabdruck. Platz 1 der Bestenliste erhält zusätzlich einen festen Preis. Benachrichtigung in der App, Einlösung innerhalb von 30 Tagen.</p><p class="cfm-small">Demo-Entwurf, vor dem Echtbetrieb rechtlich prüfen lassen.</p>`, actions: [{ k: 'y', label: 'Verstanden', cls: 'btn-k' }] }); return true; }
   return false;
 }
 function kkSubmit(e) {

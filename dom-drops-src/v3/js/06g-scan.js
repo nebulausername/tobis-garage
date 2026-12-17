@@ -1,15 +1,15 @@
 /* ============================================================
    SCANNER + STEMPEL-FEIER
    Kamera, Erkennung und Licht kommen aus dem gemeinsamen Scanner-Kern (v3/scan-core.js → /scan-core.js, lädt erst
-   beim Öffnen über loadScanCore()). Hier liegt nur die Händler-Oberfläche: Abholcode prüfen, Demo-Scan, Stempel-Feier.
+   beim Öffnen über loadScanCore()). Hier liegt nur die Händler-Oberfläche: Club-Karte oder Gutschein erkennen, Demo-Scan, Stempel-Feier.
    Bilder bleiben im Speicher dieses Browsers – nichts wird hochgeladen oder gespeichert.
-   Stempel-Feier: nach „Übergeben“ aus Theke oder Scanner, wenn die Abholung einen Stempel gibt.
+   Stempel-Feier: nach „Einkauf buchen“ an der Theke, wenn der Einkauf einen Stempel gibt.
    ============================================================ */
 const Scan = (() => {
   let core = null, ret = null, demoT = 0, gotT = 0, hintT = 0;
   const el = () => $('#bzScan'), isOpen = () => { const e = el(); return !!e && !e.hidden; };
   const camOK = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && window.isSecureContext !== false;
-  const CODE = /SD-?\s?(\d{3,5})/i;
+  const CODE = /^SD (CLUB|RW|DEMO) |^SD-?\s?\d{3,5}|EK-?\s?\d{3,6}/i;
   const hap = buzz;
   const live = () => !!(core && core.live());
   /* Scanner-Kern laden (einmal je geöffnetem Scanner eine Instanz) */
@@ -19,7 +19,7 @@ const Scan = (() => {
   function open() {
     const e = el(); if (!e || isOpen()) return; ret = document.activeElement; const has = camOK();
     e.innerHTML = `<div class="scan-b" role="dialog" aria-modal="true" aria-labelledby="bzScL">
-      <div class="scan-h"><h3 id="bzScL">Abholcode scannen</h3><button class="bz-ib" type="button" data-scan-x aria-label="Scanner schließen">${ICON.x}</button></div>
+      <div class="scan-h"><h3 id="bzScL">Club-Karte scannen</h3><button class="bz-ib" type="button" data-scan-x aria-label="Scanner schließen">${ICON.x}</button></div>
       <div class="scan-v" id="bzScVw">${has ? '<video id="bzScV" playsinline muted aria-label="Kamerabild"></video>' : ''}
         <div class="scan-f" aria-hidden="true"><i></i><i></i><i></i><i></i><b class="scan-l"></b></div>
         <div class="scan-st" id="bzScSt">${has ? `<button class="bbtn pri" type="button" data-scan-cam>${ICON.camera}Kamera starten</button>` : `<p class="scan-no" id="bzScNo">${ICON.info}<span>Hier ist keine Kamera verfügbar. Code unten eintippen – oder den Demo-Scan ausprobieren.</span></p>`}</div>
@@ -27,7 +27,7 @@ const Scan = (() => {
         <button class="scan-torch" type="button" data-scan-torch hidden aria-pressed="false" aria-label="Licht">${ICON.flash}</button>
       </div>
       <div class="scan-row"><button class="bbtn scan-demo" type="button" data-scan-demo>${ICON.sparkle}Demo-Scan</button><p class="fine">Das Kamerabild wird nur in diesem Browser ausgewertet. Nichts wird hochgeladen oder gespeichert.</p></div>
-      <form id="bzScF" class="bz-bar"><label class="sr" for="bzScIn">Abholcode</label><input class="b-inp" id="bzScIn" placeholder="z. B. SD-4828 oder 4828" autocomplete="off" autocapitalize="characters"><button class="bbtn pri" type="submit">${ICON.search}Prüfen</button></form>
+      <form id="bzScF" class="bz-bar"><label class="sr" for="bzScIn">Code</label><input class="b-inp" id="bzScIn" placeholder="z. B. SD CLUB 1042 oder EK-4831" autocomplete="off" autocapitalize="characters"><button class="bbtn pri" type="submit">${ICON.search}Prüfen</button></form>
       <div id="bzScR" aria-live="polite"></div></div>`;
     e.hidden = false; requestAnimationFrame(() => e.classList.add('on'));
     if (has) getCore().then((c) => { if (isOpen()) c.prewarm(); }, () => {});   // Kern + Worker laden, während man noch auf „Kamera starten“ zeigt
@@ -64,9 +64,9 @@ const Scan = (() => {
   }
   function take(list) {
     if (!live() && !demoT) return;
-    const hit = list.find((x) => CODE.test(x));
+    const hit = list.find((x) => CODE.test(String(x).trim()));
     if (hit) return got(hit);
-    if (list.length && !hintT) { tip(/^SD HERE/.test(list[0]) ? 'Das ist der Theke-Code zum Selbst-Einchecken für Kunden' : /^SD CLUB/.test(list[0]) ? 'Das ist die Club-Karte – bitte den Abholcode zeigen' : 'Kein Abholcode von Sömmerda Drinks'); hintT = setTimeout(() => { hintT = 0; if (live()) tip('QR-Code in den Rahmen halten'); }, 2200); }
+    if (list.length && !hintT) { tip(/^SD HERE/.test(list[0]) ? 'Das ist der Theke-Code zum Selbst-Einchecken für Kunden' : 'Kein Code von Sömmerda Drinks'); hintT = setTimeout(() => { hintT = 0; if (live()) tip('QR-Code in den Rahmen halten'); }, 2200); }
   }
   /* Treffer: Rahmen rastet grün ein, kurz danach das Ergebnis */
   function got(raw) {
@@ -75,9 +75,10 @@ const Scan = (() => {
     gotT = setTimeout(() => { camStop(); found(raw); }, RM() ? 0 : 380);
   }
   function found(raw) {
-    const m = CODE.exec(raw), c = Biz.checkCode(m ? m[1] : raw), r = $('#bzScR'); if (!r) return;
-    if (c.o && !c.ok) hap([20, 60, 20]);
-    r.innerHTML = `<div class="scan-res ${c.ok ? 'ok' : c.o ? 'warn' : 'bad'}"><p>${esc(c.msg)}</p>${c.o ? `<div class="oc-a">${c.ok ? `<button type="button" class="thk-go hold" data-os="${c.o.id}|done">${ICON.check}Halten zum Übergeben</button>` : ''}<button class="bbtn" type="button" data-scan-open="${c.o.id}">Bestellung öffnen</button></div>` : ''}${!c.ok ? nextBtn() : ''}</div>`;
+    const c = Biz.codeInfo(raw), r = $('#bzScR'); if (!r) return;
+    if (!c.ok) hap([20, 60, 20]);
+    const act = c.k === 'club' ? `<button type="button" class="bbtn pri" data-scan-buy="${esc(c.c.id)}">${ICON.receipt}Einkauf buchen</button>` : c.k === 'rw' ? `<button type="button" class="bbtn ok" data-scan-rw="${esc(c.v.id)}">${ICON.gift}Zum Einlösen</button>` : c.k === 'buy' ? `<button class="bbtn" type="button" data-scan-open="${esc(c.o.id)}">Einkauf öffnen</button>` : '';
+    r.innerHTML = `<div class="scan-res ${c.ok ? 'ok' : c.warn ? 'warn' : 'bad'}"><p>${esc(c.msg)}</p>${act ? `<div class="oc-a">${act}</div>` : ''}${nextBtn()}</div>`;
     const b = r.querySelector('button'); if (b) b.focus({ preventScroll: true });
   }
   const nextBtn = () => `<button class="bbtn" type="button" data-scan-next>${ICON.refresh}Nächsten Code scannen</button>`;
@@ -86,28 +87,15 @@ const Scan = (() => {
     if ($('#bzScV')) camStart(); else { const i = $('#bzScIn'); if (i) { i.value = ''; i.focus({ preventScroll: true }); } }
   }
 
-  /* ---------- Demo-Scan: abholbereite Demo-Bestellung, QR wird in den Rahmen „gehalten“ ---------- */
+  /* ---------- Demo-Scan: Club-Karte eines Beispielkunden wird in den Rahmen „gehalten“ ---------- */
   function demoStop() { clearTimeout(demoT); demoT = 0; const dq = $('#bzScDq'); if (dq) dq.remove(); const e = el(); if (e) e.classList.remove('demo'); }
-  function demoOrder() {
-    const ok = (o) => o.status === 'ready' && !o.adult && !o.stamp && o.totals.eligible >= S.settings.stampMin && custRef(o.cust);
-    const ex = S.orders.find((o) => ok(o) && o.src === 'scan-demo') || S.orders.find(ok); if (ex) return ex;
-    const req = S.settings.stampsReq, C = S.cust.filter((c) => c.stamps < req - 1), c = C.length ? C[Math.floor(Math.random() * C.length)] : S.cust[0];
-    const P = products().filter((p) => p.active && !p.adult && p.category !== 'vape' && avail(p.id) >= 3).sort(() => Math.random() - .5);
-    const L = []; for (const p of P) { L.push({ id: p.id, qty: 1 + (L.length % 2) }); if (price(L.map((l) => ({ price: prod(l.id).priceInCents, qty: l.qty, dep: 0, ex: false }))).eligible >= S.settings.stampMin + 200 || L.length >= 5) break; }
-    try {
-      const o = placeOrder({ lines: L, pickup: nextSlot(), name: c.name, custId: c.id, src: 'scan-demo' });
-      ['accepted', 'preparing', 'ready'].forEach((s) => setStatus(o.id, s, 'Demo-Scan'));
-      if (!ok(o)) { setStatus(o.id, 'cancelled', 'Demo-Scan'); return null; }
-      addLog('Demo-Scan: Bestellung ' + o.code + ' für ' + c.name + ' angelegt'); commit('orders', 'stock'); return o;
-    } catch (e) { return null; }
-  }
   function demo() {
     const e = el(); if (!e) return; camStop(); demoStop(); clearTimeout(gotT); e.classList.remove('got'); $('#bzScR').innerHTML = '';
-    const o = demoOrder(); if (!o) { $('#bzScR').innerHTML = '<p class="scan-m bad">Demo-Scan gerade nicht möglich (zu wenig Bestand).</p>'; return; }
+    const C = S.cust.filter((c) => c.id !== S.me && c.no), c = C.length ? C[Math.floor(Math.random() * C.length)] : me();
     const st = $('#bzScSt'); if (st) st.innerHTML = '';
-    $('#bzScVw').insertAdjacentHTML('beforeend', `<div class="scan-dq" id="bzScDq" aria-hidden="true"><div class="scan-ph"><b>Abholkarte</b>${QR.svg('SD DEMO ' + o.code, 'Demo-QR ' + o.code)}<small>${esc(o.code)} · ${esc(first(o.name))}</small></div></div>`);
+    $('#bzScVw').insertAdjacentHTML('beforeend', `<div class="scan-dq" id="bzScDq" aria-hidden="true"><div class="scan-ph"><b>Club-Karte</b>${QR.svg('SD CLUB ' + c.no, 'Demo-QR Club ' + c.no)}<small>Nr. ${esc(c.no)} · ${esc(first(c.name))}</small></div></div>`);
     e.classList.add('demo', 'live'); tip('Demo · simulierter Scan, keine Kamera');
-    demoT = setTimeout(() => take(['SD DEMO ' + o.code]), RM() ? 150 : 1700);
+    demoT = setTimeout(() => take(['SD CLUB ' + c.no]), RM() ? 150 : 1700);
   }
 
   /* ---------- Licht (Taschenlampe), wo die Kamera es anbietet ---------- */
@@ -162,7 +150,7 @@ const Scan = (() => {
       <p class="stp-kick">${full ? ICON.gift + 'Karte voll' : ICON.star + 'Stempel ' + k + ' von ' + q}</p>
       <div class="stp-card"><div class="stp-top"><b>Sömmerda Drinks · Club</b><span>${esc(o.name)}</span></div><div class="stp-g" style="--n:${q}">${slots}</div></div>
       <h2 id="bzStH">${esc(txt)}</h2>
-      <p class="stp-p" id="bzStP">${full ? 'Prämie freigeschaltet – einlösbar bei der nächsten Abholung.' : 'Noch ' + (q - k) + (q - k === 1 ? ' Stempel' : ' Stempel') + ' bis zum Gratis-Snack.'}</p>
+      <p class="stp-p" id="bzStP">${full ? 'Prämie freigeschaltet – einlösbar beim nächsten Besuch an der Theke.' : 'Noch ' + (q - k) + (q - k === 1 ? ' Stempel' : ' Stempel') + ' bis zum Gratis-Snack.'}</p>
       <button class="bbtn pri stp-go" type="button" data-stp-x>${isOpen() ? 'Nächsten Code scannen' : 'Weiter'}</button>
       <small class="stp-f">Demo · auf diesem Gerät</small><i class="stp-bar" aria-hidden="true"></i></div>`;
     host.hidden = false; void host.offsetWidth; host.classList.add('on');
@@ -178,11 +166,10 @@ const Scan = (() => {
     if (goNext && isOpen()) next(); else { const r = fxRet; fxRet = null; if (r && r.isConnected) r.focus({ preventScroll: true }); }
   }
   /* Warum kein Stempel? Ehrlich und kurz */
-  const noStamp = (o) => !custRef(o.cust) ? 'Kein Stempel: Bestellung ohne Club-Konto.' : o.totals.eligible < S.settings.stampMin ? 'Kein Stempel: Stempel gibt es ab ' + eur(S.settings.stampMin) + ' Bestellwert (ohne Pfand und 18+-Artikel).' : 'Kein Stempel: für diese Bestellung schon vergeben.';
-  /* Aus Biz.status nach „Übergeben“: Feier nur an der Theke oder im Scanner (dort steht das Tablet zur Kundschaft) */
+  const noStamp = (o) => !custRef(o.cust) ? 'Kein Stempel: Einkauf ohne Club-Konto.' : o.totals.eligible < S.settings.stampMin ? 'Kein Stempel: Stempel gibt es ab ' + eur(S.settings.stampMin) + ' Einkaufswert (ohne Pfand und 18+-Artikel).' : 'Kein Stempel: heute schon gestempelt (max. 1 pro Tag).';
+  /* Nach „Einkauf buchen“: Ergebnis im Scanner und Stempel-Feier fürs Tablet zur Kundschaft */
   function handed(o, r) {
-    if (!(isOpen() || BizX.thkOn())) return;
-    if (isOpen()) { const res = $('#bzScR'); if (res) res.innerHTML = `<div class="scan-res ok"><p>✓ ${esc(o.code)} übergeben${r.stamped ? ' · Stempel vergeben' : ''}.</p>${r.stamped ? '' : `<small class="scan-ns">${noStamp(o)}</small>`}${nextBtn()}</div>`; }
+    if (isOpen()) { const res = $('#bzScR'); if (res) res.innerHTML = `<div class="scan-res ok"><p>✓ ${esc(o.code)} gebucht${r.stamped ? ' · Stempel vergeben' : ''}.</p>${r.stamped ? '' : `<small class="scan-ns">${noStamp(o)}</small>`}${nextBtn()}</div>`; }
     if (r.stamped) fx(o);
   }
 
@@ -197,6 +184,8 @@ const Scan = (() => {
     if (c('[data-scan-next]')) { next(); return true; }
     if ((b = c('[data-scan-torch]'))) { torchToggle(b); return true; }
     if ((b = c('[data-scan-open]'))) { const id = b.dataset.scanOpen; close(); BizX.thk(false); if (Biz.V.page !== 'orders') Biz.go('orders'); Biz.drawer('order', id); return true; }
+    if ((b = c('[data-scan-buy]'))) { Biz.V.tk = b.dataset.scanBuy; close(); BizX.thk(false); Biz.go('orders'); setTimeout(() => { const i = $('#bzBuy [name=amt]'); if (i) i.focus({ preventScroll: true }); }, 60); return true; }
+    if ((b = c('[data-scan-rw]'))) { const id = b.dataset.scanRw; close(); BizX.thk(false); Biz.go('orders'); setTimeout(() => { const x = $('[data-rdv="' + id + '"]'); if (x) { x.scrollIntoView({ block: 'center' }); x.focus({ preventScroll: true }); } }, 60); return true; }
     if (c('[data-scan]')) { open(); return true; }
     return false;
   }

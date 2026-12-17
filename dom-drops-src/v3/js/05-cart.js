@@ -1,172 +1,17 @@
 /* ==========================================================================
-   WARENKORB · Checkout in 3 Schritten · Abholkarte · Favoriten · Standort
+   MERKLISTE · Standort · Anmeldung (Abholsystem entfernt, Archiv: dom-drops-src/archiv/abholsystem-v3)
    ========================================================================== */
-const CO = { step: 1, day: 0, time: null, name: '', order: null, busy: false };
-function openCart(step, orderId) {
-  CO.step = step || 1; if (orderId) CO.order = orderId; CO.busy = false;
-  renderCart(); openDlg($('#dlgCart'));
-}
-function lineHTML(l, o = {}) {
-  const p = prod(l.id) || base(l.id); if (!p) return '';
-  if (o.reward) return `<div class="li reward-li"><span class="li-art" style="background:${p.color}">${ART.product(p, { plain: true })}<i class="rw-tag" aria-hidden="true">${SPARK4}</i></span><span class="li-t"><b>${esc(p.name)}</b><span class="rw-rows"><span>Regulär <s>${eur(p.priceInCents)}</s></span><span class="rw-minus">Club-Prämie −${eur(p.priceInCents)}</span><span class="rw-end">Endpreis 0,00 €</span></span></span><span class="li-act"><button class="mini-b" type="button" data-rw-open aria-label="Prämie ändern">${ICON.edit || ICON.refresh}</button><button class="mini-b" type="button" data-rw="${p.id}" aria-label="Prämie aus der Tüte nehmen">${ICON.x}</button></span></div>`;
-  const av = avail(p.id);
-  return `<div class="li"><span class="li-art" style="background:${p.color}">${ART.product(p, { plain: true })}</span><span class="li-t"><b>${esc(p.name)}</b><small>${eur(p.priceInCents)}${p.depositInCents ? ' + ' + eur(p.depositInCents) + ' Pfand' : ''} · ${eur(p.priceInCents * l.qty)}</small></span>
-    <span class="li-act"><span class="qty" role="group" aria-label="Menge ${esc(p.name)}"><button type="button" data-dec="${p.id}" aria-label="${l.qty > 1 ? 'Eins weniger' : 'Entfernen:'} ${esc(p.name)}">${l.qty > 1 ? ICON.minus : ICON.trash}</button><output aria-live="polite" data-qid="${p.id}"><span class="rn">${l.qty}</span></output><button type="button" data-inc="${p.id}" aria-label="Eins mehr ${esc(p.name)}"${l.qty >= av ? ' disabled' : ''}>${ICON.plus}</button></span></span></div>`;
-}
-function totHTML(t) {
-  return `<div class="tot"><div><span>Warenwert</span><span>${eur(t.sub)}</span></div>
-    <div class="${t.discount ? 'neg' : ''}"><span>Abholrabatt ${t.pct} %${t.discount ? '' : ' <small>(ab ' + eur(t.threshold) + ')</small>'}</span><span>${t.discount ? '− ' + eur(t.discount) : '—'}</span></div>
-    <div><span>Pfand <small>(nicht rabattiert)</small></span><span>${eur(t.dep)}</span></div>
-    ${t.ex ? `<div class="exline"><span>davon Vape 18+ <small>(ohne Rabatt &amp; Stempel)</small></span><span>${eur(t.ex)}</span></div>` : ''}
-    ${t.rw ? `<div class="rwline"><span>Club-Prämie <small>(${esc(t.rw.name)}, zählt nicht zum Rabatt)</small></span><span>0,00 €</span></div>` : ''}
-    <div class="grand"><span>Endbetrag <small>· vor Ort zahlen</small></span><span>${eur(t.total)}</span></div></div>`;
-}
-/* nach dem Rendern: Mengen rollen, Fortschritt weich, Rabatt-Freischaltung einmal feiern */
-function cartMotion(t) {
-  const q = {}; $$('#cartBody output[data-qid]').forEach((o) => { const id = o.dataset.qid, v = int(o.textContent); q[id] = v; const old = CO.lastQ && CO.lastQ[id]; if (old !== undefined && old !== v && !RM()) { const sp = o.querySelector('.rn'); if (sp) sp.animate([{ transform: 'translate3d(0,' + (v > old ? 80 : -80) + '%,0)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: 'cubic-bezier(.22,1,.36,1)' }); } });
-  CO.lastQ = q;
-  const bar = $('#cartProg .prog-bar i'), pc = t.threshold ? Math.min(100, (t.sub - (t.ex || 0)) / t.threshold * 100) : 100;
-  if (bar && CO.lastPc !== undefined && Math.abs(CO.lastPc - pc) > .5 && !RM()) bar.animate([{ width: CO.lastPc.toFixed(1) + '%' }, { width: pc.toFixed(1) + '%' }], { duration: 420, easing: 'cubic-bezier(.22,1,.36,1)' });
-  CO.lastPc = pc;
-  if (CO.lastDisc === 0 && t.discount > 0 && $('#cartProg')) { const pr = $('#cartProg'); pr.classList.add('unlock'); sparks(pr, 8); announce('Abholrabatt freigeschaltet: Du sparst ' + eur(t.discount) + '.'); }
-  CO.lastDisc = t.discount;
-}
-function progHTML(t) {
-  const [a, b] = progMsg(t), pc = t.threshold ? Math.min(100, (t.sub - (t.ex || 0)) / t.threshold * 100) : 100;
-  return `<div class="prog${t.discount ? ' ok' : ''}" id="cartProg"><p>${esc(a)}${b ? '<small>' + esc(b) + '</small>' : ''}</p><div class="prog-bar" aria-hidden="true"><i style="width:${pc.toFixed(1)}%"></i></div></div>`;
-}
-/* „Passt dazu“: feste Regeln statt Black Box. Getränk ↔ Snack/Süßes ergänzen, sonst gleicher Geschmack.
-   Nie Vape-Produkte (promoLive filtert sie), nur verfügbare, nichts aus der Tüte. */
-const PAIR = { drinks: ['snacks', 'candy'], snacks: ['drinks'], candy: ['drinks'] };
-function pairUp(L, n = 2) {
-  const inCart = new Set(L.map((l) => l.id)), items = L.map((l) => prod(l.id)).filter((p) => p && !p.adult); if (!items.length) return [];
-  const cats = new Set(items.map((p) => p.category)), tags = new Set(items.flatMap((p) => p.tags || []));
-  const want = new Set([...cats].flatMap((k) => PAIR[k] || []).filter((k) => !cats.has(k)));
-  const TL = { sour: 'Sauer', spicy: 'Scharf', sweet: 'Süß', fruity: 'Fruchtig', salty: 'Salzig', crunchy: 'Knusprig' };
-  return promoLive().filter((p) => !inCart.has(p.id) && avail(p.id) > 0).map((p) => {
-    const sh = (p.tags || []).filter((x) => tags.has(x)), comp = want.has(p.category);
-    const sc = (comp ? 3 : 0) + sh.length + (p.isNew ? .5 : 0);
-    const why = comp ? { drinks: 'Ein Drink zum Snack', snacks: 'Was Salziges zum Drink', candy: 'Was Süßes zum Drink' }[p.category] : sh.length ? (TL[sh[0]] || sh[0]) + ' wie in deiner Tüte' : '';
-    return { p, sc, why };
-  }).filter((x) => x.why && x.sc > 0).sort((a, b) => b.sc - a.sc || a.p.priceInCents - b.p.priceInCents).slice(0, n);
-}
-function pairHTML(L) {
-  const P = pairUp(L); if (!P.length) return '';
-  return `<section class="pair" aria-label="Passt dazu"><h3>Passt dazu</h3>${P.map(({ p, why }) => `<div class="pair-i"><button type="button" class="li-art" data-open="${p.id}" style="background:${p.color}"><span class="sr">${esc(p.name)} ansehen</span>${artDeco(p, { plain: true })}</button><span><b>${esc(p.name)}</b><small>${esc(why)} · ${eur(p.priceInCents)}</small></span><button class="btn btn-sm btn-y" type="button" data-add="${p.id}" aria-label="${esc(p.name)} in die Tüte">${ICON.plus}</button></div>`).join('')}</section>`;
-}
-function renderCart() {
-  const dlg = $('#dlgCart'); if (!dlg) return;
-  const st = $('#steps'); st.hidden = CO.step === 4;
-  $$('#steps li').forEach((li, i) => { li.classList.toggle('on', i < CO.step); if (i === CO.step - 1) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); });
-  const L = cartLines(), t = totals(), rw = S.reward ? prod(S.reward) : null, n = t.items + (rw ? 1 : 0);
-  $('#cartTitle').innerHTML = ['Deine Tüte', 'Abholung', 'Bestätigung', 'Abholkarte'][CO.step - 1] + (CO.step < 4 ? `<span class="cart-cnt">${n} ${n === 1 ? 'Artikel' : 'Artikel'}</span>` : '');
-  const body = $('#cartBody'), foot = $('#cartFoot');
-  if (CO.step > 1 && CO.step < 4 && !L.length && !rw) CO.step = 1;
-  if (CO.step === 1) {
-    if (!L.length && !rw) {
-      const last = myOrders().find((o) => o.status === 'done');
-      body.innerHTML = `<div class="cart-empty"><div class="bv" id="emptyBag"></div><h3>Deine Tüte ist noch leer.</h3><p class="muted">Candy, Drinks und Snacks aus aller Welt – oder lass dir im Mix Studio eine Tüte packen.</p>${last ? `<button class="btn btn-sm" type="button" data-reorder="${last.id}">${ICON.refresh}${esc(last.code)} erneut bestellen</button>` : ''}</div>`;
-      renderBag($('#emptyBag'), []);
-      foot.innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="btn btn-g" type="button" data-go="mix" style="border:2px solid var(--ink)">Mix erstellen</button><button class="btn btn-p" type="button" data-go="shop">Zum Shop</button></div>';
-      return;
-    }
-    body.innerHTML = `<div class="cart-top"><div class="bv" id="cartBag"></div>${progHTML(t)}</div>
-      <div class="lines">${L.map((l) => lineHTML(l)).join('')}${rw ? lineHTML({ id: rw.id, qty: 1 }, { reward: true }) : ''}</div>
-      <div class="cart-tools"><span class="muted" style="font-size:.86rem">${n} Artikel</span><button class="link" type="button" data-clear>Tüte leeren</button></div>
-      ${(() => { const k = kkPts({ totals: t }); return k > 0 ? `<p class="kk-pv">${capSVG()}<span>Für diese Tüte gibt’s <b>+${k} Kronkorken</b>, sobald du sie abholst.</span></p>` : ''; })()}
-      ${pairHTML(L)}
-      ${cartAdult() ? '<p class="adult adult-cart">' + ICON.info + '<span><b>Ausweis mitbringen.</b> Vape-Produkte gibt’s nur ab 18 nach Ausweiskontrolle bei Abholung. Kein Abholrabatt, keine Stempel darauf.</span></p>' : ''}
-      ${rewardState().full && !rw ? `<div class="prog ok rw-hint" style="margin-top:10px"><p>Dein Gratis-Snack ist bereit!<small>Er kommt als eigene Position kostenlos in diese Bestellung.</small></p><button class="btn btn-sm btn-y" type="button" data-rw-open>${ICON.gift}Prämie wählen</button></div>` : ''}`;
-    renderBag($('#cartBag'), L.concat(rw ? [{ id: rw.id, qty: 1 }] : []), { anim: false });
-    foot.innerHTML = totHTML(Object.assign({}, t, { rw })) + `<button class="btn btn-p btn-wide" type="button" data-step="2" style="margin-top:10px">Weiter zur Abholung</button>`;
-    cartMotion(t);
-  } else if (CO.step === 2) {
-    const D = [dayInfo(0), dayInfo(1)];
-    if (!D[CO.day].slots.length && D[1].slots.length) CO.day = 1;
-    if (CO.time && !D[CO.day].slots.includes(CO.time)) CO.time = null;
-    /* H3: früheste freie Zeit vorausgewählt (änderbar) – Reservieren in 4 Tipps */
-    if (!CO.time) CO.time = D[CO.day].slots[0] || null;
-    if (!CO.name) CO.name = meName();
-    const set = S.settings;
-    body.innerHTML = `<div class="co-sec"><h3>Abholort</h3><div class="store-card"><i>${ICON.store}</i><div><b>${esc(set.name)}</b><small>${esc(set.address)}</small></div><button class="link" type="button" data-open-loc style="margin-left:auto">Details</button></div></div>
-      <div class="co-sec"><h3>Tag</h3><div class="days" role="radiogroup" aria-label="Abholtag">${D.map((d, i) => `<button type="button" class="day" role="radio" data-day="${i}" aria-checked="${CO.day === i}"${d.slots.length ? '' : ' disabled'}>${d.name}<small>${esc(d.label)}${d.closed ? ' · geschlossen' : d.slots.length ? '' : ' · keine Zeiten mehr'}</small></button>`).join('')}</div></div>
-      <div class="co-sec"><h3>Uhrzeit</h3>${D[CO.day].slots.length ? `<div class="slots" role="radiogroup" aria-label="Abholzeit">${D[CO.day].slots.map((s) => `<button type="button" class="slot" role="radio" data-slot="${s}" aria-checked="${CO.time === s}">${s}</button>`).join('')}</div>` : '<p class="no-slots">Keine Zeitfenster frei.</p>'}
-        <small class="muted">Beispiel-Öffnungszeiten ${esc(set.hours)} · mind. ${set.prep} Min. Vorbereitung</small></div>
-      <div class="co-sec"><h3>Name für die Abholung</h3><div class="field"><label class="sr" for="coName">Name</label><input class="inp" id="coName" autocomplete="name" maxlength="60" placeholder="Vorname reicht" value="${esc(CO.name)}"></div></div>`;
-    foot.innerHTML = `<div class="tot"><div class="grand" style="border:0;padding:0;margin:0 0 10px"><span>Endbetrag</span><span>${eur(t.total)}</span></div></div><div style="display:grid;grid-template-columns:auto 1fr;gap:10px"><button class="btn btn-g" type="button" data-step="1" aria-label="Zurück zur Tüte">${ICON.arrowL}</button><button class="btn btn-p" type="button" data-step="3" id="toSum"${CO.time && CO.name.trim() ? '' : ' disabled'}>Weiter zur Bestätigung</button></div>`;
-  } else if (CO.step === 3) {
-    const D = dayInfo(CO.day);
-    body.innerHTML = `<div class="co-sec"><h3>Deine Produkte</h3><div class="sum-items">${L.map((l) => `<div><span>${l.qty}× ${esc(l.name)}</span><span>${eur(l.price * l.qty)}</span></div>`).join('')}${rw ? `<div><span>1× ${esc(rw.name)} (Prämie)</span><span>0,00 €</span></div>` : ''}</div></div>
-      <div class="co-sec"><h3>Abholung</h3>
-        <div class="sum-row"><span>Zeit</span><b>${D.name}, ${esc(D.label)} · ${esc(CO.time)} Uhr</b></div>
-        <div class="sum-row"><span>Ort</span><b>${esc(S.settings.name)} · ${esc(S.settings.address)}</b></div>
-        <div class="sum-row"><span>Name</span><b>${esc(CO.name)}</b></div>
-        ${cartAdult() ? '<div class="sum-row"><span>Ausweis</span><b>Für Vape-Produkte (18+) bei Abholung vorzeigen</b></div>' : ''}
-        <div class="sum-row"><span>Bezahlung</span><b>Bei Abholung im Laden</b></div>
-        <div class="sum-row"><span>Club</span><b>${t.eligible >= S.settings.stampMin ? '+1 Stempel nach Abholung' : 'Stempel ab ' + eur(S.settings.stampMin) + ' Warenwert'}</b></div></div>
-      <p class="err" id="coErr" role="alert"></p>
-      <span class="demo-tag">${ICON.info}Demo – es wird nichts gesendet oder bezahlt</span>`;
-    foot.innerHTML = totHTML(t) + `<div style="display:grid;grid-template-columns:auto 1fr;gap:10px;margin-top:10px"><button class="btn btn-g" type="button" data-step="2" aria-label="Zurück zur Abholung">${ICON.arrowL}</button><button class="btn btn-p" type="button" id="reserve">Verbindlich reservieren · ${eur(t.total)}</button></div>`;
-  } else {
-    const o = order(CO.order);
-    body.innerHTML = o ? ticketHTML(o) : '<p class="muted">Bestellung nicht gefunden.</p>';
-    foot.innerHTML = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="btn" type="button" data-close>Weiter einkaufen</button><button class="btn btn-k" type="button" data-go="profil">Mein Bereich</button></div>`;
-  }
-}
-function ticketHTML(o) {
-  const ti = trackIdx(o.status), canc = o.status === 'cancelled';
-  const hist = (i) => { const map = [['new'], ['preparing'], ['ready'], ['done']][i]; const h = o.history.find((x) => map.includes(x.s)); return h ? new Date(h.t).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : ''; };
-  return `<div class="ticket">
-    <div class="ticket-top"><span class="stars">${ART.SP}</span><span class="k">Dein Abholcode</span><span class="ticket-code">${esc(o.code)}</span><span style="font-weight:700">${esc(o.name)} · <span class="status-pill s-${o.status}" style="vertical-align:1px">${STATUS[o.status]}</span></span></div>
-    <div class="ticket-body"><div class="ticket-dl">
-      <div><span>Abholung</span><b>${esc(o.pickup.label)} Uhr</b>${OPEN.includes(o.status) && pickupAt(o) ? `<small class="tk-cd"><time data-cd="${pickupAt(o)}">${inMin(pickupAt(o))}</time></small>` : ''}</div>
-      <div><span>Betrag (vor Ort zahlen)</span><b>${eur(o.totals.total)}</b></div>
-      <div><span>Abholort</span><b>${esc(S.settings.name)}<br>${esc(S.settings.address)}</b></div>
-      <div><span>Produkte</span><b>${o.totals.items + (o.reward ? 1 : 0)}${o.reward ? ' · inkl. Prämie' : ''}</b></div></div>
-      <div class="qr">${QR.svg('SD DEMO ' + o.code, 'QR-Code mit Abholcode ' + o.code)}<small>Demo-QR · ${esc(o.code)}</small></div></div>
-    <div class="ticket-cut" aria-hidden="true"></div>
-    <ol class="track${canc ? ' cancel' : ''}" style="margin-top:16px">${TRACK.map((s, i) => `<li class="${!canc && (i < ti || o.status === 'done') ? 'done' : ''}${!canc && i === ti && o.status !== 'done' ? ' cur' : ''}">${s}<small>${hist(i) ? hist(i) + ' Uhr' : ''}</small></li>`).join('')}${canc ? '<li class="cur">Storniert</li>' : ''}</ol>
-    <div class="ticket-act">${hereBtn(o)}${['new', 'accepted', 'preparing'].includes(o.status) && o.cust === S.me ? `<button class="btn btn-sm btn-g" type="button" data-ocancel="${o.id}">Stornieren</button>` : ''}${o.status === 'done' || canc ? `<button class="btn btn-sm" type="button" data-reorder="${o.id}">${ICON.refresh}Erneut bestellen</button>` : ''}</div>
-  </div>`;
-}
-function doReserve(btn) {
-  if (CO.busy) return; CO.busy = true; btn.classList.add('busy'); btn.disabled = true;
-  const D = dayInfo(CO.day);
-  setTimeout(() => {
-    try {
-      if (!D.slots.includes(CO.time)) throw new Error('slot');
-      const o = placeOrder({ lines: S.cart, reward: S.reward, pickup: { date: D.date, time: CO.time, label: D.name + ' ' + CO.time }, name: CO.name.trim() || meName() });
-      S.cart = []; S.reward = null; CO.order = o.id; CO.step = 4; commit('cart', 'orders', 'club');
-      renderCart(); celebrate('order', btn);
-    } catch (e) {
-      const m = String(e.message);
-      const why = m === 'slot' ? 'Dieses Zeitfenster ist inzwischen vorbei. Bitte wähle ein neues.' : m.startsWith('stock') ? 'Ein Produkt ist nicht mehr in der gewünschten Menge verfügbar – die Tüte wurde angepasst.' : m === 'empty' ? 'Deine Tüte ist leer.' : m === 'voucher' ? 'Die gewählte Prämie ist gerade weg. Wähl eine andere oder reservier ohne.' : m.startsWith('inactive') ? 'Ein Produkt gibt es gerade nicht. Nimm es aus der Tüte und reservier erneut.' : 'Reservieren hat nicht geklappt. Prüf deine Tüte und versuch es noch einmal.';
-      if (m.startsWith('stock')) { const id = m.split(':')[1]; setQty(id, avail(id)); }
-      CO.busy = false; btn.classList.remove('busy'); btn.disabled = false;
-      if (m === 'slot') { CO.step = 2; CO.time = null; renderCart(); }
-      const err = $('#coErr'); if (err) err.textContent = why; toast(why, 'info');
-    }
-  }, RM() ? 0 : 450);
-}
-async function customerCancel(id) {
-  const o = order(id); if (!o) return;
-  const k = await confirmDlg({ title: 'Abholung stornieren?', html: `<p>${esc(o.code)} wird storniert, die reservierten Produkte gehen zurück ins Regal.</p>`, actions: [{ k: 'yes', label: 'Ja, stornieren', cls: 'btn-p' }, { k: 'no', label: 'Behalten', cls: 'btn-g' }] });
-  if (k !== 'yes') return;
-  const r = setStatus(id, 'cancelled', o.name + ' (Kunde)');
-  if (r.ok) { commit('orders', 'cart'); toast('Abholung ' + o.code + ' storniert.', 'info'); } else toast('Diese Abholung ist schon abgeschlossen oder storniert – da ist nichts mehr zu tun.', 'info');
-}
-
 /* ---------- Favoriten ---------- */
 function renderFav() {
   const list = S.favs.map(prod).filter((p) => p && p.active);
-  $('#favBody').innerHTML = list.length ? `<div class="lines">${list.map((p) => `<div class="li"><span class="li-art" style="background:${p.color}">${ART.product(p, { plain: true })}</span><button class="li-t" type="button" data-open="${p.id}" style="text-align:left"><b>${esc(p.name)}</b><small>${eur(p.priceInCents)} · ${avail(p.id) > 0 ? 'verfügbar' : 'ausverkauft'}</small></button><span class="li-act"><button class="mini-b" type="button" data-fav="${p.id}" aria-label="${esc(p.name)} aus Favoriten entfernen">${ICON.trash}</button><button class="mini-b" type="button" data-add="${p.id}" aria-label="${esc(p.name)} in die Tüte" style="background:var(--ink);color:var(--cream)"${avail(p.id) > 0 ? '' : ' disabled'}>${ICON.plus}</button></span></div>`).join('')}</div>` : '<div class="emp">Noch keine Favoriten – tippe im Shop auf das Herz.<button class="btn btn-sm btn-p" type="button" data-go="shop">Zum Shop</button></div>';
-  $('#favFoot').innerHTML = list.length ? '<button class="btn btn-p btn-wide" type="button" id="favAll">Alle in die Tüte</button>' : '';
+  $('#favBody').innerHTML = list.length ? `<div class="lines">${list.map((p) => `<div class="li"><span class="li-art" style="background:${p.color}">${ART.product(p, { plain: true })}</span><button class="li-t" type="button" data-open="${p.id}" style="text-align:left"><b>${esc(p.name)}</b><small>${eur(p.priceInCents)} · ${avail(p.id) > 0 ? 'verfügbar' : 'ausverkauft'}</small></button><span class="li-act"><button class="mini-b" type="button" data-fav="${p.id}" aria-label="${esc(p.name)} von der Merkliste nehmen">${ICON.trash}</button></span></div>`).join('')}</div>` : '<div class="emp">Noch nichts gemerkt – tippe im Sortiment auf das Herz.<button class="btn btn-sm btn-p" type="button" data-go="sortiment">Zum Sortiment</button></div>';
+  $('#favFoot').innerHTML = list.length ? `<p class="fav-n">${ICON.store}Zeig die Liste im Laden – oder hol dir die Sachen selbst aus dem Regal. Ungefähr ${eur(list.reduce((a, p) => a + p.priceInCents + p.depositInCents, 0))} inkl. Pfand.</p>` : '';
 }
 
 /* ---------- Standort ---------- */
 function renderLoc() {
   const set = S.settings;
-  $('#locBody').innerHTML = `<div class="map"><svg viewBox="0 0 480 400" role="img" aria-label="Illustration: Sömmerda Drinks, Abholung im Laden"><rect width="480" height="400" fill="#FFF8EC"/>
+  $('#locBody').innerHTML = `<div class="map"><svg viewBox="0 0 480 400" role="img" aria-label="Illustration: Sömmerda Drinks, der Laden"><rect width="480" height="400" fill="#FFF8EC"/>
     <path d="M0 300C80 290 120 330 200 320S330 270 480 300V400H0Z" fill="#BDF5D0"/>
     <g stroke="#220E18" stroke-width="2.4"><rect x="120" y="140" width="240" height="170" rx="14" fill="#FFD9E6"/><path d="M104 152L240 84L376 152Z" fill="#D91E3A" stroke-linejoin="round"/>
     <rect x="150" y="238" width="64" height="72" rx="8" fill="#FFF8EC"/><rect x="246" y="240" width="88" height="50" rx="8" fill="#BFE3FF"/></g>
@@ -177,8 +22,8 @@ function renderLoc() {
     <div class="facts">
       <div class="store-card"><i>${ICON.pin}</i><div><b>${esc(set.name)}</b><small>${esc(set.address)}</small></div></div>
       <p class="adult">Adresse und Öffnungszeiten sind noch nicht bestätigt. Darum gibt es hier noch keinen Routen-Link.</p>
-      <div class="store-card"><i>${ICON.clock}</i><div><b>${esc(set.hours)}</b><small>Beispiel-Öffnungszeiten · Abholung ${hm(set.open)}–${hm(set.close)} Uhr</small></div></div>
-      <p class="adult">Vape-Produkte (nur ab 18) werden ausschließlich bei Abholung nach Ausweiskontrolle ausgegeben.</p>
+      <div class="store-card"><i>${ICON.clock}</i><div><b>${esc(set.hours)}</b><small>Beispiel-Öffnungszeiten · Theke ${hm(set.open)}–${hm(set.close)} Uhr</small></div></div>
+      <p class="adult">Vape-Produkte (nur ab 18) gibt es ausschließlich im Laden nach Ausweiskontrolle.</p>
     </div>`;
 }
 
@@ -327,27 +172,25 @@ function confetti(cv) {
 }
 let celeT = 0, celeDone = null;
 function celebrate(kind, fromEl, next, nm) {
-  const c = $('#cele'), host = [$('#dlgCart'), $('#dlgAuth')].find((d) => d.open) || document.body;
+  const c = $('#cele'), host = [$('#dlgAuth')].find((d) => d.open) || document.body;
   host.appendChild(c);
   const r = fromEl ? fromEl.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 };
   c.style.setProperty('--cx', ((r.left + r.width / 2) / innerWidth * 100).toFixed(1) + '%'); c.style.setProperty('--cy', ((r.top + r.height / 2) / innerHeight * 100).toFixed(1) + '%');
-  const name = nm || meName(), o = order(CO.order), m = me();
+  const name = nm || meName(), m = me();
   const T = {
     login: ['Erfolgreich angemeldet', 'Willkommen zurück' + (name ? ', ' + name : '') + '!', 'Deine Stempelkarte steht bei ' + m.stamps + ' von ' + S.settings.stampsReq + '.', 'Zu meinem Bereich'],
-    reg: ['Konto erstellt', 'Willkommen im Club' + (name ? ', ' + name : '') + '!', 'Ab jetzt sammelst du Stempel – nach ' + S.settings.stampsReq + ' Abholungen gibt’s einen Gratis-Snack.', 'Los geht’s'],
-    order: ['Abholung reserviert', 'Deine Tüte wartet!', o ? 'Abholcode ' + o.code + ' · ' + o.pickup.label + ' Uhr. Bezahlt wird im Laden.' : 'Bezahlt wird im Laden.', 'Abholkarte ansehen']
+    reg: ['Club-Karte erstellt', 'Willkommen, Krieger' + (name ? ' ' + name : '') + '!', 'Deine Karte liegt unter „Ich“. Zeig sie an der Theke – ab dem 1. Stempel gehen die Challenges auf.', 'Zu meiner Karte']
   }[kind];
   $('#celeKick').textContent = T[0]; $('#celeH').textContent = T[1]; $('#celeP').textContent = T[2]; $('#celeGo span').textContent = T[3];
   c.hidden = false; void c.offsetWidth; c.classList.add('on');
   buzz([18, 60, 28]); /* H4: respektiert den Haptik-Schalter */
-  if (kind !== 'order' || myOrders().length <= 1) setTimeout(() => confetti($('#celeFx')), RM() ? 0 : 950); /* W5: Konfetti nur bei der ersten Bestellung */
+  setTimeout(() => confetti($('#celeFx')), RM() ? 0 : 950);
   setTimeout(() => { if (!c.hidden) $('#celeGo').focus({ preventScroll: true }); }, RM() ? 50 : 1500);
   celeDone = () => {
     clearTimeout(celeT); celeDone = null;
     setTimeout(() => { c.classList.remove('on'); c.hidden = true; document.body.appendChild(c); }, 40);
-    if (kind === 'order') return;
     const cb = next || afterAuth || (() => Pager.go(4)); afterAuth = null;
     closeDlg($('#dlgAuth')); Liq.stop(); setTimeout(cb, 260);
   };
-  celeT = setTimeout(() => celeDone && celeDone(), RM() ? 2600 : (kind === 'order' ? 3000 : 4100));
+  celeT = setTimeout(() => celeDone && celeDone(), RM() ? 2600 : 4100);
 }
