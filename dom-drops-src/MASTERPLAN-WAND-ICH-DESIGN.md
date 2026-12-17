@@ -361,5 +361,9 @@ Ob die Seiten danach wirklich „besser verstanden“ werden, zeigt erst ein kle
 
 ## Stand
 
-- **Plan erstellt.** Noch keine Phase umgesetzt.
-- Mit diesem Commit nebenbei behoben: Befund I-5, das übergroße Beleg-Symbol bei „Deine Einkäufe“.
+- **AD0–AD9 umgesetzt.** Bericht mit Messwerten: PLAN-v4, Abschnitt 38.
+- Abweichungen vom Plan:
+  - Missionen liegen in der Wallet, nicht bei den Challenges (Wunsch: Challenges unverändert lassen).
+  - Der Scannen-Knopf bleibt über der Karte (Wunsch aus K0).
+  - Die Zonen der Rangliste richten sich nach dem Platz, nicht nach der Liga.
+- Befund I-5 (übergroßes Beleg-Symbol) ist behoben.

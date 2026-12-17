@@ -38,16 +38,16 @@ function idleLazy() {
 }
 const renderMeK0 = () => lateCss() || keepFocus($('#pg-profil'), () => { renderClub(); renderMe(); });
 const renderChK0 = () => lateCss() || keepFocus($('#pg-club'), () => { renderChallenges(); renderVote(); });
-const renderWandK0 = () => lateCss() || keepFocus($('#pg-punkte'), () => { renderWand(); renderKK(); });
+const renderWandK0 = () => lateCss() || keepFocus($('#pg-punkte'), () => { renderWand(); });
 LZF[4] = renderMeK0; LZF[3] = renderChK0; LZF[2] = renderWandK0;
 const renderMeK = lazy(4, renderMeK0);
 const renderClubK = renderMeK;
 const renderChK = lazy(3, renderChK0);
-const renderKKK = lazy(2, renderWandK0);
+const renderWandK = lazy(2, renderWandK0);
 /* Kronkorken: Missionen prüfen, Navigation, Seite und Startseiten-Kacheln aktualisieren */
 /* W2 · Hauptlicht: Glanzstreifen läuft einmal ≈ 650 ms nach dem Einfallen der Überschrift (nicht bei „Weniger Bewegung“) */
 function heroSheen() { setTimeout(() => { const g = $('#pg-entdecken .glow.l3'); if (!g || RM() || document.documentElement.classList.contains('q-rm')) return; if (!$(':scope > .gl-s', g)) g.insertAdjacentHTML('afterbegin', '<i class="gl-s" aria-hidden="true"></i>'); g.classList.add('sh'); setTimeout(() => g.classList.remove('sh'), 1000); }, 650); }
-function kkSync() { kkCheck(); renderKKNav(); renderKKK(); renderHomeMore(); }
+function kkSync() { kkCheck(); renderKKNav(); renderMeK(); renderWandK(); renderHomeMore(); }
 
 /* ---------- Abos auf den Event-Bus ---------- */
 function wireBus() {
@@ -121,7 +121,6 @@ function goPage(name) {
   if (name === 'so-gehts') { openHow(); return; }
   if (name === 'mix') { if (LZ.dirty.delete(1)) LZF[1](); const openM = $$('dialog[open]').filter((d) => d.id !== 'dlgBiz' && d.id !== 'dlgMix'), go = () => openDlg($('#dlgMix')); if (openM.length) { openM.forEach((d) => closeDlg(d)); setTimeout(go, RM() ? 0 : 240); } else go(); return; }
   const i = pageIdx(name); if (i < 0) return;
-  if (pageIdx(name) === 2) renderKK();
   const openD = $$('dialog[open]').filter((d) => d.id !== 'dlgBiz');
   if (openD.length) { openD.forEach((d) => closeDlg(d)); setTimeout(() => Pager.go(i), RM() ? 0 : 240); } else Pager.go(i);
 }
@@ -337,7 +336,7 @@ function resetDemo() {
   renderAll(); Pager.go(0);
   toast('Demo zurückgesetzt.', 'refresh');
 }
-function renderAll() { renderHome(); renderHomeMore(); renderCats(); renderGrid(true); renderMixCtl(); renderMix(); renderKK(); renderKKNav(); renderWand(); renderChallenges(); renderClub(); renderMe(); renderHeader(); if (Biz.isOpen()) Biz.render(); }
+function renderAll() { renderHome(); renderHomeMore(); renderCats(); renderGrid(true); renderMixCtl(); renderMix(); renderKKNav(); renderWand(); renderChallenges(); renderClub(); renderMe(); renderHeader(); if (Biz.isOpen()) Biz.render(); }
 
 /* ---------- Tab-Synchronisation ohne Schleifen ---------- */
 function wireSync() {
@@ -419,7 +418,9 @@ function selfTest() {
     ok('Geheime Challenges: ohne Stempel keine Namen im DOM', WK_SOON.every((x) => !chb.includes(x[0])) && $$('#chBody .wk-soon.q').length === 20);
     custRef('c-darius').stamps = 1; renderChallenges();
     ok('Ab 1 Stempel: 20 Namen mit „Demnächst“', WK_SOON.every((x) => $('#chBody').textContent.includes(x[0])) && $$('#chBody .wk-dm').length === 20);
-    ok('Jetzt-Karte: genau eine Aktion, Gast → anmelden', (() => { const s0 = S.session; S.session = null; const a = meNow().k; S.session = s0; return a === 'join'; })());
+    ok('Jetzt-Karte: Gast → ehrlich „Demo-Profil“, Konto anlegen', (() => { const s0 = S.session; S.session = null; const a = meNow(); S.session = s0; return a.k === 'join' && /Demo-Profil/.test(a.t); })());
+    ok('Wand: Gestern-Stand ergibt ▲▼ ohne Lücken', (() => { const r = wkMoves(wkBoard('saison')); return r.every((x) => Number.isInteger(x.mv)) && r.reduce((a, x) => a + x.mv, 0) === 0 || !!S.kk.opt; })());
+    ok('Liga-Wappen: 5 verschiedene Formen', new Set(WK_LIGEN.map((l, i) => wkEmblem(i))).size === 5);
     MX.fl = ['sour']; MX.budget = 1000; MX.lines = []; buildMix(); ok('Mix bleibt im Budget (10 €)', mixLines().length > 0 && mixTot().total <= 1000, eur(mixTot().total));
     MX.fl = ['surprise']; MX.budget = 3000; MX.lines = []; buildMix(); ok('Mix bleibt im Budget (30 €)', mixTot().total <= 3000, eur(mixTot().total));
     MX.fl = ['salty']; MX.budget = 1500; MX.lines = []; buildMix(); ok('Mix „Salzig“ nur salzige Produkte', mixLines().length > 0 && mixLines().every((l) => prod(l.id).tags.includes('salty')));

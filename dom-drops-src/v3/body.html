@@ -73,7 +73,6 @@
       <div class="pg">
         <div class="pg-head" data-px="head"><span class="eb" style="color:var(--yellow)">Wand der Sömmerdaer Krieger</span><h2 class="pg-h">Sammeln. Aufsteigen. Siegen.</h2></div>
         <div id="wandBody"></div>
-        <div id="kkBody"></div>
       </div>
     </section>
 
@@ -88,10 +87,12 @@
     <section class="page p-me off idle" id="pg-profil" data-page="4" aria-label="Ich">
       <div class="pg" data-px="lift">
         <div class="me-cardzone" aria-labelledby="hCard">
+          <div class="me-top"><p class="me-hi2" id="meHi"></p><button class="me-gear" type="button" data-me-set aria-label="Einstellungen"><i data-i="gear"></i></button></div>
           <h2 class="sr" id="hCard">Deine Club-Karte</h2>
           <button class="btn btn-y btn-wide me-scan" type="button" data-cscan><i data-i="camera"></i><span><b>QR-Code jetzt scannen</b><small>Theken-Code im Laden scannen</small></span></button>
           <div class="mc-wrap" data-px="card"><div class="mcard" id="mcard" role="button" tabindex="0"><div class="face front" id="mcFront"></div><div class="face back" id="mcBack" aria-hidden="true"></div><span class="sr"> – Club-Karte, zum Umdrehen tippen</span></div></div>
           <p class="mc-hint"><i data-i="rotate"></i>Tippen zum Umdrehen · hinten ist dein Club-Code für die Theke</p>
+          <div class="me-chips" id="meChips"></div>
           <div class="cprog" id="cprog"></div>
           <div class="reward" id="reward" hidden></div>
         </div>

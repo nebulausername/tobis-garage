@@ -1047,3 +1047,70 @@ Nicht geprüft: echte Geräte, Wand-Bildschirm auf einem Fernseher im Laden, Les
 **Grenzen**
 - Der erste Wechsel auf Wand, Challenges oder Ich kann kurz auf `late.js` warten (eine kleine Datei, danach aus dem Cache).
 - Die verbleibende TBT stammt aus denselben Start-Aufgaben wie bei der Grundlinie (Style/Layout etwa 1,1 s, Hauptaufgabe etwa 300 ms) und ist hier nicht weiter gesenkt.
+
+## 38. AD0–AD9 · „Arena & Ausweis“ (Masterplan Wand und Ich)
+
+**Umgesetzt**
+
+**Aufräumen**
+- Die Kronkorken-Seite ist von der Wand verschwunden. Guthaben, Prämien, Missionen, Verlauf und die Monats-Ziehung liegen jetzt in der **Wallet im Ich**.
+- Die zweite Bestenliste (Kronkorken) gibt es nicht mehr. Die Startseiten-Kachel zeigt die Ruhm-Wand.
+- Die Challenges-Seite bleibt unverändert (Wunsch: „lass Challenges“). Die Missionen sind deshalb in die Wallet gezogen, nicht zu den Challenges.
+
+**Wand**
+- **Arena-Kopf:** großer Rang „#17“ mit ▲▼; „Noch 117 Ruhm bis #16 Cola Kalle“ mit Avatar des Vordermanns; Saisonbalken; ab 2 Tagen vor Saisonende rot mit dem Hinweis „Letzte Chance auf Aufstieg“. Ohne Teilnahme erscheint „Noch nicht an der Wand“ mit Spitznamen-Formular.
+- **Podium 2.0:** gestaffelte Sockel, die Ruhm-Zahl steht auf dem Sockel, die Sockel steigen nacheinander auf (3 → 2 → 1).
+- **Rangliste:** Zonen „Top 10“ und „Verfolger“. Es wird nach Platz gruppiert, nicht nach Liga, weil die Liga am Gesamt-Ruhm hängt und die Saison-Reihenfolge sonst zerreißen würde.
+  - ▲▼ zeigen die Veränderung seit gestern: derselbe Rechenweg mit Stichtag vor 24 h, dazu eine Tagesform in den Demodaten.
+  - Die eigene Zeile klebt beim Scrollen oben oder unten. Es ist dieselbe Zeile mit `aria-current`, kein Duplikat.
+- **Rekorde** als Trophäenwand mit Glanz; **Neu dabei** als Avatar-Reihe.
+- Der Turnierweg bleibt auf der Wand. „So kommst du an die Wand“ ist eingeklappt.
+- **Saisonende-Szene** mit Konfetti: erscheint einmal pro beendeter Saison und lässt sich als Demo auslösen.
+- Ein Aufstieg seit dem letzten Besuch löst Ansage, Funken und Toast aus.
+
+**Icons**
+- Liga-Wappen in 5 eigenen Formen: Punkt, Doppelwinkel, gekreuzte Schwerter, Stern und Krone mit Lorbeer.
+- Eigene Zeichen für Stempel (Stern im Kreis) und Ruhm (Flamme); Kronkorken bleiben der Deckel.
+
+**Ich als Ausweis**
+- Begrüßung und Liga stehen über der Karte; „QR-Code jetzt scannen“ bleibt über der Karte (Wunsch aus K0).
+- Avatar und Liga stehen auf der Karte.
+- Drei Währungs-Chips (Stempel, Kronkorken, Ruhm) springen zu Karte, Wallet und Wand.
+- „Jetzt dran“: Ein Gast sieht ehrlich „Das ist ein Demo-Profil“. Für angemeldete Personen kommt die Karte nach dieser Rangfolge: Gutschein, einlösbare Prämie, offene Anfrage, erster Stempel, freie Challenge, fehlen 1–2 Stempel, gesperrte Challenge.
+- Fortschritt: Turnierweg als eine Zeile; die Vitrine zeigt nur Verdientes plus „+9 geheime“.
+- Einkäufe als Zeitachse (3 sichtbar, ältere eingeklappt).
+- Einstellungen und Händlerbereich sind eingeklappt und über das Zahnrad erreichbar.
+
+**Weniger Bewegung:** Alle neuen Bewegungen sind dann aus (Media-Query und `html.rm`).
+
+**Gemessen (390 × 844, lokal)**
+
+| | vorher | nachher |
+|---|---|---|
+| Höhe Wand | 3501 px | 2302 px |
+| Höhe Ich | 4151 px | 3072 px |
+| `late.js` | 9,6 KB gzip | 11,4 KB gzip (75 tote Regeln entfernt) |
+| `index.html` | 178,9 KB gzip | 181,7 KB gzip |
+
+Lighthouse mobil, 7 abwechselnde Läufe, Median:
+
+| | Grundlinie `bc36bd9` | neu |
+|---|---|---|
+| Score | 78 | **80** |
+| LCP | 4501 ms | **4427 ms** |
+| TBT | 279 ms | **254 ms** |
+| FCP | 1572 ms | 1577 ms |
+| Speed Index | 1589 | 1577 |
+| CLS | 0 | 0 |
+
+**Prüfungen**
+- selfTest 145/145, davon neu: Demo-Profil-Ehrlichkeit, ▲▼ ohne Lücken, 5 verschiedene Wappen.
+- `flow`, `biz`, `early`, `mix`, `latechk` ohne Fehler.
+- axe: 0 Verstöße in 7 Zuständen × 2 Breiten, in den Dialogen sowie in Saison, Rekorde, Neu, „So kommst du an die Wand“, Saisonende-Szene, Ich mit offenen Einstellungen und den Wallet-Reitern Missionen, Verlauf und Ziehung (je 390 und 1440 px).
+
+**Nicht umgesetzt**
+- **Ziele verfehlt:** Die Ich-Seite liegt mit 3072 px noch über dem Ziel von 2500 px, die Wand mit 2302 px knapp über 2100 px.
+- **Bewusst offen gelassen:**
+  - Der Wand-Bildschirm im Laden (Händler) übernimmt nur die neuen Wappen; sein Layout ist unverändert.
+  - Der mittlere Navigationsknopf zeigt weiter das Kronkorken-Guthaben.
+- **Abgelehnt:** Ein Glow für Vapes wurde nicht umgesetzt. Hervorhebung wäre Werbung für E-Zigaretten (TabakerzG). Vapes bleiben im Sortiment, ohne Hervorhebung.

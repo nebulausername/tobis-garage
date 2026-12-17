@@ -114,7 +114,7 @@ const XMAS = (() => {
     const s = season(), n = +btn.dataset.adv;
     if (n > s.d) { btn.classList.remove('nope'); void btn.offsetWidth; btn.classList.add('nope'); const k = n - s.d; toast(`Noch ${k} ${k === 1 ? 'Tag' : 'Tage'} · Türchen ${n} öffnet am ${n}. Dezember`, 'info'); return; }
     const p = tip(n), was = opened(s.y, n);
-    if (!was) { kkAdd(pts(n), 'Adventskalender · Tür ' + n, 'bonus', ref(s.y, n)); commit('club'); renderKKNav(); if (typeof renderKK === 'function' && $('#pg-punkte .kk-panel')) renderKK(); }
+    if (!was) { kkAdd(pts(n), 'Adventskalender · Tür ' + n, 'bonus', ref(s.y, n)); commit('club'); renderKKNav(); if (typeof renderKK === 'function' && $('#kkBody .kk-panel')) renderKK(); }
     btn.classList.add('open'); btn.classList.remove('today'); btn.querySelector('.xm-in').textContent = '+' + pts(n);
     const r = btn.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, was ? 10 : 34);
     if (!was) buzz([10, 40, 14]);

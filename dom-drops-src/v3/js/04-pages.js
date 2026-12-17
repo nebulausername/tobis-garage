@@ -402,7 +402,7 @@ function cardFront(m) {
   const req = S.settings.stampsReq;
   return `<div class="f-top">${wordmark({ fg: '#FFF8EC', acc: '#FFDC45', label: 'Sömmerda Drinks Club' })}<span class="f-tag">CLUB MEMBER<br>SÖMMERDA</span></div>
     <div class="stamps" style="grid-template-columns:repeat(${Math.min(req, 6)},1fr)">${Array.from({ length: req }, (_, i) => { const on = i < m.stamps, last = i === req - 1; return `<span class="st${on ? ' on' : ''}${last && !on ? ' gift' : ''}" style="--rot:${ROTS[i]}deg">${ART.stampMark('#FFDC45')}${last && !on ? ICON.gift.replace('<svg', '<svg class="g"') : '<span>' + (i + 1) + '</span>'}</span>`; }).join('')}</div>
-    <div class="f-bot"><div><small>Mitglied</small><b>${esc(meName())} · ${esc(m.no)}</b></div><span class="f-prog">${m.stamps}/${req}</span></div>`;
+    <div class="f-bot"><div class="f-who">${avHTML('av-sm')}<span><small>Mitglied${S.wk ? ' · Liga ' + esc(wkLiga().l[1]) : ''}</small><b>${esc(meName())} · ${esc(m.no)}</b></span></div><span class="f-prog">${m.stamps}/${req}</span></div>`;
 }
 function cardBack(m) {
   const set = S.settings;
@@ -509,47 +509,52 @@ function avFromFile(f) {
   }; img.onerror = () => toast('Dieses Bild lässt sich nicht öffnen. Nimm ein JPG-, PNG- oder WebP-Foto.', 'info'); img.src = r.result; };
   r.readAsDataURL(f);
 }
-/* WK6 · „Jetzt-Karte“: genau EINE nächste sinnvolle Aktion (Regel, im Selbsttest geprüft) */
+/* WK6/AD3 · „Jetzt-Karte“: genau EINE nächste sinnvolle Aktion (Regel, im Selbsttest geprüft).
+   Gast mit Demo-Profil: ehrlich als Demo benennen (kein „Hol dir deine Club-Karte“ unter einer Karte mit Namen). */
 function meNow() {
-  const st = wkStats(), v = openVoucher(), req = WK_CH.find((c) => (S.wk.ch[c.id] || {}).st === 'req');
-  if (!user()) return { k: 'join', ic: 'user', t: 'Hol dir deine Club-Karte', s: 'Kostenlos anmelden – dann zählen Stempel, Kronkorken und Ruhm.', b: 'Jetzt anmelden', a: 'data-me-join' };
+  const st = wkStats(), v = openVoucher(), req = WK_CH.find((c) => (S.wk.ch[c.id] || {}).st === 'req'), bal = kkBal(), rw = KK_REW.filter((r) => bal >= r.p).pop(), left = Math.max(0, S.settings.stampsReq - me().stamps);
+  if (!user()) return { k: 'join', ic: 'user', t: 'Das ist ein Demo-Profil', s: 'Leg ein eigenes Konto an, damit Stempel, Kronkorken und Ruhm dir gehören. Demo · auf diesem Gerät.', b: 'Konto anlegen', a: 'data-me-join' };
   if (v) return { k: 'rw', ic: 'gift', t: 'Dein Gratis-Snack wartet', s: 'Such ihn aus und zeig den Code an der Theke.', b: 'Snack aussuchen', a: 'data-rw-open' };
+  if (rw) return { k: 'kk', ic: 'gift', t: 'Einlösbar: ' + rw.t, s: 'Für ' + rw.p + ' Kronkorken · du hast ' + bal + '.', b: 'Zur Wallet', a: 'data-me-to="meWallet"' };
   if (req) return { k: 'req', ic: 'clock', t: 'Angefragt: ' + req.n + ' ' + req.e, s: 'Der Laden meldet sich mit einem Termin. Bis dahin: üben!', b: 'Details', a: `data-chopen="${req.id}"` };
   if (!st.stamps) return { k: 'stamp', ic: 'store', t: 'Hol dir deinen ersten Stempel', s: 'Zeig deine Club-Karte beim Einkauf ab ' + eur(S.settings.stampMin) + '. Danach gehen die Challenges auf.', b: 'So geht’s', a: 'data-go="so-gehts"' };
   const free = WK_CH.find((c) => wkState(c, st) === 'frei' || wkState(c, st) === 'lost');
-  if (free) return { k: 'ch', ic: 'flame', t: 'Bereit für: ' + free.n + ' ' + free.e, s: free.prize + ' · +' + WK_STUFE[free.st][1] + ' Ruhm bei Sieg', b: 'Antreten', a: `data-chopen="${free.id}"` };
+  if (free) return { k: 'ch', ic: 'flame', t: 'Bereit für: ' + free.n + ' ' + free.e, s: free.prize + ' · +' + WK_STUFE[free.st][1] + ' Ruhm bei Sieg · Antreten zählt schon', b: 'Antreten', a: `data-chopen="${free.id}"` };
+  if (left && left <= 2) return { k: 'stamp', ic: 'star', t: 'Noch ' + left + (left === 1 ? ' Einkauf' : ' Einkäufe') + ' bis zum Gratis-Snack', s: '1 Stempel pro Tag ab ' + eur(S.settings.stampMin) + ' Einkauf.', b: 'Karte zeigen', a: 'data-me-to="hCard"' };
   const lk = WK_CH.find((c) => wkState(c, st) === 'gesperrt');
   if (lk) { const u = wkUnlock(lk, st), p = u.ps[u.best].find((x) => !x.ok); return { k: 'lock', ic: 'lock', t: 'Als Nächstes: ' + lk.n + ' ' + lk.e, s: p ? 'Dir fehlt noch: ' + p.t[0] + ' (' + (p.k === 'spend' ? eur(p.have) : p.have) + ' von ' + (p.k === 'spend' ? eur(p.n) : p.k === 'liga' ? WK_LIGEN[p.n][1] : p.n) + ')' : '', b: 'Was fehlt?', a: `data-chhelp="${lk.id}"` }; }
   return { k: 'done', ic: 'trophy', t: 'Alle Challenges gemeistert', s: 'Halte deine Rekorde – die Saison läuft noch.', b: 'Zur Wand', a: 'data-go="wand"' };
 }
+/* AD2 · Ausweis-Kopf: Begrüßung + Liga über der Karte, drei Währungs-Chips darunter (je ein Zeichen, je ein Sprungziel) */
+function renderMeTop() {
+  const L = wkLiga(), m = me(), h = new Date().getHours(), hi = h < 11 ? 'Guten Morgen' : h < 18 ? 'Hallo' : 'Guten Abend', bal = kkBal(), hiEl = $('#meHi'), ch = $('#meChips');
+  if (hiEl) hiEl.innerHTML = `<span>${hi},</span><b>${esc(meName())}</b>${wkLgPill(L.l)}`;
+  if (ch) ch.innerHTML = `<button type="button" class="me-chip c-st" data-me-to="hCard" style="--i:0">${IC_STAMP}<b>${m.stamps}<small>/${S.settings.stampsReq}</small></b><span>Stempel</span></button>`
+    + `<button type="button" class="me-chip c-kk" data-me-to="meWallet" style="--i:1">${capSVG('ic-cur')}<b id="meKk" data-v="0">0</b><span>Kronkorken</span></button>`
+    + `<button type="button" class="me-chip c-ru" data-go="wand" style="--i:2">${IC_RUHM}<b>${num(L.r)}</b><span>Ruhm</span></button>`;
+  countUp($('#meKk'), bal);
+}
 function renderMe() {
-  const m = me(), u = user(), mine = myOrders(), set = S.settings, L = wkLiga(), st = wkStats(), C = 2 * Math.PI * 46;
-  const now = meNow(), T = wkTurnier(), bdg = wkBadges(), bal = kkBal(), vch = vouchersOf(S.me).filter((v) => v.status === 'available'), kkOpen = S.kk.rw.filter((v) => v.st === 'open');
-  const h = new Date().getHours(), hi = h < 11 ? 'Guten Morgen' : h < 18 ? 'Hallo' : 'Guten Abend';
+  const u = user(), mine = myOrders(), set = S.settings, now = meNow(), T = wkTurnier(), bdg = wkBadges(), vch = vouchersOf(S.me).filter((v) => v.status === 'available');
+  const nB = Object.keys(WK_BADGES).length, lock = nB - bdg.length, tc = T.findIndex((x) => !x.ok), cur = T[tc < 0 ? 2 : tc];
+  const MON = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+  const ord = (o, i) => { const d = new Date(o.createdAt), th = o.lines.slice(0, 4).map((l) => { const p = prod(l.id) || base(l.id); return p ? `<span>${ART.product(p, { plain: true })}</span>` : ''; }).join(''), more = o.lines.length - 4;
+    return `<li class="me-tl-i" style="--i:${i}"><span class="me-tl-d"><b>${d.getDate()}</b><small>${MON[d.getMonth()]}</small></span><span class="me-tl-m"><span class="me-tl-h"><b>${esc(o.code)}</b><b class="me-tl-s">${eur(o.totals.total)}</b></span>${o.lines.length ? `<span class="ord-th">${th}${more > 0 ? `<em>+${more}</em>` : ''}</span>` : '<span class="ord-amt">Betrag an der Theke</span>'}<span class="me-tl-r">${o.stamp ? `<span>${IC_STAMP}+1 Stempel</span>` : ''}<span>${capSVG('ic-cur')}+${kkPts(o)}</span></span></span></li>`; };
   $('#meBody').innerHTML = `
-    <section class="me-hero wk-head" aria-label="Krieger-Profil" style="--lc:${L.l[3]}">
-      <button class="me-avb" type="button" data-av-edit aria-label="Krieger-Avatar ändern">
-        <svg class="me-ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="5"/><circle cx="50" cy="50" r="46" fill="none" stroke="${L.l[3]}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(C * L.f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 50 50)"/></svg>
-        ${avHTML('av-lg')}<span class="me-cam">${ICON.edit}</span></button>
-      <div class="me-hi"><small>${hi},</small><h1>${esc(meName())}!</h1>
-        <p>${wkLgPill(L.l)}<span class="me-no">Nr. ${esc(m.no)}</span>${u ? '' : '<span class="me-no">· Demo-Profil</span>'}</p>
-        <div class="me-lvl"><i style="width:${(L.f * 100).toFixed(0)}%"></i></div><small class="me-lvt">${L.nx ? `Noch ${L.nx[2] - L.r} Ruhm bis Liga „${L.nx[1]}“` : 'Höchste Liga erreicht'}</small></div>
-      <div class="me-stats"><div><b>${L.r}</b><small>Ruhm</small></div><div><b>${m.stamps}<em>/${set.stampsReq}</em></b><small>Stempel</small></div><div><b>${bal}</b><small>Kronkorken</small></div></div>
-    </section>
     <section class="me-now k-${now.k}" aria-labelledby="hNow"><i>${ICON[now.ic]}</i><span><small class="eb">Jetzt dran</small><b id="hNow">${esc(now.t)}</b><small>${esc(now.s)}</small></span><button type="button" class="btn btn-sm btn-y" ${now.a}>${esc(now.b)}${ICON.arrow}</button></section>
     <div class="me-grid">
       <div style="display:grid;gap:14px;align-content:start">
-        <section class="card wk-tour me-tour" aria-labelledby="hTour"><h2 id="hTour">${ICON.sword}Dein Turnierweg</h2><ol>${T.map((x, i) => `<li class="${x.ok ? 'ok' : i && !T[i - 1].ok ? 'lock' : 'cur'}"><span class="wk-tn">${x.ok ? ICON.check : i + 1}</span><span><b>${x.n}</b><small>${esc(x.s)}</small>${x.secret ? '' : `<span class="kk-mb"><i style="width:${(x.h / x.z * 100).toFixed(0)}%"></i></span>`}</span><em>${x.secret ? '?' : x.h + '/' + x.z}</em></li>`).join('')}</ol><button type="button" class="btn btn-sm btn-k" data-go="challenges">${ICON.flame}Alle Challenges</button></section>
-        <section class="card me-wallet" aria-labelledby="hWal"><h2 id="hWal">${ICON.gift}Wallet</h2>
-          <div class="mw-row"><span class="mw-cap">${capSVG()}</span><span><b>${bal.toLocaleString('de-DE')} Kronkorken</b><small>${kkNext() ? 'Noch ' + (kkNext().p - bal) + ' bis „' + esc(kkNext().t) + '“' : 'Alle Prämien frei'}</small></span><button type="button" class="btn btn-sm btn-g" data-go="wand">Prämien</button></div>
+        <section class="card me-wallet" id="meWallet" aria-labelledby="hWal" tabindex="-1"><h2 id="hWal">${ICON.gift}Wallet</h2>
           ${vch.map((v) => `<div class="mw-row mw-v"><span class="mw-ic">${ICON.gift}</span><span><b>Gratis-Snack · ${esc(v.id)}</b><small>bis ${eur(set.rewardMax)} · an der Theke zeigen</small></span><button type="button" class="btn btn-sm btn-y" data-rw-open>Code</button></div>`).join('')}
-          ${kkOpen.map((v) => `<div class="mw-row"><span class="mw-ic">${ICON.qr}</span><span><b>${esc(v.title)}</b><small>Code ${esc(v.id)} · an der Kasse zeigen</small></span></div>`).join('')}
-          ${!vch.length && !kkOpen.length ? '<p class="kk-note">Gutscheine und eingelöste Prämien erscheinen hier.</p>' : ''}</section>
-        <section class="card me-vit" aria-labelledby="hVit"><h2 id="hVit">${ICON.medal}Vitrine <span>${bdg.length}/${Object.keys(WK_BADGES).length}</span></h2>
-          <div class="vit">${Object.entries(WK_BADGES).map(([k, [e, n]]) => { const on = bdg.includes(k); return `<span class="vit-b${on ? ' on' : ''}" title="${esc(n)}${on ? '' : ' · noch nicht verdient'}"><i aria-hidden="true">${on ? e : '?'}</i><small>${on ? esc(n) : '???'}</small></span>`; }).join('')}</div></section>
+          <div id="kkBody"></div></section>
+        <section class="card me-prog" aria-labelledby="hProg"><h2 id="hProg">${ICON.medal}Fortschritt</h2>
+          <button type="button" class="me-tour1" data-go="challenges"><span class="me-td" aria-hidden="true">${T.map((x, i) => `<i class="${x.ok ? 'ok' : i === tc ? 'cur' : ''}"></i>`).join('')}</span><span><b>Turnierweg · ${esc(cur.n)}</b><small>${cur.secret ? 'Die Krieger-Kiste · Inhalt geheim' : cur.h + ' von ' + cur.z + ' · ' + esc(cur.s)}</small></span>${ICON.chevR}</button>
+          <h3 class="me-h3">Vitrine <span>${bdg.length}/${nB}</span></h3>
+          <div class="vit">${bdg.map((k, i) => { const [e, n] = WK_BADGES[k]; return `<span class="vit-b on" style="--i:${i}"><i aria-hidden="true">${e}</i><small>${esc(n)}</small></span>`; }).join('')}${bdg.length ? '' : '<p class="kk-note">Noch kein Abzeichen. Das erste gibt’s mit dem ersten Stempel.</p>'}</div>
+          ${lock ? `<p class="vit-lk"><span aria-hidden="true">${Array.from({ length: lock }, () => ICON.lock).join('')}</span>+${lock} geheime Abzeichen</p>` : ''}</section>
       </div>
       <div style="display:grid;gap:14px;align-content:start">
-        <section class="card" aria-labelledby="hOrd"><h2 id="hOrd">${ICON.receipt}Deine Einkäufe <span>${mine.length}</span></h2>${mine.length ? mine.slice(0, 6).map((o) => `<div class="ord"><div class="ord-h"><b>${esc(o.code)}</b><small>${new Date(o.createdAt).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' })}</small></div><div class="ord-h">${o.lines.length ? `<span class="ord-th">${o.lines.slice(0, 5).map((l) => { const p = prod(l.id) || base(l.id); return p ? `<span>${ART.product(p, { plain: true })}</span>` : ''; }).join('')}</span>` : '<span class="ord-amt">Betrag an der Theke</span>'}<b>${eur(o.totals.total)}</b></div><small>${o.stamp ? '+1 Stempel · ' : ''}+${kkPts(o)} Kronkorken</small></div>`).join('') : '<div class="emp">Noch keine Einkäufe. Zeig deine Club-Karte beim nächsten Einkauf an der Theke.</div>'}</section>
+        <section class="card me-ord" aria-labelledby="hOrd"><h2 id="hOrd">${ICON.receipt}Deine Einkäufe <span>${mine.length}</span></h2>${mine.length ? `<ol class="me-tl">${mine.slice(0, 3).map(ord).join('')}</ol>${mine.length > 3 ? `<details class="me-more"><summary>Ältere Einkäufe (${Math.min(mine.length, 12) - 3})${ICON.chevD}</summary><ol class="me-tl">${mine.slice(3, 12).map(ord).join('')}</ol></details>` : ''}` : '<div class="emp">Noch keine Einkäufe. Zeig deine Club-Karte beim nächsten Einkauf an der Theke.</div>'}</section>
         <section class="card" aria-labelledby="hBen"><h2 id="hBen">Mehr</h2>
           <div class="mlist">
           <button class="mrow2" type="button" data-av-edit><i>${ICON.camera}</i><span><b>Krieger-Avatar</b><small>Motiv, Rahmen – oder Foto</small></span>${ICON.chevR}</button>
@@ -557,19 +562,22 @@ function renderMe() {
           <button class="mrow2" type="button" data-go="mix"><i>${ICON.save}</i><span><b>Mix Studio</b><small>${S.mixes.length ? S.mixes.map((x) => esc(x.name)).slice(0, 2).join(', ') : 'Mix vorschlagen lassen'}</small></span>${ICON.chevR}</button>
           <button class="mrow2" type="button" data-go="so-gehts"><i>${ICON.help}</i><span><b>So funktioniert’s</b><small>Anmelden, Stempel, Ruhm, Challenges</small></span>${ICON.chevR}</button>
           <button class="mrow2" type="button" data-open-loc><i>${ICON.pin}</i><span><b>Standort &amp; Infos</b><small>${esc(set.address)}</small></span>${ICON.chevR}</button></div></section>
-        <section class="card" aria-labelledby="hSet"><h2 id="hSet">Einstellungen</h2><div class="mlist">
+        <details class="card me-set" id="meSet"><summary><i>${ICON.gear}</i><span><b>Einstellungen &amp; Händler</b><small>App, Winterzauber, Bewegung, Konto, Demo</small></span>${ICON.chevD}</summary>
+          <h2 class="sr" id="hSet">Einstellungen</h2><div class="mlist">
           ${PWA.row()}
           ${XMAS.row()}
           <div class="mrow2"><i>${ICON.sparkle}</i><span><b>Weniger Bewegung</b><small>Animationen reduzieren</small></span><button class="tgl" type="button" role="switch" data-uset="rm" aria-checked="${!!S.ui.rm}" aria-label="Weniger Bewegung"></button></div>
           <div class="mrow2"><i>${ICON.star}</i><span><b>Haptisches Feedback</b><small>Kurzes Vibrieren bei Stempel, Sieg und Seitenwechsel – nur wenn dein Gerät es kann</small></span><button class="tgl" type="button" role="switch" data-uset="haptic" aria-checked="${!!S.ui.haptic}" aria-label="Haptisches Feedback"></button></div>
           <div class="mrow2"><i>${ICON.bell}</i><span><b>Hinweise</b><small>Toast bei Stempel, Prämie und Challenge-Antwort</small></span><button class="tgl" type="button" role="switch" data-uset="notify" aria-checked="${!!S.ui.notify}" aria-label="Hinweise"></button></div>
           ${u ? `<button class="mrow2" type="button" id="meLogout"><i>${ICON.logout}</i><span><b>Abmelden</b><small>${esc(u.email)}</small></span>${ICON.chevR}</button>` : `<button class="mrow2" type="button" id="meLogin"><i>${ICON.user}</i><span><b>Mit Konto anmelden</b><small>Demo-Kunde, Demo-Admin oder eigenes Konto</small></span>${ICON.chevR}</button>`}
-        </div></section>
-        <section class="card me-adm" aria-labelledby="hAdm"><h2 id="hAdm">Für Händler</h2><div class="mlist">
+          </div>
+          <h2 class="me-h3" id="hAdm">Für Händler</h2><div class="mlist">
           <button class="mrow2" type="button" data-biz-open><i>${ICON.store}</i><span><b>Händlerbereich öffnen</b><small>Theke, Lager, Kundenclub · auch über /#admin</small></span>${ICON.chevR}</button>
           <button class="mrow2" type="button" data-pres><i>${ICON.play}</i><span><b>Live-Demo starten</b><small>Szenarien automatisch vorgeführt</small></span>${ICON.chevR}</button>
-          <button class="mrow2" type="button" data-reset><i>${ICON.refresh}</i><span><b>Demo zurücksetzen</b><small>Alle Beispieldaten neu anlegen</small></span>${ICON.chevR}</button></div></section>
+          <button class="mrow2" type="button" data-reset><i>${ICON.refresh}</i><span><b>Demo zurücksetzen</b><small>Alle Beispieldaten neu anlegen</small></span>${ICON.chevR}</button></div></details>
       </div>
     </div>
     <p class="demo-tag me-foot">${ICON.info}Demo · auf diesem Gerät · keine echte Anmeldung, kein Server</p>`;
+  renderMeTop(); renderKK();
 }
+
