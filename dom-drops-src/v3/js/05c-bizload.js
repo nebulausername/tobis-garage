@@ -16,3 +16,16 @@ function loadBiz() {
 }
 const openBiz = (...a) => loadBiz().then((B) => B.open(...a), () => toast('Der Händlerbereich konnte nicht geladen werden. Prüf die Verbindung und versuch es noch einmal.', 'alert'));
 document.addEventListener('pointerdown', (e) => { if (!bizP && e.target.closest && e.target.closest('[data-biz-open], #demoAdmin')) loadBiz().catch(() => {}); }, { passive: true, capture: true });
+/* K0 · Scanner-Kern (/scan-core.js, gebaut aus v3/scan-core.js) lädt erst, wenn ein Scanner aufgeht.
+   Händler- und Kunden-Scanner nutzen denselben Kern (Kamera, Erkennung, Licht, Fehlertexte). */
+let scanP = null;
+function loadScanCore() {
+  return scanP || (scanP = new Promise((ok, no) => {
+    if (self.SDScan) return ok(self.SDScan);
+    const fail = () => { scanP = null; no(Object.assign(new Error('Scanner konnte nicht geladen werden'), { name: 'Load' })); };
+    const s = document.createElement('script'); s.src = SCAN_SRC; s.async = true;
+    s.onload = () => (self.SDScan ? ok(self.SDScan) : (s.remove(), fail()));
+    s.onerror = () => { s.remove(); fail(); };
+    document.head.append(s);
+  }));
+}

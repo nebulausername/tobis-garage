@@ -1,33 +1,19 @@
 /* ============================================================
    SCANNER + STEMPEL-FEIER
-   Kamera: BarcodeDetector, wo der Browser QR-Codes kann (Chrome Android, Safari ab 17 teils);
-   sonst jsQR in einem Worker (/qr-scan.js, wird erst beim Öffnen des Scanners geladen).
+   Kamera, Erkennung und Licht kommen aus dem gemeinsamen Scanner-Kern (v3/scan-core.js → /scan-core.js, lädt erst
+   beim Öffnen über loadScanCore()). Hier liegt nur die Händler-Oberfläche: Abholcode prüfen, Demo-Scan, Stempel-Feier.
    Bilder bleiben im Speicher dieses Browsers – nichts wird hochgeladen oder gespeichert.
    Stempel-Feier: nach „Übergeben“ aus Theke oder Scanner, wenn die Abholung einen Stempel gibt.
    ============================================================ */
 const Scan = (() => {
-  let cam = null, ret = null, eng = null, wk = null, wkErr = false, busy = 0, rid = 0, lastT = 0, nF = 0, torch = false, demoT = 0, gotT = 0, hintT = 0;
+  let core = null, ret = null, demoT = 0, gotT = 0, hintT = 0;
   const el = () => $('#bzScan'), isOpen = () => { const e = el(); return !!e && !e.hidden; };
   const camOK = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && window.isSecureContext !== false;
   const CODE = /SD-?\s?(\d{3,5})/i;
   const hap = buzz;
-
-  /* ---------- Worker (jsQR) – vorgeladen, sobald der Scanner aufgeht ---------- */
-  function wkInit() {
-    if (wk || wkErr || ('BarcodeDetector' in window && eng && eng.k === 'nativ')) return;
-    try {
-      wk = new Worker('/qr-scan.js');
-      wk.onmessage = (e) => { busy = 0; const m = e.data || {}; if (m.v) take([m.v]); };
-      wk.onerror = () => { wkErr = true; wk = null; busy = 0; if (cam && (!eng || eng.k === 'worker')) { camStop(); fail({ name: 'NoQR' }); } };
-    } catch (e) { wkErr = true; wk = null; }
-  }
-  async function engine() {
-    if ('BarcodeDetector' in window) {
-      try { const f = BarcodeDetector.getSupportedFormats ? await BarcodeDetector.getSupportedFormats() : ['qr_code']; if (f.includes('qr_code')) return { k: 'nativ', d: new BarcodeDetector({ formats: ['qr_code'] }) }; } catch (e) { /* weiter mit Worker */ }
-    }
-    wkInit(); if (!wk) throw Object.assign(new Error('qr'), { name: 'NoQR' });
-    return { k: 'worker' };
-  }
+  const live = () => !!(core && core.live());
+  /* Scanner-Kern laden (einmal je geöffnetem Scanner eine Instanz) */
+  const getCore = () => (core ? Promise.resolve(core) : loadScanCore().then((K) => (core = core || K.create({ video: () => $('#bzScV'), onCodes: take, onError: fail, alive: isOpen }))));
 
   /* ---------- Oberfläche ---------- */
   function open() {
@@ -44,75 +30,48 @@ const Scan = (() => {
       <form id="bzScF" class="bz-bar"><label class="sr" for="bzScIn">Abholcode</label><input class="b-inp" id="bzScIn" placeholder="z. B. SD-4828 oder 4828" autocomplete="off" autocapitalize="characters"><button class="bbtn pri" type="submit">${ICON.search}Prüfen</button></form>
       <div id="bzScR" aria-live="polite"></div></div>`;
     e.hidden = false; requestAnimationFrame(() => e.classList.add('on'));
-    if (has && !('BarcodeDetector' in window)) wkInit();   // Worker lädt, während man noch auf „Kamera starten“ zeigt
+    if (has) getCore().then((c) => { if (isOpen()) c.prewarm(); }, () => {});   // Kern + Worker laden, während man noch auf „Kamera starten“ zeigt
     (e.querySelector(has ? '[data-scan-cam]' : '#bzScIn') || e).focus({ preventScroll: true });
   }
   function close() {
     const e = el(); if (!isOpen()) return; camStop(); demoStop(); e.classList.remove('on', 'live', 'got', 'demo'); e.hidden = true; e.innerHTML = '';
-    if (wk) { wk.terminate(); wk = null; } eng = null;
+    if (core) { core.dispose(); core = null; }
     const r = ret; ret = null; if (r && r.isConnected) r.focus({ preventScroll: true });
   }
   const tip = (t) => { const n = $('#bzScTip'); if (n) { n.textContent = t; n.classList.toggle('on', !!t); } };
   function camStop() {
-    cancelAnimationFrame(rid); clearTimeout(gotT); busy = 0; torch = false;
-    if (cam) cam.getTracks().forEach((t) => t.stop()); cam = null;
-    const v = $('#bzScV'); if (v) v.srcObject = null;
+    clearTimeout(gotT); if (core) core.stop();
     const e = el(); if (e) e.classList.remove('live');
     const tb = e && e.querySelector('[data-scan-torch]'); if (tb) tb.hidden = true;
   }
   function fail(e) {
     const r = $('#bzScR'); if (!r) return;
-    r.innerHTML = `<p class="scan-m bad">${e.name === 'NotAllowedError' ? 'Kamera-Zugriff wurde nicht erlaubt. In den Browser-Einstellungen für diese Seite erlauben – oder den Code eintippen.' : e.name === 'NoQR' ? 'Dieser Browser kann hier keine QR-Codes lesen. Bitte den Code eintippen.' : e.name === 'NotFoundError' ? 'Keine Kamera gefunden. Bitte den Code eintippen.' : 'Kamera nicht verfügbar (vielleicht von einer anderen App belegt). Bitte den Code eintippen.'}</p>`;
+    r.innerHTML = `<p class="scan-m bad">${self.SDScan ? SDScan.errText(e) : 'Scanner konnte nicht geladen werden. Verbindung prüfen – oder den Code eintippen.'}</p>`;
     const i = $('#bzScIn'); if (i) i.focus({ preventScroll: true });
   }
   async function camStart() {
-    const v = $('#bzScV'), st = $('#bzScSt'); if (!v || cam) return;
+    const v = $('#bzScV'), st = $('#bzScSt'); if (!v || live()) return;
     demoStop(); $('#bzScR').innerHTML = ''; el().classList.remove('got');
     if (st) st.innerHTML = '<p class="scan-wait"><i></i>Kamera startet …</p>';
     try {
-      eng = await engine();
-      cam = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
-      if (!isOpen()) { cam.getTracks().forEach((t) => t.stop()); cam = null; return; }
-      v.srcObject = cam; await v.play();
+      const r = await (await getCore()).start(); if (!r) return;
       if (st) st.innerHTML = '';
       el().classList.add('live'); tip('QR-Code in den Rahmen halten');
-      const tr = cam.getVideoTracks()[0], cap = tr && tr.getCapabilities ? tr.getCapabilities() : {};
-      const tb = el().querySelector('[data-scan-torch]'); if (tb) tb.hidden = !cap.torch;
-      lastT = 0; nF = 0; rid = requestAnimationFrame(loop);
+      const tb = el().querySelector('[data-scan-torch]'); if (tb) tb.hidden = !r.torch;
     } catch (e) {
       camStop(); if (st) st.innerHTML = `<button class="bbtn pri" type="button" data-scan-cam>${ICON.camera}Nochmal versuchen</button>`; fail(e);
     }
   }
-  /* Quadratischer Ausschnitt aus der Bildmitte, auf höchstens 480 px verkleinert → jsQR braucht so 10–40 ms */
-  const cv = document.createElement('canvas'); let cx = null;
-  function grab(v) {
-    const vw = v.videoWidth, vh = v.videoHeight; if (!vw || !vh) return null;
-    const s = Math.round(Math.min(vw, vh) * .86), n = Math.min(480, s);
-    if (cv.width !== n) { cv.width = cv.height = n; cx = null; }
-    cx = cx || cv.getContext('2d', { willReadFrequently: true });
-    cx.drawImage(v, (vw - s) / 2, (vh - s) / 2, s, s, 0, 0, n, n);
-    return cx.getImageData(0, 0, n, n);
-  }
-  function loop(now) {
-    const v = $('#bzScV'); if (!cam || !v) return;
-    if (busy && now - busy > 1500) busy = 0;   // Worker hängt? Nächstes Bild nehmen
-    if (!busy && now - lastT > 110 && v.readyState >= 2) {
-      lastT = now; nF++; busy = now;
-      if (eng.k === 'nativ') eng.d.detect(v).then((r) => { busy = 0; take(r.map((x) => x.rawValue)); }, () => { busy = 0; });
-      else { const im = grab(v); if (im && wk) wk.postMessage({ b: im.data.buffer, w: im.width, h: im.height, inv: nF % 4 === 0 }, [im.data.buffer]); else busy = 0; }
-    }
-    if (cam) rid = requestAnimationFrame(loop);
-  }
   function take(list) {
-    if (!cam && !demoT) return;
+    if (!live() && !demoT) return;
     const hit = list.find((x) => CODE.test(x));
     if (hit) return got(hit);
-    if (list.length && !hintT) { tip(/^SD CLUB/.test(list[0]) ? 'Das ist die Club-Karte – bitte den Abholcode zeigen' : 'Kein Abholcode von Sömmerda Drinks'); hintT = setTimeout(() => { hintT = 0; if (cam) tip('QR-Code in den Rahmen halten'); }, 2200); }
+    if (list.length && !hintT) { tip(/^SD CLUB/.test(list[0]) ? 'Das ist die Club-Karte – bitte den Abholcode zeigen' : 'Kein Abholcode von Sömmerda Drinks'); hintT = setTimeout(() => { hintT = 0; if (live()) tip('QR-Code in den Rahmen halten'); }, 2200); }
   }
   /* Treffer: Rahmen rastet grün ein, kurz danach das Ergebnis */
   function got(raw) {
     const e0 = el(); if (!e0 || e0.classList.contains('got')) return;
-    cancelAnimationFrame(rid); clearTimeout(demoT); demoT = 0; tip(''); const e = el(); e.classList.add('got'); hap(18);
+    if (core) core.pause(); clearTimeout(demoT); demoT = 0; tip(''); const e = el(); e.classList.add('got'); hap(18);
     gotT = setTimeout(() => { camStop(); found(raw); }, RM() ? 0 : 380);
   }
   function found(raw) {
@@ -153,8 +112,8 @@ const Scan = (() => {
 
   /* ---------- Licht (Taschenlampe), wo die Kamera es anbietet ---------- */
   async function torchToggle(b) {
-    const tr = cam && cam.getVideoTracks()[0]; if (!tr) return;
-    try { await tr.applyConstraints({ advanced: [{ torch: !torch }] }); torch = !torch; b.setAttribute('aria-pressed', torch); b.classList.toggle('on', torch); } catch (e) { b.hidden = true; }
+    if (!(core && await core.torch())) { b.hidden = true; return; }
+    const on = core.torchOn(); b.setAttribute('aria-pressed', on); b.classList.toggle('on', on);
   }
 
   /* ---------- Stempel-Feier ---------- */

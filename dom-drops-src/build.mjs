@@ -37,7 +37,7 @@ const terserOpt = { compress: { passes: 2 }, mangle: !process.env.NOMANGLE, form
 const bizPlaceholderCss = '%%BIZCSS%%';
 const bizBundle0 = `(() => {\n'use strict';\nconst __K = self.__SD;\nconst { ${bizFix.join(', ')} } = __K;\n{ const st = document.createElement('style'); st.id = 'bizCss'; st.textContent = ${JSON.stringify(bizPlaceholderCss)}; document.body.append(st); }\n${stripJs(bizSrc)}\n__K.Biz = Biz; __K.BizX = BizX; __K.Scan = Scan;\n})();`;
 new Function(bizBundle0);
-const js0 = (bizSrcUrl) => pre + '\n;(() => {\n\'use strict\';\n' + `const BIZ_SRC = ${JSON.stringify(bizSrcUrl)};\nconst bizScope = () => ({ ${bizLive.map((n) => `get ${n}() { return ${n}; }`).concat(bizFix).join(', ')} });\n` + snow + '\n' + v3js + '\n})();';
+const js0 = (bizSrcUrl) => pre + '\n;(() => {\n\'use strict\';\n' + `const BIZ_SRC = ${JSON.stringify(bizSrcUrl)};\nconst SCAN_SRC = ${JSON.stringify(SCAN_URL)};\nconst bizScope = () => ({ ${bizLive.map((n) => `get ${n}() { return ${n}; }`).concat(bizFix).join(', ')} });\n` + snow + '\n' + v3js + '\n})();';
 /* Worker für den Winterzauber-Schnee (OffscreenCanvas) – gleiche Engine wie der Fallback in der App */
 const worker = `/* Sömmerda Drinks · Schnee-Worker (generiert von dom-drops-src/build.mjs aus v3/snow-engine.js) */
 'use strict';
@@ -107,6 +107,12 @@ const bizOut = (await minify(bizBundle0.replace(JSON.stringify(bizPlaceholderCss
 new Function(bizOut);
 const bizFile = `/* Sömmerda Drinks · Händlerbereich (generiert von dom-drops-src/build.mjs, lädt erst bei Bedarf) */\n${bizOut}\n`;
 const BIZ_URL = '/biz.js?v=' + createHash('sha256').update(bizFile).digest('hex').slice(0, 10);
+/* K0 · Scanner-Kern als eigene Datei: Händler- und Kunden-Scanner laden ihn erst beim Öffnen */
+const scanSrc = r('v3/scan-core.js');
+if (/\b(S|Biz|ICON|\$)\b\s*[.(]/.test(scanSrc.replace(/\/\*[\s\S]*?\*\//g, '').replace(/'[^']*'/g, ''))) throw new Error('Scanner-Kern darf keine App-Namen nutzen');
+const scanFile = `/* Sömmerda Drinks · Scanner-Kern (generiert von dom-drops-src/build.mjs aus v3/scan-core.js, lädt erst beim Scannen) */\n${(await minify(scanSrc, terserOpt)).code}\n`;
+new Function(scanFile);
+const SCAN_URL = '/scan-core.js?v=' + createHash('sha256').update(scanFile).digest('hex').slice(0, 10);
 const js = js0(BIZ_URL);
 const body = r('v3/body.html').replace('%%DEFS%%', () => r('v3/defs.html')).replace('%%AUTH%%', () => r('v3/auth.html'));
 /* Kommentarblöcke, die eine eigene Zeile beginnen, fliegen raus (Quelltext bleibt kommentiert); Syntax wird geprüft */
@@ -169,5 +175,5 @@ const qrWorker = `/* Sömmerda Drinks · QR-Worker (generiert von dom-drops-src/
 ${qrMin}
 self.onmessage=function(e){var m=e.data||{},r=null;try{r=jsQR(new Uint8ClampedArray(m.b),m.w,m.h,{inversionAttempts:m.inv?'attemptBoth':'dontInvert'})}catch(x){}self.postMessage({v:r?r.data:null})};
 `;
-if (!process.argv[2]) { writeFileSync(new URL('../spl-ui.js', import.meta.url).pathname, splUi); console.log('spl-ui.js', (splUi.length / 1024).toFixed(1) + ' KB · gzip ' + (gzipSync(splUi).length / 1024).toFixed(1) + ' KB'); writeFileSync(new URL('../biz.js', import.meta.url).pathname, bizFile); console.log('biz.js', (bizFile.length / 1024).toFixed(1) + ' KB · gzip ' + (gzipSync(bizFile).length / 1024).toFixed(1) + ' KB · ' + bizNeed.length + ' Kern-Namen, live: ' + bizLive.join(', ')); const wf = new URL('../xm-snow.js', import.meta.url).pathname; writeFileSync(wf, worker); console.log(wf, (worker.length / 1024).toFixed(1) + ' KB'); const sf = new URL('../spl.js', import.meta.url).pathname; writeFileSync(sf, splWorker); console.log(sf, (splWorker.length / 1024).toFixed(1) + ' KB'); const qf = new URL('../qr-scan.js', import.meta.url).pathname; writeFileSync(qf, qrWorker); console.log(qf, (qrWorker.length / 1024).toFixed(1) + ' KB · gzip ' + (gzipSync(qrWorker).length / 1024).toFixed(1) + ' KB'); }
+if (!process.argv[2]) { writeFileSync(new URL('../spl-ui.js', import.meta.url).pathname, splUi); console.log('spl-ui.js', (splUi.length / 1024).toFixed(1) + ' KB · gzip ' + (gzipSync(splUi).length / 1024).toFixed(1) + ' KB'); writeFileSync(new URL('../biz.js', import.meta.url).pathname, bizFile); writeFileSync(new URL('../scan-core.js', import.meta.url).pathname, scanFile); console.log('scan-core.js', (scanFile.length / 1024).toFixed(1) + ' KB · gzip ' + (gzipSync(scanFile).length / 1024).toFixed(1) + ' KB'); console.log('biz.js', (bizFile.length / 1024).toFixed(1) + ' KB · gzip ' + (gzipSync(bizFile).length / 1024).toFixed(1) + ' KB · ' + bizNeed.length + ' Kern-Namen, live: ' + bizLive.join(', ')); const wf = new URL('../xm-snow.js', import.meta.url).pathname; writeFileSync(wf, worker); console.log(wf, (worker.length / 1024).toFixed(1) + ' KB'); const sf = new URL('../spl.js', import.meta.url).pathname; writeFileSync(sf, splWorker); console.log(sf, (splWorker.length / 1024).toFixed(1) + ' KB'); const qf = new URL('../qr-scan.js', import.meta.url).pathname; writeFileSync(qf, qrWorker); console.log(qf, (qrWorker.length / 1024).toFixed(1) + ' KB · gzip ' + (gzipSync(qrWorker).length / 1024).toFixed(1) + ' KB'); }
 for (const out of outs) { writeFileSync(out, html); console.log(out, (html.length / 1024).toFixed(1) + ' KB', '· gzip ' + (gzipSync(html).length / 1024).toFixed(1) + ' KB'); }
