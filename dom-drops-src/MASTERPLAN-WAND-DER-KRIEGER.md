@@ -347,6 +347,7 @@ Er ersetzt den heutigen Theke-Modus in `06f-bizx.js`. Vollbild für 1920×1080, 
 
 Reihenfolge von oben nach unten. Es gibt **genau eine** Jetzt-Karte.
 
+0. **Club-Karte (vom Inhaber gewünscht):** Die Club-Karte von der bisherigen Club-Seite kommt hierher. **Direkt darüber** ein großer Knopf „QR-Code jetzt scannen“ (öffnet den Kunden-Scanner, `05e-custscan.js`). Antippen der Karte dreht sie um und zeigt den Club-Code groß für die Theke.
 1. **Krieger-Kopf:**
    - großer Avatar mit Liga-Rahmen;
    - Krieger-Name, Liga, Rang;
@@ -527,5 +528,4 @@ Eigene Route `#so-gehts`, nicht in der unteren Leiste. Erreichbar über:
 
 ## Stand
 
-- Plan erstellt. **Noch keine Code-Änderung.** Das Abholsystem ist unverändert live.
-- Nächster Schritt nach Freigabe: **WK0** (Sicherung und Grundlinie).
+- WK0 erledigt: Archiv `dom-drops-src/archiv/abholsystem-v3/` (Quellen + ausgelieferte Dateien, Commit `b64f18e`). Git-Tag ließ sich nicht pushen (Umgebung erlaubt nur den Arbeits-Branch). Grundlinie gzip: `index.html` 186.828 B, `biz.js` 59.694 B, `spl-ui.js` 12.816 B, `scan-core.js` 1.536 B.
