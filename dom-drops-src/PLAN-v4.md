@@ -972,3 +972,41 @@ Die Einzelwerte streuen (neu: Score 70–76). Einen Grund für die höhere TBT h
 - `pw1`–`pw6` 34/29/33/24/16/16.
 
 Nicht geprüft: echte Handys und Tablets, Licht im Laden, Abstand zum Theke-Bildschirm.
+
+## 36. WK1–WK9 · Wand der Sömmerdaer Krieger (Masterplan „Wand der Krieger“)
+
+Das Abholsystem ist entfernt (Sicherung: `archiv/abholsystem-v3/`). Gekauft wird im Laden, das Personal bucht den Einkauf an der Theke.
+
+**Umgesetzt:**
+- Händler „Theke“: Einkauf buchen (Betrag, Vape/Pfand-Anteil, Einladung), Challenge-Anfragen mit Ergebnis und Rekord, Gutscheine einlösen, letzte Einkäufe. Der Scanner erkennt Club-Karte, Gutschein und `EK-`-Beleg; alte Abholcodes bekommen einen Hinweis.
+- Wand-Bildschirm (Woche/Saison, Rekorde, „Tritt gerade an“, Theke-QR).
+- Kunde: Wand mit Ruhm-Ring, Ligen, Saison, Rekorden, Crew, Turnierweg; 10 Challenges mit Freischalt-Bedingungen und „?“, 20 geheime ab 1 Stempel als „Demnächst“.
+- „Ich“: Club-Karte mit „QR-Code jetzt scannen“ darüber, „Jetzt dran“, Wallet, Vitrine, Avatar-Rahmen.
+- Anmeldung mit drei Schritten, Seite „So funktioniert’s“ (`#so-gehts`).
+- Vapes und Pfand zählen nie (Stempel, Kronkorken, Ruhm, Challenges, Preise).
+
+**Gefundene und behobene Fehler beim Test:**
+- `pageIdx` rief sich selbst auf (Endlosschleife beim Start).
+- Club-Code mit Leerzeichen (`SD CLUB 4711 0827`) wurde nicht erkannt.
+- Mehrere Einladungen in derselben Millisekunde bekamen dieselbe Buchungs-Referenz.
+- axe: Name von Merkliste- und Befehlszeilen-Knopf, Überschriften-Reihenfolge im Challenge-Dialog, scrollbarer Dialog-Inhalt, Kontrast „Tritt gerade an“.
+
+**Messwerte (lokal, Playwright/Chromium):**
+- `DD.selfTest()` 143/143, keine Konsolenfehler.
+- Abläufe 390 px und 1280 px: Einkauf buchen (+1 Einkauf), Challenge „Gewonnen“ eintragen, Wand-Bildschirm Woche/Saison. Keine Seitenfehler, kein horizontales Scrollen.
+- Die KPI-Erwartung im Selbsttest wurde angepasst: Ohne Abholrabatt steigen Umsatz (≈ 13.456 €) und Ø Einkauf (≈ 19,76 €).
+- axe (WCAG 2.0–2.2 A/AA + Best Practice): 0 Verstöße auf Start, Wand, Challenges, Ich, Infos, Produkt, Suche, „So funktioniert’s“, Challenge-Dialog, Avatar, Theke, Wand-Bildschirm (390 und 1440 px).
+- Lighthouse mobil, Median aus 5 Läufen:
+
+| | vorher (`bc36bd9`) | jetzt |
+|---|---|---|
+| Score | 73 | 71 |
+| LCP | 4,50 s | 4,58 s |
+| TBT | 441 ms | 476 ms |
+| CLS | 0 | 0 |
+
+Accessibility 100, Best Practices 96, SEO 66 – in beiden Ständen gleich.
+
+- gzip (zlib Standard), vor diesem Umbau (`bc36bd9`) → jetzt: `index.html` 187.464 → 191.239 B, `biz.js` 60.115 → 54.775 B. Beide zusammen sind kleiner; das Haupt-Bundle ist um rund 3,8 KB gewachsen, weil Wand und Challenges inline liegen.
+
+Nicht geprüft: echte Geräte, Wand-Bildschirm auf einem Fernseher im Laden, Lesbarkeit aus der Entfernung.

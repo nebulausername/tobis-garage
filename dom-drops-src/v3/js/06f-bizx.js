@@ -118,9 +118,9 @@ const BizX = (() => {
     const R = Object.entries(S.wk.ch).filter(([, r]) => r && r.st === 'req').map(([id]) => WK_CH.find((c) => c.id === id)).filter(Boolean);
     const recs = WK_CH.filter((c) => c.rec).map((c) => ({ c, r: wkRecord(c) }));
     const foc = document.activeElement && el.contains(document.activeElement) ? document.activeElement.dataset.thkV || '' : '';
-    el.innerHTML = `<header class="thk-h"><b>Wand der Krieger</b><span class="thk-clock">${hm(berlin().min)}</span><span class="thk-wl${wl ? ' on' : ''}">${wl ? 'Bildschirm bleibt an' : navigator.wakeLock ? 'Bildschirm kann ausgehen' : 'Bildschirm-Sperre: vom Browser nicht steuerbar'}</span><span class="thk-sp"></span>
+    el.innerHTML = `<div class="thk-h"><b>Wand der Krieger</b><span class="thk-clock">${hm(berlin().min)}</span><span class="thk-wl${wl ? ' on' : ''}">${wl ? 'Bildschirm bleibt an' : navigator.wakeLock ? 'Bildschirm kann ausgehen' : 'Bildschirm-Sperre: vom Browser nicht steuerbar'}</span><span class="thk-sp"></span>
       <span class="thk-tabs" role="group" aria-label="Bestenliste">${[['woche', 'Diese Woche'], ['saison', 'Saison']].map(([k, l]) => `<button type="button" class="bbtn${k === tab ? ' pri' : ''}" data-thk-v="${k}" aria-pressed="${k === tab}">${l}</button>`).join('')}</span>
-      <button class="bbtn" type="button" data-scan aria-label="Club-Karte scannen">${ICON.camera}<span>Scannen</span></button><button class="bbtn" type="button" data-thk-x aria-label="Wand-Bildschirm beenden">${ICON.x}<span>Beenden</span></button></header>
+      <button class="bbtn" type="button" data-scan aria-label="Club-Karte scannen">${ICON.camera}<span>Scannen</span></button><button class="bbtn" type="button" data-thk-x aria-label="Wand-Bildschirm beenden">${ICON.x}<span>Beenden</span></button></div>
       <div class="wl-g">
         <ol class="wl-board" aria-label="Bestenliste ${tab === 'woche' ? 'diese Woche' : 'Saison ' + (sn + 1)}">${L.map((r) => `<li class="wl-r${r.me ? ' me' : ''}${r.rank <= 3 ? ' t' + r.rank : ''}"><span class="wl-rk">${r.rank}</span>${wkAv(r)}<b class="wl-n">${esc(r.n)}</b>${wkLgPill(r.lg)}<em>${num(r.p)} Ruhm</em></li>`).join('')}</ol>
         <aside class="wl-side">

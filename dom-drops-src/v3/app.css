@@ -1679,7 +1679,7 @@ html:is(.rm, .q-rm) .sc-dq, html:is(.rm, .q-rm) .sc-wait i { animation: none; }
 .wk-sheet > .wk-cht { padding: 12px; border-radius: 18px; background: linear-gradient(135deg, color-mix(in srgb, var(--c, var(--yellow)) 45%, var(--cream)), var(--cream)); }
 .wk-sheet > .wk-cht b { font-size: 1.05rem; line-height: 1.25; }
 .wk-sheet p { margin: 0; }
-.wk-sheet h4 { margin-top: 6px; font-size: .7rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.wk-sheet .wk-h { margin-top: 6px; font-size: .7rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 .wk-sheet ul { display: grid; gap: 4px; margin: 0; padding-left: 1.2em; }
 .wk-exp { font-size: .82rem; color: var(--muted); }
 .wk-exp b { color: var(--ink); }

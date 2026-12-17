@@ -529,3 +529,5 @@ Eigene Route `#so-gehts`, nicht in der unteren Leiste. Erreichbar über:
 ## Stand
 
 - WK0 erledigt: Archiv `dom-drops-src/archiv/abholsystem-v3/` (Quellen + ausgelieferte Dateien, Commit `b64f18e`). Git-Tag ließ sich nicht pushen (Umgebung erlaubt nur den Arbeits-Branch). Grundlinie gzip: `index.html` 186.828 B, `biz.js` 59.694 B, `spl-ui.js` 12.816 B, `scan-core.js` 1.536 B.
+- WK1–WK8 umgesetzt (Commit `881582a` und Folge-Commit): Theke statt Abholsystem, Ruhm/Ligen/Saison, Bestenliste, 10 Challenges + 20 „Demnächst“, Turnierweg, Wand-Bildschirm, Cockpit „Ich“ mit Club-Karte und „QR-Code jetzt scannen“, Avatar-Rahmen, Anmeldung in drei Schritten, Seite „So funktioniert’s“ (`#so-gehts`).
+- WK9 Abnahme: Ergebnisse in `PLAN-v4.md`, Abschnitt 36. Abweichung vom Plan: Der Wand-Code liegt inline in `04d-wand.js` im Haupt-Bundle, nicht als nachgeladenes `wand.js`.

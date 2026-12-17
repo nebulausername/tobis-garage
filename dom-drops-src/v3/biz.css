@@ -867,8 +867,9 @@ html.biz-on #app { content-visibility: hidden; }
 .wl-card p { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; margin: 0; padding: 6px 0; font-size: .9rem; border-top: 1px solid rgba(255, 255, 255, .08); }
 .wl-card p b { font-variant-numeric: tabular-nums; color: var(--yellow); }
 .wl-card p em { grid-column: 1 / -1; font-style: normal; font-size: .76rem; opacity: .65; }
-.wl-card.hot { background: var(--cherry); animation: thkP 1.6s ease-in-out infinite; }
+.wl-card.hot { background: var(--cherry-d); animation: thkP 1.6s ease-in-out infinite; }
 .wl-card.hot p em { grid-column: auto; opacity: .85; }
 @media (max-width: 560px) { .wl-r { grid-template-columns: 40px 40px minmax(0, 1fr) auto; gap: 10px; } .wl-r .wk-lg { display: none; } .wl-rk { width: 40px; height: 40px; font-size: 1.3rem; } .wl-r .av { width: 40px; height: 40px; } }
 @keyframes wlIn { from { opacity: 0; transform: translateX(-18px); } }
 @media (prefers-reduced-motion: reduce) { .tk-here, .wl-r, .wl-card.hot { animation: none; } }
+.wl-card.hot > small, .wl-card.hot p em { opacity: 1; }

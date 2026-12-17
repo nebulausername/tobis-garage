@@ -7,8 +7,8 @@
       <a class="logo" href="#entdecken" id="logoTop"><span id="logoMark"></span><span class="logo-sub">Wand der<br>Krieger</span><span class="sr"> – zur Startseite</span></a>
       <button class="hb hb-biz" type="button" data-biz-open aria-label="Händlerbereich (Admin) öffnen" title="Händlerbereich" data-i="store"></button>
       <button class="hb" type="button" id="btnSearch" aria-label="Suche öffnen" aria-haspopup="dialog" data-i="search"></button>
-      <button class="bagbtn" type="button" id="btnBag" aria-label="Merkliste öffnen, 0 gemerkt" aria-haspopup="dialog">
-        <span class="bag-ic"><i data-i="heart"></i><span class="bag-n" id="bagN" hidden>0</span></span><span class="bag-t" id="bagT" aria-hidden="true"></span>
+      <button class="bagbtn" type="button" id="btnBag" aria-haspopup="dialog">
+        <span class="bag-ic"><i data-i="heart"></i><span class="bag-n" id="bagN" aria-hidden="true" hidden>0</span></span><span class="bag-t" id="bagT"></span><span class="sr" id="bagS">Merkliste öffnen</span>
       </button>
       <button class="hb hb-av" type="button" id="hdrAv" aria-label="Anmelden oder Profil öffnen"></button>
     </div>
@@ -202,7 +202,7 @@
 <dialog class="sheet cfm" id="dlgCfm" aria-labelledby="cfmTitle"><div class="sheet-in">
   <div class="grab" aria-hidden="true"></div>
   <div class="sh-head"><h2 id="cfmTitle"></h2></div>
-  <div class="sh-body" id="cfmBody"></div><div class="sh-foot" id="cfmFoot"></div>
+  <div class="sh-body" id="cfmBody" tabindex="0"></div><div class="sh-foot" id="cfmFoot"></div>
 </div></dialog>
 
 <!-- Präsentationsmodus -->
@@ -238,7 +238,7 @@
       <button class="bz-ib bz-menu" type="button" id="bzMenu" aria-label="Navigation öffnen" aria-expanded="false" data-i="menu"></button>
       <h1 id="bzTitle"><span>Übersicht</span></h1>
       <span class="bz-demo">Demo-Modus</span>
-      <button class="bz-ib bz-k" type="button" id="bzCmdB" aria-label="Befehlszeile öffnen (Strg+K)" aria-haspopup="dialog" aria-expanded="false" aria-controls="bzCmd"><i data-i="search"></i><kbd>Strg K</kbd></button>
+      <button class="bz-ib bz-k" type="button" id="bzCmdB" aria-label="Befehlszeile öffnen, Strg K" aria-haspopup="dialog" aria-expanded="false" aria-controls="bzCmd"><i data-i="search"></i><kbd>Strg K</kbd></button>
       <button class="bz-ib" type="button" id="bzBell" aria-label="Benachrichtigungen" aria-expanded="false"><i data-i="bell"></i><span class="n" id="bzBellN" hidden></span></button>
       <button class="bz-ib" type="button" data-pres aria-label="Live-Demo starten" data-i="play"></button>
       <button class="bz-shop" type="button" data-biz-close><i data-i="store"></i>Zum Shop</button>

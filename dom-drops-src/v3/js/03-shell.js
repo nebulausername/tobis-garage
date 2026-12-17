@@ -475,7 +475,7 @@ function renderHeader() {
   if (!n) bn.hidden = true; else { const wasHidden = bn.hidden; bn.hidden = false; if (wasHidden) bn.innerHTML = '<span class="rn">' + n + '</span>'; else rollNum(bn, n, prevCount > -1 && n < prevCount ? -1 : 1); }
   $('#bagT').textContent = n ? 'Merkliste' : '';
   b.classList.toggle('has', n > 0);
-  b.setAttribute('aria-label', 'Merkliste öffnen, ' + n + ' gemerkt');
+  $('#bagS').textContent = n ? ', ' + n + ' gemerkt, öffnen' : 'Merkliste öffnen';
   if (prevCount > -1 && n > prevCount && !flying) bump();
   prevCount = n;
 }
