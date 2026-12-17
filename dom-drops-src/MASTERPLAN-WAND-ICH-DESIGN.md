@@ -367,3 +367,8 @@ Ob die Seiten danach wirklich „besser verstanden“ werden, zeigt erst ein kle
   - Der Scannen-Knopf bleibt über der Karte (Wunsch aus K0).
   - Die Zonen der Rangliste richten sich nach dem Platz, nicht nach der Liga.
 - Befund I-5 (übergroßes Beleg-Symbol) ist behoben.
+
+**Nachtrag CH:**
+- Die Challenges-Seite hat Spotlight, Mut-Leiter, Filter und kompakte Sperr-Zeilen bekommen.
+- Die Wand hat Liga-Pfad, Duell-Balken und eine einzeilige Turnier-Zeile bekommen.
+- Details und Messwerte stehen in PLAN-v4.md §39.

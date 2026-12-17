@@ -144,13 +144,14 @@ function renderWand() {
   /* Aufstieg seit dem letzten Besuch: kurzer Jubel (nicht bei „Weniger Bewegung“: nur Ansage) */
   const up = me0 && S.wk.lr && S.wk.lr.sn === sn && me0.rank < S.wk.lr.r ? S.wk.lr.r - me0.rank : 0;
   if (me0 && (!S.wk.lr || S.wk.lr.sn !== sn || S.wk.lr.r !== me0.rank)) { S.wk.lr = { sn, r: me0.rank }; save(); }
-  const gap = me0 ? (ab ? `<p class="wk-ar-gap">${wkAv(ab, 'av-xs')}<span>Noch <b>${ab.p - me0.p + 1} Ruhm</b> bis <b>#${ab.rank} ${esc(ab.n)}</b></span></p>` : `<p class="wk-ar-gap lead">${ICON.crown}<span><b>Du führst die Wand an!</b> Halte Platz 1 bis zum Saisonende.</span></p>`)
+  const gap = me0 ? (ab ? `<p class="wk-ar-gap">${wkAv(ab, 'av-xs')}<span>Noch <b>${ab.p - me0.p + 1} Ruhm</b> bis <b>#${ab.rank} ${esc(ab.n)}</b><span class="wk-duel" aria-hidden="true"><i style="width:${clamp(me0.p / Math.max(1, ab.p) * 100, 4, 100).toFixed(0)}%"></i></span></span></p>` : `<p class="wk-ar-gap lead">${ICON.crown}<span><b>Du führst die Wand an!</b> Halte Platz 1 bis zum Saisonende.</span></p>`)
     : `<form class="kk-join wk-join" id="kkJoin"><b>Noch nicht an der Wand</b><small>Nur mit Spitznamen – dein echter Name wird nie gezeigt. Austreten jederzeit.</small><div><label class="sr" for="kkNick">Spitzname</label><input class="inp" id="kkNick" maxlength="16" autocomplete="nickname" placeholder="Dein Krieger-Name" value="${esc(S.kk.nick || '')}"><button class="btn btn-y btn-sm" type="submit">Mitmachen</button></div></form>`;
   const head = `<section class="wk-arena${up ? ' up' : ''}" style="--lc:${L.l[3]}" aria-label="Dein Platz an der Wand">
       <div class="wk-ar-me"><span class="wk-avr"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,248,236,.14)" stroke-width="7"/><circle class="wk-ring" cx="60" cy="60" r="52" fill="none" stroke="${L.l[3]}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(C * L.f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 60 60)"/></svg>${avHTML('av-lg')}${wkEmblem(L.i, 'wk-ar-emb')}</span>
         <span class="wk-ar-rk"><small>${me0 ? 'Dein Platz · Saison ' + (sn + 1) : 'Saison ' + (sn + 1)}</small><b class="d">#${me0 ? me0.rank : '?'}</b>${wkLgPill(L.l)}${me0 && me0.mv ? wkMv(me0.mv) : ''}</span></div>
       ${gap}
       <div class="wk-stats"><div>${IC_RUHM}<b id="wkR" data-v="0">0</b><small>Ruhm gesamt</small></div><div><b>${wkWeekRuhm()}</b><small>diese Woche</small></div><div><b>${WK_CH.filter((c) => (S.wk.ch[c.id] || {}).st === 'won').length}</b><small>Siege</small></div></div>
+      <ol class="wk-lp" aria-label="Liga-Pfad">${WK_LIGEN.map((l, i) => `<li class="${i < L.i ? 'ok' : i === L.i ? 'cur' : ''}"${i === L.i ? ' aria-current="step"' : ''}>${wkEmblem(i)}<small>${l[1]}</small></li>`).join('')}</ol>
       <div class="wk-sn${left <= 2 ? ' hot' : ''}"><span>${left <= 2 ? 'Letzte Chance auf Aufstieg · ' : ''}Saison ${sn + 1} endet in ${left} ${left === 1 ? 'Tag' : 'Tagen'}</span><span class="wk-snb" aria-hidden="true"><i style="width:${(clamp(1 - (end - Date.now()) / (WK_WEEKS * 7 * 864e5), 0, 1) * 100).toFixed(0)}%"></i></span>
         <small>${L.nx ? `Liga ${esc(L.nx[1])} ab ${num(L.nx[2])} Ruhm · noch ${L.nx[2] - L.r}` : 'Höchste Liga – Legende!'}</small></div>
     </section>`;
@@ -176,33 +177,62 @@ function renderWand() {
   const how = `<details class="wk-more"><summary>${ICON.help}<span>So kommst du an die Wand</span>${ICON.chevD}</summary><div class="kk-how wk-how"><div><span>${ICON.store}<b>Einkaufen</b><small>+${WK_RUHM.buy} Ruhm pro Tag mit Einkauf · volle Karte +${WK_RUHM.card}</small></span><span>${ICON.flame}<b>Challenges</b><small>Antreten +${WK_RUHM.try} · Sieg +100 bis +400 · Rekord +${WK_RUHM.rec}</small></span><span>${ICON.users}<b>Crew</b><small>Verifizierte Einladung +${WK_RUHM.inv}</small></span></div>
       <div class="wk-how-b"><button type="button" class="btn btn-sm btn-k" data-go="so-gehts">${ICON.help}Alles erklärt</button><button type="button" class="btn btn-sm btn-g" data-wkscene>${ICON.play}Saisonende ansehen (Demo)</button></div><p class="kk-note">Vapes und Pfand zählen nie. Fair-Play: Niemand muss etwas essen – Antreten zählt schon.</p></div></details>`;
   const T = wkTurnier();
-  const tour = `<section class="wk-tour"><h3>${ICON.sword}Turnierweg</h3><ol>${T.map((x, i) => `<li class="${x.ok ? 'ok' : i && !T[i - 1].ok ? 'lock' : 'cur'}"><span class="wk-tn">${x.ok ? ICON.check : i + 1}</span><span><b>${x.n}</b><small>${esc(x.s)}</small>${x.secret ? '' : `<span class="kk-mb"><i style="width:${(x.h / x.z * 100).toFixed(0)}%"></i></span>`}</span><em>${x.secret ? '?' : x.h + '/' + x.z}</em></li>`).join('')}</ol><button type="button" class="btn btn-sm btn-g" data-go="challenges">${ICON.flame}Zu den Challenges</button></section>`;
+  const tc = T.findIndex((x) => !x.ok), cur = T[tc < 0 ? T.length - 1 : tc];
+  const tour = `<button type="button" class="me-tour1 wk-tour1" data-go="challenges"><span class="me-td" aria-hidden="true">${T.map((x, i) => `<i class="${x.ok ? 'ok' : i === tc ? 'cur' : ''}"></i>`).join('')}</span><span><b>${ICON.sword}Turnierweg · ${esc(cur.n)}</b><small>${cur.secret ? 'Die Krieger-Kiste · Inhalt geheim' : cur.h + ' von ' + cur.z + ' · ' + esc(cur.s)}</small></span>${ICON.chevR}</button>`;
   B.innerHTML = head + seg + `<div class="kk-panel wk-panel" role="tabpanel">${body}</div>` + tour + how;
   countUp($('#wkR'), wkRuhm());
   if (up) { const h = $('.wk-arena', B); announce('Aufgestiegen auf Platz ' + me0.rank + '!'); if (!RM()) { sparks($('.wk-ar-rk', h), 10); buzz(20); } toast('Aufgestiegen: Platz ' + me0.rank + ' (+' + up + ')', 'trophy'); }
 }
 /* Challenges-Seite */
 const wkReqHTML = (u) => `<div class="wk-un">${u.ps.map((p, i) => `${i ? '<span class="wk-or">oder</span>' : ''}<div class="wk-path${p.every((x) => x.ok) ? ' ok' : ''}">${p.map((x) => `<span class="wk-req${x.ok ? ' ok' : ''}"><i>${x.ok ? ICON.check : ICON.lock}</i><span><b>${esc(x.t[0])}</b>${x.k === 'liga' ? '' : `<span class="kk-mb"><i style="width:${(x.have / x.n * 100).toFixed(0)}%"></i></span>`}</span><em>${x.k === 'spend' ? eur(x.have) : x.k === 'liga' ? WK_LIGEN[x.have][1] : x.have}/${x.k === 'spend' ? eur(x.n) : x.k === 'liga' ? WK_LIGEN[x.n][1] : x.n}</em></span>`).join('<span class="wk-and">und</span>')}</div>`).join('')}</div>`;
+/* CH · kompakte Freischalt-Zeile: Fortschritt des besten Weges + was fehlt; alle Wege einklappbar */
+const wkPct = (u) => { const p = u.ps[u.best]; return Math.round(p.reduce((a, x) => a + x.have / x.n, 0) / p.length * 100); };
+const wkMiss = (x) => x.k === 'liga' ? WK_REQ.liga(x.n)[0] : WK_REQ[x.k](x.n - x.have)[0];
+const wkPips = (n) => `<span class="wk-pips" role="img" aria-label="Mut-Stufe ${n} von 6">${[1, 2, 3, 4, 5, 6].map((k) => `<i${k <= n ? ' class="on"' : ''}></i>`).join('')}</span>`;
+const WK_CHF = [['alle', 'Alle'], ['frei', 'Bereit'], ['gesperrt', 'Gesperrt'], ['won', 'Besiegt']];
+const wkGrp = (s) => (s === 'frei' || s === 'lost' || s === 'req' ? 'frei' : s);
 function wkCard(c, st, i) {
-  const s = wkState(c, st), u = wkUnlock(c, st), S6 = WK_STUFE[c.st];
-  const lab = { frei: 'Frei · antreten', gesperrt: 'Gesperrt', req: 'Angefragt', won: 'Gewonnen', lost: 'Nochmal versuchen' }[s];
+  const s = wkState(c, st), u = wkUnlock(c, st), S6 = WK_STUFE[c.st], rec = c.rec ? wkRecord(c) : null;
+  const lab = { frei: 'Frei · antreten', gesperrt: 'Was fehlt?', req: 'Angefragt', won: 'Gewonnen', lost: 'Revanche anfragen' }[s];
+  let lock = '';
+  if (s === 'gesperrt') {
+    const p = u.ps[u.best], pc = wkPct(u);
+    lock = `<div class="wk-lk"><span class="wk-lkb" aria-hidden="true"><i style="width:${Math.max(4, pc)}%"></i></span><p>${ICON.lock}<span><b>${pc} % freigeschaltet</b> · noch ${p.filter((x) => !x.ok).map((x) => esc(wkMiss(x))).join(' + ')}${u.ps.length > 1 ? ` <em>· oder ${u.ps.length - 1} ${u.ps.length > 2 ? 'andere Wege' : 'anderer Weg'}</em>` : ''}</span></p></div>`;
+  }
   return `<article class="wk-ch s-${s}" style="--c:${c.c};--i:${Math.min(i, 9)}">
-    <button type="button" class="wk-chq" data-chhelp="${c.id}" aria-label="Was muss ich tun? ${esc(c.n)} erklärt">?</button>
-    <div class="wk-cht"><span class="wk-e" aria-hidden="true">${c.e}</span><span><span class="wk-st">Stufe ${c.st} · ${S6[0]}${c.age ? ' · ' + c.age + '+' : ''}</span><h3>${esc(c.n)}</h3></span></div>
+    <button type="button" class="wk-chq" data-chhelp="${c.id}" aria-label="Was muss ich tun? ${esc(c.n)} erklärt">?</button>${s === 'won' ? '<span class="wk-won" aria-hidden="true">Besiegt</span>' : ''}
+    <div class="wk-cht"><span class="wk-e" aria-hidden="true">${c.e}</span><span><span class="wk-st">Stufe ${c.st} · ${S6[0]}${c.age ? ' · ' + c.age + '+' : ''}</span><h3>${esc(c.n)}</h3>${wkPips(c.st)}</span></div>
     <p>${esc(c.d)}</p>
     <div class="wk-prize">${ICON.gift}<b>${esc(c.prize)}</b><small>+${S6[1]} Ruhm bei Sieg</small></div>
-    ${s === 'gesperrt' ? wkReqHTML(u) : ''}
-    <button type="button" class="btn btn-sm ${s === 'frei' || s === 'lost' ? 'btn-y' : s === 'req' ? 'btn-g' : s === 'won' ? 'btn-k' : 'btn-g'}" data-chopen="${c.id}">${s === 'gesperrt' ? ICON.lock : s === 'won' ? ICON.trophy : ICON.flame}${lab}</button></article>`;
+    ${rec ? `<p class="wk-rc">${ICON.trophy}<span>Rekord <b>${rec.v} ${esc(c.rec)}</b> · ${esc(rec.who)}${rec.me ? ' (du)' : ''}</span></p>` : ''}${lock}
+    <button type="button" class="btn btn-sm ${s === 'frei' || s === 'lost' ? 'btn-y' : s === 'won' ? 'btn-k' : 'btn-g'}" data-chopen="${c.id}">${s === 'gesperrt' ? ICON.lock : s === 'won' ? ICON.trophy : ICON.flame}${lab}</button></article>`;
+}
+/* Spotlight: die beste nächste Mutprobe (frei → Revanche → angefragt → am weitesten freigeschaltet) */
+function wkSpot(L) {
+  const x = L.find((y) => y.s === 'frei') || L.find((y) => y.s === 'lost') || L.find((y) => y.s === 'req') || L.filter((y) => y.s === 'gesperrt').sort((a, b) => b.pc - a.pc || a.c.st - b.c.st)[0];
+  if (!x) return `<section class="wk-spot all" aria-label="Deine nächste Mutprobe"><span class="wk-spr">${ICON.crown}</span><div><small>Alle ${WK_CH.length} besiegt</small><b class="d">Du bist eine Legende.</b><span>Die 20 geheimen Challenges kommen bald.</span></div></section>`;
+  const { c, s, pc } = x, R = 2 * Math.PI * 30, v = s === 'gesperrt' ? pc : 100;
+  const eb = { frei: 'Bereit für dich', lost: 'Revanche wartet', req: 'Angefragt · der Laden meldet sich', gesperrt: 'Fast geschafft · ' + pc + ' % freigeschaltet' }[s];
+  return `<section class="wk-spot s-${s}" style="--c:${c.c}" aria-label="Deine nächste Mutprobe"><span class="wk-spr"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="30" fill="none" stroke="rgba(255,248,236,.16)" stroke-width="6"/><circle class="wk-ring" cx="36" cy="36" r="30" fill="none" stroke="${c.c}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(R * v / 100).toFixed(1)} ${R.toFixed(1)}" transform="rotate(-90 36 36)"/></svg><span class="wk-e" aria-hidden="true">${c.e}</span></span>
+    <div><small>${eb}</small><b class="d">${esc(c.n)}</b><span>${ICON.gift}${esc(c.prize)} · Stufe ${c.st}</span></div>
+    <button type="button" class="btn btn-sm ${s === 'frei' || s === 'lost' ? 'btn-y' : 'btn-g'}" data-chopen="${c.id}">${s === 'gesperrt' ? ICON.lock + 'Was fehlt?' : s === 'req' ? ICON.info + 'Details' : ICON.flame + 'Antreten'}</button></section>`;
 }
 function renderChallenges() {
   const B = $('#chBody'); if (!B || !S.wk) return;
-  const st = wkStats(), seen = st.stamps >= 1, live = WK_CH.map((c, i) => wkCard(c, st, i)).join('');
+  const st = wkStats(), seen = st.stamps >= 1, f = S.wk.chf || 'alle', sf = S.wk.chs || 0;
+  const L = WK_CH.map((c, i) => { const s = wkState(c, st), u = wkUnlock(c, st); return { c, i, s, u, g: wkGrp(s), pc: s === 'gesperrt' ? wkPct(u) : 100 }; });
+  const cnt = (k) => (k === 'alle' ? L : L.filter((x) => x.g === k)).filter((x) => !sf || x.c.st === sf).length, won = L.filter((x) => x.s === 'won').length;
+  const lad = `<div class="wk-lad" role="group" aria-label="Nach Stufe filtern">${[1, 2, 3, 4, 5, 6].map((n) => { const cs = L.filter((x) => x.c.st === n), w = cs.filter((x) => x.s === 'won').length, o = cs.filter((x) => x.g === 'frei').length; return `<button type="button" data-chst="${n}" aria-pressed="${sf === n}" class="${cs.length && w === cs.length ? 'done' : o ? 'open' : ''}" style="--n:${n}">${w === cs.length && cs.length ? `<span class="sr">Stufe ${n}</span><i aria-hidden="true">${ICON.check}</i>` : `<span class="sr">Stufe </span><i>${n}</i>`}<span class="sr"> ${WK_STUFE[n][0]}: </span><em>${w}/${cs.length}</em><span class="sr"> besiegt</span></button>`; }).join('')}</div>`;
+  const fil = `<div class="wk-fil" role="group" aria-label="Challenges filtern">${WK_CHF.map(([k, l]) => `<button type="button" data-chf="${k}" aria-pressed="${f === k}">${l}<b>${cnt(k)}</b></button>`).join('')}</div>`;
+  const vis = L.filter((x) => (f === 'alle' || x.g === f) && (!sf || x.c.st === sf));
+  const live = vis.length ? vis.map((x, j) => wkCard(x.c, st, j)).join('') : `<p class="wk-empty">${ICON.search}<span>Keine Challenge in dieser Auswahl.</span><button type="button" class="btn btn-sm btn-y" data-chf="alle">Alle zeigen</button></p>`;
   const soon = seen
     ? WK_SOON.map(([n, e], i) => `<div class="wk-soon" style="--i:${i % 10}"><span class="wk-e" aria-hidden="true">${e}</span><b>${esc(n)}</b><span class="wk-dm">Demnächst</span><button type="button" class="wk-bell" data-chbell="${i}" aria-pressed="${!!S.wk.bell[i]}" aria-label="${esc(n)}: Benachrichtige mich">${ICON.bell}</button></div>`).join('')
     : Array.from({ length: WK_SOON.length }, (_, i) => `<div class="wk-soon q" style="--i:${i % 10}" aria-hidden="true"><span class="wk-e">?</span></div>`).join('');
-  B.innerHTML = `<section class="wk-chhead"><p>${ICON.shield}<span><b>Fair-Play-Versprechen:</b> Alles freiwillig, Abbruch jederzeit, kein Extrem-Chili, kein Wetttrinken. Vor jeder Ess-Challenge gibt’s einen Allergie-Check.</span></p><button type="button" class="btn btn-sm btn-k" data-go="so-gehts">${ICON.help}So funktioniert’s</button></section>`
-    + `<div class="wk-chs">${live}</div>
+  B.innerHTML = wkSpot(L) + `<section class="wk-chnav" aria-label="Übersicht"><div class="wk-chh"><b>Mut-Leiter</b><small>${won} von ${WK_CH.length} besiegt</small></div>${lad}${fil}</section>`
+    + `<div class="wk-chs" aria-live="polite">${live}</div>
     <section class="wk-soonbox"><h3>20 geheime Challenges <small>${seen ? 'Demnächst · tipp die Glocke, wenn du dabei sein willst' : 'Sammle deinen ersten Stempel, um sie zu sehen'}</small></h3>${seen ? '' : `<p class="kk-note">${ICON.lock} Erst ab 1 Stempel sichtbar. Stempel gibt’s beim Einkauf im Laden – zeig dazu deine Club-Karte unter „Ich“.</p>`}<div class="wk-soons">${soon}</div></section>
+    <section class="wk-chhead"><p>${ICON.shield}<span><b>Fair-Play-Versprechen:</b> Alles freiwillig, Abbruch jederzeit, kein Extrem-Chili, kein Wetttrinken. Vor jeder Ess-Challenge gibt’s einen Allergie-Check.</span></p><button type="button" class="btn btn-sm btn-k" data-go="so-gehts">${ICON.help}So funktioniert’s</button></section>
     <p class="demo-tag">${ICON.info}Demo · auf diesem Gerät: Termine, Preise und Ablauf legt der Laden fest. Gutscheine sind Demo-Werte.</p>`;
 }
 /* Challenge-Sheet (Details, „?“-Erklärung, Allergie-Check, Anfrage) – nutzt den Bestätigungsdialog */
@@ -240,6 +270,12 @@ function wkClick(e) {
   if (c('[data-me-set]')) { const d = $('#meSet'); if (d) { d.open = true; d.scrollIntoView({ block: 'start', behavior: RM() ? 'auto' : 'smooth' }); $('summary', d).focus({ preventScroll: true }); } return true; }
   if ((b = c('[data-me-to]'))) { const t = $('#' + b.dataset.meTo); if (t) { t.scrollIntoView({ block: 'start', behavior: RM() ? 'auto' : 'smooth' }); t.classList.remove('me-hl'); void t.offsetWidth; t.classList.add('me-hl'); } return true; }
   if ((b = c('[data-wktab]'))) { S.wk.tab = b.dataset.wktab; save(); renderWand(); return true; }
+  if ((b = c('[data-chf]')) || (b = c('[data-chst]'))) {
+    const k = b.dataset.chf, n = +b.dataset.chst || 0;
+    if (k) { S.wk.chf = k; if (k === 'alle') S.wk.chs = 0; } else S.wk.chs = S.wk.chs === n ? 0 : n;
+    save(); renderChallenges(); const sel = k ? `[data-chf="${k}"]` : `[data-chst="${n}"]`, nb = $('#chBody .wk-chnav ' + sel); if (nb) nb.focus({ preventScroll: true });
+    announce($$('#chBody .wk-ch').length + ' Challenges angezeigt'); return true;
+  }
   if ((b = c('[data-chhelp]'))) { wkOpen(b.dataset.chhelp, true); return true; }
   if ((b = c('[data-chopen]'))) { wkOpen(b.dataset.chopen); return true; }
   if ((b = c('[data-chbell]'))) { const i = b.dataset.chbell; S.wk.bell[i] = !S.wk.bell[i]; if (!S.wk.bell[i]) delete S.wk.bell[i]; save(); b.setAttribute('aria-pressed', String(!!S.wk.bell[i])); toast(S.wk.bell[i] ? 'Gemerkt – du siehst es hier zuerst, sobald sie startet.' : 'Glocke aus.', 'bell'); return true; }

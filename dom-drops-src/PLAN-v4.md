@@ -1114,3 +1114,38 @@ Lighthouse mobil, 7 abwechselnde Läufe, Median:
   - Der Wand-Bildschirm im Laden (Händler) übernimmt nur die neuen Wappen; sein Layout ist unverändert.
   - Der mittlere Navigationsknopf zeigt weiter das Kronkorken-Guthaben.
 - **Abgelehnt:** Ein Glow für Vapes wurde nicht umgesetzt. Hervorhebung wäre Werbung für E-Zigaretten (TabakerzG). Vapes bleiben im Sortiment, ohne Hervorhebung.
+
+## 39 · Challenges 2.0 und Wand-Feinschliff (CH)
+
+**Challenges-Seite**
+- **Spotlight „Deine nächste Mutprobe“:** zeigt die beste nächste Challenge. Reihenfolge: frei → Revanche → angefragt → am weitesten freigeschaltet. Ring zeigt den Freischalt-Fortschritt, ein Knopf führt direkt ins Detail.
+- **Mut-Leiter:** 6 Stufen als Treppe mit „besiegt/gesamt“. Antippen filtert nach Stufe, nochmal antippen hebt den Filter auf.
+- **Filter:** Alle / Bereit / Gesperrt / Besiegt, jeweils mit Anzahl. Bei leerer Auswahl gibt es den Knopf „Alle zeigen“. Die Auswahl bleibt auf diesem Gerät gespeichert.
+- **Karten:**
+  - Mut-Balken (Stufe 1–6) und Rekordzeile.
+  - Gewonnene Karten tragen den Stempel „Besiegt“.
+  - Gesperrte Karten zeigen statt der großen Freischalt-Blöcke eine Zeile: Fortschritt in %, was noch fehlt, und wie viele andere Wege es gibt. Alle Wege stehen weiter im Detail-Dialog („Was fehlt?“).
+- Der Fair-Play-Hinweis steht jetzt unter den geheimen Challenges, Spotlight und Filter stehen oben.
+
+**Wand**
+- Liga-Pfad mit allen 5 Wappen und markierter aktueller Liga.
+- Duell-Balken zum Platz davor.
+- Turnierweg als eine Zeile, die zu den Challenges führt.
+
+**Aufgeräumt:** 22 tote CSS-Regeln entfernt (alter Turnierweg, kk-ring, kk-tb, me-adm, mw-cap und Selektor-Reste).
+
+**Gemessen** (Chromium, Playwright, lokaler Server)
+- selfTest 145/145.
+- flow, biz, early, mix, latechk ohne Fehler.
+- Filter-Test: alle 10 · gesperrt 5 · gesperrt+Stufe 5 = 1 · Besiegt+Stufe 5 leer · Reset 10 · Fokus bleibt auf dem Filterknopf.
+- axe 0 Verstöße: qa/a11y (7 Zustände, 2 Breiten), ax2, ax3 und das neue ax4 (Challenges mit Filtern, Wand als Gast).
+- Seitenhöhen bei 390 px: Challenges 5467 px (vorher 5439 px, jetzt mit Spotlight und Leiter), Wand als Gast 2121 px.
+- Größen: index.html 523,4 KB / 183,2 KB gzip (vorher 181,7 KB); late.js 12,3 KB gzip (Ziel 12 KB, um 0,3 KB überschritten).
+- Lighthouse mobil, je 7 Läufe abwechselnd, Median:
+
+  | | Score | LCP | TBT | FCP | SI | CLS |
+  |---|---|---|---|---|---|---|
+  | Grundlinie bc36bd9 | 76 | 4502 ms | 342 ms | 1523 ms | 1637 | 0 |
+  | CH | 75 | 4502 ms | 364 ms | 1484 ms | 1581 | 0 |
+
+  Die Messmaschine lief in diesem Durchgang langsamer als in Runde T (Grundlinie damals Score 78).
