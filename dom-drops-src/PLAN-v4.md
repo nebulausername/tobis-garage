@@ -898,3 +898,77 @@ Auftrag: LCP und Größe wieder auf die W0-Grundlinie bringen; der Ladebildschir
 - `h7`/`h7w` 22/22.
 - `pw1` 34/34, `pw2` 29/29, `pw3` 33/33, `pw4` 24/24, `pw5` 16/16, `pw6` 16/16.
 - Ladebildschirm-Tests `splchk`, `splrm`, `sploff`, `spldive` ohne Fehler.
+
+## 35. K0 + Selbst-Scan an der Theke (Masterplan „Mein Bereich 2.0“)
+
+Auftrag: Phase K0. Danach auf Wunsch des Inhabers: Händler- und Kundenteil **nicht** umbauen, nur der QR-Teil kommt rein. Die Kundschaft scannt an der Theke selbst.
+
+### Umgesetzt
+
+- **Gemeinsamer Scanner-Kern** `v3/scan-core.js` → `/scan-core.js?v=<hash>`, 1,5 KB gzip.
+  - Enthält Kamera, Erkennung (BarcodeDetector oder jsQR-Worker), Licht und Fehlertexte, aber keine App-Daten. `build.mjs` prüft das.
+  - Er lädt erst beim Öffnen eines Scanners über `loadScanCore()`.
+  - Händler-Scanner (`06g-scan.js`) und Kunden-Scanner nutzen denselben Kern. Der Service Worker hält die Version vor.
+- **Theke-Modus:** QR-Code „Schon da? Mit der App scannen“ (Inhalt `SD HERE`).
+  - Der Händler-Scanner erklärt diesen Code, statt ihn als Abholcode zu prüfen.
+- **Kunde** (`05e-custscan.js`, Sheet `#dlgScan`): „Scannen“ in den Schnellaktionen von „Mein Bereich“ (bei offener Abholung) und „An der Theke scannen“ im Abholticket.
+  - Ein Treffer setzt „Ist da“ (gleiche Funktion `checkIn()` wie der Knopf „Ich bin da“) und zeigt den eigenen Abholcode groß als QR (260 px) und als Text.
+  - Club-Karte oder fremder Abholcode vor der Kamera → Hinweis, kein Check-in.
+  - Fremde Links werden nie geöffnet.
+  - Ohne Kamera gibt es einen verständlichen Text und „Ohne Scan: Ich bin da“; dazu einen Demo-Scan.
+  - Licht, wo die Kamera es anbietet. Esc, Schließen oder App im Hintergrund schalten die Kamera aus.
+- **Kein Stempel per Scan:** Ein fester Theke-Code ließe sich abfotografieren. Stempel gibt es weiter nur bei der Übergabe.
+- **Demo:** „Ist da“ sieht nur der Händlerbereich auf demselben Gerät. Zwischen zwei Geräten bräuchte es einen Server. So steht es auch im Sheet („Demo · auf diesem Gerät“).
+
+### Nicht umgesetzt / anders als geplant
+
+- K0 „Für Händler“ einklappen: gebaut, auf Wunsch des Inhabers wieder entfernt. „Mein Bereich“ bleibt dort, wie er war.
+- `codeSheet()` (eine Ansicht für alle Codes) wandert nach K1.
+- K2 nur der Theke-Code. Produkt- und Aktions-QR nicht umgesetzt.
+
+### Gemessen
+
+**K0-Grundlinie** (Stand vor K0, eingefroren):
+
+| | Ergebnis |
+|---|---|
+| Tipps bis Abholcode-QR | 1 aus Entdecken/Profil, 2 aus Shop/Punkte/Club (390 und 1440) |
+| Tipps bis Club-QR | 1 aus Club, sonst 2 |
+| axe Profil/Club | 0 |
+| `index.html` gzip | 180,3 KB |
+
+**Jetzt:**
+
+| | Ergebnis |
+|---|---|
+| `index.html` gzip | **183,1 KB** (+2,8 KB; W0-Grundlinie 185,9 KB hält) |
+| `scan-core.js` | 1,5 KB gzip, lädt erst beim Scannen |
+| `biz.js` | 58,7 KB gzip |
+
+**Lighthouse**, je 6 Läufe abwechselnd, erster verworfen, Median aus 5:
+
+| | K0 | jetzt |
+|---|---|---|
+| Score | 75 | 74 |
+| LCP | 3,77 s | 3,77 s |
+| TBT | 293 ms | 344 ms |
+| CLS | 0 | 0 |
+
+Die Einzelwerte streuen (neu: Score 70–76). Einen Grund für die höhere TBT habe ich nicht einzeln untersucht.
+
+**`k2scan`** (Playwright, 21/21; Fake-Kamera mit Video des Theke-QR):
+- Kamera liest den Theke-QR in 864 ms (jsQR-Worker) → „Ist da“ gesetzt.
+- Der Abholcode erscheint als QR und Text; die Theke zeigt „Ist da: SD-4827 · Darius“.
+- Club-Karte vor der Kamera → Hinweis, kein Check-in.
+- Esc stoppt die Kamera.
+- Ohne Kamera: Text mit Ausweg, Demo-Scan, „Ohne Scan“.
+- `scan-core.js` und `qr-scan.js` laden erst beim Öffnen.
+- Keine Seitenfehler.
+
+**Regression:**
+- `rb2` selfTest 142, keine Fehler.
+- `p54` 52/52, `p55` 17/17, `p55cam` 14/14.
+- `ph2`–`ph6` 20/16/26/7/29, `h7`/`h7w` 22/22.
+- `pw1`–`pw6` 34/29/33/24/16/16.
+
+Nicht geprüft: echte Handys und Tablets, Licht im Laden, Abstand zum Theke-Bildschirm.

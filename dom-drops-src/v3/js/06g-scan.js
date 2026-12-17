@@ -66,7 +66,7 @@ const Scan = (() => {
     if (!live() && !demoT) return;
     const hit = list.find((x) => CODE.test(x));
     if (hit) return got(hit);
-    if (list.length && !hintT) { tip(/^SD CLUB/.test(list[0]) ? 'Das ist die Club-Karte – bitte den Abholcode zeigen' : 'Kein Abholcode von Sömmerda Drinks'); hintT = setTimeout(() => { hintT = 0; if (live()) tip('QR-Code in den Rahmen halten'); }, 2200); }
+    if (list.length && !hintT) { tip(/^SD HERE/.test(list[0]) ? 'Das ist der Theke-Code zum Selbst-Einchecken für Kunden' : /^SD CLUB/.test(list[0]) ? 'Das ist die Club-Karte – bitte den Abholcode zeigen' : 'Kein Abholcode von Sömmerda Drinks'); hintT = setTimeout(() => { hintT = 0; if (live()) tip('QR-Code in den Rahmen halten'); }, 2200); }
   }
   /* Treffer: Rahmen rastet grün ein, kurz danach das Ergebnis */
   function got(raw) {

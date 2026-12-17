@@ -792,3 +792,9 @@ html.biz-on #app { content-visibility: hidden; }
   .biz-body { overflow: visible; padding: 0; }
   .bcard, .bkpi { box-shadow: none; break-inside: avoid; }
 }
+
+/* Theke: QR zum Selbst-Einchecken der Kundschaft */
+.thk-qr { display: flex; gap: 14px; align-items: center; margin: 0 0 14px; padding: 12px 16px 12px 12px; border-radius: 18px; background: #fff; color: var(--ink); max-width: 520px; }
+.thk-qr svg { flex: none; width: clamp(150px, 22vw, 220px); height: auto; }
+.thk-qr b { display: block; font-size: 1.2rem; }
+.thk-qr small { display: block; font-size: .86rem; color: var(--muted); }

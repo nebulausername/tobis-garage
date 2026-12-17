@@ -190,7 +190,8 @@ function wireClicks() {
     if ((b = c('[data-ocancel]'))) { customerCancel(b.dataset.ocancel); return; }
     if (c('[data-pwa]')) { PWA.install(); return; }
     if (c('[data-pwa-hide]')) { S.ui.pwaHide = true; save(); renderHomeMore(); toast('Ausgeblendet. Installieren geht jederzeit im Profil.', 'info'); return; }
-    if ((b = c('[data-here]'))) { const o = order(b.dataset.here); if (o && o.cust === S.me && OPEN.includes(o.status) && !o.here) { o.here = Date.now(); addLog(o.code + ' · Kunde ist da'); notify('Kunde ist da · ' + o.code, o.name + ' wartet im Laden. Demo: nur auf diesem Gerät.', 'pin'); commit('orders'); toast('Der Laden sieht jetzt, dass du da bist. (Demo, auf diesem Gerät)', 'pin'); } return; }
+    if ((b = c('[data-here]'))) { const o = order(b.dataset.here); if (o && !o.here && checkIn(o)) toast('Der Laden sieht jetzt, dass du da bist. (Demo, auf diesem Gerät)', 'pin'); return; }
+    if (c('[data-cscan]')) { CScan.open(); return; }
     if (c('[data-open-loc]')) { renderLoc(); openDlg($('#dlgLoc')); return; }
     if ((b = c('[data-uset]'))) { const k = b.dataset.uset; S.ui[k] = !S.ui[k]; save(); b.setAttribute('aria-checked', String(S.ui[k])); if (k === 'rm') document.documentElement.classList.toggle('rm', S.ui.rm); if (k === 'haptic' && S.ui.haptic && navigator.vibrate) navigator.vibrate(12); return; }
     if (c('#hdrAv')) { if (user()) { $$('dialog[open]').forEach((d) => closeDlg(d)); Pager.go(4); } else openAuth('login', () => Pager.go(4)); return; }

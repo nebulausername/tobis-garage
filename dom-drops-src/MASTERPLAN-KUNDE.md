@@ -81,6 +81,12 @@ Mein Bereich
   - Händler-Scanner verhält sich unverändert (`p55cam` 14/14);
   - gzip ≤ Grundlinie + 0,5 KB.
 
+**Stand (K0 erledigt, angepasst):**
+- Scanner-Kern `/scan-core.js` (1,5 KB gzip) für Händler und Kunde.
+- Grundlinie gemessen (`PLAN-v4.md` Abschnitt 35).
+- „Für Händler“ bleibt auf Wunsch des Inhabers, wie es war.
+- `codeSheet()` kommt in K1.
+
 ### K1 · Code-Sheet: QR-Code anzeigen auf Expertenniveau
 Vollbild-Sheet (Dialog mit Fokusfalle), wischbar zwischen bis zu drei Karten:
 
@@ -130,6 +136,11 @@ Gleicher Kern wie der Händler-Scanner. Eigenes Kunden-Overlay mit Sucher, Tasch
   - Je Code-Typ ein Playwright-Test mit Fake-Kamera (`--use-file-for-fake-video-capture`).
   - Fehlerfälle wie beim Händler: Kamera verweigert, keine Kamera, belegt, kein QR-Support.
   - INP beim Öffnen < 200 ms bei 4× CPU.
+
+**Stand (vorgezogen, nur Theke-Code):**
+- Die Theke zeigt `SD HERE`; die Kundin scannt selbst → „Ist da“ + eigener Abholcode groß.
+- Getestet mit `k2scan` 21/21 (Fake-Kamera 864 ms).
+- Produkt- und Aktions-QR noch offen.
 
 ### K3 · Jetzt-Karte und Wallet-Leiste
 - **Jetzt-Karte:**

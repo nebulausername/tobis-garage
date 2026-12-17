@@ -494,7 +494,7 @@ function tkHTML(o, mini) {
     <div class="tk-mid"><div><small>Abholung</small><b>${esc(o.pickup.label)}</b>${OPEN.includes(o.status) && pickupAt(o) ? `<em class="tk-cd"><time data-cd="${pickupAt(o)}">${inMin(pickupAt(o))}</time></em>` : ''}</div><div><small>Produkte</small><b>${o.totals.items + (o.reward ? 1 : 0)}</b></div><div><small>Betrag</small><b>${eur(o.totals.total)}</b></div></div>
     ${(() => { if (!OPEN.includes(o.status)) return ''; msgInit(o); const m = msgPlanned(o)[0]; return m && S.ui.notify ? `<p class="tk-ntf">${ICON.bell}<span>${MSG[m.k].l} ${dayWord(m.due)} um ${hhmm(m.due)} · <time data-cd="${m.due}">${inMin(m.due)}</time></span></p>` : o.status !== 'ready' && S.ui.notify ? `<p class="tk-ntf">${ICON.bell}<span>Wir sagen Bescheid, sobald deine Tüte bereit ist.</span></p>` : ''; })()}
     ${o.status === 'cancelled' ? '' : `<ol class="tk-track" aria-label="Status">${TRACK.map((l, i) => `<li class="${i < ti || o.status === 'done' ? 'done' : i === ti ? 'cur' : ''}"${i === ti ? ' aria-current="step"' : ''}>${l}</li>`).join('')}</ol>`}
-    ${mini ? '' : `<div class="tk-act"><button class="btn btn-sm btn-y" type="button" data-ticket="${o.id}">${ICON.qr}Code zeigen</button>${hereBtn(o)}<button class="btn btn-sm btn-g" type="button" data-open-loc>${ICON.pin || ICON.route}Standort</button>${['new', 'accepted', 'preparing'].includes(o.status) ? `<button class="btn btn-sm btn-g" type="button" data-ocancel="${o.id}">Stornieren</button>` : ''}</div>`}</div>`;
+    ${mini ? '' : `<div class="tk-act"><button class="btn btn-sm btn-y" type="button" data-ticket="${o.id}">${ICON.qr}Code zeigen</button>${hereBtn(o)}${OPEN.includes(o.status) && o.cust === S.me && !o.here ? `<button class="btn btn-sm btn-g" type="button" data-cscan>${ICON.camera}An der Theke scannen</button>` : ''}<button class="btn btn-sm btn-g" type="button" data-open-loc>${ICON.pin || ICON.route}Standort</button>${['new', 'accepted', 'preparing'].includes(o.status) ? `<button class="btn btn-sm btn-g" type="button" data-ocancel="${o.id}">Stornieren</button>` : ''}</div>`}</div>`;
 }
 /* ---------- Profilbild · Foto (lokal verkleinert) oder Sticker ---------- */
 const AVP = [['😎', '#FF5C7A', '#D91E3A'], ['🍬', '#FFE27A', '#F2A93B'], ['🥤', '#9BE88A', '#1FB264'], ['🍉', '#FF8BB0', '#6236E8'], ['🔥', '#FFB067', '#D91E3A'], ['👾', '#A78BFA', '#3B1D8F'], ['🌈', '#7DD3FC', '#6236E8'], ['⭐', '#FFE27A', '#6236E8']];
@@ -564,7 +564,7 @@ function renderMe() {
     </section>
     <div class="me-qa" role="group" aria-label="Schnellaktionen">
       ${act ? `<button type="button" class="qa" data-ticket="${act.id}"><i>${ICON.qr}</i>Code zeigen</button>` : `<button type="button" class="qa" data-go="shop"><i>${ICON.bag}</i>Tüte packen</button>`}
-      ${last ? `<button type="button" class="qa" data-reorder="${last.id}"><i>${ICON.refresh}</i>Nochmal</button>` : `<button type="button" class="qa" data-go="mix"><i>${ICON.sparkle}</i>Mix Studio</button>`}
+      ${act ? `<button type="button" class="qa" data-cscan><i>${ICON.camera}</i>Scannen</button>` : last ? `<button type="button" class="qa" data-reorder="${last.id}"><i>${ICON.refresh}</i>Nochmal</button>` : `<button type="button" class="qa" data-go="mix"><i>${ICON.sparkle}</i>Mix Studio</button>`}
       <button type="button" class="qa" id="meFavs"><i>${ICON.heart}</i>Favoriten${favs.length ? `<em>${favs.length}</em>` : ''}</button>
       <button type="button" class="qa" data-go="punkte"><i>${ICON.star}</i>Kronkorken</button>
     </div>
