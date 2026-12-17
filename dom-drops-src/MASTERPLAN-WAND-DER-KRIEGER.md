@@ -198,22 +198,78 @@ Jede Challenge hat eine Voraussetzung. Mehrere Wege sind mit **ODER** verbunden.
 - kein Alkohol, keine Vapes, kein Tabak, keine Energydrinks für Minderjährige;
 - jederzeit abbrechen; Abbrechen zählt als „angetreten“;
 - das Personal entscheidet, nicht die Uhr;
-- Produkte nur, wenn der Laden sie wirklich führt. Sonst steht die Challenge als „Idee · noch nicht im Laden“ im Händlerbereich und nicht bei Kunden.
+- Produkte nur, wenn der Laden sie wirklich führt. Sonst steht die Challenge als „Idee · noch nicht im Laden“ im Händlerbereich und nicht bei Kunden;
+- vor jeder Challenge mit Essen werden **Allergien und Unverträglichkeiten** abgefragt (Fisch, Nüsse, Gluten, Milch …). Bei einem Treffer gibt es eine Ersatz-Challenge gleicher Stufe.
 
-| # | Challenge | Idee | Voraussetzung | Preis | Alter | Ekel/Schärfe |
-|---|---|---|---|---|---|---|
-| 1 | **Der stinkendste Fisch der Welt** (Surströmming) | Ein Happen auf Knäckebrot mit Zwiebel, 60 s im Mund behalten und schlucken. Dose wird **draußen** vom Personal geöffnet. | **1 Stempel** | **10 € Gutschein** + Abzeichen „Eiserner Magen“ + Avatar-Helm „Fischkopf“ | 16+ | 5/0 |
-| 2 | **Sauer-Hölle** | Sauerste Süßigkeit 60 s lutschen, ohne auszuspucken; ein Versuch pro Tag | 2 Stempel ODER 1 Einladung | Sour-Box (Wert 5 €) | 12+ | 2/0 |
-| 3 | **Schärfe-Leiter** | 5 Stufen scharfer Snacks; man steigt so weit, wie man will. Wertung = erreichte Stufe. **Keine** Ein-Chip-Extrem-Produkte. | 1 volle Karte ODER 15 € Einkauf | ab Stufe 4: 10 € Gutschein; Stufe 5: Abzeichen „Feuerfest“ | 18+ | 0/1–4 |
-| 4 | **Blind-Sommelier** | 5 Limos aus aller Welt blind erraten, je 30 ml, alkoholfrei, unter 18 koffeinfrei | 2 Stempel | Gratis-Drink nach Wahl | alle | 0/0 |
-| 5 | **Salmiak-Pokerface** | 3 Salmiak-Pastillen, dabei keine Miene verziehen. 2 Personen vom Personal werten. | 1 verifizierte Einladung | Abzeichen „Pokerface“ + 50 Kronkorken | 12+ | 3/0 |
-| 6 | **Ekel-Bohnen-Roulette** | 6 Jelly Beans, gleich aussehend, halb lecker, halb eklig (Sorten wie „Stinkesocke“). Ehrlich sagen, welche eklig war. | 3 Stempel ODER 1 Einladung | Mystery-Tüte | alle | 4/0 |
-| 7 | **Stinkfrucht-Bonbon** | Durian-Bonbon komplett lutschen | 1 volle Karte | 5 € Gutschein | alle | 4/0 |
-| 8 | **Dosen-Turm** (ohne Essen) | 10 Dosen in 30 s stapeln, Turm muss 3 s stehen | 1 Stempel | Rekord-Abzeichen + Platz in „Rekorde“ | alle | 0/0 |
-| 9 | **Kronkorken-Schnippen** (ohne Essen) | 10 Kronkorken in einen Eimer schnippen, 2 m Abstand | 1 Stempel | 30 Kronkorken je Treffer über 5 | alle | 0/0 |
-| 10 | **Preis ist heiß** (ohne Essen) | Gesamtpreis eines Korbs mit 5 Snacks auf ±0,50 € schätzen | 25 € Einkauf ODER 2 Einladungen | Den Korb gewinnen | alle | 0/0 |
-| 11 | **Blind-Griff** | 5 Snacks nur durch Tasten und Riechen erkennen | Liga Kämpfer | 10 € Gutschein | alle | 1/0 |
-| F | **Finale: Die Krieger-Kiste** | geheim („???“) bis zum Halbfinale | Runde 2 bestanden | 50 € Gutschein + goldene Krieger-Karte + **eigener Mix im Sortiment** | 16+ | ? |
+**Preis-Stufen:** Je höher die Stufe, desto schwerer die Voraussetzung. Alle Preise sind in der Demo Demo-Gutscheine. Im echten Betrieb legt der Laden das Budget fest.
+
+| Stufe | Name | Wert |
+|---|---|---|
+| 1 | Kleinigkeit | Kronkorken oder Gratis-Drink (≤ 2 €) |
+| 2 | Tüte | 5 bis 7,50 € |
+| 3 | Zehner | 10 bis 15 € |
+| 4 | Zwanziger | 20 bis 25 € |
+| 5 | Fuffi | 50 € |
+| 6 | **Jackpot** | 100 € + Extras |
+
+#### 4.3.1 Die 10 Start-Challenges (spielbar)
+
+Jede der 10 ist eine **andere Art** von Prüfung (Geschick, Geschmack, Sauer, Mut, Ekel, Tempo, Gedächtnis, Schärfe, Schätzen, Mehrkampf). Sortiert nach Preis, von klein bis Jackpot:
+
+| # | Art | Challenge | So geht’s | Voraussetzung | Preis | Stufe | Alter | Ekel/Schärfe |
+|---|---|---|---|---|---|---|---|---|
+| 1 | Geschick | **Kronkorken-Sniper** | 10 Kronkorken aus 2 m in einen Eimer schnippen; ab 6 Treffern gewonnen | 1 Stempel | 30 Kronkorken + 10 je Treffer über 6 | 1 | alle | 0/0 |
+| 2 | Geschmack | **Blind-Sommelier** | 5 Limos aus aller Welt blind erraten, je 30 ml, alkoholfrei, unter 18 koffeinfrei; 4 von 5 richtig | 1 Stempel | Gratis-Drink nach Wahl | 1 | alle | 0/0 |
+| 3 | Sauer | **Sauer-Hölle** | Sauerste Süßigkeit 60 s lutschen, ohne auszuspucken; 1 Versuch pro Tag | 2 Stempel ODER 1 Einladung | Sour-Box (5 €) | 2 | 12+ | 2/0 |
+| 4 | Mut | **Ekel-Bohnen-Roulette** | 6 gleich aussehende Jelly Beans, halb lecker, halb eklig (Sorten wie „Stinkesocke“). Alle essen und jede richtig als „lecker“ oder „eklig“ ansagen. | 3 Stempel ODER 1 Einladung | Mystery-Tüte (7,50 €) | 2 | alle | 4/0 |
+| 5 | Ekel | **Der stinkendste Fisch der Welt** (Surströmming) | Ein Happen auf Knäckebrot mit Zwiebel, 60 s im Mund behalten und schlucken. Die Dose öffnet das Personal **draußen**. | **1 Stempel** | **10 € Gutschein** + Abzeichen „Eiserner Magen“ + Avatar-Helm „Fischkopf“ | 3 | 16+ | 5/0 |
+| 6 | Tempo | **Dosen-Turm** | 10 Dosen in 30 s zur Pyramide stapeln, die 3 s steht. Bestzeit = Rekord. | 1 volle Karte | 15 € Gutschein + Rekord-Platz | 3 | alle | 0/0 |
+| 7 | Gedächtnis | **Regal-Gedächtnis** | 20 s auf ein Regalfach mit 15 Produkten schauen, umdrehen, ≥ 10 aus dem Kopf aufzählen | 2 volle Karten ODER 25 € Einkauf | 20 € Gutschein | 4 | alle | 0/0 |
+| 8 | Schärfe | **Schärfe-Leiter** | 5 Stufen scharfer Snacks; man steigt so weit, wie man will. Gewonnen ab Stufe 4. **Keine** Ein-Chip-Extrem-Produkte, Milch steht bereit. | 1 volle Karte + Liga Kämpfer ODER 2 Einladungen | 25 € Gutschein + Flammen-Rahmen | 4 | 18+ | 0/1–4 |
+| 9 | Schätzen | **Preis ist heiß** | Gesamtpreis eines Korbs mit 8 Produkten schätzen, ohne Preise zu sehen; ±0,50 € gewinnt | 50 € Einkauf ODER 3 Einladungen | 50 € Gutschein **und** den Korb | 5 | alle | 0/0 |
+| 10 | Mehrkampf | **Sömmerdaer Fünfkampf** | 5 Stationen in 10 Minuten: Sauer, Blind-Schmecken, Dosen, Ekel-Happen, Schätzen; ≥ 4 Stationen bestanden | Liga Held ODER 5 Einladungen ODER 3 volle Karten | **100 € + goldene Krieger-Karte + eigener Mix im Sortiment** | **6 · Jackpot** | 16+ | 3/2 |
+
+**Zusätzlich gilt:**
+- **Surströmming** ist der Aufhänger: Banner auf Entdecken und an der Wand, „Traust du dich? Ab 1 Stempel · 10 € Gutschein“. 
+- Jede Challenge hat **einen** Rekordwert (Treffer, Zeit, Stufe, Anzahl oder Abstand zum Preis). Er erscheint unter „Rekorde“.
+
+#### 4.3.2 Die 20 geheimen Challenges („Demnächst“)
+
+Sie sind **noch nicht spielbar**. So werden sie angezeigt:
+
+| Wer | Was er sieht |
+|---|---|
+| **Ohne Stempel** | 20 Kacheln mit großem „?“ und dem Satz „20 geheime Challenges. Hol dir 1 Stempel und sieh sie dir an.“ Name und Motiv stehen **nicht** im HTML. |
+| **Ab 1 Stempel** | Name, Motiv, Art und das Schild „Demnächst“ |
+
+**Grundsätze für die Demnächst-Kacheln:**
+- **Preis und Voraussetzung bleiben verborgen** („wird verraten, wenn sie startet“). Das hält die Spannung, und es gibt keine Versprechen, die noch nicht feststehen.
+- **„Benachrichtige mich“-Glocke:** In der Demo ist das nur eine Markierung auf diesem Gerät. Später schaltet der Händler eine Demnächst-Challenge mit einem Tipp frei; dann bekommt sie Preis und Voraussetzung.
+
+| # | Art | Challenge | Kurz |
+|---|---|---|---|
+| 11 | Pokerface | **Salmiak-Pokerface** | 3 Salmiak-Pastillen, keine Miene verziehen |
+| 12 | Ekel | **Stinkfrucht-Bonbon** | Durian-Bonbon komplett lutschen |
+| 13 | Tasten | **Blind-Griff** | 5 Snacks nur durch Tasten erkennen |
+| 14 | Hören | **Knister-Ohr** | Chipssorte nur am Knistergeräusch erkennen |
+| 15 | Wissen | **Snack-Weltreise** | 8 Snacks dem richtigen Herkunftsland zuordnen |
+| 16 | Sauer | **Gurkenwasser-Shot** | 20 ml Gewürzgurkenwasser, ohne zu verziehen |
+| 17 | Bitter | **Bitter-Probe** | Bitterlimo (alkoholfrei) austrinken, Pokerface |
+| 18 | Ekel | **Lebertran-Löffel** | 1 Teelöffel, 16+ |
+| 19 | Schärfe light | **Wasabi-Erbsen-Countdown** | 10 Wasabi-Erbsen in 60 s, 16+ |
+| 20 | Geschick | **Lakritz-Schnecke** | Lakritzschnecke komplett entrollen, ohne dass sie reißt |
+| 21 | Geschick | **Kronkorken-Turm** | Höchster freistehender Kronkorken-Turm in 60 s |
+| 22 | Geschick | **Dosen-Bowling** | 10 leere Dosen mit 2 Würfen abräumen |
+| 23 | Geschmack | **Gummibär-Detektiv** | Farbe von 5 Gummibärchen blind schmecken |
+| 24 | Sprache | **Zungenbrecher-Krieger** | „Sömmerdaer Sauerbrause saust …“ 3× fehlerfrei und schnell |
+| 25 | Tempo | **Snack-ABC** | In 60 s zu 15 Buchstaben je einen Snack aus dem Laden nennen |
+| 26 | Kreativ | **Mix-Battle** | In 3 Minuten im Mix Studio den besten Mix bauen; die Theke-Jury wertet |
+| 27 | Reaktion | **Kronkorken-Reflex** | Mini-Spiel in der App: tippen, sobald der Kronkorken erscheint. Zählt nur an der Theke, unter Aufsicht. |
+| 28 | Ausdauer | **Brause-Zunge** | Brausepulver 30 s auf der Zunge, keine Grimasse |
+| 29 | Crew | **Krieger-Duo** | Zu zweit: einer schmeckt blind, der andere ruft nur mit Gesten die Sorte ab |
+| 30 | Mystery | **Die unbeschriftete Dose** | Blind probieren, Inhalt aus einer festen Liste harmloser Lebensmittel; Allergien vorher abgefragt. Kandidat für Finale oder Jackpot. |
+
+**Daten:** Alle 30 stehen als Datensätze im Katalog (`status: 'live' | 'soon'`), mit der Art als Feld. Die geheimen Teile werden erst ab 1 Stempel gerendert. Das passt zur Regel „Geheim heißt geheim“.
 
 **Bewusst abgelehnt (Begründung steht im Händlerbereich):**
 
@@ -235,8 +291,8 @@ Jede Challenge hat eine Voraussetzung. Mehrere Wege sind mit **ODER** verbunden.
 
 | Runde | Inhalt | Weiter mit | Preis |
 |---|---|---|---|
-| 1 · Qualifikation | 5 Challenges aus dem Katalog | ≥ 3 Siege | 10 € Gutschein oder Drink + Snack |
-| 2 · Halbfinale | 5 härtere, bis dahin geheim | ≥ 2 Siege | 25 € oder Mystery-Tüte |
+| 1 · Qualifikation | 5 Challenges aus den Stufen 1 bis 3 | ≥ 3 Siege | 10 € Gutschein oder Drink + Snack |
+| 2 · Halbfinale | 5 aus den Stufen 3 bis 5, bis dahin geheim | ≥ 2 Siege | 25 € oder Mystery-Tüte |
 | 3 · Finale | Die Krieger-Kiste, bis dahin „???“ | 1 Sieg | Champion der Saison (Preise siehe oben) |
 
 **Weitere Elemente:**
@@ -428,7 +484,7 @@ Eigene Route `#so-gehts`, nicht in der unteren Leiste. Erreichbar über:
 | **WK0 · Sicherung & Grundlinie** | Git-Tag `abholsystem-final` auf den letzten Stand vor dem Umbau. Ordnerkopie `dom-drops-src/archiv/abholsystem-v3/` (Quellen + gebaute Dateien). Die letzte Vercel-Bereitstellung mit Abholsystem bleibt über ihre eigene URL erreichbar. Abhängigkeitskarte aus Abschnitt 1 vervollständigen. Grundlinie messen: gzip, Lighthouse (Median aus 5), axe, Selbsttests, Regression. | Tag und Archiv vorhanden; Archiv baut für sich und startet. Messwerte stehen in `PLAN-v4.md`. Push des Tags nur nach Freigabe. |
 | **WK1 · Abholsystem entfernen** | Warenkorb, Reservieren, Abholzeit, Ticket, Abholrabatt, Storno, Abhol-Nachrichten, Bestell-Ansichten und Theke-Modus raus. `S.orders` (erledigt) → `S.buys` per Migration. „Einkauf an der Theke“ als neue Punkte-Quelle. Shop → Sortiment. Selbst-Scan an der Theke → „Ich bin da“ für Challenges. | Kein „Abhol“, „Tüte“, „Reservier“ mehr in der Oberfläche (Grep-Test). Alter Speicherstand wird ohne Verlust von Stempeln, Kronkorken und Gutscheinen übernommen (Test mit gesichertem Stand). Selbsttests angepasst und grün. gzip von `index.html` ≤ Grundlinie. |
 | **WK2 · Ruhm & Bestenliste** | Ruhm-Buch, Ligen, Fair-Play-Deckel, Saisons, 5 Ansichten, Demo-Krieger | Einheitentests für jede Zeile der Ruhm-Tabelle. Deckel greift (Test). Vapes und Pfand: 0 Ruhm (Test). |
-| **WK3 · Challenges & Freischalten** | Katalog als Daten, ODER-Wege, 5 Zustände der Karte, „?“-Blatt, Sicherheitskarten, Anfrage, Ergebnis im Händlerbereich, Einladungen mit „verifiziert“ | Geheime Challenge-Namen stehen nicht im DOM (Test). Jeder Weg einzeln freischaltbar (Test). Ergebnis eintragen ≤ 3 Tipps. |
+| **WK3 · Challenges & Freischalten** | Katalog als Daten (10 spielbar, 20 „Demnächst“), ODER-Wege, 5 Zustände der Karte, „?“-Blatt, Sicherheitskarten mit Allergie-Abfrage, Anfrage, Ergebnis im Händlerbereich, Einladungen mit „verifiziert“ | Ohne Stempel: 0 Namen der 20 geheimen Challenges im DOM (Test). Ab 1 Stempel: 20 Kacheln „Demnächst“, keine spielbar (Test). Jeder Weg einzeln freischaltbar (Test). Ergebnis eintragen ≤ 3 Tipps. |
 | **WK4 · Turnier, Rekorde, Abzeichen** | 3 Runden, geheimes Finale, Preise als Gutschein, Rekorde, Abzeichen, OG | Alle Übergänge der Zustandsmaschine getestet. Ein Gutschein je Gewinn (idempotent wie heute `issueVoucher`). |
 | **WK5 · Die Wand** | App-Seite (mittlerer Knopf) und Wand-Bildschirm im Händlerbereich | 1920×1080 ohne Überlauf. QR aus 2 m mit 3 Handys gelesen. Eigene Zeile klebt. Kein echter Name sichtbar. |
 | **WK6 · Kunden-Cockpit** | Aufbau aus Abschnitt 6, Juice aus 6.1 | Genau eine Jetzt-Karte in allen 6 Zuständen (Test). Animationen nur transform/opacity (vorhandener pw-Test). Bei reduzierter Bewegung keine Animation. |
