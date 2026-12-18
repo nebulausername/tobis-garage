@@ -52,7 +52,7 @@
 /* Kanten-Wischen „Zurück“ in Sheets: Hintergrund hellt mit auf (wo ::backdrop Variablen erbt) */
 dialog.sheet::backdrop { opacity: var(--bd, 1); }
 .pg { position: relative; max-width: var(--max); margin: 0 auto; padding: clamp(14px, 3vh, 28px) calc(var(--pad) + var(--safe-r)) calc(var(--bnav) + var(--safe-b) + 28px) calc(var(--pad) + var(--safe-l)); min-height: 100%; }
-.pg-h { font-family: var(--f-d); font-weight: 400; text-transform: uppercase; line-height: .9; font-size: clamp(2.5rem, 1.6rem + 4.6vw, 4.6rem); letter-spacing: .003em; }
+.pg-h { font-family: var(--f-d); font-weight: 400; text-transform: uppercase; line-height: .9; font-size: clamp(2.5rem, 1.6rem + 4.6vw, 4.6rem); letter-spacing: .014em; }
 .pg-k { color: var(--acc); }
 .pg-head { display: grid; gap: .5rem; margin-bottom: 14px; }
 .pg-head p { color: var(--muted); }
@@ -115,7 +115,7 @@ dialog.sheet::backdrop { opacity: var(--bd, 1); }
 .hs-tx small span:not(:empty) + span::before { content: " · "; }
 .hero-st > i { flex: none; display: inline-flex; color: var(--muted); }
 .hero-st > i svg { width: 16px; height: 16px; }
-.home-h { font-family: var(--f-d); font-weight: 400; text-transform: uppercase; font-size: clamp(3.6rem, 19.5vw, 7.4rem); line-height: .84; letter-spacing: .002em; }
+.home-h { font-family: var(--f-d); font-weight: 400; text-transform: uppercase; font-size: clamp(3.6rem, 19.5vw, 7.4rem); line-height: .86; letter-spacing: .012em; }
 .home-h > span { display: block; white-space: nowrap; } /* gleiche Höhe mit Fallback-Schrift → kein Sprung beim Font-Swap */
 .home-h > span:last-child { color: var(--cherry); }
 .home-h .w { display: inline-block; }
@@ -225,7 +225,7 @@ html:is(.rm, .q-rm) .hs-ring .on { animation: none; }
 @media (min-width: 1024px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; } }
 .pc { min-width: 0; }
 /* P5.1: Karten außerhalb des Sichtbereichs nicht rendern (Peek/Swipe bleibt billig) */
-.grid > .pc { content-visibility: auto; contain-intrinsic-size: auto 300px; }
+/* §47: kein content-visibility mehr – geschätzte Höhen ließen die Seite beim Gleiten springen (scrollHeight änderte sich 10× im Sortiment) */
 .pc-body { padding: 2px 12px 12px; display: grid; gap: 2px; }
 .pc-meta { font-size: .72rem; font-weight: 700; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pc-name { font-size: .95rem; font-weight: 800; line-height: 1.2; min-height: 2.4em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -1147,7 +1147,7 @@ button, a, [role="button"], .pc-art, .cat, .fl { touch-action: manipulation; }
 /* Startseite: neue Bausteine */
 .home-more { display: grid; gap: 14px; max-width: var(--max); margin: 8px auto 0; }
 /* P5.1: Bereiche unter dem Falz erst rendern, wenn sie in die Nähe kommen (Kranz + PWA-Karte bleiben sofort) */
-.home-more > :nth-child(n+3) { content-visibility: auto; contain-intrinsic-size: auto 240px; }
+
 .hm-card { position: relative; display: grid; gap: 4px; text-align: left; padding: 18px; border-radius: var(--r-l); color: var(--ink); background: #fff; border: 1.5px solid var(--line); box-shadow: var(--sh-card, 0 14px 30px -26px rgba(34, 14, 24, .5)); overflow: hidden; isolation: isolate; transition: scale var(--d-press) var(--ease), box-shadow var(--d-btn) var(--ease); }
 .hm-card:active { scale: .98; }
 @media (hover: hover) { .hm-card:hover { transform: translateY(-3px); box-shadow: 0 26px 40px -26px rgba(34, 14, 24, .55); } }
@@ -2480,7 +2480,7 @@ html.gated, html.gated body { overflow: hidden; }
 .gt-kick { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 6px 14px; border-radius: var(--r-pill); border: 1.5px solid rgba(255, 220, 69, .5); color: var(--yellow); font-size: .74rem; font-weight: 900; letter-spacing: .16em; text-transform: uppercase; background: rgba(255, 220, 69, .08); }
 .gt-kick i { width: 8px; height: 8px; border-radius: 50%; background: var(--cherry); box-shadow: 0 0 0 0 rgba(238, 38, 82, .7); animation: gtDot 1.6s ease-out infinite; }
 @keyframes gtDot { 0% { transform: scale(1); opacity: 1; } 70% { transform: scale(2.2); opacity: 0; } 100% { transform: scale(1); opacity: 0; } }
-.gt-h { margin: 0; font-family: var(--f-d); font-size: clamp(2.5rem, 11vw, 4.2rem); line-height: .92; text-transform: uppercase; letter-spacing: -.01em; }
+.gt-h { margin: 0; font-family: var(--f-d); font-size: clamp(2.5rem, 11vw, 4.2rem); line-height: .94; text-transform: uppercase; letter-spacing: .012em; }
 .gt-h em { display: block; font-style: normal; background: linear-gradient(100deg, var(--yellow), var(--pink) 55%, var(--cherry)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .gt-p { margin: 0; max-width: 40ch; font-size: 1rem; line-height: 1.5; opacity: .88; }
 .gt-cards { list-style: none; margin: 4px 0 0; padding: 0; width: 100%; display: grid; gap: 10px; }
@@ -2530,3 +2530,9 @@ html.gated, html.gated body { overflow: hidden; }
 @media (max-width: 380px) { .wk-list li { gap: 7px; padding-inline: 8px; } .wk-list li b { font-size: .84rem; letter-spacing: -.012em; } }
 /* Tür: Inhalt erst nach dem Laden der Schriften zeigen (kein Umbruch-Sprung) */
 .gate.gt-wait .gt-in { visibility: hidden; }
+
+/* §47 Typo-Feinschliff: kleine Texte minimal weiter, fette Zeilen minimal enger (Bricolage) */
+.home-sub, .hs-tx small, .nav-it span, .pc small, .card small { letter-spacing: .004em; }
+.btn, .hs-tx b, .pc b, .mrow2 b { letter-spacing: -.004em; }
+/* §47: „Wisch mich“ rückte mit −10 px unter den Untertitel – jetzt mit Luft */
+@media (max-width: 899px) { .home > .swipe-me { margin-top: 14px; } }

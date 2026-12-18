@@ -12,7 +12,11 @@ function keepFocus(root, fn) {
 /* Lazy: Seiten außerhalb der Sichtweite (aktuelle ±1) werden erst im Leerlauf oder beim Hinwechseln neu gezeichnet.
    So kostet ein Plus-Klick im Shop keine Club-/Profil-Neuaufbauten. */
 const LZ = { dirty: new Set(), idle: 0 };
-const ric = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 900 }) : (f) => setTimeout(f, 300);
+/* §47: Hintergrundarbeit wartet, solange gescrollt wird (vorher 50–100-ms-Aufgaben mitten im Gleiten) */
+let scrollT = 0; addEventListener('scroll', () => { scrollT = performance.now(); }, { capture: true, passive: true });
+addEventListener('touchmove', () => { scrollT = performance.now(); }, { capture: true, passive: true });
+const ric0 = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 900 }) : (f) => setTimeout(f, 300);
+const ric = (f) => ric0(function run(dl) { if (performance.now() - scrollT < 220) { setTimeout(() => ric0(run), 240); return; } f(dl); });
 function lazy(i, fn) {
   return () => {
     const c = Pager.cur(), t = Pager.target ? Pager.target() : c;
@@ -584,6 +588,7 @@ function selfTest() {
    START
    ========================================================================== */
 function init() {
+  liquidPress();
   document.documentElement.classList.toggle('rm', !!S.ui.rm);
   icons();
   $('#logoMark').innerHTML = wordmark(); gateBoot(); renderHdrAv(); renderBell(); kkCheck(true); renderKKNav();

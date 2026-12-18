@@ -84,7 +84,7 @@ function howQuiz(b) {
 }
 function howOpen(ch) {
   renderHow();
-  const d = $('#dlgHow'), others = $$('dialog[open]').filter((x) => x.id !== 'dlgBiz' && x !== d), go = () => { openDlg(d); if (typeof ch === 'string' && ch !== 'start') setTimeout(() => howTo(ch), RM() ? 0 : 320); };
+  const d = $('#dlgHow'), others = $$('dialog[open]').filter((x) => x.id !== 'dlgBiz' && x !== d), go = () => { if (!(history.state && history.state.how)) history.pushState({ how: 1 }, '', '#so-gehts'); openDlg(d); if (typeof ch === 'string' && ch !== 'start') setTimeout(() => howTo(ch), RM() ? 0 : 320); };
   if (others.length) { others.forEach((x) => closeDlg(x)); setTimeout(go, RM() ? 0 : 240); } else go();
 }
 /* FAQ · Hilfe & Support: ausführliche Antworten, Suche, Kategorien, Sprung zu einer Frage, E-Mail an den Laden */
@@ -146,6 +146,6 @@ function renderFaq(q) {
 }
 function faqOpen(q) {
   renderFaq(q || '');
-  const d = $('#dlgFaq'), others = $$('dialog[open]').filter((x) => x.id !== 'dlgBiz' && x !== d), go = () => { openDlg(d); if (q) setTimeout(() => { const x = $('#faqq-' + q); if (x) { x.scrollIntoView({ block: 'center' }); $('summary', x).focus({ preventScroll: true }); } }, RM() ? 0 : 320); };
+  const d = $('#dlgFaq'), others = $$('dialog[open]').filter((x) => x.id !== 'dlgBiz' && x !== d), go = () => { if (!(history.state && history.state.how)) history.pushState({ how: 1 }, '', '#so-gehts'); openDlg(d); if (q) setTimeout(() => { const x = $('#faqq-' + q); if (x) { x.scrollIntoView({ block: 'center' }); $('summary', x).focus({ preventScroll: true }); } }, RM() ? 0 : 320); };
   if (others.length) { others.forEach((x) => closeDlg(x)); setTimeout(go, RM() ? 0 : 240); } else go();
 }

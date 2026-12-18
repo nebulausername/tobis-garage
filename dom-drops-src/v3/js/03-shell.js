@@ -517,11 +517,16 @@ const PTR = (() => {
 function parseHash() { const h = location.hash.replace('#', ''); if (h === 'admin') return 'admin'; const i = pageIdx(h); return i; }
 function initRouter() {
   const h = parseHash();
-  const start = typeof h === 'number' && h > -1 ? h : (h === 'admin' ? clamp(int(S.ui.page), 0, 4) : 0);
+  /* §47: #so-gehts merken, bevor der Pager die Adresse auf die Seite umschreibt (vorher öffnete der Direktlink nichts) */
+  const wantHow = location.hash === '#so-gehts';
+  const start = typeof h === 'number' && h > -1 ? h : (h === 'admin' || wantHow ? clamp(int(S.ui.page), 0, 4) : 0);
   Pager.go(start, { instant: true, push: false });
   if (h === 'admin') openBiz(true);
-  if (location.hash === '#so-gehts') setTimeout(openHow, 0);
+  if (wantHow) setTimeout(openHow, 0);
+  /* §47: „So funktioniert's“ hat einen eigenen Verlaufseintrag – Zurück schließt nur die Erklärseite und bleibt auf der Seite darunter */
+  $('#dlgHow').addEventListener('close', () => { if (history.state && history.state.how) history.back(); });
   addEventListener('popstate', () => {
+    if (location.hash === '#so-gehts') { if (!$('#dlgHow').open) openHow(); return; }
     const r = parseHash();
     if (r === 'admin') { if (!$('#dlgBiz').open) openBiz(true); return; }
     if ($('#dlgBiz').open) Biz.close(true);
@@ -658,3 +663,19 @@ function voiceSearch() {
   try { r.start(); } catch (x) { r.onend(); }
 }
 function scheduleSearch() { cancelAnimationFrame(SR.raf); SR.raf = requestAnimationFrame(renderSearch); }
+
+/* §47 Liquid-Tropfen: Antippen eines Buttons lässt einen weichen, organischen Tropfen vom Finger aus auslaufen.
+   Nur transform/opacity, eigener Clip-Rahmen (Glow-Effekte außerhalb bleiben unberührt), aus bei „Weniger Bewegung“. */
+function liquidPress() {
+  document.addEventListener('pointerdown', (e) => {
+    if (RM() || e.button > 0) return;
+    const b = e.target.closest && e.target.closest('.btn, .bbtn, .mrow2, .gt-go, .gt-a');
+    if (!b || b.disabled) return;
+    const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2.2;
+    let w = b.querySelector(':scope > .liq-w');
+    if (!w) { w = document.createElement('span'); w.className = 'liq-w'; w.setAttribute('aria-hidden', 'true'); b.appendChild(w); }
+    const s = document.createElement('i');
+    s.style.cssText = `width:${d}px;height:${d}px;left:${(e.clientX - r.left - d / 2).toFixed(0)}px;top:${(e.clientY - r.top - d / 2).toFixed(0)}px`;
+    w.appendChild(s); setTimeout(() => s.remove(), 720);
+  }, { passive: true, capture: true });
+}

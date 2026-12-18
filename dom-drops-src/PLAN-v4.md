@@ -1369,3 +1369,34 @@ Lighthouse mobil, 7 abwechselnde Läufe, Median:
     - Grundlinie bc36: 73 / 4503 ms / 423 ms / 0.
     - Stand ef03ba6: 73 / 4727 ms.
   - index.html 581,5 KB (205,9 KB gzip).
+
+## §47 Scrollen, Typo, Liquid, „So funktioniert’s“
+
+- **Scrollen war verbuggt:**
+  - Produktkarten und Startseiten-Kacheln hatten `content-visibility: auto` mit geschätzter Höhe. Deshalb änderte sich die Seitenlänge mitten im Gleiten: im Sortiment 10-mal, auf der Startseite 4-mal. Der Inhalt sprang.
+  - Entfernt. Jetzt bleibt die Seitenlänge konstant (je 1 Wert).
+  - Hintergrundarbeit (`ric`) wartet, solange gescrollt wird.
+- **Gemessen (Pixel 7, CPU 4× gedrosselt, je 4 Touch-Würfe, echte Touch-Events):**
+
+  | Seite | Lange Tasks beim Scrollen | Frames über 50 ms |
+  |---|---|---|
+  | Startseite | 2 → 0 | 4 → 1 |
+  | Sortiment | 5 → 0 | 7 → 0 |
+  | Andere Seiten | 0 | 0 |
+
+- **Buchstabenabstände:**
+  - Fließtext 0 statt −0,006 em.
+  - Anton-Headlines etwas luftiger: Hero 0,012 em, Seitentitel 0,014 em, `.d` 0,02 em, Tür 0,012 em.
+  - Kleine Texte +0,004 em, fette Buttons −0,004 em.
+  - Kein Überlauf bei 320, 360 und 390 px.
+  - „Wisch mich“ rutschte auf schmalen Handys unter den Untertitel. Jetzt hat es 14 px Abstand.
+- **Liquid-Tropfen:** Beim Antippen von Buttons läuft vom Finger aus ein organisch geformter Lichttropfen aus. Er nutzt nur transform und opacity, hat einen eigenen Clip-Rahmen und ist aus bei „Weniger Bewegung“.
+- **„So funktioniert’s“:**
+  - Zurück bei geöffneter Erklärseite schloss sie und sprang zusätzlich auf eine andere Seite (Ich → Entdecken). Jetzt hat die Erklärseite einen eigenen Verlaufseintrag (`#so-gehts`): Zurück schließt nur sie, Vor öffnet sie wieder.
+  - Der Direktlink `#so-gehts` öffnete nichts, weil der Pager die Adresse vorher umschrieb. Behoben.
+- **Geprüft:**
+  - selfTest 152/152.
+  - Flows ohne Fehler.
+  - axe 0 Verstöße (ax2, ax3, ax5, ax8, Tür).
+  - Echter Konto-Durchlauf gegen Supabase bestanden.
+- **Masterplan** für Beispieldaten, Erfolgsmoment mit Konfetti und Onboarding: `PLAN-ONBOARDING.md`.

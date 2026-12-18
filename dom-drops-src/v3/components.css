@@ -456,3 +456,8 @@ html:is(.rm, .q-rm) .hm-card.glow.pulse::after { opacity: .7; }
 @keyframes tIcPop { 0% { transform: scale(0) rotate(-40deg); } 100% { transform: scale(1) rotate(0); } }
 @keyframes tIcShine { from { transform: translateX(-60px) rotate(20deg); } to { transform: translateX(110px) rotate(20deg); } }
 @media (prefers-reduced-motion: reduce) { .toast.hot.on, .toast.hot.on::after, .toast.hot.on .t-ic, .toast.hot.on .t-ic::after { animation: none; } }
+/* §47 Liquid-Tropfen beim Antippen */
+.liq-w { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; z-index: 0; }
+.liq-w > i { position: absolute; border-radius: 42% 58% 61% 39% / 47% 41% 59% 53%; background: radial-gradient(circle at 40% 38%, rgba(255, 255, 255, .55), rgba(255, 255, 255, .18) 45%, rgba(255, 255, 255, 0) 70%); transform: scale(0) rotate(0deg); opacity: .9; animation: liqDrop 700ms cubic-bezier(.2, .8, .2, 1) forwards; }
+@keyframes liqDrop { 60% { opacity: .55; } to { transform: scale(1) rotate(160deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .liq-w { display: none; } }
