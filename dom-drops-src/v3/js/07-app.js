@@ -553,10 +553,10 @@ function selfTest() {
       ok('Tagesabschluss: CSV-Zeilen ergeben dieselbe Summe', csv.charCodeAt(0) === 0xFEFF && i > 0 && sum(ab, (x) => cents(x[5])) === r.rev && ab.length === r.done, ab.length + ' Zeilen'); }
     /* Startseiten-Karten (H3): Reihenfolge nach Nutzen; keine Vapes in irgendeiner Karte */
     { const R = (x) => homeOrder(x).join(' '), T = ' mix kk how loc';
-      ok('Karten: neu ohne alles → Wand, Stöbern, Stempel', R({ rw: 'prog' }) === 'wand cats rw rail' + T);
-      ok('Karten: Prämie bereit ganz oben', R({ rw: 'ready' }) === 'rw wand cats rail' + T);
-      ok('Karten: Aktionen und Saison vor Kategorien', R({ rw: 'prog', promo: true, xmas: true }) === 'wand promo xmas cats rw rail' + T);
-      ok('Karten: alles aktiv → volle Reihenfolge', R({ rw: 'near', promo: true, xmas: true, pwa: true }) === 'rw wand promo xmas cats rail pwa' + T);
+      ok('Karten: neu ohne alles → Mutprobe, Wand, Stöbern, Stempel', R({ rw: 'prog' }) === 'wk wand cats rw rail' + T);
+      ok('Karten: Prämie bereit ganz oben', R({ rw: 'ready' }) === 'rw wk wand cats rail' + T);
+      ok('Karten: Aktionen und Saison vor Kategorien', R({ rw: 'prog', promo: true, xmas: true }) === 'wk wand promo xmas cats rw rail' + T);
+      ok('Karten: alles aktiv → volle Reihenfolge', R({ rw: 'near', promo: true, xmas: true, pwa: true }) === 'rw wk wand promo xmas cats rail pwa' + T);
       const hm = $('#homeMore'), ids = hm ? [...hm.querySelectorAll('[data-open]')].map((b) => b.dataset.open) : [];
       ok('Karten: keine Vapes in Startseiten-Karten (' + ids.length + ' Produkte geprüft)', !!hm && ids.length > 0 && ids.every((id) => { const p = prod(id); return p && !p.adult && p.category !== 'vape'; })); }
     /* Hero-Status (H2): Statuszeile aus Öffnungszeiten und Ruhetag (Di 15.12., So 20.12., Sa 19.12.2026) */

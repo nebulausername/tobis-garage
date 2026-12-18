@@ -365,6 +365,23 @@ function wandHomeCard() {
   const L = wkLiga(), st = wkStats(), next = WK_CH.find((c) => wkState(c, st) === 'frei') || WK_CH.find((c) => wkState(c, st) === 'gesperrt');
   return `<button type="button" class="hm-card hm-wand" data-go="wand"><span class="eb">${ICON.sword}Wand der Sömmerdaer Krieger</span><b>${wkLiga().r} Punkte · ${L.l[1]}</b><small>${next ? (wkState(next, st) === 'frei' ? 'Bereit für: ' : 'Als Nächstes: ') + esc(next.n) + ' ' + next.e : 'Alle Challenges gemeistert!'}</small><span class="hm-go">Zur Wand ${ICON.arrow}</span></button>`;
 }
+/* §54 · Startseite: „Mutprobe der Woche“ – jede Woche eine andere Challenge im Rampenlicht (Montag bis Sonntag) */
+function wkWeekCh() {
+  const d = new Date(), wk = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5 + 3) / 7);
+  const c = WK_CH[((wk % WK_CH.length) + WK_CH.length) % WK_CH.length], left = (7 - ((d.getDay() + 6) % 7)) || 7;
+  return { c, left };
+}
+function wkWeekCard() {
+  if (!S.wk) return '';
+  const { c, left } = wkWeekCh(), s = wkState(c, wkStats()), S6 = WK_STUFE[c.st], rec = c.rec ? wkRecord(c) : null;
+  const tag = { frei: ['Bereit', 'ok'], lost: ['Revanche', 'ok'], req: ['Angefragt', ''], won: ['Besiegt', 'won'], gesperrt: ['Noch gesperrt', 'lock'] }[s];
+  return `<section class="hm-wk" style="--c:${c.c}" aria-labelledby="hmWkH"><span class="hm-wk-rays" aria-hidden="true"></span>
+    <div class="hm-wk-top"><span class="eb">${ICON.flame}Mutprobe der Woche</span><span class="hm-wk-left">${left === 1 ? 'Letzter Tag' : 'Noch ' + left + ' Tage'}</span></div>
+    <div class="hm-wk-main"><span class="hm-wk-e" aria-hidden="true">${c.e}</span><span><span class="hm-wk-st">Stufe ${c.st} · ${S6[0]}${c.age ? ' · ab ' + c.age : ''}</span><b class="d" id="hmWkH">${esc(c.n)}</b><small>${esc(c.k)}</small></span></div>
+    <div class="hm-wk-facts"><span>${ICON.gift}<b>+${S6[1]}</b> Punkte bei Sieg</span>${rec ? `<span>${ICON.trophy}Rekord <b>${rec.v}</b> · ${esc(rec.who)}${rec.me ? ' (du)' : ''}</span>` : ''}<span class="hm-wk-tag ${tag[1]}">${tag[0]}</span></div>
+    <div class="hm-wk-cta"><button type="button" class="btn btn-y" data-chgo="${c.id}">${s === 'gesperrt' ? ICON.lock + 'So schaltest du sie frei' : s === 'won' ? ICON.trophy + 'Rekord jagen' : ICON.flame + 'Antreten'}</button><button type="button" class="btn btn-k" data-go="challenges">Alle ${WK_CH.length}</button></div>
+    <small class="hm-wk-fair">Fair-Play: Niemand muss etwas essen – Einsatz ${eur(c.ein)} nur, wenn du verlierst.</small></section>`;
+}
 /* Interaktion */
 function wkClick(e) {
   const c = (s) => e.target.closest(s); let b;
@@ -392,6 +409,7 @@ function wkClick(e) {
   }
   if ((b = c('[data-chhelp]'))) { wkOpen(b.dataset.chhelp, true); return true; }
   if ((b = c('[data-chopen]'))) { wkOpen(b.dataset.chopen); return true; }
+  if ((b = c('[data-chgo]'))) { const id = b.dataset.chgo; Pager.go(3); setTimeout(() => wkOpen(id, wkState(WK_CH.find((x) => x.id === id), wkStats()) === 'gesperrt'), RM() ? 60 : 520); return true; }
   if ((b = c('[data-chbell]'))) { const i = b.dataset.chbell; S.wk.bell[i] = !S.wk.bell[i]; if (!S.wk.bell[i]) delete S.wk.bell[i]; save(); b.setAttribute('aria-pressed', String(!!S.wk.bell[i])); toast(S.wk.bell[i] ? 'Gemerkt – du siehst es hier zuerst, sobald sie startet.' : 'Glocke aus.', 'bell'); return true; }
   if (c('[data-wkinvite]')) { const t = 'Komm an die Wand der Sömmerdaer Krieger! Club-Karte holen, im Laden einkaufen und meinen Club-Code ' + me().no + ' nennen.'; (navigator.share ? navigator.share({ title: 'Sömmerda Drinks', text: t }) : navigator.clipboard.writeText(t).then(() => toast('Einladung kopiert.', 'save'))).catch(() => {}); return true; }
   return false;

@@ -1443,3 +1443,8 @@ Gefunden per Trace (4× CPU-Drosselung): Die App wurde hinter der geschlossenen 
 - Profil (4× CPU, Demo-Start): `init` 308 ms in einem Task, davon `renderHomeMore` ~62 ms JS plus dessen Layout.
 - `renderHomeMore` läuft jetzt per `setTimeout(0)` direkt nach `init` (unter dem ersten Bildschirm; `#app` ist bis „ready“ unsichtbar → kein Nachrutschen). Direktlinks (#sortiment, #ich, #so-gehts) geprüft: Startseite danach vollständig (10 Abschnitte).
 - `perf.js` (Median 7, 412 px, 4× CPU, gleicher Rechner, vorher per Stash gebaut): Demo-Start längste Aufgabe 298 → 189 ms, Blockierzeit 392 → 376 ms. Club-Tür-Start unverändert (Pfad nicht betroffen).
+
+## §54 Startseite: Mutprobe der Woche
+- Neue Karte direkt unter dem Hero: jede Woche (Mo–So) eine andere der 10 Challenges im Rampenlicht – Emoji im Glühfeld, Stufe/Alter, Name, Kurzbeschreibung, +Punkte bei Sieg, Rekord + Halter, Status (Bereit / Noch gesperrt / Besiegt / Revanche), „Noch X Tage“, Fair-Play-Satz.
+- „Antreten“ springt zu Challenges und öffnet die Challenge (gesperrt: direkt die Erklärung, wie man sie freischaltet). „Alle 10“ → Challenges-Seite.
+- Geprüft: axe 0 auf der Karte (360/390/1440), Seiten ohne Überlauf, Klick öffnet „Sauer-Hölle“ auf #challenges; Selbsttest-Reihenfolge der Startkarten angepasst.

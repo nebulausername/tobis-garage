@@ -2580,3 +2580,31 @@ html.gated #app { content-visibility: hidden; }
 @media (max-width: 380px) { .wk-list li { grid-template-columns: 24px 32px minmax(0, 1fr) 26px auto; } .wk-list li.wk-ghost { grid-template-columns: 24px 32px minmax(0, 1fr) auto auto; } }
 @media (prefers-reduced-motion: reduce) { .wk-list li::after { animation: none; } }
 html.rm .wk-list li::after { animation: none; }
+
+/* §54: Startseite – Mutprobe der Woche */
+.hm-wk { position: relative; overflow: hidden; isolation: isolate; display: grid; gap: 12px; padding: 18px 18px 16px; border-radius: 28px; color: var(--cream); background: radial-gradient(120% 90% at 85% 0%, color-mix(in srgb, var(--c) 45%, transparent), transparent 60%), linear-gradient(150deg, #24082F 0%, var(--nav-bg) 55%, #3E0E22 100%); box-shadow: 0 28px 50px -28px rgba(62, 14, 34, .9), inset 0 0 0 1px rgba(255, 255, 255, .08); }
+.hm-wk-rays { position: absolute; right: -90px; top: -90px; z-index: -1; width: 260px; height: 260px; border-radius: 50%; background: repeating-conic-gradient(from 0deg, rgba(255, 255, 255, .09) 0 6deg, transparent 6deg 18deg); -webkit-mask: radial-gradient(circle, #000 20%, transparent 68%); mask: radial-gradient(circle, #000 20%, transparent 68%); animation: celeSpin 50s linear infinite; }
+.hm-wk-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.hm-wk-top .eb { display: inline-flex; align-items: center; gap: 6px; color: var(--yellow); }
+.hm-wk-top .eb svg { width: 15px; height: 15px; }
+.hm-wk-left { padding: 4px 10px; border-radius: var(--r-pill); background: rgba(255, 255, 255, .1); font-size: .72rem; font-weight: 800; }
+.hm-wk-main { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 14px; align-items: center; }
+.hm-wk-e { display: grid; place-items: center; width: 76px; height: 76px; border-radius: 24px; font-size: 2.6rem; background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, .5), var(--c) 70%); box-shadow: 0 0 0 3px rgba(255, 255, 255, .12), 0 14px 30px -12px var(--c); animation: hmWkBob 3.2s var(--ease) infinite; }
+@keyframes hmWkBob { 50% { transform: translateY(-4px) rotate(-4deg); } }
+.hm-wk-main > span:last-child { display: grid; gap: 2px; min-width: 0; }
+.hm-wk-st { font-size: .7rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; opacity: .75; }
+.hm-wk-main b { font-family: var(--f-d); font-weight: 400; font-size: clamp(1.7rem, 1.3rem + 2vw, 2.4rem); line-height: .95; text-transform: uppercase; overflow-wrap: anywhere; }
+.hm-wk-main small { font-size: .86rem; opacity: .85; }
+.hm-wk-facts { display: flex; flex-wrap: wrap; gap: 6px; }
+.hm-wk-facts > span { display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; border-radius: var(--r-pill); background: rgba(255, 255, 255, .09); font-size: .76rem; font-weight: 700; }
+.hm-wk-facts svg { width: 14px; height: 14px; color: var(--yellow); }
+.hm-wk-facts b { color: var(--yellow); }
+.hm-wk-tag.ok { background: var(--mint); color: var(--ink); }
+.hm-wk-tag.won { background: var(--yellow); color: var(--ink); }
+.hm-wk-tag.lock { background: rgba(255, 255, 255, .16); }
+.hm-wk-cta { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.hm-wk-cta .btn svg { width: 18px; height: 18px; }
+.hm-wk-cta .btn-k { background: rgba(255, 255, 255, .12); color: var(--cream); }
+.hm-wk-fair { font-size: .72rem; opacity: .7; }
+@media (prefers-reduced-motion: reduce) { .hm-wk-rays, .hm-wk-e { animation: none; } }
+html.rm .hm-wk-rays, html.rm .hm-wk-e { animation: none; }
