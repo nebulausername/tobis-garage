@@ -99,7 +99,7 @@ function setMode(m) {
   if (desk()) { applyMode(m); Liq.kick(m === 'login' ? 1 : -1); focusNext(); } else flood(() => { applyMode(m); Liq.kick(1); focusNext(); });
 }
 function openAuth(mode, then) {
-  authTexts();
+  authTexts(); authPrefill(); rgCard(); $('#rgName').oninput = rgCard;
   afterAuth = then || null; applyMode(mode || 'login'); openDlg($('#dlgAuth')); Liq.start();
   if (fine()) setTimeout(() => { const i = $(`.auth-pane[data-pane="${mode || 'login'}"] input`); if (i) i.focus({ preventScroll: true }); }, 60);
 }
@@ -118,9 +118,23 @@ async function doLogin(e) {
   const mail = $('#liMail').value.trim().toLowerCase(), pw = $('#liPw').value;
   if (!MAIL.test(mail)) return fail(err, b, 'Bitte deine E-Mail-Adresse eingeben.', $('#liMail'));
   if (!pw) return fail(err, b, 'Bitte dein Passwort eingeben.', $('#liPw'));
+  /* §48: erst Passwort prüfen, dann SMS-Code (wie echte Zwei-Schritt-Anmeldung) */
+  const smsTel = () => (mail === PROBE.mail ? PROBE.tel : (devAcct() && devAcct().mail === mail ? devAcct().tel : ''));
   if (REAL) {
     busyBtn(b, true);
-    try { await SB.signIn(mail, pw); await clubSync(); } catch (er) { busyBtn(b, false); return fail(err, b, er.message, $('#liPw')); }
+    try {
+      try { await SB.signIn(mail, pw); }
+      catch (er) {
+        /* Probe-Mitglied heilt sich selbst: fehlt das öffentliche Test-Konto (z. B. gelöscht), wird es neu angelegt */
+        if (mail !== PROBE.mail || pw !== PROBE.pw) throw er;
+        await SB.signUp(PROBE.mail, PROBE.pw, { full_name: PROBE.name, app: 'soemmerda', probe: true });
+      }
+    } catch (er) { busyBtn(b, false); return fail(err, b, er.message, $('#liPw')); }
+    busyBtn(b, false);
+    if (!(await smsStep(smsTel()))) { await SB.signOut(); return; }
+    busyBtn(b, true);
+    try { await clubSync(); } catch (er) { busyBtn(b, false); return fail(err, b, er.message, null); }
+    if (mail !== PROBE.mail) { const dv = devAcct(); devRemember(mail, user() && user().name, dv && dv.mail === mail ? dv.pw : '', dv && dv.mail === mail ? dv.tel : ''); }
     busyBtn(b, false); $('#liPw').value = '';
     if (!isSbSession()) return fail(err, b, 'Dein Club-Profil konnte nicht geladen werden. Bitte versuch es nochmal.', null);
     renderAll(); renderHdrAv(); renderBell(); gateClose(); celebrate('login', b, null, first(user().name)); return;
@@ -129,6 +143,7 @@ async function doLogin(e) {
   const u = S.users.find((x) => x.email === mail), ok = u && (await hash(pw, u.salt)) === u.hash;
   await new Promise((r) => setTimeout(r, 350)); busyBtn(b, false);
   if (!ok) return fail(err, b, 'E-Mail oder Passwort stimmt nicht. Noch kein Konto? Registriere dich in 30 Sekunden.', $('#liPw'));
+  if (!(await smsStep(smsTel()))) return;
   S.session = u.id; $('#liPw').value = ''; commit('user'); celebrate('login', b, null, first(u.name));
 }
 async function doReg(e) {
@@ -139,13 +154,16 @@ async function doReg(e) {
   if (tel && !/^\+?[0-9][0-9 ()/.-]{5,19}$/.test(tel)) return fail(err, b, 'Die Handynummer sieht nicht gültig aus (z. B. +49 151 2345678).', $('#rgTel'));
   if (pw.length < 8) return fail(err, b, 'Das Passwort braucht mindestens 8 Zeichen.', $('#rgPw'));
   if (!$('#rgPriv').checked) return fail(err, b, REAL ? 'Bitte bestätige Alter und Speicherung deines Kontos.' : 'Bitte bestätige den Demo-Hinweis.', $('#rgPriv'));
+  if (!(await smsStep(tel))) return;
   if (REAL) {
     busyBtn(b, true);
     try { await SB.signUp(mail, pw, { full_name: name, app: 'soemmerda', tel: tel || null, age16: true, consent_at: new Date().toISOString() }); await clubSync(); }
     catch (er) { busyBtn(b, false); return fail(err, b, er.message, /E-Mail/.test(er.message) ? $('#rgMail') : /Passwort/.test(er.message) ? $('#rgPw') : null); }
     busyBtn(b, false); $('#rgPw').value = ''; e.target.reset(); pwMeter();
     if (!isSbSession()) return fail(err, b, 'Konto angelegt, aber das Profil lädt gerade nicht. Melde dich gleich an.', null);
+    devRemember(mail, name, exReg && pw === exReg.pw ? pw : '', tel); exReg = null;
     inboxAdd('Deine Club-Nummer: ' + me().no + ' – zeig sie an der Theke.', 'card', { kick: 'Konto erstellt' });
+    inboxAdd('+50 Willkommens-Coins sind auf deinem Konto. Tausch sie unter „Ich“ gegen Prämien.', 'gift', { kick: 'Willkommensbonus' });
     renderAll(); renderHdrAv(); renderBell(); gateClose(); celebrate('reg', b, null, first(name)); return;
   }
   if (S.users.some((u) => u.email === mail)) return fail(err, b, 'Für diese E-Mail gibt es schon ein Konto. Melde dich einfach an.', $('#rgMail'));
@@ -209,7 +227,7 @@ function celebrate(kind, fromEl, next, nm) {
     login: ['Erfolgreich angemeldet', 'Willkommen zurück' + (name ? ', ' + name : '') + '!', 'Deine Stempelkarte steht bei ' + m.stamps + ' von ' + S.settings.stampsReq + '.', 'Zu meinem Bereich'],
     reg: ['Club-Karte erstellt', 'Willkommen, Krieger' + (name ? ' ' + name : '') + '!', 'Deine Karte liegt unter „Ich“. Zeig sie an der Theke – ab dem 1. Stempel gehen die Challenges auf.', 'Zu meiner Karte']
   }[kind];
-  $('#celeKick').textContent = T[0]; $('#celeH').textContent = T[1]; $('#celeP').textContent = T[2]; $('#celeGo span').textContent = T[3];
+  $('#celeKick').textContent = T[0]; $('#celeH').textContent = T[1]; $('#celeP').textContent = T[2]; $('#celeGo span').textContent = T[3]; celeExtras(kind);
   c.hidden = false; void c.offsetWidth; c.classList.add('on');
   buzz([18, 60, 28]); /* H4: respektiert den Haptik-Schalter */
   setTimeout(() => confetti($('#celeFx')), RM() ? 0 : 950);
@@ -217,7 +235,8 @@ function celebrate(kind, fromEl, next, nm) {
   celeDone = () => {
     clearTimeout(celeT); celeDone = null;
     setTimeout(() => { c.classList.remove('on'); c.hidden = true; document.body.appendChild(c); }, 40);
-    const cb = next || afterAuth || (() => Pager.go(4)); afterAuth = null;
+    const cb0 = next || afterAuth || (() => Pager.go(4)); afterAuth = null;
+    const cb = kind === 'reg' || kind === 'login' ? () => { cb0(); tourAuto(); } : cb0; /* §48: Tour automatisch – einmal je Konto und Gerät, egal ob neu oder Mitglied */
     closeDlg($('#dlgAuth')); Liq.stop(); setTimeout(cb, 260);
   };
   celeT = setTimeout(() => celeDone && celeDone(), RM() ? 2600 : 4100);

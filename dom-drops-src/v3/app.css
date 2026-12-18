@@ -2483,21 +2483,28 @@ html.gated, html.gated body { overflow: hidden; }
 .gt-h { margin: 0; font-family: var(--f-d); font-size: clamp(2.5rem, 11vw, 4.2rem); line-height: .94; text-transform: uppercase; letter-spacing: .012em; }
 .gt-h em { display: block; font-style: normal; background: linear-gradient(100deg, var(--yellow), var(--pink) 55%, var(--cherry)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .gt-p { margin: 0; max-width: 40ch; font-size: 1rem; line-height: 1.5; opacity: .88; }
-.gt-cards { list-style: none; margin: 4px 0 0; padding: 0; width: 100%; display: grid; gap: 10px; }
-.gt-c { position: relative; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; text-align: left; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); overflow: hidden; animation: gtCard .7s var(--ease-x) both; }
-.gt-c:nth-child(2) { animation-delay: .12s; } .gt-c:nth-child(3) { animation-delay: .24s; }
-.gt-c::after { content: ""; position: absolute; top: 0; bottom: 0; left: -40%; width: 30%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .12), transparent); transform: skewX(-20deg); animation: gtShine 4.5s ease-in-out infinite; }
-.gt-c:nth-child(2)::after { animation-delay: 1.5s; } .gt-c:nth-child(3)::after { animation-delay: 3s; }
+.gt-cards { list-style: none; margin: 2px 0 0; padding: 0; width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.gt-c { display: grid; justify-items: center; align-content: start; gap: 2px; padding: 12px 6px 11px; border-radius: 18px; text-align: center; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); animation: gtCard .6s var(--ease-x) both; }
+.gt-c:nth-child(2) { animation-delay: .08s; } .gt-c:nth-child(3) { animation-delay: .16s; }
+.gt-c b { font-size: .9rem; line-height: 1.15; letter-spacing: -.004em; }
+.gt-c small { font-size: .72rem; font-weight: 700; opacity: .72; }
 @keyframes gtCard { from { opacity: 0; transform: translateY(16px) scale(.97); } to { opacity: 1; transform: none; } }
-@keyframes gtShine { 0%, 60% { transform: translateX(0) skewX(-20deg); } 100% { transform: translateX(560%) skewX(-20deg); } }
-.gt-ci { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: radial-gradient(circle at 35% 30%, var(--cream), var(--yellow) 60%, var(--cherry)); color: var(--ink); }
-.gt-ci svg { width: 22px; height: 22px; }
-.gt-ct { min-width: 0; flex: 1; display: grid; gap: 1px; }
-.gt-ct small { font-size: .68rem; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; color: var(--yellow); }
-.gt-ct b { font-size: .98rem; }
-.gt-blur { font-size: .82rem; filter: blur(4px); opacity: .7; user-select: none; }
-.gt-lk { flex: none; color: var(--yellow); opacity: .9; }
-.gt-lk svg { width: 20px; height: 20px; }
+.gt-ci { flex: none; display: grid; place-items: center; width: 38px; height: 38px; margin-bottom: 5px; border-radius: 12px; background: radial-gradient(circle at 35% 30%, var(--cream), var(--yellow) 60%, var(--cherry)); color: var(--ink); }
+.gt-ci svg { width: 20px; height: 20px; }
+/* §48: Club-Karte im Dashboard-Look als Vorschau an der Tür */
+/* Vorschau-Karten (Tür, Erfolg, Tour, Registrierung): gleicher Fuß wie die Karte unter „Ich“ */
+.mc-pv .face { text-align: left; }
+.mc-pv .f-who { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.mc-pv .f-who > span:last-child { display: grid; min-width: 0; }
+.mc-pv .f-who b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mc-pv .f-who .av { width: 34px; height: 34px; border-radius: 50%; font-size: 1rem; flex: none; box-shadow: 0 0 0 2px rgba(255, 248, 236, .85); }
+.gt-card { position: relative; width: min(84vw, 340px); margin: 2px 0 14px; perspective: 1000px; animation: gtCardIn .9s .15s var(--ease-x) both; }
+.gt-card .mcard { max-width: none; cursor: default; border-radius: 22px; transform: rotateX(10deg) rotateZ(-3deg); box-shadow: 0 34px 70px -26px rgba(122, 77, 255, .8), 0 0 0 1px rgba(255, 255, 255, .08); animation: gtCardFloat 5s ease-in-out infinite alternate; }
+.gt-card .f-nm { opacity: .7; }
+@keyframes gtCardFloat { to { transform: rotateX(3deg) rotateZ(1.5deg) translateY(-6px); } }
+@keyframes gtCardIn { from { opacity: 0; transform: translateY(28px) scale(.92); } }
+.gt-lock { position: absolute; left: 50%; bottom: -16px; z-index: 2; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: var(--r-pill); background: var(--yellow); color: var(--ink); font-size: .78rem; font-weight: 900; white-space: nowrap; transform: translateX(-50%); box-shadow: 0 12px 26px -10px rgba(0, 0, 0, .7); }
+.gt-lock svg { width: 15px; height: 15px; flex: none; }
 .gt-a { width: 100%; display: grid; gap: 10px; margin-top: 6px; }
 .gt-go { position: relative; min-height: 60px; font-size: 1.08rem; font-weight: 900; gap: 10px; box-shadow: 0 0 0 0 rgba(255, 220, 69, .6), 0 14px 34px -12px rgba(255, 220, 69, .7); }
 .gt-go::before { content: ""; position: absolute; inset: -6px; border-radius: inherit; border: 2px solid var(--yellow); opacity: 0; animation: gtRing 2.2s ease-out infinite; pointer-events: none; }
@@ -2521,7 +2528,7 @@ html.gated, html.gated body { overflow: hidden; }
 .pw-lost { margin: -2px 0 0; text-align: right; }
 .pw-lost button { min-height: 40px; font-size: .84rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 @media (min-width: 760px) { .gt-cards { grid-template-columns: repeat(3, 1fr); } .gt-c { flex-direction: column; align-items: flex-start; } .gt-lk { position: absolute; top: 12px; right: 12px; } }
-@media (prefers-reduced-motion: reduce) { .gt-bg i, .gt-beam, .gt-kick i, .gt-c, .gt-c::after, .gt-go::before { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .gt-bg i, .gt-beam, .gt-kick i, .gt-c, .gt-go::before, .gt-card, .gt-card .mcard { animation: none; } }
 /* Lichtspalt nur oben und unten sichtbar – nicht quer durch den Text */
 .gt-beam { -webkit-mask: linear-gradient(180deg, #000 0, #000 9%, transparent 22%, transparent 86%, #000 100%); mask: linear-gradient(180deg, #000 0, #000 9%, transparent 22%, transparent 86%, #000 100%); }
 .gate.open .gt-beam { -webkit-mask: none; mask: none; }

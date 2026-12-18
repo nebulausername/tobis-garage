@@ -119,6 +119,9 @@ CTA: „Los geht’s“.
 - Kein langer Task über 50 ms in der Animation (4× CPU).
 - Bericht nur mit gemessenen Werten.
 
+## Status
+O1–O3 und die Beispiel-Vorschau sind gebaut (siehe PLAN-v4 §48). Entschieden: Vorschau-Beispiele, echte 50 Coins, Onboarding automatisch nach Registrierung und Login. SMS bleibt Vorschau, bis ein SMS-Anbieter eingerichtet ist.
+
 ## Offene Entscheidungen
 
 1. **Beispieldaten:** A (Vorschau-Schicht), B (vorausgefüllte Formulare / Gast-Konto) oder C (anonymes Probekonto)?

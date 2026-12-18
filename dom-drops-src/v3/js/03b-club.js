@@ -87,12 +87,13 @@ async function clubLogout() {
   gateOpen(); toast('Abgemeldet. Bis bald im Club!', 'logout');
 }
 async function clubDelete() {
+  if (SB.user && SB.user.email === PROBE.mail) { toast('Das Probe-Mitglied ist ein gemeinsames Test-Konto und kann nicht gelöscht werden. Melde dich einfach ab.', 'info'); return; }
   const k = await confirmDlg({ title: 'Konto wirklich löschen?', html: '<p>Dein Club-Konto mit Name, E-Mail und Club-Nummer wird auf dem Server gelöscht. Stempel, Coins und Punkte auf diesem Gerät verschwinden ebenfalls. Das kann man nicht rückgängig machen.</p>', actions: [{ k: 'y', label: 'Konto endgültig löschen', cls: 'btn-p' }, { k: 'n', label: 'Abbrechen', cls: 'btn-k' }] });
   if (k !== 'y') return;
   try {
     const r = await SB.rpc('sd_delete_account');
     if (!r || !r.deleted) { toast('Löschen ging nicht – bitte kontaktiere uns.', 'alert'); return; }
-    const uid = SB.user.id; await SB.signOut(true); Store.del('sd.u.' + uid);
+    const uid = SB.user.id, dm = SB.user.email; await SB.signOut(true); Store.del('sd.u.' + uid); const dv = Store.get('sd.dev'); if (dv && dv.mail === dm) Store.del('sd.dev');
     S = Object.assign(defaults(), { ui: Object.assign({}, S.ui, { page: 0 }) }); kkInit(S); wkInit(S); dirty(); invalidateCust(); save();
     renderAll(); gateOpen(); toast('Dein Konto wurde gelöscht.', 'check');
   } catch (e) { toast(e.message, 'alert'); }
@@ -102,21 +103,29 @@ async function clubDelete() {
 let gateOn = false;
 function gateHTML() {
   const st = S.settings;
-  const card = (ic, k, t, s) => `<li class="gt-c"><span class="gt-ci" aria-hidden="true">${ICON[ic] || ''}</span><span class="gt-ct"><small>${k}</small><b>${t}</b><span class="gt-blur" aria-hidden="true">${s}</span></span><span class="gt-lk" aria-hidden="true">${ICON.lock}</span></li>`;
+  const perk = (ic, t, s) => `<li class="gt-c"><span class="gt-ci" aria-hidden="true">${ICON[ic] || ''}</span><b>${t}</b><small>${s}</small></li>`;
   return `<div class="gt-bg" aria-hidden="true"><i class="gt-o1"></i><i class="gt-o2"></i><i class="gt-o3"></i><span class="gt-door gt-dl"></span><span class="gt-door gt-dr"></span><span class="gt-beam"></span></div>
     <div class="gt-in">
       <div class="gt-logo" aria-hidden="true">${wordmark({ fg: '#FFF8EC', acc: '#FFDC45' })}</div>
       <p class="gt-kick"><i aria-hidden="true"></i>Nur für Mitglieder</p>
       <h1 class="gt-h" id="gateH">Hinter dieser Tür <em>wartet dein Club.</em></h1>
-      <p class="gt-p">Stempel sammeln, Gratis-Snacks holen, Mutproben bestehen und auf die Wand der Krieger kommen. Rein kommst du nur mit Konto.</p>
-      <ul class="gt-cards">${card('card', 'Club-Karte', st.stampsReq + ' Stempel = Gratis-Snack', 'Deine Karte · Club-Nummer')}${card('trophy', 'Wand der Krieger', 'Wer ist die Nummer 1?', 'Platz · Liga · Saison')}${card('flame', 'Challenges', 'Sieg = 3-€-Gutschein', 'Einsatz nur bei Niederlage')}</ul>
+      <div class="gt-card" aria-hidden="true">${cardPreview('Dein Name', '•••• ••••', 0, 'Deine Club-Karte · gratis')}<span class="gt-lock">${ICON.lock}<span>Mit Konto freischalten</span></span></div>
+      <p class="gt-p">Stempel sammeln, Gratis-Snacks holen und auf die Wand der Krieger kommen – rein nur mit Konto.</p>
       <div class="gt-a">
         <button type="button" class="btn btn-y gt-go" data-gate="reg"><span>Jetzt Mitglied werden</span>${ICON.arrow || ''}</button>
         <button type="button" class="btn gt-in2" data-gate="login">Ich bin schon Mitglied · Anmelden</button>
       </div>
+      <ul class="gt-cards" aria-label="Das wartet im Club">${perk('card', st.stampsReq + ' Stempel', '= Gratis-Snack')}${perk('trophy', 'Wand', 'der Krieger')}${perk('flame', 'Challenges', '3-€-Gutschein')}</ul>
       <p class="gt-trust"><span>${ICON.check}kostenlos</span><span>${ICON.check}in 30 Sekunden</span><span>${ICON.check}ohne App-Download</span></p>
       <nav class="gt-f" aria-label="Infos ohne Konto"><button type="button" data-open-loc>Standort &amp; Zeiten</button><button type="button" data-faq="">FAQ</button><button type="button" data-contact>Kontakt</button></nav>
     </div>`;
+}
+/* Vorschau-Karte: drei Stempel klopfen nacheinander auf die Karte */
+function gateStamps(g) {
+  const st = $$('.gt-card .st', g).slice(0, 3); if (!st.length) return;
+  if (RM()) { st.forEach((x) => x.classList.add('on')); const pr = $('.gt-card .f-prog', g); if (pr) pr.textContent = st.length + '/' + S.settings.stampsReq; return; }
+  const pr = $('.gt-card .f-prog', g), req = S.settings.stampsReq;
+  st.forEach((x, i) => setTimeout(() => { if (g.hidden) return; x.classList.add('on', 'press'); if (pr) pr.textContent = (i + 1) + '/' + req; }, 700 + i * 420));
 }
 function gateOpen() {
   if (!REAL) return;
@@ -125,7 +134,7 @@ function gateOpen() {
   g.innerHTML = gateHTML(); g.classList.remove('open', 'gone'); g.hidden = false; gateOn = true;
   document.documentElement.classList.add('gated');
   ['#app', '#nav', '#hdr', '#vp'].forEach((s) => { const el = $(s); if (el) el.inert = true; });
-  const show = () => { g.classList.remove('gt-wait'); const b = $('.gt-go', g); if (b && !g.hidden && !matchMedia('(pointer: coarse)').matches) b.focus({ preventScroll: true }); };
+  const show = () => { g.classList.remove('gt-wait'); gateStamps(g); const b = $('.gt-go', g); if (b && !g.hidden && !matchMedia('(pointer: coarse)').matches) b.focus({ preventScroll: true }); };
   // Inhalt erst zeigen, wenn Anton und Bricolage dekodiert sind: sonst bricht die Überschrift mit der Ersatzschrift anders um und springt (CLS)
   const F = document.fonts;
   if (F && F.status !== 'loaded' && F.load) {

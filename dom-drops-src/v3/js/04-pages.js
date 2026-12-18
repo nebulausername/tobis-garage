@@ -398,18 +398,19 @@ function renderSaved() {
 
 /* ---------- 04 · CLUB ---------- */
 const ROTS = [-12, 8, -5, 14, -9, 6, -3, 11, -7, 4, -10, 9];
-function cardFront(m) {
+/* §48: o = Vorschau ohne Konto (Club-Tür, Registrierung): { name, av, sub } */
+function cardFront(m, o = {}) {
   const req = S.settings.stampsReq;
   return `<div class="f-top">${wordmark({ fg: '#FFF8EC', acc: '#FFDC45', label: 'Sömmerda Drinks Club' })}<span class="f-tag">CLUB MEMBER<br>SÖMMERDA</span></div>
     <div class="stamps" style="grid-template-columns:repeat(${Math.min(req, 6)},1fr)">${Array.from({ length: req }, (_, i) => { const on = i < m.stamps, last = i === req - 1; return `<span class="st${on ? ' on' : ''}${last && !on ? ' gift' : ''}" style="--rot:${ROTS[i]}deg">${ART.stampMark('#FFDC45')}${last && !on ? ICON.gift.replace('<svg', '<svg class="g"') : '<span>' + (i + 1) + '</span>'}</span>`; }).join('')}</div>
-    <div class="f-bot"><div class="f-who">${avHTML('av-sm')}<span><small>Mitglied${S.wk ? ' · Liga ' + esc(wkLiga().l[1]) : ''}</small><b>${esc(meName())} · ${esc(m.no)}</b></span></div><span class="f-prog">${m.stamps}/${req}</span></div>`;
+    <div class="f-bot"><div class="f-who">${o.av != null ? o.av : avHTML('av-sm')}<span><small>${o.sub != null ? o.sub : 'Mitglied' + (S.wk ? ' · Liga ' + esc(wkLiga().l[1]) : '')}</small><b><span class="f-nm">${esc(o.name != null ? o.name : meName())}</span> · <span class="f-no">${esc(m.no)}</span></b></span></div><span class="f-prog">${m.stamps}/${req}</span></div>`;
 }
 function cardBack(m) {
   const set = S.settings;
   return `<div style="display:grid;gap:8px;align-content:start;position:relative;z-index:1"><span class="f-k">So funktioniert’s</span>
     <ul><li><b>Zeig diesen Code</b> an der Theke beim Bezahlen</li><li><b>1 Stempel</b> pro Tag ab ${eur(set.stampMin)} Einkauf</li><li><b>${set.stampsReq} Stempel</b> = Gratis-Snack bis ${eur(set.rewardMax)}</li><li>Status: <b>${m.stamps >= set.stampsReq ? 'Prämie bereit' : 'Aktiv · ' + m.stamps + '/' + set.stampsReq}</b></li></ul></div>
     <div class="qrbox">${QR.svg('SD CLUB ' + m.no, 'Kundencode ' + m.no)}</div>
-    <div style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:end;position:relative;z-index:1"><span class="f-k" style="color:var(--ink)">Kundencode<br><b style="font-size:.9rem;letter-spacing:.12em">${esc(m.no)}</b></span><span style="font-size:.6rem;font-weight:700;opacity:.6">Demo-Karte · nur lokal</span></div>`;
+    <div style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:end;position:relative;z-index:1"><span class="f-k" style="color:var(--ink)">Kundencode<br><b style="font-size:.9rem;letter-spacing:.12em">${esc(m.no)}</b></span><span style="font-size:.6rem;font-weight:700;opacity:.6">${REAL ? 'Club-Karte · Sömmerda Drinks' : 'Demo-Karte · nur lokal'}</span></div>`;
 }
 let shownStamps = null;
 function renderClub() {
@@ -541,7 +542,7 @@ function renderMe() {
   const MON = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
   const ord = (o, i) => { const d = new Date(o.createdAt), th = o.lines.slice(0, 4).map((l) => { const p = prod(l.id) || base(l.id); return p ? `<span>${ART.product(p, { plain: true })}</span>` : ''; }).join(''), more = o.lines.length - 4;
     return `<li class="me-tl-i" style="--i:${i}"><span class="me-tl-d"><b>${d.getDate()}</b><small>${MON[d.getMonth()]}</small></span><span class="me-tl-m"><span class="me-tl-h"><b>${esc(o.code)}</b><b class="me-tl-s">${eur(o.totals.total)}</b></span>${o.lines.length ? `<span class="ord-th">${th}${more > 0 ? `<em>+${more}</em>` : ''}</span>` : '<span class="ord-amt">Betrag an der Theke</span>'}<span class="me-tl-r">${o.stamp ? `<span>${IC_STAMP}+1 Stempel</span>` : ''}<span>${capSVG('ic-cur')}+${kkPts(o)}</span></span></span></li>`; };
-  $('#meBody').innerHTML = `
+  $('#meBody').innerHTML = exPreviewHTML() + `
     <section class="me-now k-${now.k}" aria-labelledby="hNow"><i>${ICON[now.ic]}</i><span><small class="eb">Jetzt dran</small><b id="hNow">${esc(now.t)}</b><small>${esc(now.s)}</small></span><button type="button" class="btn btn-sm btn-y" ${now.a}>${esc(now.b)}${ICON.arrow}</button></section>
     <div class="me-grid">
       <div style="display:grid;gap:14px;align-content:start">
@@ -570,6 +571,7 @@ function renderMe() {
           <button class="mrow2" type="button" id="meFavs"><i>${ICON.heart}</i><span><b>Merkliste</b><small>${S.favs.length ? S.favs.length + ' gemerkt' : 'Herz im Sortiment tippen'}</small></span>${ICON.chevR}</button>
           <button class="mrow2" type="button" data-go="mix"><i>${ICON.save}</i><span><b>Mix Studio</b><small>${S.mixes.length ? S.mixes.map((x) => esc(x.name)).slice(0, 2).join(', ') : 'Mix vorschlagen lassen'}</small></span>${ICON.chevR}</button>
           <button class="mrow2" type="button" data-go="so-gehts"><i>${ICON.help}</i><span><b>So funktioniert’s</b><small>Anmelden, Stempel, Punkte, Challenges</small></span>${ICON.chevR}</button>
+          <button class="mrow2" type="button" data-tour><i>${ICON.flash}</i><span><b>Kurze Tour (30 s)</b><small>Die 5 wichtigsten Dinge – überspringbar</small></span>${ICON.chevR}</button>
           <button class="mrow2" type="button" data-open-loc><i>${ICON.pin}</i><span><b>Standort &amp; Infos</b><small>${esc(set.address)}</small></span>${ICON.chevR}</button></div></section>
         <details class="card me-set" id="meSet"><summary><i>${ICON.gear}</i><span><b>${REAL ? 'Einstellungen &amp; Konto' : 'Einstellungen &amp; Händler'}</b><small>${REAL ? 'App, Winterzauber, Bewegung, Abmelden, Konto löschen' : 'App, Winterzauber, Bewegung, Konto, Demo'}</small></span>${ICON.chevD}</summary>
           <h2 class="sr" id="hSet">Einstellungen</h2><div class="mlist">

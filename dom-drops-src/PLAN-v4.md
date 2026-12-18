@@ -1400,3 +1400,14 @@ Lighthouse mobil, 7 abwechselnde Läufe, Median:
   - axe 0 Verstöße (ax2, ax3, ax5, ax8, Tür).
   - Echter Konto-Durchlauf gegen Supabase bestanden.
 - **Masterplan** für Beispieldaten, Erfolgsmoment mit Konfetti und Onboarding: `PLAN-ONBOARDING.md`.
+
+## §48 Vorausgefüllte Anmeldung, SMS-Vorschau, Erfolgsmoment, Tour, Club-Karte überall gleich
+- **Vorausgefüllt:** Registrierung bekommt Beispieldaten (Name, `…@example.com`, Testnummer `+49 151 0000 …`, Passwort). Anmeldung bekommt das Konto dieses Geräts, sonst das öffentliche Probe-Mitglied (echt) bzw. das Demo-Konto. Hinweis „Beispieldaten eingetragen“ mit „Felder leeren“. Im echten Modus bleibt die Einwilligung (Alter/Speicherung) ein bewusster Haken.
+- **Probe-Mitglied** `probe@soemmerda-drinks.example`: gemeinsames, öffentliches Test-Konto. Legt sich beim ersten Login selbst an, kann nicht gelöscht werden.
+- **SMS-Schritt = Vorschau:** Supabase-Phone-Auth und Twilio sind nicht eingerichtet, es wird keine SMS verschickt. Der Schritt ist so beschriftet, der Code trägt sich selbst ein. Beim Login erst Passwort prüfen, dann SMS (falsches Passwort → sofort Fehlermeldung).
+- **Erfolgsmoment:** dieselbe Club-Karte wie unter „Ich“ (`cardFront`), Club-Nummer mit Zähl-Animation, Chips „+50 Willkommens-Coins“ und Stempelstand. Die 50 Coins sind echt gebucht (Ledger `k-welcome`, je Konto auf diesem Gerät).
+- **Tour (5 Schritte):** startet automatisch nach Registrierung **und** Login, einmal je Konto und Gerät (`S.tour`), jederzeit überspringbar, unter „Ich“ wieder aufrufbar. Letzter Schritt: FAQ, Support per E-Mail, im Laden. Ab 760 px als zentriertes Panel.
+- **Club-Tür:** Vorschau der Dashboard-Karte, drei Stempel klopfen drauf (3/6), Hauptbutton direkt darunter, Vorteile als 3 kompakte Kacheln.
+- **Registrierung:** Formular steht oben, darüber eine Live-Vorschau der eigenen Karte (Name und Initiale ändern sich beim Tippen). Die 3 Schritte stehen unter dem Formular.
+- **Fehler behoben:** FAQ ließ `#so-gehts` in der Adresse stehen. Deko-Kugel lag über der Überschrift. Ü-Punkte stießen an die Zeile darüber. Kartenrückseite sagte im echten Modus „Demo-Karte · nur lokal“.
+- **Vorschau-Beispiele** unter „Ich“, solange 0 Stempel und keine Einkäufe; ausblendbar.

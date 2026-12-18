@@ -524,7 +524,8 @@ function initRouter() {
   if (h === 'admin') openBiz(true);
   if (wantHow) setTimeout(openHow, 0);
   /* §47: „So funktioniert's“ hat einen eigenen Verlaufseintrag – Zurück schließt nur die Erklärseite und bleibt auf der Seite darunter */
-  $('#dlgHow').addEventListener('close', () => { if (history.state && history.state.how) history.back(); });
+  /* §48: die FAQ nutzt denselben Verlaufseintrag – beim Schließen wieder zurück, sonst blieb #so-gehts in der Adresse stehen */
+  ['#dlgHow', '#dlgFaq'].forEach((id) => { const d = $(id); if (d) d.addEventListener('close', () => { if (history.state && history.state.how) history.back(); }); });
   addEventListener('popstate', () => {
     if (location.hash === '#so-gehts') { if (!$('#dlgHow').open) openHow(); return; }
     const r = parseHash();
