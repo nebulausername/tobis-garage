@@ -2222,3 +2222,30 @@ html.gate-on #app *, html.gate-on #app *::before, html.gate-on #app *::after { a
 @keyframes prShake { 20% { transform: translateX(-6px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
 @media (max-width: 379px) { .pr-feat em { padding: 6px 8px; } .pr-feat-xl b { font-size: var(--fs-18); } .pr-list li { grid-template-columns: 22px minmax(0, 1fr) auto; } .pr-list li small { display: none; } }
 @media (prefers-reduced-motion: reduce) { .pr-feat::after, .pr-feat-ic, .pr-more[open] .pr-form, .pr-box.ok, .pr-shake { animation: none; } }
+
+/* ==========================================================================
+   EINFÜHRUNGSBONUS · Zähler in der Tür, Gründer-Abzeichen im Konto
+   ========================================================================== */
+.gt-intro-slot:empty { display: none; }
+.gt-intro { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "k k" "m m" "d d"; gap: 6px 10px; margin: 10px 0 0; padding: 11px 13px 12px; border-radius: var(--r-m); color: var(--white); overflow: hidden; isolation: isolate;
+  background: radial-gradient(120% 160% at 100% 0%, color-mix(in srgb, var(--cherry) 85%, transparent), transparent 60%), linear-gradient(120deg, var(--ink), var(--purple-d));
+  box-shadow: 0 10px 24px -14px color-mix(in srgb, var(--cherry) 80%, transparent); animation: prPop var(--d-m) var(--spring) both; }
+.gt-intro::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(100deg, transparent 35%, color-mix(in srgb, var(--white) 18%, transparent) 50%, transparent 65%); transform: translateX(-120%); animation: prSheen 4.2s var(--ease) 1.4s infinite; }
+.gt-intro-k { grid-area: k; font-size: var(--fs-12); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--yellow); }
+.gt-intro-m { grid-area: m; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-width: 0; }
+.gt-intro-m b { font-family: var(--f-d); font-weight: 400; font-size: var(--fs-22); letter-spacing: .02em; line-height: 1; }
+.gt-intro-m em { flex: none; font-style: normal; font-size: var(--fs-12); font-weight: 800; padding: 4px 9px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--white) 16%, transparent); }
+.gt-intro.hot .gt-intro-m em { background: var(--yellow); color: var(--ink); animation: giHot 1.4s var(--ease) infinite; }
+.gt-intro-d { grid-area: d; display: flex; gap: 5px; }
+.gt-intro-d i { flex: 1; height: 7px; border-radius: 99px; background: var(--yellow); box-shadow: 0 0 8px color-mix(in srgb, var(--yellow) 70%, transparent); animation: giDot .5s var(--ease-out) calc(var(--i) * 45ms + .2s) both; }
+.gt-intro-d i.x { background: color-mix(in srgb, var(--white) 22%, transparent); box-shadow: none; }
+.gt-intro.gone { grid-template-areas: "d d" "m m"; background: var(--cream-2); color: var(--ink-2); box-shadow: none; }
+.gt-intro.gone::after { display: none; }
+.gt-intro.gone > span:last-child { grid-area: m; display: grid; gap: 2px; font-size: var(--fs-12); }
+.gt-intro.gone b { font-size: var(--fs-14); color: var(--ink); }
+.gt-intro.gone .gt-intro-d i.x { background: var(--line-d); }
+@keyframes giDot { from { transform: scaleX(0); opacity: 0; } }
+@keyframes giHot { 50% { transform: scale(1.06); } }
+.me-founder { display: inline-flex; align-items: center; gap: 5px; margin-left: 6px; padding: 3px 9px 3px 7px; border-radius: var(--r-pill); font-size: var(--fs-12); font-weight: 800; vertical-align: middle; color: var(--ink); background: linear-gradient(135deg, var(--yellow), color-mix(in srgb, var(--yellow) 55%, var(--white))); box-shadow: 0 2px 10px -4px color-mix(in srgb, var(--yellow) 90%, transparent); }
+.me-founder svg { width: 14px; height: 14px; }
+@media (prefers-reduced-motion: reduce) { .gt-intro, .gt-intro::after, .gt-intro-d i, .gt-intro.hot .gt-intro-m em { animation: none; } }

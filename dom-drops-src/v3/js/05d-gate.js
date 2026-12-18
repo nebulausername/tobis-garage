@@ -79,12 +79,13 @@ function sdAdopt(m, uid) {
   const id = 'sb-' + uid.slice(0, 12), cid = 'c-' + id, card = String(m.card || '').replace(/^(\d{4})(\d{4})$/, '$1 $2'), nm = String(m.name || 'Club-Mitglied').slice(0, 60);
   let u = S.users.find((x) => x.id === id);
   if (!u) { u = { id, sb: true, createdAt: Date.now() }; S.users.push(u); }
-  Object.assign(u, { name: nm, email: m.email || '', phone: m.phone ? '+' + String(m.phone).replace(/^\+/, '') : '', card, promos: Array.isArray(m.promos) ? m.promos : (u.promos || []), admin: !!m.admin });
+  Object.assign(u, { name: nm, email: m.email || '', phone: m.phone ? '+' + String(m.phone).replace(/^\+/, '') : '', card, promos: Array.isArray(m.promos) ? m.promos : (u.promos || []), admin: !!m.admin, intro: m.intro || null });
   const c = S.cust.find((x) => x.id === cid);
   if (c) Object.assign(c, { name: first(nm) || nm, no: card });
   else S.cust.push({ id: cid, name: first(nm) || nm, no: card, stamps: 0, joined: 0, favs: [], rewards: 0, log: [] });
   if (S.me !== cid) { S.me = cid; S.kk = { init: true }; kkInit(S); S.wk = { init: true }; wkInit(S); invalidateCust(); }
   if (m.bonus && !S.kk.led.some((e) => e.id === 'k-sb-welcome')) S.kk.led.push({ id: 'k-sb-welcome', t: Date.now(), p: 100, why: 'Startbonus Handynummer', k: 'bonus', ref: null });
+  Intro.mirror(m);
   S.session = id; if (Array.isArray(m.promos)) Promo.mirror(m.promos, false); commit('user', 'club');
 }
 
@@ -126,6 +127,7 @@ const Gate = (() => {
       if (msg) setTimeout(() => { const el = mode === 'login' ? errL() : errR(); el.textContent = msg; el.classList.toggle('ok', msg[0] === '✓'); }, 60);
       if (mode === 'login') checkGoogle();
       Promo.paintGate(); Promo.featured().then(() => Promo.paintGate());
+      Intro.paint(); Intro.load().then(Intro.paint);
     };
     const run = () => { if (lateReady()) go(); else { lateCss(); lateLoad().then(go, go); } };
     (window.__splAfter || ((f) => f()))(run);
@@ -167,8 +169,10 @@ const Gate = (() => {
     let r, m;
     try { r = await SBC.rpc('sd_claim_phone_bonus'); m = await SBC.rpc('sd_me'); }
     catch (e) { show('reg', 'Dein Bonus konnte gerade nicht gebucht werden: ' + nice(e) + ' Lade die Seite neu – er geht nicht verloren.'); return; }
+    intro = r && r.granted && r.intro ? { coins: r.intro, slot: r.intro_slot, slots: r.intro_slots } : null;
     settle(m, r && r.granted ? 100 : 0, r && r.reason);
   }
+  let intro = null;
   /* Promocode aus der Tür (vorgemerkt) jetzt einlösen – Nummer ist bestätigt */
   async function settle(m, pts, why) {
     let pr = null;
@@ -178,11 +182,11 @@ const Gate = (() => {
   function finish(m, pts, why, pr) {
     const uid = SBC.session.uid, fresh = dlg().open;
     sdAdopt(m, uid); okFlag(uid); lock(false); appLock(false);
-    const pok = pr && pr.ok ? pr : null;
-    if (pts || pok) S.kk.pop = (S.kk.pop || 0) + pts + (pok ? pok.coins : 0);
+    const pok = pr && pr.ok ? pr : null, ib = pts ? intro : null; intro = null;
+    if (pts || pok) S.kk.pop = (S.kk.pop || 0) + pts + (ib ? ib.coins : 0) + (pok ? pok.coins : 0);
     if (!fresh) { renderKKNav(); if (back) toast('Willkommen zurück' + (first(m.name) && first(m.name) !== 'Club-Mitglied' ? ', ' + first(m.name) : '') + '!', 'star'); back = false; return; }
     const card = String(m.card || '').replace(/^(\d{4})(\d{4})$/, '$1 $2'), nm = first(m.name) === 'Club-Mitglied' ? '' : first(m.name);
-    if (pts) celebrate('kk100', $('#gtOtp') || $('#gtGoogle'), dest(), nm, { card, bal: m.balance, promo: pok });
+    if (pts) celebrate('kk100', $('#gtOtp') || $('#gtGoogle'), dest(), nm, { card, bal: m.balance, promo: pok, intro: ib });
     else celebrate(why === 'phone_used' ? 'kkUsed' : 'login', $('#gtGoogle'), dest(), nm, { card, bal: m.balance });
     if (!pts && pok) setTimeout(() => toast('+' + pok.coins + ' Coins · Code ' + pok.code, 'star'), 600);
     if (pr && !pr.ok && pr.reason !== 'app_only') setTimeout(() => toast('Promocode: ' + Promo.why(pr.reason), 'info'), 900);

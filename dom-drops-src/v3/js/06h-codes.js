@@ -5,7 +5,7 @@
    Sonst: Demo auf diesem Gerät (S.promo), klar beschriftet.
    ========================================================================== */
 const Codes = (() => {
-  const st = { mode: null, why: '', data: null, loading: false, edit: null, at: 0, busy: false };
+  const st = { mode: null, why: '', data: null, loading: false, edit: null, at: 0, busy: false, intro: null, iEdit: false };
   const isPage = () => Biz.isOpen() && Biz.V.page === 'codes';
   const STATE = { ok: ['Aktiv', 'on'], inactive: ['Pausiert', 'off'], not_started: ['Geplant', 'plan'], expired: ['Abgelaufen', 'end'], used_up: ['Vergriffen', 'end'] };
   const CH = { all: 'Überall', new: 'Nur bei Anmeldung', app: 'Nur im Kundenkonto' };
@@ -28,17 +28,23 @@ const Codes = (() => {
     const who = new Set(P.red.map((x) => x.who)), auth30 = new Set(P.red.filter((x) => x.src === 'auth' && x.t > Date.now() - 30 * DAY).map((x) => x.who));
     return { codes, totals: { uses: P.red.length, coins: P.red.reduce((a, x) => a + x.coins, 0), members: who.size, new_30d: Math.max(auth30.size, Math.round(auth30.size / .58)), new_30d_code: auth30.size, days: days(P.red) } };
   }
+  /* Einführungsbonus im Demo: erfundene Plätze, nur hier, klar als Demo beschriftet */
+  function demoIntro() {
+    const P = Promo.demo();
+    if (!P.intro) { const N = ['Lena', 'Murat', 'Jonas', 'Sophie']; P.intro = { active: true, slots: 10, coins: 50, list: N.map((n, i) => ({ slot: i + 1, name: n, card: '2209' + (5600 + i * 37), coins: 50, at: Date.now() - (4 - i) * 26 * 3600e3 })) }; save(); }
+    const I = P.intro; return { active: I.active, slots: I.slots, coins: I.coins, taken: I.list.length, list: I.list };
+  }
   async function load(force) {
     if (st.loading || (!force && st.data && Date.now() - st.at < 30000)) return;
     st.loading = true; st.why = '';
     if (SBC.session) {
-      try { st.data = await SBC.rpc('sd_promo_admin'); st.mode = 'live'; }
-      catch (e) { st.mode = 'demo'; st.why = /forbidden|permission/i.test(e.message) ? 'not_admin' : 'offline'; st.data = demoData(); }
-    } else { st.mode = 'demo'; st.why = 'no_session'; st.data = demoData(); }
+      try { [st.data, st.intro] = await Promise.all([SBC.rpc('sd_promo_admin'), SBC.rpc('sd_intro_admin')]); st.mode = 'live'; }
+      catch (e) { st.mode = 'demo'; st.why = /forbidden|permission/i.test(e.message) ? 'not_admin' : 'offline'; st.data = demoData(); st.intro = demoIntro(); }
+    } else { st.mode = 'demo'; st.why = 'no_session'; st.data = demoData(); st.intro = demoIntro(); }
     st.loading = false; st.at = Date.now();
     if (isPage()) Biz.render();
   }
-  const refresh = () => { if (st.mode === 'demo') { st.data = demoData(); st.at = Date.now(); if (isPage()) Biz.render(); } else { st.at = 0; load(true); } Promo.featured(true).then(() => { Promo.paintCard(); Promo.paintGate(); }); };
+  const refresh = () => { if (st.mode === 'demo') { st.data = demoData(); st.intro = demoIntro(); st.at = Date.now(); if (isPage()) Biz.render(); } else { st.at = 0; load(true); } Promo.featured(true).then(() => { Promo.paintCard(); Promo.paintGate(); }); };
 
   /* ---------- Grafik ---------- */
   function bars(a, cls) {
@@ -66,6 +72,7 @@ const Codes = (() => {
       ${why ? `<p class="pc-note">${ICON.info}<span>${why}</span></p>` : ''}
       ${st.edit !== null ? form(codes.find((c) => c.code === st.edit) || null) : ''}
       ${feat ? hero(feat) : `<button type="button" class="pc-hero pc-hero-empty" data-pc-new>${ICON.star}<span><b>Noch kein Code hervorgehoben</b><small>Ein hervorgehobener Code erscheint als Banner in der Anmeldung und im Kundenkonto – perfekt fürs Instagram-Video.</small></span></button>`}
+      ${introHTML()}
       <div class="bk pc-kpis">
         ${kpi('tag', 'Einlösungen', num(T.uses), '+' + num(w7) + ' in 7 Tagen')}
         ${kpi('star', 'Coins ausgegeben', num(T.coins), T.uses ? 'Ø ' + Math.round(T.coins / T.uses) + ' pro Einlösung' : '')}
@@ -76,6 +83,29 @@ const Codes = (() => {
       <h3 class="bz-sec">Alle Codes</h3>
       <div class="pc-grid">${codes.map(cardHTML).join('') || '<p class="fine">Noch keine Codes. Leg oben den ersten an.</p>'}</div>
       <p class="fine">Regeln: je Code einmal pro Handynummer (bleibt auch nach Kontolöschung gesperrt), nur mit bestätigter Nummer, höchstens 10 Fehlversuche pro Stunde. Codes mit Einlösungen lassen sich nicht löschen, nur pausieren – so bleibt die Auswertung vollständig.</p>`;
+  }
+  function introHTML() {
+    const I = st.intro; if (!I) return '';
+    const left = Math.max(0, I.slots - I.taken), list = I.list || [], by = {}; list.forEach((x) => { by[x.slot] = x; });
+    const ini = (n) => esc(String(n || '?').trim().slice(0, 1).toUpperCase());
+    return `<section class="bcard pc-intro${I.active ? '' : ' off'}${left ? '' : ' full'}" aria-labelledby="hIntro">
+      <header><span class="pc-intro-ic">${ICON.crown}</span><span><h3 id="hIntro">Einführungsbonus</h3><small>Die ersten ${I.slots} mit bestätigter Nummer bekommen automatisch <b>+${I.coins} Coins</b> extra – zusätzlich zu den 100 Start-Coins.</small></span>
+        <span class="pc-intro-n"><b>${I.taken}</b>/${I.slots}<small>${!I.active ? 'pausiert' : left ? 'noch ' + left + ' frei' : 'alle vergeben'}</small></span></header>
+      <ol class="pc-slots">${Array.from({ length: Math.min(I.slots, 50) }, (_, i) => { const x = by[i + 1]; return x ? `<li class="x" style="--i:${i}" title="Platz ${i + 1}: ${esc(x.name)} · ${new Date(x.at).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}"><b>${ini(x.name)}</b><span>#${i + 1}</span></li>` : `<li style="--i:${i}"><b>${i + 1}</b><span>frei</span></li>`; }).join('')}</ol>
+      ${list.length ? `<ul class="pc-intro-l">${list.slice().reverse().slice(0, 5).map((x) => `<li><b>#${x.slot}</b><span>${esc(x.name)}${x.card ? ' · Karte ' + esc(String(x.card).slice(-4)) : ''}</span><small>${ago(x.at)}</small></li>`).join('')}</ul>` : '<p class="fine">Noch niemand – der Zähler in der Anmeldung zeigt die freien Plätze live.</p>'}
+      ${st.iEdit ? `<form id="pcIntro" class="pc-intro-f" novalidate><label><span>Plätze</span><input name="slots" type="number" min="${I.taken}" max="1000" value="${I.slots}"></label><label><span>Coins</span><input name="coins" type="number" min="1" max="1000" value="${I.coins}"></label><label class="pc-tg"><input type="checkbox" name="active"${I.active ? ' checked' : ''}><i></i>Aktiv</label><span class="pc-fa"><button class="bbtn" type="button" data-pi-cancel>Abbrechen</button><button class="bbtn pri" type="submit">${ICON.check}Speichern</button></span></form>`
+        : `<div class="pc-intro-a"><button class="bbtn" type="button" data-pi-edit>${ICON.edit}Anpassen</button><button class="bbtn" type="button" data-pi-act>${I.active ? ICON.lock + 'Pausieren' : ICON.unlock + 'Aktivieren'}</button></div>`}
+    </section>`;
+  }
+  async function introPut(slots, coins, active) {
+    if (st.mode === 'live') { const r = await SBC.rpc('sd_intro_save', { p_slots: slots, p_coins: coins, p_active: active }); if (!r || !r.ok) throw new Error('Ungültige Angaben.'); }
+    else { const I = Promo.demo().intro; I.slots = Math.max(slots, I.list.length); I.coins = coins; I.active = active; save(); }
+  }
+  async function introSubmit(f) {
+    const slots = int(f.slots.value, 0), coins = int(f.coins.value, 0), I = st.intro;
+    if (!(slots >= I.taken && slots <= 1000) || !(coins >= 1 && coins <= 1000)) { Biz.toast('Plätze ab ' + I.taken + ', Coins 1–1000.', 'alert'); return; }
+    try { await introPut(slots, coins, f.active.checked); st.iEdit = false; Biz.toast('Einführungsbonus: ' + slots + ' Plätze · +' + coins + ' Coins', 'check'); refresh(); Intro.refresh(); }
+    catch (e) { Biz.toast(e.message || 'Das hat nicht geklappt.', 'alert'); }
   }
   function hero(c) {
     const s = STATE[c.state] || STATE.ok, cap = c.max_uses ? c.uses / c.max_uses : Math.min(1, c.uses_7d / Math.max(1, ...c.days, 1) / 7);
@@ -174,6 +204,9 @@ const Codes = (() => {
   function click(c) {
     let b;
     if (c('[data-pc-new]')) { st.edit = ''; Biz.render(); setTimeout(() => { const i = $('#pcForm [name=code]'); if (i) i.focus(); }, 30); return true; }
+    if (c('[data-pi-edit]')) { st.iEdit = true; Biz.render(); return true; }
+    if (c('[data-pi-cancel]')) { st.iEdit = false; Biz.render(); return true; }
+    if (c('[data-pi-act]')) { const I = st.intro; introPut(I.slots, I.coins, !I.active).then(() => { Biz.toast('Einführungsbonus ' + (I.active ? 'pausiert.' : 'aktiv.'), 'check'); refresh(); Intro.refresh(); }, (e) => Biz.toast(e.message, 'alert')); return true; }
     if (c('[data-pc-cancel]')) { st.edit = null; Biz.render(); return true; }
     if (c('[data-pc-reload]')) { st.at = 0; st.data = null; Biz.render(); return true; }
     if ((b = c('[data-pc-edit]'))) { st.edit = b.dataset.pcEdit; Biz.render(); $('#bizBody').scrollTop = 0; return true; }
@@ -186,6 +219,7 @@ const Codes = (() => {
     return false;
   }
   async function submit(f) {
+    if (f.id === 'pcIntro') return introSubmit(f);
     if (f.id !== 'pcForm' || st.busy) return;
     const p = read(f), e = err(p), box = $('#pcErr');
     if (e) { box.textContent = e; return; }

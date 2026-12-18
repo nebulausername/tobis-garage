@@ -223,10 +223,11 @@ function celebrate(kind, fromEl, next, nm, x) {
   const r = fromEl ? fromEl.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 };
   c.style.setProperty('--cx', ((r.left + r.width / 2) / innerWidth * 100).toFixed(1) + '%'); c.style.setProperty('--cy', ((r.top + r.height / 2) / innerHeight * 100).toFixed(1) + '%');
   const name = nm || meName(), m = me();
-  const pc = x && x.promo && x.promo.coins ? x.promo : null, tot = 100 + (pc ? pc.coins : 0);
+  const pc = x && x.promo && x.promo.coins ? x.promo : null, ib = x && x.intro && x.intro.coins ? x.intro : null, tot = 100 + (pc ? pc.coins : 0) + (ib ? ib.coins : 0);
+  const kkTxt = (ib || pc ? ['100 Start-Coins aus dem Instagram-Video'].concat(ib ? ['+ ' + ib.coins + ' Einführungsbonus (Platz ' + ib.slot + ' von ' + ib.slots + ')'] : [], pc ? ['+ ' + pc.coins + ' vom Code ' + pc.code] : []).join(' ') : 'Deine Start-Coins aus dem Instagram-Video');
   const T = {
     login: ['Erfolgreich angemeldet', 'Willkommen zurück' + (name ? ', ' + name : '') + '!', 'Deine Stempelkarte steht bei ' + m.stamps + ' von ' + S.settings.stampsReq + '.', 'Zu meinem Bereich'],
-    kk100: ['Willkommen im Club' + (name ? ', ' + name : ''), '+' + tot, (pc ? '100 Start-Coins aus dem Instagram-Video + ' + pc.coins + ' vom Code ' + pc.code : 'Deine Start-Coins aus dem Instagram-Video') + ' liegen auf deiner Club-Karte' + (x && x.card ? ' Nr. ' + x.card : '') + '. ' + (tot < 300 ? 'Noch ' + (300 - tot) + ' bis zum Gratis-Drink – sammeln geht an der Theke.' : 'Reicht schon für den Gratis-Drink!'), 'Rein in den Club'],
+    kk100: [(ib ? 'Gründer #' + ib.slot + ' · ' : '') + 'Willkommen im Club' + (name ? ', ' + name : ''), '+' + tot, kkTxt + ' liegen auf deiner Club-Karte' + (x && x.card ? ' Nr. ' + x.card : '') + '. ' + (tot < 300 ? 'Noch ' + (300 - tot) + ' bis zum Gratis-Drink – sammeln geht an der Theke.' : 'Reicht schon für den Gratis-Drink!'), 'Rein in den Club'],
     kkUsed: ['Nummer bestätigt', 'Drin' + (name ? ', ' + name : '') + '!', 'Für diese Nummer gab’s den Startbonus schon einmal. Coins sammelst du ab jetzt beim Einkauf im Laden.', 'Rein in den Club'],
     reg: ['Club-Karte erstellt', 'Willkommen, Krieger' + (name ? ' ' + name : '') + '!', 'Deine Karte liegt unter „Ich“. Zeig sie an der Theke – ab dem 1. Stempel gehen die Challenges auf.', 'Zu meiner Karte']
   }[kind];

@@ -881,7 +881,7 @@ const Biz = (() => {
       if (f.id === 'bzPForm') return saveProd(f);
       if (f.id === 'bzAdd') return addProd(f);
       if (f.id === 'bzSet') return saveSettings(f);
-      if (f.id === 'pcForm') return Codes.submit(f);
+      if (f.id === 'pcForm' || f.id === 'pcIntro') return Codes.submit(f);
       BizX.submit(f);
     });
     D.addEventListener('input', (e) => {
