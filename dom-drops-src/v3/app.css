@@ -388,8 +388,11 @@ html:is(.rm, .q-rm) .hs-ring .on { animation: none; }
 
 
 
-.me-grid { display: grid; gap: 14px; }
-@media (min-width: 900px) { .me-grid { grid-template-columns: 1.1fr 1fr; align-items: start; } }
+/* §51: minmax(0, …) + min-width:0 – sonst drückt die breiteste Karte (große Systemschrift, 320er-Handys) die Spalte über den Rand */
+.me-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.me-grid > *, .me-grid > * > * { min-width: 0; }
+.me-grid > div { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .me-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; } }
 .card { background: var(--white); border-radius: var(--r-card); padding: 16px; border: 1.5px solid var(--line); box-shadow: var(--sh-card); }
 .card > h2 { display: flex; justify-content: space-between; align-items: center; font-size: .74rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
 .tk { position: relative; border-radius: var(--r-card); overflow: hidden; background: var(--ink); color: var(--cream); }

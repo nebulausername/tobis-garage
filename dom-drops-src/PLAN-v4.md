@@ -1421,3 +1421,14 @@ Gefunden per Trace (4× CPU-Drosselung): Die App wurde hinter der geschlossenen 
 - Tür-Hintergrund: `filter: blur(60px)` auf drei animierten 60-vmax-Kugeln entfernt (Radialverlauf ist schon weich).
 - Messskript (`perf.js`, Median 5 Läufe, Pixel-Viewport, 4× CPU): Blockierzeit 668 → 173 ms, LCP 1372 → 672 ms, längste Aufgabe 397 → 152 ms. `init` 253 → 92 ms.
 - Lighthouse (7 Läufe im Wechsel, Median, Club-Tür-Startseite): Performance 67 → 81, LCP 5103 → 4502 ms, TBT 522 → 235 ms, Speed Index 1872 → 1670 ms, CLS 0 → 0. SEO 63 bleibt absichtlich (`noindex` für die Demo).
+
+## §50 Registrierung bei schlechtem Netz + Erfolgsmoment mit mehr Wow
+- Anlass: Handy-Screenshot „Keine Verbindung“ beim Anlegen. Geprüft: Supabase gesund, CORS ok, CSP erlaubt den Host, kein Konto angelegt → die Anfrage kam nie an (Netz-Aussetzer oder Blocker am Gerät; nicht sicher feststellbar). Nachbau mit exakter CSP lokal: funktioniert.
+- `SB.raw`: 15 s Zeitlimit, bei Netzfehler 2 Wiederholungen (0,7 s / 1,8 s), danach klare Meldung (offline vs. Server nicht erreichbar, mit Tipps: mobile Daten, Werbeblocker / Privates DNS).
+- Wiederholtes Tippen: SMS-Schritt wird übersprungen, wenn dieselbe Nummer vor < 10 min bestätigt wurde; ist das Konto nach einer Wiederholung schon da, wird angemeldet statt Fehler.
+- Test `net.js` (Abbruch per Route): alle Versuche weg → Meldung nach 3 Versuchen (5,0 s); erneut tippen → ohne SMS, 1 Anfrage, ok; nur 1. Versuch weg → automatisch ok mit 2 Versuchen.
+- Erfolgsmoment: drehender Strahlenkranz, 12 Coins fliegen von der Karte in den Chip und zählen auf +50 (nur neu), Karte kippt mit Finger/Maus, Auto-Weiter sichtbar als Balken im Knopf (neu 9 s, Login 5,2 s; Berührung hält an), kompakt bis 640 px Höhe (gemessen: kein Scrollen bei 360×640).
+
+## §51 Ich-Dashboard: Überlauf + Onboarding-Ende zeigt die Hilfe
+- Bug (Screenshot): „Ich“ rechts abgeschnitten. Ursache: `.me-grid` und ihre Spalten nutzten `1fr`/auto ohne `minmax(0, …)` → breitester Inhalt drückt über den Rand (gemessen +1 px bei 412 px, +27 px bei 130 % Schrift, +90 px bei 320 px). Fix: `minmax(0, 1fr)` + `min-width: 0`. Danach 0 px Überlauf auf allen 5 Seiten bei 320/100 %, 360/115 %, 412/100 %, 412/130 %.
+- Onboarding Schritt 5: Weg „Ich → Hilfe & Support“ als Pfad, Knopf „Zeig mir wo“ → springt zu „Ich“, Hilfe-Karte leuchtet, gelbe Sprechblase erklärt, Nav-„Ich“ hüpft; „Alles klar“ oder 12 s schließt. Überspringen zeigt einen Hinweis mit „Zeigen“.

@@ -21,11 +21,20 @@ const SB = (() => {
   async function raw(path, opt = {}) {
     const h = { apikey: SB_KEY, 'Content-Type': 'application/json' };
     h.Authorization = 'Bearer ' + (opt.anon ? SB_KEY : (await token()) || SB_KEY);
-    let res;
-    try { res = await fetch(SB_URL + path, { method: opt.method || 'GET', headers: h, body: opt.body === undefined ? undefined : JSON.stringify(opt.body) }); }
-    catch (e) { const er = new Error(nice('network')); er.net = true; throw er; }
+    /* §50: mobiles Netz wackelt – Zeitlimit 15 s und bis zu 2 Wiederholungen bei Netzfehlern, danach klare Diagnose */
+    let res, tries = 0;
+    for (;;) {
+      const ac = typeof AbortController === 'function' ? new AbortController() : null, to = ac ? setTimeout(() => ac.abort(), 15000) : 0;
+      try { res = await fetch(SB_URL + path, { method: opt.method || 'GET', headers: h, body: opt.body === undefined ? undefined : JSON.stringify(opt.body), signal: ac ? ac.signal : undefined }); clearTimeout(to); break; }
+      catch (e) {
+        clearTimeout(to);
+        if (tries < 2 && navigator.onLine !== false) { tries++; await new Promise((r) => setTimeout(r, tries === 1 ? 700 : 1800)); continue; }
+        const er = new Error(navigator.onLine === false ? 'Du bist offline. Verbinde dich mit WLAN oder mobilen Daten und tipp nochmal.' : 'Der Club-Server ist gerade nicht erreichbar. Tipp nochmal – hilft das nicht: mobile Daten statt WLAN probieren oder Werbeblocker / „Privates DNS“ kurz ausschalten.');
+        er.net = true; throw er;
+      }
+    }
     const txt = await res.text(); let data = null; try { data = txt ? JSON.parse(txt) : null; } catch (e) { data = txt; }
-    if (!res.ok) { const er = new Error(nice(String((data && (data.msg || data.message || data.error_description || data.error_code || data.error)) || res.statusText))); er.status = res.status; throw er; }
+    if (!res.ok) { const er = new Error(nice(String((data && (data.msg || data.message || data.error_description || data.error_code || data.error)) || res.statusText))); er.status = res.status; er.retried = tries > 0; throw er; }
     return data;
   }
   const keep = (d) => { if (d && d.access_token) save({ access_token: d.access_token, refresh_token: d.refresh_token, expires_at: d.expires_at || Math.floor(Date.now() / 1000) + (d.expires_in || 3600), user: { id: d.user.id, email: d.user.email, name: (d.user.user_metadata || {}).full_name || '' } }); return d; };

@@ -44,8 +44,12 @@ function pfClear(fid) {
 
 /* ---------- SMS-Schritt (Vorschau) ---------- */
 const maskTel = (t) => { const d = String(t || '').replace(/\D/g, ''); return d.length < 6 ? '+49 ••• •••• ••' : '+' + d.slice(0, 2) + ' ••• •••• ' + d.slice(-2); };
+/* §50: bestätigte Nummer 10 min merken – nach einem Netzfehler muss niemand den Code nochmal abwarten */
+let smsOk = null;
 function smsStep(tel) {
-  return new Promise((res) => {
+  if (smsOk && smsOk.tel === String(tel || '') && Date.now() - smsOk.t < 600000) return Promise.resolve(true);
+  return new Promise((res0) => {
+    const res = (v) => { if (v) smsOk = { tel: String(tel || ''), t: Date.now() }; res0(v); };
     const shell = $('#authShell'); let el = $('#smsStep');
     if (!el) {
       shell.insertAdjacentHTML('beforeend', `<section class="sms" id="smsStep" role="dialog" aria-modal="false" aria-labelledby="smsH" hidden>
@@ -96,7 +100,27 @@ function celeExtras(kind) {
     if (RM()) out.textContent = no.slice(0, 4) + ' ' + no.slice(4);
     else { let k = 0; const t0 = performance.now(); const f = (now) => { k = Math.min(1, (now - t0 - 900) / 900); const s = no.split('').map((d, i) => (k >= (i + 1) / no.length ? d : String(Math.floor(Math.random() * 10)))).join(''); out.textContent = s.slice(0, 4) + ' ' + s.slice(4); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
   }
-  if (chips) chips.innerHTML = (kind === 'reg' ? `<span class="cc-chip y">+50 Willkommens-Coins</span>` : `<span class="cc-chip">${kkBal()} Coins</span>`) + `<span class="cc-chip">${m ? m.stamps : 0}/${S.settings.stampsReq} Stempel</span>`;
+  if (chips) chips.innerHTML = (kind === 'reg' ? `<span class="cc-chip y" id="ccCoins"><i class="cc-coin" aria-hidden="true"></i><span>+<b data-v="0">${RM() ? 50 : 0}</b></span>Willkommens-Coins</span>` : `<span class="cc-chip"><i class="cc-coin" aria-hidden="true"></i>${kkBal()} Coins</span>`) + `<span class="cc-chip">${m ? m.stamps : 0}/${S.settings.stampsReq} Stempel</span>`;
+  celeTilt(c);
+  if (kind === 'reg' && !RM()) setTimeout(() => coinBurst(c), 2350);
+}
+/* §50: 12 Coins fliegen von der Karte in den Chip, dann zählt er auf +50 */
+function coinBurst(c) {
+  if (c.hidden) return;
+  const card = $('#celeCard', c), chip = $('#ccCoins', c); if (!card || !chip) return;
+  const a = card.getBoundingClientRect(), b = chip.getBoundingClientRect(), x0 = a.left + a.width / 2, y0 = a.top + a.height / 2, dx = b.left + 22 - x0, dy = b.top + b.height / 2 - y0;
+  const box = document.createElement('div'); box.className = 'cc-burst'; box.setAttribute('aria-hidden', 'true');
+  box.innerHTML = Array.from({ length: 12 }, (_, i) => { const ang = (i / 12) * Math.PI * 2, r = 70 + (i % 3) * 26; return `<i style="left:${x0}px;top:${y0}px;--sx:${Math.round(Math.cos(ang) * r)}px;--sy:${Math.round(Math.sin(ang) * r * .7)}px;--dx:${Math.round(dx)}px;--dy:${Math.round(dy)}px;--d:${i * 45}ms"></i>`; }).join('');
+  c.appendChild(box); buzz([10, 40, 10, 40, 16]);
+  setTimeout(() => { chip.classList.add('hit'); countUp($('b', chip), 50); }, 900);
+  setTimeout(() => box.remove(), 2200);
+}
+/* Karte kippt mit Finger/Maus – wie die Karte unter „Ich“ */
+function celeTilt(c) {
+  if (c.dataset.tilt || RM()) return; c.dataset.tilt = '1';
+  c.addEventListener('pointermove', (e) => { const mc = $('#celeCard .mcard', c); if (!mc) return; const r = mc.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    mc.style.setProperty('--ry', (Math.max(-.6, Math.min(.6, x)) * 22).toFixed(1) + 'deg'); mc.style.setProperty('--rx', (Math.max(-.6, Math.min(.6, -y)) * 18).toFixed(1) + 'deg'); mc.style.setProperty('--gx', ((x + .5) * 100).toFixed(0) + '%'); mc.style.setProperty('--gy', ((y + .5) * 100).toFixed(0) + '%'); }, { passive: true });
+  c.addEventListener('pointerleave', () => { const mc = $('#celeCard .mcard', c); if (mc) { mc.style.setProperty('--rx', '0deg'); mc.style.setProperty('--ry', '0deg'); } });
 }
 
 /* ---------- Onboarding: 5 Schritte, jederzeit überspringbar ---------- */
@@ -105,7 +129,7 @@ const TOUR = [
   ['stamp', '6 Stempel = Gratis-Snack', 'Ab Mindesteinkauf gibt’s 1 Stempel. Volle Karte? Snack aufs Haus.', 'Tipp die Felder'],
   ['coin', 'Coins & Prämien', 'Jeder Einkauf bringt Coins. Tausch sie unter „Ich“ gegen Prämien.', 'Schau zu'],
   ['wall', 'Wand & Challenges', 'Sammle Punkte, steig in den Ligen auf und hol dir deinen Platz an der Wand.', 'Schau zu'],
-  ['done', 'Du bist startklar!', 'Bei weiteren Fragen: lies die FAQ, schreib unserem Support per E-Mail oder frag uns direkt im Laden.', '']
+  ['done', 'Du bist startklar!', 'Fragen oder ein Anliegen? Du findest alles jederzeit unter „Ich“ → Hilfe & Support: FAQ, Support per E-Mail oder direkt im Laden.', '']
 ];
 let tourI = 0;
 function tourArt(k) {
@@ -114,7 +138,7 @@ function tourArt(k) {
   if (k === 'stamp') return `<div class="tv-st" role="group" aria-label="Stempelkarte zum Ausprobieren">${Array.from({ length: 6 }, (_, i) => `<button type="button" data-tv-st="${i}" aria-label="Stempel ${i + 1}" aria-pressed="false"><span>${IC_STAMP}</span></button>`).join('')}<div class="tv-snack" aria-hidden="true">🍿</div></div>`;
   if (k === 'coin') return `<div class="tv-coin" aria-hidden="true">${Array.from({ length: 7 }, (_, i) => `<i style="--i:${i};--x:${(i * 37) % 100 - 50}px"></i>`).join('')}<div class="tv-can"><b id="tvCnt">0</b><small>Coins</small></div></div>`;
   if (k === 'wall') return `<div class="tv-wall" aria-hidden="true">${['Starter', 'Bronze', 'Silber', 'Gold', 'Legende'].map((l, i) => `<span style="--i:${i}">${l}</span>`).join('')}<i class="tv-me"></i></div>`;
-  return `<div class="tv-end"><button type="button" class="tv-t" data-tv-go="faq"><i>${ICON.help || ''}</i><b>FAQ lesen</b><small>Alle Antworten</small></button><button type="button" class="tv-t" data-tv-go="mail"><i>${ICON.mail || ''}</i><b>Support</b><small>Per E-Mail</small></button><button type="button" class="tv-t" data-tv-go="loc"><i>${ICON.store || ''}</i><b>Im Laden</b><small>Frag uns direkt</small></button></div>`;
+  return `<p class="tv-path" aria-hidden="true"><span>${ICON.user}Ich</span><em>${ICON.chevR}</em><span class="on">${ICON.help}Hilfe &amp; Support</span></p><div class="tv-end"><button type="button" class="tv-t" data-tv-go="faq"><i>${ICON.help || ''}</i><b>FAQ lesen</b><small>Alle Antworten</small></button><button type="button" class="tv-t" data-tv-go="mail"><i>${ICON.mail || ''}</i><b>Support</b><small>Per E-Mail</small></button><button type="button" class="tv-t" data-tv-go="loc"><i>${ICON.store || ''}</i><b>Im Laden</b><small>Frag uns direkt</small></button></div>`;
 }
 function tourRender(dir) {
   const d = $('#dlgTour'), s = TOUR[tourI], last = tourI === TOUR.length - 1;
@@ -123,7 +147,7 @@ function tourRender(dir) {
   const b = $('.tour-body', d);
   b.innerHTML = `<div class="tour-st ${dir > 0 ? 'fw' : dir < 0 ? 'bw' : ''}"><div class="tour-art t-${s[0]}">${tourArt(s[0])}</div>${s[3] ? `<span class="tour-hint">${s[3]}</span>` : ''}<h2 class="tour-h" id="tourH">${s[1]}</h2><p class="tour-p">${s[2]}</p></div>`;
   $('[data-tour-prev]', d).hidden = tourI === 0;
-  $('[data-tour-next] span', d).textContent = last ? 'Los geht’s' : 'Weiter';
+  $('[data-tour-next] span', d).textContent = last ? 'Zeig mir wo' : 'Weiter';
   $('[data-tour-skip]', d).hidden = last;
   if (s[0] === 'coin') { const c = $('#tvCnt'); if (c) countUp(c, kkBal() || 50); }
   if (s[0] === 'stamp' && !RM()) $$('[data-tv-st]', d).forEach((x, i) => { if (i < 2) setTimeout(() => tvStamp(x, true), 500 + i * 260); });
@@ -142,8 +166,8 @@ function tourOpen0() {
     d.addEventListener('close', () => { S.tour = 1; save(); });
     d.addEventListener('click', (e) => {
       const t = e.target;
-      if (t.closest('[data-tour-skip]')) { closeDlg(d); return; }
-      if (t.closest('[data-tour-next]')) { if (tourI >= TOUR.length - 1) closeDlg(d); else { tourI++; tourRender(1); } return; }
+      if (t.closest('[data-tour-skip]')) { closeDlg(d); setTimeout(() => toast('FAQ & Support findest du jederzeit unter „Ich“.', 'help', { label: 'Zeigen', fn: helpSpot }), RM() ? 0 : 320); return; }
+      if (t.closest('[data-tour-next]')) { if (tourI >= TOUR.length - 1) { closeDlg(d); setTimeout(helpSpot, RM() ? 0 : 280); } else { tourI++; tourRender(1); } return; }
       if (t.closest('[data-tour-prev]')) { if (tourI > 0) { tourI--; tourRender(-1); } return; }
       const f = t.closest('[data-tv-flip]'); if (f) { f.classList.toggle('flip'); return; }
       const st = t.closest('[data-tv-st]'); if (st) { tvStamp(st, !st.classList.contains('on')); return; }
@@ -155,6 +179,25 @@ function tourOpen0() {
   }
   tourI = 0; tourRender(0); openDlg(d);
   setTimeout(() => { const n = $('[data-tour-next]', d); if (n) n.focus({ preventScroll: true }); }, 60);
+}
+/* §51: Ende des Onboardings – zeigt, WO FAQ & Support in der App sitzen: Seite „Ich“, Hilfe-Karte leuchtet, Sprechblase erklärt */
+let spotT = 0;
+function helpSpotOff() {
+  clearTimeout(spotT); $$('.spot-tip').forEach((x) => x.remove()); $$('.spot').forEach((x) => x.classList.remove('spot')); $$('.spot-nav').forEach((x) => x.classList.remove('spot-nav'));
+}
+function helpSpot() {
+  helpSpotOff();
+  const show = () => {
+    const pg = Pager.page(4), c = pg && $('.me-sup', pg); if (!c) return;
+    const top = c.getBoundingClientRect().top - pg.getBoundingClientRect().top + pg.scrollTop - 150;
+    pg.scrollTo({ top: Math.max(0, top), behavior: RM() ? 'auto' : 'smooth' });
+    const tip = document.createElement('div'); tip.className = 'spot-tip'; tip.setAttribute('role', 'status');
+    tip.innerHTML = `<span class="spot-k">${ICON.help}Hier ist deine Hilfe</span><b>Fragen? Anliegen?</b><span>FAQ, Support per E-Mail und Laden-Infos – immer hier unter „Ich“.</span><button type="button" class="btn btn-sm" data-spot-ok>Alles klar</button>`;
+    c.before(tip); c.classList.add('spot'); const n = $('.nav-it[data-nav="4"]'); if (n) n.classList.add('spot-nav');
+    $('[data-spot-ok]', tip).addEventListener('click', helpSpotOff);
+    buzz([8, 30, 8]); spotT = setTimeout(helpSpotOff, 12000);
+  };
+  if (Pager.cur() !== 4) { Pager.go(4); setTimeout(show, RM() ? 60 : 720); } else show();
 }
 /* nach der ersten Registrierung automatisch, sonst über „Kurze Tour“ */
 function tourAuto() { if (!S.tour) setTimeout(tourOpen, RM() ? 0 : 420); }

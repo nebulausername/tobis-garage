@@ -157,8 +157,17 @@ async function doReg(e) {
   if (!(await smsStep(tel))) return;
   if (REAL) {
     busyBtn(b, true);
-    try { await SB.signUp(mail, pw, { full_name: name, app: 'soemmerda', tel: tel || null, age16: true, consent_at: new Date().toISOString() }); await clubSync(); }
-    catch (er) { busyBtn(b, false); return fail(err, b, er.message, /E-Mail/.test(er.message) ? $('#rgMail') : /Passwort/.test(er.message) ? $('#rgPw') : null); }
+    try {
+      if (SB.on && SB.user.email === mail) { /* Konto steht schon (nur das Profil-Laden war gescheitert) */ }
+      else try { await SB.signUp(mail, pw, { full_name: name, app: 'soemmerda', tel: tel || null, age16: true, consent_at: new Date().toISOString() }); }
+      catch (er) {
+        /* §50: kam die erste Anfrage doch an (Antwort ging im Netz verloren), meldet die Wiederholung „gibt es schon“ – dann einfach anmelden */
+        if (!(er.retried && /schon ein Konto/.test(er.message))) throw er;
+        await SB.signIn(mail, pw);
+      }
+      await clubSync();
+    }
+    catch (er) { busyBtn(b, false); return fail(err, b, er.message, er.net ? null : /E-Mail/.test(er.message) ? $('#rgMail') : /Passwort/.test(er.message) ? $('#rgPw') : null); }
     busyBtn(b, false); $('#rgPw').value = ''; e.target.reset(); pwMeter();
     if (!isSbSession()) return fail(err, b, 'Konto angelegt, aber das Profil lädt gerade nicht. Melde dich gleich an.', null);
     devRemember(mail, name, exReg && pw === exReg.pw ? pw : '', tel); exReg = null;
@@ -233,11 +242,15 @@ function celebrate(kind, fromEl, next, nm) {
   setTimeout(() => confetti($('#celeFx')), RM() ? 0 : 950);
   setTimeout(() => { if (!c.hidden) $('#celeGo').focus({ preventScroll: true }); }, RM() ? 50 : 1500);
   celeDone = () => {
-    clearTimeout(celeT); celeDone = null;
+    clearTimeout(celeT); celeDone = null; c.classList.remove('auto');
     setTimeout(() => { c.classList.remove('on'); c.hidden = true; document.body.appendChild(c); }, 40);
     const cb0 = next || afterAuth || (() => Pager.go(4)); afterAuth = null;
     const cb = kind === 'reg' || kind === 'login' ? () => { cb0(); tourAuto(); } : cb0; /* §48: Tour automatisch – einmal je Konto und Gerät, egal ob neu oder Mitglied */
     closeDlg($('#dlgAuth')); Liq.stop(); setTimeout(cb, 260);
   };
-  celeT = setTimeout(() => celeDone && celeDone(), RM() ? 2600 : 4100);
+  /* §50: Auto-Weiter sichtbar als Balken im Button; neu im Club bekommt mehr Zeit zum Staunen, Berühren hält an */
+  const auto = RM() ? 4000 : kind === 'reg' ? 9000 : 5200;
+  c.style.setProperty('--auto', auto + 'ms'); c.classList.remove('auto'); void c.offsetWidth; c.classList.add('auto');
+  c.onpointerdown = (e) => { if (e.target.closest('#celeGo')) return; clearTimeout(celeT); c.classList.remove('auto'); };
+  celeT = setTimeout(() => celeDone && celeDone(), auto);
 }
