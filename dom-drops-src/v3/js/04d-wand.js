@@ -251,7 +251,7 @@ function wkSpot(L) {
   const { c, s, pc } = x, R = 2 * Math.PI * 30, v = s === 'gesperrt' ? pc : 100;
   const eb = { frei: 'Deine nächste Mutprobe · bereit', lost: 'Deine nächste Mutprobe · Revanche', req: 'Angefragt · der Laden meldet sich', gesperrt: 'Deine nächste Mutprobe · ' + pc + ' % freigeschaltet' }[s];
   return `<section class="wk-spot s-${s}" style="--c:${c.c}" aria-label="Deine nächste Mutprobe"><span class="wk-spr"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="30" fill="none" stroke="rgba(255,248,236,.16)" stroke-width="6"/><circle class="wk-ring" cx="36" cy="36" r="30" fill="none" stroke="${c.c}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(R * v / 100).toFixed(1)} ${R.toFixed(1)}" transform="rotate(-90 36 36)"/></svg><span class="wk-e" aria-hidden="true">${c.e}</span></span>
-    <div><small>${eb}</small><b class="d">${esc(c.n)}</b><span class="wk-k">${esc(c.k)}</span><span>${ICON.gift}${esc(c.prize)}</span>${s === 'gesperrt' ? `<span class="wk-fast">${ICON.flash}Am schnellsten: ${esc(wkFast(x.u))}</span>` : ''}</div>
+    <div><small>${eb.replace(' · ', ' <em class="wk-sb">') + (eb.includes(' · ') ? '</em>' : '')}</small><b class="d">${esc(c.n)}</b><span class="wk-k">${esc(c.k)}</span><span>${ICON.gift}${esc(c.prize)}</span>${s === 'gesperrt' ? `<span class="wk-fast">${ICON.flash}Am schnellsten: ${esc(wkFast(x.u))}</span>` : ''}</div>
     <button type="button" class="btn btn-sm ${s === 'frei' || s === 'lost' ? 'btn-y' : 'btn-g'}" data-chopen="${c.id}">${s === 'gesperrt' ? ICON.lock + 'So schaltest du sie frei' : s === 'req' ? ICON.info + 'Details' : ICON.flame + 'Antreten'}</button></section>`;
 }
 function renderChallenges() {

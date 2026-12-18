@@ -1252,3 +1252,22 @@ Lighthouse mobil, 7 abwechselnde Läufe, Median:
 **Gemessen**
 - selfTest 146/146; flow, biz, early, mix, latechk, Filter-Test, Lernseiten-Test und Quiz-Test ohne Fehler; undef nur die bekannte Liste.
 - axe 0 Verstöße (qa/a11y, ax2 bis ax6).
+
+## 43. Feinschliff: Animation, UI, Leerlauf-Performance
+
+- Nav-Mitte „Wand“: statt der Münze mit Coins-Stand jetzt ein goldenes Wappen mit Stern. Das Abzeichen zeigt deine Punkte. Steigen die Punkte, hüpft das Wappen, das Abzeichen pulsiert und „+N“ mit Flamme fliegt hoch. Coins zeigen beim Einkauf weiter „+N“ mit Münze.
+- Prämien, die noch nicht erreichbar sind, zeigen den Abstand: „300 · noch 13“.
+- Spotlight: „bereit“ bzw. „Revanche“ ist jetzt ein Etikett und bricht nicht mehr allein in eine Zeile.
+- Leerlauf-Performance: drei Endlos-Pulse liefen über `box-shadow` und zwangen den Browser zu 60 Stil-Neuberechnungen pro Sekunde. Sie laufen jetzt über `transform` und `opacity`. Die schwebende Krone auf dem Podium lief über zwei Animationen auf demselben Element; sie schwebt jetzt über das innere SVG.
+
+**Gemessen (Chromium, 390 px, 3 s Ruhezustand nach dem Laden)**
+
+| Seite | Stil-Neuberechnungen vorher | nachher | Rechenzeit vorher | nachher |
+|---|---|---|---|---|
+| Wand | 180 | 0 | 0,535 s | 0,007 s |
+| Challenges | 180 | 0 | 0,549 s | 0,102 s |
+| Ich | 180 | 0 | 0,681 s | 0,088 s |
+
+- selfTest 146/146; err, flow, biz, early, mix, latechk, Filter-Test, v2s und v4t ohne Fehler; undef nur die bekannte Liste; axe 0 Verstöße (qa/a11y, ax2 bis ax6).
+- index.html 526,9 KB, 184,6 KB gzip.
+- Lighthouse mobil, 7 Läufe abwechselnd, Median: Grundlinie Score 74, LCP 4502 ms, TBT 402 ms; aktuell Score 71, LCP 4502 ms, TBT 506 ms. Der Leerlauf-Gewinn zeigt sich hier nicht, weil Lighthouse nur die Startseite lädt.

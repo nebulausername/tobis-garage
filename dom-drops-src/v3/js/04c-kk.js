@@ -144,13 +144,24 @@ function capSVG(cls = '') {
     + `<ellipse cx="36" cy="28" rx="13" ry="5.5" fill="rgba(255,255,255,.4)" transform="rotate(-28 36 28)"/></svg>`;
 }
 
+/* Wappen der Wand (Nav-Mitte): goldenes Schild mit Stern, zeigt die Punkte */
+function crestSVG(cls = '') {
+  const id = 'crg' + (++kkSvgN);
+  return `<svg class="cap crest ${cls}" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#FFF0A8"/><stop offset=".5" stop-color="#F5BE14"/><stop offset="1" stop-color="#A86A00"/></linearGradient></defs>`
+    + `<circle cx="50" cy="50" r="47" fill="#2A0F1A" stroke="url(#${id})" stroke-width="4"/>`
+    + `<path d="M50 17l27 9v21c0 18-11.5 30-27 36-15.5-6-27-18-27-36V26z" fill="url(#${id})" stroke="#7A4C00" stroke-width="2.2" stroke-linejoin="round"/>`
+    + `<path d="M50 24l21 7v16c0 14-9 23.5-21 28.5" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="2.4" stroke-linecap="round"/>`
+    + `<path d="M50 33l5 10.2 11.2 1.6-8.1 7.9 1.9 11.1L50 58.6l-10 5.2 1.9-11.1-8.1-7.9 11.2-1.6z" fill="#D81B3C" stroke="#6E0A1C" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+}
+
 /* --- Darstellung: Navigation --- */
 function renderKKNav() {
   const b = $('#kkBtn'); if (!b || !S.kk) return;
-  if (!b.firstChild) b.innerHTML = capSVG('nav-cap') + '<b class="kk-n" id="kkN"></b>';
-  $('#kkN').textContent = kkBal() > 9999 ? '9k+' : String(kkBal());
+  if (!b.firstChild) b.innerHTML = crestSVG('nav-cap') + '<b class="kk-n" id="kkN"></b>';
+  const pts = S.wk ? wkRuhm() : 0, was = b.dataset.pts === undefined ? pts : +b.dataset.pts; $('#kkN').textContent = pts > 9999 ? '9k+' : String(pts); b.dataset.pts = pts;
   const pop = S.kk.pop || 0;
-  if (pop > 0) { S.kk.pop = 0; save(); if (!RM()) { b.classList.remove('kk-pop'); void b.offsetWidth; b.classList.add('kk-pop'); const f = document.createElement('span'); f.className = 'kk-fly'; f.textContent = '+' + pop; b.appendChild(f); setTimeout(() => f.remove(), 1300); } }
+  if (!pop && pts > was && !RM()) { b.classList.remove('kk-pop'); void b.offsetWidth; b.classList.add('kk-pop'); const f = document.createElement('span'); f.className = 'kk-fly kk-fly-p'; f.innerHTML = ICON.flame + '+' + (pts - was); b.appendChild(f); setTimeout(() => f.remove(), 1300); }
+  if (pop > 0) { S.kk.pop = 0; save(); if (!RM()) { b.classList.remove('kk-pop'); void b.offsetWidth; b.classList.add('kk-pop'); const f = document.createElement('span'); f.className = 'kk-fly'; f.innerHTML = capSVG('mini-cap') + '+' + pop; b.appendChild(f); setTimeout(() => f.remove(), 1300); } }
 }
 
 /* --- Darstellung: Coin-Seite --- */
@@ -178,7 +189,7 @@ function renderKK() {
   let body = '';
   if (tab === 'rew') {
     const open = S.kk.rw.filter((v) => v.st === 'open');
-    body = `<div class="kk-rew">${KK_REW.map((r, i) => { const ok = bal >= r.p; return `<article class="kk-r${ok ? ' ok' : ''}" style="--i:${i}"><i>${ICON[r.ic]}</i><b>${esc(r.t)}</b><small>${esc(r.s)}</small><div class="kk-rb"><i style="width:${Math.min(100, bal / r.p * 100).toFixed(0)}%"></i></div><button type="button" class="btn btn-sm ${ok ? 'btn-y' : 'btn-g'}" data-kkr="${r.id}" ${ok ? '' : 'aria-disabled="true"'}>${capSVG('mini-cap')}${r.p}${ok ? ' · Einlösen' : ''}</button></article>`; }).join('')}</div>
+    body = `<div class="kk-rew">${KK_REW.map((r, i) => { const ok = bal >= r.p; return `<article class="kk-r${ok ? ' ok' : ''}" style="--i:${i}"><i>${ICON[r.ic]}</i><b>${esc(r.t)}</b><small>${esc(r.s)}</small><div class="kk-rb"><i style="width:${Math.min(100, bal / r.p * 100).toFixed(0)}%"></i></div><button type="button" class="btn btn-sm ${ok ? 'btn-y' : 'btn-g'}" data-kkr="${r.id}" ${ok ? '' : 'aria-disabled="true"'}>${capSVG('mini-cap')}${r.p}${ok ? ' · Einlösen' : `<small class="kk-rn"> · noch ${r.p - bal}</small>`}</button></article>`; }).join('')}</div>
       ${open.length ? `<section class="card kk-codes"><h2>Deine Codes <small>an der Kasse zeigen</small></h2>${open.map((v) => `<div class="kk-code"><code>${esc(v.id)}</code><span><b>${esc(v.title)}</b><small>${new Date(v.t).toLocaleDateString('de-DE')}${v.r === 'win' || v.r === 'top' ? ' · Gewinn' : ''}</small></span>${v.r === 'win' || v.r === 'top' ? '' : `<button type="button" class="btn btn-sm btn-g" data-kkback="${esc(v.id)}">Zurückgeben</button>`}</div>`).join('')}<p class="kk-note">Demo · auf diesem Gerät: Codes werden nur hier gespeichert und an der Theke von Hand verrechnet.</p></section>` : ''}`;
   } else if (tab === 'mis') {
     const D = kkMine();
