@@ -78,7 +78,7 @@ function wireBus() {
     if (h.classList.contains('glow')) { let g = h.querySelector(':scope > .gl-s'); if (!g) { g = document.createElement('i'); g.className = 'gl-s'; g.setAttribute('aria-hidden', 'true'); h.prepend(g); } g.appendChild(sp); } else { h.classList.add('rpl-host'); h.appendChild(sp); } setTimeout(() => sp.remove(), 560);
   }, { passive: true });
   document.addEventListener('change', (e) => { if (e.target.id === 'avFile') { avFromFile(e.target.files[0]); e.target.value = ''; } });
-  on('page', () => { flushSoon(); if (Pager.cur() > 0 && !S.ui.hintSeen) { S.ui.hintSeen = true; save(); Hint.compact(); } setTimeout(stampWhenVisible, 80); });
+  on('page', () => { wkPickClose(false); flushSoon(); if (Pager.cur() > 0 && !S.ui.hintSeen) { S.ui.hintSeen = true; save(); Hint.compact(); } setTimeout(stampWhenVisible, 80); });
 }
 
 /* ---------- Altersfreigabe (Selbstauskunft) – echte Prüfung erfolgt an der Theke ---------- */

@@ -274,7 +274,7 @@ function kkInit(s) {
 function wkInit(s) {
   const k = s.wk && typeof s.wk === 'object' && !Array.isArray(s.wk) ? s.wk : {};
   s.wk = { led: Array.isArray(k.led) ? k.led.filter((e) => e && Number.isFinite(e.p) && Number.isFinite(e.t)) : [], ch: k.ch && typeof k.ch === 'object' ? k.ch : {}, bell: k.bell && typeof k.bell === 'object' ? k.bell : {},
-    inv: Array.isArray(k.inv) ? k.inv.filter((x) => x && typeof x.n === 'string') : [], rec: k.rec && typeof k.rec === 'object' ? k.rec : {}, tab: typeof k.tab === 'string' ? k.tab : 'saison', init: !!k.init, seen: Number.isFinite(k.seen) ? k.seen : 0 };
+    inv: Array.isArray(k.inv) ? k.inv.filter((x) => x && typeof x.n === 'string') : [], rec: k.rec && typeof k.rec === 'object' ? k.rec : {}, tab: typeof k.tab === 'string' ? k.tab : 'saison', sig: typeof k.sig === 'string' ? k.sig.slice(0, 16) : '', init: !!k.init, seen: Number.isFinite(k.seen) ? k.seen : 0 };
   if (!s.wk.init) {
     /* Startstand aus den vorhandenen (Demo-)Einkäufen: je Tag mit Stempel +10 Ruhm, volle Karten +50 */
     const mine = (s.orders || []).filter((o) => o.cust === s.me && o.status === 'done' && o.totals && o.totals.eligible > 0), days = new Set();

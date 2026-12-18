@@ -117,10 +117,114 @@ const WK_EMB = ['<circle cx="16" cy="15.5" r="3.6" fill="#fff"/>',
   '<path d="M9.8 18.5 9 10.5l4 3 3-4.5 3 4.5 4-3-.8 8z" fill="#FFF3B0" stroke="#7A4C00" stroke-width="1" stroke-linejoin="round"/><circle cx="16" cy="22" r="1.7" fill="#fff"/>'];
 function wkEmblem(i, cls = '') {
   const c = WK_LIGEN[i][3];
-  return `<svg class="wk-emb ${cls}" viewBox="0 0 32 32" aria-hidden="true">${i === 4 ? '<path d="M5.5 15c.8 5.6 3.8 10 8.5 12.6M26.5 15c-.8 5.6-3.8 10-8.5 12.6" fill="none" stroke="#F2B500" stroke-width="2" stroke-linecap="round" stroke-dasharray="2.4 2"/>' : ''}<path d="M16 2.5 27 6.6v8.1c0 7-4.6 12.2-11 14.8C9.6 26.9 5 21.7 5 14.7V6.6z" fill="${c}" stroke="rgba(0,0,0,.35)" stroke-width="1.2" stroke-linejoin="round"/><path d="M16 4.6 25 8v6.7c0 2.1-.4 3.9-1.2 5.5z" fill="rgba(255,255,255,.22)"/>${WK_EMB[i]}</svg>`;
+  return `<svg class="wk-emb ${cls}" viewBox="0 0 32 32" aria-hidden="true">${i === 4 ? '<path d="M5.5 15c.8 5.6 3.8 10 8.5 12.6M26.5 15c-.8 5.6-3.8 10-8.5 12.6" fill="none" stroke="#F2B500" stroke-width="2" stroke-linecap="round" stroke-dasharray="2.4 2"/>' : ''}<path d="M16 2.5 27 6.6v8.1c0 7-4.6 12.2-11 14.8C9.6 26.9 5 21.7 5 14.7V6.6z" fill="${c}" stroke="rgba(0,0,0,.45)" stroke-width="1.3" stroke-linejoin="round"/><path d="M16 26.6c4.6-2.2 8-6.2 8.6-11.6H7.4c.6 5.4 4 9.4 8.6 11.6z" fill="rgba(0,0,0,.16)"/><path d="M16 4.6 25 8v6.7c0 2.1-.4 3.9-1.2 5.5z" fill="rgba(255,255,255,.26)"/><path d="M16 4.4 7 7.8v6.9c0 5.8 3.6 10.2 9 12.6" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="1" stroke-linecap="round"/>${WK_EMB[i]}</svg>`;
 }
 const wkLi = (l) => Math.max(0, WK_LIGEN.indexOf(l));
 const wkLgPill = (l) => `<span class="wk-lg" style="--lc:${l[3]}">${wkEmblem(wkLi(l))}${l[1]}</span>`;
+/* KAMPFZEICHEN · 6 eigene Krieger-Icons (reine SVG-Grafik, Teile animiert). Nur Optik: bringen keinen Ruhm und keine Coins.
+   Drei sind sofort frei, drei werden über Liga oder Challenge-Sieg freigeschaltet (aus echten Buchungen auf diesem Gerät). */
+const WK_SIG = [
+  { id: 'blitz', n: 'Brause-Blitz', t: 'Schnell, laut, sprudelnd', tag: 'Tempo', c: '#FFE27A', c2: '#E0861B' },
+  { id: 'schild', n: 'Kronkorken-Schild', t: 'Hält jeden Angriff aus', tag: 'Abwehr', c: '#B9F0FF', c2: '#1F4FB2' },
+  { id: 'baer', n: 'Gummi-Berserker', t: 'Zäh wie Fruchtgummi', tag: 'Ausdauer', c: '#FFD1E3', c2: '#B3122D' },
+  { id: 'schaedel', n: 'Sauer-Schädel', t: 'Kein Zucken. Niemals.', tag: 'Mut', c: '#FFF07A', c2: '#2E9E6A', un: { liga: 1, ch: 'sauer' } },
+  { id: 'drache', n: 'Chili-Drache', t: 'Scharf bis zum letzten Bissen', tag: 'Feuer', c: '#FFC36B', c2: '#C8261B', un: { liga: 2, ch: 'schaerfe' } },
+  { id: 'phoenix', n: 'Fizz-Phönix', t: 'Steigt aus jeder Niederlage', tag: 'Comeback', c: '#D9CCFF', c2: '#6236E8', un: { liga: 3, badge: 'r1' } }
+];
+const SG_K = '#220E18', SG_O = `stroke="${SG_K}" stroke-linejoin="round" stroke-linecap="round"`;
+const sgBub = (a) => `<g class="sg-b">${a.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" fill-opacity=".9" ${SG_O} stroke-width="1.3"/>`).join('')}</g>`;
+const sgCap = (() => { const P = []; for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2, r = i % 2 ? 18.2 : 21; P.push((32 + Math.cos(a) * r).toFixed(1) + ',' + (32 + Math.sin(a) * r).toFixed(1)); } return P.join(' '); })();
+const WK_SIG_ART = {
+  blitz: `${sgBub([[16.5, 24, 2.8], [46.5, 41, 3.4], [45, 17.5, 2], [19, 44, 1.8]])}<g class="sg-a"><path d="M37 10.5 19.5 35.5h10.8L26 53.5l18.8-26.2H34.2z" fill="#fff" ${SG_O} stroke-width="2.6"/><path d="M35 15.5 24.5 31" stroke="#FFE27A" stroke-width="2" stroke-linecap="round"/></g>`,
+  schild: `<g class="sg-a"><polygon points="${sgCap}" fill="#EEF3F8" ${SG_O} stroke-width="2.2"/><circle cx="32" cy="32" r="14.6" fill="#C9D4E0" ${SG_O} stroke-width="1.6"/><path d="M32 21.5 41 25v6.4c0 5.6-3.7 9.8-9 12-5.3-2.2-9-6.4-9-12V25z" fill="#D91E3A" ${SG_O} stroke-width="2"/><path d="M32 22.5v20.4M23.6 30.5h16.8" stroke="#fff" stroke-opacity=".7" stroke-width="2"/></g><path class="sg-g" d="M47 12.5l1.3 3.4 3.4 1.3-3.4 1.3-1.3 3.4-1.3-3.4-3.4-1.3 3.4-1.3z" fill="#fff"/>`,
+  baer: `<g class="sg-a"><circle cx="20.5" cy="38" r="3.8" fill="#FF4D6D" ${SG_O} stroke-width="2"/><circle cx="43.5" cy="38" r="3.8" fill="#FF4D6D" ${SG_O} stroke-width="2"/><path d="M32 31c-7.5 0-12 5.2-12 11.5 0 3.6 1.4 6.2 3 7.8-.4 2 1 3.7 3 3.7 1.5 0 2.6-.8 3.2-2h5.6c.6 1.2 1.7 2 3.2 2 2 0 3.4-1.7 3-3.7 1.6-1.6 3-4.2 3-7.8C44 36.2 39.5 31 32 31z" fill="#FF4D6D" ${SG_O} stroke-width="2"/><ellipse cx="32" cy="42" rx="5.5" ry="6" fill="#fff" fill-opacity=".35"/><circle cx="32" cy="24" r="9.6" fill="#FF4D6D" ${SG_O} stroke-width="2"/><path d="M22.8 15.8c-4.2-1-6.6-4.6-6.4-8.8 2.4 2.2 5 2.8 7.8 2.4zM41.2 15.8c4.2-1 6.6-4.6 6.4-8.8-2.4 2.2-5 2.8-7.8 2.4z" fill="#FFF6E0" ${SG_O} stroke-width="1.7"/><path d="M22.6 21a9.4 9.4 0 0 1 18.8 0z" fill="#C9D4E0" ${SG_O} stroke-width="1.8"/><path d="M32 11.6V21" stroke="${SG_K}" stroke-width="1.5"/><circle cx="28.8" cy="24.6" r="1.5" fill="${SG_K}"/><circle cx="35.2" cy="24.6" r="1.5" fill="${SG_K}"/><path d="M29.6 28.2c1.4 1.2 3.4 1.2 4.8 0" fill="none" stroke="${SG_K}" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="27" cy="20.6" rx="2.2" ry="1" fill="#fff" fill-opacity=".7" transform="rotate(-25 27 20.6)"/></g>`,
+  schaedel: `<g class="sg-a"><path d="M32 13c-9.4 0-16 6.6-16 15 0 5 2.4 8.6 6 10.8V45c0 1.7 1.3 3 3 3h14c1.7 0 3-1.3 3-3v-6.2c3.6-2.2 6-5.8 6-10.8 0-8.4-6.6-15-16-15z" fill="#FFF6C2" ${SG_O} stroke-width="2.3"/><path class="sg-e" d="M22.5 29c1-2.8 5.6-3.4 7.6-.6-.6 3-6.8 3.6-7.6.6zM41.5 29c-1-2.8-5.6-3.4-7.6-.6.6 3 6.8 3.6 7.6.6z" fill="${SG_K}"/><path d="M32 33.2l-2.2 3.6h4.4z" fill="${SG_K}"/><path d="M24.5 41.5h15M27.2 41.5V47M32 41.5V47.5M36.8 41.5V47" fill="none" stroke="${SG_K}" stroke-width="1.8" stroke-linecap="round"/><path d="M19.8 23.5c1.5-4.5 5-7.5 9.5-8.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g><g class="sg-l"><circle cx="45" cy="15.5" r="7.2" fill="#FFE600" ${SG_O} stroke-width="1.9"/><circle cx="45" cy="15.5" r="4.4" fill="#FFF8A8"/><path d="M45 11.1v8.8M40.6 15.5h8.8M41.9 12.4l6.2 6.2M48.1 12.4l-6.2 6.2" stroke="#FFE600" stroke-width="1.1"/><path d="M48.5 8.8c2.2-2.4 5-2.8 7-2-1 2.4-3.6 3.8-7 2z" fill="#1FB264" ${SG_O} stroke-width="1.4"/></g>`,
+  drache: `<g class="sg-f"><path d="M19 29.5c-4.6 1-8 4.2-8.6 8.6 2.2-1.6 4.4-2 6.2-1.2-1.1 2.2-1.1 4.5 0 6.8 1.2-3.3 3.9-5.6 6.8-6.2-1.8-2.4-2.6-5.2-4.4-8z" fill="#FFDC45" ${SG_O} stroke-width="1.7"/><path d="M18.6 32.6c-2.4.8-4 2.6-4.6 4.8 1.6-.6 3-.4 4.2.4" fill="#FF8A3B"/></g><g class="sg-a"><path d="M20.5 24.5c4-5 12-6.2 18-3.2 8 4 11.2 12 10.2 20-.8 6-4 10-7 12 1-5 0-9-3-13-4-5-10-7-15-8-3-.5-5.2-3-3.2-7.8z" fill="#E8262F" ${SG_O} stroke-width="2.3"/><path d="M25.5 22.6c5-1.8 11-1 15 2" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2.2" stroke-linecap="round"/><path d="M19.2 25.6c-3.2-3-3.6-8.2-.6-11.8l2.6 1.6c-1.6 2.6-1.2 6.2 1 8.2zM22.4 22c.6-4.6 4.2-7.8 8.8-7.8l.2 3.1c-3.3.2-5.6 2.5-6 5.6z" fill="#1FB264" ${SG_O} stroke-width="1.6"/><circle cx="31.5" cy="28" r="3.6" fill="#fff" ${SG_O} stroke-width="1.6"/><circle class="sg-e" cx="32.6" cy="28.6" r="1.7" fill="${SG_K}"/><path d="M27.4 23.4l8 2.6" stroke="${SG_K}" stroke-width="2.3" stroke-linecap="round"/></g>`,
+  phoenix: `${sgBub([[14, 40, 2.2], [50, 44, 2.8], [47.5, 33, 1.6]])}<g class="sg-wl"><path d="M27.5 31c-6.4-1-12.6-6.4-14.6-13.6 3 1.6 5.2 1.6 7.4.8-1 2.6 0 4.8 1.6 6.2 0-2.1.8-3.8 2.4-4.8.2 3.8 1.8 7 3.2 11.4z" fill="#FFDC45" ${SG_O} stroke-width="1.9"/></g><g class="sg-wr"><path d="M36.5 31c6.4-1 12.6-6.4 14.6-13.6-3 1.6-5.2 1.6-7.4.8 1 2.6 0 4.8-1.6 6.2 0-2.1-.8-3.8-2.4-4.8-.2 3.8-1.8 7-3.2 11.4z" fill="#FFDC45" ${SG_O} stroke-width="1.9"/></g><g class="sg-a"><path d="M29 45c-2 4-1.5 8 1 11 .3-2.4 1.2-3.8 2-4.6.8.8 1.7 2.2 2 4.6 2.5-3 3-7 1-11z" fill="#FF4D3B" ${SG_O} stroke-width="1.8"/><path d="M32 19c4 4 6 9 6 14 0 6-2.6 11-6 15-3.4-4-6-9-6-15 0-5 2-10 6-14z" fill="#FF8A3B" ${SG_O} stroke-width="2"/><path d="M32 27c1.8 2.4 2.6 5 2.6 7.6 0 3-1 5.6-2.6 7.6-1.6-2-2.6-4.6-2.6-7.6 0-2.6.8-5.2 2.6-7.6z" fill="#FFDC45"/><path d="M30.2 13.2c-.6-3 .4-5.2 2.6-6.8 0 2.2 1 3.4 2.6 4.2-.6.6-1 1.4-1 2.4z" fill="#FF4D3B" ${SG_O} stroke-width="1.5"/><circle cx="32" cy="17.4" r="4.6" fill="#FFDC45" ${SG_O} stroke-width="1.8"/><path d="M36.2 17l3.8 1.4-3.6 1.4" fill="#F2A93B" ${SG_O} stroke-width="1.3"/><circle cx="33.4" cy="16.6" r="1.2" fill="${SG_K}"/></g>`
+};
+const wkSigOf = (id) => WK_SIG.find((x) => x.id === id) || null;
+/* Freischaltung: Liga ODER Challenge-Sieg ODER Abzeichen */
+function wkSigOk(g) { if (!g || !g.un) return !!g; const u = g.un; if (wkLiga().i >= u.liga) return true; if (u.ch && (S.wk.ch[u.ch] || {}).st === 'won') return true; return !!(u.badge && wkBadges().includes(u.badge)); }
+function wkSigHow(g) { if (!g.un) return ''; const u = g.un, ch = u.ch && WK_CH.find((c) => c.id === u.ch); return 'Ab Liga ' + WK_LIGEN[u.liga][1] + (ch ? ' oder „' + ch.n + '“ gewinnen' : u.badge === 'r1' ? ' oder Turnier-Runde 1 schaffen' : ''); }
+function wkMySig() { const g = wkSigOf(S.wk.sig); return g && wkSigOk(g) ? g : null; }
+/* Beispiel-Krieger tragen ein festes Zeichen (aus dem Namen abgeleitet) */
+const wkSigFor = (r) => (r.me ? wkMySig() : WK_SIG[kkH(r.n + ':sig') % WK_SIG.length]);
+function wkSig(g, cls = '') { if (!g) return ''; return `<svg class="wk-sig sg-${g.id} ${cls}" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="34" r="29" fill="#000" fill-opacity=".28"/><circle cx="32" cy="32" r="29.5" fill="${g.c2}"/><circle cx="32" cy="31" r="26.5" fill="${g.c}"/><path d="M8.6 27a23.6 23.6 0 0 1 46.8 0C49.2 20 41.4 16.4 32 16.4S14.8 20 8.6 27z" fill="#fff" fill-opacity=".34"/><circle cx="32" cy="31" r="26.5" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.2"/>${WK_SIG_ART[g.id]}</svg>`; }
+/* Avatar mit Kampfzeichen als Abzeichen unten rechts */
+const wkAvS = (r, cls) => { const g = wkSigFor(r); return `<span class="wk-avw">${wkAv(r, cls)}${g ? wkSig(g, 'wk-avb') : ''}</span>`; };
+
+/* --- Auswahl im Stil eines Modell-Pickers: Zeile mit Icon, Name, Untertitel, Stil-Etikett und Haken;
+       eine Markierung gleitet unter Zeiger/Tastatur mit. Desktop: Popover am Knopf · Handy: Sheet von unten. --- */
+let wkPk = null;
+function wkPickHTML() {
+  const cur = wkMySig();
+  return `<div class="wk-pk-grab" aria-hidden="true"></div><div class="wk-pk-h"><b>Kampfzeichen</b><small>Steht neben dir an der Wand und in der Bestenliste</small></div>
+    <div class="wk-pk-l" role="listbox" aria-label="Kampfzeichen"><span class="wk-pk-hl" aria-hidden="true"></span>${WK_SIG.map((g, i) => { const ok = wkSigOk(g), on = cur && cur.id === g.id;
+      return `<button type="button" class="wk-pk-i${ok ? '' : ' lock'}" role="option" id="wkpk-${g.id}" aria-selected="${!!on}"${ok ? '' : ' aria-disabled="true"'} data-wksig="${g.id}" style="--c:${g.c};--c2:${g.c2};--i:${i}" tabindex="-1">
+        <span class="wk-pk-ic">${wkSig(g, 'live')}${ok ? '' : `<i>${ICON.lock}</i>`}</span>
+        <span class="wk-pk-t"><b>${esc(g.n)}<em>${esc(g.tag)}</em></b><small>${esc(ok ? g.t : wkSigHow(g))}</small></span>
+        <svg class="wk-pk-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>`; }).join('')}</div>
+    <p class="wk-pk-f">Nur Optik · bringt keinen Ruhm und keine Coins.</p>`;
+}
+function wkPkHl(it, now) {
+  if (!wkPk || !it) return; const hl = $('.wk-pk-hl', wkPk.el);
+  if (now) hl.style.transition = 'none';
+  hl.style.transform = `translate3d(0,${it.offsetTop}px,0)`; hl.style.height = it.offsetHeight + 'px'; hl.style.setProperty('--c', it.style.getPropertyValue('--c')); hl.classList.add('on');
+  if (now) { void hl.offsetWidth; hl.style.transition = ''; }
+}
+function wkPickPlace() {
+  const el = wkPk.el, b = wkPk.btn, sheet = innerWidth < 600;
+  el.classList.toggle('sheet', sheet);
+  if (sheet) { el.style.left = el.style.top = el.style.width = ''; return; }
+  const r = b.getBoundingClientRect(), W = Math.min(380, innerWidth - 24), H = el.offsetHeight, nav = $('#nav'), nb = nav && nav.offsetParent ? nav.getBoundingClientRect().top : innerHeight, spB = nb - r.bottom - 16, spT = r.top - 20, below = spB >= H || spB >= Math.min(320, spT);
+  el.style.width = W + 'px'; el.style.left = clamp(r.left, 12, innerWidth - W - 12) + 'px'; el.style.maxHeight = Math.max(200, below ? spB : spT) + 'px';
+  el.style.top = (below ? r.bottom + 8 : Math.max(12, r.top - 8 - Math.min(H, spT))) + 'px'; el.style.transformOrigin = (r.left + 30 - parseFloat(el.style.left)) + 'px ' + (below ? '0' : '100%');
+}
+function wkPickClose(ret = true) {
+  if (!wkPk) return; const { el, scrim, btn, off } = wkPk; wkPk = null; off();
+  const b = document.body.contains(btn) ? btn : $('[data-wksig-open]'); if (b) b.setAttribute('aria-expanded', 'false');
+  el.classList.remove('on'); scrim.classList.remove('on'); el.classList.add('out');
+  setTimeout(() => { el.remove(); scrim.remove(); }, RM() ? 0 : 240);
+  if (ret && b) b.focus({ preventScroll: true });
+}
+function wkPickOpen(btn) {
+  if (wkPk) { wkPickClose(); return; }
+  const scrim = document.createElement('div'); scrim.className = 'wk-pk-scrim';
+  const el = document.createElement('div'); el.className = 'wk-pick'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Kampfzeichen wählen'); el.innerHTML = wkPickHTML();
+  document.body.append(scrim, el);
+  const items = () => $$('.wk-pk-i', el);
+  const key = (e) => {
+    const L = items(), i = L.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const n = L[(i + (e.key === 'ArrowDown' ? 1 : -1) + L.length) % L.length]; n.focus(); }
+    else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); L[e.key === 'Home' ? 0 : L.length - 1].focus(); }
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); wkPickClose(); }
+    else if (e.key === 'Tab') { e.preventDefault(); wkPickClose(); }
+  };
+  const over = (e) => { const it = e.target.closest('.wk-pk-i'); if (it) wkPkHl(it); };
+  const down = (e) => { if (!el.contains(e.target) && !e.target.closest('[data-wksig-open]')) wkPickClose(false); };
+  /* Scrollen: Sheet bleibt offen; Popover folgt dem Knopf und schließt erst, wenn er spürbar wegrutscht */
+  const y0 = btn.getBoundingClientRect().top;
+  const scr = (e) => { if (!wkPk || el.contains(e.target) || el.classList.contains('sheet')) return; const b = document.body.contains(wkPk.btn) ? wkPk.btn : null; if (!b || Math.abs(b.getBoundingClientRect().top - y0) > 40) wkPickClose(false); };
+  const rs = () => wkPickClose(false);
+  el.addEventListener('keydown', key); el.addEventListener('pointerover', over); el.addEventListener('focusin', over);
+  document.addEventListener('pointerdown', down, true); document.addEventListener('scroll', scr, true); addEventListener('resize', rs);
+  const off = () => { document.removeEventListener('pointerdown', down, true); document.removeEventListener('scroll', scr, true); removeEventListener('resize', rs); };
+  wkPk = { el, scrim, btn, off }; btn.setAttribute('aria-expanded', 'true');
+  wkPickPlace();
+  const cur = $('.wk-pk-i[aria-selected="true"]', el) || items()[0];
+  wkPkHl(cur, true); cur.focus({ preventScroll: true });
+  requestAnimationFrame(() => { el.classList.add('on'); scrim.classList.add('on'); });
+}
+function wkSigSet(id, it) {
+  const g = wkSigOf(id); if (!g) return;
+  if (!wkSigOk(g)) { toast('Noch gesperrt: ' + wkSigHow(g), 'lock'); if (it && !RM()) { it.classList.remove('shake'); void it.offsetWidth; it.classList.add('shake'); } buzz(8); return; }
+  if (S.wk.sig === id) { wkPickClose(); return; }
+  S.wk.sig = id; save();
+  if (wkPk) { $$('.wk-pk-i', wkPk.el).forEach((x) => x.setAttribute('aria-selected', String(x === it))); }
+  buzz(12); announce('Kampfzeichen: ' + g.n);
+  setTimeout(() => { wkPickClose(false); renderWand(); const b = $('[data-wksig-open]'); if (!b) return; b.focus({ preventScroll: true });
+    if (!RM()) { b.classList.add('got'); sparks($('.wk-sig', b), 12); setTimeout(() => b.classList.remove('got'), 1100); } }, RM() ? 0 : 320);
+}
 /* Währungs-Zeichen: Stempel = Stern im Kreis, Ruhm = Flamme (Coins = capSVG) */
 const IC_STAMP = '<svg class="ic-cur" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#6236E8"/><circle cx="12" cy="12" r="8" fill="none" stroke="#FFDC45" stroke-width="1" stroke-dasharray="1.6 1.8"/><path d="M12 6.2l1.8 3.7 4 .6-2.9 2.8.7 4L12 15.4l-3.6 1.9.7-4-2.9-2.8 4-.6z" fill="#FFDC45"/></svg>';
 const IC_RUHM = '<svg class="ic-cur" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8c.6 3.4 4.8 5.6 5.8 9.6 1.2 4.8-2.3 9.6-5.8 9.6s-7-3.4-6-8.2c.5-2.4 2-3.8 2.8-5.4.4 1.8 1.2 2.6 2 3 .1-3.4.5-6.2 1.2-8.6z" fill="#FF6A2B"/><path d="M12 11c1.6 1.8 3 3.4 2.6 5.8-.3 1.8-1.4 2.8-2.6 2.8s-2.7-1-2.6-3c.1-1.6 1.4-2.6 2.6-5.6z" fill="#FFDC45"/></svg>';
@@ -146,9 +250,11 @@ function renderWand() {
   if (me0 && (!S.wk.lr || S.wk.lr.sn !== sn || S.wk.lr.r !== me0.rank)) { S.wk.lr = { sn, r: me0.rank }; save(); }
   const gap = me0 ? (ab ? `<p class="wk-ar-gap">${wkAv(ab, 'av-xs')}<span>Noch <b>${ab.p - me0.p + 1} Ruhm</b> bis <b>#${ab.rank} ${esc(ab.n)}</b></span></p>` : `<p class="wk-ar-gap lead">${ICON.crown}<span><b>Du führst die Wand an!</b> Halte Platz 1 bis zum Saisonende.</span></p>`)
     : `<form class="kk-join wk-join" id="kkJoin"><b>Noch nicht an der Wand</b><small>Nur mit Spitznamen – dein echter Name wird nie gezeigt. Austreten jederzeit.</small><div><label class="sr" for="kkNick">Spitzname</label><input class="inp" id="kkNick" maxlength="16" autocomplete="nickname" placeholder="Spitzname" value="${esc(S.kk.nick || '')}"><button class="btn btn-y btn-sm" type="submit">Mitmachen</button></div></form>`;
+  const mySig = wkMySig();
+  const sigBtn = `<button type="button" class="wk-sigbtn${mySig ? '' : ' none'}" data-wksig-open aria-haspopup="dialog" aria-expanded="false">${mySig ? wkSig(mySig, 'live') : `<span class="wk-sig0" aria-hidden="true">${ICON.plus || '+'}</span>`}<span class="wk-sb-t"><small>Kampfzeichen${mySig ? ' · ' + esc(mySig.tag) : ''}</small><b>${mySig ? esc(mySig.n) : 'Jetzt wählen'}</b></span><span class="wk-sb-ch">${mySig ? 'Ändern' : '6 zur Auswahl'}</span><svg class="wk-sb-cv" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>`;
   const head = `<section class="wk-arena${up ? ' up' : ''}" style="--lc:${L.l[3]}" aria-label="Dein Platz an der Wand">
       <div class="wk-ar-me"><span class="wk-avr"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,248,236,.14)" stroke-width="7"/><circle class="wk-ring" cx="60" cy="60" r="52" fill="none" stroke="${L.l[3]}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(C * L.f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 60 60)"/></svg>${avHTML('av-lg')}${wkEmblem(L.i, 'wk-ar-emb')}</span>
-        <span class="wk-ar-rk"><small>${me0 ? 'Dein Platz · Saison ' + (sn + 1) : 'Saison ' + (sn + 1)}</small><b class="d">#${me0 ? me0.rank : '?'}</b>${wkLgPill(L.l)}${me0 && me0.mv ? wkMv(me0.mv) : ''}</span></div>
+        <span class="wk-ar-rk"><small>${me0 ? 'Dein Platz · Saison ' + (sn + 1) : 'Saison ' + (sn + 1)}</small><b class="d">#${me0 ? me0.rank : '?'}</b><span class="wk-ar-row">${wkLgPill(L.l)}${me0 && me0.mv ? wkMv(me0.mv) : ''}</span></span>${sigBtn}</div>
       ${gap}
       <div class="wk-stats"><div>${IC_RUHM}<b id="wkR" data-v="0">0</b><small>Ruhm gesamt</small></div><div><b>${wkWeekRuhm()}</b><small>diese Woche</small></div><div><b>${WK_CH.filter((c) => (S.wk.ch[c.id] || {}).st === 'won').length}</b><small>Siege</small></div></div>
       <div class="wk-sn${left <= 2 ? ' hot' : ''}"><span>${left <= 2 ? 'Letzte Chance auf Aufstieg · ' : ''}Saison ${sn + 1} endet in ${left} ${left === 1 ? 'Tag' : 'Tagen'}</span><span class="wk-snb" aria-hidden="true"><i style="width:${(clamp(1 - (end - Date.now()) / (WK_WEEKS * 7 * 864e5), 0, 1) * 100).toFixed(0)}%"></i></span>
@@ -165,9 +271,10 @@ function renderWand() {
       <button type="button" class="btn btn-sm btn-y" data-wkinvite>${ICON.share}Einladung teilen</button><p class="kk-note">Höchstens 5 Einladungen pro Monat bringen Ruhm. Demo · auf diesem Gerät: der Laden bestätigt Einladungen im Händlerbereich.</p></section>`;
   } else {
     const rows = tab === 'saison' ? all : wkBoard(tab), top3 = rows.slice(0, 3);
-    const pod = `<div class="kk-pod wk-pod">${[top3[1], top3[0], top3[2]].map((r, i) => r ? `<div class="kk-p p${[2, 1, 3][i]}${r.me ? ' me' : ''}">${[2, 1, 3][i] === 1 ? `<span class="kk-crown">${ICON.crown}</span>` : ''}${wkAv(r, 'av-md')}<b>${esc(r.n)}${r.me ? ' (du)' : ''}</b>${wkEmblem(wkLi(r.lg), 'wk-pe')}<span class="kk-step"><span>${[2, 1, 3][i]}</span><small>${num(r.p)}</small></span></div>` : '').join('')}</div>`;
-    const strip = tab === 'neu' && rows.length ? `<div class="wk-new" data-noswipe>${rows.map((r, i) => `<span class="wk-nw" style="--i:${Math.min(i, 9)}">${wkAv(r, 'av-md')}<b>${esc(r.n)}</b></span>`).join('')}</div>` : '';
-    const li = (r, i) => `<li class="${r.me ? 'me' : ''}" style="--i:${Math.min(i, 12)}"${r.me ? ' aria-current="true"' : ''}><span class="kk-rk">${r.rank}</span>${wkAv(r)}<b>${esc(r.n)}${r.me ? ' <em>du</em>' : ''}${r.me && ab && tab === 'saison' ? `<small>+${ab.p - r.p + 1} bis #${ab.rank}</small>` : ''}</b>${wkLgPill(r.lg)}${tab === 'saison' ? wkMv(r.mv) : '<span class="wk-mv"></span>'}<span class="kk-lp">${num(r.p)}</span></li>`;
+    const pod = `<div class="kk-pod wk-pod">${[top3[1], top3[0], top3[2]].map((r, i) => r ? `<div class="kk-p p${[2, 1, 3][i]}${r.me ? ' me' : ''}">${[2, 1, 3][i] === 1 ? `<span class="kk-crown">${ICON.crown}</span>` : ''}${wkAvS(r, 'av-md')}<b>${esc(r.n)}${r.me ? ' (du)' : ''}</b>${wkEmblem(wkLi(r.lg), 'wk-pe')}<span class="kk-step"><span>${[2, 1, 3][i]}</span><small>${num(r.p)}</small></span></div>` : '').join('')}</div>`;
+    const strip = tab === 'neu' && rows.length ? `<div class="wk-new" data-noswipe>${rows.map((r, i) => `<span class="wk-nw" style="--i:${Math.min(i, 9)}">${wkAvS(r, 'av-md')}<b>${esc(r.n)}</b></span>`).join('')}</div>` : '';
+    const top = Math.max(1, rows[0] ? rows[0].p : 1);
+    const li = (r, i) => `<li class="${r.me ? 'me' : ''}${r.rank <= 10 ? ' t10' : ''}" style="--i:${Math.min(i, 12)};--lc:${r.lg[3]}"${r.me ? ' aria-current="true"' : ''}><span class="kk-rk">${r.rank}</span>${wkAvS(r)}<span class="wk-nm"><b>${esc(r.n)}${r.me ? ' <em>du</em>' : ''}${r.me && ab && tab === 'saison' ? `<small>+${ab.p - r.p + 1} bis #${ab.rank}</small>` : ''}</b><span class="wk-bar" aria-hidden="true"><i style="--w:${clamp(r.p / top, .04, 1).toFixed(3)}"></i></span></span>${wkLgPill(r.lg)}${tab === 'saison' ? wkMv(r.mv) : '<span class="wk-mv"></span>'}<span class="kk-lp">${num(r.p)}</span></li>`;
     const rest = rows.slice(3), z1 = rest.filter((r) => r.rank <= 10), z2 = rest.filter((r) => r.rank > 10);
     const list = `${z1.length ? `<p class="wk-zone">Top 10</p><ol class="kk-list wk-list" start="4">${z1.map(li).join('')}</ol>` : ''}${z2.length ? `<p class="wk-zone z2">Verfolger · ab Platz 11</p><ol class="kk-list wk-list" start="11">${z2.map((r, i) => li(r, i + z1.length)).join('')}</ol>` : ''}`;
     const out = me0 ? `<p class="kk-note wk-out">Du bist mit Spitznamen „${esc(kkMeName())}“ dabei. <button type="button" class="link" data-kkout>Austreten</button></p>` : '';
@@ -239,6 +346,8 @@ function wkClick(e) {
   if (c('[data-wkscene]')) { wkSeasonScene(wkSeason(), true); return true; }
   if (c('[data-me-set]')) { const d = $('#meSet'); if (d) { d.open = true; d.scrollIntoView({ block: 'start', behavior: RM() ? 'auto' : 'smooth' }); $('summary', d).focus({ preventScroll: true }); } return true; }
   if ((b = c('[data-me-to]'))) { const t = $('#' + b.dataset.meTo); if (t) { t.scrollIntoView({ block: 'start', behavior: RM() ? 'auto' : 'smooth' }); t.classList.remove('me-hl'); void t.offsetWidth; t.classList.add('me-hl'); } return true; }
+  if ((b = c('[data-wksig-open]'))) { wkPickOpen(b); return true; }
+  if ((b = c('[data-wksig]'))) { wkSigSet(b.dataset.wksig, b); return true; }
   if ((b = c('[data-wktab]'))) { S.wk.tab = b.dataset.wktab; save(); renderWand(); return true; }
   if ((b = c('[data-chhelp]'))) { wkOpen(b.dataset.chhelp, true); return true; }
   if ((b = c('[data-chopen]'))) { wkOpen(b.dataset.chopen); return true; }
