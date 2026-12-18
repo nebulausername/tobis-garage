@@ -608,7 +608,9 @@ function init() {
   const p0 = pageIdx((location.hash || '').slice(1)), c0 = p0 >= 0 ? p0 : 0, near = (i) => Math.abs(i - c0) <= 1;
   if (c0 !== 0) lateCss(); else ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((t) => addEventListener(t, lateCss, { once: true, capture: true, passive: true }));
   FX.decide(); /* Stufe aus Kernen/Speicher/Datensparen sofort – die Bildraten-Messung kann sie danach noch senken */
-  if (!gatedBoot) { renderHome(); renderHomeMore(); } renderHeader(); tiltCard(); sceneParallax(); tileTilt();
+  /* §53 · TBT: der untere Teil der Startseite (Aktionen, Neu & beliebt, Wand-Karte …) liegt unter dem ersten Bildschirm –
+     eigener Task direkt danach; #app ist bis „ready“ (Schriften + 2 Frames) ohnehin unsichtbar, also kein Nachrutschen */
+  if (!gatedBoot) { renderHome(); setTimeout(() => { if (!$('#homeMore').firstElementChild) renderHomeMore(); }, 0); } renderHeader(); tiltCard(); sceneParallax(); tileTilt();
   /* Shop-Raster + Mix: beim Start auf Entdecken erst nach dem ersten Frame (eigener Task) */
   LZF[1] = () => { renderCats(); renderGrid(); renderMixCtl(); renderMix(); };
   /* TBT: Sortiment (≈ 2.400 Elemente) beim Start auf Entdecken erst beim Aufwärmen (erste Eingabe) oder beim Wechsel */

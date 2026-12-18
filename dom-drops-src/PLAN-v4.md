@@ -1438,3 +1438,8 @@ Gefunden per Trace (4× CPU-Drosselung): Die App wurde hinter der geschlossenen 
 - Prämien-Kacheln: „noch X“ steht jetzt am Fortschrittsbalken statt umbrechend im Knopf (Knopf zeigt nur den Preis; Screenreader hört „noch X fehlen“).
 - Bestenliste: Liga als lesbarer Text mit kleinem Wappen unter dem Namen (das Krieger-Wappen allein las sich wie ein rotes X), Punktebalken je Zeile im Verhältnis zu Platz 1, „Hier wärst du“-Zeile (gestrichelt, eigener Platz mit den eigenen Punkten, Knopf „Rein“ → Namensfeld), solange man noch nicht an der Wand steht; danach die eigene Zeile mit Liga + Abstand zum nächsten Platz.
 - Geprüft: axe 0 auf „Ich“ und Wand (390/1440, auch nach dem Einstieg), 0 px Überlauf auf allen Seiten, Selbsttest 152/152, flow/biz/latechk/onb/axonb/axgate/ax2/ax3 grün.
+
+## §53 Start direkt in die App: unterer Teil der Startseite als eigener Task
+- Profil (4× CPU, Demo-Start): `init` 308 ms in einem Task, davon `renderHomeMore` ~62 ms JS plus dessen Layout.
+- `renderHomeMore` läuft jetzt per `setTimeout(0)` direkt nach `init` (unter dem ersten Bildschirm; `#app` ist bis „ready“ unsichtbar → kein Nachrutschen). Direktlinks (#sortiment, #ich, #so-gehts) geprüft: Startseite danach vollständig (10 Abschnitte).
+- `perf.js` (Median 7, 412 px, 4× CPU, gleicher Rechner, vorher per Stash gebaut): Demo-Start längste Aufgabe 298 → 189 ms, Blockierzeit 392 → 376 ms. Club-Tür-Start unverändert (Pfad nicht betroffen).
