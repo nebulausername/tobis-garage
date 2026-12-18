@@ -1149,3 +1149,65 @@ Lighthouse mobil, 7 abwechselnde Läufe, Median:
   | CH | 75 | 4502 ms | 364 ms | 1484 ms | 1581 | 0 |
 
   Die Messmaschine lief in diesem Durchgang langsamer als in Runde T (Grundlinie damals Score 78).
+
+## 40 · Wand, Krieger-Name, 3 Wege und Lernseite (V2)
+
+**Wand**
+- Tabs mit Icons: Saison, Woche, Rekorde, Neu, Crew. Unter jedem Tab steht eine Erklärzeile mit „?“.
+  - Bei der Woche zeigt sie den Neustart am Montag, bei der Saison die Resttage.
+- Im Arena-Kopf gibt es den Knopf „? Was ist das?“; er öffnet die Lernseite beim Kapitel „Die Wand“.
+- Krieger-Name:
+  - Neues Formular mit Live-Vorschau (Avatar, Name, Wappen).
+  - Ein Würfel schlägt Namen vor, die mit dem Vornamen einen Stabreim bilden (z. B. „Donner Darius“), dazu 3 Vorschlags-Chips.
+  - Der Name steht im Arena-Kopf und lässt sich dort ändern.
+- Mehr Bewegung: Tab-Inhalt gleitet ein, das aktive Tab-Icon springt kurz auf, auf dem Podest von Platz 1 läuft ein Glanz.
+
+**Challenges**
+- Jede Challenge hat genau 3 Wege, einer reicht: Stempel, bereits bezahlter Einkaufswert oder 2 verifizierte Einladungen.
+- Schwellen:
+
+  | Challenge | Stempel | Einkauf |
+  |---|---|---|
+  | Sniper | 1 | 10 € |
+  | Blind | 1 | 10 € |
+  | Sauer | 2 | 15 € |
+  | Bohnen | 3 | 20 € |
+  | Fisch | 1 | 10 € |
+  | Turm | 5 | 30 € |
+  | Gedächtnis | 8 | 40 € |
+  | Schärfe | 10 | 50 € |
+  | Preis | 12 | 75 € |
+  | Fünfkampf | 20 | 150 € |
+
+  Der Einladungs-Weg verlangt überall 2 verifizierte Einladungen. Das gilt auch für Stufe 6, so wie gewünscht.
+- Jede Karte zeigt die 3 Wege mit Fortschritt und Häkchen.
+- Verständlichere Titel:
+  - Kurz-Titel je Challenge, z. B. „Zielwurf · 5 Kronkorken in den Eimer“.
+  - Stufen heißen jetzt Aufwärmen, Mutig, Hart, Krass, Extrem und Königsklasse.
+  - Abschnittstitel haben „?“-Knöpfe.
+
+**Lernseite „So funktioniert’s“ (#so-gehts)**
+- Hohe Vollbild-Seite mit klebender Kapitel-Leiste: Start, Wand, Ruhm & Ligen, Saison & Woche, Challenges, Karte & Stempel, Fair Play, Teste dich.
+- Jedes Kapitel hat ein Icon, „Kurz gesagt“, Beispiele und eine „Merke“-Box.
+- Das Challenge-Kapitel zeigt die 3 Wege mit dem eigenen Stand und eine Tabelle aller Schwellen.
+- Ein Mini-Quiz mit 3 Fragen gibt sofort Rückmeldung.
+- Jedes „?“ springt direkt ins passende Kapitel.
+
+**Fehler behoben**
+- Funken (`.spark`) waren außerhalb der Stempelkarte ohne Größe und wurden riesig. Sie haben jetzt überall eine feste Größe.
+
+**Gemessen**
+- selfTest 145/145. Die Tests sind auf die 3 Wege umgestellt; Sauer-Hölle braucht jetzt 2 Einladungen, 1 reicht nicht.
+- flow, biz, early, mix, latechk und der Filter-Test laufen ohne Fehler.
+- undef: nur die bekannte Liste.
+- axe 0 Verstöße: qa/a11y, ax2, ax3, ax4 und das neue ax5 (Namensformular, Umbenennen, Woche, Crew, Lernseite, Quiz), jeweils bei 390 und 1440 px.
+- Größen: index.html 533,5 KB / 186,9 KB gzip (vorher 183,2 KB); late.js 14,1 KB gzip (Ziel 12 KB überschritten).
+- Seitenhöhen bei 390 px: Challenges 6650 px (vorher 5467 px, wegen der 3-Wege-Leiste auf jeder Karte), Wand 2457 px.
+- Lighthouse mobil, 7 Läufe abwechselnd, Median:
+
+  | | Score | LCP | TBT |
+  |---|---|---|---|
+  | Grundlinie | 70 | 4502 ms | 554 ms |
+  | V2 | 71 | 4577 ms | 496 ms |
+
+  Die Maschine war in diesem Durchgang deutlich langsamer als in den Runden davor (TBT der Grundlinie vorher 342 ms). Die Werte taugen nur zum Vergleich innerhalb dieser Runde.

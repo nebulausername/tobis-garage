@@ -334,5 +334,5 @@ function kkSubmit(e) {
   e.preventDefault(); const v = String($('#kkNick').value || '').replace(/[^\p{L}\p{N} ._-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16);
   if (v.length < 2) { toast('Bitte einen Spitznamen mit mindestens 2 Zeichen wählen.', 'info'); return true; }
   if (KK_NICKS.some((n) => n.toLowerCase() === v.toLowerCase())) { toast('Dieser Spitzname ist schon vergeben. Probier einen anderen.', 'info'); return true; }
-  S.kk.nick = v; S.kk.opt = true; commit('club'); toast('Willkommen in der Bestenliste, ' + v + '!', 'trophy'); return true;
+  const was = S.kk.opt; S.kk.nick = v; S.kk.opt = true; if (S.wk) S.wk.ren = false; commit('club'); toast(was ? 'Neuer Krieger-Name: ' + v : 'Willkommen an der Wand, ' + v + '!', 'trophy'); return true;
 }

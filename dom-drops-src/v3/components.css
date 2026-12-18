@@ -166,7 +166,7 @@ dialog.closing::backdrop { animation: fadeOut 240ms var(--ease) both; }
 .prog-bar i { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--cherry), #FF5C7A); transition: width 700ms var(--ease), background var(--d-page) var(--ease); }
 .prog.ok { background: var(--mint); }
 .prog.ok .prog-bar i { background: linear-gradient(90deg, #138A4B, #1FB264); }
-.prog .spark { position: absolute; width: 16px; height: 16px; color: var(--yellow); pointer-events: none; filter: drop-shadow(0 1px 0 var(--ink)); }
+.spark { position: absolute; width: 16px; height: 16px; color: var(--yellow); pointer-events: none; filter: drop-shadow(0 1px 0 var(--ink)); }
 .lines { display: grid; gap: 8px; }
 .lines .li { grid-template-columns: 56px 1fr auto; }
 .li.reward-li { background: var(--yellow); border-color: var(--ink); }
