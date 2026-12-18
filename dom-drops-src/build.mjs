@@ -8,8 +8,13 @@ const r = (p) => readFileSync(D + p, 'utf8');
 const b64 = (p) => readFileSync(p).toString('base64');
 const anton = b64(D + 'fonts/anton-sub2-nh.woff2');
 const inter = b64(D + 'fonts/inter-sub3.woff2');
+/* Zweite Schrift (Bricolage Grotesque, OFL, variabel 600–800, auf die Zeichen von Inter zugeschnitten) für
+   Zwischentitel, Produktnamen und Knöpfe – als eigene, lang gecachte Datei statt inline (47 KB nicht im Startpfad) */
+const fHead = readFileSync(D + 'fonts/bricolage-sub.woff2');
+const FONT_H_URL = '/f-head.woff2?v=' + createHash('sha256').update(fHead).digest('hex').slice(0, 10);
 const fonts = `@font-face{font-family:'Anton';src:url(data:font/woff2;base64,${anton}) format('woff2');font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:'Inter';src:url(data:font/woff2;base64,${inter}) format('woff2');font-weight:400 800;font-style:normal;font-display:swap}`;
+@font-face{font-family:'Inter';src:url(data:font/woff2;base64,${inter}) format('woff2');font-weight:400 800;font-style:normal;font-display:swap}
+@font-face{font-family:'Bricolage';src:url(${FONT_H_URL}) format('woff2');font-weight:600 800;font-style:normal;font-display:swap}`;
 /* W0 · Händlerbereich (nur für den Laden) als eigene Datei /biz.js, lädt erst bei Bedarf (v3/js/05c-bizload.js) */
 const BIZ_FILES = ['06-biz.js', '06e-biztouch.js', '06f-bizx.js', '06g-scan.js', '06h-codes.js'];
 const v3files = readdirSync(D + 'v3/js').filter((f) => f.endsWith('.js')).sort();
@@ -157,6 +162,7 @@ const html = `<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://ausqirgaghwsnupfoeuv.supabase.co" crossorigin>
+<link rel="preload" href="${FONT_H_URL}" as="font" type="font/woff2" crossorigin>
 <title>Sömmerda Drinks · Dein Mix. Dein Drink. · Click &amp; Collect</title>
 <meta name="description" content="Sömmerda Drinks – Drinks, Candy und Snacks aus aller Welt. Click &amp; Collect in Sömmerda. Demo-Prototyp.">
 <meta name="robots" content="noindex, nofollow">
@@ -204,5 +210,5 @@ const qrWorker = `/* Sömmerda Drinks · QR-Worker (generiert von dom-drops-src/
 ${qrMin}
 self.onmessage=function(e){var m=e.data||{},r=null;try{r=jsQR(new Uint8ClampedArray(m.b),m.w,m.h,{inversionAttempts:m.inv?'attemptBoth':'dontInvert'})}catch(x){}self.postMessage({v:r?r.data:null})};
 `;
-if (!process.argv[2]) { writeFileSync(new URL('../late.js', import.meta.url).pathname, lateFile); console.log('late.js', (lateFile.length / 1024).toFixed(1) + ' KB · gzip ' + (gzipSync(lateFile).length / 1024).toFixed(1) + ' KB'); writeFileSync(new URL('../spl-ui.js', import.meta.url).pathname, splUi); console.log('spl-ui.js', (splUi.length / 1024).toFixed(1) + ' KB · gzip ' + (gzipSync(splUi).length / 1024).toFixed(1) + ' KB'); writeFileSync(new URL('../biz.js', import.meta.url).pathname, bizFile); writeFileSync(new URL('../scan-core.js', import.meta.url).pathname, scanFile); console.log('scan-core.js', (scanFile.length / 1024).toFixed(1) + ' KB · gzip ' + (gzipSync(scanFile).length / 1024).toFixed(1) + ' KB'); console.log('biz.js', (bizFile.length / 1024).toFixed(1) + ' KB · gzip ' + (gzipSync(bizFile).length / 1024).toFixed(1) + ' KB · ' + bizNeed.length + ' Kern-Namen, live: ' + bizLive.join(', ')); const wf = new URL('../xm-snow.js', import.meta.url).pathname; writeFileSync(wf, worker); console.log(wf, (worker.length / 1024).toFixed(1) + ' KB'); const sf = new URL('../spl.js', import.meta.url).pathname; writeFileSync(sf, splWorker); console.log(sf, (splWorker.length / 1024).toFixed(1) + ' KB'); const qf = new URL('../qr-scan.js', import.meta.url).pathname; writeFileSync(qf, qrWorker); console.log(qf, (qrWorker.length / 1024).toFixed(1) + ' KB · gzip ' + (gzipSync(qrWorker).length / 1024).toFixed(1) + ' KB'); }
+if (!process.argv[2]) { writeFileSync(new URL('../f-head.woff2', import.meta.url).pathname, fHead); writeFileSync(new URL('../late.js', import.meta.url).pathname, lateFile); console.log('late.js', (lateFile.length / 1024).toFixed(1) + ' KB · gzip ' + (gzipSync(lateFile).length / 1024).toFixed(1) + ' KB'); writeFileSync(new URL('../spl-ui.js', import.meta.url).pathname, splUi); console.log('spl-ui.js', (splUi.length / 1024).toFixed(1) + ' KB · gzip ' + (gzipSync(splUi).length / 1024).toFixed(1) + ' KB'); writeFileSync(new URL('../biz.js', import.meta.url).pathname, bizFile); writeFileSync(new URL('../scan-core.js', import.meta.url).pathname, scanFile); console.log('scan-core.js', (scanFile.length / 1024).toFixed(1) + ' KB · gzip ' + (gzipSync(scanFile).length / 1024).toFixed(1) + ' KB'); console.log('biz.js', (bizFile.length / 1024).toFixed(1) + ' KB · gzip ' + (gzipSync(bizFile).length / 1024).toFixed(1) + ' KB · ' + bizNeed.length + ' Kern-Namen, live: ' + bizLive.join(', ')); const wf = new URL('../xm-snow.js', import.meta.url).pathname; writeFileSync(wf, worker); console.log(wf, (worker.length / 1024).toFixed(1) + ' KB'); const sf = new URL('../spl.js', import.meta.url).pathname; writeFileSync(sf, splWorker); console.log(sf, (splWorker.length / 1024).toFixed(1) + ' KB'); const qf = new URL('../qr-scan.js', import.meta.url).pathname; writeFileSync(qf, qrWorker); console.log(qf, (qrWorker.length / 1024).toFixed(1) + ' KB · gzip ' + (gzipSync(qrWorker).length / 1024).toFixed(1) + ' KB'); }
 for (const out of outs) { writeFileSync(out, html); console.log(out, (html.length / 1024).toFixed(1) + ' KB', '· gzip ' + (gzipSync(html).length / 1024).toFixed(1) + ' KB'); }

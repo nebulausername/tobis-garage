@@ -311,11 +311,21 @@ const Pager = (() => {
     };
     apply(); raf = requestAnimationFrame(step);
   }
+  /* Auftritt per Tipp: Kicker, Headline (Maske), Untertitel und die ersten Blöcke kommen versetzt rein,
+     während die Seite einfedert. Beim Wischen nicht – da sieht man die Seite ja schon. */
+  let arrT = 0, arrP = null;
+  function arrive(i) {
+    if (RM() || i === cur || !pages[i]) return;
+    if (arrP) arrP.classList.remove('arrive');
+    const P = arrP = pages[i]; P.classList.remove('idle'); void P.offsetWidth; P.classList.add('arrive');
+    clearTimeout(arrT); arrT = setTimeout(() => { P.classList.remove('arrive'); if (arrP === P) arrP = null; }, 1400);
+  }
   function go(i, o = {}) {
     i = clamp(int(i), 0, N() - 1);
     if (g) { g = null; state = ST.IDLE; }
     if (o.instant) { cancelAnimationFrame(raf); raf = 0; settle(i, o.push !== false); return; }
     if (i === cur && state === ST.IDLE && Math.abs(pos - i) < .001) { settle(i, false); return; }
+    arrive(i);
     animateTo(i, o.vel || 0, o.push !== false);
   }
   /* ---------- Gesten ---------- */

@@ -45,7 +45,7 @@ self.addEventListener('fetch', (e) => {
   }
   /* Händlerbereich: Adresse mit Prüfsumme ist unveränderlich → genau diese Fassung aus dem Zwischenspeicher, sonst Netz;
      ältere Fassungen werden beim Speichern entfernt (nie eine alte biz.js zu einer neuen Seite) */
-  if (u.pathname === '/biz.js' || u.pathname === '/spl-ui.js' || u.pathname === '/scan-core.js' || u.pathname === '/late.js') {
+  if (u.pathname === '/f-head.woff2' || u.pathname === '/biz.js' || u.pathname === '/spl-ui.js' || u.pathname === '/scan-core.js' || u.pathname === '/late.js') {
     e.respondWith(caches.open(V).then(async (c) => {
       const hit = await c.match(r); if (hit) return hit;
       const res = await fetch(r);

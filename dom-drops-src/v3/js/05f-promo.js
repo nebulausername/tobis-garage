@@ -94,7 +94,7 @@ const Promo = (() => {
   async function featured(force) {
     if (!live() && !Gate.gating()) return dFeat();
     if (!force && featC !== undefined && Date.now() - featT < 5 * 60e3) return featC;
-    try { featC = await SBC.rpcAnon('sd_promo_featured'); featT = Date.now(); } catch (e) { featC = featC || null; }
+    try { const r = await SBC.rpcAnon('sd_promo_featured'); featC = r && typeof r.code === 'string' && r.coins > 0 ? r : null; featT = Date.now(); } catch (e) { featC = featC || null; }
     return featC;
   }
   const mine = () => { const u = user(); return u && u.sb ? (u.promos || []) : dMine(); };

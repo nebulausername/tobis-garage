@@ -167,6 +167,8 @@ async function doReg(e) {
 }
 async function demoLogin(btn) {
   delete $('#dlgAuth').dataset.lock; $('#app').inert = false; if (SBC.session) SBC.logout();
+  /* App wieder beleben: solange die Tür zu war, ruhten alle Animationen dahinter (gate-on) */
+  document.documentElement.classList.remove('gate-on'); if (XMAS.sync) XMAS.sync();
   /* Vorführmodus nach echtem Konto auf diesem Gerät: wieder Demo-Profil Darius mit Demo-Punkten */
   if (S.me !== 'c-darius') { S.me = 'c-darius'; S.kk = {}; kkInit(S); S.wk = {}; wkInit(S); invalidateCust(); }
   let u = S.users.find((x) => x.email === 'demo@soemmerda-drinks.example');

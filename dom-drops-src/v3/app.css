@@ -2059,11 +2059,14 @@ html.rm .wk-arena::before, html.rm .wk-tr::after { animation: none; }
 #dlgAuth .gt-prog li.done + li::after { background: var(--cherry); }
 #dlgAuth .gt-prog li::before { content: ''; flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line-2); background: var(--white); box-sizing: border-box; }
 #dlgAuth .gt-prog li.on { color: var(--ink); }
-#dlgAuth .gt-prog li.on::before { border-color: var(--ink); box-shadow: 0 0 0 4px rgba(217, 30, 58, .16); animation: gtRing 1.8s var(--ease) infinite; }
+#dlgAuth .gt-prog li.on::before { border-color: var(--ink); box-shadow: 0 0 0 4px rgba(217, 30, 58, .16); }
+/* Puls nur über transform/opacity auf eigener Ebene – früher box-shadow-Animation, die Dialog und Dokument jedes Bild neu malen ließ */
+#dlgAuth .gt-prog li.on > span::before { content: ''; position: absolute; left: 0; top: 50%; width: 22px; height: 22px; margin-top: -11px; border-radius: 50%; box-shadow: 0 0 0 5px rgba(217, 30, 58, .14); pointer-events: none; will-change: transform, opacity; animation: gtRing 1.8s var(--ease) infinite; }
+#dlgAuth .gt-prog li + li.on > span::before { left: 1.6rem; }
 #dlgAuth .gt-prog li.done::before { border-color: var(--cherry); background: var(--cherry) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px no-repeat; animation: gtPlop 420ms var(--ease-x); }
 #dlgAuth .gt-prog li.gold::before { border-color: var(--ink); background: var(--yellow); }
 #dlgAuth .gt-prog li.gold { color: var(--ink); }
-@keyframes gtRing { 50% { box-shadow: 0 0 0 7px rgba(217, 30, 58, .06); } }
+@keyframes gtRing { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.18); opacity: .45; } }
 @keyframes gtPlop { 0% { transform: rotate(-180deg) scale(.4); } 70% { transform: rotate(10deg) scale(1.15); } }
 
 #dlgAuth .gt-google { position: relative; width: 100%; min-height: 62px; display: flex; align-items: center; justify-content: center; gap: .85rem; padding: 0 1.4rem; border-radius: var(--r-pill); border: 2px solid var(--ink); background: var(--white); color: var(--ink); font-weight: 800; font-size: 1.05rem; box-shadow: 0 5px 0 var(--ink); transition: transform var(--d-btn) var(--ease-x), box-shadow var(--d-btn) var(--ease-x), background-color var(--d-btn) var(--ease); }
@@ -2116,7 +2119,7 @@ html.rm .wk-arena::before, html.rm .wk-tr::after { animation: none; }
 @keyframes gtFloat { 50% { transform: translateY(-10px) rotate(8deg); } }
 @media (min-width: 860px) { #dlgAuth .liq-cap { display: block; } #dlgAuth .auth-shell .auth-pane { align-content: center; } }
 #dlgAuth .auth-pane .auth-alt { display: block; }
-@media (prefers-reduced-motion: reduce) { #dlgAuth .gt-google::after, #dlgAuth .gt-perk-cap, #dlgAuth .liq-cap, #dlgAuth .gt-prog li.on::before { animation: none; } #dlgAuth .gt-shake, #dlgAuth .gt-box i.f { animation: none; } }
+@media (prefers-reduced-motion: reduce) { #dlgAuth .gt-google::after, #dlgAuth .gt-perk-cap, #dlgAuth .liq-cap, #dlgAuth .gt-prog li.on > span::before { animation: none; } #dlgAuth .gt-shake, #dlgAuth .gt-box i.f { animation: none; } }
 #dlgAuth .gt-google.ok { background: var(--mint); border-color: var(--mint-d); box-shadow: 0 5px 0 var(--mint-d); pointer-events: none; }
 #dlgAuth .gt-google.ok::after { display: none; }
 
@@ -2249,3 +2252,27 @@ html.gate-on #app *, html.gate-on #app *::before, html.gate-on #app *::after { a
 .me-founder { display: inline-flex; align-items: center; gap: 5px; margin-left: 6px; padding: 3px 9px 3px 7px; border-radius: var(--r-pill); font-size: var(--fs-12); font-weight: 800; vertical-align: middle; color: var(--ink); background: linear-gradient(135deg, var(--yellow), color-mix(in srgb, var(--yellow) 55%, var(--white))); box-shadow: 0 2px 10px -4px color-mix(in srgb, var(--yellow) 90%, transparent); }
 .me-founder svg { width: 14px; height: 14px; }
 @media (prefers-reduced-motion: reduce) { .gt-intro, .gt-intro::after, .gt-intro-d i, .gt-intro.hot .gt-intro-m em { animation: none; } }
+
+/* ==========================================================================
+   TYPO · zweite Schrift (Bricolage Grotesque) für Zwischentitel, Produktnamen, Knöpfe
+   Anton bleibt die laute Headline, Inter der Lesetext und die Zahlen.
+   ========================================================================== */
+:where(h2, h3, h4) { font-family: var(--f-h); letter-spacing: -.012em; }
+.pc-name, .btn, .gt-google, .me-now b, .pr-feat b, .pr-ok b, .gt-perk b, .gt-intro-m em, .toast, .nav-it, .chip, .pill { font-family: var(--f-h); }
+.pc-name { font-weight: 750; letter-spacing: -.01em; font-size: 1rem; }
+.btn { font-weight: 700; letter-spacing: -.005em; }
+.nav-it { letter-spacing: 0; }
+
+/* ==========================================================================
+   AUFTRITT · Seite kommt per Tipp: gestaffelt, Headline mit Masken-Reveal
+   ========================================================================== */
+.page.arrive .pg-head > .eb { animation: arrK .5s var(--ease-out) .06s both; }
+.page.arrive .pg-h { animation: arrH .72s cubic-bezier(.16, .9, .24, 1) .1s both; }
+.page.arrive .pg-head > p { animation: arrUp .56s var(--ease-out) .2s both; }
+.page.arrive:not(.p-home) .pg > :nth-child(2) { animation: arrUp .62s var(--ease-out) .24s both; }
+.page.arrive:not(.p-home) .pg > :nth-child(3) { animation: arrUp .62s var(--ease-out) .32s both; }
+.page.arrive:not(.p-home) .pg > :nth-child(4) { animation: arrUp .62s var(--ease-out) .4s both; }
+@keyframes arrK { from { opacity: 0; transform: translate3d(-14px, 0, 0); } }
+@keyframes arrH { from { opacity: 0; transform: translate3d(0, .42em, 0) skewY(3deg); clip-path: inset(-10% -4% 100% -4%); } to { clip-path: inset(-10% -4% -20% -4%); } }
+@keyframes arrUp { from { opacity: 0; transform: translate3d(0, 22px, 0) scale(.985); } }
+@media (prefers-reduced-motion: reduce) { .page.arrive * { animation: none !important; } }
