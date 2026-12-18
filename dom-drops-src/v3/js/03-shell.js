@@ -260,6 +260,8 @@ const Pager = (() => {
     lift: (d, a) => `translate3d(0,${(a * 26).toFixed(1)}px,0)`
   };
   function measure() {
+    /* Perf: hinter der Club-Tür ist die App unsichtbar (content-visibility) – Messen würde ihr Layout erzwingen; gateClose misst nach */
+    if (document.documentElement.classList.contains('gated')) return;
     W = vp.clientWidth || innerWidth;
     const nr = nav.getBoundingClientRect(), its = $$('.nav-it', nav);
     centers = its.map((el) => { const r = el.getBoundingClientRect(); return r.left - nr.left + r.width / 2; });

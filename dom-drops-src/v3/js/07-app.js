@@ -103,7 +103,7 @@ const Hint = (() => {
   function idlePeek(ms) {
     clearTimeout(t2); if (S.ui.hintSeen || peeks >= 3) return;
     t2 = setTimeout(() => { const hp = $('.page.p-home'); /* H4: nur oben auf der Startseite – nicht mitten im Lesen/Scrollen (sonst Ruckler beim ersten Malen der Shop-Seite) */
-      if (Pager.cur() === 0 && !S.ui.hintSeen && (!hp || hp.scrollTop < 40) && Pager.peek()) { peeks++; const h = el(); if (h) { h.classList.remove('demo'); void h.offsetWidth; h.classList.add('demo'); } } idlePeek(7000); }, ms);
+      if (!document.documentElement.classList.contains('gated') && Pager.cur() === 0 && !S.ui.hintSeen && (!hp || hp.scrollTop < 40) && Pager.peek()) { peeks++; const h = el(); if (h) { h.classList.remove('demo'); void h.offsetWidth; h.classList.add('demo'); } } idlePeek(7000); }, ms);
   }
   function init() {
     const h = el(); if (!h) return;
@@ -594,7 +594,11 @@ function init() {
   liquidPress();
   document.documentElement.classList.toggle('rm', !!S.ui.rm);
   icons();
-  $('#logoMark').innerHTML = wordmark(); gateBoot(); renderHdrAv(); renderBell(); kkCheck(true); renderKKNav();
+  $('#logoMark').innerHTML = wordmark(); gateBoot(); renderHdrAv(); renderBell(); kkCheck(true);
+  /* Perf: hinter der geschlossenen Club-Tür sieht niemand die App – Startseite und Wand-Knopf zeichnet erst renderAll() beim Öffnen
+     (alle Wege zu gateClose rufen vorher renderAll) */
+  const gatedBoot = document.documentElement.classList.contains('gated');
+  if (!gatedBoot) renderKKNav();
   /* Statuszeile (Öffnungszeit) regelmäßig nachführen */
   setInterval(renderHeroLive, 30000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) renderHeroLive(); });
@@ -604,7 +608,7 @@ function init() {
   const p0 = pageIdx((location.hash || '').slice(1)), c0 = p0 >= 0 ? p0 : 0, near = (i) => Math.abs(i - c0) <= 1;
   if (c0 !== 0) lateCss(); else ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((t) => addEventListener(t, lateCss, { once: true, capture: true, passive: true }));
   FX.decide(); /* Stufe aus Kernen/Speicher/Datensparen sofort – die Bildraten-Messung kann sie danach noch senken */
-  renderHome(); renderHomeMore(); renderHeader(); tiltCard(); sceneParallax(); tileTilt();
+  if (!gatedBoot) { renderHome(); renderHomeMore(); } renderHeader(); tiltCard(); sceneParallax(); tileTilt();
   /* Shop-Raster + Mix: beim Start auf Entdecken erst nach dem ersten Frame (eigener Task) */
   LZF[1] = () => { renderCats(); renderGrid(); renderMixCtl(); renderMix(); };
   /* TBT: Sortiment (≈ 2.400 Elemente) beim Start auf Entdecken erst beim Aufwärmen (erste Eingabe) oder beim Wechsel */

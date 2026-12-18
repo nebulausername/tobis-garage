@@ -144,6 +144,7 @@ function gateOpen() {
 }
 function gateClose() {
   const g = $('#gate'); document.documentElement.classList.remove('gated');
+  Pager.measure();
   ['#app', '#nav', '#hdr', '#vp'].forEach((s) => { const el = $(s); if (el) el.inert = false; });
   gateOn = false; if (!g) return;
   if (RM()) { g.hidden = true; return; }

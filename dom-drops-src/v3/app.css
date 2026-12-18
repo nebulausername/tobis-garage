@@ -2459,10 +2459,12 @@ html.rm :is(.rwt-g, .rwt-v .voucher::after, .rwt-v.land, .rwt-v.land .rwt-g, .vi
 /* ===== Club-Tür: ohne Konto kein Zutritt ===== */
 html.real .hb-biz { display: none; }
 html.gated, html.gated body { overflow: hidden; }
+/* Perf: hinter der Tür nichts rendern – Layout und Malen der App erst, wenn die Tür aufgeht */
+html.gated #app { content-visibility: hidden; }
 .gate { position: fixed; inset: 0; z-index: 110; overflow: hidden auto; overscroll-behavior: contain; background: var(--ink); color: var(--cream); display: grid; }
 .gate[hidden] { display: none; }
 .gt-bg { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
-.gt-bg i { position: absolute; border-radius: 50%; filter: blur(60px); opacity: .55; will-change: transform; }
+.gt-bg i { position: absolute; border-radius: 50%; opacity: .55; will-change: transform; } /* Perf: kein blur(60px) mehr – der Radialverlauf ist schon weich, blur kostete jedes Frame */
 .gt-o1 { width: 60vmax; height: 60vmax; left: -20vmax; top: -22vmax; background: radial-gradient(circle, var(--cherry), transparent 65%); animation: gtFloat 14s ease-in-out infinite alternate; }
 .gt-o2 { width: 50vmax; height: 50vmax; right: -18vmax; bottom: -16vmax; background: radial-gradient(circle, var(--purple), transparent 65%); animation: gtFloat 17s ease-in-out -6s infinite alternate-reverse; }
 .gt-o3 { width: 34vmax; height: 34vmax; left: 30%; top: 38%; background: radial-gradient(circle, var(--yellow), transparent 65%); opacity: .28 !important; animation: gtFloat 11s ease-in-out -3s infinite alternate; }

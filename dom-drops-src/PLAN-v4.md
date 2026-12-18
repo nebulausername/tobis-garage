@@ -1411,3 +1411,12 @@ Lighthouse mobil, 7 abwechselnde Läufe, Median:
 - **Registrierung:** Formular steht oben, darüber eine Live-Vorschau der eigenen Karte (Name und Initiale ändern sich beim Tippen). Die 3 Schritte stehen unter dem Formular.
 - **Fehler behoben:** FAQ ließ `#so-gehts` in der Adresse stehen. Deko-Kugel lag über der Überschrift. Ü-Punkte stießen an die Zeile darüber. Kartenrückseite sagte im echten Modus „Demo-Karte · nur lokal“.
 - **Vorschau-Beispiele** unter „Ich“, solange 0 Stempel und keine Einkäufe; ausblendbar.
+
+## §49 Performance: hinter der Club-Tür nichts rendern
+Gefunden per Trace (4× CPU-Drosselung): Die App wurde hinter der geschlossenen Tür komplett gerendert, gemessen und animiert. LCP-Element war ein Wort der verdeckten Startseite.
+- `html.gated #app { content-visibility: hidden }`: kein Layout und Malen der App, solange die Tür zu ist.
+- `Pager.measure()` misst nicht hinter der Tür (erzwang ~116 ms Layout); `gateClose` misst nach.
+- Wisch-Hinweis (Peek) pausiert hinter der Tür (erzwang ~186 ms Layout nach 4,5 s).
+- Startseite und Wand-Knopf werden beim Start hinter der Tür nicht gezeichnet; alle Wege zu `gateClose` rufen vorher `renderAll()`.
+- Tür-Hintergrund: `filter: blur(60px)` auf drei animierten 60-vmax-Kugeln entfernt (Radialverlauf ist schon weich).
+- Messskript (`perf.js`, Median 5 Läufe, Pixel-Viewport, 4× CPU): Blockierzeit 668 → 173 ms, LCP 1372 → 672 ms, längste Aufgabe 397 → 152 ms. `init` 253 → 92 ms.
