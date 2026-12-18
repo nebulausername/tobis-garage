@@ -1,16 +1,16 @@
 /* ==========================================================================
-   WAND DER SÖMMERDAER KRIEGER · Ruhm, Ligen, Bestenliste, Challenges, Turnier
-   Ruhm = Rang (Saison 8 Wochen) · Kronkorken = Guthaben. Vapes und Pfand zählen nie.
+   WAND DER SÖMMERDAER KRIEGER · Punkte, Ligen, Bestenliste, Challenges, Turnier
+   Punkte = Rang (Saison 8 Wochen) · Coins = Guthaben. Vapes und Pfand zählen nie.
    Demo · auf diesem Gerät: Mitspielende sind Beispieldaten, nichts verlässt den Browser.
    ========================================================================== */
-const WK_LIGEN = [['rookie', 'Rookie', 0, '#9AA4B2'], ['kaempfer', 'Kämpfer', 300, '#2E9E6A'], ['krieger', 'Krieger', 800, '#D91E3A'], ['held', 'Held', 1500, '#6236E8'], ['legende', 'Legende', 3000, '#F2B500']];
+const WK_LIGEN = [['rookie', 'Starter', 0, '#9AA4B2'], ['kaempfer', 'Kämpfer', 300, '#2E9E6A'], ['krieger', 'Krieger', 800, '#D91E3A'], ['held', 'Held', 1500, '#6236E8'], ['legende', 'Legende', 3000, '#F2B500']];
 const WK_STUFE = [null, ['Aufwärmen', 100], ['Mutig', 100], ['Hart', 200], ['Krass', 200], ['Extrem', 400], ['Königsklasse', 400]];
 const WK_RUHM = { buy: 10, card: 50, try: 20, rec: 150, inv: 60 };
 const WK_SEASON0 = Date.UTC(2026, 10, 2); /* Montag, 2. November 2026 · Saisons à 8 Wochen */
 const WK_WEEKS = 8;
 /* 10 Live-Challenges · ODER zwischen den Wegen, UND innerhalb eines Weges */
 const WK_CH = [
-  { id: 'sniper', n: 'Kronkorken-Sniper', e: '🎯', c: '#FFDC45', st: 1, prize: '30 Kronkorken', kk: 30, age: 0, food: '', rec: 'Treffer', un: [[['stamps', 1]], [['spend', 1000]], [['inv', 2]]], k: 'Zielwurf · 5 Kronkorken in den Eimer',
+  { id: 'sniper', n: 'Kronkorken-Sniper', e: '🎯', c: '#FFDC45', st: 1, prize: '30 Coins', kk: 30, age: 0, food: '', rec: 'Treffer', un: [[['stamps', 1]], [['spend', 1000]], [['inv', 2]]], k: 'Zielwurf · 5 Kronkorken in den Eimer',
     d: 'Wirf 5 Kronkorken aus 2 Metern in einen Eimer. Ab 3 Treffern gewonnen.', r: ['5 Würfe, 2 Meter Abstand, Linie am Boden', 'Ab 3 Treffern gewonnen', 'Rekord: die meisten Treffer in Folge'] },
   { id: 'blind', n: 'Blind-Sommelier', e: '🥤', c: '#8FE3F2', st: 1, prize: 'Gratis-Drink nach Wahl', age: 0, food: 'Limonaden mit Zucker, Kohlensäure; kann Spuren von Soja enthalten', un: [[['stamps', 1]], [['spend', 1000]], [['inv', 2]]], k: 'Geschmackstest · 3 Limos blind erraten',
     d: 'Augen zu, drei Becher, drei Limos aus drei Ländern. Errate mindestens zwei.', r: ['3 kleine Becher (je 50 ml)', 'Augenbinde, Becher werden gemischt', 'Mindestens 2 richtig = gewonnen'] },
@@ -19,7 +19,7 @@ const WK_CH = [
   { id: 'bohnen', n: 'Ekel-Bohnen-Roulette', e: '🫘', c: '#FFBDD5', st: 2, prize: 'Mystery-Tüte im Wert von 7,50 €', age: 0, food: 'Gelee-Bohnen (Zucker, Gelatine, Aromen); einige Sorten schmecken absichtlich eklig', un: [[['stamps', 3]], [['spend', 2000]], [['inv', 2]]], k: 'Mutprobe · 5 Bohnen, manche eklig',
     d: 'Zehn gleich aussehende Bohnen – die Hälfte schmeckt nach Popel, Seife oder Stinkesocke. Fünf Runden, kein Zurück.', r: ['5 Bohnen ziehen, jede kauen', 'Ausspucken = Runde verloren', 'Mindestens 4 Runden durchhalten = gewonnen'] },
   { id: 'surstroemming', n: 'Der stinkendste Fisch der Welt', e: '🐟', c: '#BDF5D0', st: 3, prize: '10-€-Gutschein + Fischkopf-Helm-Abzeichen', age: 16, food: 'Surströmming: fermentierter Ostseehering (Fisch, Salz); auf Knäckebrot (Weizen, Roggen)', badge: 'helm', un: [[['stamps', 1]], [['spend', 1000]], [['inv', 2]]], k: 'Surströmming · 1 Bissen, 60 Sekunden',
-    d: 'Surströmming aus Schweden gilt als stinkendstes Essen der Welt. Ein Bissen auf Knäckebrot, 60 Sekunden drinbehalten – dann gehört der Helm dir.', r: ['Die Dose öffnet nur das Personal, draußen an der frischen Luft', '1 Bissen auf Knäckebrot, 60 Sekunden im Mund behalten und schlucken', 'Wasser und Eimer stehen bereit – Aufgeben ist keine Schande (+20 Ruhm fürs Antreten)'] },
+    d: 'Surströmming aus Schweden gilt als stinkendstes Essen der Welt. Ein Bissen auf Knäckebrot, 60 Sekunden drinbehalten – dann gehört der Helm dir.', r: ['Die Dose öffnet nur das Personal, draußen an der frischen Luft', '1 Bissen auf Knäckebrot, 60 Sekunden im Mund behalten und schlucken', 'Wasser und Eimer stehen bereit – Aufgeben ist keine Schande (+20 Punkte fürs Antreten)'] },
   { id: 'dosenturm', n: 'Dosen-Turm', e: '🥫', c: '#FFB59E', st: 3, prize: '15-€-Gutschein', age: 0, food: '', rec: 'Dosen', un: [[['stamps', 5]], [['spend', 3000]], [['inv', 2]]], k: 'Geschick · 15 Dosen in 60 Sekunden',
     d: 'Stapel in 60 Sekunden einen Turm aus leeren Dosen. Steht er 5 Sekunden mit mindestens 15 Dosen, hast du gewonnen.', r: ['60 Sekunden Zeit, nur leere Dosen', 'Der Turm muss 5 Sekunden stehen', 'Ab 15 Dosen gewonnen · Rekord: höchster Turm'] },
   { id: 'gedaechtnis', n: 'Regal-Gedächtnis', e: '🧠', c: '#C9B8FF', st: 4, prize: '20-€-Gutschein', age: 0, food: '', rec: 'Produkte', un: [[['stamps', 8]], [['spend', 4000]], [['inv', 2]]], k: 'Gedächtnis · 12 Produkte merken',
@@ -55,7 +55,7 @@ const WK_REQ = { stamps: (n) => [n + (n === 1 ? ' Stempel' : ' Stempel'), 'Stemp
   cards: (n) => [n + (n === 1 ? ' volle Stempelkarte' : ' volle Stempelkarten'), 'Eine Karte ist voll bei ' + S.settings.stampsReq + ' Stempeln.'],
   inv: (n) => [n + (n === 1 ? ' verifizierte Einladung' : ' verifizierte Einladungen'), 'Verifiziert = deine eingeladene Person hat zum ersten Mal im Laden eingekauft.'],
   spend: (n) => [eur(n) + ' Einkaufswert', 'Summe deiner Einkäufe im Laden – ohne Pfand und ohne Vapes.'],
-  liga: (n) => ['Liga ' + WK_LIGEN[n][1], 'Ligen steigen mit deinem Ruhm: ' + WK_LIGEN.slice(1).map((l) => l[1] + ' ab ' + l[2]).join(', ') + '.'] };
+  liga: (n) => ['Liga ' + WK_LIGEN[n][1], 'Ligen steigen mit deinen Punkten: ' + WK_LIGEN.slice(1).map((l) => l[1] + ' ab ' + l[2]).join(', ') + '.'] };
 const wkReqVal = (st, k) => st[k];
 function wkPath(st, path) { return path.map(([k, n]) => ({ k, n, have: Math.min(wkReqVal(st, k), n), ok: wkReqVal(st, k) >= n, t: WK_REQ[k](n) })); }
 function wkUnlock(ch, st = wkStats()) { const ps = ch.un.map((p) => wkPath(st, p)); const i = ps.findIndex((p) => p.every((x) => x.ok)); return { ok: i > -1, ps, best: i > -1 ? i : ps.map((p) => p.reduce((a, x) => a + x.have / x.n, 0) / p.length).reduce((b, v, j, A) => (v > A[b] ? j : b), 0) }; }
@@ -72,7 +72,7 @@ function wkBadges() {
   if (S.wk.aka) b.push('aka');
   return b;
 }
-/* Aus complete(): Einkauf mit Warenwert (ohne Vape) → +10 Ruhm, höchstens einmal pro Tag; volle Karte → +50 */
+/* Aus complete(): Einkauf mit Warenwert (ohne Vape) → +10 Punkte, höchstens einmal pro Tag; volle Karte → +50 */
 function wkOnBuy(o) {
   if (!S.wk || o.cust !== S.me || !(o.totals && o.totals.eligible > 0)) return;
   const d = berlin(new Date(o.createdAt)).date;
@@ -122,7 +122,7 @@ function wkEmblem(i, cls = '') {
 }
 const wkLi = (l) => Math.max(0, WK_LIGEN.indexOf(l));
 const wkLgPill = (l) => `<span class="wk-lg" style="--lc:${l[3]}">${wkEmblem(wkLi(l))}${l[1]}</span>`;
-/* Währungs-Zeichen: Stempel = Stern im Kreis, Ruhm = Flamme (Kronkorken = capSVG) */
+/* Währungs-Zeichen: Stempel = Stern im Kreis, Punkte = Flamme (Coins = capSVG) */
 const IC_STAMP = '<svg class="ic-cur" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#6236E8"/><circle cx="12" cy="12" r="8" fill="none" stroke="#FFDC45" stroke-width="1" stroke-dasharray="1.6 1.8"/><path d="M12 6.2l1.8 3.7 4 .6-2.9 2.8.7 4L12 15.4l-3.6 1.9.7-4-2.9-2.8 4-.6z" fill="#FFDC45"/></svg>';
 const IC_RUHM = '<svg class="ic-cur" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8c.6 3.4 4.8 5.6 5.8 9.6 1.2 4.8-2.3 9.6-5.8 9.6s-7-3.4-6-8.2c.5-2.4 2-3.8 2.8-5.4.4 1.8 1.2 2.6 2 3 .1-3.4.5-6.2 1.2-8.6z" fill="#FF6A2B"/><path d="M12 11c1.6 1.8 3 3.4 2.6 5.8-.3 1.8-1.4 2.8-2.6 2.8s-2.7-1-2.6-3c.1-1.6 1.4-2.6 2.6-5.6z" fill="#FFDC45"/></svg>';
 const wkDays = (t) => Math.max(0, Math.ceil((t - Date.now()) / 864e5));
@@ -151,11 +151,11 @@ function wkJoinForm(edit, L) {
 /* Erklärzeile je Tab */
 function wkInfo(tab, sn, left) {
   const d = new Date(), wl = (8 - d.getDay()) % 7 || 7;
-  const I = { saison: [ICON.flame, 'Saison ' + (sn + 1) + ' · ' + WK_WEEKS + ' Wochen', 'Zählt deinen Ruhm seit Saisonstart. Noch ' + left + (left === 1 ? ' Tag' : ' Tage') + ', dann startet die Tabelle neu – deine Liga bleibt.', 'saison'],
-    woche: [ICON.cal, 'Diese Woche · Mo bis So', 'Nur Ruhm seit Montag. Neustart in ' + wl + (wl === 1 ? ' Tag' : ' Tagen') + ' – hier haben auch Neue jede Woche eine Chance.', 'saison'],
-    rekorde: [ICON.trophy, 'Rekorde', 'Bestwerte aus den Challenges. Rekord brechen = +' + WK_RUHM.rec + ' Ruhm.', 'ch'],
+  const I = { saison: [ICON.flame, 'Saison ' + (sn + 1) + ' · ' + WK_WEEKS + ' Wochen', 'Zählt deine Punkte seit Saisonstart. Noch ' + left + (left === 1 ? ' Tag' : ' Tage') + ', dann startet die Tabelle neu – deine Liga bleibt.', 'saison'],
+    woche: [ICON.cal, 'Diese Woche · Mo bis So', 'Nur Punkte seit Montag. Neustart in ' + wl + (wl === 1 ? ' Tag' : ' Tagen') + ' – hier haben auch Neue jede Woche eine Chance.', 'saison'],
+    rekorde: [ICON.trophy, 'Rekorde', 'Bestwerte aus den Challenges. Rekord brechen = +' + WK_RUHM.rec + ' Punkte.', 'ch'],
     neu: [ICON.sparkle, 'Neu dabei', 'Krieger mit höchstens 3 Einkäufen – die Aufsteiger von morgen.', 'wand'],
-    crew: [ICON.users, 'Deine Crew', 'Freunde einladen: +' + WK_RUHM.inv + ' Ruhm je verifizierter Einladung.', 'ruhm'] }[tab];
+    crew: [ICON.users, 'Deine Crew', 'Freunde einladen: +' + WK_RUHM.inv + ' Punkte je verifizierter Einladung.', 'ruhm'] }[tab];
   return `<div class="wk-ti"><i aria-hidden="true">${I[0]}</i><span><b>${I[1]}</b><small>${I[2]}</small></span>${wkQ(I[3], 'Was bedeutet ' + I[1].split(' · ')[0] + '?')}</div>`;
 }
 /* Saison-Ende: einmal je beendeter Saison (Szene mit Platz, Liga und Siegen) */
@@ -164,7 +164,7 @@ function wkSeasonScene(sn, demo) {
   const conf = Array.from({ length: C }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--d:${(i % 7) * 90}ms;--c:${['#FFDC45', '#D91E3A', '#6236E8', '#BDF5D0', '#FF8BB0'][i % 5]};--r:${(i * 53) % 360}deg"></i>`).join('');
   return confirmDlg({ title: 'Saison ' + (sn + 1) + ' ist vorbei', html: `<div class="wk-se"><div class="wk-se-cf" aria-hidden="true">${conf}</div>${wkEmblem(L.i, 'wk-se-emb')}
       <p class="wk-se-rk">${m ? 'Platz <b>' + m.rank + '</b> von ' + rows.length : 'Diesmal nicht an der Wand'}</p>
-      <p class="wk-se-l">Liga <b>${esc(L.l[1])}</b> · ${num(m ? m.p : 0)} Ruhm in der Saison · ${WK_CH.filter((c) => (S.wk.ch[c.id] || {}).st === 'won').length} Siege</p>
+      <p class="wk-se-l">Liga <b>${esc(L.l[1])}</b> · ${num(m ? m.p : 0)} Punkte in der Saison · ${WK_CH.filter((c) => (S.wk.ch[c.id] || {}).st === 'won').length} Siege</p>
       <p class="kk-note">Die Saison-Tabelle startet neu, deine Liga bleibt. ${demo ? 'Demo-Vorschau · ' : ''}Demo · auf diesem Gerät.</p></div>`, actions: [{ k: 'y', label: 'Auf in Saison ' + (sn + 2), cls: 'btn-p' }] });
 }
 function renderWand() {
@@ -176,27 +176,27 @@ function renderWand() {
   /* Aufstieg seit dem letzten Besuch: kurzer Jubel (nicht bei „Weniger Bewegung“: nur Ansage) */
   const up = me0 && S.wk.lr && S.wk.lr.sn === sn && me0.rank < S.wk.lr.r ? S.wk.lr.r - me0.rank : 0;
   if (me0 && (!S.wk.lr || S.wk.lr.sn !== sn || S.wk.lr.r !== me0.rank)) { S.wk.lr = { sn, r: me0.rank }; save(); }
-  const gap = me0 ? (ab ? `<p class="wk-ar-gap">${wkAv(ab, 'av-xs')}<span>Noch <b>${ab.p - me0.p + 1} Ruhm</b> bis <b>#${ab.rank} ${esc(ab.n)}</b>${(() => { const g = ab.p - me0.p + 1, w = Math.ceil(g / (WK_STUFE[1][1] + WK_RUHM.try)), d = Math.ceil(g / WK_RUHM.buy); return `<small class="wk-eta">≈ ${w} Challenge-${w === 1 ? 'Sieg' : 'Siege'} oder ${d} ${d === 1 ? 'Einkaufstag' : 'Einkaufstage'}</small>`; })()}<span class="wk-duel" aria-hidden="true"><i style="width:${clamp(me0.p / Math.max(1, ab.p) * 100, 4, 100).toFixed(0)}%"></i></span></span></p>` : `<p class="wk-ar-gap lead">${ICON.crown}<span><b>Du führst die Wand an!</b> Halte Platz 1 bis zum Saisonende.</span></p>`)
+  const gap = me0 ? (ab ? `<p class="wk-ar-gap">${wkAv(ab, 'av-xs')}<span>Noch <b>${ab.p - me0.p + 1} Punkte</b> bis <b>#${ab.rank} ${esc(ab.n)}</b>${(() => { const g = ab.p - me0.p + 1, w = Math.ceil(g / (WK_STUFE[1][1] + WK_RUHM.try)), d = Math.ceil(g / WK_RUHM.buy); return `<small class="wk-eta">≈ ${w} Challenge-${w === 1 ? 'Sieg' : 'Siege'} oder ${d} ${d === 1 ? 'Einkaufstag' : 'Einkaufstage'}</small>`; })()}<span class="wk-duel" aria-hidden="true"><i style="width:${clamp(me0.p / Math.max(1, ab.p) * 100, 4, 100).toFixed(0)}%"></i></span></span></p>` : `<p class="wk-ar-gap lead">${ICON.crown}<span><b>Du führst die Wand an!</b> Halte Platz 1 bis zum Saisonende.</span></p>`)
     : wkJoinForm(false, L);
   const nm = me0 ? (S.wk.ren ? wkJoinForm(true, L) : `<button type="button" class="wk-nm" data-wkname><small>Dein Krieger-Name</small><b>${esc(kkMeName())}</b>${ICON.edit}<span class="sr">ändern</span></button>`) : '';
   const head = `<section class="wk-arena${up ? ' up' : ''}" style="--lc:${L.l[3]}" aria-label="Dein Platz an der Wand"><button type="button" class="wk-what" data-howgo="wand"><i aria-hidden="true">?</i>Was ist das?</button>
       <div class="wk-ar-me"><span class="wk-avr"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,248,236,.14)" stroke-width="7"/><circle class="wk-ring" cx="60" cy="60" r="52" fill="none" stroke="${L.l[3]}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(C * L.f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 60 60)"/></svg>${avHTML('av-lg')}${wkEmblem(L.i, 'wk-ar-emb')}</span>
         <span class="wk-ar-rk"><small>${me0 ? 'Dein Platz · Saison ' + (sn + 1) : 'Saison ' + (sn + 1)}</small><b class="d">#${me0 ? me0.rank : '?'}</b>${wkLgPill(L.l)}${me0 && me0.mv ? wkMv(me0.mv) : ''}</span></div>
       ${nm}${gap}
-      <div class="wk-stats"><div>${IC_RUHM}<b id="wkR" data-v="0">0</b><small>Ruhm gesamt</small></div><div><b>${wkWeekRuhm()}</b><small>diese Woche</small></div><div><b>${WK_CH.filter((c) => (S.wk.ch[c.id] || {}).st === 'won').length}</b><small>Siege</small></div></div>
+      <div class="wk-stats"><div>${IC_RUHM}<b id="wkR" data-v="0">0</b><small>Punkte gesamt</small></div><div><b>${wkWeekRuhm()}</b><small>diese Woche</small></div><div><b>${WK_CH.filter((c) => (S.wk.ch[c.id] || {}).st === 'won').length}</b><small>Siege</small></div></div>
       <ol class="wk-lp" aria-label="Liga-Pfad">${WK_LIGEN.map((l, i) => `<li class="${i < L.i ? 'ok' : i === L.i ? 'cur' : ''}"${i === L.i ? ' aria-current="step"' : ''}>${wkEmblem(i)}<small>${l[1]}</small></li>`).join('')}</ol>
       <div class="wk-sn${left <= 2 ? ' hot' : ''}"><span>${left <= 2 ? 'Letzte Chance auf Aufstieg · ' : ''}Saison ${sn + 1} endet in ${left} ${left === 1 ? 'Tag' : 'Tagen'}</span><span class="wk-snb" aria-hidden="true"><i style="width:${(clamp(1 - (end - Date.now()) / (WK_WEEKS * 7 * 864e5), 0, 1) * 100).toFixed(0)}%"></i></span>
-        <small>${L.nx ? `Liga ${esc(L.nx[1])} ab ${num(L.nx[2])} Ruhm · noch ${L.nx[2] - L.r}` : 'Höchste Liga – Legende!'}</small></div>
+        <small>${L.nx ? `Liga ${esc(L.nx[1])} ab ${num(L.nx[2])} Punkte · noch ${L.nx[2] - L.r}` : 'Höchste Liga – Legende!'}</small></div>
     </section>`;
   const tabs = [['saison', 'Saison', ICON.flame], ['woche', 'Woche', ICON.cal], ['rekorde', 'Rekorde', ICON.trophy], ['neu', 'Neu', ICON.sparkle], ['crew', 'Crew', ICON.users]];
   const seg = `<div class="kk-seg wk-seg" role="tablist" aria-label="Bestenliste">${tabs.map(([k, l, ic]) => `<button type="button" role="tab" aria-selected="${tab === k}" data-wktab="${k}">${ic}<span>${l}</span></button>`).join('')}</div>`;
   let body = '';
   if (tab === 'rekorde') {
-    body = `<div class="wk-tw">${WK_CH.filter((c) => c.rec).map((c, i) => { const r = wkRecord(c); return `<button type="button" class="wk-tr${r.me ? ' me' : ''}" data-chopen="${c.id}" style="--i:${i};--c:${c.c}"><span class="wk-tr-ic" aria-hidden="true">${ICON.trophy}<i>${c.e}</i></span><b class="d">${r.v}</b><small>${esc(c.rec)}</small><span class="wk-tr-n">${esc(c.n)}</span><span class="wk-tr-who">${r.me ? avHTML('av-xs') : wkAv({ av: WK_WARRIORS.indexOf(r.who) % AVP.length }, 'av-xs')}${esc(r.who)}${r.me ? ' (du)' : ''}</span></button>`; }).join('')}</div><p class="kk-note">Rekord gebrochen = +${WK_RUHM.rec} Ruhm. Wer den Rekord zum Saisonende hält, bekommt das Rekordhalter-Abzeichen.</p>`;
+    body = `<div class="wk-tw">${WK_CH.filter((c) => c.rec).map((c, i) => { const r = wkRecord(c); return `<button type="button" class="wk-tr${r.me ? ' me' : ''}" data-chopen="${c.id}" style="--i:${i};--c:${c.c}"><span class="wk-tr-ic" aria-hidden="true">${ICON.trophy}<i>${c.e}</i></span><b class="d">${r.v}</b><small>${esc(c.rec)}</small><span class="wk-tr-n">${esc(c.n)}</span><span class="wk-tr-who">${r.me ? avHTML('av-xs') : wkAv({ av: WK_WARRIORS.indexOf(r.who) % AVP.length }, 'av-xs')}${esc(r.who)}${r.me ? ' (du)' : ''}</span></button>`; }).join('')}</div><p class="kk-note">Rekord gebrochen = +${WK_RUHM.rec} Punkte. Wer den Rekord zum Saisonende hält, bekommt das Rekordhalter-Abzeichen.</p>`;
   } else if (tab === 'crew') {
     const inv = S.wk.inv;
-    body = `<section class="card wk-crew"><h2>Meine Crew <small>${st.inv} verifiziert</small></h2>${inv.length ? `<ul>${inv.map((x) => `<li>${ICON.check}<b>${esc(x.n)}</b><small>${new Date(x.t).toLocaleDateString('de-DE')} · +${WK_RUHM.inv} Ruhm</small></li>`).join('')}</ul>` : '<p class="kk-note">Noch niemand. Lade Freundinnen und Freunde ein – verifiziert ist eine Einladung, sobald die Person zum ersten Mal im Laden einkauft und an der Theke deinen Club-Code nennt.</p>'}
-      <button type="button" class="btn btn-sm btn-y" data-wkinvite>${ICON.share}Einladung teilen</button><p class="kk-note">Höchstens 5 Einladungen pro Monat bringen Ruhm. Demo · auf diesem Gerät: der Laden bestätigt Einladungen im Händlerbereich.</p></section>`;
+    body = `<section class="card wk-crew"><h2>Meine Crew <small>${st.inv} verifiziert</small></h2>${inv.length ? `<ul>${inv.map((x) => `<li>${ICON.check}<b>${esc(x.n)}</b><small>${new Date(x.t).toLocaleDateString('de-DE')} · +${WK_RUHM.inv} Punkte</small></li>`).join('')}</ul>` : '<p class="kk-note">Noch niemand. Lade Freundinnen und Freunde ein – verifiziert ist eine Einladung, sobald die Person zum ersten Mal im Laden einkauft und an der Theke deinen Club-Code nennt.</p>'}
+      <button type="button" class="btn btn-sm btn-y" data-wkinvite>${ICON.share}Einladung teilen</button><p class="kk-note">Höchstens 5 Einladungen pro Monat bringen Punkte. Demo · auf diesem Gerät: der Laden bestätigt Einladungen im Händlerbereich.</p></section>`;
   } else {
     const rows = tab === 'saison' ? all : wkBoard(tab), top3 = rows.slice(0, 3);
     const pod = `<div class="kk-pod wk-pod">${[top3[1], top3[0], top3[2]].map((r, i) => r ? `<div class="kk-p p${[2, 1, 3][i]}${r.me ? ' me' : ''}">${[2, 1, 3][i] === 1 ? `<span class="kk-crown">${ICON.crown}</span>` : ''}${wkAv(r, 'av-md')}<b>${esc(r.n)}${r.me ? ' (du)' : ''}</b>${wkEmblem(wkLi(r.lg), 'wk-pe')}<span class="kk-step"><span>${[2, 1, 3][i]}</span><small>${num(r.p)}</small></span></div>` : '').join('')}</div>`;
@@ -207,7 +207,7 @@ function renderWand() {
     const out = me0 ? `<p class="kk-note wk-out">Du bist mit Spitznamen „${esc(kkMeName())}“ dabei. <button type="button" class="link" data-kkout>Austreten</button></p>` : '';
     body = `<div class="kk-top">${rows.length ? strip + pod + list : '<p class="kk-note">Noch niemand in dieser Ansicht.</p>'}<p class="kk-note wk-demo">Demodaten · nur Spitznamen${tab === 'saison' ? ' · ▲▼ = Plätze seit gestern' : ''}</p>${out}</div>`;
   }
-  const how = `<details class="wk-more"><summary>${ICON.help}<span>So kommst du an die Wand</span>${ICON.chevD}</summary><div class="kk-how wk-how"><div><span>${ICON.store}<b>Einkaufen</b><small>+${WK_RUHM.buy} Ruhm pro Tag mit Einkauf · volle Karte +${WK_RUHM.card}</small></span><span>${ICON.flame}<b>Challenges</b><small>Antreten +${WK_RUHM.try} · Sieg +100 bis +400 · Rekord +${WK_RUHM.rec}</small></span><span>${ICON.users}<b>Crew</b><small>Verifizierte Einladung +${WK_RUHM.inv}</small></span></div>
+  const how = `<details class="wk-more"><summary>${ICON.help}<span>So kommst du an die Wand</span>${ICON.chevD}</summary><div class="kk-how wk-how"><div><span>${ICON.store}<b>Einkaufen</b><small>+${WK_RUHM.buy} Punkte pro Tag mit Einkauf · volle Karte +${WK_RUHM.card}</small></span><span>${ICON.flame}<b>Challenges</b><small>Antreten +${WK_RUHM.try} · Sieg +100 bis +400 · Rekord +${WK_RUHM.rec}</small></span><span>${ICON.users}<b>Crew</b><small>Verifizierte Einladung +${WK_RUHM.inv}</small></span></div>
       <div class="wk-how-b"><button type="button" class="btn btn-sm btn-k" data-howgo="wand">${ICON.help}Alles erklärt</button><button type="button" class="btn btn-sm btn-g" data-wkscene>${ICON.play}Saisonende ansehen (Demo)</button></div><p class="kk-note">Vapes und Pfand zählen nie. Fair-Play: Niemand muss etwas essen – Antreten zählt schon.</p></div></details>`;
   const T = wkTurnier();
   const tc = T.findIndex((x) => !x.ok), cur = T[tc < 0 ? T.length - 1 : tc];
@@ -240,7 +240,7 @@ function wkCard(c, st, i) {
     <button type="button" class="wk-chq" data-chhelp="${c.id}" aria-label="Was muss ich tun? ${esc(c.n)} erklärt">?</button>${s === 'won' ? '<span class="wk-won" aria-hidden="true">Besiegt</span>' : ''}
     <div class="wk-cht"><span class="wk-e" aria-hidden="true">${c.e}</span><span><span class="wk-st">Stufe ${c.st} · ${S6[0]}${c.age ? ' · ab ' + c.age : ''}</span><h3>${esc(c.n)}</h3><span class="wk-k">${esc(c.k)}</span>${wkPips(c.st)}</span></div>
     <p>${esc(c.d)}</p>
-    <div class="wk-prize">${ICON.gift}<b>${esc(c.prize)}</b><small>+${S6[1]} Ruhm bei Sieg</small></div>
+    <div class="wk-prize">${ICON.gift}<b>${esc(c.prize)}</b><small>+${S6[1]} Punkte bei Sieg</small></div>
     ${rec ? `<p class="wk-rc">${ICON.trophy}<span>Rekord <b>${rec.v} ${esc(c.rec)}</b> · ${esc(rec.who)}${rec.me ? ' (du)' : ''}</span></p>` : ''}${s === 'won' || s === 'req' ? '' : s === 'gesperrt' ? wk3w(u) : wkVia(u)}
     <button type="button" class="btn btn-sm ${s === 'frei' || s === 'lost' ? 'btn-y' : s === 'won' ? 'btn-k' : 'btn-g'}" data-chopen="${c.id}">${s === 'gesperrt' ? ICON.lock : s === 'won' ? ICON.trophy : ICON.flame}${lab}</button></article>`;
 }
@@ -282,7 +282,7 @@ async function wkOpen(id, help) {
     ${Object.keys(WK_REQ).filter((k) => c.un.some((p) => p.some((x) => x[0] === k))).map((k) => `<p class="wk-exp"><b>${esc(WK_REQ[k](1)[0].replace(/^\d+ /, ''))}:</b> ${esc(WK_REQ[k](1)[1])}</p>`).join('')}
     ${c.food ? `<h3 class="wk-h">Allergie-Hinweis</h3><p class="wk-allerg">${ICON.alert}${esc(c.food)}</p>` : ''}
     ${rec ? `<p class="wk-exp"><b>Rekord:</b> ${rec.v} ${esc(c.rec)} · ${esc(rec.who)}</p>` : ''}
-    <p class="kk-note">Gewinn: ${esc(c.prize)} · +${WK_STUFE[c.st][1]} Ruhm · fürs Antreten +${WK_RUHM.try} Ruhm. Demo · auf diesem Gerät.</p></div>`;
+    <p class="kk-note">Gewinn: ${esc(c.prize)} · +${WK_STUFE[c.st][1]} Punkte · fürs Antreten +${WK_RUHM.try} Punkte. Demo · auf diesem Gerät.</p></div>`;
   const acts = help || s === 'gesperrt' || s === 'won' ? [{ k: 'n', label: 'Verstanden', cls: 'btn-k' }] : s === 'req' ? [{ k: 'x', label: 'Anfrage zurückziehen', cls: 'btn-g' }, { k: 'n', label: 'Schließen', cls: 'btn-k' }] : [{ k: 'y', label: 'Antreten anfragen', cls: 'btn-p' }, { k: 'n', label: 'Später', cls: 'btn-g' }];
   const k = await confirmDlg({ title: c.n, html, actions: acts });
   if (k === 'x') { wkCancel(id); toast('Anfrage zurückgezogen.', 'info'); return; }
@@ -297,7 +297,7 @@ async function wkOpen(id, help) {
 /* Startseite: Karte „Wand der Krieger“ */
 function wandHomeCard() {
   const L = wkLiga(), st = wkStats(), next = WK_CH.find((c) => wkState(c, st) === 'frei') || WK_CH.find((c) => wkState(c, st) === 'gesperrt');
-  return `<button type="button" class="hm-card hm-wand" data-go="wand"><span class="eb">${ICON.sword}Wand der Sömmerdaer Krieger</span><b>${wkLiga().r} Ruhm · ${L.l[1]}</b><small>${next ? (wkState(next, st) === 'frei' ? 'Bereit für: ' : 'Als Nächstes: ') + esc(next.n) + ' ' + next.e : 'Alle Challenges gemeistert!'}</small><span class="hm-go">Zur Wand ${ICON.arrow}</span></button>`;
+  return `<button type="button" class="hm-card hm-wand" data-go="wand"><span class="eb">${ICON.sword}Wand der Sömmerdaer Krieger</span><b>${wkLiga().r} Punkte · ${L.l[1]}</b><small>${next ? (wkState(next, st) === 'frei' ? 'Bereit für: ' : 'Als Nächstes: ') + esc(next.n) + ' ' + next.e : 'Alle Challenges gemeistert!'}</small><span class="hm-go">Zur Wand ${ICON.arrow}</span></button>`;
 }
 /* Interaktion */
 function wkClick(e) {
@@ -305,8 +305,8 @@ function wkClick(e) {
   if ((b = c('[data-avfr]'))) { const f = avFrames().find((x) => x.id === b.dataset.avfr); if (b.dataset.avfr && !(f && f.ok)) { toast('Noch gesperrt: ' + (f ? f.how : ''), 'lock'); return true; } S.ui.avfr = b.dataset.avfr; commit('user'); renderHdrAv(); renderAvSheet(); return true; }
   if (c('[data-wkscene]')) { wkSeasonScene(wkSeason(), true); return true; }
   if ((b = c('[data-howgo]'))) { openHow(b.dataset.howgo); return true; }
-  if ((b = c('[data-howto]'))) { howTo(b.dataset.howto); return true; }
-  if ((b = c('[data-quiz]'))) { howQuiz(b); return true; }
+  if ((b = c('[data-howto]'))) { if (HowX) HowX.to(b.dataset.howto); return true; }
+  if ((b = c('[data-quiz]'))) { if (HowX) HowX.quiz(b); return true; }
   if ((b = c('[data-wkname]'))) { S.wk.ren = b.dataset.wkname !== 'x'; renderWand(); const t = S.wk.ren ? $('#kkNick') : $('[data-wkname]'); if (t) t.focus(); return true; }
   if ((b = c('[data-wknick]')) || (b = c('[data-wkdice]'))) {
     const i = $('#kkNick'), v = b.dataset.wknick || wkNames(1)[0]; if (!i || !v) return true;
@@ -331,91 +331,9 @@ function wkClick(e) {
 }
 
 /* ==========================================================================
-   SO FUNKTIONIERT'S · eigene Seite (#so-gehts): Anmeldung, Stempel, Kronkorken, Ruhm, Ligen, Challenges, Fair Play
+   SO FUNKTIONIERT'S · eigene Seite (#so-gehts): Anmeldung, Stempel, Coins, Punkte, Ligen, Challenges, Fair Play
    Zahlen kommen aus den echten Einstellungen und Konstanten, nichts ist doppelt gepflegt.
    ========================================================================== */
-/* Lernseite: Kapitel-Navigation, kurze Sätze, Beispiele, „Merke“-Boxen und ein Mini-Quiz */
-const HOW_CH = [['start', 'Start', 'play'], ['wand', 'Die Wand', 'sword'], ['ruhm', 'Ruhm & Ligen', 'flame'], ['saison', 'Saison & Woche', 'cal'], ['ch', 'Challenges', 'trophy'], ['karte', 'Karte & Stempel', 'card'], ['fair', 'Fair Play', 'shield'], ['quiz', 'Teste dich', 'help']];
-const HOW_Q = [['Wie viele Wege gibt es, eine Challenge freizuschalten?', ['1', '3 – einer reicht', 'Alle 3 zusammen'], 1],
-  ['Was passiert mit deinem Ruhm, wenn die Saison endet?', ['Die Saison-Tabelle startet neu, die Liga bleibt', 'Alles ist weg', 'Er wird zu Kronkorken'], 0],
-  ['Zählen Vapes für Stempel, Ruhm oder Challenges?', ['Ja, doppelt', 'Nur für Stempel', 'Nein, nie'], 2]];
-function renderHow() {
-  const B = $('#howBody'); if (!B) return;
-  const st = S.settings, u = user(), mine = wkStats();
-  const chap = (id, n, ic, h, lead, body, tip) => `<section class="how-sec how-c" id="how-${id}" aria-labelledby="howH-${id}"><div class="how-ch"><span class="how-ci" aria-hidden="true">${ICON[ic] || ''}<em>${n}</em></span><span><small>Kapitel ${n}</small><h3 id="howH-${id}">${h}</h3></span></div>
-      <p class="how-lead">${lead}</p>${body}${tip ? `<p class="how-tip">${ICON.flash}<span><b>Merke:</b> ${tip}</span></p>` : ''}</section>`;
-  const step = (n, ic, h, p) => `<li class="how-s"><span class="how-n" aria-hidden="true">${n}</span><span class="how-ic" aria-hidden="true">${ICON[ic] || ''}</span><b>${h}</b><p>${p}</p></li>`;
-  const row = (l, v) => `<tr><th scope="row">${l}</th><td>${v}</td></tr>`;
-  const way = (n, ic, h, p, have) => `<li class="how-w"><span class="how-wn" aria-hidden="true">${n}</span><span class="how-wi" aria-hidden="true">${ic}</span><b>${h}</b><p>${p}</p>${have != null ? `<small>Du hast: ${have}</small>` : ''}</li>`;
-  const facts = (A) => `<ul class="how-fx">${A.map(([ic, b, t]) => `<li><i aria-hidden="true">${ICON[ic] || ''}</i><b>${b}</b><small>${t}</small></li>`).join('')}</ul>`;
-  B.innerHTML = `<nav class="how-nav" aria-label="Kapitel"><span class="how-pr" aria-hidden="true"><i id="howPr"></i></span>${HOW_CH.map(([id, l, ic], i) => `<button type="button" data-howto="${id}">${ICON[ic] || ''}<span>${i ? i + ' · ' : ''}${l}</span></button>`).join('')}</nav>
-    <section class="how-hero" id="how-start"><span class="eb">Krieger-Akademie · in 2 Minuten</span><h3>In drei Schritten zum Krieger.</h3>
-      <ol class="how-steps">
-        ${step(1, 'user', 'Club-Karte holen', 'Kostenlos registrieren: Name, E-Mail, Passwort. In dieser Demo bleibt alles nur in diesem Browser.')}
-        ${step(2, 'qr', 'Im Laden einkaufen', 'An der Theke unter „Ich“ den QR-Code scannen oder deine Club-Karte zeigen. Das Personal bucht deinen Einkauf.')}
-        ${step(3, 'trophy', 'Sammeln und antreten', 'Stempel, Kronkorken und Ruhm landen automatisch auf deiner Karte. Damit schaltest du Challenges frei und steigst an der Wand auf.')}
-      </ol>
-      <div class="how-cta">${u ? '<button class="btn btn-p" type="button" data-go="ich">Zu meiner Club-Karte</button>' : '<button class="btn btn-p" type="button" data-me-join>Club-Karte kostenlos holen</button>'}<button class="btn btn-g" type="button" data-howto="wand">Weiter lesen</button></div></section>
-    ${chap('wand', 1, 'sword', 'Was ist die Wand?', 'Die Wand ist die Bestenliste der Sömmerdaer Krieger. Wer im Laden einkauft und Challenges wagt, sammelt <b>Ruhm</b> – und steigt auf.',
-      facts([['user', 'Nur mit Krieger-Name', 'Dein echter Name wird nie gezeigt. Den Namen wählst du selbst und kannst ihn jederzeit ändern.'], ['check', 'Freiwillig', 'Du stehst nur an der Wand, wenn du mitmachen willst. Austreten geht mit einem Tipp.'], ['users', 'Demo-Mitspieler', 'Die anderen Krieger sind in dieser Demo Beispieldaten.']]),
-      'Platz zählt nach Ruhm. Bei Gleichstand entscheidet das Alphabet.')}
-    ${chap('ruhm', 2, 'flame', 'Ruhm und Ligen', 'Ruhm ist dein Rang. Er wird nie ausgegeben – er sammelt sich nur.',
-      `<table class="how-t"><tbody>${row('Einkauf', '+' + WK_RUHM.buy + ' Ruhm (1× pro Tag)')}${row('Volle Stempelkarte', '+' + WK_RUHM.card + ' Ruhm')}${row('Challenge angetreten', '+' + WK_RUHM.try + ' Ruhm – auch ohne Sieg')}${row('Challenge gewonnen', '+' + WK_STUFE[1][1] + ' bis +' + WK_STUFE[6][1] + ' Ruhm je nach Stufe')}${row('Neuer Rekord', '+' + WK_RUHM.rec + ' Ruhm')}${row('Verifizierte Einladung', '+' + WK_RUHM.inv + ' Ruhm (höchstens 5 pro Monat)')}</tbody></table>
-      <ol class="how-lp">${WK_LIGEN.map((l, i) => `<li style="--lc:${l[3]}">${wkEmblem(i)}<b>${l[1]}</b><small>ab ${num(l[2])}</small></li>`).join('')}</ol>`,
-      'Mit genug Ruhm steigst du in die nächste Liga auf. Deine Liga behältst du für immer.')}
-    ${chap('saison', 3, 'cal', 'Saison, Woche und die Tabs', 'Die Wand hat fünf Ansichten. Oben wählst du, welche du sehen willst.',
-      `<div class="how-2">
-        <div class="how-box"><b>${ICON.flame}Saison</b><p>${WK_WEEKS} Wochen lang. Zählt allen Ruhm seit Saisonstart. Danach startet die Saison-Tabelle neu – deine Liga bleibt.</p></div>
-        <div class="how-box"><b>${ICON.cal}Woche</b><p>Montag bis Sonntag. Startet jeden Montag neu. Hier können auch Neue sofort vorne mitspielen.</p></div></div>
-      <ul class="how-l"><li><b>Rekorde:</b> Bestwerte aus den Challenges, zum Beispiel die meisten Treffer.</li><li><b>Neu:</b> Krieger mit höchstens 3 Einkäufen.</li><li><b>Crew:</b> Deine verifizierten Einladungen.</li><li><b>▲▼:</b> wie viele Plätze du seit gestern gewonnen oder verloren hast.</li></ul>`,
-      'Saison = der lange Kampf. Woche = die schnelle Chance.')}
-    ${chap('ch', 4, 'trophy', 'Challenges: 3 Wege zum Antreten', 'Jede Challenge kannst du auf <b>drei Wegen</b> freischalten. <b>Einer reicht.</b>',
-      `<ol class="how-ws">${way(1, IC_STAMP, 'Stempel', 'Ein Stempel pro Einkauf ab ' + eur(st.stampMin) + ' (höchstens 1 pro Tag).', mine.stamps)}${way(2, ICON.euro, 'Einkaufswert', 'Was du im Laden schon bezahlt hast – ohne Pfand und Vapes.', eur(mine.spend))}${way(3, ICON.users, '2 Einladungen', 'Zwei Freunde, die zum ersten Mal im Laden einkaufen und deinen Club-Code nennen.', mine.inv)}</ol>
-      <div class="how-tw"><table class="how-t how-tt"><thead><tr><th scope="col">Challenge</th><th scope="col">Stempel</th><th scope="col">oder Einkauf</th><th scope="col">oder Einl.</th></tr></thead><tbody>${WK_CH.map((c) => `<tr><th scope="row">${c.e} ${esc(c.n)}<small>Stufe ${c.st} · ${WK_STUFE[c.st][0]}</small></th>${c.un.map((p) => `<td>${p[0][0] === 'spend' ? wkEu(p[0][1]) : p[0][1]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
-      <ol class="how-flow"><li><b>Anfragen</b><small>In der App „Antreten“ tippen</small></li><li><b>Antreten</b><small>Im Laden, mit Personal, nach den Regeln</small></li><li><b>Ergebnis</b><small>Das Personal trägt es ein – Ruhm gibt’s schon fürs Antreten</small></li></ol>
-      <p>Stufe 1 (Aufwärmen) bis 6 (Königsklasse) zeigen, wie schwer eine Challenge ist – und wie viel Ruhm ein Sieg bringt.</p>`,
-      'Tipp auf das „?“ an jeder Challenge – dort steht genau, was dir noch fehlt.')}
-    <section class="how-sec how-c" id="how-geheim" aria-labelledby="howH-geheim"><h3 id="howH-geheim">${ICON.lock}Geheime Challenges</h3><p>20 weitere Challenges kommen bald. Ab deinem ersten Stempel siehst du Name und Motiv. Mit der Glocke merkst du dir eine – du siehst sie dann hier zuerst.</p></section>
-    ${chap('karte', 5, 'card', 'Club-Karte, Stempel und Kronkorken', 'Deine Club-Karte liegt unter „Ich“. Damit sammelst du drei Dinge.',
-      `<table class="how-t"><tbody>${row('Stempel', '1 pro Einkauf ab ' + eur(st.stampMin) + ' (ohne Pfand und 18+-Artikel), höchstens 1 pro Tag. ' + st.stampsReq + ' Stempel = Gratis-Snack bis ' + eur(st.rewardMax) + '.')}${row('Kronkorken', '10 pro Euro Einkauf (ohne Pfand und Vapes). Einlösen unter „Ich“ → Wallet.')}${row('Ruhm', 'Dein Rang an der Wand – siehe Kapitel 2.')}</tbody></table>
-      <ul class="how-l"><li><b>Was gespeichert wird:</b> In dieser Demo nur lokal in deinem Browser. Kein Server, keine E-Mail, kein Newsletter.</li><li><b>Abmelden oder löschen:</b> Unter „Ich“ → Einstellungen. „Demo zurücksetzen“ entfernt alle Daten auf diesem Gerät.</li></ul>`, '')}
-    <section class="how-sec how-c fair" id="how-fair" aria-labelledby="howH-fair"><div class="how-ch"><span class="how-ci" aria-hidden="true">${ICON.shield}<em>6</em></span><span><small>Kapitel 6</small><h3 id="howH-fair">Fair Play</h3></span></div>
-      <ul class="how-l"><li>Niemand muss etwas essen oder trinken. Abbrechen ist jederzeit okay und kostet nichts.</li>
-        <li>Allergene und Mindestalter stehen auf jeder Challenge. Das Personal prüft vor dem Start.</li>
-        <li>Kein Extrem-Chili, kein Wetttrinken.</li>
-        <li>Vapes zählen nie: keine Stempel, keine Kronkorken, kein Ruhm, keine Challenge, kein Preis.</li></ul></section>
-    <section class="how-sec how-c how-quiz" id="how-quiz" aria-labelledby="howH-quiz"><div class="how-ch"><span class="how-ci" aria-hidden="true">${ICON.help}<em>7</em></span><span><small>Kapitel 7</small><h3 id="howH-quiz">Teste dich</h3></span></div>
-      ${HOW_Q.map(([q, A], i) => `<fieldset class="how-q"><legend>${i + 1}. ${q}</legend><div>${A.map((a, j) => `<button type="button" data-quiz="${i}:${j}">${a}</button>`).join('')}</div><p class="how-qr" aria-live="polite"></p></fieldset>`).join('')}
-      <p class="how-qs" id="howQs" aria-live="polite">${S.wk.aka ? '🎓 Abzeichen „Krieger-Akademie“ hast du schon.' : 'Alle 3 richtig = Abzeichen „Krieger-Akademie“ 🎓'}</p></section>
-    <p class="how-f">Demo · auf diesem Gerät. Regeln und Preise sind ein Entwurf für den Laden.</p>`;
-  let raf = 0; B.onscroll = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; howSpy(B); }); };
-}
-function howSpy(B) {
-  const pr = $('#howPr'), m = B.scrollHeight - B.clientHeight; if (pr) pr.style.transform = 'scaleX(' + (m > 0 ? clamp(B.scrollTop / m, 0, 1) : 0).toFixed(3) + ')';
-  const nav = $('.how-nav', B), y = B.scrollTop + (nav ? nav.offsetHeight : 0) + 24; let cur = 'start';
-  HOW_CH.forEach(([id]) => { const t = $('#how-' + id); if (t && t.offsetTop - B.offsetTop <= y) cur = id; });
-  $$('.how-nav button', B).forEach((b) => { const on = b.dataset.howto === cur; if ((b.getAttribute('aria-current') === 'true') !== on) { b.setAttribute('aria-current', String(on)); if (on && nav) nav.scrollTo({ left: b.offsetLeft - 20, behavior: RM() ? 'auto' : 'smooth' }); } });
-}
-function howTo(id) {
-  const t = $('#how-' + id), B = $('#howBody'); if (!t || !B) return;
-  const nav = $('.how-nav', B), y = t.offsetTop - (nav ? nav.offsetHeight + 8 : 0) - B.offsetTop;
-  B.scrollTo({ top: Math.max(0, id === 'start' ? 0 : y), behavior: RM() ? 'auto' : 'smooth' });
-  $$('.how-nav button', B).forEach((b) => b.setAttribute('aria-current', String(b.dataset.howto === id)));
-  const h = $('h3', t); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
-}
-function howQuiz(b) {
-  const [i, j] = b.dataset.quiz.split(':').map(Number), ok = HOW_Q[i][2] === j, f = b.closest('.how-q');
-  $$('button', f).forEach((x) => { x.classList.remove('ok', 'no'); x.removeAttribute('aria-pressed'); });
-  b.classList.add(ok ? 'ok' : 'no'); b.setAttribute('aria-pressed', 'true');
-  $('.how-qr', f).textContent = ok ? 'Richtig!' : 'Nicht ganz – richtig ist: ' + HOW_Q[i][1][HOW_Q[i][2]];
-  f.classList.toggle('done', ok); if (ok && !RM()) sparks(b, 6);
-  const n = $$('#howBody .how-q.done').length, q = $('#howQs');
-  if (n < HOW_Q.length) { q.textContent = n + ' von 3 richtig'; return; }
-  q.textContent = 'Alle 3 richtig – du bist bereit für die Wand! 🎓';
-  if (!S.wk.aka) { S.wk.aka = Date.now(); commit('club'); toast('Abzeichen freigeschaltet: Krieger-Akademie 🎓', 'trophy'); announce('Abzeichen Krieger-Akademie freigeschaltet'); if (!RM()) { sparks(q, 12); buzz(25); } }
-}
-function openHow(ch) {
-  renderHow();
-  const d = $('#dlgHow'), others = $$('dialog[open]').filter((x) => x.id !== 'dlgBiz' && x !== d), go = () => { openDlg(d); if (typeof ch === 'string' && ch !== 'start') setTimeout(() => howTo(ch), RM() ? 0 : 320); };
-  if (others.length) { others.forEach((x) => closeDlg(x)); setTimeout(go, RM() ? 0 : 240); } else go();
-}
+/* Lernseite: Code liegt in /late.js (v3/how.js), lädt bei Bedarf */
+let HowX = null;
+function openHow(ch) { lateCss(); lateLoad().then(() => { HowX = self.__SDH_X || null; if (HowX) HowX.open(ch); else toast('Die Erklärseite konnte nicht geladen werden. Prüf die Verbindung.', 'alert'); }); }

@@ -558,7 +558,7 @@ function renderSearch() {
     body = `<div class="s-sec"><h3>${res.length} Treffer <button type="button" data-sall="${esc(q)}">Alle im Sortiment zeigen</button></h3>
       <div class="s-res" role="listbox" id="sList" aria-label="Suchergebnisse">
         <div class="s-top" role="option" id="sr0" data-sopen="${tp.id}" aria-selected="false"><span class="s-top-art" style="background:${tp.color}">${ART.product(tp, { plain: true })}</span>
-          <span class="s-top-t"><small>Bester Treffer · ${esc(tp.country)}</small><b>${hiName(tp.name, o.toks)}</b><span>${esc(tp.flavor || '')}</span><em>${eur(tp.priceInCents)}${out ? ' · ausverkauft' : ` · +${Math.floor(tp.priceInCents * KK_PER_EURO / 100)} Kronkorken beim Kauf im Laden`}</em></span>
+          <span class="s-top-t"><small>Bester Treffer · ${esc(tp.country)}</small><b>${hiName(tp.name, o.toks)}</b><span>${esc(tp.flavor || '')}</span><em>${eur(tp.priceInCents)}${out ? ' · ausverkauft' : ` · +${Math.floor(tp.priceInCents * KK_PER_EURO / 100)} Coins beim Kauf im Laden`}</em></span>
           <button class="mini-b s-add" type="button" data-add="${tp.id}" aria-label="${esc(tp.name)} merken"${out ? ' disabled' : ''}>${ICON.plus}</button></div>
         ${shown.slice(1, 15).map((x, i) => resRow(x.p, o.toks, i + 1)).join('')}</div></div>`;
   }

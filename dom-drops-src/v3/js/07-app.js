@@ -44,7 +44,7 @@ const renderMeK = lazy(4, renderMeK0);
 const renderClubK = renderMeK;
 const renderChK = lazy(3, renderChK0);
 const renderWandK = lazy(2, renderWandK0);
-/* Kronkorken: Missionen prüfen, Navigation, Seite und Startseiten-Kacheln aktualisieren */
+/* Coins: Missionen prüfen, Navigation, Seite und Startseiten-Kacheln aktualisieren */
 /* W2 · Hauptlicht: Glanzstreifen läuft einmal ≈ 650 ms nach dem Einfallen der Überschrift (nicht bei „Weniger Bewegung“) */
 function heroSheen() { setTimeout(() => { const g = $('#pg-entdecken .glow.l3'); if (!g || RM() || document.documentElement.classList.contains('q-rm')) return; if (!$(':scope > .gl-s', g)) g.insertAdjacentHTML('afterbegin', '<i class="gl-s" aria-hidden="true"></i>'); g.classList.add('sh'); setTimeout(() => g.classList.remove('sh'), 1000); }, 650); }
 function kkSync() { kkCheck(); renderKKNav(); renderMeK(); renderWandK(); renderHomeMore(); }
@@ -83,7 +83,7 @@ function wireBus() {
 
 /* ---------- Altersfreigabe (Selbstauskunft) – echte Prüfung erfolgt an der Theke ---------- */
 async function ageGate(btn, then) {
-  const k = await confirmDlg({ title: 'Nur ab 18 Jahren', html: `<p>Im Bereich <b>Vape</b> findest du nikotinhaltige Produkte und Zubehör. Bitte bestätige, dass du mindestens 18 Jahre alt bist.</p><p class="cfm-small">Verkauf nur im Laden nach Ausweiskontrolle. Ohne gültigen Ausweis keine Herausgabe. Vape-Produkte sind von Club-Stempeln, Kronkorken, Ruhm, Challenges und dem Mix Studio ausgeschlossen.</p>`, actions: [{ k: 'y', label: 'Ich bin 18 oder älter', cls: 'btn-k' }, { k: 'n', label: 'Zurück', cls: 'btn-g' }] });
+  const k = await confirmDlg({ title: 'Nur ab 18 Jahren', html: `<p>Im Bereich <b>Vape</b> findest du nikotinhaltige Produkte und Zubehör. Bitte bestätige, dass du mindestens 18 Jahre alt bist.</p><p class="cfm-small">Verkauf nur im Laden nach Ausweiskontrolle. Ohne gültigen Ausweis keine Herausgabe. Vape-Produkte sind von Club-Stempeln, Coins, Punkte, Challenges und dem Mix Studio ausgeschlossen.</p>`, actions: [{ k: 'y', label: 'Ich bin 18 oder älter', cls: 'btn-k' }, { k: 'n', label: 'Zurück', cls: 'btn-g' }] });
   if (k !== 'y') return;
   S.ui.adult = true; save();
   if (then) { then(); return; }
@@ -232,11 +232,11 @@ function applySearch(q) {
    PRÄSENTATIONSMODUS · reproduzierbare Szenarien
    ========================================================================== */
 const SC = [
-  ['1', 'Einkauf an der Theke buchen', 'Club-Karte scannen, Betrag eintippen – Stempel, Kronkorken und Ruhm landen sofort beim Kunden.'],
+  ['1', 'Einkauf an der Theke buchen', 'Club-Karte scannen, Betrag eintippen – Stempel, Coins und Punkte landen sofort beim Kunden.'],
   ['2', 'Sechsten Stempel erleben', 'Darius steht auf 5/6. Ein Einkauf an der Theke – dann startet die Feier unter „Ich“.'],
   ['3', 'Gratis-Snack einlösen', 'Kunde wählt seinen Wunsch und zeigt den Code – der Laden löst an der Theke ein.'],
   ['4', 'Produktpreis live ändern', 'Neuer Preis ist sofort im Sortiment sichtbar.'],
-  ['5', 'Challenge: Der stinkendste Fisch', 'Darius fragt Surströmming an, der Laden trägt den Sieg ein – Ruhm, Abzeichen, Wand.'],
+  ['5', 'Challenge: Der stinkendste Fisch', 'Darius fragt Surströmming an, der Laden trägt den Sieg ein – Punkte, Abzeichen, Wand.'],
   ['6', 'Wand-Bildschirm', 'Die Bestenliste groß für den Fernseher im Laden – mit Theken-QR zum Scannen.']
 ];
 const SC_ALIAS = { A: '1', B: '2', C: '5', D: '4', E: '6' };
@@ -322,7 +322,7 @@ async function runScenario(k) {
   scBusy = false;
 }
 async function askReset() {
-  const k = await confirmDlg({ title: 'Demo zurücksetzen?', html: '<p>Einkäufe, Bestand, Stempel, Ruhm, Challenges, Preise, Einstellungen und Mixe gehen auf den Ausgangszustand. Angelegte Demo-Konten bleiben erhalten.</p>', actions: [{ k: 'y', label: 'Zurücksetzen', cls: 'btn-p' }, { k: 'n', label: 'Abbrechen', cls: 'btn-g' }] });
+  const k = await confirmDlg({ title: 'Demo zurücksetzen?', html: '<p>Einkäufe, Bestand, Stempel, Punkte, Challenges, Preise, Einstellungen und Mixe gehen auf den Ausgangszustand. Angelegte Demo-Konten bleiben erhalten.</p>', actions: [{ k: 'y', label: 'Zurücksetzen', cls: 'btn-p' }, { k: 'n', label: 'Abbrechen', cls: 'btn-g' }] });
   if (k === 'y') resetDemo();
 }
 function resetDemo() {
@@ -358,7 +358,7 @@ function selfTest() {
   try {
     S = validate(JSON.parse(JSON.stringify(defaults()))); dirty(); invalidateCust();
     const t = price([{ qty: 5, price: 300, dep: 25 }]); ok('Preis: Pfand addiert, kein Rabatt mehr', t.total === 1625 && t.dep === 125 && t.eligible === 1500 && !('discount' in t));
-    ok('Preis: Vape zählt zum Preis, nie zu Stempel/Kronkorken', (() => { const x = price([{ qty: 1, price: 1000, dep: 0 }, { qty: 1, price: 1999, dep: 0, ex: true }]); return x.total === 2999 && x.eligible === 1000; })());
+    ok('Preis: Vape zählt zum Preis, nie zu Stempel/Coins', (() => { const x = price([{ qty: 1, price: 1000, dep: 0 }, { qty: 1, price: 1999, dep: 0, ex: true }]); return x.total === 2999 && x.eligible === 1000; })());
     ok('Seed: EK-4831 = Einkauf von Max, abgeschlossen', order('EK-4831') && order('EK-4831').status === 'done' && order('EK-4831').cust === 'c-max');
     ok('Abholsystem entfernt: keine offenen Bestellungen, keine Tüte', S.orders.every((o) => o.status === 'done') && !('cart' in S) && !('reward' in S) && !$('#dlgCart'));
     ok('Verfügbar = Bestand (keine Reservierung)', avail('melon-soda') === prod('melon-soda').stock);
@@ -382,7 +382,7 @@ function selfTest() {
     const r0 = wkRuhm(), b5 = bookBuy({ custId: 'c-darius', lines: [{ id: 'chili-crunch', qty: 2 }, { id: 'melon-soda', qty: 2 }] });
     const vs = () => S.vouchers.filter((v) => v.cust === 'c-darius');
     ok('5→6: genau ein Gutschein', b5.stamped && vs().length === 1 && vs()[0].status === 'available' && dz.stamps === 6, vs().length);
-    ok('Ruhm: Einkauf +10, volle Karte +50 (einmalig)', wkRuhm() - r0 === 60 && (wkOnBuy(b5.order), wkOnCard(vs()[0]), wkRuhm() - r0 === 60), wkRuhm() - r0);
+    ok('Punkte: Einkauf +10, volle Karte +50 (einmalig)', wkRuhm() - r0 === 60 && (wkOnBuy(b5.order), wkOnCard(vs()[0]), wkRuhm() - r0 === 60), wkRuhm() - r0);
     complete(b5.order); ok('Doppeltes Verbuchen: kein zweiter Gutschein', vs().length === 1);
     ok('Feier fällig, bis gespeichert', celebrationDue() && (celebrationDue().celebrated = true, !celebrationDue()));
     ok('Wunsch-Snack am Gutschein (keine Reservierung)', wishReward('peach-rings') && vs()[0].wish === 'peach-rings' && avail('peach-rings') === prod('peach-rings').stock);
@@ -408,12 +408,12 @@ function selfTest() {
     ok('Sieg: +20 Antreten, +100 Stufe 1, Rekord +150', wkRuhm() - r1 === 270 && S.wk.ch.sniper.st === 'won' && wkRecord(C('sniper')).me, wkRuhm() - r1);
     ok('Ergebnis nicht doppelt eintragbar', !wkResult('sniper', true, 9).ok);
     wkRequest('blind'); const r2 = wkRuhm(); wkResult('blind', false);
-    ok('Nicht geschafft: trotzdem +20 Ruhm, erneut anfragbar', wkRuhm() - r2 === 20 && wkState(C('blind'), wkStats()) === 'lost' && wkRequest('blind'));
+    ok('Nicht geschafft: trotzdem +20 Punkte, erneut anfragbar', wkRuhm() - r2 === 20 && wkState(C('blind'), wkStats()) === 'lost' && wkRequest('blind'));
     ok('Turnier: Runde 1 erst ab 3 Siegen aus Stufe 1–3', !wkTurnier()[0].ok && (['blind', 'sauer'].forEach((id) => { S.wk.ch[id] = { st: 'won', n: 1, t: 0 }; }), wkTurnier()[0].ok));
     S.kk.opt = false; ok('Wand: ohne Zustimmung nicht in der Bestenliste', !wkBoard().some((r) => r.me));
     S.kk.opt = true; S.kk.nick = 'Test'; ok('Wand: mit Spitznamen sichtbar, sortiert', (() => { const b = wkBoard(); return b.some((r) => r.me && r.n === 'Test') && b.every((r, i) => !i || b[i - 1].p >= r.p); })());
     const iv = wkRuhm(); [1, 2, 3, 4, 5, 6].forEach((i) => wkInvite('Freund ' + i));
-    ok('Einladungen: höchstens 5 pro Monat bringen Ruhm', wkRuhm() - iv === 300 && wkStats().inv === 6);
+    ok('Einladungen: höchstens 5 pro Monat bringen Punkte', wkRuhm() - iv === 300 && wkStats().inv === 6);
     S.wk.ch = {}; S.cust.find((c) => c.id === 'c-darius').stamps = 0; S.orders = S.orders.filter((o) => o.cust !== 'c-darius'); S.vouchers = S.vouchers.filter((v) => v.cust !== 'c-darius'); S.wk.inv = [];
     renderChallenges(); const chb = $('#chBody').textContent;
     ok('Geheime Challenges: ohne Stempel keine Namen im DOM', WK_SOON.every((x) => !chb.includes(x[0])) && $$('#chBody .wk-soon.q').length === 20);
@@ -428,10 +428,10 @@ function selfTest() {
     MOODS.forEach((m) => { Object.assign(MX, { mood: m.id, fl: m.fl.slice(), budget: m.budget, lines: [] }); buildMix(); ok('Stimmung ' + m.label + ' im Budget', mixLines().length > 0 && mixTot().total <= m.budget); });
     Object.assign(MX, { mood: 'welt', fl: ['surprise'], budget: 2500, lines: [] }); buildMix(); ok('Weltreise: ≥ 4 Länder', new Set(mixLines().map((l) => prod(l.id).country)).size >= 4);
     MX.mood = ''; ok('Kein Vape im Mix-Pool', mixPool(new Set()).every((p) => !p.adult) && promoLive().every((p) => !p.adult));
-    /* Kronkorken */
-    ok('Kronkorken: 10 pro € Warenwert', kkPts({ totals: price([{ qty: 1, price: 2000, dep: 25 }]) }) === 200);
-    ok('Kronkorken: Vape und Pfand bringen 0', kkPts({ totals: price([{ qty: 2, price: 1999, dep: 0, ex: true }, { qty: 1, price: 0, dep: 25 }]) }) === 0);
-    ok('Kronkorken: Willkommensbonus genau einmal', S.kk.led.filter((e) => e.id === 'k-welcome').length === 1 && (kkInit(S), S.kk.led.filter((e) => e.id === 'k-welcome').length === 1));
+    /* Coins */
+    ok('Coins: 10 pro € Warenwert', kkPts({ totals: price([{ qty: 1, price: 2000, dep: 25 }]) }) === 200);
+    ok('Coins: Vape und Pfand bringen 0', kkPts({ totals: price([{ qty: 2, price: 1999, dep: 0, ex: true }, { qty: 1, price: 0, dep: 25 }]) }) === 0);
+    ok('Coins: Willkommensbonus genau einmal', S.kk.led.filter((e) => e.id === 'k-welcome').length === 1 && (kkInit(S), S.kk.led.filter((e) => e.id === 'k-welcome').length === 1));
     ok('Ziehung deterministisch (gleicher Zufallswert → gleicher Gewinn)', kkPick('a1b2c3d4ff', ['A', 'B', 'C', 'D']) === kkPick('a1b2c3d4ff', ['A', 'B', 'C', 'D']));
     /* Phase 4: Prognose per Backtest, Abwanderung und Auffälligkeiten mit festen Beispielen, Befehlszeile mit 31 Sätzen */
     const BT = products().filter((p) => !p.adult).map((p) => backtest(p.id)).filter(Boolean), avg = (k) => BT.reduce((a, x) => a + x[k], 0) / BT.length;
@@ -488,7 +488,7 @@ function selfTest() {
     ok('Höchstens 5 Lose pro Person', kkLose({ me: false, p: 9999 }, kkMonth()) === 5 && kkLose({ me: false, p: 0 }, kkMonth()) === 1);
     ok('Ohne Einwilligung nicht in der Bestenliste', (S.kk.opt = false, !kkBoard().some((r) => r.me)));
     { const b0 = kkBal(), o = bookBuy({ custId: S.me, lines: [{ id: 'melon-soda', qty: 6 }] }).order;
-      ok('Einkauf schreibt Kronkorken gut (einmalig)', kkBal() - b0 === kkPts(o) && kkPts(o) > 0 && (kkOrder(o), kkBal() - b0 === kkPts(o)), kkBal() - b0); }
+      ok('Einkauf schreibt Coins gut (einmalig)', kkBal() - b0 === kkPts(o) && kkPts(o) > 0 && (kkOrder(o), kkBal() - b0 === kkPts(o)), kkBal() - b0); }
     ok('Produktfoto: nur echte Bild-data-URLs', okImg('data:image/jpeg;base64,AAAA') && !okImg('javascript:alert(1)') && !okImg('data:image/svg+xml;base64,AAAA') && ART.product({ img: 'data:image/png;base64,AAAA' }).startsWith('<img') && validate(Object.assign(JSON.parse(JSON.stringify(S)), { prod: { x: { img: 'x" onerror="alert(1)' } } })).prod.x.img === undefined);
     const k = kpis(range('30')), near = (v, g, tol) => Math.abs(v - g) / g <= tol;
     ok('KPI Umsatz ≈ 13.450 € (ohne Abholrabatt)', near(k.revenue, 1345000, .06), eur(k.revenue)); ok('KPI Einkäufe ≈ 684', near(k.orders, 684, .06), k.orders);

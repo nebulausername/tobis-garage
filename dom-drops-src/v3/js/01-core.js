@@ -255,7 +255,7 @@ function validate(s) {
   return o;
 }
 const okImg = (v) => typeof v === 'string' && v.length < 400000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v);
-/* Kronkorken-Konto anlegen bzw. prüfen. Erstbefüllung: Willkommensbonus + Einkäufe aus den (Demo-)Belegen */
+/* Coin-Konto anlegen bzw. prüfen. Erstbefüllung: Willkommensbonus + Einkäufe aus den (Demo-)Belegen */
 function kkInit(s) {
   const k = s.kk && typeof s.kk === 'object' && !Array.isArray(s.kk) ? s.kk : {};
   s.kk = { led: Array.isArray(k.led) ? k.led.filter((e) => e && Number.isFinite(e.p) && Number.isFinite(e.t)) : [], opt: !!k.opt, nick: typeof k.nick === 'string' ? k.nick.slice(0, 16) : '',
@@ -269,13 +269,13 @@ function kkInit(s) {
     s.kk.init = true;
   }
 }
-/* Wand der Krieger: Ruhm-Konto anlegen bzw. prüfen (Logik in 04d-wand.js) */
+/* Wand der Krieger: Punkte-Konto anlegen bzw. prüfen (Logik in 04d-wand.js) */
 function wkInit(s) {
   const k = s.wk && typeof s.wk === 'object' && !Array.isArray(s.wk) ? s.wk : {};
   s.wk = { led: Array.isArray(k.led) ? k.led.filter((e) => e && Number.isFinite(e.p) && Number.isFinite(e.t)) : [], ch: k.ch && typeof k.ch === 'object' ? k.ch : {}, bell: k.bell && typeof k.bell === 'object' ? k.bell : {},
     inv: Array.isArray(k.inv) ? k.inv.filter((x) => x && typeof x.n === 'string') : [], rec: k.rec && typeof k.rec === 'object' ? k.rec : {}, tab: typeof k.tab === 'string' ? k.tab : 'saison', init: !!k.init, seen: Number.isFinite(k.seen) ? k.seen : 0 };
   if (!s.wk.init) {
-    /* Startstand aus den vorhandenen (Demo-)Einkäufen: je Tag mit Stempel +10 Ruhm, volle Karten +50 */
+    /* Startstand aus den vorhandenen (Demo-)Einkäufen: je Tag mit Stempel +10 Punkte, volle Karten +50 */
     const mine = (s.orders || []).filter((o) => o.cust === s.me && o.status === 'done' && o.totals && o.totals.eligible > 0), days = new Set();
     mine.forEach((o) => { const d = berlin(new Date(o.createdAt)).date; if (days.has(d)) return; days.add(d); s.wk.led.push({ id: 'w-' + o.id, t: o.createdAt, p: 10, why: 'Einkauf ' + o.code, k: 'buy', ref: o.id }); });
     s.wk.init = true;
@@ -334,7 +334,7 @@ function lowList() { return products().filter((p) => isLow(p)); }
 
 /* ==========================================================================
    PREISE · ausschließlich Cent-Integer · kein Rabatt mehr (Abholrabatt entfernt)
-   ex = ausgeschlossene Positionen (Vape 18+): zählen zum Preis, aber nie zu Stempel, Kronkorken oder Ruhm
+   ex = ausgeschlossene Positionen (Vape 18+): zählen zum Preis, aber nie zu Stempel, Coins oder Punkte
    ========================================================================== */
 function price(lines) {
   let sub = 0, dep = 0, items = 0, ex = 0;
@@ -387,7 +387,7 @@ function notify(txt, sub, ic = 'receipt', k, id) { S.notifs.unshift({ id: id || 
 /* ==========================================================================
    EINKÄUFE AN DER THEKE · ersetzt das Abholsystem
    Der Händler bucht einen Einkauf (Betrag oder Positionen) für ein Club-Mitglied.
-   Daraus folgen Stempel (max. 1 pro Tag, ab Mindestwert), Kronkorken und später Ruhm.
+   Daraus folgen Stempel (max. 1 pro Tag, ab Mindestwert), Coins und später Punkte.
    Vape-/Pfand-Anteil (ex) zählt nie.
    ========================================================================== */
 const order = (id) => S.orders.find((o) => o.id === id || o.code === id);
@@ -412,7 +412,7 @@ function bookBuy({ custId, amount, ex = 0, lines, name, src = 'theke', who }) {
 function checkLow(ids) {
   ids.forEach((id) => { const p = prod(id); if (p && isLow(p)) notify('Mindestbestand erreicht · ' + p.name, 'Bestand: ' + Math.max(0, p.stock) + ' · Mindestbestand ' + p.min, 'alert'); });
 }
-/* Einkauf verbuchen: Bestand abbuchen (bei Positionen), Stempel (max. 1 pro Tag), Kronkorken */
+/* Einkauf verbuchen: Bestand abbuchen (bei Positionen), Stempel (max. 1 pro Tag), Coins */
 function complete(o) {
   if (o.completed) return false;
   o.completed = true;

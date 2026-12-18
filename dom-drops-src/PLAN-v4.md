@@ -1240,3 +1240,15 @@ Lighthouse mobil, 7 abwechselnde Läufe, Median:
   |---|---|---|---|
   | Grundlinie | 73 | 4501 ms | 441 ms |
   | V3 | 71 | 4577 ms | 497 ms |
+
+## 42. Verständliche Währungen (Coins, Punkte, Starter)
+
+- Kronkorken (Guthaben zum Einlösen) heißen jetzt **Coins**, mit neuem Münz-Icon (gold, geriffelter Rand, Stern).
+- Ruhm (Rangpunkte der Wand) heißt jetzt **Punkte**.
+- Die erste Liga „Rookie“ heißt jetzt **Starter**. Gespeicherte Spielstände bleiben gültig, die interne Kennung ist unverändert.
+- Namen echter Gegenstände bleiben, z. B. „Kronkorken-Sniper“ (dort wird mit echten Kronkorken geworfen).
+- Performance: Die Lernseite „So funktioniert's“ liegt jetzt in /late.js und lädt erst beim Öffnen. index.html sinkt von 187,6 auf 184,2 KB gzip.
+
+**Gemessen**
+- selfTest 146/146; flow, biz, early, mix, latechk, Filter-Test, Lernseiten-Test und Quiz-Test ohne Fehler; undef nur die bekannte Liste.
+- axe 0 Verstöße (qa/a11y, ax2 bis ax6).
