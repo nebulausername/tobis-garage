@@ -88,6 +88,7 @@ const ICON = {
   shield: I('<path d="M12 3l8 3v6c0 4.6-3.4 8.2-8 9-4.6-.8-8-4.4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>'),
   sword: I('<path d="M14.5 3H21v6.5L10 20.5 3.5 14z"/><path d="M6 15.5l-3 3 2.5 2.5 3-3M13 8l3 3"/>'),
   help: I('<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.8M12 17.2v.3"/>'),
+  mail: I('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7.5l8.5 6 8.5-6"/>'),
   medal: I('<circle cx="12" cy="15" r="5"/><path d="M8.5 11.5L6 3h4l2 5 2-5h4l-2.5 8.5M12 13v4"/>'),
   camera: I('<path d="M4 8h3.2l1.8-2.6h6l1.8 2.6H20v11H4z"/><circle cx="12" cy="13.2" r="3.6"/>'),
   list: I('<path d="M9 6h11M9 12h11M9 18h11M4 6h.5M4 12h.5M4 18h.5"/>'),
@@ -159,7 +160,7 @@ const base = (id) => ALLP.find((p) => p.id === id);
 const SEED_STOCK = { 'melon-soda': 24, 'honey-butter-chips': 6, 'korean-strawberry-soda': 9, 'wasabi-crunch': 7, 'sour-apple-cubes': 8 };
 const SKU_C = { candy: 'CA', drinks: 'DR', snacks: 'SN', vape: 'VP' };
 function defaultSettings() {
-  return { name: 'Sömmerda Drinks', address: 'Sömmerda · genaue Adresse folgt', hours: 'Mo–Sa 12–20 Uhr', open: 720, close: 1200, stampMin: 1000, stampsReq: 6, rewardMax: 300, goalRev: 50000, goalPick: 28, chBudget: 15000 };
+  return { name: 'Sömmerda Drinks', address: 'Sömmerda · genaue Adresse folgt', hours: 'Mo–Sa 12–20 Uhr', open: 720, close: 1200, stampMin: 1000, stampsReq: 6, rewardMax: 300, goalRev: 50000, goalPick: 28, chBudget: 15000, supportMail: 'hallo@soemmerda-drinks.example' };
 }
 /* Uhrzeit "17:30" für heute in Europe/Berlin (Demo-Zeitstempel) */
 let BERLIN_F = null;
@@ -228,7 +229,7 @@ function validate(s) {
   /* WK1: Abholrabatt, Schwelle und Vorbereitungszeit gibt es nicht mehr */
   ['pct', 'threshold', 'prep'].forEach((k) => delete st[k]); delete o.cart; delete o.reward;
   st.stampMin = clamp(int(st.stampMin, 1000), 0, 100000);
-  st.stampsReq = clamp(int(st.stampsReq, 6), 2, 12); st.rewardMax = clamp(int(st.rewardMax, 300), 0, 5000); st.chBudget = clamp(int(st.chBudget, 15000), 0, 500000);
+  st.stampsReq = clamp(int(st.stampsReq, 6), 2, 12); st.rewardMax = clamp(int(st.rewardMax, 300), 0, 5000); st.chBudget = clamp(int(st.chBudget, 15000), 0, 500000); if (typeof st.supportMail !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(st.supportMail)) st.supportMail = 'hallo@soemmerda-drinks.example';
   st.goalRev = clamp(int(st.goalRev, 50000), 1000, 1000000); st.goalPick = clamp(int(st.goalPick, 28), 1, 500);
   st.open = clamp(int(st.open, 720), 0, 1410); st.close = clamp(int(st.close, 1200), st.open + 30, 1439);
   ['prod', 'cadj', 'votes', 'ui', 'plog', 'mute', 'wb'].forEach((k) => { if (!o[k] || typeof o[k] !== 'object' || Array.isArray(o[k])) o[k] = d[k]; });

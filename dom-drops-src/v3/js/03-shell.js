@@ -33,6 +33,7 @@ function renderBell(ring) {
   n.hidden = !un; n.textContent = un > 9 ? '9+' : String(un);
   b.setAttribute('aria-label', 'Benachrichtigungen' + (un ? ', ' + un + ' neu' : ''));
   b.classList.toggle('has', !!un);
+  renderMeInbox();
   if (ring && !RM()) { b.classList.remove('ring'); void b.offsetWidth; b.classList.add('ring'); }
 }
 function inboxAgo(t) { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'gerade eben' : m < 60 ? 'vor ' + m + ' Min.' : m < 1440 ? 'vor ' + Math.round(m / 60) + ' Std.' : 'vor ' + Math.round(m / 1440) + (Math.round(m / 1440) === 1 ? ' Tag' : ' Tagen'); }
@@ -43,10 +44,34 @@ function renderInbox() {
     <p>Schön, dass du da bist. Hier landen ab jetzt deine Stempel, Prämien, Punkte und Aufstiege – damit du nichts verpasst.</p>
     <ul class="ib-steps"><li><b>1</b>Einkaufen ab ${eur(S.settings.stampMin)} = 1 Stempel</li><li><b>2</b>6 Stempel = Gratis-Snack</li><li><b>3</b>Challenges meistern, auf die Wand kommen</li></ul>
     <div class="ib-wa"><button type="button" class="btn btn-y" data-ib-how>So funktioniert’s</button><button type="button" class="btn btn-k" data-ib-go="2">Zur Wand</button></div>
+    <button type="button" class="ib-faq" data-faq="">${ICON.help}Fragen? Zur FAQ &amp; Support</button>
     <small class="ib-t">${inboxAgo(x.t)}</small></li>`;
   const item = (x) => `<li class="ib-i${x.read ? '' : ' new'}" data-ic="${esc(x.ic || '')}"><span class="ib-ic" aria-hidden="true">${x.big ? '<b>' + esc(x.big) + '</b>' : ICON[x.ic] || ICON.bell}</span>
     <span class="ib-tx">${x.kick ? '<small class="ib-k">' + esc(x.kick) + '</small>' : ''}<span>${esc(x.txt)}</span><small class="ib-t">${x.read ? '' : '<em>Neu</em> · '}${inboxAgo(x.t)}</small></span></li>`;
   box.innerHTML = (L.length ? `<ul class="ib-l">${L.map((x) => (x.k === 'welcome' ? welcome(x) : item(x))).join('')}</ul>` : '<p class="ib-empty">Noch keine Benachrichtigungen.</p>') + '<p class="ib-demo">Demo · auf diesem Gerät gespeichert</p>';
+}
+function renderMeInbox() {
+  const box = $('#meIb'); if (!box) return; const L = (S.inbox || []).slice(0, 3), un = (S.inbox || []).filter((x) => !x.read).length;
+  const it = (x) => x.k === 'welcome' ? `<li class="ib-i${x.read ? '' : ' new'}" data-ic="gift"><span class="ib-ic" aria-hidden="true">${ICON.gift}</span><span class="ib-tx"><small class="ib-k">Willkommen</small><span>Willkommen bei Sömmerda Drinks! So funktioniert der Club.</span><small class="ib-t">${x.read ? '' : '<em>Neu</em> · '}${inboxAgo(x.t)}</small></span></li>`
+    : `<li class="ib-i${x.read ? '' : ' new'}" data-ic="${esc(x.ic || '')}"><span class="ib-ic" aria-hidden="true">${x.big ? '<b>' + esc(x.big) + '</b>' : ICON[x.ic] || ICON.bell}</span><span class="ib-tx">${x.kick ? '<small class="ib-k">' + esc(x.kick) + '</small>' : ''}<span>${esc(x.txt)}</span><small class="ib-t">${x.read ? '' : '<em>Neu</em> · '}${inboxAgo(x.t)}</small></span></li>`;
+  box.innerHTML = (un ? `<p class="me-ibn">${un} neu</p>` : '') + (L.length ? `<ul class="ib-l">${L.map(it).join('')}</ul>` : '<p class="ib-empty">Noch keine Benachrichtigungen.</p>');
+}
+/* „Uns kontaktieren“: E-Mail (mit Club-Nummer vorausgefüllt), Adresse kopieren, im Laden fragen, FAQ */
+async function openContact() {
+  const st = S.settings, u = user(), no = u ? me().no : '';
+  const body = 'Hallo ' + st.name + '-Team,\n\n[Deine Frage]\n\n' + (no ? 'Meine Club-Nummer: ' + no + '\n' : '');
+  const href = 'mailto:' + st.supportMail + '?subject=' + encodeURIComponent('Frage zu ' + st.name) + '&body=' + encodeURIComponent(body);
+  const demo = /\.example$/.test(st.supportMail);
+  const html = `<div class="ct"><div class="ct-hero"><span class="ct-ic" aria-hidden="true">${ICON.mail}</span><div><b>Wir sind für dich da</b><small>Schreib uns – je genauer, desto schneller können wir helfen.</small></div></div>
+    <ul class="ct-l">
+      <li><span class="ct-li" aria-hidden="true">${ICON.mail}</span><span><b>Per E-Mail</b><small class="ct-m">${esc(st.supportMail)}</small>${no ? `<small>Deine Club-Nummer ${esc(no)} steht schon in der Mail.</small>` : ''}</span></li>
+      <li><span class="ct-li" aria-hidden="true">${ICON.store}</span><span><b>Direkt im Laden</b><small>An der Theke · ${esc(st.address)}</small><small>Zeiten vorläufig: ${esc(st.hours)}</small></span></li>
+      <li><span class="ct-li" aria-hidden="true">${ICON.help}</span><span><b>Schnelle Antworten</b><small>Die häufigsten Fragen stehen in der FAQ.</small></span></li>
+    </ul>${demo ? '<p class="ct-demo">Demo-Adresse · der Laden trägt die echte in den Einstellungen ein.</p>' : ''}</div>`;
+  const k = await confirmDlg({ title: 'Uns kontaktieren', html, actions: [{ k: 'mail', label: 'E-Mail schreiben', cls: 'btn-y' }, { k: 'copy', label: 'E-Mail-Adresse kopieren', cls: 'btn-k' }, { k: 'faq', label: 'Zur FAQ', cls: 'btn-k' }, { k: 'x', label: 'Schließen', cls: 'btn-g' }] });
+  if (k === 'mail') location.href = href;
+  else if (k === 'copy') { try { await navigator.clipboard.writeText(st.supportMail); toast('E-Mail-Adresse kopiert', 'check'); } catch (e) { toast('Kopieren ging nicht – Adresse: ' + st.supportMail, 'info'); } }
+  else if (k === 'faq') openFaq('');
 }
 function openInbox() { renderInbox(); openDlg($('#dlgInbox')); (S.inbox || []).forEach((x) => (x.read = true)); save(); renderBell(); }
 /* Toast in der Top-Layer-Ebene halten – auch über offenen Sheets/Dialogen sichtbar und bedienbar */

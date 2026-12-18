@@ -639,7 +639,7 @@ const Biz = (() => {
     const f = (n, l, v, a = '') => `<label>${l}<input class="b-inp" name="${n}" value="${esc(v)}" ${a}></label>`;
     return `<div class="bz-h"><div><h2>Einstellungen</h2><p>Änderungen gelten sofort für neue Einkäufe an der Theke.</p></div></div>
       <form id="bzSet" novalidate style="display:grid;gap:14px">
-        <section class="bcard"><h3>Geschäft</h3><div class="bform">${f('name', 'Name', s.name, 'maxlength="40" class="b-inp full"')}${f('address', 'Adresse', s.address, 'maxlength="80"')}<label class="full">Öffnungszeiten (Beispiel)<input class="b-inp" name="hours" value="${esc(s.hours)}" maxlength="60"></label></div></section>
+        <section class="bcard"><h3>Geschäft</h3><div class="bform">${f('name', 'Name', s.name, 'maxlength="40" class="b-inp full"')}${f('address', 'Adresse', s.address, 'maxlength="80"')}<label class="full">Öffnungszeiten (Beispiel)<input class="b-inp" name="hours" value="${esc(s.hours)}" maxlength="60"></label><label class="full">Support-E-Mail (erscheint bei Kunden unter „Hilfe &amp; Support“)<input class="b-inp" type="email" name="supportMail" value="${esc(s.supportMail || '')}" maxlength="80" autocomplete="off"></label></div></section>
         <section class="bcard"><h3>Theke</h3><div class="bform"><label>Geöffnet ab (Beispiel)<input class="b-inp" type="time" name="open" value="${hm(s.open)}" step="1800"></label><label>Geöffnet bis (Beispiel)<input class="b-inp" type="time" name="close" value="${hm(s.close)}" step="1800"></label></div></section>
         <section class="bcard"><h3>Tagesziele</h3><div class="bform">${f('goalRev', 'Umsatzziel pro Tag (€)', eurIn(s.goalRev), 'inputmode="decimal"')}${f('goalPick', 'Einkäufe pro Tag', s.goalPick, 'inputmode="numeric"')}</div></section>
         <section class="bcard"><h3>Club</h3><div class="bform">${f('stampMin', 'Stempel ab Warenwert (€)', eurIn(s.stampMin), 'inputmode="decimal"')}${f('stampsReq', 'Stempel bis Prämie', s.stampsReq, 'inputmode="numeric"')}${f('rewardMax', 'Prämie bis Warenwert (€)', eurIn(s.rewardMax), 'inputmode="decimal"')}${f('chBudget', 'Challenge-Topf pro Monat (€)', eurIn(s.chBudget), 'inputmode="decimal"')}</div></section>
@@ -649,8 +649,9 @@ const Biz = (() => {
   }
   function saveSettings(f) {
     const fd = new FormData(f), err = $('#bzSErr'), t = (v) => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(v)); return m ? +m[1] * 60 + +m[2] : NaN; };
-    const n = { name: String(fd.get('name')).trim(), address: String(fd.get('address')).trim(), hours: String(fd.get('hours')).trim(), open: t(fd.get('open')), close: t(fd.get('close')), stampMin: parseEur(fd.get('stampMin')), stampsReq: int(fd.get('stampsReq'), -1), rewardMax: parseEur(fd.get('rewardMax')), goalRev: parseEur(fd.get('goalRev')), goalPick: int(fd.get('goalPick'), -1), chBudget: parseEur(fd.get('chBudget')) };
+    const n = { name: String(fd.get('name')).trim(), address: String(fd.get('address')).trim(), hours: String(fd.get('hours')).trim(), supportMail: String(fd.get('supportMail') || '').trim(), open: t(fd.get('open')), close: t(fd.get('close')), stampMin: parseEur(fd.get('stampMin')), stampsReq: int(fd.get('stampsReq'), -1), rewardMax: parseEur(fd.get('rewardMax')), goalRev: parseEur(fd.get('goalRev')), goalPick: int(fd.get('goalPick'), -1), chBudget: parseEur(fd.get('chBudget')) };
     if (n.name.length < 2 || n.address.length < 5) return (err.textContent = 'Name und Adresse ausfüllen.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(n.supportMail)) return (err.textContent = 'Support-E-Mail prüfen (z. B. hallo@laden.de).');
     if (!(n.open >= 0) || !(n.close > n.open)) return (err.textContent = 'Öffnungszeit „bis“ muss nach „ab“ liegen.');
     if (!(n.stampMin >= 0)) return (err.textContent = 'Stempelschwelle als Betrag angeben.');
     if (n.stampsReq < 2 || n.stampsReq > 12) return (err.textContent = 'Stempel bis Prämie: 2–12.');

@@ -2392,3 +2392,67 @@ html.rm :is(.rwt-g, .rwt-v .voucher::after, .rwt-v.land, .rwt-v.land .rwt-g, .vi
 .ib-wa .btn { padding-inline: 10px; font-size: .92rem; white-space: nowrap; }
 /* Platz für die Glocke: auf schmalen Handys zeigt die Merkliste nur Herz + Zahl */
 @media (max-width: 419px) { .bagbtn.has .bag-t { max-width: 0; opacity: 0; margin-left: 0; } .bagbtn.has { padding: 0 11px; } }
+/* Ich: Benachrichtigungen + Hilfe & Support */
+.me-ibh { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.me-ibh h2 { margin: 0; }
+.me-iball { min-height: 40px; padding: 0 14px; border-radius: var(--r-pill); background: var(--ink); color: var(--cream); font-weight: 800; font-size: .84rem; }
+.me-ibn { display: inline-block; margin: 0 0 8px; padding: 2px 10px; border-radius: var(--r-pill); background: var(--cherry); color: var(--white); font-size: .74rem; font-weight: 900; }
+.me-sup { position: relative; overflow: hidden; isolation: isolate; background: var(--ink); color: var(--cream); }
+.me-supg { position: absolute; right: -80px; top: -90px; width: 260px; height: 260px; z-index: -1; border-radius: 50%; background: radial-gradient(circle, rgba(255, 220, 69, .4), rgba(238, 38, 82, .2) 45%, transparent 70%); }
+.me-supk { font-size: .7rem; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; color: var(--yellow); }
+.me-sup h2 { margin: 4px 0 6px; font-family: var(--f-d); font-size: 1.6rem; text-transform: uppercase; line-height: 1.05; color: var(--cream); }
+.me-sup p { margin: 0 0 12px; font-size: .92rem; line-height: 1.45; opacity: .9; }
+.me-supq { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.me-supc { min-height: 38px; padding: 0 12px; border-radius: var(--r-pill); background: rgba(255, 255, 255, .1); color: var(--cream); font-weight: 700; font-size: .82rem; border: 1px solid rgba(255, 255, 255, .18); }
+.me-supa { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.me-supa .btn { min-width: 0; padding-inline: 10px; font-size: .92rem; }
+.me-sup .btn-k { background: rgba(255, 255, 255, .12); color: var(--cream); }
+.me-supm { display: block; margin-top: 10px; font-size: .76rem; opacity: .75; overflow-wrap: anywhere; }
+.ib-faq { display: flex; align-items: center; gap: 8px; margin-top: 12px; min-height: 40px; color: var(--yellow); font-weight: 800; font-size: .88rem; }
+.ib-faq svg { width: 18px; height: 18px; }
+/* FAQ */
+.faq-top { position: sticky; top: -1px; z-index: 2; margin: 0 -4px 10px; padding: 4px 4px 10px; background: var(--cream); }
+.faq-s { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 14px; border-radius: var(--r-pill); background: var(--white); border: 1.5px solid var(--line); }
+.faq-s svg { width: 20px; height: 20px; flex: none; color: var(--muted); }
+.faq-s input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-weight: 600; color: var(--ink); outline: none; }
+.faq-s:focus-within { border-color: var(--ink); }
+.faq-cats { display: flex; gap: 6px; overflow-x: auto; margin-top: 8px; padding-bottom: 2px; scrollbar-width: none; }
+.faq-cat { flex: none; display: flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 12px; border-radius: var(--r-pill); background: var(--cream-2); color: var(--ink); font-weight: 800; font-size: .8rem; }
+.faq-cat svg { width: 16px; height: 16px; }
+.faq-sec { margin-bottom: 18px; scroll-margin-top: 120px; }
+.faq-sec h3 { margin: 0 0 8px; font-family: var(--f-d); font-size: 1.2rem; text-transform: uppercase; }
+.faq-q { margin-bottom: 6px; border-radius: 16px; background: var(--white); border: 1.5px solid var(--line); scroll-margin-top: 130px; }
+.faq-q summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; padding: 10px 14px; font-weight: 800; font-size: .94rem; cursor: pointer; list-style: none; }
+.faq-q summary::-webkit-details-marker { display: none; }
+.faq-q summary svg { width: 18px; height: 18px; flex: none; transition: transform var(--d-btn) var(--ease); }
+.faq-q[open] { border-color: var(--yellow); box-shadow: 0 0 0 3px rgba(255, 220, 69, .22); }
+.faq-q[open] summary svg { transform: rotate(180deg); }
+.faq-a { padding: 0 14px 14px; font-size: .92rem; line-height: 1.5; color: var(--ink); }
+.faq-a ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.faq-none { text-align: center; font-weight: 700; color: var(--muted); }
+.faq-sup { margin-top: 8px; padding: 18px; border-radius: 22px; background: var(--ink); color: var(--cream); }
+.faq-supk { font-size: .7rem; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; color: var(--yellow); }
+.faq-sup h3 { margin: 4px 0 6px; font-family: var(--f-d); font-size: 1.35rem; text-transform: uppercase; }
+.faq-sup p { margin: 0 0 12px; font-size: .9rem; opacity: .9; }
+.faq-sup .btn { overflow-wrap: anywhere; white-space: normal; text-align: center; }
+.faq-sup small { display: block; margin-top: 8px; font-size: .76rem; opacity: .75; }
+@media (prefers-reduced-motion: reduce) { .faq-q summary svg { transition: none; } }
+.me-iball { white-space: nowrap; flex: none; }
+.me-ibh h2 { min-width: 0; }
+.me-sup h2 { letter-spacing: 0; }
+.faq-top { box-shadow: 0 -24px 0 var(--cream); }
+/* Kontakt-Dialog */
+.ct-hero { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 18px; background: var(--ink); color: var(--cream); margin-bottom: 12px; }
+.ct-hero b { display: block; font-size: 1.05rem; }
+.ct-hero small { display: block; opacity: .85; font-size: .84rem; }
+.ct-ic { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--cream), var(--yellow) 60%, var(--cherry)); color: var(--ink); }
+.ct-ic svg { width: 24px; height: 24px; }
+.ct-l { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ct-l li { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border-radius: 16px; background: var(--white); border: 1.5px solid var(--line); }
+.ct-l b { display: block; }
+.ct-l small { display: block; color: var(--muted); font-size: .82rem; line-height: 1.4; }
+.ct-l .ct-m { color: var(--ink); font-weight: 800; overflow-wrap: anywhere; }
+.ct-li { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--cream-2); }
+.ct-li svg { width: 20px; height: 20px; }
+.ct-demo { margin: 10px 0 0; font-size: .76rem; color: var(--muted); text-align: center; }
+.faq-supm { overflow-wrap: anywhere; }

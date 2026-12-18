@@ -87,3 +87,64 @@ function howOpen(ch) {
   const d = $('#dlgHow'), others = $$('dialog[open]').filter((x) => x.id !== 'dlgBiz' && x !== d), go = () => { openDlg(d); if (typeof ch === 'string' && ch !== 'start') setTimeout(() => howTo(ch), RM() ? 0 : 320); };
   if (others.length) { others.forEach((x) => closeDlg(x)); setTimeout(go, RM() ? 0 : 240); } else go();
 }
+/* FAQ · Hilfe & Support: ausführliche Antworten, Suche, Kategorien, Sprung zu einer Frage, E-Mail an den Laden */
+const FAQ_CAT = [['start', 'Start & Konto', 'user'], ['stempel', 'Stempel & Snack', 'card'], ['coins', 'Coins & Prämien', 'gift'], ['punkte', 'Punkte & Wand', 'flame'], ['ch', 'Challenges', 'trophy'], ['laden', 'Laden & Einkauf', 'store'], ['jugend', 'Jugendschutz', 'shield'], ['daten', 'Daten & Demo', 'lock']];
+function faqData() {
+  const st = S.settings, ein = WK_CH.map((c) => c.ein).filter((x) => x > 0), lo = Math.min(...ein), hi = Math.max(...ein);
+  return [
+    ['start', 'was', 'Was ist der Sömmerda-Drinks-Club?', `Der Club ist deine digitale Stempelkarte – plus Coins, Punkte und Challenges. Du kaufst im Laden ein, zeigst an der Theke deine Club-Karte und sammelst dabei Stempel und Coins. Mit Punkten kommst du auf die <b>Wand der Krieger</b>.`],
+    ['start', 'kosten', 'Kostet der Club etwas?', 'Nein. Mitmachen, Stempel, Coins, Punkte und die Wand sind kostenlos. Geld kostet nur dein Einkauf – und bei Challenges der Einsatz, aber nur wenn du verlierst.'],
+    ['start', 'anmelden', 'Wie melde ich mich an?', 'Tippe oben rechts auf das Profil-Symbol und leg ein Konto mit Name und E-Mail an. Danach hast du deine Club-Karte unter „Ich“. In dieser Demo bleibt alles auf deinem Gerät.'],
+    ['start', 'karte', 'Wo finde ich meine Club-Karte?', 'Unter „Ich“ ganz oben, mit deinem QR-Code. Die Theke scannt ihn – oder du scannst an der Theke selbst den Laden-Code.'],
+    ['start', 'glocke', 'Was zeigt die Glocke oben?', 'Dein Postfach: Willkommen, neue Stempel, Prämien, Punkte und Aufstiege. Die Zahl zeigt, wie viele Meldungen neu sind. Die letzten Meldungen siehst du auch unter „Ich“.'],
+    ['start', 'avatar', 'Kann ich Avatar und Krieger-Namen ändern?', 'Ja. Unter „Ich“ → „Krieger-Avatar“ wählst du Motiv, Rahmen oder ein Foto. Deinen Krieger-Namen legst du auf der Wand fest. Manche Rahmen schaltest du mit Abzeichen frei.'],
+    ['stempel', 'stempel', 'Wie bekomme ich Stempel?', `Für jeden Einkauf an der Theke ab <b>${eur(st.stampMin)}</b> gibt es 1 Stempel – höchstens einen pro Tag. Zeig dazu beim Bezahlen deine Club-Karte. Online gibt es keine Stempel, gekauft wird im Laden.`],
+    ['stempel', 'wieviele', 'Wie viele Stempel brauche ich?', `<b>${st.stampsReq} Stempel</b> = 1 Gratis-Snack im Wert bis ${eur(st.rewardMax)}. Danach beginnt deine Karte von vorn.`],
+    ['stempel', 'gutschein', 'Wo ist mein Gratis-Snack?', 'Sobald deine Karte voll ist, siehst du eine Feier mit „Jetzt einlösen“ oder „Code später eingeben“. Hast du „später“ gewählt, wartet der Gutschein unter „Ich“ direkt unter deiner Stempelkarte. Dort tippst du „Jetzt einlösen“ (Snack aussuchen) oder „Code zeigen“ und zeigst den Code an der Theke.'],
+    ['stempel', 'verfall', 'Verfallen Stempel oder Gutscheine?', 'In dieser Demo nicht. Wie lange Stempel und Gutscheine im echten Laden gelten, legt der Laden fest – frag im Zweifel an der Theke nach.'],
+    ['stempel', 'vergessen', 'Ich habe meine Karte vergessen – bekomme ich den Stempel trotzdem?', 'Stempel gibt es nur, wenn der Einkauf an der Theke deiner Karte zugeordnet wird. Sprich das Personal direkt an – ob es nachträglich geht, entscheidet der Laden.'],
+    ['coins', 'coins', 'Was sind Coins?', `Coins sammelst du bei jedem Einkauf: <b>${KK_PER_EURO} Coins pro Euro</b>. Dazu kommen Coins für Missionen. Coins tauschst du gegen Prämien.`],
+    ['coins', 'praemien', 'Welche Prämien gibt es?', '<ul>' + KK_REW.map((r) => `<li><b>${esc(r.t)}</b> – ${r.p} Coins · ${esc(r.s)}</li>`).join('') + '</ul>'],
+    ['coins', 'tauschen', 'Wie tausche ich Coins ein?', 'Unter „Ich“ im Wallet die Prämie wählen. Du bekommst einen Code, den du an der Theke zeigst. Solange er nicht eingelöst ist, kannst du ihn zurückgeben – die Coins kommen zurück.'],
+    ['coins', 'los', 'Was ist die monatliche Ziehung?', `Wer im Monat eingekauft hat, ist automatisch mit Losen dabei: 1 Los + 1 je 100 Coins im Monat, höchstens 5. Zu gewinnen: ${esc(KK_PRIZE)}. Die Teilnahme kannst du abschalten.`],
+    ['punkte', 'punkte', 'Wofür gibt es Punkte?', `Punkte zeigen, wie aktiv du bist: Einkauf +${WK_RUHM.buy}, volle Karte +${WK_RUHM.card}, Challenge antreten +${WK_RUHM.try}, Rekord +${WK_RUHM.rec}, verifizierte Einladung +${WK_RUHM.inv}, gefilmter Versuch +${WK_RUHM.film}. Challenge-Siege bringen je nach Stufe zusätzlich Punkte.`],
+    ['punkte', 'wand', 'Was ist die Wand der Krieger?', 'Die Bestenliste des Ladens: Saison, Woche und Ligen. Je mehr Punkte, desto höher dein Platz. Steigst du auf, bekommst du eine Meldung mit deinem neuen Platz.'],
+    ['punkte', 'saison', 'Was passiert am Saisonende?', 'Die Saison-Tabelle startet neu, deine Liga und deine Abzeichen bleiben. So hat jede Saison wieder jeder eine Chance.'],
+    ['punkte', 'abzeichen', 'Wie bekomme ich Abzeichen?', 'Unter „Ich“ in der Vitrine. Tippe auf ein gesperrtes Abzeichen – dort steht genau, was du dafür tun musst, und wie weit du schon bist.'],
+    ['punkte', 'coinsvspunkte', 'Was ist der Unterschied zwischen Coins und Punkten?', 'Coins sind zum Ausgeben (Prämien). Punkte sind zum Angeben (Wand, Ligen).'],
+    ['ch', 'challenge', 'Was sind Challenges?', 'Mutproben im Laden – von „Aufwärmen“ bis „Königsklasse“. Das Personal nimmt den Versuch ab. Jede Challenge hat einen Rekord, den du brechen kannst.'],
+    ['ch', 'frei', 'Wie schalte ich eine Challenge frei?', 'Es gibt 3 Wege – einer reicht: genug Stempel, genug Einkaufswert oder 2 verifizierte Einladungen. Auf jeder Challenge-Karte steht, was dir noch fehlt.'],
+    ['ch', 'fair', 'Was kostet eine Challenge?', `Fair-Deal: Du zahlst den Einsatz (${eur(lo)}–${eur(hi)}, je nach Challenge) <b>nur, wenn du verlierst</b>. Gewinnst du, zahlst du nichts und bekommst ${esc(WK_WIN)} – plus Punkte.`],
+    ['ch', 'film', 'Werde ich gefilmt?', 'Nur wenn du vorher zustimmst – und nur das Personal filmt. Ein gefilmter Versuch bringt extra Punkte. Ohne Zustimmung wird nicht gefilmt und es fehlt nur dieser Bonus.'],
+    ['ch', 'topf', 'Warum kann ich gerade keine Challenge anfragen?', 'Der Laden hat pro Monat einen festen Challenge-Topf für Gewinne. Ist er leer, geht es im nächsten Monat weiter. So bleibt das Angebot fair für alle.'],
+    ['laden', 'kaufen', 'Kann ich online bestellen?', 'Nein. Die App zeigt Sortiment, Merkliste und Mixe – gekauft wird im Laden an der Theke.'],
+    ['laden', 'zeiten', 'Wann hat der Laden geöffnet?', `Die Zeiten unter „Standort & Infos“ (${esc(st.hours)}) sind vorläufig. Verbindlich ist der Aushang im Laden.`],
+    ['laden', 'merkliste', 'Wofür ist die Merkliste?', 'Tipp im Sortiment aufs Herz, um Produkte zu merken. So findest du sie im Laden schnell wieder oder zeigst sie an der Theke.'],
+    ['laden', 'mix', 'Was ist das Mix Studio?', 'Stell dir aus Drinks und Snacks einen eigenen Mix zusammen oder lass dir einen vorschlagen. Gespeicherte Mixe findest du unter „Ich“.'],
+    ['jugend', 'alter', 'Warum werde ich nach meinem Alter gefragt?', 'Einige Produkte dürfen nur an Erwachsene verkauft werden. Sie sind hinter einer Altersabfrage versteckt, und an der Theke wird der Ausweis kontrolliert.'],
+    ['jugend', 'vapes', 'Gibt es für Vapes Stempel, Coins oder Punkte?', 'Nein, nie. Nikotinprodukte bringen keine Stempel, Coins oder Punkte und kommen in keiner Challenge und keiner Prämie vor.'],
+    ['daten', 'demo', 'Ist das eine echte App?', 'Das ist eine Demo. Konto, Stempel, Coins und Meldungen werden nur auf diesem Gerät gespeichert – es gibt keine echte Anmeldung und keinen Server.'],
+    ['daten', 'loeschen', 'Wie lösche ich meine Daten?', 'Unter „Ich“ → „Einstellungen & Händler“ → „Demo zurücksetzen“. Oder lösch die Website-Daten in deinem Browser.'],
+    ['daten', 'mail', 'Wie erreiche ich den Laden?', `Unter „Ich“ → „Hilfe & Support“ → „Uns kontaktieren“: per E-Mail an <b>${esc(st.supportMail)}</b> oder direkt an der Theke.`]
+  ];
+}
+function renderFaq(q) {
+  const B = $('#faqBody'); if (!B) return; const D = faqData(), st = S.settings;
+  const cats = FAQ_CAT.map(([k, n, ic]) => `<button type="button" class="faq-cat" data-faqcat="${k}">${ICON[ic] || ''}${n}</button>`).join('');
+  const secs = FAQ_CAT.map(([k, n]) => { const L = D.filter((x) => x[0] === k); return `<section class="faq-sec" id="faq-${k}" aria-labelledby="faqH-${k}"><h3 id="faqH-${k}">${n}</h3>${L.map(([, id, qq, a]) => `<details class="faq-q" id="faqq-${id}"${id === q ? ' open' : ''}><summary><span>${qq}</span>${ICON.chevD}</summary><div class="faq-a">${a}</div></details>`).join('')}</section>`; }).join('');
+  B.innerHTML = `<div class="faq-top"><label class="faq-s">${ICON.search}<span class="sr">FAQ durchsuchen</span><input type="search" id="faqIn" placeholder="Frage suchen, z. B. Stempel" autocomplete="off"></label><div class="faq-cats">${cats}</div></div>
+    <p class="faq-none" id="faqNone" hidden>Nichts gefunden. Schreib uns – wir helfen gern.</p>${secs}
+    <section class="faq-sup" aria-labelledby="faqSupH"><span class="faq-supk">Support</span><h3 id="faqSupH">Deine Frage war nicht dabei?</h3><p>Kontaktier uns – per E-Mail (deine Club-Nummer ist schon drin) oder direkt an der Theke.</p>
+      <button type="button" class="btn btn-y btn-wide" data-contact>${ICON.mail}Uns kontaktieren</button><small class="faq-supm">${esc(st.supportMail)}</small>
+      ${/\.example$/.test(st.supportMail) ? '<small>Demo-Adresse · der Laden trägt die echte in den Einstellungen ein.</small>' : ''}</section>`;
+  const inp = $('#faqIn', B);
+  inp.oninput = () => { const t = inp.value.trim().toLowerCase(); let hit = 0;
+    $$('.faq-q', B).forEach((d) => { const ok = !t || d.textContent.toLowerCase().includes(t); d.hidden = !ok; if (ok) hit++; if (t && ok) d.open = true; });
+    $$('.faq-sec', B).forEach((s) => { s.hidden = !$$('.faq-q', s).some((d) => !d.hidden); }); $('#faqNone', B).hidden = !!hit; };
+  B.onclick = (e) => { const c = e.target.closest('[data-faqcat]'); if (c) { const s = $('#faq-' + c.dataset.faqcat, B); if (s) s.scrollIntoView({ behavior: RM() ? 'auto' : 'smooth', block: 'start' }); } };
+}
+function faqOpen(q) {
+  renderFaq(q || '');
+  const d = $('#dlgFaq'), others = $$('dialog[open]').filter((x) => x.id !== 'dlgBiz' && x !== d), go = () => { openDlg(d); if (q) setTimeout(() => { const x = $('#faqq-' + q); if (x) { x.scrollIntoView({ block: 'center' }); $('summary', x).focus({ preventScroll: true }); } }, RM() ? 0 : 320); };
+  if (others.length) { others.forEach((x) => closeDlg(x)); setTimeout(go, RM() ? 0 : 240); } else go();
+}

@@ -48,7 +48,7 @@ for (const n of ['howOpen', 'howTo', 'howQuiz']) if (!SH.decl.has(n)) throw new 
 const howLive = howNeed.filter((n) => SC.reassigned.has(n)), howFix = howNeed.filter((n) => !SC.reassigned.has(n));
 let howSrc = howSrc0;
 for (const x of SH.through.filter((x) => howLive.includes(x.identifier.name)).sort((a, b) => b.identifier.range[0] - a.identifier.range[0])) howSrc = howSrc.slice(0, x.identifier.range[0]) + '__K.' + x.identifier.name + howSrc.slice(x.identifier.range[1]);
-const howBundle0 = `(() => {\n'use strict';\nif (!self.__SDH) return;\nconst __K = self.__SDH();\nconst { ${howFix.join(', ')} } = __K;\n${stripJs(howSrc)}\nself.__SDH_X = { open: howOpen, to: howTo, quiz: howQuiz };\n})();`;
+const howBundle0 = `(() => {\n'use strict';\nif (!self.__SDH) return;\nconst __K = self.__SDH();\nconst { ${howFix.join(', ')} } = __K;\n${stripJs(howSrc)}\nself.__SDH_X = { open: howOpen, to: howTo, quiz: howQuiz, faq: faqOpen };\n})();`;
 new Function(howBundle0);
 const howScopeSrc = `const howScope = () => ({ ${howLive.map((n) => `get ${n}() { return ${n}; }`).concat(howFix).join(', ')} });\n`;
 const js0 = (bizSrcUrl) => pre + '\n;(() => {\n\'use strict\';\n' + `const BIZ_SRC = ${JSON.stringify(bizSrcUrl)};\nconst SCAN_SRC = ${JSON.stringify(SCAN_URL)};\nconst bizScope = () => ({ ${bizLive.map((n) => `get ${n}() { return ${n}; }`).concat(bizFix).join(', ')} });\n` + howScopeSrc + snow + '\n' + v3js + '\nself.__SDH = howScope;\n})();';
@@ -119,7 +119,7 @@ const cssAll = minCss(cssMain), bizCss = minCss(cssBiz);
    Kronkorken, „So funktioniert’s“, Avatar, Anmeldung, Produktdetail, Feier-Effekte), stehen in einem eigenen <style media="not all">.
    Der Browser parst sie, gleicht sie aber beim ersten Bild nicht ab. lateCss() in der App schaltet sie vor dem ersten Zeichnen
    einer dieser Seiten, beim ersten Antippen/Tastendruck oder im Leerlauf ein. Eine Regel wandert nur, wenn ALLE ihre Selektoren spät sind. */
-const LATE = /^(?:\.(?:wk|kk|me|how|avs|rwfx|auth|pd|vit|mw|ch|ib)-|\.(?:p-kk|p-club|p-me|vit|how|wk-ch)(?![\w-])|#(?:dlgInbox|dlgHow|dlgAv|dlgAuth|pg-punkte|pg-club|pg-profil|wandBody|kkBody|chBody|meBody)(?![\w-]))/;
+const LATE = /^(?:\.(?:wk|kk|me|how|avs|rwfx|auth|pd|vit|mw|ch|ib|faq)-|\.(?:p-kk|p-club|p-me|vit|how|wk-ch)(?![\w-])|#(?:dlgFaq|dlgInbox|dlgHow|dlgAv|dlgAuth|pg-punkte|pg-club|pg-profil|wandBody|kkBody|chBody|meBody)(?![\w-]))/;
 const LATE_KEEP = /\.kk-n(?![\w-])|\.kk-fly|\.nav-cap|\.me-av(?![\w-])/;
 function splitLate(src) {
   const crit = [], late = []; let i = 0;
