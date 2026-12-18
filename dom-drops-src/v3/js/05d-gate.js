@@ -56,9 +56,10 @@ const SBC = (() => {
   const sendSms = (phone) => req('/auth/v1/user', { method: 'PUT', auth: true, body: { phone } });
   async function verifySms(phone, code) { const j = await req('/auth/v1/verify', { method: 'POST', auth: true, body: { type: 'phone_change', phone, token: code } }); if (j && j.access_token) keep(fromTok(j)); return j; }
   const rpc = (fn, args) => req('/rest/v1/rpc/' + fn, { method: 'POST', auth: true, body: args || {} });
+  const rpcAnon = (fn, args) => req('/rest/v1/rpc/' + fn, { method: 'POST', auth: !!ses, body: args || {}, timeout: 8000 });
   async function logout() { try { if (ses) await req('/auth/v1/logout', { method: 'POST', auth: true, timeout: 5000 }); } catch (e) { /* lokal trotzdem raus */ } keep(null); }
   const providers = () => req('/auth/v1/settings', { timeout: 6000 }).then((j) => (j && j.external) || {}, () => null);
-  return { get session() { return ses; }, google, callback, sendSms, verifySms, rpc, logout, providers };
+  return { get session() { return ses; }, google, callback, sendSms, verifySms, rpc, rpcAnon, logout, providers };
 })();
 
 /* Telefonnummer: tolerante Eingabe → E.164 (+49…) und Anzeige in Gruppen */
@@ -78,13 +79,13 @@ function sdAdopt(m, uid) {
   const id = 'sb-' + uid.slice(0, 12), cid = 'c-' + id, card = String(m.card || '').replace(/^(\d{4})(\d{4})$/, '$1 $2'), nm = String(m.name || 'Club-Mitglied').slice(0, 60);
   let u = S.users.find((x) => x.id === id);
   if (!u) { u = { id, sb: true, createdAt: Date.now() }; S.users.push(u); }
-  Object.assign(u, { name: nm, email: m.email || '', phone: m.phone ? '+' + String(m.phone).replace(/^\+/, '') : '', card });
+  Object.assign(u, { name: nm, email: m.email || '', phone: m.phone ? '+' + String(m.phone).replace(/^\+/, '') : '', card, promos: Array.isArray(m.promos) ? m.promos : (u.promos || []), admin: !!m.admin });
   const c = S.cust.find((x) => x.id === cid);
   if (c) Object.assign(c, { name: first(nm) || nm, no: card });
   else S.cust.push({ id: cid, name: first(nm) || nm, no: card, stamps: 0, joined: 0, favs: [], rewards: 0, log: [] });
   if (S.me !== cid) { S.me = cid; S.kk = { init: true }; kkInit(S); S.wk = { init: true }; wkInit(S); invalidateCust(); }
   if (m.bonus && !S.kk.led.some((e) => e.id === 'k-sb-welcome')) S.kk.led.push({ id: 'k-sb-welcome', t: Date.now(), p: 100, why: 'Startbonus Handynummer', k: 'bonus', ref: null });
-  S.session = id; commit('user', 'club');
+  S.session = id; if (Array.isArray(m.promos)) Promo.mirror(m.promos, false); commit('user', 'club');
 }
 
 const Gate = (() => {
@@ -124,6 +125,7 @@ const Gate = (() => {
       prog(mode);
       if (msg) setTimeout(() => { const el = mode === 'login' ? errL() : errR(); el.textContent = msg; el.classList.toggle('ok', msg[0] === '✓'); }, 60);
       if (mode === 'login') checkGoogle();
+      Promo.paintGate(); Promo.featured().then(() => Promo.paintGate());
     };
     const run = () => { if (lateReady()) go(); else { lateCss(); lateLoad().then(go, go); } };
     (window.__splAfter || ((f) => f()))(run);
@@ -158,23 +160,32 @@ const Gate = (() => {
     if (!m || !m.member) { show('login', 'Dein Club-Konto wird noch angelegt. Bitte gleich nochmal versuchen.'); return; }
     if (!m.phone_ok) { hello(m); show('reg'); return; }
     if (!m.bonus && !m.bonus_blocked) { claim(m); return; }
-    finish(m, 0, m.bonus_blocked ? 'phone_used' : '');
+    settle(m, 0, m.bonus_blocked ? 'phone_used' : '');
   }
   function hello(m) { const n = first(m.name); $('#gtHi').textContent = (n && n !== 'Club-Mitglied' ? 'Hi ' + n + '! ' : '') + 'Wir schicken dir einen 6-stelligen Code per SMS.'; }
   async function claim() {
     let r, m;
     try { r = await SBC.rpc('sd_claim_phone_bonus'); m = await SBC.rpc('sd_me'); }
     catch (e) { show('reg', 'Dein Bonus konnte gerade nicht gebucht werden: ' + nice(e) + ' Lade die Seite neu – er geht nicht verloren.'); return; }
-    finish(m, r && r.granted ? 100 : 0, r && r.reason);
+    settle(m, r && r.granted ? 100 : 0, r && r.reason);
   }
-  function finish(m, pts, why) {
+  /* Promocode aus der Tür (vorgemerkt) jetzt einlösen – Nummer ist bestätigt */
+  async function settle(m, pts, why) {
+    let pr = null;
+    if (dlg().open && Promo.pending.get()) { pr = await Promo.redeemPending(); if (pr && pr.ok) { try { m = await SBC.rpc('sd_me'); } catch (e) { /* Spiegel folgt beim nächsten Start */ } } }
+    finish(m, pts, why, pr);
+  }
+  function finish(m, pts, why, pr) {
     const uid = SBC.session.uid, fresh = dlg().open;
     sdAdopt(m, uid); okFlag(uid); lock(false); appLock(false);
-    if (pts) S.kk.pop = (S.kk.pop || 0) + pts;
+    const pok = pr && pr.ok ? pr : null;
+    if (pts || pok) S.kk.pop = (S.kk.pop || 0) + pts + (pok ? pok.coins : 0);
     if (!fresh) { renderKKNav(); if (back) toast('Willkommen zurück' + (first(m.name) && first(m.name) !== 'Club-Mitglied' ? ', ' + first(m.name) : '') + '!', 'star'); back = false; return; }
     const card = String(m.card || '').replace(/^(\d{4})(\d{4})$/, '$1 $2'), nm = first(m.name) === 'Club-Mitglied' ? '' : first(m.name);
-    if (pts) celebrate('kk100', $('#gtOtp') || $('#gtGoogle'), dest(), nm, { card, bal: m.balance });
+    if (pts) celebrate('kk100', $('#gtOtp') || $('#gtGoogle'), dest(), nm, { card, bal: m.balance, promo: pok });
     else celebrate(why === 'phone_used' ? 'kkUsed' : 'login', $('#gtGoogle'), dest(), nm, { card, bal: m.balance });
+    if (!pts && pok) setTimeout(() => toast('+' + pok.coins + ' Coins · Code ' + pok.code, 'star'), 600);
+    if (pr && !pr.ok && pr.reason !== 'app_only') setTimeout(() => toast('Promocode: ' + Promo.why(pr.reason), 'info'), 900);
   }
   /* gemerkter Deep Link (z. B. #wand) nach dem Jackpot, sonst Ich */
   let want = null, back = false;
@@ -310,5 +321,5 @@ const Gate = (() => {
     if (cb && cb.error) { show('login', cb.error === 'verifier' ? MSG.verifier : /cancel|denied|access_denied/i.test(cb.error) ? 'Kein Problem – tipp einfach nochmal, wenn du bereit bist.' : 'Google-Anmeldung hat nicht geklappt: ' + cb.error); return; }
     back = !!(cb && cb.ok); check(!cb);
   }
-  return { boot, check, show, logout, del, get demo() { return isDemo(); } };
+  return { boot, check, show, logout, del, get demo() { return isDemo(); }, gating: () => !!dlg().dataset.lock };
 })();

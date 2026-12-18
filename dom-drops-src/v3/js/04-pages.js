@@ -544,6 +544,7 @@ function renderMe() {
     <section class="me-now k-${now.k}" aria-labelledby="hNow"><i>${ICON[now.ic]}</i><span><small class="eb">Jetzt dran</small><b id="hNow">${esc(now.t)}</b><small>${esc(now.s)}</small></span><button type="button" class="btn btn-sm btn-y" ${now.a}>${esc(now.b)}${ICON.arrow}</button></section>
     <div class="me-grid">
       <div style="display:grid;gap:14px;align-content:start">
+        ${Promo.card()}
         <section class="card me-wallet" id="meWallet" aria-labelledby="hWal" tabindex="-1"><h2 id="hWal">${ICON.gift}Wallet</h2>
           ${vch.map((v) => `<div class="mw-row mw-v"><span class="mw-ic">${ICON.gift}</span><span><b>Gratis-Snack · ${esc(v.id)}</b><small>bis ${eur(set.rewardMax)} · an der Theke zeigen</small></span><button type="button" class="btn btn-sm btn-y" data-rw-open>Code</button></div>`).join('')}
           <div id="kkBody"></div></section>

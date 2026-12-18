@@ -172,6 +172,8 @@ async function demoLogin(btn) {
   let u = S.users.find((x) => x.email === 'demo@soemmerda-drinks.example');
   if (!u) { const salt = 'demo'; u = { id: 'u-demo', name: 'Darius', email: 'demo@soemmerda-drinks.example', phone: '', salt, hash: await hash('domdrops-demo', salt), createdAt: Date.now() - 400 * DAY }; S.users.push(u); }
   S.session = u.id; commit('user', 'club'); celebrate('login', btn, null, 'Darius');
+  /* vorgemerkter Promocode aus der Tür (Vorführmodus: nur auf diesem Gerät) */
+  Promo.redeemPending().then((r) => { if (r && r.ok) { S.kk.pop = (S.kk.pop || 0) + r.coins; setTimeout(() => toast('+' + r.coins + ' Coins · Code ' + r.code, 'star'), 600); } else if (r && r.reason !== 'app_only') setTimeout(() => toast('Promocode: ' + Promo.why(r.reason), 'info'), 900); });
 }
 function pwMeter() {
   const v = $('#rgPw').value; let s = 0;
@@ -221,15 +223,16 @@ function celebrate(kind, fromEl, next, nm, x) {
   const r = fromEl ? fromEl.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 };
   c.style.setProperty('--cx', ((r.left + r.width / 2) / innerWidth * 100).toFixed(1) + '%'); c.style.setProperty('--cy', ((r.top + r.height / 2) / innerHeight * 100).toFixed(1) + '%');
   const name = nm || meName(), m = me();
+  const pc = x && x.promo && x.promo.coins ? x.promo : null, tot = 100 + (pc ? pc.coins : 0);
   const T = {
     login: ['Erfolgreich angemeldet', 'Willkommen zurück' + (name ? ', ' + name : '') + '!', 'Deine Stempelkarte steht bei ' + m.stamps + ' von ' + S.settings.stampsReq + '.', 'Zu meinem Bereich'],
-    kk100: ['Willkommen im Club' + (name ? ', ' + name : ''), '+100', 'Deine Start-Coins aus dem Instagram-Video liegen auf deiner Club-Karte' + (x && x.card ? ' Nr. ' + x.card : '') + '. Noch 200 bis zum Gratis-Drink – sammeln geht an der Theke.', 'Rein in den Club'],
+    kk100: ['Willkommen im Club' + (name ? ', ' + name : ''), '+' + tot, (pc ? '100 Start-Coins aus dem Instagram-Video + ' + pc.coins + ' vom Code ' + pc.code : 'Deine Start-Coins aus dem Instagram-Video') + ' liegen auf deiner Club-Karte' + (x && x.card ? ' Nr. ' + x.card : '') + '. ' + (tot < 300 ? 'Noch ' + (300 - tot) + ' bis zum Gratis-Drink – sammeln geht an der Theke.' : 'Reicht schon für den Gratis-Drink!'), 'Rein in den Club'],
     kkUsed: ['Nummer bestätigt', 'Drin' + (name ? ', ' + name : '') + '!', 'Für diese Nummer gab’s den Startbonus schon einmal. Coins sammelst du ab jetzt beim Einkauf im Laden.', 'Rein in den Club'],
     reg: ['Club-Karte erstellt', 'Willkommen, Krieger' + (name ? ' ' + name : '') + '!', 'Deine Karte liegt unter „Ich“. Zeig sie an der Theke – ab dem 1. Stempel gehen die Challenges auf.', 'Zu meiner Karte']
   }[kind];
   $('#celeKick').textContent = T[0]; $('#celeH').textContent = T[1]; $('#celeP').textContent = T[2]; $('#celeGo span').textContent = T[3];
   c.hidden = false; void c.offsetWidth; c.classList.add('on'); c.classList.toggle('kk', kind === 'kk100');
-  if (kind === 'kk100' && !RM()) { const h = $('#celeH'), t0 = performance.now() + 950; h.textContent = '+0'; (function cnt(now) { const k = Math.min(1, Math.max(0, (now - t0) / 1300)); h.textContent = '+' + Math.round(100 * (1 - Math.pow(1 - k, 3))); if (k < 1 && !c.hidden) requestAnimationFrame(cnt); })(performance.now()); }
+  if (kind === 'kk100' && !RM()) { const h = $('#celeH'), t0 = performance.now() + 950; h.textContent = '+0'; (function cnt(now) { const k = Math.min(1, Math.max(0, (now - t0) / 1300)); h.textContent = '+' + Math.round(tot * (1 - Math.pow(1 - k, 3))); if (k < 1 && !c.hidden) requestAnimationFrame(cnt); })(performance.now()); }
   buzz([18, 60, 28]); /* H4: respektiert den Haptik-Schalter */
   setTimeout(() => confetti($('#celeFx'), kind === 'kk100'), RM() ? 0 : 950);
   /* sobald die Feier den Bildschirm ganz bedeckt: Tür darunter ruht (Welle, Perlen, Münzen) – Desktop-Messung: 30 → 60 fps im Münzregen */

@@ -96,6 +96,7 @@ const ICON = {
   euro: I('<path d="M17 6.5A7 7 0 0 0 6.5 12 7 7 0 0 0 17 17.5M4 10.5h9M4 13.5h9"/>'),
   repeat: I('<path d="M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4"/>'),
   tag: I('<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.6"/>'),
+  copy: I('<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/>'),
   cal: I('<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>')
 };
 const PIN = '<svg viewBox="0 0 48 56" aria-hidden="true"><path d="M24 54s20-17.6 20-32A20 20 0 0 0 4 22c0 14.4 20 32 20 32z" fill="#D91E3A" stroke="#220E18" stroke-width="2.6"/><circle cx="24" cy="22" r="9" fill="#FFF8EC" stroke="#220E18" stroke-width="2.2"/><path d="M24 15.5l1.9 4.2 4.6.5-3.4 3.1 1 4.5-4.1-2.4-4.1 2.4 1-4.5-3.4-3.1 4.6-.5z" fill="#D91E3A"/></svg>';

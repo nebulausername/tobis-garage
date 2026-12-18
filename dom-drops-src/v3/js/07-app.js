@@ -591,7 +591,7 @@ function init() {
   on('drag', () => { if (LZ.dirty.size) flushLazy(false); });
   PTR.init({ 0: () => { renderHome(); renderHomeMore(); }, 4: renderMeK0 });
   initRouter();
-  Gate.boot();
+  Gate.boot(); Promo.wire();
   /* Splash sichtbar (Animation läuft im Worker/Compositor): Seiten sofort im Hintergrund vorrendern, sonst nach 1,2 s */
   /* LCP/TBT: ohne Splash erst bei der ersten Eingabe (Antippen, Taste, Wischen) vorzeichnen – Sortiment, Wand, Challenges und Ich
      sind groß und sollen nicht in den Start fallen. Seitenwechsel zeichnen die Zielseite ohnehin sofort (Pager.go oben). */
