@@ -873,3 +873,17 @@ html.biz-on #app { content-visibility: hidden; }
 @keyframes wlIn { from { opacity: 0; transform: translateX(-18px); } }
 @media (prefers-reduced-motion: reduce) { .tk-here, .wl-r, .wl-card.hot { animation: none; } }
 .wl-card.hot > small, .wl-card.hot p em { opacity: 1; }
+/* Challenge-Topf + Fair-Deal an der Theke */
+.tk-topf { display: grid; gap: 6px; margin: 0 0 12px; padding: 12px; border-radius: var(--r-m); border: 1.5px solid var(--b-line); }
+.tk-topf > div { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: .9rem; }
+.tk-topf > div span { font-weight: 800; color: var(--b-ink); }
+.tk-topf.low > div span { color: var(--b-acc2); }
+.tk-topf i { height: 8px; border-radius: 99px; background: var(--b-line); position: relative; overflow: hidden; }
+.tk-topf i::after { content: ''; position: absolute; inset: 0; background: var(--b-acc); transform-origin: left; transform: scaleX(var(--f)); }
+.tk-topf small { font-size: .74rem; color: var(--b-mut); line-height: 1.4; }
+.tk-deal { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin: 0; font-size: .8rem; color: var(--b-mut); }
+.tk-film { display: inline-flex; gap: 5px; align-items: center; padding: 2px 9px; border-radius: 99px; border: 1px solid var(--b-line); font-weight: 700; }
+.tk-film.ok { color: var(--b-ok); border-color: currentColor; }
+.tk-film svg { width: 14px; height: 14px; }
+.tk-fl { display: flex; gap: 8px; align-items: center; font-size: .82rem; }
+.tk-res { flex-wrap: wrap; }

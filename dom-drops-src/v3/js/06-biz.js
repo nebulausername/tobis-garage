@@ -267,10 +267,12 @@ const Biz = (() => {
             <button class="bbtn pri tk-go" type="submit">${ICON.check}Einkauf buchen</button>
             <small class="tk-note">Vape- und Pfand-Anteil zählen nie für Stempel, Coins oder Punkte.</small>
           </form></section>
-        <section class="bcard tk-ch"><h3>Challenge-Anfragen <small>${R.length} offen</small></h3>
-          ${R.length ? R.map(({ ch, r }) => `<article class="tk-req"><div class="tk-rh"><span class="tk-e" aria-hidden="true">${ch.e}</span><span class="tk-rt"><b>${esc(ch.n)}</b><small>${esc(kkMeName())} · Stufe ${ch.st} · ${ago(r.t)}</small></span></div>
+        <section class="bcard tk-ch"><h3>Challenge-Anfragen <small>${R.length} offen</small></h3>${topf()}
+          ${R.length ? R.map(({ ch, r }) => { const gsOk = wkBud().left >= ch.ein + WK_GS; return `<article class="tk-req"><div class="tk-rh"><span class="tk-e" aria-hidden="true">${ch.e}</span><span class="tk-rt"><b>${esc(ch.n)}</b><small>${esc(kkMeName())} · Stufe ${ch.st} · ${ago(r.t)}</small></span></div>
+            <p class="tk-deal"><span>Einsatz <b>${eur(ch.ein)}</b> (${esc(ch.ew)}) · nur bei Niederlage kassieren</span><span class="tk-film${r.film ? ' ok' : ''}">${ICON.camera}${r.film ? 'Filmen erlaubt – nur Laden-Handy' : 'Nicht filmen'}</span></p>
+            ${r.film ? `<label class="tk-fl"><input type="checkbox" data-wkfilm="${ch.id}"><span>Wurde vom Personal gefilmt (+${WK_RUHM.film} Punkte)</span></label>` : ''}
             ${ch.rec ? `<label class="tk-rec"><span>Ergebnis für die Rekordliste (optional, Rekord: ${esc(String(wkRecord(ch).v))})</span><input class="b-inp" data-wkrec="${ch.id}" inputmode="decimal" placeholder="z. B. ${esc(String(wkRecord(ch).v))}"></label>` : ''}
-            <div class="oc-a"><button class="bbtn ok" type="button" data-wkres="${ch.id}|1">${ICON.trophy}Gewonnen</button><button class="bbtn" type="button" data-wkres="${ch.id}|0">Nicht geschafft</button></div></article>`).join('')
+            <div class="oc-a tk-res"><button class="bbtn ok" type="button" data-wkres="${ch.id}|1|gs"${gsOk ? '' : ' disabled title="Topf reicht nicht für einen Gutschein"'}>${ICON.trophy}Gewonnen · 3-€-Gutschein</button><button class="bbtn ok" type="button" data-wkres="${ch.id}|1|st">${ICON.trophy}Gewonnen · +1 Stempel</button><button class="bbtn" type="button" data-wkres="${ch.id}|0">Verloren · ${eur(ch.ein)} kassieren</button></div></article>`; }).join('')
             : '<p class="nx-empty">Keine offenen Anfragen. Kundschaft fragt in der App unter „Challenges“ an.</p>'}
           <p class="tk-note">${ICON.shield}Fair Play: Alter und Allergien vor dem Antreten prüfen. Niemand muss etwas essen oder trinken, Abbrechen ist jederzeit okay.</p></section>
       </div>
@@ -321,12 +323,19 @@ const Biz = (() => {
     invalidateCust(); commit('club', 'stock', 'products', 'user'); render();
     bzToast('Gutschein eingelöst · ' + cName(v.cust), 'gift', undoAct(snap, 'Einlösung'));
   }
-  function wkRes(id, won) {
+  function wkRes(id, won, pz) {
     const x = reqs().find((q) => q.ch.id === id); if (!x) return;
-    const inp = body().querySelector('[data-wkrec="' + id + '"]'), rv = inp && inp.value.trim() ? parseFloat(inp.value.replace(',', '.')) : NaN;
-    const snap = JSON.stringify(S), r = wkResult(id, won, rv, 'Theke'); if (!r.ok) return render();
-    commit('club', 'user'); render();
-    bzToast(x.ch.n + ' · ' + (won ? 'gewonnen' : 'nicht geschafft') + (r.rec ? ' · neuer Rekord' : ''), won ? 'trophy' : 'info', undoAct(snap, 'Ergebnis'));
+    const inp = body().querySelector('[data-wkrec="' + id + '"]'), rv = inp && inp.value.trim() ? parseFloat(inp.value.replace(',', '.')) : NaN, fl = body().querySelector('[data-wkfilm="' + id + '"]');
+    const snap = JSON.stringify(S), r = wkResult(id, won, rv, 'Theke', { pz, film: !!(fl && fl.checked) }); if (!r.ok) return render();
+    invalidateCust(); commit('club', 'user'); render();
+    bzToast(x.ch.n + ' · ' + (won ? 'gewonnen · ' + (r.pz === 'gs' ? '3-€-Gutschein' : '+1 Stempel') + ', Einsatz geschenkt' : 'nicht geschafft · ' + eur(x.ch.ein) + ' kassieren') + (r.rec ? ' · neuer Rekord' : ''), won ? 'trophy' : 'info', undoAct(snap, 'Ergebnis'));
+  }
+  /* Challenge-Topf des Monats: Budget, Kosten der Siege, Einnahmen aus Einsätzen */
+  function topf() {
+    const b = wkBud(), f = b.total ? Math.min(1, b.cost / b.total) : 1;
+    return `<div class="tk-topf${b.left < 800 ? ' low' : ''}"><div><b>Challenge-Topf ${KK_MON[+kkMonth().slice(5) - 1]}</b><span>${eur(b.left)} von ${eur(b.total)} übrig</span></div><i style="--f:${f.toFixed(3)}" aria-hidden="true"></i>
+      <small>${b.wins} Sieg${b.wins === 1 ? '' : 'e'} kosten ${eur(b.cost)} · ${b.losses} Einsätze eingenommen: ${eur(b.inc)} · Bilanz ${b.inc - b.cost >= 0 ? '+' : '−'}${eur(Math.abs(b.inc - b.cost))}</small>
+      <small>Kosten je Sieg: Einsatz + 3 € (Gutschein) bzw. + 0,50 € (Stempel, Annahme). Ist der Topf leer, nimmt die App keine neuen Anfragen an. Budget unter Einstellungen.</small></div>`;
   }
   /* Gescannter Code (Kamera, Demo oder eingetippt) → was ist das? */
   function codeInfo(raw) {
@@ -633,19 +642,20 @@ const Biz = (() => {
         <section class="bcard"><h3>Geschäft</h3><div class="bform">${f('name', 'Name', s.name, 'maxlength="40" class="b-inp full"')}${f('address', 'Adresse', s.address, 'maxlength="80"')}<label class="full">Öffnungszeiten (Beispiel)<input class="b-inp" name="hours" value="${esc(s.hours)}" maxlength="60"></label></div></section>
         <section class="bcard"><h3>Theke</h3><div class="bform"><label>Geöffnet ab (Beispiel)<input class="b-inp" type="time" name="open" value="${hm(s.open)}" step="1800"></label><label>Geöffnet bis (Beispiel)<input class="b-inp" type="time" name="close" value="${hm(s.close)}" step="1800"></label></div></section>
         <section class="bcard"><h3>Tagesziele</h3><div class="bform">${f('goalRev', 'Umsatzziel pro Tag (€)', eurIn(s.goalRev), 'inputmode="decimal"')}${f('goalPick', 'Einkäufe pro Tag', s.goalPick, 'inputmode="numeric"')}</div></section>
-        <section class="bcard"><h3>Club</h3><div class="bform">${f('stampMin', 'Stempel ab Warenwert (€)', eurIn(s.stampMin), 'inputmode="decimal"')}${f('stampsReq', 'Stempel bis Prämie', s.stampsReq, 'inputmode="numeric"')}${f('rewardMax', 'Prämie bis Warenwert (€)', eurIn(s.rewardMax), 'inputmode="decimal"')}</div></section>
+        <section class="bcard"><h3>Club</h3><div class="bform">${f('stampMin', 'Stempel ab Warenwert (€)', eurIn(s.stampMin), 'inputmode="decimal"')}${f('stampsReq', 'Stempel bis Prämie', s.stampsReq, 'inputmode="numeric"')}${f('rewardMax', 'Prämie bis Warenwert (€)', eurIn(s.rewardMax), 'inputmode="decimal"')}${f('chBudget', 'Challenge-Topf pro Monat (€)', eurIn(s.chBudget), 'inputmode="decimal"')}</div></section>
         <p id="bzSErr" role="alert" style="color:var(--b-acc2);font-weight:700;font-size:.88rem"></p>
         <div class="oc-a"><button class="bbtn pri" type="submit">${ICON.save}Speichern</button><button class="bbtn" type="button" data-sdiscard>Verwerfen</button><button class="bbtn warn" type="button" data-reset>Demo zurücksetzen</button></div>
       </form>`;
   }
   function saveSettings(f) {
     const fd = new FormData(f), err = $('#bzSErr'), t = (v) => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(v)); return m ? +m[1] * 60 + +m[2] : NaN; };
-    const n = { name: String(fd.get('name')).trim(), address: String(fd.get('address')).trim(), hours: String(fd.get('hours')).trim(), open: t(fd.get('open')), close: t(fd.get('close')), stampMin: parseEur(fd.get('stampMin')), stampsReq: int(fd.get('stampsReq'), -1), rewardMax: parseEur(fd.get('rewardMax')), goalRev: parseEur(fd.get('goalRev')), goalPick: int(fd.get('goalPick'), -1) };
+    const n = { name: String(fd.get('name')).trim(), address: String(fd.get('address')).trim(), hours: String(fd.get('hours')).trim(), open: t(fd.get('open')), close: t(fd.get('close')), stampMin: parseEur(fd.get('stampMin')), stampsReq: int(fd.get('stampsReq'), -1), rewardMax: parseEur(fd.get('rewardMax')), goalRev: parseEur(fd.get('goalRev')), goalPick: int(fd.get('goalPick'), -1), chBudget: parseEur(fd.get('chBudget')) };
     if (n.name.length < 2 || n.address.length < 5) return (err.textContent = 'Name und Adresse ausfüllen.');
     if (!(n.open >= 0) || !(n.close > n.open)) return (err.textContent = 'Öffnungszeit „bis“ muss nach „ab“ liegen.');
     if (!(n.stampMin >= 0)) return (err.textContent = 'Stempelschwelle als Betrag angeben.');
     if (n.stampsReq < 2 || n.stampsReq > 12) return (err.textContent = 'Stempel bis Prämie: 2–12.');
     if (!(n.rewardMax >= 0)) return (err.textContent = 'Prämienwert als Betrag angeben.');
+    if (!(n.chBudget >= 0 && n.chBudget <= 500000)) return (err.textContent = 'Challenge-Topf: 0–5.000 €.');
     if (!(n.goalRev >= 1000 && n.goalRev <= 1000000) || n.goalPick < 1 || n.goalPick > 500) return (err.textContent = 'Tagesziele: Umsatz 10–10.000 €, Einkäufe 1–500.');
     const ch = Object.keys(n).filter((k) => n[k] !== S.settings[k]);
     S.settings = Object.assign({}, S.settings, n); V.draft = null;
@@ -824,7 +834,7 @@ const Biz = (() => {
       if ((b = c('[data-nx]'))) { const k = b.dataset.nx; if (k === 'low') { V.page = 'products'; V.pf = 'low'; closeDrawer(); render(); body().scrollTop = 0; return; } closeDrawer(); go('orders'); return; }
       if (c('[data-bz-low]')) { V.page = 'products'; V.pf = 'low'; closeDrawer(); render(); body().scrollTop = 0; return; }
       if (c('[data-bz-undo]')) { const f = bzAct; bzAct = null; $('#bzToast').classList.remove('on'); if (f) f(); return; }
-      if ((b = c('[data-wkres]'))) { const [id, w] = b.dataset.wkres.split('|'); return wkRes(id, w === '1'); }
+      if ((b = c('[data-wkres]'))) { const [id, w, pz] = b.dataset.wkres.split('|'); return wkRes(id, w === '1', pz); }
       if ((b = c('[data-rdv]'))) return rdv(b.dataset.rdv);
       if ((b = c('[data-tk-for]'))) { V.tk = b.dataset.tkFor; closeDrawer(); go('orders'); setTimeout(() => { const i = $('#bzBuy [name=amt]'); if (i) i.focus({ preventScroll: true }); }, 60); return; }
       if ((b = c('[data-od]'))) { if (c('button') && !c('[data-od]').matches('button')) return; return drawer('order', b.dataset.od); }

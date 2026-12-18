@@ -101,10 +101,10 @@ function confirmDlg({ title, html, actions }) {
   return new Promise((res) => {
     const d = $('#dlgCfm'); $('#cfmTitle').textContent = title; $('#cfmBody').innerHTML = html;
     $('#cfmFoot').innerHTML = '<div style="display:grid;gap:8px">' + actions.map((a) => `<button class="btn ${a.cls || ''} btn-wide" type="button" data-cf="${a.k}">${esc(a.label)}</button>`).join('') + '</div>';
-    let done = false;
-    const fin = (k) => { if (done) return; done = true; res(k); };
-    $('#cfmFoot').onclick = (e) => { const b = e.target.closest('[data-cf]'); if (b) { fin(b.dataset.cf); closeDlg(d); } };
-    d.addEventListener('close', () => fin(null), { once: true });
+    /* Antwort erst nach dem Schließen liefern – sonst schließt die Ausblende-Animation einen direkt folgenden zweiten Dialog gleich wieder */
+    let pick = null;
+    $('#cfmFoot').onclick = (e) => { const b = e.target.closest('[data-cf]'); if (b) { pick = b.dataset.cf; closeDlg(d); } };
+    d.addEventListener('close', () => res(pick), { once: true });
     openDlg(d);
   });
 }

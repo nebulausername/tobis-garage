@@ -1271,3 +1271,56 @@ Lighthouse mobil, 7 abwechselnde Läufe, Median:
 - selfTest 146/146; err, flow, biz, early, mix, latechk, Filter-Test, v2s und v4t ohne Fehler; undef nur die bekannte Liste; axe 0 Verstöße (qa/a11y, ax2 bis ax6).
 - index.html 526,9 KB, 184,6 KB gzip.
 - Lighthouse mobil, 7 Läufe abwechselnd, Median: Grundlinie Score 74, LCP 4502 ms, TBT 402 ms; aktuell Score 71, LCP 4502 ms, TBT 506 ms. Der Leerlauf-Gewinn zeigt sich hier nicht, weil Lighthouse nur die Startseite lädt.
+
+## 44. Fair-Deal: Nur wer verliert, zahlt · Challenge-Topf · Filmen nur durch Personal
+
+**Prämien knapper**
+- Coins: 5 statt 10 pro Euro.
+- Prämien: Gratis-Snack 250 statt 150, Gratis-Drink 400 statt 300, Mystery-Tüte 1000 statt 600, 5 € auf den Mix 1200 statt 1000.
+- Zusammen mit der Stempelkarte gehen damit rund 10 % des Ladenpreises zurück (vorher gut 20 %).
+- Bereits gebuchte Coins bleiben.
+
+**Challenges: Nur wer verliert, zahlt**
+- Jede Challenge hat einen Einsatz (Demo-Werte 1,50 € bis 10 €, der Laden legt sie fest).
+- Gewonnen: Der Einsatz ist geschenkt. Dazu gibt es einen 3-€-Gutschein (Code im Wallet unter „Deine Codes“) oder 1 Stempel. Abzeichen wie Fischkopf-Helm, Flammen-Rahmen und Goldene Karte bleiben.
+- Nicht geschafft: Der Einsatz wird kassiert, +20 Punkte gibt es trotzdem.
+- Die alten Preise (Gutscheine von 10 € bis 100 €, Sour-Box, Mystery-Tüte, 30 Coins) sind entfernt.
+- Kundensicht:
+  - Banner „Fair-Deal · Nur wer verliert, zahlt.“ auf der Challenges-Seite.
+  - Einsatz auf jeder Karte und im Spotlight.
+  - Abschnitt „Fair-Deal“ in der Detailansicht und in der Erklärseite.
+
+**Challenge-Topf (Budget-Limit)**
+- Monatsbudget: Standard 150 €, unter Einstellungen → Club änderbar (0–5.000 €).
+- Kosten je Sieg: Einsatz plus 3 € (Gutschein) bzw. plus 0,50 € (Stempel, Annahme: 1/6 Gratis-Snack). Einsätze aus Niederlagen werden als Einnahmen gezeigt.
+- Kundschaft sieht „Noch ca. N Freikämpfe im Challenge-Topf“ mit Balken.
+- Reicht der Topf nicht für einen Gutschein, wird der Sieg zum Stempel.
+- Ist der Topf leer, nimmt die App keine neuen Anfragen an („Ab dem 1. füllt sich der Topf neu“).
+- Theke: Topf-Karte mit Restbudget, Kosten, Einnahmen und Bilanz. Ergebnis-Knöpfe: „Gewonnen · 3-€-Gutschein“, „Gewonnen · +1 Stempel“, „Verloren · X € kassieren“.
+
+**Filmen nur durch Personal**
+- Nach der Anfrage fragt die App: „Darf das Personal dich filmen?“
+  - Nur mit dem Laden-Handy, nie von anderen Gästen.
+  - Freiwillig.
+  - Unter 16 nur mit Einverständnis der Eltern.
+  - Widerruf an der Theke jederzeit.
+- Die Theke zeigt „Filmen erlaubt – nur Laden-Handy“ oder „Nicht filmen“. Nur mit Einwilligung gibt es das Häkchen „Wurde vom Personal gefilmt“, das +25 Punkte bringt.
+
+**Fehler behoben**
+- Ein zweiter Bestätigungsdialog direkt nach dem ersten wurde sofort wieder geschlossen. Das betraf auch den Sicherheits-Check (Alter und Allergien) vor Ess-Challenges. Die Antwort kommt jetzt erst nach dem Schließen.
+- „Krieger-Akademie“ ging beim Neuladen verloren, weil die Normalisierung das Feld nicht übernahm.
+- In der Detailansicht stand „0,01 € Einkaufswert:“ statt „Einkaufswert:“.
+- Gewonnene Gutscheine haben keinen „Zurückgeben“-Knopf mehr.
+
+**Gemessen**
+- selfTest 152/152. Neu: Gutschein, Stempel, Einsatz, Filmen nur mit Einwilligung, leerer Topf blockt Anfragen, knapper Topf macht aus dem Gutschein einen Stempel.
+- err, flow, biz, early, mix, latechk, Filter-Test, v2s, v4t und der Ablauf-Test deal2 ohne Fehler; undef nur die bekannte Liste.
+- deal2: Anfrage mit Film-Einwilligung, an der Theke „Gewonnen · 3-€-Gutschein“ mit Häkchen „gefilmt“. Ergebnis: Code „3-€-Gutschein · Kronkorken-Sniper“, +25 Punkte, Topf 150,00 € → 145,50 €.
+- axe 0 Verstöße: qa/a11y, ax2 bis ax6 und das neue ax7 (Banner, Detailansicht, Film-Dialog, Theke mit Anfrage; 390 und 1440 px). Ein Kontrastfehler im Topf-Betrag wurde dabei behoben.
+- index.html 532,1 KB, 186,7 KB gzip.
+- Lighthouse mobil, 7 Läufe abwechselnd, Median:
+
+  | | Score | LCP | TBT |
+  |---|---|---|---|
+  | Grundlinie | 74 | 4502 ms | 417 ms |
+  | Aktuell | 71 | 4576 ms | 498 ms |

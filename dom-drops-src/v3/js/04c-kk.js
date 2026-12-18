@@ -3,14 +3,15 @@
    Alles lokal im Browser (Demo). Vapes und Pfand bringen 0 Coins,
    Vapes sind nie Teil von Missionen, Prämien oder Gewinnspiel.
    ========================================================================== */
-const KK_PER_EURO = 10;
+/* 5 Coins pro Euro: zusammen mit der Stempelkarte gehen rund 10 % des Ladenpreises zurück (vorher gut 20 %) */
+const KK_PER_EURO = 5;
 const KK_TIERS = [['bronze', 'Bronze', 0, '#D08A4E'], ['silber', 'Silber', 500, '#B9C2CC'], ['gold', 'Gold', 1500, '#F2B500'], ['platin', 'Platin', 4000, '#8FE3F2']];
 const KK_TIER_PERK = { bronze: 'Coins auf jeden Einkauf im Laden', silber: '+10 % Missions-Bonus', gold: 'Goldener Rahmen an der Wand', platin: 'Monatlich 1 Extra-Los im Gewinnspiel' };
 const KK_REW = [
-  { id: 'snack', p: 150, t: 'Gratis-Snack', s: 'Ein Snack bis 3 € nach Wahl', ic: 'gift' },
-  { id: 'drink', p: 300, t: 'Gratis-Drink', s: 'Ein Drink bis 4 € nach Wahl', ic: 'star' },
-  { id: 'myst', p: 600, t: 'Mystery-Tüte', s: 'Überraschungs-Mix im Wert von 10 €', ic: 'bag' },
-  { id: 'mix5', p: 1000, t: '5 € auf deinen Mix', s: 'Rabatt auf einen Mix ab 15 €', ic: 'sparkle' }
+  { id: 'snack', p: 250, t: 'Gratis-Snack', s: 'Ein Snack bis 3 € nach Wahl', ic: 'gift' },
+  { id: 'drink', p: 400, t: 'Gratis-Drink', s: 'Ein Drink bis 4 € nach Wahl', ic: 'star' },
+  { id: 'myst', p: 1000, t: 'Mystery-Tüte', s: 'Überraschungs-Mix im Wert von 10 €', ic: 'bag' },
+  { id: 'mix5', p: 1200, t: '5 € auf deinen Mix', s: 'Rabatt auf einen Mix ab 15 €', ic: 'sparkle' }
 ];
 const KK_NICKS = ['Sour Queen', 'Chip Chef', 'Mango Max', 'Fizz Fritzi', 'Gummi Gustav', 'Brause Bande', 'Ramune Rudi', 'Peach Paula', 'Cola Kalle', 'Wasabi Willi', 'Bubble Bea', 'Taki Tom'];
 const KK_PRIZE = 'Mystery-Tüte im Wert von 25 €';
@@ -190,7 +191,7 @@ function renderKK() {
   if (tab === 'rew') {
     const open = S.kk.rw.filter((v) => v.st === 'open');
     body = `<div class="kk-rew">${KK_REW.map((r, i) => { const ok = bal >= r.p; return `<article class="kk-r${ok ? ' ok' : ''}" style="--i:${i}"><i>${ICON[r.ic]}</i><b>${esc(r.t)}</b><small>${esc(r.s)}</small><div class="kk-rb"><i style="width:${Math.min(100, bal / r.p * 100).toFixed(0)}%"></i></div><button type="button" class="btn btn-sm ${ok ? 'btn-y' : 'btn-g'}" data-kkr="${r.id}" ${ok ? '' : 'aria-disabled="true"'}>${capSVG('mini-cap')}${r.p}${ok ? ' · Einlösen' : `<small class="kk-rn"> · noch ${r.p - bal}</small>`}</button></article>`; }).join('')}</div>
-      ${open.length ? `<section class="card kk-codes"><h2>Deine Codes <small>an der Kasse zeigen</small></h2>${open.map((v) => `<div class="kk-code"><code>${esc(v.id)}</code><span><b>${esc(v.title)}</b><small>${new Date(v.t).toLocaleDateString('de-DE')}${v.r === 'win' || v.r === 'top' ? ' · Gewinn' : ''}</small></span>${v.r === 'win' || v.r === 'top' ? '' : `<button type="button" class="btn btn-sm btn-g" data-kkback="${esc(v.id)}">Zurückgeben</button>`}</div>`).join('')}<p class="kk-note">Demo · auf diesem Gerät: Codes werden nur hier gespeichert und an der Theke von Hand verrechnet.</p></section>` : ''}`;
+      ${open.length ? `<section class="card kk-codes"><h2>Deine Codes <small>an der Kasse zeigen</small></h2>${open.map((v) => `<div class="kk-code"><code>${esc(v.id)}</code><span><b>${esc(v.title)}</b><small>${new Date(v.t).toLocaleDateString('de-DE')}${v.r === 'ch3' ? ' · Challenge-Sieg' : v.r === 'win' || v.r === 'top' ? ' · Gewinn' : ''}</small></span>${v.r === 'win' || v.r === 'top' || v.r === 'ch3' ? '' : `<button type="button" class="btn btn-sm btn-g" data-kkback="${esc(v.id)}">Zurückgeben</button>`}</div>`).join('')}<p class="kk-note">Demo · auf diesem Gerät: Codes werden nur hier gespeichert und an der Theke von Hand verrechnet.</p></section>` : ''}`;
   } else if (tab === 'mis') {
     const D = kkMine();
     body = `<div class="kk-mis">${KK_MIS.map((m, i) => { const [a, b] = m.g(D), done = !!S.kk.miss[kkMisKey(m)]; return `<article class="kk-m${done ? ' done' : ''}" style="--i:${i}"><i>${done ? ICON.check : ICON[m.ic]}</i><span><b>${esc(m.t)}</b><small>${esc(m.s)}</small><span class="kk-mb"><i style="width:${(a / b * 100).toFixed(0)}%"></i></span></span><em>${done ? 'erledigt' : '+' + kkMisBonus(m.p)}<small>${m.per === 'week' ? 'pro Woche' : m.per === 'month' ? 'pro Monat' : 'einmalig'}</small></em></article>`; }).join('')}</div>

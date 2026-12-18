@@ -2249,3 +2249,29 @@ html.rm .wk-pod .kk-crown svg { animation: none; } @media (prefers-reduced-motio
 .kkbtn.kk-pop .kk-n { animation: kkBadge 600ms var(--ease-x); }
 @keyframes kkBadge { 40% { transform: scale(1.35); } }
 @media (prefers-reduced-motion: reduce) { .kkbtn.kk-pop .kk-n { animation: none; } }
+/* Fair-Deal: nur wer verliert, zahlt */
+.wk-deal { margin: 0 0 16px; padding: 16px; border-radius: 22px; background: linear-gradient(150deg, rgba(255, 220, 69, .16), rgba(255, 248, 236, .05)); border: 1px solid rgba(255, 220, 69, .35); color: var(--cream); animation: fadeUp 520ms var(--ease-x) backwards; }
+.wk-dlh { display: flex; gap: 12px; align-items: center; }
+.wk-dli { width: 42px; height: 42px; flex: none; border-radius: 14px; display: grid; place-items: center; background: var(--yellow); color: var(--ink); }
+.wk-dli svg { width: 22px; height: 22px; }
+.wk-dlh small { display: block; font-size: .7rem; font-weight: 850; letter-spacing: .12em; text-transform: uppercase; color: var(--yellow); }
+.wk-dlh h3 { margin: 0; font-family: var(--f-d); font-size: 1.5rem; line-height: 1.05; text-transform: uppercase; }
+.wk-dl { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+.wk-dl li { display: flex; gap: 10px; align-items: flex-start; font-size: .88rem; line-height: 1.4; }
+.wk-dl li > svg { width: 18px; height: 18px; flex: none; margin-top: 1px; }
+.wk-dl li.w > svg { color: var(--yellow); }
+.wk-deal .wk-dl li.l > svg { color: var(--pink); }
+.wk-sheet .wk-dl li { color: var(--ink); }
+.wk-sheet .wk-dl li.w > svg { color: var(--mint-d); }
+.wk-sheet .wk-dl li.l > svg { color: var(--cherry); }
+.wk-topf { margin-top: 12px; display: grid; gap: 6px; }
+.wk-topf b { display: block; font-size: .95rem; }
+.wk-topf small { font-size: .76rem; opacity: .8; }
+.wk-topf i { height: 8px; border-radius: var(--r-pill); background: rgba(255, 248, 236, .14); position: relative; overflow: hidden; }
+.wk-topf i::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--yellow), var(--mint)); transform-origin: left; transform: scaleX(var(--f)); animation: wkGrow 900ms var(--ease-x) 200ms backwards; }
+.wk-topf.leer b { color: var(--pink); }
+.wk-ein { display: flex; gap: 8px; align-items: center; margin: 6px 0 0; font-size: .8rem; color: var(--muted); }
+.wk-ein svg { width: 15px; height: 15px; flex: none; }
+.wk-spot .wk-spein { opacity: .82; font-size: .8rem; }
+@media (prefers-reduced-motion: reduce) { .wk-deal, .wk-topf i::after { animation: none; } }
+html.rm :is(.wk-deal, .wk-topf i::after) { animation: none; }

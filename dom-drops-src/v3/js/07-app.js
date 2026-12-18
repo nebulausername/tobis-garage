@@ -393,7 +393,7 @@ function selfTest() {
     ok('Ligen: Grenzen 0/300/800/1500/3000', [0, 299, 300, 799, 800, 1500, 2999, 3000].map((r) => wkLiga(r).l[0]).join() === 'rookie,rookie,kaempfer,kaempfer,krieger,held,held,legende');
     ok('10 Live-Challenges, alle verschieden, Stufen 1–6 aufsteigend', WK_CH.length === 10 && new Set(WK_CH.map((c) => c.n)).size === 10 && WK_CH.every((c, i) => !i || c.st >= WK_CH[i - 1].st) && WK_CH[0].st === 1 && WK_CH[9].st === 6);
     ok('20 Challenges „Demnächst“, alle verschieden', WK_SOON.length === 20 && new Set(WK_SOON.map((x) => x[0])).size === 20 && WK_SOON.every((x) => !WK_CH.some((c) => c.n === x[0])));
-    ok('Surströmming: ab 1 Stempel, 10-€-Gutschein, 16+', (() => { const c = WK_CH.find((x) => x.id === 'surstroemming'); return c.un.length === 3 && c.un[0][0].join() === 'stamps,1' && /10-€/.test(c.prize) && c.age === 16 && !!c.food; })());
+    ok('Surströmming: ab 1 Stempel, Fair-Deal-Preis, 16+', (() => { const c = WK_CH.find((x) => x.id === 'surstroemming'); return c.un.length === 3 && c.un[0][0].join() === 'stamps,1' && /^3-€-Gutschein oder 1 Stempel/.test(c.prize) && c.ein === 500 && c.age === 16 && !!c.food; })());
     ok('Keine Vapes in Challenges oder Preisen', WK_CH.every((c) => !/vape|liquid|nikotin/i.test(c.n + c.d + c.prize + c.food)));
     ok('Kein Extrem-Chili, kein Wetttrinken', WK_CH.every((c) => !/one chip|wetttrinken|energy/i.test(c.d)) && /verboten/.test(WK_CH.find((c) => c.id === 'schaerfe').r.join()));
     const ST = (o) => Object.assign({ stamps: 0, cards: 0, inv: 0, spend: 0, liga: 0, buys: 0 }, o), C = (id) => WK_CH.find((c) => c.id === id);
@@ -402,13 +402,23 @@ function selfTest() {
     ok('Abzeichen Krieger-Akademie nur nach bestandenem Quiz', !!WK_BADGES.aka && (() => { const o = S.wk.aka; S.wk.aka = 0; const a1 = wkBadges().includes('aka'); S.wk.aka = 1; const a2 = wkBadges().includes('aka'); S.wk.aka = o; return !a1 && a2; })());
     ok('3 Wege je Challenge: Stempel, Einkaufswert, 2 Einladungen', WK_CH.every((c) => c.un.length === 3 && c.un.map((p) => p[0][0]).join() === 'stamps,spend,inv' && c.un[2][0][1] === 2 && c.k));
     ok('Freischaltung Betrag: Preis ist heiß ab 75 € Einkaufswert', !wkUnlock(C('preis'), ST({ spend: 7499 })).ok && wkUnlock(C('preis'), ST({ spend: 7500 })).ok);
-    S.wk.ch = {}; S.cust.find((c) => c.id === 'c-darius').stamps = 2;
+    S.wk.ch = {}; S.wk.bud = []; S.cust.find((c) => c.id === 'c-darius').stamps = 2;
     ok('Anfrage nur wenn frei, nicht doppelt', wkRequest('sniper') && !wkRequest('sniper') && !wkRequest('fuenfkampf'));
     const r1 = wkRuhm(); wkResult('sniper', true, 5);
     ok('Sieg: +20 Antreten, +100 Stufe 1, Rekord +150', wkRuhm() - r1 === 270 && S.wk.ch.sniper.st === 'won' && wkRecord(C('sniper')).me, wkRuhm() - r1);
     ok('Ergebnis nicht doppelt eintragbar', !wkResult('sniper', true, 9).ok);
     wkRequest('blind'); const r2 = wkRuhm(); wkResult('blind', false);
     ok('Nicht geschafft: trotzdem +20 Punkte, erneut anfragbar', wkRuhm() - r2 === 20 && wkState(C('blind'), wkStats()) === 'lost' && wkRequest('blind'));
+    ok('Fair-Deal: Sieg → 3-€-Gutschein, Topf trägt Einsatz + 3 €', S.kk.rw.some((v) => v.r === 'ch3' && /Kronkorken-Sniper/.test(v.title)) && wkBud().cost === C('sniper').ein + WK_GS);
+    ok('Fair-Deal: Niederlage → Einsatz als Einnahme', wkBud().inc === C('blind').ein && wkBud().losses === 1);
+    { const me0 = S.cust.find((c) => c.id === S.me), s0 = me0.stamps; S.wk.ch.sauer = { st: 'req', n: 1, t: 0, film: false }; wkResult('sauer', true, NaN, 'Test', { pz: 'st', film: true });
+      ok('Fair-Deal: Sieg mit Stempel, Filmen ohne Einwilligung bringt nichts', me0.stamps === Math.min(S.settings.stampsReq, s0 + 1) && !S.wk.led.some((e) => e.k === 'film')); }
+    { S.wk.ch.bohnen = { st: 'req', n: 1, t: 0, film: true }; const f0 = wkRuhm(); wkResult('bohnen', false, NaN, 'Test', { film: true });
+      ok('Gefilmt mit Einwilligung: +25 Punkte', wkRuhm() - f0 === WK_RUHM.try + WK_RUHM.film); }
+    { const b0 = S.settings.chBudget; S.settings.chBudget = wkBud().cost; delete S.wk.ch.blind;
+      ok('Topf leer: keine neue Anfrage', !wkRequest('blind') && wkFree() === 0); S.settings.chBudget = b0; }
+    ok('Topf zu knapp für Gutschein: Sieg wird Stempel', (() => { const b0 = S.settings.chBudget; S.settings.chBudget = wkBud().cost + C('blind').ein + WK_STV; const ok1 = wkRequest('blind'); const r = wkResult('blind', true, NaN, 'Test', { pz: 'gs' }); S.settings.chBudget = b0; return ok1 && r.pz === 'st'; })());
+    S.wk.ch = { sniper: S.wk.ch.sniper, blind: { st: 'lost', n: 1, t: 0 } };
     ok('Turnier: Runde 1 erst ab 3 Siegen aus Stufe 1–3', !wkTurnier()[0].ok && (['blind', 'sauer'].forEach((id) => { S.wk.ch[id] = { st: 'won', n: 1, t: 0 }; }), wkTurnier()[0].ok));
     S.kk.opt = false; ok('Wand: ohne Zustimmung nicht in der Bestenliste', !wkBoard().some((r) => r.me));
     S.kk.opt = true; S.kk.nick = 'Test'; ok('Wand: mit Spitznamen sichtbar, sortiert', (() => { const b = wkBoard(); return b.some((r) => r.me && r.n === 'Test') && b.every((r, i) => !i || b[i - 1].p >= r.p); })());
@@ -429,7 +439,7 @@ function selfTest() {
     Object.assign(MX, { mood: 'welt', fl: ['surprise'], budget: 2500, lines: [] }); buildMix(); ok('Weltreise: ≥ 4 Länder', new Set(mixLines().map((l) => prod(l.id).country)).size >= 4);
     MX.mood = ''; ok('Kein Vape im Mix-Pool', mixPool(new Set()).every((p) => !p.adult) && promoLive().every((p) => !p.adult));
     /* Coins */
-    ok('Coins: 10 pro € Warenwert', kkPts({ totals: price([{ qty: 1, price: 2000, dep: 25 }]) }) === 200);
+    ok('Coins: 5 pro € Warenwert', kkPts({ totals: price([{ qty: 1, price: 2000, dep: 25 }]) }) === 100);
     ok('Coins: Vape und Pfand bringen 0', kkPts({ totals: price([{ qty: 2, price: 1999, dep: 0, ex: true }, { qty: 1, price: 0, dep: 25 }]) }) === 0);
     ok('Coins: Willkommensbonus genau einmal', S.kk.led.filter((e) => e.id === 'k-welcome').length === 1 && (kkInit(S), S.kk.led.filter((e) => e.id === 'k-welcome').length === 1));
     ok('Ziehung deterministisch (gleicher Zufallswert → gleicher Gewinn)', kkPick('a1b2c3d4ff', ['A', 'B', 'C', 'D']) === kkPick('a1b2c3d4ff', ['A', 'B', 'C', 'D']));
