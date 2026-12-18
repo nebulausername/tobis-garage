@@ -33,7 +33,7 @@ function renderLoc() {
 const Liq = (() => {
   const N = 36, X = new Float32Array(N), V = new Float32Array(N);
   let raf = 0, swT = -1e9, dir = 1, running = false, last = 0, acc = 0, inner = 1, innerT = 1;
-  const path = () => $('#liqPath'), gloss = () => $('#liqGloss');
+  const path = () => $('#liqPath'), gloss = () => $('#liqGloss'), back = () => $('#liqBack');
   function relax(i, l, r, forcing, dt) { const lap = l + r - 2 * X[i]; const force = forcing - 70 * X[i] + 210 * lap; V[i] += (force - 10.5 * V[i]) * dt; X[i] += V[i] * dt; }
   function step(t, dt) {
     const k = t - swT, push = k >= 0 && k < 900 ? -dir * 1500 * Math.pow(Math.sin(Math.PI * k / 900), 2) : 0;
@@ -48,12 +48,19 @@ const Liq = (() => {
     const wL = Math.max(moving, inner > 0 ? inner : 0), wR = Math.max(moving, inner < 0 ? -inner : 0), R = [], L = [];
     for (let i = 0; i < N; i++) { const y = i / (N - 1) * 100, s = Math.sin(Math.PI * y / 100), Sv = Math.sin(y / 100 * Math.PI * 2) * 3.2 * s; R.push([120 + (X[i] / 4.5) * wR + Sv * Math.max(0, -inner), y]); L.push([20 + (X[i] / 4.5) * wL + Sv * Math.max(0, inner), y]); }
     let d = 'M' + R[0][0].toFixed(2) + ' 0' + smooth(R); const Lr = L.slice().reverse(); d += 'L' + Lr[0][0].toFixed(2) + ' 100' + smooth(Lr) + 'Z';
-    path().setAttribute('d', d); if (glossSet !== 'd') { glossSet = 'd'; gloss().setAttribute('d', 'M20 0H120V46C92 58 52 30 20 44Z'); }
+    path().setAttribute('d', d);
+    /* hintere Welle: folgt der vorderen mit Verzögerung und eigener Atmung, ragt ein paar Einheiten hinaus */
+    const t = performance.now(), B = [], C = [];
+    for (let i = 0; i < N; i += 2) { const y = i / (N - 1) * 100, s = Math.sin(Math.PI * y / 100), w = 2.6 * s * Math.sin(t / 820 + y / 13); B.push([R[i][0] + (3.2 + w) * s * (innerT > 0 ? 0 : 1) + (X[i] / 9) * wR, y]); C.push([L[i][0] - (3.2 - w) * s * (innerT > 0 ? 1 : 0) + (X[i] / 9) * wL, y]); }
+    B.push(R[N - 1]); C.push(L[N - 1]); const Cr = C.reverse();
+    back().setAttribute('d', 'M' + B[0][0].toFixed(1) + ' 0' + smooth(B) + 'L' + Cr[0][0].toFixed(1) + ' 100' + smooth(Cr) + 'Z'); if (glossSet !== 'd') { glossSet = 'd'; gloss().setAttribute('d', 'M20 0H120V46C92 58 52 30 20 44Z'); }
   }
   function drawMob(b) {
     const pts = [], t = performance.now();
     for (let i = 0; i < N; i++) { const x = 140 - i / (N - 1) * 140; pts.push([x, b + X[i] / 6 + Math.sin(x / 140 * Math.PI * 2.2 + t / 1500) * 3.4]); }
     path().setAttribute('d', 'M0 0H140V' + pts[0][1].toFixed(2) + smooth(pts) + 'Z');
+    const bk = []; for (let i = 0; i < N; i += 2) { const x = 140 - i / (N - 1) * 140; bk.push([x, b + 5 + X[i] / 9 + Math.sin(x / 140 * Math.PI * 3.1 - t / 1100) * 3]); } bk.push([0, bk[bk.length - 1][1]]);
+    back().setAttribute('d', 'M0 0H140V' + bk[0][1].toFixed(1) + smooth(bk) + 'Z');
     if (glossSet !== 'm' || mobB !== b) { glossSet = 'm'; mobB = b; gloss().setAttribute('d', 'M0 0H140V' + (b * .5).toFixed(1) + 'C100 ' + (b * .72).toFixed(1) + ' 40 ' + (b * .32).toFixed(1) + ' 0 ' + (b * .56).toFixed(1) + 'Z'); }
   }
   function frame(t) {
@@ -105,7 +112,7 @@ function flood(mid) {
     requestAnimationFrame(stp);
   })(t0);
 }
-const MHEAD = { login: ['Sömmerda Drinks Club', '100 Kronkorken warten.'], reg: ['Schritt 2 von 2', 'Fast drin.'] };
+const MHEAD = { login: ['Nur übers Insta-Video', '100 Coins warten.'], reg: ['Schritt 2 von 2', 'Fast drin.'] };
 let afterAuth = null;
 function applyMode(m) {
   const sh = $('#authShell'); sh.dataset.mode = m;
@@ -173,12 +180,25 @@ function pwMeter() {
   const C = ['#D91E3A', '#D91E3A', '#F2A93B', '#7ED957', '#1FB264'], T = [v ? 'Noch zu kurz (mind. 8 Zeichen)' : '', 'Schwach', 'Okay', 'Gut', 'Stark'];
   const bar = $('#pwBar'); bar.style.width = (v ? Math.max(12, lv * 25) : 0) + '%'; bar.style.backgroundColor = C[lv]; $('#pwHint').textContent = T[lv];
 }
+/* Münze einmal auf eine kleine Leinwand malen und dann nur noch kopieren */
+let coinCv = null;
+function coinSprite() {
+  if (coinCv) return coinCv;
+  const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = 64; x.translate(32, 32);
+  const g = x.createRadialGradient(-10, -12, 2, 0, 0, 32); g.addColorStop(0, '#FFF6C8'); g.addColorStop(.4, '#FFD43B'); g.addColorStop(.8, '#E9A300'); g.addColorStop(1, '#A86A00');
+  x.fillStyle = g; x.beginPath(); x.arc(0, 0, 30.5, 0, 7); x.fill(); x.lineWidth = 1.4; x.strokeStyle = '#8A5600'; x.stroke();
+  x.fillStyle = '#FFC21A'; x.beginPath(); x.arc(0, 0, 22, 0, 7); x.fill(); x.strokeStyle = '#B47A00'; x.stroke();
+  x.fillStyle = '#E09400'; x.beginPath(); for (let j = 0; j < 10; j++) { const r = j % 2 ? 6 : 13.5, a = -Math.PI / 2 + j * Math.PI / 5; x.lineTo(Math.cos(a) * r, Math.sin(a) * r); } x.closePath(); x.fill();
+  x.fillStyle = 'rgba(255,255,255,.45)'; x.beginPath(); x.ellipse(-9, -14, 9, 3.6, -.5, 0, 7); x.fill();
+  return (coinCv = c);
+}
 function confetti(cv, caps) {
   if (RM() || !cv.getContext) return;
   const ctx = cv.getContext('2d'), dpr = Math.min(2, devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight;
   cv.width = W * dpr; cv.height = H * dpr; ctx.scale(dpr, dpr);
   const COL = ['#D91E3A', '#6236E8', '#FFFFFF', '#FFDC45', '#BDF5D0', '#FF5C7A'], P = [], n = Math.min(170, Math.round(W * H / 5200));
-  if (caps) for (let i = 0; i < 46; i++) P.push({ x: Math.random() * W, y: -30 - Math.random() * H * .7, vx: (Math.random() - .5) * 2, vy: 2 + Math.random() * 4, w: 15 + Math.random() * 11, h: 0, r: Math.random() * 6, vr: (Math.random() - .5) * .25, c: '#F5BE16', o: 1, cap: true });
+  const coin = caps ? coinSprite() : null;
+  if (caps) for (let i = 0; i < 46; i++) P.push({ x: Math.random() * W, y: -30 - Math.random() * H * .7, vx: (Math.random() - .5) * 2, vy: 2 + Math.random() * 4, w: 15 + Math.random() * 11, h: 0, r: Math.random() * 6, vr: (Math.random() - .5) * .25, fl: Math.random() * 6, vf: .08 + Math.random() * .14, o: 1, cap: true });
   for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (Math.random() - .5) * 2.2, v = 7 + Math.random() * 11; P.push({ x: W / 2 + (Math.random() - .5) * 40, y: H * .42, vx: Math.cos(a) * v, vy: Math.sin(a) * v, w: 5 + Math.random() * 7, h: 8 + Math.random() * 10, r: Math.random() * 6, vr: (Math.random() - .5) * .4, c: COL[i % COL.length], o: 1, s: i % 4 === 0, st: i % 7 === 0 }); }
   const t0 = performance.now();
   (function f(now) {
@@ -186,7 +206,7 @@ function confetti(cv, caps) {
     P.forEach((p) => {
       p.vy += .32; p.vx *= .985; p.vy *= .985; p.x += p.vx; p.y += p.vy; p.r += p.vr; if (k > 1800) p.o = Math.max(0, p.o - .025);
       ctx.save(); ctx.globalAlpha = p.o; ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c;
-      if (p.cap) { ctx.beginPath(); for (let j = 0; j < 24; j++) { const rr = j % 2 ? p.w * .86 : p.w; ctx.lineTo(Math.cos(j * Math.PI / 12) * rr, Math.sin(j * Math.PI / 12) * rr); } ctx.closePath(); ctx.fill(); ctx.fillStyle = '#D91E3A'; ctx.beginPath(); ctx.arc(0, 0, p.w * .66, 0, 7); ctx.fill(); ctx.fillStyle = '#FFDC45'; ctx.beginPath(); ctx.arc(0, 0, p.w * .22, 0, 7); ctx.fill(); }
+      if (p.cap) { p.fl += p.vf; ctx.rotate(-p.r * .8); const sx = Math.cos(p.fl); ctx.scale(Math.abs(sx) < .08 ? .08 : sx, 1); ctx.drawImage(coin, -p.w, -p.w, p.w * 2, p.w * 2); }
       else if (p.st) { ctx.beginPath(); for (let j = 0; j < 8; j++) { const rr = j % 2 ? p.w * .35 : p.w; ctx.lineTo(Math.cos(j * Math.PI / 4) * rr, Math.sin(j * Math.PI / 4) * rr); } ctx.closePath(); ctx.fill(); }
       else if (p.s) { ctx.beginPath(); ctx.arc(0, 0, p.w / 2, 0, 7); ctx.fill(); } else ctx.fillRect(-p.w / 2, -p.h / 2 * Math.abs(Math.cos(p.r * 2)), p.w, p.h * Math.abs(Math.cos(p.r * 2)) + 1);
       ctx.restore();
@@ -203,8 +223,8 @@ function celebrate(kind, fromEl, next, nm, x) {
   const name = nm || meName(), m = me();
   const T = {
     login: ['Erfolgreich angemeldet', 'Willkommen zurück' + (name ? ', ' + name : '') + '!', 'Deine Stempelkarte steht bei ' + m.stamps + ' von ' + S.settings.stampsReq + '.', 'Zu meinem Bereich'],
-    kk100: ['Willkommen im Club' + (name ? ', ' + name : ''), '+100', 'Kronkorken liegen auf deiner Club-Karte' + (x && x.card ? ' Nr. ' + x.card : '') + '. Noch 200 bis zum Gratis-Drink – sammeln geht an der Theke.', 'Rein in den Club'],
-    kkUsed: ['Nummer bestätigt', 'Drin' + (name ? ', ' + name : '') + '!', 'Für diese Nummer gab’s den Startbonus schon einmal. Kronkorken sammelst du ab jetzt beim Einkauf im Laden.', 'Rein in den Club'],
+    kk100: ['Willkommen im Club' + (name ? ', ' + name : ''), '+100', 'Deine Start-Coins aus dem Instagram-Video liegen auf deiner Club-Karte' + (x && x.card ? ' Nr. ' + x.card : '') + '. Noch 200 bis zum Gratis-Drink – sammeln geht an der Theke.', 'Rein in den Club'],
+    kkUsed: ['Nummer bestätigt', 'Drin' + (name ? ', ' + name : '') + '!', 'Für diese Nummer gab’s den Startbonus schon einmal. Coins sammelst du ab jetzt beim Einkauf im Laden.', 'Rein in den Club'],
     reg: ['Club-Karte erstellt', 'Willkommen, Krieger' + (name ? ' ' + name : '') + '!', 'Deine Karte liegt unter „Ich“. Zeig sie an der Theke – ab dem 1. Stempel gehen die Challenges auf.', 'Zu meiner Karte']
   }[kind];
   $('#celeKick').textContent = T[0]; $('#celeH').textContent = T[1]; $('#celeP').textContent = T[2]; $('#celeGo span').textContent = T[3];
@@ -212,9 +232,12 @@ function celebrate(kind, fromEl, next, nm, x) {
   if (kind === 'kk100' && !RM()) { const h = $('#celeH'), t0 = performance.now() + 950; h.textContent = '+0'; (function cnt(now) { const k = Math.min(1, Math.max(0, (now - t0) / 1300)); h.textContent = '+' + Math.round(100 * (1 - Math.pow(1 - k, 3))); if (k < 1 && !c.hidden) requestAnimationFrame(cnt); })(performance.now()); }
   buzz([18, 60, 28]); /* H4: respektiert den Haptik-Schalter */
   setTimeout(() => confetti($('#celeFx'), kind === 'kk100'), RM() ? 0 : 950);
+  /* sobald die Feier den Bildschirm ganz bedeckt: Tür darunter ruht (Welle, Perlen, Münzen) – Desktop-Messung: 30 → 60 fps im Münzregen */
+  const sh = $('#authShell'); if (host !== document.body && sh) setTimeout(() => { if (c.classList.contains('on')) { sh.style.visibility = 'hidden'; Liq.stop(); } }, RM() ? 0 : 960);
   setTimeout(() => { if (!c.hidden) $('#celeGo').focus({ preventScroll: true }); }, RM() ? 50 : 1500);
   celeDone = () => {
     clearTimeout(celeT); celeDone = null;
+    if (sh) setTimeout(() => { sh.style.visibility = ''; }, 300);
     setTimeout(() => { c.classList.remove('on'); c.hidden = true; document.body.appendChild(c); }, 40);
     const cb = next || afterAuth || (() => Pager.go(4)); afterAuth = null;
     closeDlg($('#dlgAuth')); Liq.stop(); setTimeout(cb, 260);

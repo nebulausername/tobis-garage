@@ -265,7 +265,7 @@ const Biz = (() => {
             <label class="tk-inv"${sel === S.me ? ' hidden' : ''}><input type="checkbox" name="inv"><span>Erster Einkauf, eingeladen von <b>${esc(meName())}</b> (Demo-Profil) · zählt als verifizierte Einladung</span></label>
             <p class="tk-pv" id="bzBuyPv" aria-live="polite">Betrag eingeben, z. B. 12,50</p>
             <button class="bbtn pri tk-go" type="submit">${ICON.check}Einkauf buchen</button>
-            <small class="tk-note">Vape- und Pfand-Anteil zählen nie für Stempel, Kronkorken oder Ruhm.</small>
+            <small class="tk-note">Vape- und Pfand-Anteil zählen nie für Stempel, Coins oder Ruhm.</small>
           </form></section>
         <section class="bcard tk-ch"><h3>Challenge-Anfragen <small>${R.length} offen</small></h3>
           ${R.length ? R.map(({ ch, r }) => `<article class="tk-req"><div class="tk-rh"><span class="tk-e" aria-hidden="true">${ch.e}</span><span class="tk-rt"><b>${esc(ch.n)}</b><small>${esc(kkMeName())} · Stufe ${ch.st} · ${ago(r.t)}</small></span></div>
@@ -292,7 +292,7 @@ const Biz = (() => {
     if (!x.ok) { out.innerHTML = Number.isFinite(x.amt) && x.amt > 0 ? '<span class="w">Vape/Pfand muss zwischen 0 und dem Betrag liegen.</span>' : 'Betrag eingeben, z. B. 12,50'; return; }
     const el = x.amt - x.ex, min = S.settings.stampMin;
     const st = el < min ? 'kein Stempel (unter ' + eur(min) + ')' : stampedToday(x.cid) ? 'kein Stempel (heute schon gestempelt)' : '<b>+1 Stempel</b>';
-    out.innerHTML = `Zählt: <b>${eur(el)}</b> · ${st}${x.cid === S.me ? ' · Kronkorken und Ruhm fürs Demo-Profil' : ''}`;
+    out.innerHTML = `Zählt: <b>${eur(el)}</b> · ${st}${x.cid === S.me ? ' · Coins und Ruhm fürs Demo-Profil' : ''}`;
   }
   function buySubmit(f) {
     const x = buyCalc(f); if (!x.ok) { buyPv(f); const i = f.elements.amt; if (i) i.focus(); return null; }
@@ -587,7 +587,7 @@ const Biz = (() => {
     const ch = churnOf(c), wb = S.wb[c.id], wbOn = wb && Date.now() - wb < 14 * DAY;
     const chc = ch ? `<div class="bcard churn${ch.risk ? ' on' : ''}"><h3>${ch.risk ? 'Abwanderungs-Risiko' : 'Besuchsrhythmus'} <small>Regel, lokal berechnet</small></h3>
       <p>${ch.risk ? `War <b>${ch.since} Tage</b> nicht da, kommt sonst etwa alle <b>${ch.med} Tage</b> (${ch.visits} Besuche).` : `Kommt etwa alle ${ch.med} Tage, zuletzt vor ${ch.since === 0 ? 'weniger als einem Tag' : ch.since + ' Tag' + (ch.since === 1 ? '' : 'en')} (${ch.visits} Besuche).`}</p>
-      ${ch.risk ? (wbOn ? `<p class="wb-d">${ICON.check}Rückhol-Bonus am ${new Date(wb).toLocaleDateString('de-DE')} angeboten.</p>` : `<button class="bbtn ok" type="button" data-winback="${c.id}">${ICON.gift}Rückhol-Bonus anbieten</button><small>${c.id === S.me ? 'Demo-Profil: +50 Kronkorken werden direkt gutgeschrieben.' : 'Demo: wird nur protokolliert, es wird nichts gesendet.'}</small>`) : ''}</div>` : '';
+      ${ch.risk ? (wbOn ? `<p class="wb-d">${ICON.check}Rückhol-Bonus am ${new Date(wb).toLocaleDateString('de-DE')} angeboten.</p>` : `<button class="bbtn ok" type="button" data-winback="${c.id}">${ICON.gift}Rückhol-Bonus anbieten</button><small>${c.id === S.me ? 'Demo-Profil: +50 Coins werden direkt gutgeschrieben.' : 'Demo: wird nur protokolliert, es wird nichts gesendet.'}</small>`) : ''}</div>` : '';
     return `${chc}${ntc}<div class="dl"><div><span>Kundennummer</span><b>${esc(c.no)}</b></div><div><span>Mitglied seit</span><b>${new Date(dayStart(c.joined || 0)).toLocaleDateString('de-DE', { timeZone: 'UTC', month: 'short', year: 'numeric' })}</b></div><div><span>Besuche</span><b>${st.visits}</b></div><div><span>Ø Warenkorb</span><b>${eur(st.avg)}</b></div><div><span>Letzter Besuch</span><b>${st.last ? new Date(st.last).toLocaleDateString('de-DE') : '—'}</b></div><div><span>Prämien eingelöst</span><b>${c.rewards || 0}</b></div></div>
       <div class="bcard" style="background:#F7F5F9;border:0"><h3>Stempelkarte <small>${c.stamps}/${req}</small></h3><div style="display:flex;gap:6px;margin-bottom:12px">${Array.from({ length: req }, (_, i) => `<i style="flex:1;height:10px;border-radius:5px;background:${i < c.stamps ? '#6236E8' : '#E2DCE8'}"></i>`).join('')}</div>
         <div class="oc-a"><button class="bbtn" type="button" data-cst="${c.id}|-1"${c.stamps <= 0 ? ' disabled' : ''}>${ICON.minus}Stempel</button><button class="bbtn" type="button" data-cst="${c.id}|1"${c.stamps >= req ? ' disabled' : ''}>${ICON.plus}Stempel</button><button class="bbtn ok" type="button" data-crd="${c.id}"${c.stamps >= req ? '' : ' disabled'}>${ICON.gift}Prämie einlösen</button><button class="bbtn pri" type="button" data-tk-for="${c.id}">${ICON.receipt}Einkauf buchen</button></div>
@@ -616,9 +616,9 @@ const Biz = (() => {
   }
   function winback(id) {
     const c = cust(id); if (!c) return; const snap = JSON.stringify(S); S.wb[id] = Date.now();
-    if (id === S.me) { kkAdd(50, 'Rückhol-Bonus', 'bonus', 'wb-' + Date.now().toString(36)); logCust(id, 'Rückhol-Bonus: +50 Kronkorken gutgeschrieben'); commit('club', 'user'); }
+    if (id === S.me) { kkAdd(50, 'Rückhol-Bonus', 'bonus', 'wb-' + Date.now().toString(36)); logCust(id, 'Rückhol-Bonus: +50 Coins gutgeschrieben'); commit('club', 'user'); }
     else { logCust(id, 'Rückhol-Bonus angeboten (Demo, nichts gesendet)'); commit('club'); }
-    bzToast(id === S.me ? 'Demo-Profil: +50 Kronkorken gutgeschrieben.' : 'Vermerkt. In der Demo wird nichts gesendet.', 'gift', undoAct(snap, 'Rückhol-Bonus'));
+    bzToast(id === S.me ? 'Demo-Profil: +50 Coins gutgeschrieben.' : 'Vermerkt. In der Demo wird nichts gesendet.', 'gift', undoAct(snap, 'Rückhol-Bonus'));
   }
   function logCust(id, txt) { const n = S.cust.find((c) => c.id === id); if (n) { n.log = n.log || []; n.log.unshift({ t: Date.now(), txt }); } addLog((cust(id) || {}).name + ': ' + txt); }
 

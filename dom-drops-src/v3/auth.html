@@ -1,4 +1,4 @@
-<!-- TÜRSTEHER · echte Anmeldung: Google → Handynummer per SMS → 100 Kronkorken (Logik: v3/js/05d-gate.js) -->
+<!-- TÜRSTEHER · echte Anmeldung: Google → Handynummer per SMS → 100 Coins (Logik: v3/js/05d-gate.js) -->
 <dialog class="auth" id="dlgAuth" aria-labelledby="authTitle">
   <div class="auth-shell" id="authShell" data-mode="login">
     <button class="auth-x" type="button" data-close aria-label="Schließen" data-i="x" hidden></button>
@@ -6,16 +6,18 @@
       <svg class="liq-svg" id="liqSvg" viewBox="0 0 140 100" preserveAspectRatio="none" aria-hidden="true">
         <defs>
           <linearGradient id="lqA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF5C7A"/><stop offset=".5" stop-color="#D91E3A"/><stop offset="1" stop-color="#9B0F2B"/></linearGradient>
+          <linearGradient id="lqC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF8FA6"/><stop offset="1" stop-color="#C21534"/></linearGradient>
           <radialGradient id="lqB" cx=".3" cy=".2" r=".9"><stop offset="0" stop-color="#FFBDD5" stop-opacity=".55"/><stop offset=".6" stop-color="#FFBDD5" stop-opacity="0"/></radialGradient>
         </defs>
-        <path id="liqPath" fill="url(#lqA)"/><path id="liqGloss" fill="url(#lqB)"/>
+        <path id="liqBack" fill="url(#lqC)" opacity=".55"/><path id="liqPath" fill="url(#lqA)"/><path id="liqGloss" fill="url(#lqB)"/>
       </svg>
       <div class="liq-balls" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="liq-fizz" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <span class="liq-brand" id="liqBrand" aria-hidden="true"></span>
       <div class="liq-copy" data-for="login">
-        <span class="liq-kicker">Sömmerda Drinks Club</span>
-        <h3>100 Kronkorken <em>warten.</em></h3>
-        <p>Google verbinden, Handynummer bestätigen – und dein Startguthaben liegt sofort auf deiner Club-Karte.</p>
+        <span class="liq-kicker">Exklusiv aus unserem Instagram-Video</span>
+        <h3>100 Coins <em>warten.</em></h3>
+        <p>Die 100 Start-Coins gibt’s nur über unser neuestes Video auf Instagram: Google verbinden, Handynummer bestätigen – und sie liegen sofort auf deiner Club-Karte.</p>
         <span class="liq-cap" aria-hidden="true"><b>100</b></span>
       </div>
       <div class="liq-copy" data-for="reg">
@@ -24,7 +26,7 @@
         <p>Ein Startbonus pro Nummer – darum fragen wir. Keine Werbung, kein Weitergeben.</p>
         <span class="liq-cap" aria-hidden="true"><b>100</b></span>
       </div>
-      <div class="liq-mhead" aria-hidden="true"><span class="liq-kicker" id="mKick">Sömmerda Drinks Club</span><b id="mHead">100 Kronkorken warten.</b></div>
+      <div class="liq-mhead" aria-hidden="true"><span class="liq-kicker" id="mKick">Nur übers Insta-Video</span><b id="mHead">100 Coins warten.</b></div>
     </div>
     <div class="auth-panes">
       <section class="auth-pane" data-pane="login" aria-labelledby="authTitle">
@@ -33,9 +35,9 @@
         <p class="auth-sub">Ein Tipp mit deinem Google-Konto. Kein Passwort, kein Formular.</p>
         <button class="gt-google" type="button" id="gtGoogle"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.2C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C1 16.5 0 20.1 0 24s1 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.8-5.8l-7.4-5.7c-2.1 1.4-4.8 2.2-8.4 2.2-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg><span>Mit Google fortfahren</span></button>
         <p class="err" id="liErr" role="alert"></p>
-        <p class="gt-perk"><span class="gt-perk-cap" aria-hidden="true"></span><span><b>100 Kronkorken Startbonus</b> nach Schritt 2 · das ist ein Drittel bis zum Gratis-Drink.</span></p>
+        <p class="gt-perk"><span class="gt-perk-cap" aria-hidden="true"></span><span><b>100 Start-Coins</b> nur über unser neuestes Instagram-Video · gibt’s nach Schritt 2, ein Drittel bis zum Gratis-Drink.</span></p>
         <p class="gt-legal">Mit dem Fortfahren akzeptierst du, dass wir Name, E-Mail und Handynummer für deine Club-Karte speichern (Supabase, Frankfurt). Neu und schon dabei – derselbe Knopf.</p>
-        <details class="gt-demo"><summary>Nur vorführen?</summary><div class="demo-login"><span>Vorführmodus ohne Konto. Alles bleibt nur in diesem Browser, es gibt keine echten Kronkorken.</span><span class="demo-btns"><button class="btn btn-sm" type="button" id="demoLogin">Demo-Kunde</button><button class="btn btn-sm btn-p" type="button" id="demoAdmin">Demo-Admin</button></span></div></details>
+        <details class="gt-demo"><summary>Nur vorführen?</summary><div class="demo-login"><span>Vorführmodus ohne Konto. Alles bleibt nur in diesem Browser, es gibt keine echten Coins.</span><span class="demo-btns"><button class="btn btn-sm" type="button" id="demoLogin">Demo-Kunde</button><button class="btn btn-sm btn-p" type="button" id="demoAdmin">Demo-Admin</button></span></div></details>
       </section>
       <section class="auth-pane" data-pane="reg" aria-labelledby="authTitleReg" data-ph="num">
         <ol class="gt-prog" aria-label="Fortschritt"><li class="done"><span>Konto</span></li><li class="on" aria-current="step"><span>Nummer</span></li><li class="gold"><span>100</span></li></ol>

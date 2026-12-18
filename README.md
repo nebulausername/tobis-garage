@@ -12,9 +12,9 @@ Alte Links `/DOM-DROPS-3` und `/DOM-DROPS-2` leiten auf `/` weiter.
 **Türsteher · echte Anmeldung (neu):** Ohne Club-Konto kommt niemand mehr in die App.
 1. **Mit Google fortfahren** (ein Knopf für Neu und Bestehend, kein Passwort).
 2. **Handynummer per SMS bestätigen** (6-stelliger Code, Autofill auf iPhone, WebOTP auf Android).
-3. **+100 Kronkorken** Startbonus, serverseitig gebucht, **1× pro Konto und 1× pro Nummer** (für immer).
+3. **+100 Coins** Startbonus, serverseitig gebucht, **1× pro Konto und 1× pro Nummer** (für immer).
 
-Dazu Liquid-Übergänge wie bisher: Am Desktop schwappt die rote Fläche von Schritt zu Schritt, am Handy flutet sie den Bildschirm. Nach dem Bonus gibt es Kronkorken-Regen und einen Zähler bis +100.
+Dazu Liquid-Übergänge wie bisher: Am Desktop schwappt die rote Fläche von Schritt zu Schritt, am Handy flutet sie den Bildschirm. Nach dem Bonus gibt es Coin-Regen und einen Zähler bis +100.
 - Backend: Supabase-Projekt `vape-am-dom` (Frankfurt), Tabellen `sd_members`, `sd_kk_ledger`, `sd_phone_claims`, Funktionen `sd_me`, `sd_claim_phone_bonus` → `supabase/sd-club-auth.sql`. Client ohne SDK: `dom-drops-src/v3/js/05d-gate.js`.
 - Vorführmodus (Demo-Kunde / Demo-Admin) bleibt unter „Nur vorführen?“ auf der Anmeldeseite, rein lokal. `#admin` öffnet den Händlerbereich ohne Gate.
 - **Damit es live läuft, im Supabase-Dashboard (einmalig):**
@@ -22,7 +22,7 @@ Dazu Liquid-Übergänge wie bisher: Am Desktop schwappt die rote Fläche von Sch
   - *Authentication → Providers → Phone* einschalten und einen SMS-Anbieter eintragen (Twilio ist vorausgewählt: Account SID, Auth Token, Message Service SID).
   - *Authentication → URL Configuration*: Site-URL `https://tobis-garage.vercel.app`, Redirect-URLs `https://tobis-garage.vercel.app/**`.
   - **Bot-Schutz (schon deployed):** Edge Function `sd-send-sms` ist der SMS-Versender. Sie nimmt nur signierte Aufrufe von Supabase Auth an und fragt vorher `sd_sms_allow`. Erlaubt sind nur DE, AT, CH, PL, TR und NL. Limits: höchstens 3 SMS pro Konto in 15 Minuten, 6 pro Tag, 5 pro Nummer und Tag, 400 insgesamt pro Tag. Nach 10 Fehlversuchen ist das Konto eine Stunde gesperrt. Eine SMS kann ohnehin nur auslösen, wer mit Google angemeldet ist. Aktivieren: *Authentication → Hooks → Send SMS → HTTPS* mit `https://ausqirgaghwsnupfoeuv.supabase.co/functions/v1/sd-send-sms` und *Generate secret*. Dann unter *Edge Functions → Secrets* eintragen: `SEND_SMS_HOOK_SECRET` (das erzeugte Secret), `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_MESSAGING_SERVICE_SID` (oder `TWILIO_FROM`). Die SMS enthält eine Zeile, mit der Android den Code automatisch einsetzt.
-  - **Konto löschen:** im Profil unter „Dein Club-Konto“. Löscht Konto, Nummer und Kronkorken endgültig über `sd_delete_account`. Übrig bleibt nur ein anonymer Prüfwert, damit der Startbonus nicht doppelt kommt.
+  - **Konto löschen:** im Profil unter „Dein Club-Konto“. Löscht Konto, Nummer und Coins endgültig über `sd_delete_account`. Übrig bleibt nur ein anonymer Prüfwert, damit der Startbonus nicht doppelt kommt.
   - Solange Google aus ist, zeigt die Anmeldung das ehrlich an („noch nicht freigeschaltet“) und verweist auf den Vorführmodus.
 
 **Demo-Logins (ohne Passwort, nur Beispieldaten im Browser):**
@@ -48,13 +48,13 @@ Dazu Liquid-Übergänge wie bisher: Am Desktop schwappt die rote Fläche von Sch
 - Typografie-Tokens.
 - Plan für v4: `dom-drops-src/PLAN-v4.md`
 
-**v4 · Phase 2 (Kronkorken):**
-- Der Mitte-Button unten heißt jetzt „Punkte“: ein Kronkorken mit Guthaben-Zahl, beim Gutschreiben fliegt „+N“ hoch.
-- 10 Kronkorken pro Euro Warenwert nach Rabatt. Vapes und Pfand zählen nicht. Gutschrift erst bei „Bezahlt & abgeholt“; „Rückgängig“ im Händlerbereich nimmt sie wieder weg.
+**v4 · Phase 2 (Coins):**
+- Der Mitte-Button unten heißt jetzt „Punkte“: eine Coin-Münze mit Guthaben-Zahl, beim Gutschreiben fliegt „+N“ hoch.
+- 10 Coins pro Euro Warenwert nach Rabatt. Vapes und Pfand zählen nicht. Gutschrift erst bei „Bezahlt & abgeholt“; „Rückgängig“ im Händlerbereich nimmt sie wieder weg.
 - Prämien ab 150 / 300 / 600 / 1000 mit Einlöse-Code und „Zurückgeben“. Missionen (erste Abholung, Avatar, Favoriten, neue Sorte, drei Abholungen im Monat). Rangstufen Bronze, Silber, Gold und Platin.
-- Bestenliste nach Monats-Kronkorken, nur mit Opt-in und Spitzname. Monats-Ziehung „Mystery-Tüte im Wert von 25 €“: Lose aus Abholungen oder ein Gratis-Los ohne Kauf. Der Fingerabdruck (SHA-256) wird vorher angezeigt und lässt sich nachprüfen. Alles ist Demo auf diesem Gerät, die Mitstreiter sind Demo-Namen.
+- Bestenliste nach Monats-Coins, nur mit Opt-in und Spitzname. Monats-Ziehung „Mystery-Tüte im Wert von 25 €“: Lose aus Abholungen oder ein Gratis-Los ohne Kauf. Der Fingerabdruck (SHA-256) wird vorher angezeigt und lässt sich nachprüfen. Alles ist Demo auf diesem Gerät, die Mitstreiter sind Demo-Namen.
 - Das Mix-Studio ist ein Vollbild-Dialog, erreichbar über Entdecken („Eigenen Mix erstellen“) und das Profil.
-- Die Startseite zeigt die aktive Abholung, die Kronkorken, die Bestenliste, „Neu & beliebt“ mit Punkten pro Produkt und „So funktioniert Click & Collect“.
+- Die Startseite zeigt die aktive Abholung, die Coins, die Bestenliste, „Neu & beliebt“ mit Punkten pro Produkt und „So funktioniert Click & Collect“.
 
 **v4 · Phase 4 (Intelligenz & Feinschliff):**
 - Alles lokal und erklärbar, kein externer KI-Dienst. Formeln in `dom-drops-src/v3/js/02b-ai.js`, Messwerte in `PLAN-v4.md` Abschnitt 14.
@@ -62,7 +62,7 @@ Dazu Liquid-Übergänge wie bisher: Am Desktop schwappt die rote Fläche von Sch
 - Assistent: knappe Produkte laut Prognose, Umsatz im Vergleich zu denselben Wochentagen (Median ± 3 MAD), Zahl der Mitglieder mit Abwanderungs-Risiko.
 - Kundenclub: Filter „Abwanderungs-Risiko“, Badge und Erklärung („war 17 Tage nicht da, sonst alle 3 Tage“), Rückhol-Bonus (Demo).
 - Befehlszeile mit Strg+K oder „/“: z. B. „Preis Melon Soda 2,79“, „Bestand Sour Cubes +24“, „SD-4829 annehmen“, „Kunden“. Vorschau vor jeder Änderung, Rückgängig danach.
-- Kunden-App: Kronkorken-Wert im Produktdetail (nicht bei Vapes), Kronkorken-Vorschau und „Passt dazu“ im Warenkorb, Countdown und „Ich bin da“ auf der Abholkarte (Demo: Hinweis nur im Händlerbereich dieses Geräts).
+- Kunden-App: Coin-Wert im Produktdetail (nicht bei Vapes), Coin-Vorschau und „Passt dazu“ im Warenkorb, Countdown und „Ich bin da“ auf der Abholkarte (Demo: Hinweis nur im Händlerbereich dieses Geräts).
 - Händlerbereich: kurze Einblendung beim Seitenwechsel, aus bei reduzierter Bewegung. Am Handy ist „Live-Demo“ dort über das Menü erreichbar, damit die Kopfzeile auf 320 px passt.
 
 **v4 · Phase 3 (Händler Pro):**
@@ -165,7 +165,7 @@ Native wirkende, horizontal wischbare Mobile-App „Sömmerda Drinks – Dein Mi
 - W0 (Masterplan „Startseite WOW“): Händlerbereich lädt erst bei Bedarf aus `/biz.js`, Schriften verschlankt → `index.html` 245,9 → 185,9 KB gzip, Lighthouse mobil 66 → 77 (gleiche Sitzung); Details in `dom-drops-src/PLAN-v4.md` Abschnitt 32
 - W1–W7 (Masterplan „Startseite WOW“): Glow-System mit genau einem Hauptlicht, Stempel-Anzeige und Ticket-Leiste im Hero, Mini-Tüte (Reservieren ab Detail in 3 statt 5 Tipps, Abholcode und Stempel ohne Scrollen). Kosten: LCP +0,17 s, +4,8 KB gzip. Usability-Test offen; Details in `dom-drops-src/PLAN-v4.md` Abschnitt 33
 - Ladebildschirm 3.0: kreisende Motive, Strahlenkranz, sechs Ladesätze, erster App-Start rund 6,7 s. Er ist in `spl-ui.js` ausgelagert und wird nur in der App geladen. Danach `index.html` 180,3 KB gzip; Lighthouse mit W0 gleichauf (Score 76, LCP 3,77 gegen 3,73 s). Details in `dom-drops-src/PLAN-v4.md` Abschnitt 34
-- Winterzauber (Advent bis Februar): Schneefall, Lichterkette, Adventskranz nach Datum, Adventskalender mit Demo-Kronkorken; im Profil abschaltbar
+- Winterzauber (Advent bis Februar): Schneefall, Lichterkette, Adventskranz nach Datum, Adventskalender mit Demo-Coins; im Profil abschaltbar
 - Quellen in `dom-drops-src/v3/` (+ `svg.js`, `data.js`, `qr.js`), Build: einmalig `npm install` in `dom-drops-src` (terser, jsqr), dann `node dom-drops-src/build.mjs`
 
 Alle Daten sind Beispieldaten. Es gibt keine Serververbindung, keine echte Zugriffskontrolle, keine echten Bestellungen oder Zahlungen. Vape-Produkte sind nur zur Abholung nach Ausweiskontrolle vorgesehen und von Rabatten, Rabatt-Aktionen, Stempelkarte, Prämien und Mix Studio ausgeschlossen. Vor einem echten Einsatz sind die rechtlichen Vorgaben (u. a. JuSchG, TabakerzG, Warnhinweise) fachlich zu prüfen.

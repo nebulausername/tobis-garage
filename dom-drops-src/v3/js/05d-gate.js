@@ -1,6 +1,6 @@
 /* ==========================================================================
    TÜRSTEHER · echte Anmeldung über Supabase (Projekt vape-am-dom, Frankfurt)
-   Google → Handynummer per SMS bestätigen → 100 Kronkorken (serverseitig, 1× pro Nummer).
+   Google → Handynummer per SMS bestätigen → 100 Coins (serverseitig, 1× pro Nummer).
    Ohne fertiges Konto bleibt die App zu. Ausnahmen: Händlerbereich (#admin) und der
    klar markierte Vorführmodus (Demo-Kunde, nur lokal).
    Kein SDK: kleiner Client direkt gegen die Auth-REST-Schnittstelle (PKCE für Google).
@@ -73,7 +73,7 @@ function telE164(cc, raw) {
 const telMask = (v) => { const d = String(v || '').replace(/\D/g, ''); return d.length > 6 ? '+' + d.slice(0, 2) + ' ' + d.slice(2, 5) + ' ••• ' + d.slice(-3) : '–'; };
 const telFmt = (v) => String(v || '').replace(/^\+(\d{2})(\d{3})(\d{3,4})(\d+)$/, '+$1 $2 $3 $4');
 
-/* Echtes Konto in den lokalen Club-Zustand übernehmen: eigene Karte, eigene (frische) Kronkorken und Ruhm */
+/* Echtes Konto in den lokalen Club-Zustand übernehmen: eigene Karte, eigene (frische) Coins und Ruhm */
 function sdAdopt(m, uid) {
   const id = 'sb-' + uid.slice(0, 12), cid = 'c-' + id, card = String(m.card || '').replace(/^(\d{4})(\d{4})$/, '$1 $2'), nm = String(m.name || 'Club-Mitglied').slice(0, 60);
   let u = S.users.find((x) => x.id === id);
@@ -241,7 +241,7 @@ const Gate = (() => {
   /* Konto löschen: Bestätigung → Server löscht auth.users (Kaskade) → lokal aufräumen → Tür */
   async function del() {
     const u = user(); if (!u || !u.sb) return;
-    const k = await confirmDlg({ title: 'Konto wirklich löschen?', html: `<p>Dein Club-Konto, deine Club-Karte <b>Nr. ${esc(u.card || '')}</b>, die Verknüpfung mit Google, deine Handynummer und alle Kronkorken werden <b>endgültig</b> gelöscht.</p><p>Den Startbonus gibt es für diese Nummer nicht noch einmal (gespeichert bleibt nur ein anonymer Prüfwert ohne Nummer).</p>`, actions: [{ k: 'y', label: 'Endgültig löschen', cls: 'btn-p' }, { k: 'n', label: 'Behalten', cls: 'btn-g' }] });
+    const k = await confirmDlg({ title: 'Konto wirklich löschen?', html: `<p>Dein Club-Konto, deine Club-Karte <b>Nr. ${esc(u.card || '')}</b>, die Verknüpfung mit Google, deine Handynummer und alle Coins werden <b>endgültig</b> gelöscht.</p><p>Den Startbonus gibt es für diese Nummer nicht noch einmal (gespeichert bleibt nur ein anonymer Prüfwert ohne Nummer).</p>`, actions: [{ k: 'y', label: 'Endgültig löschen', cls: 'btn-p' }, { k: 'n', label: 'Behalten', cls: 'btn-g' }] });
     if (k !== 'y') return;
     let r;
     try { r = await SBC.rpc('sd_delete_account'); }

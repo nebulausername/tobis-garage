@@ -255,7 +255,7 @@ function validate(s) {
   return o;
 }
 const okImg = (v) => typeof v === 'string' && v.length < 400000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v);
-/* Kronkorken-Konto anlegen bzw. prüfen. Erstbefüllung: Willkommensbonus + Einkäufe aus den (Demo-)Belegen */
+/* Coin-Konto anlegen bzw. prüfen. Erstbefüllung: Willkommensbonus + Einkäufe aus den (Demo-)Belegen */
 function kkInit(s) {
   const k = s.kk && typeof s.kk === 'object' && !Array.isArray(s.kk) ? s.kk : {};
   s.kk = { led: Array.isArray(k.led) ? k.led.filter((e) => e && Number.isFinite(e.p) && Number.isFinite(e.t)) : [], opt: !!k.opt, nick: typeof k.nick === 'string' ? k.nick.slice(0, 16) : '',
@@ -334,7 +334,7 @@ function lowList() { return products().filter((p) => isLow(p)); }
 
 /* ==========================================================================
    PREISE · ausschließlich Cent-Integer · kein Rabatt mehr (Abholrabatt entfernt)
-   ex = ausgeschlossene Positionen (Vape 18+): zählen zum Preis, aber nie zu Stempel, Kronkorken oder Ruhm
+   ex = ausgeschlossene Positionen (Vape 18+): zählen zum Preis, aber nie zu Stempel, Coins oder Ruhm
    ========================================================================== */
 function price(lines) {
   let sub = 0, dep = 0, items = 0, ex = 0;
@@ -387,7 +387,7 @@ function notify(txt, sub, ic = 'receipt', k, id) { S.notifs.unshift({ id: id || 
 /* ==========================================================================
    EINKÄUFE AN DER THEKE · ersetzt das Abholsystem
    Der Händler bucht einen Einkauf (Betrag oder Positionen) für ein Club-Mitglied.
-   Daraus folgen Stempel (max. 1 pro Tag, ab Mindestwert), Kronkorken und später Ruhm.
+   Daraus folgen Stempel (max. 1 pro Tag, ab Mindestwert), Coins und später Ruhm.
    Vape-/Pfand-Anteil (ex) zählt nie.
    ========================================================================== */
 const order = (id) => S.orders.find((o) => o.id === id || o.code === id);
@@ -412,7 +412,7 @@ function bookBuy({ custId, amount, ex = 0, lines, name, src = 'theke', who }) {
 function checkLow(ids) {
   ids.forEach((id) => { const p = prod(id); if (p && isLow(p)) notify('Mindestbestand erreicht · ' + p.name, 'Bestand: ' + Math.max(0, p.stock) + ' · Mindestbestand ' + p.min, 'alert'); });
 }
-/* Einkauf verbuchen: Bestand abbuchen (bei Positionen), Stempel (max. 1 pro Tag), Kronkorken */
+/* Einkauf verbuchen: Bestand abbuchen (bei Positionen), Stempel (max. 1 pro Tag), Coins */
 function complete(o) {
   if (o.completed) return false;
   o.completed = true;

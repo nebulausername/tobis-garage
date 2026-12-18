@@ -995,7 +995,7 @@ button, a, [role="button"], .pc-art, .cat, .fl { touch-action: manipulation; }
 
 
 /* ==========================================================================
-   v4 · Phase 2: Kronkorken (Navigation, Seite), Mix Studio als Vollbild, Startseite
+   v4 · Phase 2: Coins (Navigation, Seite), Mix Studio als Vollbild, Startseite
    ========================================================================== */
 /* Navigation: Münze statt Mix-Swirl */
 .mixbtn.kkbtn, .nav-mix[aria-current="page"] .mixbtn.kkbtn { background: none; box-shadow: 0 0 0 5px var(--nav-bg); overflow: visible; }
@@ -1957,7 +1957,7 @@ html:is(.rm, .q-rm) .sc-dq, html:is(.rm, .q-rm) .sc-wait i { animation: none; }
 #meWallet { scroll-margin-top: 72px; }
 #hCard { scroll-margin-top: 90px; }
 
-/* Wallet (Kronkorken) im Ich – helle Fläche */
+/* Wallet (Coins) im Ich – helle Fläche */
 .kk-wh { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; gap: 12px; margin: 6px 0 4px; }
 .kk-wring { position: relative; display: grid; place-items: center; width: 56px; height: 56px; }
 .kk-wring svg { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -2049,7 +2049,7 @@ html.rm .wk-arena::before, html.rm .wk-tr::after { animation: none; }
 .wk-list li.me { bottom: calc(var(--nav-h) + var(--nav-gap) + var(--safe-b) + 58px); }
 
 /* ==========================================================================
-   TÜRSTEHER · Google → Nummer → 100 Kronkorken (alles unter #dlgAuth → späte Styles)
+   TÜRSTEHER · Google → Nummer → 100 Coins (alles unter #dlgAuth → späte Styles)
    ========================================================================== */
 #dlgAuth .auth-h em { font-style: normal; color: var(--cherry); }
 #dlgAuth .gt-prog { list-style: none; margin: 0 0 .2rem; padding: 0; display: flex; align-items: center; gap: 0; }
@@ -2157,3 +2157,9 @@ html.gate-on #app *, html.gate-on #app *::before, html.gate-on #app *::after { a
   #dlgAuth .gt-tel .fl::after { right: 10px; }
   #dlgAuth .gt-tel .fl label { left: .75rem; }
 }
+
+/* Club-Coin dreht sich alle paar Sekunden einmal um die eigene Achse */
+#dlgAuth .liq-cap { perspective: 600px; }
+#dlgAuth .liq-cap svg, #dlgAuth .liq-cap b, #dlgAuth .gt-perk-cap svg { animation: coinSpin 5.2s cubic-bezier(.5, 0, .3, 1) 1.2s infinite; backface-visibility: visible; }
+@keyframes coinSpin { 0%, 72% { transform: rotateY(0); } 100% { transform: rotateY(360deg); } }
+@media (prefers-reduced-motion: reduce) { #dlgAuth .liq-cap svg, #dlgAuth .liq-cap b, #dlgAuth .gt-perk-cap svg { animation: none; } }

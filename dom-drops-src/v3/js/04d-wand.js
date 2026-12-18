@@ -1,6 +1,6 @@
 /* ==========================================================================
    WAND DER SÖMMERDAER KRIEGER · Ruhm, Ligen, Bestenliste, Challenges, Turnier
-   Ruhm = Rang (Saison 8 Wochen) · Kronkorken = Guthaben. Vapes und Pfand zählen nie.
+   Ruhm = Rang (Saison 8 Wochen) · Coins = Guthaben. Vapes und Pfand zählen nie.
    Demo · auf diesem Gerät: Mitspielende sind Beispieldaten, nichts verlässt den Browser.
    ========================================================================== */
 const WK_LIGEN = [['rookie', 'Rookie', 0, '#9AA4B2'], ['kaempfer', 'Kämpfer', 300, '#2E9E6A'], ['krieger', 'Krieger', 800, '#D91E3A'], ['held', 'Held', 1500, '#6236E8'], ['legende', 'Legende', 3000, '#F2B500']];
@@ -10,7 +10,7 @@ const WK_SEASON0 = Date.UTC(2026, 10, 2); /* Montag, 2. November 2026 · Saisons
 const WK_WEEKS = 8;
 /* 10 Live-Challenges · ODER zwischen den Wegen, UND innerhalb eines Weges */
 const WK_CH = [
-  { id: 'sniper', n: 'Kronkorken-Sniper', e: '🎯', c: '#FFDC45', st: 1, prize: '30 Kronkorken', kk: 30, age: 0, food: '', rec: 'Treffer', un: [[['stamps', 1]]],
+  { id: 'sniper', n: 'Kronkorken-Sniper', e: '🎯', c: '#FFDC45', st: 1, prize: '30 Coins', kk: 30, age: 0, food: '', rec: 'Treffer', un: [[['stamps', 1]]],
     d: 'Wirf 5 Kronkorken aus 2 Metern in einen Eimer. Ab 3 Treffern gewonnen.', r: ['5 Würfe, 2 Meter Abstand, Linie am Boden', 'Ab 3 Treffern gewonnen', 'Rekord: die meisten Treffer in Folge'] },
   { id: 'blind', n: 'Blind-Sommelier', e: '🥤', c: '#8FE3F2', st: 1, prize: 'Gratis-Drink nach Wahl', age: 0, food: 'Limonaden mit Zucker, Kohlensäure; kann Spuren von Soja enthalten', un: [[['stamps', 1]]],
     d: 'Augen zu, drei Becher, drei Limos aus drei Ländern. Errate mindestens zwei.', r: ['3 kleine Becher (je 50 ml)', 'Augenbinde, Becher werden gemischt', 'Mindestens 2 richtig = gewonnen'] },
@@ -121,7 +121,7 @@ function wkEmblem(i, cls = '') {
 }
 const wkLi = (l) => Math.max(0, WK_LIGEN.indexOf(l));
 const wkLgPill = (l) => `<span class="wk-lg" style="--lc:${l[3]}">${wkEmblem(wkLi(l))}${l[1]}</span>`;
-/* Währungs-Zeichen: Stempel = Stern im Kreis, Ruhm = Flamme (Kronkorken = capSVG) */
+/* Währungs-Zeichen: Stempel = Stern im Kreis, Ruhm = Flamme (Coins = capSVG) */
 const IC_STAMP = '<svg class="ic-cur" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#6236E8"/><circle cx="12" cy="12" r="8" fill="none" stroke="#FFDC45" stroke-width="1" stroke-dasharray="1.6 1.8"/><path d="M12 6.2l1.8 3.7 4 .6-2.9 2.8.7 4L12 15.4l-3.6 1.9.7-4-2.9-2.8 4-.6z" fill="#FFDC45"/></svg>';
 const IC_RUHM = '<svg class="ic-cur" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8c.6 3.4 4.8 5.6 5.8 9.6 1.2 4.8-2.3 9.6-5.8 9.6s-7-3.4-6-8.2c.5-2.4 2-3.8 2.8-5.4.4 1.8 1.2 2.6 2 3 .1-3.4.5-6.2 1.2-8.6z" fill="#FF6A2B"/><path d="M12 11c1.6 1.8 3 3.4 2.6 5.8-.3 1.8-1.4 2.8-2.6 2.8s-2.7-1-2.6-3c.1-1.6 1.4-2.6 2.6-5.6z" fill="#FFDC45"/></svg>';
 const wkDays = (t) => Math.max(0, Math.ceil((t - Date.now()) / 864e5));
@@ -248,7 +248,7 @@ function wkClick(e) {
 }
 
 /* ==========================================================================
-   SO FUNKTIONIERT'S · eigene Seite (#so-gehts): Anmeldung, Stempel, Kronkorken, Ruhm, Ligen, Challenges, Fair Play
+   SO FUNKTIONIERT'S · eigene Seite (#so-gehts): Anmeldung, Stempel, Coins, Ruhm, Ligen, Challenges, Fair Play
    Zahlen kommen aus den echten Einstellungen und Konstanten, nichts ist doppelt gepflegt.
    ========================================================================== */
 function renderHow() {
@@ -260,7 +260,7 @@ function renderHow() {
       <ol class="how-steps">
         ${step(1, 'user', 'Club-Karte holen', 'Kostenlos registrieren: Name, E-Mail, Passwort. In dieser Demo bleibt alles nur in diesem Browser.')}
         ${step(2, 'qr', 'Im Laden einkaufen', 'An der Theke unter „Ich“ auf „QR-Code jetzt scannen“ tippen oder deine Club-Karte zeigen. Das Personal bucht deinen Einkauf.')}
-        ${step(3, 'trophy', 'Sammeln und antreten', 'Stempel, Kronkorken und Ruhm landen automatisch auf deiner Karte. Damit schaltest du Challenges frei und steigst auf der Wand.')}
+        ${step(3, 'trophy', 'Sammeln und antreten', 'Stempel, Coins und Ruhm landen automatisch auf deiner Karte. Damit schaltest du Challenges frei und steigst auf der Wand.')}
       </ol>
       <div class="how-cta">${u ? '<button class="btn btn-p" type="button" data-go="ich">Zu meiner Club-Karte</button>' : '<button class="btn btn-p" type="button" data-me-join>Club-Karte kostenlos holen</button>'}<button class="btn btn-g" type="button" data-go="wand">Zur Wand</button></div></section>
     <section class="how-sec" id="how-konto"><h3>${ICON.user}Anmeldung, einfach erklärt</h3>
@@ -270,8 +270,8 @@ function renderHow() {
         <li><b>Abmelden oder löschen:</b> Unter „Ich“ → Einstellungen. „Demo zurücksetzen“ entfernt alle Daten auf diesem Gerät.</li></ul></section>
     <section class="how-sec" id="how-stempel"><h3>${ICON.star}Stempel und Gratis-Snack</h3>
       <table class="how-t"><tbody>${row('1 Stempel', 'pro Einkauf ab ' + eur(st.stampMin) + ' (ohne Pfand und 18+-Artikel), höchstens 1 pro Tag')}${row(st.stampsReq + ' Stempel', 'volle Karte = Gratis-Snack bis ' + eur(st.rewardMax) + ', einlösen an der Theke')}${row('Wunsch-Snack', 'kannst du vorher in der App am Gutschein merken')}</tbody></table></section>
-    <section class="how-sec" id="how-kk"><h3>${ICON.coin || ICON.star}Kronkorken</h3>
-      <p>Kronkorken sind dein Guthaben im Club: 10 Kronkorken pro Euro Einkauf (ohne Pfand und Vapes), dazu Bonus-Missionen. Einlösen kannst du sie unter „Ich“ → Wallet.</p></section>
+    <section class="how-sec" id="how-kk"><h3>${ICON.coin || ICON.star}Coins</h3>
+      <p>Coins sind dein Guthaben im Club: 10 Coins pro Euro Einkauf (ohne Pfand und Vapes), dazu Bonus-Missionen. Einlösen kannst du sie unter „Ich“ → Wallet.</p></section>
     <section class="how-sec" id="how-ruhm"><h3>${ICON.flame}Ruhm und Ligen</h3>
       <p>Ruhm ist dein Rang auf der Wand. Er wird nicht ausgegeben und startet jede Saison (${WK_WEEKS} Wochen) für die Saison-Tabelle neu. Deine Liga behältst du.</p>
       <table class="how-t"><tbody>${row('Einkauf', '+' + WK_RUHM.buy + ' Ruhm (1× pro Tag)')}${row('Volle Stempelkarte', '+' + WK_RUHM.card + ' Ruhm')}${row('Challenge angetreten', '+' + WK_RUHM.try + ' Ruhm')}${row('Challenge gewonnen', '+' + WK_STUFE[1][1] + ' bis +' + WK_STUFE[6][1] + ' Ruhm je nach Stufe')}${row('Neuer Rekord', '+' + WK_RUHM.rec + ' Ruhm')}${row('Verifizierte Einladung', '+' + WK_RUHM.inv + ' Ruhm (höchstens 5 pro Monat)')}</tbody></table>
@@ -280,11 +280,11 @@ function renderHow() {
       <ol class="how-l"><li><b>Freischalten:</b> Jede Challenge zeigt, was du brauchst: Stempel, volle Karten, verifizierte Einladungen, Einkaufswert oder eine Liga. Ein Weg reicht.</li>
         <li><b>Anfragen:</b> In der App „Antreten“ tippen. Das Personal sieht deine Anfrage an der Theke.</li>
         <li><b>Antreten:</b> Im Laden, mit Personal, nach den Regeln auf der Karte. Gewonnen oder nicht – das Ergebnis trägt das Personal ein.</li>
-        <li><b>Preise:</b> von Kronkorken bis 100-€-Gutschein. ${ch1} Challenges sind schon ab dem ersten Stempel offen, 20 weitere kommen bald.</li></ol></section>
+        <li><b>Preise:</b> von Coins bis 100-€-Gutschein. ${ch1} Challenges sind schon ab dem ersten Stempel offen, 20 weitere kommen bald.</li></ol></section>
     <section class="how-sec fair" id="how-fair"><h3>${ICON.shield}Fair Play</h3>
       <ul class="how-l"><li>Niemand muss etwas essen oder trinken. Abbrechen ist jederzeit okay und kostet nichts.</li>
         <li>Allergene und Mindestalter stehen auf jeder Challenge. Das Personal prüft vor dem Start.</li>
-        <li>Vapes zählen nie: keine Stempel, keine Kronkorken, kein Ruhm, keine Challenge, kein Preis.</li>
+        <li>Vapes zählen nie: keine Stempel, keine Coins, kein Ruhm, keine Challenge, kein Preis.</li>
         <li>Mitspielende auf der Wand sind in dieser Demo Beispiel-Krieger. Echte Ergebnisse gibt es erst im echten Betrieb.</li></ul></section>
     <p class="how-f">Demo · auf diesem Gerät. Regeln und Preise sind ein Entwurf für den Laden.</p>`;
 }

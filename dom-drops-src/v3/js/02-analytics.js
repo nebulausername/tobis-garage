@@ -131,7 +131,7 @@ const csvE = (c) => (c / 100).toFixed(2).replace('.', ',');
 function reportCSV(r) {
   const nm = (id) => (prod(id) || base(id) || { name: id }).name, items = (L) => L.reduce((a, l) => a + l[1], 0);
   const L = [['Tagesabschluss', r.date, 'Demo: Beispieldaten + Einkäufe dieser Demo'], [], ['Kennzahl', 'Wert'], ['Umsatz (EUR)', csvE(r.rev)], ['Einkäufe', r.done],
-    ['Pfand (EUR)', csvE(r.dep)], ['Kronkorken ausgegeben', r.kkOut], ['Kronkorken eingelöst', r.kkIn], [],
+    ['Pfand (EUR)', csvE(r.dep)], ['Coins ausgegeben', r.kkOut], ['Coins eingelöst', r.kkIn], [],
     ['Top-Produkt', 'Menge', 'Umsatz (EUR)'], ...r.top.map((t) => [nm(t.id), t.q, csvE(t.rev)]), [], ['Lagerwarnung', 'Verfügbar', 'Mindestbestand'], ...r.low.map((p) => [p.name, avail(p.id), p.min]), [],
     ['Uhrzeit', 'Beleg', 'Club', 'Artikel', 'Pfand (EUR)', 'Summe (EUR)'],
     ...r.rows.map((o) => [hm(berlin(new Date(o.t)).min), o.code || 'Beispiel', o.c ? 'ja' : 'nein', items(o.L), csvE(o.dep), csvE(o.total)])];
