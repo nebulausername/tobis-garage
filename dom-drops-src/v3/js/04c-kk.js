@@ -333,10 +333,16 @@ function kkClick(e) {
   if (c('[data-kkterms]')) { confirmDlg({ title: 'Teilnahmebedingungen (Entwurf)', html: `<p><b>Veranstalter:</b> Sömmerda Drinks (Demo). <b>Zeitraum:</b> jeweils ein Kalendermonat. <b>Preis:</b> ${esc(KK_PRIZE)}, ohne Alkohol, Tabak oder Nikotin.</p><p><b>Teilnahme:</b> ab 16 Jahren, nur mit Einwilligung in die Bestenliste. Automatisch mit mindestens einem Einkauf im Monat oder kostenlos über das Gratis-Los.</p><p><b>Ermittlung:</b> Losziehung mit vorab veröffentlichtem SHA-256-Fingerabdruck. Platz 1 der Bestenliste erhält zusätzlich einen festen Preis. Benachrichtigung in der App, Einlösung innerhalb von 30 Tagen.</p><p class="cfm-small">Demo-Entwurf, vor dem Echtbetrieb rechtlich prüfen lassen.</p>`, actions: [{ k: 'y', label: 'Verstanden', cls: 'btn-k' }] }); return true; }
   return false;
 }
+/* Spitzname prüfen und eintragen (Bestenliste, Einführung) */
+function kkSetNick(raw) {
+  const v = String(raw || '').replace(/[^\p{L}\p{N} ._-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16);
+  if (v.length < 2) return { err: 'Bitte einen Spitznamen mit mindestens 2 Zeichen wählen.' };
+  if (KK_NICKS.concat(WK_WARRIORS).some((n) => n.toLowerCase() === v.toLowerCase())) return { err: 'Dieser Spitzname ist schon vergeben. Probier einen anderen.' };
+  S.kk.nick = v; S.kk.opt = true; commit('club'); return { v };
+}
 function kkSubmit(e) {
   if (e.target.id !== 'kkJoin') return false;
-  e.preventDefault(); const v = String($('#kkNick').value || '').replace(/[^\p{L}\p{N} ._-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16);
-  if (v.length < 2) { toast('Bitte einen Spitznamen mit mindestens 2 Zeichen wählen.', 'info'); return true; }
-  if (KK_NICKS.some((n) => n.toLowerCase() === v.toLowerCase())) { toast('Dieser Spitzname ist schon vergeben. Probier einen anderen.', 'info'); return true; }
-  S.kk.nick = v; S.kk.opt = true; commit('club'); toast('Willkommen in der Bestenliste, ' + v + '!', 'trophy'); return true;
+  e.preventDefault(); const r = kkSetNick($('#kkNick').value);
+  if (r.err) { toast(r.err, 'info'); return true; }
+  toast('Willkommen in der Bestenliste, ' + r.v + '!', 'trophy'); return true;
 }

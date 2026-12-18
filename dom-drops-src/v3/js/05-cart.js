@@ -246,7 +246,7 @@ function celebrate(kind, fromEl, next, nm, x) {
     if (sh) setTimeout(() => { sh.style.visibility = ''; }, 300);
     setTimeout(() => { c.classList.remove('on'); c.hidden = true; document.body.appendChild(c); }, 40);
     const cb = next || afterAuth || (() => Pager.go(4)); afterAuth = null;
-    closeDlg($('#dlgAuth')); Liq.stop(); setTimeout(cb, 260);
+    closeDlg($('#dlgAuth')); Liq.stop(); setTimeout(() => { cb(); if (Onb.should()) setTimeout(Onb.open, RM() ? 0 : 520); }, 260);
   };
   celeT = setTimeout(() => celeDone && celeDone(), kind === 'kk100' || kind === 'kkUsed' ? 9000 : RM() ? 2600 : 4100);
 }

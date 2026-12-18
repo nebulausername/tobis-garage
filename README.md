@@ -112,6 +112,13 @@ Dazu Liquid-Übergänge wie bisher: Am Desktop schwappt die rote Fläche von Sch
 - **Bestenliste**: Das Kampfzeichen ist das Bild jedes Kriegers (Podium groß, Platz 1 animiert; die eigene Zeile trägt zusätzlich den Avatar). Filter-Chips „Alle / je Zeichen“ mit Anzahl, Hinweis auf das häufigste Zeichen; gefiltert bleiben die Plätze aus der Gesamtwertung. Außerdem: Balken für den Abstand zur Spitze, Top 10 hervorgehoben, Lichtkegel auf dem Podium. Die Liga-Wappen haben jetzt Rand und Glanz.
 - **Bild-Prompts** für gerenderte Versionen (Social Media, Aufkleber): `docs/wand-kampfzeichen-prompts.md`.
 
+## Einführung (Onboarding) und Bestenliste 2
+
+- **Story-Einführung** (`dom-drops-src/v3/js/05h-onb.js`, Dialog `#dlgOnb`): erscheint einmal nach der ersten Anmeldung (auch im Vorführmodus). 4 Kapitel wie Stories: Club-Karte mit echtem Coin-Stand, Ring bis zur nächsten Prämie, Kampfzeichen wählen und optional mit Spitznamen an die Wand, Challenges. Tippen rechts/links, wischen, Pfeiltasten, Überspringen. Kapitel 1–2 laufen selbst weiter (anhalten durch Gedrückthalten). Danach geht es zur Wand.
+- **Erste Schritte**: Checkliste auf der Wand (Kampfzeichen, Spitzname, erster Stempel, erste Challenge), ausblendbar; „Einführung nochmal ansehen“ dort und unter „So kommst du an die Wand“.
+- **Rivalen-Duell** in der Arena: du gegen die Person direkt vor dir, Abstand als Balken und eine ehrliche Schätzung aus den Ruhm-Regeln (Einkaufstage bzw. Siege in Stufe 1).
+- **Krieger-Profil**: Tippen auf eine Zeile oder einen Podiumsplatz öffnet das Profil (Zeichen groß, Liga, Platz, Ruhm, Abstand zu dir). Bei dir selbst: „Kampfzeichen ändern“.
+
 ## Nicht erfunden / nicht enthalten
 Keine Bewertungen, Preise, Telefonnummern, Auszeichnungen, Rabatte, Kauf-Buttons, Gesundheitsversprechen oder Produktwerbung.
 Bilder sind beschriftete Illustrationen („Entwurf“), keine Fotos. Die Standortgrafik ist schematisch, keine echte Karte.
