@@ -1432,3 +1432,9 @@ Gefunden per Trace (4× CPU-Drosselung): Die App wurde hinter der geschlossenen 
 ## §51 Ich-Dashboard: Überlauf + Onboarding-Ende zeigt die Hilfe
 - Bug (Screenshot): „Ich“ rechts abgeschnitten. Ursache: `.me-grid` und ihre Spalten nutzten `1fr`/auto ohne `minmax(0, …)` → breitester Inhalt drückt über den Rand (gemessen +1 px bei 412 px, +27 px bei 130 % Schrift, +90 px bei 320 px). Fix: `minmax(0, 1fr)` + `min-width: 0`. Danach 0 px Überlauf auf allen 5 Seiten bei 320/100 %, 360/115 %, 412/100 %, 412/130 %.
 - Onboarding Schritt 5: Weg „Ich → Hilfe & Support“ als Pfad, Knopf „Zeig mir wo“ → springt zu „Ich“, Hilfe-Karte leuchtet, gelbe Sprechblase erklärt, Nav-„Ich“ hüpft; „Alles klar“ oder 12 s schließt. Überspringen zeigt einen Hinweis mit „Zeigen“.
+
+## §52 Kunden-Dashboard + Bestenliste
+- „Ich“: klebende Schnellnavigation (Karte · Wallet · Erfolge · Einkäufe · Hilfe), markiert beim Scrollen den aktuellen Bereich (auch im zweispaltigen Desktop-Layout), passt ohne Querscrollen bei 320/360/390 px.
+- Prämien-Kacheln: „noch X“ steht jetzt am Fortschrittsbalken statt umbrechend im Knopf (Knopf zeigt nur den Preis; Screenreader hört „noch X fehlen“).
+- Bestenliste: Liga als lesbarer Text mit kleinem Wappen unter dem Namen (das Krieger-Wappen allein las sich wie ein rotes X), Punktebalken je Zeile im Verhältnis zu Platz 1, „Hier wärst du“-Zeile (gestrichelt, eigener Platz mit den eigenen Punkten, Knopf „Rein“ → Namensfeld), solange man noch nicht an der Wand steht; danach die eigene Zeile mit Liga + Abstand zum nächsten Platz.
+- Geprüft: axe 0 auf „Ich“ und Wand (390/1440, auch nach dem Einstieg), 0 px Überlauf auf allen Seiten, Selbsttest 152/152, flow/biz/latechk/onb/axonb/axgate/ax2/ax3 grün.

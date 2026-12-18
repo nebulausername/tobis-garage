@@ -542,6 +542,7 @@ function renderMe() {
   const MON = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
   const ord = (o, i) => { const d = new Date(o.createdAt), th = o.lines.slice(0, 4).map((l) => { const p = prod(l.id) || base(l.id); return p ? `<span>${ART.product(p, { plain: true })}</span>` : ''; }).join(''), more = o.lines.length - 4;
     return `<li class="me-tl-i" style="--i:${i}"><span class="me-tl-d"><b>${d.getDate()}</b><small>${MON[d.getMonth()]}</small></span><span class="me-tl-m"><span class="me-tl-h"><b>${esc(o.code)}</b><b class="me-tl-s">${eur(o.totals.total)}</b></span>${o.lines.length ? `<span class="ord-th">${th}${more > 0 ? `<em>+${more}</em>` : ''}</span>` : '<span class="ord-amt">Betrag an der Theke</span>'}<span class="me-tl-r">${o.stamp ? `<span>${IC_STAMP}+1 Stempel</span>` : ''}<span>${capSVG('ic-cur')}+${kkPts(o)}</span></span></span></li>`; };
+  meJumpInit();
   $('#meBody').innerHTML = exPreviewHTML() + `
     <section class="me-now k-${now.k}" aria-labelledby="hNow"><i>${ICON[now.ic]}</i><span><small class="eb">Jetzt dran</small><b id="hNow">${esc(now.t)}</b><small>${esc(now.s)}</small></span><button type="button" class="btn btn-sm btn-y" ${now.a}>${esc(now.b)}${ICON.arrow}</button></section>
     <div class="me-grid">
@@ -549,7 +550,7 @@ function renderMe() {
         <section class="card me-wallet" id="meWallet" aria-labelledby="hWal" tabindex="-1"><h2 id="hWal">${ICON.gift}Wallet</h2>
           ${vch.map((v) => `<div class="mw-row mw-v"><span class="mw-ic">${ICON.gift}</span><span><b>Gratis-Snack · ${esc(v.id)}</b><small>bis ${eur(set.rewardMax)} · an der Theke zeigen</small></span><button type="button" class="btn btn-sm btn-y" data-rw-code>Code zeigen</button></div>`).join('')}
           <div id="kkBody"></div></section>
-        <section class="card me-prog" aria-labelledby="hProg"><h2 id="hProg">${ICON.medal}Fortschritt</h2>
+        <section class="card me-prog" id="meProg" aria-labelledby="hProg"><h2 id="hProg">${ICON.medal}Fortschritt</h2>
           <button type="button" class="me-tour1" data-go="challenges"><span class="me-td" aria-hidden="true">${T.map((x, i) => `<i class="${x.ok ? 'ok' : i === tc ? 'cur' : ''}"></i>`).join('')}</span><span><b>Turnierweg · ${esc(cur.n)}</b><small>${cur.secret ? 'Die Krieger-Kiste · Inhalt geheim' : cur.h + ' von ' + cur.z + ' · ' + esc(cur.s)}</small></span>${ICON.chevR}</button>
           <h3 class="me-h3">Vitrine <span>${bdg.length}/${nB}</span></h3>
           <div class="vit${S.ui.vitAll ? ' all' : ''}" id="vitG">${vord.map((k, i) => { const [e, n] = WK_BADGES[k], on = bdg.includes(k); return `<button type="button" class="vit-b ${on ? 'on' : 'off'}" style="--i:${i % 6}" data-vit="${k}" aria-label="${esc(n)} – ${on ? 'erhalten' : 'noch nicht erhalten, so bekommst du es'}"><i aria-hidden="true">${e}${on ? '' : `<span class="vit-lock">${ICON.lock}</span>`}</i><small>${esc(n)}</small></button>`; }).join('')}</div>
@@ -557,9 +558,9 @@ function renderMe() {
           <p class="vit-lk">${lock ? `Noch ${lock} offen – tipp ein Abzeichen an, um zu sehen, wie du es bekommst.` : 'Alle Abzeichen gesammelt!'}</p></section>
       </div>
       <div style="display:grid;gap:14px;align-content:start">
-        <section class="card me-ord" aria-labelledby="hOrd"><h2 id="hOrd">${ICON.receipt}Deine Einkäufe <span>${mine.length}</span></h2>${mine.length ? `<ol class="me-tl">${mine.slice(0, 3).map(ord).join('')}</ol>${mine.length > 3 ? `<details class="me-more"><summary>Ältere Einkäufe (${Math.min(mine.length, 12) - 3})${ICON.chevD}</summary><ol class="me-tl">${mine.slice(3, 12).map(ord).join('')}</ol></details>` : ''}` : '<div class="emp">Noch keine Einkäufe. Zeig deine Club-Karte beim nächsten Einkauf an der Theke.</div>'}</section>
+        <section class="card me-ord" id="meOrd" aria-labelledby="hOrd"><h2 id="hOrd">${ICON.receipt}Deine Einkäufe <span>${mine.length}</span></h2>${mine.length ? `<ol class="me-tl">${mine.slice(0, 3).map(ord).join('')}</ol>${mine.length > 3 ? `<details class="me-more"><summary>Ältere Einkäufe (${Math.min(mine.length, 12) - 3})${ICON.chevD}</summary><ol class="me-tl">${mine.slice(3, 12).map(ord).join('')}</ol></details>` : ''}` : '<div class="emp">Noch keine Einkäufe. Zeig deine Club-Karte beim nächsten Einkauf an der Theke.</div>'}</section>
         <section class="card me-ib" aria-labelledby="hIb"><div class="me-ibh"><h2 id="hIb">Benachrichtigungen</h2><button type="button" class="me-iball" data-ib-open>Alle ansehen</button></div><div id="meIb"></div></section>
-        <section class="card me-sup" aria-labelledby="hSup"><div class="me-supg" aria-hidden="true"></div>
+        <section class="card me-sup" id="meSup" aria-labelledby="hSup"><div class="me-supg" aria-hidden="true"></div>
           <span class="me-supk">Hilfe &amp; Support</span><h2 id="hSup">Fragen? Wir helfen dir.</h2>
           <p>Die meisten Antworten findest du sofort in der FAQ. Klappt etwas nicht, kontaktier uns – per E-Mail oder direkt an der Theke.</p>
           <div class="me-supq">${[['stempel', 'Wie bekomme ich Stempel?'], ['gutschein', 'Wo ist mein Gratis-Snack?'], ['fair', 'Was kostet eine Challenge?']].map(([k, t]) => `<button type="button" class="me-supc" data-faq="${k}">${t}</button>`).join('')}</div>
@@ -593,3 +594,19 @@ function renderMe() {
   renderMeTop(); renderKK(); renderMeInbox();
 }
 
+
+/* §52: Schnellnavigation im Kunden-Dashboard – markiert beim Scrollen den Bereich, in dem man gerade ist */
+function meJumpInit() {
+  const pg = $('#pg-profil'), nav = $('#meJump'); if (!pg || !nav || nav.dataset.on) return; nav.dataset.on = '1';
+  const bs = $$('[data-me-to]', nav); let rq = 0, curK = '', lockK = '', lockT = 0;
+  const spy = () => { rq = 0; const lim = nav.getBoundingClientRect().bottom + 24; let k = bs[0].dataset.meTo;
+    /* der Bereich, dessen Oberkante am nächsten unter der Leiste liegt – stimmt auch im zweispaltigen Desktop-Layout */
+    let best = -1e9; bs.forEach((b) => { const t = $('#' + b.dataset.meTo); const y = t ? t.getBoundingClientRect().top : 1e9; if (y <= lim && y > best) { best = y; k = b.dataset.meTo; } });
+    if (pg.scrollTop + pg.clientHeight >= pg.scrollHeight - 4) k = bs[bs.length - 1].dataset.meTo;
+    if (performance.now() < lockT) k = lockK;
+    if (k === curK) return; curK = k;
+    bs.forEach((b) => { const on = b.dataset.meTo === k; b.toggleAttribute('aria-current', on); if (on && nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: b.offsetLeft - 12, behavior: RM() ? 'auto' : 'smooth' }); }); };
+  /* nach einem Tipp bleibt der gewählte Bereich markiert, bis das sanfte Scrollen fertig ist */
+  nav.addEventListener('click', (e) => { const b = e.target.closest('[data-me-to]'); if (b) { lockK = b.dataset.meTo; lockT = performance.now() + 1200; spy(); } });
+  pg.addEventListener('scroll', () => { if (!rq) rq = requestAnimationFrame(spy); }, { passive: true });
+}

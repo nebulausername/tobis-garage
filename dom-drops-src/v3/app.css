@@ -2548,3 +2548,35 @@ html.gated #app { content-visibility: hidden; }
 .btn, .hs-tx b, .pc b, .mrow2 b { letter-spacing: -.004em; }
 /* §47: „Wisch mich“ rückte mit −10 px unter den Untertitel – jetzt mit Luft */
 @media (max-width: 899px) { .home > .swipe-me { margin-top: 14px; } }
+
+/* §52: Kunden-Dashboard – Schnellnavigation */
+.me-jump { position: sticky; top: 6px; z-index: 6; display: flex; gap: 4px; margin: 0 0 12px; padding: 4px; overflow-x: auto; scrollbar-width: none; border-radius: var(--r-pill); background: rgba(255, 255, 255, .86); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); border: 1px solid var(--line); box-shadow: 0 10px 24px -18px rgba(34, 14, 24, .45); }
+.me-jump::-webkit-scrollbar { display: none; }
+.me-jump button { flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 40px; padding: 0 11px; border-radius: var(--r-pill); font-size: .78rem; font-weight: 800; color: var(--muted); white-space: nowrap; transition: background var(--d-btn) var(--ease), color var(--d-btn) var(--ease); }
+.me-jump button svg { width: 16px; height: 16px; }
+.me-jump button[aria-current] { background: var(--ink); color: var(--cream); }
+.me-jump button:focus-visible { outline: 2px solid var(--cherry); outline-offset: 1px; }
+@media (max-width: 460px) { .me-jump button { padding: 0 6px; } .me-jump button svg { display: none; } }
+@media (max-width: 340px) { .me-jump button { font-size: .7rem; padding: 0 4px; } }
+#meCardZ, #meWallet, #meProg, #meOrd, #meSup { scroll-margin-top: 66px; }
+/* Prämien-Kacheln: „noch X“ am Balken statt umbrechend im Knopf */
+.kk-rbw { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+.kk-rbw small { font-size: .72rem; font-weight: 800; color: var(--muted); white-space: nowrap; }
+.kk-r.ok .kk-rbw small { color: var(--c-ok-t); }
+.kk-r .btn { white-space: nowrap; }
+/* §52: Bestenliste – Liga lesbar, Punktebalken, „Hier wärst du“ */
+.wk-list li { position: relative; overflow: hidden; grid-template-columns: 26px 34px minmax(0, 1fr) 30px auto; }
+.wk-list li::after { content: ""; position: absolute; left: 0; bottom: 0; height: 3px; width: var(--w, 0%); border-radius: 0 3px 3px 0; background: linear-gradient(90deg, rgba(255, 220, 69, .15), rgba(255, 220, 69, .7)); transform-origin: left; animation: wkBar 900ms var(--ease-x) both; animation-delay: calc(var(--i, 0) * 35ms + 200ms); }
+@keyframes wkBar { from { transform: scaleX(0); } }
+.wk-who { display: grid; min-width: 0; }
+.wk-who b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wk-lgt { display: inline-flex; align-items: center; gap: 4px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: .68rem; font-weight: 800; letter-spacing: .02em; color: color-mix(in srgb, var(--lc) 55%, var(--cream)); }
+.wk-lgt .wk-emb { width: 14px; height: 14px; flex: none; }
+.wk-gp { color: var(--yellow); }
+.wk-list li.wk-ghost { grid-template-columns: 26px 34px minmax(0, 1fr) auto auto; background: rgba(255, 220, 69, .07); outline: 1.5px dashed rgba(255, 220, 69, .6); outline-offset: -1.5px; }
+.wk-ghost .wk-who small { font-size: .68rem; font-weight: 700; opacity: .75; }
+.wk-ghost .btn { min-height: 34px; padding: 0 12px; font-size: .76rem; }
+.wk-ghost .kk-rk, .wk-ghost .kk-lp { color: var(--yellow); }
+@media (max-width: 380px) { .wk-list li { grid-template-columns: 24px 32px minmax(0, 1fr) 26px auto; } .wk-list li.wk-ghost { grid-template-columns: 24px 32px minmax(0, 1fr) auto auto; } }
+@media (prefers-reduced-motion: reduce) { .wk-list li::after { animation: none; } }
+html.rm .wk-list li::after { animation: none; }

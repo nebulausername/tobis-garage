@@ -248,9 +248,16 @@ function renderWand() {
     const rows = tab === 'saison' ? all : wkBoard(tab), top3 = rows.slice(0, 3);
     const pod = `<div class="kk-pod wk-pod">${[top3[1], top3[0], top3[2]].map((r, i) => r ? `<div class="kk-p p${[2, 1, 3][i]}${r.me ? ' me' : ''}">${[2, 1, 3][i] === 1 ? `<span class="kk-crown">${ICON.crown}</span>` : ''}${wkAv(r, 'av-md')}<b>${esc(r.n)}${r.me ? ' (du)' : ''}</b>${wkEmblem(wkLi(r.lg), 'wk-pe')}<span class="kk-step"><span>${[2, 1, 3][i]}</span><small>${num(r.p)}</small></span></div>` : '').join('')}</div>`;
     const strip = tab === 'neu' && rows.length ? `<div class="wk-new" data-noswipe>${rows.map((r, i) => `<span class="wk-nw" style="--i:${Math.min(i, 9)}">${wkAv(r, 'av-md')}<b>${esc(r.n)}</b></span>`).join('')}</div>` : '';
-    const li = (r, i) => `<li class="${r.me ? 'me' : ''}" style="--i:${Math.min(i, 12)}"${r.me ? ' aria-current="true"' : ''}><span class="kk-rk">${r.rank}</span>${wkAv(r)}<b>${esc(r.n)}${r.me ? ' <em>du</em>' : ''}${r.me && ab && tab === 'saison' ? `<small>+${ab.p - r.p + 1} bis #${ab.rank}</small>` : ''}</b>${wkLgPill(r.lg)}${tab === 'saison' ? wkMv(r.mv) : '<span class="wk-mv"></span>'}<span class="kk-lp">${num(r.p)}</span></li>`;
+    /* §52: Liga als lesbarer Text unter dem Namen (das Wappen allein las sich wie ein rotes X), Balken = Punkte im Verhältnis zu Platz 1 */
+    const top = Math.max(1, rows.length ? rows[0].p : 1);
+    const li = (r, i) => `<li class="${r.me ? 'me' : ''}" style="--i:${Math.min(i, 12)};--w:${clamp(r.p / top * 100, 3, 100).toFixed(0)}%"${r.me ? ' aria-current="true"' : ''}><span class="kk-rk">${r.rank}</span>${wkAv(r)}<span class="wk-who"><b>${esc(r.n)}${r.me ? ' <em>du</em>' : ''}</b><small class="wk-lgt" style="--lc:${r.lg[3]}">${wkEmblem(wkLi(r.lg))}${r.lg[1]}${r.me && ab && tab === 'saison' ? ` · <span class="wk-gp">+${ab.p - r.p + 1} bis #${ab.rank}</span>` : ''}</small></span>${tab === 'saison' ? wkMv(r.mv) : '<span class="wk-mv"></span>'}<span class="kk-lp">${num(r.p)}</span></li>`;
+    /* Noch nicht an der Wand: gestrichelte Zeile zeigt, wo man mit den eigenen Punkten stünde */
+    const myP = wkRuhm(), gRank = rows.filter((r) => r.p > myP).length + 1;
+    const ghost = !me0 && tab === 'saison' && gRank > 3 ? `<li class="wk-ghost" style="--i:0;--w:${clamp(myP / top * 100, 3, 100).toFixed(0)}%"><span class="kk-rk">${gRank}</span>${avHTML('av-sm')}<span class="wk-who"><b>Hier wärst du</b><small>Krieger-Namen wählen und einsteigen</small></span><button type="button" class="btn btn-sm btn-y" data-wkghost>Rein</button><span class="kk-lp">${num(myP)}</span></li>` : '';
     const rest = rows.slice(3), z1 = rest.filter((r) => r.rank <= 10), z2 = rest.filter((r) => r.rank > 10);
-    const list = `${z1.length ? `<p class="wk-zone">Top 10</p><ol class="kk-list wk-list" start="4">${z1.map(li).join('')}</ol>` : ''}${z2.length ? `<p class="wk-zone z2">Verfolger · ab Platz 11</p><ol class="kk-list wk-list" start="11">${z2.map((r, i) => li(r, i + z1.length)).join('')}</ol>` : ''}`;
+    const withG = (arr, off) => arr.map((r, i) => (ghost && r.rank === gRank ? ghost : '') + li(r, i + off)).join('');
+    const tail = ghost && gRank > (rows.length ? rows[rows.length - 1].rank : 0) ? ghost : '';
+    const list = `${z1.length ? `<p class="wk-zone">Top 10</p><ol class="kk-list wk-list" start="4">${withG(z1, 0)}${z2.length ? '' : tail}</ol>` : ''}${z2.length ? `<p class="wk-zone z2">Verfolger · ab Platz 11</p><ol class="kk-list wk-list" start="11">${withG(z2, z1.length)}${tail}</ol>` : ''}`;
     const out = me0 ? `<p class="kk-note wk-out">Du bist mit Spitznamen „${esc(kkMeName())}“ dabei. <button type="button" class="link" data-kkout>Austreten</button></p>` : '';
     body = `<div class="kk-top">${rows.length ? strip + pod + list : '<p class="kk-note">Noch niemand in dieser Ansicht.</p>'}<p class="kk-note wk-demo">Demodaten · nur Spitznamen${tab === 'saison' ? ' · ▲▼ = Plätze seit gestern' : ''}</p>${out}</div>`;
   }
@@ -366,6 +373,7 @@ function wkClick(e) {
   if ((b = c('[data-howgo]'))) { openHow(b.dataset.howgo); return true; }
   if ((b = c('[data-howto]'))) { if (HowX) HowX.to(b.dataset.howto); return true; }
   if ((b = c('[data-quiz]'))) { if (HowX) HowX.quiz(b); return true; }
+  if ((b = c('[data-wkghost]'))) { const pg = Pager.page(2); pg.scrollTo({ top: 0, behavior: RM() ? 'auto' : 'smooth' }); setTimeout(() => { const n = $('#kkNick'); if (n) n.focus({ preventScroll: true }); }, RM() ? 0 : 450); return true; }
   if ((b = c('[data-wkname]'))) { S.wk.ren = b.dataset.wkname !== 'x'; renderWand(); const t = S.wk.ren ? $('#kkNick') : $('[data-wkname]'); if (t) t.focus(); return true; }
   if ((b = c('[data-wknick]')) || (b = c('[data-wkdice]'))) {
     const i = $('#kkNick'), v = b.dataset.wknick || wkNames(1)[0]; if (!i || !v) return true;
