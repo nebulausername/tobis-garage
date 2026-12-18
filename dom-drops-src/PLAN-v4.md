@@ -1448,3 +1448,9 @@ Gefunden per Trace (4× CPU-Drosselung): Die App wurde hinter der geschlossenen 
 - Neue Karte direkt unter dem Hero: jede Woche (Mo–So) eine andere der 10 Challenges im Rampenlicht – Emoji im Glühfeld, Stufe/Alter, Name, Kurzbeschreibung, +Punkte bei Sieg, Rekord + Halter, Status (Bereit / Noch gesperrt / Besiegt / Revanche), „Noch X Tage“, Fair-Play-Satz.
 - „Antreten“ springt zu Challenges und öffnet die Challenge (gesperrt: direkt die Erklärung, wie man sie freischaltet). „Alle 10“ → Challenges-Seite.
 - Geprüft: axe 0 auf der Karte (360/390/1440), Seiten ohne Überlauf, Klick öffnet „Sauer-Hölle“ auf #challenges; Selbsttest-Reihenfolge der Startkarten angepasst.
+
+## §55 Pitch-Seite für den Chef (`/pitch`)
+- Eigenständige Seite `pitch.html` (Quelle `dom-drops-src/pitch/pitch.src.html`, Build `node dom-drops-src/pitch/build-pitch.mjs` → übernimmt die Schriften aus `index.html`, kopiert Screens nach `/pitch-img/`).
+- Inhalt: Hero + Live-Demo-Link (`/?demo`), Probleme, 6 Funktionen, Screenshot-Karussell, 6 Gründe, Rechner mit Reglern (ausdrücklich Rechenbeispiel, keine Prognose; Hosting/Personal nicht eingerechnet), „Ehrlich gesagt“ (läuft schon / fehlt vor Start), 4-Wochen-Testlauf, Spickzettel mit Einwänden.
+- Keine Vapes, keine erfundenen Adressen/Öffnungszeiten; Fußzeile „Demo-Prototyp · Beispieldaten · kein offizieller Auftritt“.
+- Geprüft (CSP-Server): 390 / 1440 px ohne Überlauf, Schriften geladen, keine Konsolen-/CSP-Fehler, axe 0 Verstöße, Rechner 300 Mitglieder → 825 €/Monat.
