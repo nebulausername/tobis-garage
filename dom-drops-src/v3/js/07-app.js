@@ -168,6 +168,9 @@ function wireClicks() {
     if ((b = c('[data-mdel]'))) { S.mixes.splice(int(b.dataset.mdel), 1); commit('mixes'); renderSaved(); renderMeK(); return; }
     /* Club & Profil */
     if (c('[data-rw-open]')) { Reward.openPicker(); return; }
+    if (c('[data-rw-code]')) { Reward.showCode(); return; }
+    if ((b = c('[data-vit]'))) { wkBadgeInfo(b.dataset.vit); return; }
+    if ((b = c('[data-vit-all]'))) { S.ui.vitAll = !S.ui.vitAll; const g = $('#vitG'); if (g) g.classList.toggle('all', S.ui.vitAll); b.setAttribute('aria-expanded', String(S.ui.vitAll)); $('span', b).textContent = S.ui.vitAll ? 'Weniger zeigen' : 'Alle ' + Object.keys(WK_BADGES).length + ' Abzeichen ansehen'; if (S.ui.vitAll) { const n = $('#vitG .vit-b:nth-child(7)'); if (n) n.focus({ preventScroll: true }); } return; }
     if ((b = c('[data-hcat]'))) { F.q = ''; F.cat = b.dataset.hcat; renderCats(); gridSig = ''; renderGrid(true); Pager.go(1); return; }
     if ((b = c('[data-vote]'))) { S.votes[POLL.id] = S.votes[POLL.id] === b.dataset.vote ? undefined : b.dataset.vote; commit('vote'); renderVote(); const n = $(`[data-vote="${b.dataset.vote}"]`); if (n) n.focus({ preventScroll: true }); return; }
     if ((b = c('[data-rail]'))) { const r = b.closest('.hm-sec').querySelector('.hm-rail'); if (r) r.scrollBy({ left: +b.dataset.rail * Math.max(160, r.clientWidth * .8), behavior: RM() ? 'auto' : 'smooth' }); return; }
@@ -176,6 +179,9 @@ function wireClicks() {
     if (c('[data-cscan]')) { if (!user()) { toast('Erst die Club-Karte holen – kostenlos anmelden.', 'info'); openAuth('login', () => CScan.open()); return; } CScan.open(); return; }
     if (c('[data-open-loc]')) { renderLoc(); openDlg($('#dlgLoc')); return; }
     if ((b = c('[data-uset]'))) { const k = b.dataset.uset; S.ui[k] = !S.ui[k]; save(); b.setAttribute('aria-checked', String(S.ui[k])); if (k === 'rm') document.documentElement.classList.toggle('rm', S.ui.rm); if (k === 'haptic' && S.ui.haptic && navigator.vibrate) navigator.vibrate(12); return; }
+    if (c('#btnBell')) { openInbox(); return; }
+    if (c('[data-ib-how]')) { closeDlg($('#dlgInbox')); openHow(); return; }
+    if ((b = c('[data-ib-go]'))) { closeDlg($('#dlgInbox')); Pager.go(+b.dataset.ibGo); return; }
     if (c('#hdrAv')) { if (user()) { $$('dialog[open]').forEach((d) => closeDlg(d)); Pager.go(4); } else openAuth('login', () => Pager.go(4)); return; }
     if (c('[data-av-edit]')) { renderAvSheet(); openDlg($('#dlgAv')); return; }
     if ((b = c('[data-avp]'))) { const i = +b.dataset.avp; setAv(i < 0 ? null : { t: 'p', i }); return; }
@@ -575,7 +581,7 @@ function selfTest() {
 function init() {
   document.documentElement.classList.toggle('rm', !!S.ui.rm);
   icons();
-  $('#logoMark').innerHTML = wordmark(); renderHdrAv(); kkCheck(true); renderKKNav();
+  $('#logoMark').innerHTML = wordmark(); renderHdrAv(); renderBell(); kkCheck(true); renderKKNav();
   /* Statuszeile (Öffnungszeit) regelmäßig nachführen */
   setInterval(renderHeroLive, 30000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) renderHeroLive(); });
@@ -616,6 +622,6 @@ function init() {
   setTimeout(() => Reward.checkDue(), 1800);
   if (!Store.ok()) setTimeout(() => toast('Speicher nicht verfügbar – die Demo läuft nur in diesem Tab.', 'info'), 900);
   save();
-  window.DD = { dayReport, reportCSV, ai: { forecast, backtest, parseCmd, churnScore, churnOf, anomaly, revenueCheck, matchProd }, get S() { return S; }, price, products, prod, avail, lowList, bookBuy, redeemVoucher, wk: { ruhm: wkRuhm, liga: wkLiga, stats: wkStats, board: wkBoard, request: wkRequest, result: wkResult, CH: WK_CH, SOON: WK_SOON }, go: (i, o) => Pager.go(i, o), page: () => Pager.cur(), pos: () => Pager.pos(), busy: () => Pager.busy(), selfTest, kpis: (p, c) => kpis(range(p, c)), codeInfo: (c) => Biz.codeInfo(c), reset: resetDemo, scenario: runScenario, get biz() { if (!BizX) { loadBiz().catch(() => {}); return undefined; } return Biz; }, loadBiz: () => loadBiz().then(() => true), version: VERSION, storage: () => Store.ok(), reward: Reward, quality: () => FX.tier(), rewardState, vouchers: () => S.vouchers.slice(), endDemo, lazyDirty: () => [...LZ.dirty], xmas: XMAS, kkBal: () => kkBal(), hero: { status: (d, s) => shopStatus(d, s), render: () => renderHeroLive(), more: () => { dirty(); renderHomeMore(); } } };
+  window.DD = { toast, dayReport, reportCSV, ai: { forecast, backtest, parseCmd, churnScore, churnOf, anomaly, revenueCheck, matchProd }, get S() { return S; }, price, products, prod, avail, lowList, bookBuy, redeemVoucher, wk: { ruhm: wkRuhm, liga: wkLiga, stats: wkStats, board: wkBoard, request: wkRequest, result: wkResult, CH: WK_CH, SOON: WK_SOON }, go: (i, o) => Pager.go(i, o), page: () => Pager.cur(), pos: () => Pager.pos(), busy: () => Pager.busy(), selfTest, kpis: (p, c) => kpis(range(p, c)), codeInfo: (c) => Biz.codeInfo(c), reset: resetDemo, scenario: runScenario, get biz() { if (!BizX) { loadBiz().catch(() => {}); return undefined; } return Biz; }, loadBiz: () => loadBiz().then(() => true), version: VERSION, storage: () => Store.ok(), reward: Reward, quality: () => FX.tier(), rewardState, vouchers: () => S.vouchers.slice(), endDemo, lazyDirty: () => [...LZ.dirty], xmas: XMAS, kkBal: () => kkBal(), hero: { status: (d, s) => shopStatus(d, s), render: () => renderHeroLive(), more: () => { dirty(); renderHomeMore(); } } };
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

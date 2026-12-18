@@ -213,7 +213,7 @@ function defaults() {
   return {
     v: VERSION, settings: set, prod: {}, custom: [], favs: ['melon-soda', 'peach-rings'],
     orders: seedBuys(), cust: NAMED.map((c) => Object.assign({ rewards: 0, log: [] }, c, { favs: c.favs.slice() })), cadj: {},
-    me: 'c-darius', mixes: [], searchHist: [], log: [], notifs: [{ id: 'n0', t: Date.now() - 21 * 60000, ic: 'receipt', txt: 'Einkauf an der Theke · EK-4831', sub: 'Max · +1 Stempel', read: false }],
+    me: 'c-darius', mixes: [], searchHist: [], log: [], notifs: [{ id: 'n0', t: Date.now() - 21 * 60000, ic: 'receipt', txt: 'Einkauf an der Theke · EK-4831', sub: 'Max · +1 Stempel', read: false }], inbox: [{ id: 'welcome', k: 'welcome', t: Date.now(), ic: 'gift', txt: 'Willkommen bei Sömmerda Drinks!', read: false }],
     seq: 5841, users: [], session: null, promos: [], votes: {}, pending: 0, demo: null, plog: {}, mute: {}, wb: {},
     vouchers: [{ id: 'RW-SEED-MIA', cust: 'c-mia', src: 'seed', at: Date.now() - 86400000 * 3, status: 'available', item: null, order: null, celebrated: true }],
     ui: { hintSeen: false, page: 0, rm: false, notify: true, haptic: false, adult: false }
@@ -233,7 +233,7 @@ function validate(s) {
   st.open = clamp(int(st.open, 720), 0, 1410); st.close = clamp(int(st.close, 1200), st.open + 30, 1439);
   ['prod', 'cadj', 'votes', 'ui', 'plog', 'mute', 'wb'].forEach((k) => { if (!o[k] || typeof o[k] !== 'object' || Array.isArray(o[k])) o[k] = d[k]; });
   o.ui = Object.assign({}, d.ui, o.ui);
-  ['custom', 'favs', 'orders', 'cust', 'mixes', 'searchHist', 'log', 'notifs', 'users', 'vouchers', 'promos'].forEach((k) => { if (!Array.isArray(o[k])) o[k] = d[k]; });
+  ['custom', 'favs', 'orders', 'cust', 'mixes', 'searchHist', 'log', 'notifs', 'inbox', 'users', 'vouchers', 'promos'].forEach((k) => { if (!Array.isArray(o[k])) o[k] = d[k]; });
   /* WK1-Migration: nur abgeschlossene Einkäufe bleiben; offene Abholungen aus alten Ständen entfallen (nie bezahlt) */
   o.orders = o.orders.filter((x) => x && x.id && Array.isArray(x.lines) && x.status === 'done' && x.totals);
   o.orders.forEach((x) => { ['pickup', 'msgs', 'here', 'snap', 'reward', 'voucher', 'noshow'].forEach((k) => delete x[k]); });

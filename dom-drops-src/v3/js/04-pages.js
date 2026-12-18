@@ -420,8 +420,9 @@ function renderClub() {
   $('#cprog').innerHTML = `<b>${left ? 'Noch ' + left + ' Stempel bis zu deinem Gratis-Snack.' : 'Dein Gratis-Snack ist bereit!'}</b><div class="dots" aria-hidden="true">${Array.from({ length: req }, (_, i) => `<i class="${i < m.stamps ? 'on' : ''}"></i>`).join('')}</div><span style="font-size:.78rem;opacity:.7">Stempel gibt’s an der Theke: Karte zeigen, ab ${eur(S.settings.stampMin)} Einkauf, höchstens einer pro Tag.</span>`;
   const rs = rewardState(), rw = $('#reward');
   rw.hidden = !rs.full;
-  if (rs.full) rw.innerHTML = `<div class="voucher vc-club"><div class="vc-l"><span class="vc-k">Sömmerda Drinks Reward · ${esc(rs.voucher.id)}</span><b>Gratis-Snack bereit</b><small>bis ${eur(S.settings.rewardMax)} · im Laden einlösen</small></div><div class="vc-r" aria-hidden="true">${SPARK4}<span>${req}/${req}</span></div></div>
-    ${rs.voucher.wish && prod(rs.voucher.wish) ? `<div class="rw-chosen"><span class="rw-chosen-art">${ART.product(prod(rs.voucher.wish), { plain: true })}</span><span><b>${esc(prod(rs.voucher.wish).name)}</b><small>dein Wunsch · Code an der Theke zeigen</small></span><button class="btn btn-sm btn-g-l" type="button" data-rw-open>Code</button></div>` : `<button class="btn btn-y btn-sm" type="button" data-rw-open>${ICON.gift}Snack aussuchen &amp; Code zeigen</button>`}`;
+  if (rs.full) rw.innerHTML = `<div class="rwt"><span class="rwt-eb">${SPARK4}Wartet auf dich</span><div class="rwt-v" id="rwWait"><span class="rwt-g" aria-hidden="true"></span><div class="voucher vc-club"><div class="vc-l"><span class="vc-k">Sömmerda Drinks Reward · ${esc(rs.voucher.id)}</span><b>Gratis-Snack bereit</b><small>bis ${eur(S.settings.rewardMax)} · im Laden einlösen</small></div><div class="vc-r" aria-hidden="true">${SPARK4}<span>${req}/${req}</span></div></div></div>
+    ${rs.voucher.wish && prod(rs.voucher.wish) ? `<div class="rw-chosen"><span class="rw-chosen-art">${ART.product(prod(rs.voucher.wish), { plain: true })}</span><span><b>${esc(prod(rs.voucher.wish).name)}</b><small>dein Wunsch · Code an der Theke zeigen</small></span></div>` : ''}
+    <div class="rwt-a"><button class="btn btn-y" type="button" data-rw-open>${ICON.gift}Jetzt einlösen</button><button class="btn btn-k" type="button" data-rw-code>${ICON.qr}Code zeigen</button></div></div>`;
   renderVote();
 }
 /* Stempel-Animation, sobald der Club sichtbar ist. Der Stempel, der die Karte füllt,
@@ -536,7 +537,7 @@ function renderMeTop() {
 }
 function renderMe() {
   const u = user(), mine = myOrders(), set = S.settings, now = meNow(), T = wkTurnier(), bdg = wkBadges(), vch = vouchersOf(S.me).filter((v) => v.status === 'available');
-  const nB = Object.keys(WK_BADGES).length, lock = nB - bdg.length, tc = T.findIndex((x) => !x.ok), cur = T[tc < 0 ? 2 : tc];
+  const nB = Object.keys(WK_BADGES).length, lock = nB - bdg.length, vord = [...bdg, ...Object.keys(WK_BADGES).filter((k) => !bdg.includes(k))], tc = T.findIndex((x) => !x.ok), cur = T[tc < 0 ? 2 : tc];
   const MON = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
   const ord = (o, i) => { const d = new Date(o.createdAt), th = o.lines.slice(0, 4).map((l) => { const p = prod(l.id) || base(l.id); return p ? `<span>${ART.product(p, { plain: true })}</span>` : ''; }).join(''), more = o.lines.length - 4;
     return `<li class="me-tl-i" style="--i:${i}"><span class="me-tl-d"><b>${d.getDate()}</b><small>${MON[d.getMonth()]}</small></span><span class="me-tl-m"><span class="me-tl-h"><b>${esc(o.code)}</b><b class="me-tl-s">${eur(o.totals.total)}</b></span>${o.lines.length ? `<span class="ord-th">${th}${more > 0 ? `<em>+${more}</em>` : ''}</span>` : '<span class="ord-amt">Betrag an der Theke</span>'}<span class="me-tl-r">${o.stamp ? `<span>${IC_STAMP}+1 Stempel</span>` : ''}<span>${capSVG('ic-cur')}+${kkPts(o)}</span></span></span></li>`; };
@@ -545,13 +546,14 @@ function renderMe() {
     <div class="me-grid">
       <div style="display:grid;gap:14px;align-content:start">
         <section class="card me-wallet" id="meWallet" aria-labelledby="hWal" tabindex="-1"><h2 id="hWal">${ICON.gift}Wallet</h2>
-          ${vch.map((v) => `<div class="mw-row mw-v"><span class="mw-ic">${ICON.gift}</span><span><b>Gratis-Snack · ${esc(v.id)}</b><small>bis ${eur(set.rewardMax)} · an der Theke zeigen</small></span><button type="button" class="btn btn-sm btn-y" data-rw-open>Code</button></div>`).join('')}
+          ${vch.map((v) => `<div class="mw-row mw-v"><span class="mw-ic">${ICON.gift}</span><span><b>Gratis-Snack · ${esc(v.id)}</b><small>bis ${eur(set.rewardMax)} · an der Theke zeigen</small></span><button type="button" class="btn btn-sm btn-y" data-rw-code>Code zeigen</button></div>`).join('')}
           <div id="kkBody"></div></section>
         <section class="card me-prog" aria-labelledby="hProg"><h2 id="hProg">${ICON.medal}Fortschritt</h2>
           <button type="button" class="me-tour1" data-go="challenges"><span class="me-td" aria-hidden="true">${T.map((x, i) => `<i class="${x.ok ? 'ok' : i === tc ? 'cur' : ''}"></i>`).join('')}</span><span><b>Turnierweg · ${esc(cur.n)}</b><small>${cur.secret ? 'Die Krieger-Kiste · Inhalt geheim' : cur.h + ' von ' + cur.z + ' · ' + esc(cur.s)}</small></span>${ICON.chevR}</button>
           <h3 class="me-h3">Vitrine <span>${bdg.length}/${nB}</span></h3>
-          <div class="vit">${bdg.map((k, i) => { const [e, n] = WK_BADGES[k]; return `<span class="vit-b on" style="--i:${i}"><i aria-hidden="true">${e}</i><small>${esc(n)}</small></span>`; }).join('')}${bdg.length ? '' : '<p class="kk-note">Noch kein Abzeichen. Das erste gibt’s mit dem ersten Stempel.</p>'}</div>
-          ${lock ? `<p class="vit-lk"><span aria-hidden="true">${Array.from({ length: lock }, () => ICON.lock).join('')}</span>+${lock} geheime Abzeichen</p>` : ''}</section>
+          <div class="vit${S.ui.vitAll ? ' all' : ''}" id="vitG">${vord.map((k, i) => { const [e, n] = WK_BADGES[k], on = bdg.includes(k); return `<button type="button" class="vit-b ${on ? 'on' : 'off'}" style="--i:${i % 6}" data-vit="${k}" aria-label="${esc(n)} – ${on ? 'erhalten' : 'noch nicht erhalten, so bekommst du es'}"><i aria-hidden="true">${e}${on ? '' : `<span class="vit-lock">${ICON.lock}</span>`}</i><small>${esc(n)}</small></button>`; }).join('')}</div>
+          ${nB > 6 ? `<button type="button" class="vit-more" data-vit-all aria-expanded="${!!S.ui.vitAll}" aria-controls="vitG"><span>${S.ui.vitAll ? 'Weniger zeigen' : 'Alle ' + nB + ' Abzeichen ansehen'}</span>${ICON.chevR}</button>` : ''}
+          <p class="vit-lk">${lock ? `Noch ${lock} offen – tipp ein Abzeichen an, um zu sehen, wie du es bekommst.` : 'Alle Abzeichen gesammelt!'}</p></section>
       </div>
       <div style="display:grid;gap:14px;align-content:start">
         <section class="card me-ord" aria-labelledby="hOrd"><h2 id="hOrd">${ICON.receipt}Deine Einkäufe <span>${mine.length}</span></h2>${mine.length ? `<ol class="me-tl">${mine.slice(0, 3).map(ord).join('')}</ol>${mine.length > 3 ? `<details class="me-more"><summary>Ältere Einkäufe (${Math.min(mine.length, 12) - 3})${ICON.chevD}</summary><ol class="me-tl">${mine.slice(3, 12).map(ord).join('')}</ol></details>` : ''}` : '<div class="emp">Noch keine Einkäufe. Zeig deine Club-Karte beim nächsten Einkauf an der Theke.</div>'}</section>

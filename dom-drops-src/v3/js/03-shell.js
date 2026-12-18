@@ -3,14 +3,52 @@
    ========================================================================== */
 /* Einheitliches Toast-System · optionale Aktion (z. B. „Rückgängig“) */
 let tT = 0, tAct = null;
-function toast(msg, ic = 'check', action) {
+/* Belohnungen, Punkte und Erfolge bekommen die auffällige Glow-Meldung – normale Hinweise bleiben schlicht */
+const TOAST_HOT = new Set(['gift', 'trophy', 'flame', 'sparkle', 'star', 'crown', 'medal']);
+/* o.big: große Marke statt Icon (z. B. „#1“), o.kick: kleine Überzeile (z. B. „Aufgestiegen“), o.gold: Gold-Variante */
+function toast(msg, ic = 'check', action, o = {}) {
   const t = $('#toast'); if (!t) return;
-  t.innerHTML = (ICON[ic] || '') + '<span>' + esc(msg) + '</span>' + (action ? '<button type="button" class="t-act">' + esc(action.label) + '</button>' : '');
+  const hot = TOAST_HOT.has(ic) || !!o.big;
+  const badge = o.big ? '<span class="t-ic t-big" aria-hidden="true"><b>' + esc(o.big) + '</b></span>' : '<span class="t-ic" aria-hidden="true">' + (ICON[ic] || '') + '</span>';
+  t.innerHTML = (hot ? badge : (ICON[ic] || '')) + '<span class="t-tx">' + (o.kick ? '<small class="t-k">' + esc(o.kick) + '</small>' : '') + esc(msg) + '</span>' + (action ? '<button type="button" class="t-act">' + esc(action.label) + '</button>' : '');
+  t.classList.toggle('gold', !!o.gold);
   tAct = action ? action.fn : null;
   t.classList.toggle('has-act', !!action);
+  if (hot && !o.noInbox) inboxAdd(msg, ic, o);
+  if (hot) { t.dataset.ic = ic; if (t.classList.contains('hot')) { t.classList.remove('hot'); void t.offsetWidth; } t.classList.add('hot'); buzz(10); if (!RM()) setTimeout(() => sparks(t, 8), 180); } else { t.classList.remove('hot'); delete t.dataset.ic; }
   if (t.classList.contains('on') && !RM()) t.animate([{ transform: 'translate(-50%,0) scale(.96)' }, { transform: 'translate(-50%,0) scale(1)' }], { duration: 180, easing: 'cubic-bezier(.22,1,.36,1)' });
-  topToast(t); t.classList.add('on'); clearTimeout(tT); tT = setTimeout(hideToast, action ? 5200 : 2600);
+  topToast(t); t.classList.add('on'); clearTimeout(tT); tT = setTimeout(hideToast, action ? 5600 : o.big ? 4600 : hot ? 3800 : 2600);
 }
+/* Kunden-Postfach (Glocke oben): Willkommen + alle Glow-Meldungen zum Nachlesen. Demo · auf diesem Gerät */
+function inboxAdd(txt, ic, o = {}) {
+  if (!Array.isArray(S.inbox)) return; const h = S.inbox[0];
+  if (h && h.txt === txt && Date.now() - h.t < 60000) return;
+  S.inbox.unshift({ id: 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), t: Date.now(), ic, txt, big: o.big || '', kick: o.kick || '', read: false });
+  if (S.inbox.length > 60) S.inbox.length = 60;
+  save(); renderBell(true);
+}
+function renderBell(ring) {
+  const b = $('#btnBell'), n = $('#bellN'); if (!b || !n) return;
+  const un = (S.inbox || []).filter((x) => !x.read).length;
+  n.hidden = !un; n.textContent = un > 9 ? '9+' : String(un);
+  b.setAttribute('aria-label', 'Benachrichtigungen' + (un ? ', ' + un + ' neu' : ''));
+  b.classList.toggle('has', !!un);
+  if (ring && !RM()) { b.classList.remove('ring'); void b.offsetWidth; b.classList.add('ring'); }
+}
+function inboxAgo(t) { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'gerade eben' : m < 60 ? 'vor ' + m + ' Min.' : m < 1440 ? 'vor ' + Math.round(m / 60) + ' Std.' : 'vor ' + Math.round(m / 1440) + (Math.round(m / 1440) === 1 ? ' Tag' : ' Tagen'); }
+function renderInbox() {
+  const box = $('#ibBody'); if (!box) return; const L = S.inbox || [];
+  const welcome = (x) => `<li class="ib-w${x.read ? '' : ' new'}"><div class="ib-wg" aria-hidden="true"></div><span class="ib-wk">${x.read ? 'Willkommen' : 'Neu · Willkommen'}</span>
+    <h3>Willkommen bei Sömmerda Drinks${user() ? ', ' + esc(first(meName())) : ''}! 👋</h3>
+    <p>Schön, dass du da bist. Hier landen ab jetzt deine Stempel, Prämien, Punkte und Aufstiege – damit du nichts verpasst.</p>
+    <ul class="ib-steps"><li><b>1</b>Einkaufen ab ${eur(S.settings.stampMin)} = 1 Stempel</li><li><b>2</b>6 Stempel = Gratis-Snack</li><li><b>3</b>Challenges meistern, auf die Wand kommen</li></ul>
+    <div class="ib-wa"><button type="button" class="btn btn-y" data-ib-how>So funktioniert’s</button><button type="button" class="btn btn-k" data-ib-go="2">Zur Wand</button></div>
+    <small class="ib-t">${inboxAgo(x.t)}</small></li>`;
+  const item = (x) => `<li class="ib-i${x.read ? '' : ' new'}" data-ic="${esc(x.ic || '')}"><span class="ib-ic" aria-hidden="true">${x.big ? '<b>' + esc(x.big) + '</b>' : ICON[x.ic] || ICON.bell}</span>
+    <span class="ib-tx">${x.kick ? '<small class="ib-k">' + esc(x.kick) + '</small>' : ''}<span>${esc(x.txt)}</span><small class="ib-t">${x.read ? '' : '<em>Neu</em> · '}${inboxAgo(x.t)}</small></span></li>`;
+  box.innerHTML = (L.length ? `<ul class="ib-l">${L.map((x) => (x.k === 'welcome' ? welcome(x) : item(x))).join('')}</ul>` : '<p class="ib-empty">Noch keine Benachrichtigungen.</p>') + '<p class="ib-demo">Demo · auf diesem Gerät gespeichert</p>';
+}
+function openInbox() { renderInbox(); openDlg($('#dlgInbox')); (S.inbox || []).forEach((x) => (x.read = true)); save(); renderBell(); }
 /* Toast in der Top-Layer-Ebene halten – auch über offenen Sheets/Dialogen sichtbar und bedienbar */
 function topToast(t) {
   const ds = [...document.querySelectorAll('dialog[open]')].filter((d) => d.matches(':modal')), host = ds.length ? ds[ds.length - 1] : document.body;

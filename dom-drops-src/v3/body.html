@@ -10,6 +10,7 @@
       <button class="bagbtn" type="button" id="btnBag" aria-haspopup="dialog">
         <span class="bag-ic"><i data-i="heart"></i><span class="bag-n" id="bagN" aria-hidden="true" hidden>0</span></span><span class="bag-t" id="bagT"></span><span class="sr" id="bagS">Merkliste öffnen</span>
       </button>
+      <button class="hb hb-bell" type="button" id="btnBell" aria-haspopup="dialog" aria-label="Benachrichtigungen"><i data-i="bell"></i><span class="bell-n" id="bellN" aria-hidden="true" hidden></span></button>
       <button class="hb hb-av" type="button" id="hdrAv" aria-label="Anmelden oder Profil öffnen"></button>
     </div>
   </header>
@@ -136,6 +137,12 @@
   <div class="grab" data-grab aria-hidden="true"></div>
   <div class="sh-head" data-grab><h2 id="favTitle">Deine Merkliste</h2><button class="x" type="button" data-close aria-label="Schließen" data-i="x"></button></div>
   <div class="sh-body" id="favBody"></div><div class="sh-foot" id="favFoot"></div>
+</div></dialog>
+
+<dialog class="sheet ib" id="dlgInbox" aria-labelledby="ibTitle"><div class="sheet-in">
+  <div class="grab" data-grab aria-hidden="true"></div>
+  <div class="sh-head" data-grab><h2 id="ibTitle">Benachrichtigungen</h2><button class="x" type="button" data-close aria-label="Schließen" data-i="x"></button></div>
+  <div class="sh-body" id="ibBody"></div>
 </div></dialog>
 
 <!-- Filter -->

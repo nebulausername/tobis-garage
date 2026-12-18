@@ -1324,3 +1324,11 @@ Lighthouse mobil, 7 abwechselnde Läufe, Median:
   |---|---|---|---|
   | Grundlinie | 74 | 4502 ms | 417 ms |
   | Aktuell | 71 | 4576 ms | 498 ms |
+
+## §45 Kunden-Dashboard: Prämien-Flug, Vitrine, Glow-Meldungen, Glocke
+
+- **Prämie bei 6 Stempeln:** Feier mit „Jetzt einlösen“ oder „Code später eingeben“. „Später“ lässt den Gutschein im Bogen mit Glow zur Warte-Stelle unter der Stempelkarte fliegen (`#rwWait`). Dort stehen „Jetzt einlösen“ und „Code zeigen“ (großer QR + Code).
+- **Vitrine:** Zuerst 6 Abzeichen (verdiente vorn), „Alle ansehen“ klappt den Rest auf. Ein Tipp auf ein gesperrtes Abzeichen sagt, was dafür nötig ist (mit Fortschritt und Sprung zur Challenge/zum Quiz).
+- **Glow-Meldungen:** Belohnung, Punkte und Aufstieg zeigen eine große Karte oben am Bildschirm mit Verlaufsrand, pulsierendem Schein, Icon-Pop und Glanz. „Aufgestiegen“ zeigt groß den Platz (#1 … #n), Platz 1–3 in Gold mit Dreh. Schlichte Hinweise bleiben klein. Bei reduzierter Bewegung gibt es keine Animation.
+- **Glocke oben neben dem Profil:** Postfach mit Willkommens-Karte für alle (die 3 Schritte, „So funktioniert’s“, „Zur Wand“). Jede Glow-Meldung landet dort zum Nachlesen. Zähler und Klingel-Animation zeigen neue Meldungen. Demo · auf diesem Gerät.
+- **Gemessen:** selfTest 152/152; Flows err/flow/biz/early/mix/latechk/chf/v2s/v4t/deal2/rw ohne Fehler; axe 0 Verstöße (ax2–ax8, Postfach 390/1440); kein horizontaler Überlauf im Kopf bei 360/390/1440 px.
