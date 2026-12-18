@@ -118,7 +118,7 @@ const Gate = (() => {
       lock(true);
       /* wie im Video: frisch von Google zurück → erst „verbunden“ zeigen, dann schwappt die Welle zur Nummer */
       if (!d.open && mode === 'reg' && !RM()) { googleOk(); applyMode('login'); openDlg(d); Liq.start(); setTimeout(() => { if ($('#authShell').dataset.mode === 'login' && d.dataset.lock) { setMode('reg'); prog('reg'); } }, 900); }
-      else if (!d.open) { applyMode(mode); openDlg(d); Liq.start(); }
+      else if (!d.open) { applyMode(mode); openDlg(d); Liq.start(); headFocus(mode); }
       else if ($('#authShell').dataset.mode !== mode) setMode(mode);
       if (mode === 'reg') phase(phone && resendAt ? 'code' : 'num');
       prog(mode);
@@ -128,6 +128,8 @@ const Gate = (() => {
     const run = () => { if (lateReady()) go(); else { lateCss(); lateLoad().then(go, go); } };
     (window.__splAfter || ((f) => f()))(run);
   }
+  function headFocus(mode) { const h = $(mode === 'reg' ? '#authTitleReg' : '#authTitle'); if (!h || (mode === 'reg' && fineTel())) return; h.tabIndex = -1; h.focus({ preventScroll: true }); }
+  const fineTel = () => matchMedia('(pointer: fine)').matches;
   function googleOk() { const b = $('#gtGoogle'); b.classList.add('ok'); b.setAttribute('aria-disabled', 'true'); $('span', b).textContent = 'Google verbunden'; errL().textContent = ''; }
   function googleReset() { const b = $('#gtGoogle'); b.classList.remove('ok'); b.removeAttribute('aria-disabled'); b.removeAttribute('aria-busy'); $('span', b).textContent = 'Mit Google fortfahren'; }
   function prog(mode) { $$('#dlgAuth .gt-prog').forEach((ol) => { const L = ol.children; L[0].className = mode === 'reg' ? 'done' : 'on'; L[1].className = mode === 'reg' ? 'on' : ''; }); }
@@ -267,6 +269,7 @@ const Gate = (() => {
     $('.gt-perk-cap', d).innerHTML = capSVG();
     /* gesperrt: Esc und Klick daneben schließen nicht; falls der Browser trotzdem schließt → wieder öffnen */
     d.addEventListener('cancel', (e) => { if (d.dataset.lock) { e.preventDefault(); e.stopImmediatePropagation(); } });
+    addEventListener('pageshow', (e) => { if (e.persisted && !$('#gtGoogle').classList.contains('ok')) googleReset(); });
     d.addEventListener('close', () => { if (d.dataset.lock && !bizOn()) setTimeout(() => { if (!d.open && d.dataset.lock) { openDlg(d); Liq.start(); } }, 0); });
     d.addEventListener('click', (e) => {
       if (e.target.closest('#gtGoogle')) {
@@ -285,8 +288,14 @@ const Gate = (() => {
     d.addEventListener('input', (e) => {
       const t = e.target;
       if (t.id === 'gtOtp') { const v = t.value.replace(/\D/g, '').slice(0, 6); if (v !== t.value) t.value = v; errR().textContent = ''; paintOtp(); if (v.length === 6) verify(); else buzz(6); }
-      else if (t.id === 'gtTel') { t.removeAttribute('aria-invalid'); if (!t.value.startsWith('+') && !t.value.startsWith('00')) { const pos = t.selectionStart === t.value.length; const dgt = t.value.replace(/\D/g, ''); const f = dgt.replace(/^(0?1\d{2})(\d{0,4})(\d*)$/, (a, x, y, z) => [x, y, z].filter(Boolean).join(' ')); if (pos && f !== t.value) t.value = f; } }
+      else if (t.id === 'gtTel') { t.removeAttribute('aria-invalid'); errR().textContent = '';
+        const m = t.value.replace(/[^\d+]/g, '').replace(/^00/, '+').match(/^\+(49|43|41|48|90|31)(\d{4,})$/);
+        if (m) { $('#gtCc').value = m[1]; t.value = (m[1] === '48' ? '' : '0') + m[2]; }
+        if (!t.value.startsWith('+') && !t.value.startsWith('00')) { const pos = t.selectionStart === t.value.length; const dgt = t.value.replace(/\D/g, ''); const f = dgt.replace(/^(0?1\d{2})(\d{0,4})(\d*)$/, (a, x, y, z) => [x, y, z].filter(Boolean).join(' ')); if (pos && f !== t.value) t.value = f; } }
     });
+    const telOk = () => { const w = $('#dlgAuth .gt-tel'); if (w) w.classList.toggle('ok', !!telE164($('#gtCc').value, $('#gtTel').value)); };
+    d.addEventListener('input', (e) => { if (e.target.id === 'gtTel') telOk(); });
+    d.addEventListener('change', (e) => { if (e.target.id === 'gtCc') { telOk(); $('#gtTel').focus(); } });
     d.addEventListener('focusin', (e) => { if (e.target.id === 'gtOtp') paintOtp(); });
     d.addEventListener('focusout', (e) => { if (e.target.id === 'gtOtp') setTimeout(paintOtp, 0); });
     const bz = $('#dlgBiz'); if (bz) bz.addEventListener('close', () => setTimeout(() => { if (location.hash !== '#admin' && !isDemo() && !(user() && user().sb && okGet())) check(false); }, 300));

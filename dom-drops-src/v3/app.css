@@ -2141,3 +2141,19 @@ html.gate-on #app *, html.gate-on #app *::before, html.gate-on #app *::after { a
   .bagbtn.has { padding: 0 10px; }
   .logo svg { height: 27px; }
 }
+
+/* Tür · Feinschliff: gültige Nummer bekommt einen Haken, Überschrift als Fokusanker ohne Ring */
+#dlgAuth .auth-h:focus { outline: none; }
+#dlgAuth .gt-tel .fl { position: relative; }
+#dlgAuth .gt-tel .fl::after { content: ''; position: absolute; right: 14px; top: 50%; width: 24px; height: 24px; margin-top: -12px; border-radius: 50%; background: var(--mint-d) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center / 16px no-repeat; transform: scale(0) rotate(-40deg); transition: transform 320ms var(--ease-x); pointer-events: none; }
+#dlgAuth .gt-tel.ok .fl::after { transform: none; }
+#dlgAuth .gt-tel.ok #gtTel { padding-right: 46px; }
+@media (prefers-reduced-motion: reduce) { #dlgAuth .gt-tel .fl::after { transition: none; } }
+@media (max-width: 379px) {
+  #dlgAuth .gt-tel { grid-template-columns: 92px minmax(0, 1fr); gap: 8px; }
+  #dlgAuth .gt-cc select { padding: 0 .45rem; font-size: .95rem; }
+  #dlgAuth #gtTel { font-size: 1rem; letter-spacing: 0; padding-left: .75rem; }
+  #dlgAuth .gt-tel.ok #gtTel { padding-right: 38px; }
+  #dlgAuth .gt-tel .fl::after { right: 10px; }
+  #dlgAuth .gt-tel .fl label { left: .75rem; }
+}

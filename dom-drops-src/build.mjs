@@ -156,6 +156,7 @@ const html = `<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://ausqirgaghwsnupfoeuv.supabase.co" crossorigin>
 <title>Sömmerda Drinks · Dein Mix. Dein Drink. · Click &amp; Collect</title>
 <meta name="description" content="Sömmerda Drinks – Drinks, Candy und Snacks aus aller Welt. Click &amp; Collect in Sömmerda. Demo-Prototyp.">
 <meta name="robots" content="noindex, nofollow">

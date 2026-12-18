@@ -105,7 +105,7 @@ function flood(mid) {
     requestAnimationFrame(stp);
   })(t0);
 }
-const MHEAD = { login: ['Sömmerda Drinks Club', 'Rein in den Club.'], reg: ['Schritt 2 von 2', 'Nummer = 100.'] };
+const MHEAD = { login: ['Sömmerda Drinks Club', '100 Kronkorken warten.'], reg: ['Schritt 2 von 2', 'Fast drin.'] };
 let afterAuth = null;
 function applyMode(m) {
   const sh = $('#authShell'); sh.dataset.mode = m;

@@ -273,8 +273,8 @@ dialog.auth[open] { display: grid; place-items: center; }
 .liq-brand svg { width: 100%; height: auto; }
 .liq-copy { display: none; }
 .liq-kicker { display: block; font-size: .72rem; letter-spacing: .2em; text-transform: uppercase; font-weight: 800; opacity: .86; }
-.liq-mhead { position: absolute; left: var(--pad); right: 76px; bottom: 24px; display: grid; gap: .25rem; }
-.liq-mhead b { font-family: var(--f-d); font-weight: 400; text-transform: uppercase; font-size: clamp(2.5rem, 11vw, 3.4rem); line-height: .9; }
+.liq-mhead { position: absolute; z-index: 2; left: var(--pad); right: 76px; bottom: 24px; display: grid; gap: .25rem; }
+.liq-mhead b { font-family: var(--f-d); font-weight: 400; text-transform: uppercase; font-size: clamp(2.1rem, 10.4vw, 3.4rem); line-height: .9; text-shadow: 0 2px 14px rgba(80, 0, 20, .35); }
 .auth-panes { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 .auth-pane { padding: clamp(2.6rem, 7vw, 3rem) var(--pad) calc(var(--safe-b) + 2rem); max-width: 520px; margin: 0 auto; display: grid; gap: 1rem; align-content: start; }
 .auth-shell[data-mode="login"] .auth-pane[data-pane="reg"], .auth-shell[data-mode="reg"] .auth-pane[data-pane="login"] { display: none; }
