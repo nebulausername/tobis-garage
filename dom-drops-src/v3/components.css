@@ -436,3 +436,6 @@ html:is(.rm, .q-rm) :is(.glow, .glow *)::before, html:is(.rm, .q-rm) .glow::afte
 html:is(.rm, .q-rm) .hm-card.glow.pulse::after { opacity: .7; }
 @media (prefers-reduced-motion: reduce) { :is(.glow, .glow *)::before, .glow::after { animation: none !important; transition: none !important; } .hm-card.glow.pulse::after { opacity: .7; } }
 .cele.kk .cele-h { font-size: clamp(5.5rem, 26vw, 10rem); color: var(--cherry); font-variant-numeric: tabular-nums; text-shadow: 0 6px 0 var(--ink); }
+/* Performance: kein backdrop-filter hinter der Tür – die Liquid-Fläche malt jeden Frame neu und der Weichzeichner
+   würde jedes Mal mitlaufen (gemessen 1280 px: 67 ms → 17 ms pro Frame). Stattdessen satter Farbschleier. */
+dialog.auth::backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; background: radial-gradient(120% 90% at 50% 0%, rgba(58, 26, 42, .86), rgba(34, 14, 24, .94)); }

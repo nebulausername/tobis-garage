@@ -45,7 +45,7 @@ const XMAS = (() => {
   function start() { if (run || !eng || dead) return; run = true; cv.hidden = false; eng.run(true); }
   function stop() { if (!run && !(cv && !cv.hidden)) return; run = false; if (cv) cv.hidden = true; if (eng) eng.run(false); }
   function bizOpen() { return !!document.querySelector('dialog.biz[open]'); }
-  function sync() { if (on() && !RM() && !document.hidden && !bizOpen()) start(); else stop(); }
+  function sync() { if (on() && !RM() && !document.hidden && !bizOpen() && !document.documentElement.classList.contains('gate-on')) start(); else stop(); }
   function burst(x, y, n = 26) { if (RM() || !run || !eng) return; eng.burst(x, y, n); }
 
   /* ---------- Dekor: Lichterkette + Schneehaube ---------- */
@@ -155,5 +155,5 @@ const XMAS = (() => {
     new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     apply();
   }
-  return { season, card, row, init, apply, burst, running: () => run, mode: () => (eng ? eng.mode : dead ? 'off' : 'pending'), cal };
+  return { season, card, row, init, apply, burst, sync: () => { if (cv) sync(); }, running: () => run, mode: () => (eng ? eng.mode : dead ? 'off' : 'pending'), cal };
 })();

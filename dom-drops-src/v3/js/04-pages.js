@@ -513,7 +513,7 @@ function avFromFile(f) {
    Gast mit Demo-Profil: ehrlich als Demo benennen (kein „Hol dir deine Club-Karte“ unter einer Karte mit Namen). */
 function meNow() {
   const st = wkStats(), v = openVoucher(), req = WK_CH.find((c) => (S.wk.ch[c.id] || {}).st === 'req'), bal = kkBal(), rw = KK_REW.filter((r) => bal >= r.p).pop(), left = Math.max(0, S.settings.stampsReq - me().stamps);
-  if (!user()) return { k: 'join', ic: 'user', t: 'Das ist ein Demo-Profil', s: 'Leg ein eigenes Konto an, damit Stempel, Kronkorken und Ruhm dir gehören. Demo · auf diesem Gerät.', b: 'Konto anlegen', a: 'data-me-join' };
+  if (!user() || user().id === 'u-demo') return { k: 'join', ic: 'user', t: 'Das ist ein Demo-Profil', s: 'Hol dir dein echtes Club-Konto mit Google – plus 100 Kronkorken Startbonus.', b: 'Konto holen', a: 'data-me-join' };
   if (v) return { k: 'rw', ic: 'gift', t: 'Dein Gratis-Snack wartet', s: 'Such ihn aus und zeig den Code an der Theke.', b: 'Snack aussuchen', a: 'data-rw-open' };
   if (rw) return { k: 'kk', ic: 'gift', t: 'Einlösbar: ' + rw.t, s: 'Für ' + rw.p + ' Kronkorken · du hast ' + bal + '.', b: 'Zur Wallet', a: 'data-me-to="meWallet"' };
   if (req) return { k: 'req', ic: 'clock', t: 'Angefragt: ' + req.n + ' ' + req.e, s: 'Der Laden meldet sich mit einem Termin. Bis dahin: üben!', b: 'Details', a: `data-chopen="${req.id}"` };
@@ -562,6 +562,11 @@ function renderMe() {
           <button class="mrow2" type="button" data-go="mix"><i>${ICON.save}</i><span><b>Mix Studio</b><small>${S.mixes.length ? S.mixes.map((x) => esc(x.name)).slice(0, 2).join(', ') : 'Mix vorschlagen lassen'}</small></span>${ICON.chevR}</button>
           <button class="mrow2" type="button" data-go="so-gehts"><i>${ICON.help}</i><span><b>So funktioniert’s</b><small>Anmelden, Stempel, Ruhm, Challenges</small></span>${ICON.chevR}</button>
           <button class="mrow2" type="button" data-open-loc><i>${ICON.pin}</i><span><b>Standort &amp; Infos</b><small>${esc(set.address)}</small></span>${ICON.chevR}</button></div></section>
+        ${u && u.sb ? `<section class="card me-acc" aria-labelledby="hAcc"><h2 id="hAcc">${ICON.user}Dein Club-Konto</h2>
+          <dl class="me-acc-l"><div><dt>Angemeldet mit</dt><dd><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.2C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C1 16.5 0 20.1 0 24s1 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.8-5.8l-7.4-5.7c-2.1 1.4-4.8 2.2-8.4 2.2-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>${esc(u.email || 'Google')}</dd></div>
+          <div><dt>Handynummer</dt><dd>${esc(telMask(u.phone))} <span class="me-ok">bestätigt</span></dd></div><div><dt>Club-Karte</dt><dd>Nr. ${esc(u.card || me().no)}</dd></div></dl>
+          <div class="mlist"><button class="mrow2" type="button" id="meLogout"><i>${ICON.logout}</i><span><b>Abmelden</b><small>Auf diesem Gerät</small></span>${ICON.chevR}</button>
+          <button class="mrow2 me-del" type="button" id="meDel"><i>${ICON.trash}</i><span><b>Konto löschen</b><small>Name, E-Mail, Nummer und Kronkorken werden endgültig gelöscht</small></span>${ICON.chevR}</button></div></section>` : ''}
         <details class="card me-set" id="meSet"><summary><i>${ICON.gear}</i><span><b>Einstellungen &amp; Händler</b><small>App, Winterzauber, Bewegung, Konto, Demo</small></span>${ICON.chevD}</summary>
           <h2 class="sr" id="hSet">Einstellungen</h2><div class="mlist">
           ${PWA.row()}
@@ -569,7 +574,7 @@ function renderMe() {
           <div class="mrow2"><i>${ICON.sparkle}</i><span><b>Weniger Bewegung</b><small>Animationen reduzieren</small></span><button class="tgl" type="button" role="switch" data-uset="rm" aria-checked="${!!S.ui.rm}" aria-label="Weniger Bewegung"></button></div>
           <div class="mrow2"><i>${ICON.star}</i><span><b>Haptisches Feedback</b><small>Kurzes Vibrieren bei Stempel, Sieg und Seitenwechsel – nur wenn dein Gerät es kann</small></span><button class="tgl" type="button" role="switch" data-uset="haptic" aria-checked="${!!S.ui.haptic}" aria-label="Haptisches Feedback"></button></div>
           <div class="mrow2"><i>${ICON.bell}</i><span><b>Hinweise</b><small>Toast bei Stempel, Prämie und Challenge-Antwort</small></span><button class="tgl" type="button" role="switch" data-uset="notify" aria-checked="${!!S.ui.notify}" aria-label="Hinweise"></button></div>
-          ${u ? `<button class="mrow2" type="button" id="meLogout"><i>${ICON.logout}</i><span><b>Abmelden</b><small>${esc(u.email)}</small></span>${ICON.chevR}</button>` : `<button class="mrow2" type="button" id="meLogin"><i>${ICON.user}</i><span><b>Mit Konto anmelden</b><small>Demo-Kunde, Demo-Admin oder eigenes Konto</small></span>${ICON.chevR}</button>`}
+          ${u && !u.sb ? `<button class="mrow2" type="button" id="meLogout"><i>${ICON.logout}</i><span><b>Vorführmodus beenden</b><small>Zurück zur Anmeldung</small></span>${ICON.chevR}</button>` : ''}
           </div>
           <h2 class="me-h3" id="hAdm">Für Händler</h2><div class="mlist">
           <button class="mrow2" type="button" data-biz-open><i>${ICON.store}</i><span><b>Händlerbereich öffnen</b><small>Theke, Lager, Kundenclub · auch über /#admin</small></span>${ICON.chevR}</button>
@@ -577,7 +582,7 @@ function renderMe() {
           <button class="mrow2" type="button" data-reset><i>${ICON.refresh}</i><span><b>Demo zurücksetzen</b><small>Alle Beispieldaten neu anlegen</small></span>${ICON.chevR}</button></div></details>
       </div>
     </div>
-    <p class="demo-tag me-foot">${ICON.info}Demo · auf diesem Gerät · keine echte Anmeldung, kein Server</p>`;
+    <p class="demo-tag me-foot">${ICON.info}${u && u.sb ? 'Club-Konto über Google · Startbonus auf dem Server gebucht · Stempel, Ruhm und Challenges noch Demo auf diesem Gerät' : 'Vorführmodus · auf diesem Gerät · keine echte Anmeldung'}</p>`;
   renderMeTop(); renderKK();
 }
 

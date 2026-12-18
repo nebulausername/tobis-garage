@@ -40,35 +40,56 @@ const Liq = (() => {
     for (let i = 0; i < N; i++) { const y = i / (N - 1), prof = Math.sin(Math.PI * y); const breathe = 26 * Math.sin(t / 900 + y * 5.2) + 14 * Math.sin(t / 1400 - y * 8.3); relax(i, i ? X[i - 1] : 0, i < N - 1 ? X[i + 1] : 0, push * prof + breathe * prof, dt); }
     X[0] = X[N - 1] = 0;
   }
-  function smooth(pts) { let d = ''; for (let i = 1; i < pts.length - 1; i++) { const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2; d += 'Q' + pts[i][0].toFixed(2) + ' ' + pts[i][1].toFixed(2) + ' ' + mx.toFixed(2) + ' ' + my.toFixed(2); } const e = pts[pts.length - 1]; return d + 'L' + e[0].toFixed(2) + ' ' + e[1].toFixed(2); }
+  function smooth(pts) { let d = ''; for (let i = 1; i < pts.length - 1; i++) { const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2; d += 'Q' + pts[i][0].toFixed(1) + ' ' + pts[i][1].toFixed(1) + ' ' + mx.toFixed(1) + ' ' + my.toFixed(1); } const e = pts[pts.length - 1]; return d + 'L' + e[0].toFixed(1) + ' ' + e[1].toFixed(1); }
+  let glossSet = '', mobB = -1;
   function drawDesk() {
     let sum = 0; for (let i = 0; i < N; i++) sum += Math.abs(V[i]);
     const moving = Math.min(1, sum / 400); inner += (innerT - inner) * .08;
     const wL = Math.max(moving, inner > 0 ? inner : 0), wR = Math.max(moving, inner < 0 ? -inner : 0), R = [], L = [];
     for (let i = 0; i < N; i++) { const y = i / (N - 1) * 100, s = Math.sin(Math.PI * y / 100), Sv = Math.sin(y / 100 * Math.PI * 2) * 3.2 * s; R.push([120 + (X[i] / 4.5) * wR + Sv * Math.max(0, -inner), y]); L.push([20 + (X[i] / 4.5) * wL + Sv * Math.max(0, inner), y]); }
     let d = 'M' + R[0][0].toFixed(2) + ' 0' + smooth(R); const Lr = L.slice().reverse(); d += 'L' + Lr[0][0].toFixed(2) + ' 100' + smooth(Lr) + 'Z';
-    path().setAttribute('d', d); gloss().setAttribute('d', 'M20 0H120V46C92 58 52 30 20 44Z');
+    path().setAttribute('d', d); if (glossSet !== 'd') { glossSet = 'd'; gloss().setAttribute('d', 'M20 0H120V46C92 58 52 30 20 44Z'); }
   }
   function drawMob(b) {
     const pts = [], t = performance.now();
     for (let i = 0; i < N; i++) { const x = 140 - i / (N - 1) * 140; pts.push([x, b + X[i] / 6 + Math.sin(x / 140 * Math.PI * 2.2 + t / 1500) * 3.4]); }
     path().setAttribute('d', 'M0 0H140V' + pts[0][1].toFixed(2) + smooth(pts) + 'Z');
-    gloss().setAttribute('d', 'M0 0H140V' + (b * .5).toFixed(1) + 'C100 ' + (b * .72).toFixed(1) + ' 40 ' + (b * .32).toFixed(1) + ' 0 ' + (b * .56).toFixed(1) + 'Z');
+    if (glossSet !== 'm' || mobB !== b) { glossSet = 'm'; mobB = b; gloss().setAttribute('d', 'M0 0H140V' + (b * .5).toFixed(1) + 'C100 ' + (b * .72).toFixed(1) + ' 40 ' + (b * .32).toFixed(1) + ' 0 ' + (b * .56).toFixed(1) + 'Z'); }
   }
   function frame(t) {
     const svg = $('#liqSvg'); if (!svg) return;
     if (!last) last = t; acc += Math.min(64, t - last); last = t;
     while (acc >= 1000 / 120) { step(t - acc, 1 / 120); acc -= 1000 / 120; }
     if (desk()) drawDesk(); else { const H = svg.getBoundingClientRect().height || 1; drawMob(Math.max(50, (H - 18) / H * 100)); }
-    if (running && !RM()) raf = requestAnimationFrame(frame);
+    if (running && !RM() && !document.hidden) raf = requestAnimationFrame(frame);
   }
+  document.addEventListener('visibilitychange', () => { if (running && !document.hidden && !RM()) { last = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); } });
   return {
     start() { innerT = inner = $('#authShell').dataset.mode === 'reg' ? -1 : 1; running = true; last = 0; cancelAnimationFrame(raf); if (RM()) { X.fill(0); frame(performance.now()); } else raf = requestAnimationFrame(frame); },
     stop() { running = false; cancelAnimationFrame(raf); },
-    kick(d) { dir = d; swT = performance.now(); innerT = $('#authShell').dataset.mode === 'reg' ? -1 : 1; if (RM()) { inner = innerT; frame(performance.now()); } },
+    kick(d) { dir = d; swT = performance.now(); innerT = $('#authShell').dataset.mode === 'reg' ? -1 : 1; if (RM()) { inner = innerT; frame(performance.now()); } else if (desk()) setTimeout(() => drops($('#authShell'), innerT < 0 ? 'l' : 'r'), 260); },
     redraw() { frame(performance.now()); }
   };
 })();
+/* Spritzer wie beim echten Schwappen: kleine Tropfen fliegen von der Kante und fallen (WAAPI, nur transform/opacity) */
+function drops(host, side, n) {
+  if (!host || RM() || !host.animate) return;
+  const r = host.getBoundingClientRect(), N = n || (FX.tier() === 'low' ? 6 : 14), frag = document.createDocumentFragment(), els = [];
+  for (let i = 0; i < N; i++) {
+    const e = document.createElement('i'), s = 6 + Math.random() * 14;
+    e.className = 'liq-drop'; e.style.width = e.style.height = s.toFixed(0) + 'px';
+    let x, y, vx, vy;
+    if (side === 'u') { x = Math.random() * r.width; y = r.height * (.45 + Math.random() * .2); vx = (Math.random() - .5) * 160; vy = -(180 + Math.random() * 260); }
+    else { const L = side === 'l'; x = r.width * (L ? .5 : .5) + (Math.random() - .5) * 30; y = r.height * (.15 + Math.random() * .7); vx = (L ? -1 : 1) * (90 + Math.random() * 220); vy = -(60 + Math.random() * 200); }
+    e.style.left = x.toFixed(0) + 'px'; e.style.top = y.toFixed(0) + 'px'; frag.appendChild(e); els.push([e, vx, vy, s]);
+  }
+  host.appendChild(frag);
+  els.forEach(([e, vx, vy], i) => {
+    const T = .75 + Math.random() * .35, g = 900, kf = [];
+    for (let k = 0; k <= 6; k++) { const t = T * k / 6; kf.push({ transform: `translate3d(${(vx * t).toFixed(1)}px,${(vy * t + g * t * t / 2).toFixed(1)}px,0) scale(${(1 - .7 * k / 6).toFixed(2)})`, opacity: k === 6 ? 0 : 1 }); }
+    e.animate(kf, { duration: T * 1000, delay: i * 14, easing: 'linear', fill: 'both' }).onfinish = () => e.remove();
+  });
+}
 function flood(mid) {
   const svg = $('#flood'), p = $('#floodPath');
   if (RM() || !svg) { mid(); return; }
@@ -79,7 +100,7 @@ function flood(mid) {
   (function stp(now) {
     const k = now - t0;
     if (k < D1) p.setAttribute('d', 'M0 100' + wave(112 - ease(k / D1) * 130, 7, k, false) + 'L100 100Z');
-    else if (k < D1 + D2) { if (!swapped) { swapped = true; mid(); } p.setAttribute('d', 'M0 0L100 0' + wave(118 - ease((k - D1) / D2) * 136, -7, k, true) + 'Z'); }
+    else if (k < D1 + D2) { if (!swapped) { swapped = true; mid(); drops($('#authShell'), 'u'); } p.setAttribute('d', 'M0 0L100 0' + wave(118 - ease((k - D1) / D2) * 136, -7, k, true) + 'Z'); }
     else { svg.classList.remove('on'); p.setAttribute('d', ''); return; }
     requestAnimationFrame(stp);
   })(t0);
@@ -138,7 +159,7 @@ async function doReg(e) {
   celebrate('reg', b, null, first(name));
 }
 async function demoLogin(btn) {
-  delete $('#dlgAuth').dataset.lock; $('#app').inert = false;
+  delete $('#dlgAuth').dataset.lock; $('#app').inert = false; if (SBC.session) SBC.logout();
   /* Vorführmodus nach echtem Konto auf diesem Gerät: wieder Demo-Profil Darius mit Demo-Punkten */
   if (S.me !== 'c-darius') { S.me = 'c-darius'; S.kk = {}; kkInit(S); S.wk = {}; wkInit(S); invalidateCust(); }
   let u = S.users.find((x) => x.email === 'demo@soemmerda-drinks.example');

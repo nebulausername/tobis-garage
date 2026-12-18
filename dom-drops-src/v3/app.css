@@ -2116,3 +2116,17 @@ html.rm .wk-arena::before, html.rm .wk-tr::after { animation: none; }
 @media (prefers-reduced-motion: reduce) { #dlgAuth .gt-google::after, #dlgAuth .gt-perk-cap, #dlgAuth .liq-cap, #dlgAuth .gt-prog li.on::before { animation: none; } #dlgAuth .gt-shake, #dlgAuth .gt-box i.f { animation: none; } }
 #dlgAuth .gt-google.ok { background: var(--mint); border-color: var(--mint-d); box-shadow: 0 5px 0 var(--mint-d); pointer-events: none; }
 #dlgAuth .gt-google.ok::after { display: none; }
+
+/* Liquid-Tropfen (Spritzer beim Schwappen) */
+#dlgAuth .liq-drop { position: absolute; z-index: 7; border-radius: 50%; pointer-events: none; background: radial-gradient(circle at 32% 28%, var(--pink) 0 18%, var(--cherry) 55%, var(--cherry-d)); box-shadow: 0 4px 10px -4px rgba(34, 14, 24, .5); will-change: transform, opacity; }
+#dlgAuth .err.ok { color: var(--mint-d); }
+html.gate-on #app *, html.gate-on #app *::before, html.gate-on #app *::after { animation-play-state: paused !important; }
+/* Konto im Profil */
+.me-acc h2 { display: flex; align-items: center; gap: .5rem; }
+.me-acc-l { display: grid; gap: .55rem; margin: .4rem 0 .8rem; }
+.me-acc-l div { display: flex; justify-content: space-between; gap: 1rem; font-size: .92rem; padding-bottom: .55rem; border-bottom: 1px solid var(--line); }
+.me-acc-l dt { color: var(--muted); }
+.me-acc-l dd { margin: 0; display: inline-flex; align-items: center; gap: .4rem; font-weight: 700; min-width: 0; overflow-wrap: anywhere; text-align: right; }
+.me-acc-l dd svg { width: 16px; height: 16px; flex: none; }
+.me-ok { font-size: .7rem; font-weight: 800; padding: .15rem .5rem; border-radius: var(--r-pill); background: var(--mint); color: var(--ink); }
+.me-del b, .me-del i { color: var(--cherry-d); }

@@ -70,6 +70,7 @@ function telE164(cc, raw) {
   if (cc === '49' && !/^1[5-7]\d{7,10}$/.test(d)) return '';
   return /^\d{6,13}$/.test(d) ? '+' + cc + d : '';
 }
+const telMask = (v) => { const d = String(v || '').replace(/\D/g, ''); return d.length > 6 ? '+' + d.slice(0, 2) + ' ' + d.slice(2, 5) + ' ••• ' + d.slice(-3) : '–'; };
 const telFmt = (v) => String(v || '').replace(/^\+(\d{2})(\d{3})(\d{3,4})(\d+)$/, '+$1 $2 $3 $4');
 
 /* Echtes Konto in den lokalen Club-Zustand übernehmen: eigene Karte, eigene (frische) Kronkorken und Ruhm */
@@ -104,7 +105,11 @@ const Gate = (() => {
   const nice = (e) => MSG[e && e.code] || (e && e.message) || 'Das hat nicht geklappt.';
 
   const appLock = (on) => { const a = $('#app'); if (a) a.inert = !!on; };
-  function lock(on) { const d = dlg(); if (on) d.dataset.lock = '1'; else delete d.dataset.lock; }
+  function lock(on) {
+    const d = dlg(); if (on) d.dataset.lock = '1'; else delete d.dataset.lock;
+    /* Performance: App dahinter ruht (CSS-Animationen, Schnee), solange die Tür zu ist */
+    document.documentElement.classList.toggle('gate-on', !!on); if (XMAS.sync) XMAS.sync();
+  }
   /* Gate zeigen: mode 'login' (Google) oder 'reg' (Nummer). Bei offenem Dialog läuft die Liquid-Welle rüber. */
   function show(mode, msg) {
     if (bizOn()) return;
@@ -117,7 +122,7 @@ const Gate = (() => {
       else if ($('#authShell').dataset.mode !== mode) setMode(mode);
       if (mode === 'reg') phase(phone && resendAt ? 'code' : 'num');
       prog(mode);
-      if (msg) setTimeout(() => { (mode === 'login' ? errL() : errR()).textContent = msg; }, 60);
+      if (msg) setTimeout(() => { const el = mode === 'login' ? errL() : errR(); el.textContent = msg; el.classList.toggle('ok', msg[0] === '✓'); }, 60);
       if (mode === 'login') checkGoogle();
     };
     const run = () => { if (lateReady()) go(); else { lateCss(); lateLoad().then(go, go); } };
@@ -134,7 +139,7 @@ const Gate = (() => {
   /* Was fehlt noch? Sitzung → Nummer → Bonus → App */
   async function check(boot) {
     if (bizOn()) return;
-    if (isDemo()) { okFlag(null); appLock(false); return; }
+    if (!SBC.session && isDemo()) { okFlag(null); appLock(false); return; }
     if (!SBC.session) { if (user()) { S.session = null; commit('user'); } okFlag(null); show('login'); return; }
     const fast = boot && okGet() === SBC.session.uid && user() && user().sb;
     appLock(!fast);
@@ -164,13 +169,13 @@ const Gate = (() => {
     const uid = SBC.session.uid, fresh = dlg().open;
     sdAdopt(m, uid); okFlag(uid); lock(false); appLock(false);
     if (pts) S.kk.pop = (S.kk.pop || 0) + pts;
-    if (!fresh) { renderKKNav(); return; }
+    if (!fresh) { renderKKNav(); if (back) toast('Willkommen zurück' + (first(m.name) && first(m.name) !== 'Club-Mitglied' ? ', ' + first(m.name) : '') + '!', 'star'); back = false; return; }
     const card = String(m.card || '').replace(/^(\d{4})(\d{4})$/, '$1 $2'), nm = first(m.name) === 'Club-Mitglied' ? '' : first(m.name);
     if (pts) celebrate('kk100', $('#gtOtp') || $('#gtGoogle'), dest(), nm, { card, bal: m.balance });
     else celebrate(why === 'phone_used' ? 'kkUsed' : 'login', $('#gtGoogle'), dest(), nm, { card, bal: m.balance });
   }
   /* gemerkter Deep Link (z. B. #wand) nach dem Jackpot, sonst Ich */
-  let want = null;
+  let want = null, back = false;
   const dest = () => () => { const i = want != null ? want : 4; want = null; Pager.go(i); renderKKNav(); };
 
   /* ---------- Nummer + Code ---------- */
@@ -192,7 +197,8 @@ const Gate = (() => {
     catch (er) {
       sending = false; busyBtn(b, false);
       const m = String(er.message || ''), c = er.code || '';
-      errR().textContent = /already|exists|registered/i.test(m) || c === 'phone_exists' ? 'Diese Nummer gehört schon zu einem anderen Club-Konto. Melde dich mit dem Google-Konto an, mit dem du sie bestätigt hast – oder nimm eine andere Nummer.'
+      errR().textContent = /[äöüß]|Codes|Nummer|SMS gehen|Versand/.test(m) ? m
+        : /already|exists|registered/i.test(m) || c === 'phone_exists' ? 'Diese Nummer gehört schon zu einem anderen Club-Konto. Melde dich mit dem Google-Konto an, mit dem du sie bestätigt hast – oder nimm eine andere Nummer.'
         : /rate|seconds|too many/i.test(m) || er.status === 429 ? 'Zu viele Versuche. Warte kurz und probier es dann nochmal.'
         : /provider|sms|twilio|phone.*(disabled|not enabled)/i.test(m) ? 'SMS-Versand ist noch nicht eingerichtet. Bitte später nochmal – oder Bescheid an der Theke geben.'
         : nice(er);
@@ -230,11 +236,29 @@ const Gate = (() => {
     navigator.credentials.get({ otp: { transport: ['sms'] }, signal: ac.signal }).then((o) => { if (o && o.code && $('#dlgAuth [data-pane="reg"]').dataset.ph === 'code') { $('#gtOtp').value = o.code.slice(0, 6); paintOtp(); verify(); } }, () => {});
   }
 
+  /* Konto löschen: Bestätigung → Server löscht auth.users (Kaskade) → lokal aufräumen → Tür */
+  async function del() {
+    const u = user(); if (!u || !u.sb) return;
+    const k = await confirmDlg({ title: 'Konto wirklich löschen?', html: `<p>Dein Club-Konto, deine Club-Karte <b>Nr. ${esc(u.card || '')}</b>, die Verknüpfung mit Google, deine Handynummer und alle Kronkorken werden <b>endgültig</b> gelöscht.</p><p>Den Startbonus gibt es für diese Nummer nicht noch einmal (gespeichert bleibt nur ein anonymer Prüfwert ohne Nummer).</p>`, actions: [{ k: 'y', label: 'Endgültig löschen', cls: 'btn-p' }, { k: 'n', label: 'Behalten', cls: 'btn-g' }] });
+    if (k !== 'y') return;
+    let r;
+    try { r = await SBC.rpc('sd_delete_account'); }
+    catch (e) { toast('Löschen hat nicht geklappt: ' + nice(e), 'alert'); return; }
+    if (!r || !r.deleted) { toast(r && r.reason === 'has_orders' ? 'Zu diesem Konto gibt es noch Bestellungen. Bitte an der Theke löschen lassen.' : 'Löschen hat nicht geklappt.', 'alert'); return; }
+    const cid = 'c-' + u.id;
+    S.users = S.users.filter((x) => x.id !== u.id); S.cust = S.cust.filter((c) => c.id !== cid);
+    S.me = 'c-darius'; S.kk = {}; kkInit(S); S.wk = {}; wkInit(S); invalidateCust();
+    await SBC.logout(); okFlag(null); phone = ''; resendAt = 0; googleReset();
+    S.session = null; commit('user', 'club');
+    $$('dialog[open]').forEach((d) => { if (d.id !== 'dlgAuth' && d.id !== 'dlgBiz') closeDlg(d); });
+    const go = () => show('login', '✓ Dein Konto ist gelöscht. Danke, dass du dabei warst.');
+    if (desk()) go(); else flood(go);
+  }
   async function logout(silent) {
     await SBC.logout(); okFlag(null); phone = ''; resendAt = 0; googleReset();
-    S.session = null; commit('user'); if (!silent) toast('Abgemeldet.', 'logout');
+    S.session = null; commit('user');
     $$('dialog[open]').forEach((d) => { if (d.id !== 'dlgAuth' && d.id !== 'dlgBiz') closeDlg(d); });
-    setTimeout(() => show('login'), 120);
+    setTimeout(() => show('login', silent ? '' : '✓ Abgemeldet. Bis bald!'), 120);
   }
 
   function wire() {
@@ -246,7 +270,7 @@ const Gate = (() => {
     d.addEventListener('close', () => { if (d.dataset.lock && !bizOn()) setTimeout(() => { if (!d.open && d.dataset.lock) { openDlg(d); Liq.start(); } }, 0); });
     d.addEventListener('click', (e) => {
       if (e.target.closest('#gtGoogle')) {
-        const b = $('#gtGoogle'); if (b.classList.contains('ok')) return; errL().textContent = '';
+        const b = $('#gtGoogle'); if (b.classList.contains('ok')) return; errL().textContent = ''; errL().classList.remove('ok');
         if (navigator.onLine === false) { errL().textContent = MSG.offline; shake(b); return; }
         if (gProv && gProv.google === false) { errL().textContent = MSG.google_off; shake(b); return; }
         b.setAttribute('aria-busy', 'true'); buzz(10);
@@ -275,7 +299,7 @@ const Gate = (() => {
     let cb = null;
     try { cb = await SBC.callback(); } catch (e) { cb = { error: nice(e) }; }
     if (cb && cb.error) { show('login', cb.error === 'verifier' ? MSG.verifier : /cancel|denied|access_denied/i.test(cb.error) ? 'Kein Problem – tipp einfach nochmal, wenn du bereit bist.' : 'Google-Anmeldung hat nicht geklappt: ' + cb.error); return; }
-    check(!cb);
+    back = !!(cb && cb.ok); check(!cb);
   }
-  return { boot, check, show, logout, get demo() { return isDemo(); } };
+  return { boot, check, show, logout, del, get demo() { return isDemo(); } };
 })();

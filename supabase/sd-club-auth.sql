@@ -104,3 +104,52 @@ end $$;
 revoke execute on function public.sd_new_card() from public, anon, authenticated;
 revoke execute on function public.sd_me(), public.sd_set_name(text), public.sd_claim_phone_bonus() from public, anon;
 grant execute on function public.sd_me(), public.sd_set_name(text), public.sd_claim_phone_bonus() to authenticated;
+
+-- ===== Migration „sd_delete_and_sms_guard“ =====
+-- Konto löschen (DSGVO Art. 17): nur das eigene; Kaskade entfernt Club-Konto und Buchungen.
+-- Der Bonus-Hash in sd_phone_claims bleibt (ohne Personenbezug), damit der Startbonus nicht erneut abholbar ist.
+create function public.sd_delete_account() returns jsonb language plpgsql volatile security definer set search_path = public as $$
+declare uid uuid := auth.uid();
+begin
+  if uid is null then raise exception 'not_authenticated'; end if;
+  begin
+    delete from auth.users where id = uid;
+  exception when foreign_key_violation then
+    return jsonb_build_object('deleted', false, 'reason', 'has_orders');
+  end;
+  return jsonb_build_object('deleted', true);
+end $$;
+revoke execute on function public.sd_delete_account() from public, anon;
+grant execute on function public.sd_delete_account() to authenticated;
+
+-- SMS-Wächter für den Send-SMS-Hook (Edge Function sd-send-sms): Länder, Limits pro Konto/Nummer/Tag
+create table public.sd_sms_log (
+  id bigint generated always as identity primary key,
+  user_id uuid, phone_hash text not null, cc text not null, ok boolean not null, reason text,
+  created_at timestamptz not null default now()
+);
+create index on public.sd_sms_log(user_id, created_at desc);
+create index on public.sd_sms_log(phone_hash, created_at desc);
+create index on public.sd_sms_log(created_at desc);
+alter table public.sd_sms_log enable row level security;   -- bewusst ohne Policy
+revoke all on public.sd_sms_log from anon, authenticated;
+
+create function public.sd_sms_allow(p_uid uuid, p_phone text) returns jsonb language plpgsql volatile security definer set search_path = public as $$
+declare ph text := regexp_replace(coalesce(p_phone, ''), '[^0-9]', '', 'g'); cc text; h text; why text := null;
+begin
+  cc := case when ph ~ '^(49|43|41|48|90|31)' then substr(ph, 1, 2) else '' end;
+  h := encode(extensions.digest((select v from public.sd_secret where k = 'phone_pepper') || ph, 'sha256'), 'hex');
+  if length(ph) < 8 or length(ph) > 15 then why := 'phone_invalid';
+  elsif cc = '' then why := 'country_blocked';
+  elsif (select count(*) from public.sd_sms_log where user_id = p_uid and ok and created_at > now() - interval '15 minutes') >= 3 then why := 'user_burst';
+  elsif (select count(*) from public.sd_sms_log where user_id = p_uid and ok and created_at > now() - interval '1 day') >= 6 then why := 'user_day';
+  elsif (select count(*) from public.sd_sms_log where phone_hash = h and ok and created_at > now() - interval '1 day') >= 5 then why := 'phone_day';
+  elsif (select count(*) from public.sd_sms_log where ok and created_at > now() - interval '1 day') >= 400 then why := 'global_day';
+  elsif (select count(*) from public.sd_sms_log where not ok and user_id = p_uid and created_at > now() - interval '1 hour') >= 10 then why := 'user_blocked';
+  end if;
+  insert into public.sd_sms_log(user_id, phone_hash, cc, ok, reason) values (p_uid, h, coalesce(nullif(cc, ''), '??'), why is null, why);
+  delete from public.sd_sms_log where created_at < now() - interval '30 days';
+  return jsonb_build_object('ok', why is null, 'reason', why);
+end $$;
+revoke execute on function public.sd_sms_allow(uuid, text) from public, anon, authenticated;
+grant execute on function public.sd_sms_allow(uuid, text) to service_role;

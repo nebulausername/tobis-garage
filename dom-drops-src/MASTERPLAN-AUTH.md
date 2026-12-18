@@ -385,4 +385,9 @@ Gemessen ohne Tracking-Dienst: Zähler pro Schritt in einer eigenen Tabelle `aut
 - A3: Gate mit harter Sperre (Esc und Klick daneben schließen nicht, `#app` bleibt bis zur Entscheidung `inert`). Deep Link wird gemerkt.
 - A4–A6: Tür (nur Google), Nummer (+49 vorbelegt, Gruppierung, Festnetz-Hinweis), Code (6 Kästchen, Autofill, WebOTP, automatisches Absenden, Schütteln bei Fehler, wachsende Wartezeit), Jackpot (+100-Zähler, Kronkorken-Regen, Navigations-Kronkorken fliegt +100). Echtes Konto bekommt eine eigene Club-Karte mit frischem Stand.
 
-**Offen:** Google- und SMS-Anbieter im Supabase-Dashboard eintragen (README), A8 (Konto löschen im Profil), A9 (Turnstile, Datenschutztext).
+- A8: Profil „Dein Club-Konto“ (Google-Adresse, Nummer maskiert, Kartennummer, Abmelden, **Konto löschen** mit Bestätigung → `sd_delete_account`).
+- A9: **Bot-Schutz auf dem Server** statt Captcha. Edge Function `sd-send-sms` als Send-SMS-Hook mit Signaturprüfung, Länder-Freigabe und Limits über `sd_sms_allow`. Getestet: 4. SMS in 15 Minuten wird abgelehnt, US-Nummer wird blockiert, Aufruf ohne Signatur bekommt 401.
+- Liquid: Spritz-Tropfen beim Schwappen (Desktop) und bei der Flut (Handy), nur transform/opacity. Pause bei verstecktem Tab, weniger DOM-Schreibzugriffe.
+- Performance: Der Weichzeichner hinter der Tür kostete bei 1280 px 67 ms pro Frame. Ohne ihn sind es 16,7 ms (60 fps). App-Animationen und Schnee ruhen, solange die Tür offen ist.
+
+**Offen:** Im Dashboard Google-Provider, Phone-Provider und SMS-Hook samt Secrets eintragen (README). Datenschutztext.
