@@ -151,6 +151,13 @@ function wkMySig() { const g = wkSigOf(S.wk.sig); return g && wkSigOk(g) ? g : n
 const wkSigFor = (r) => (r.me ? wkMySig() : WK_SIG[kkH(r.n + ':sig') % WK_SIG.length]);
 function wkSig(g, cls = '') { if (!g) return ''; return `<svg class="wk-sig sg-${g.id} ${cls}" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="34" r="29" fill="#000" fill-opacity=".28"/><circle cx="32" cy="32" r="29.5" fill="${g.c2}"/><circle cx="32" cy="31" r="26.5" fill="${g.c}"/><path d="M8.6 27a23.6 23.6 0 0 1 46.8 0C49.2 20 41.4 16.4 32 16.4S14.8 20 8.6 27z" fill="#fff" fill-opacity=".34"/><circle cx="32" cy="31" r="26.5" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.2"/>${WK_SIG_ART[g.id]}</svg>`; }
 /* Avatar mit Kampfzeichen als Abzeichen unten rechts */
+/* Bestenliste: das Kampfzeichen IST das Bild. Wer (noch) keins hat, zeigt seinen Avatar; die eigene Zeile trägt den Avatar als kleines Abzeichen. */
+function wkIc(r, cls = '', live = false) {
+  const g = wkSigFor(r);
+  if (!g) return `<span class="wk-ic none ${cls}">${wkAv(r, 'av-sm')}</span>`;
+  return `<span class="wk-ic ${cls}" style="--sc:${g.c2}" title="${esc(g.n)}">${wkSig(g, live ? 'live' : '')}${r.me ? `<span class="wk-ic-me">${avHTML('av-xs')}</span>` : ''}</span>`;
+}
+let wkSf = '';
 const wkAvS = (r, cls) => { const g = wkSigFor(r); return `<span class="wk-avw">${wkAv(r, cls)}${g ? wkSig(g, 'wk-avb') : ''}</span>`; };
 
 /* --- Auswahl im Stil eines Modell-Pickers: Zeile mit Icon, Name, Untertitel, Stil-Etikett und Haken;
@@ -270,15 +277,20 @@ function renderWand() {
     body = `<section class="card wk-crew"><h2>Meine Crew <small>${st.inv} verifiziert</small></h2>${inv.length ? `<ul>${inv.map((x) => `<li>${ICON.check}<b>${esc(x.n)}</b><small>${new Date(x.t).toLocaleDateString('de-DE')} · +${WK_RUHM.inv} Ruhm</small></li>`).join('')}</ul>` : '<p class="kk-note">Noch niemand. Lade Freundinnen und Freunde ein – verifiziert ist eine Einladung, sobald die Person zum ersten Mal im Laden einkauft und an der Theke deinen Club-Code nennt.</p>'}
       <button type="button" class="btn btn-sm btn-y" data-wkinvite>${ICON.share}Einladung teilen</button><p class="kk-note">Höchstens 5 Einladungen pro Monat bringen Ruhm. Demo · auf diesem Gerät: der Laden bestätigt Einladungen im Händlerbereich.</p></section>`;
   } else {
-    const rows = tab === 'saison' ? all : wkBoard(tab), top3 = rows.slice(0, 3);
-    const pod = `<div class="kk-pod wk-pod">${[top3[1], top3[0], top3[2]].map((r, i) => r ? `<div class="kk-p p${[2, 1, 3][i]}${r.me ? ' me' : ''}">${[2, 1, 3][i] === 1 ? `<span class="kk-crown">${ICON.crown}</span>` : ''}${wkAvS(r, 'av-md')}<b>${esc(r.n)}${r.me ? ' (du)' : ''}</b>${wkEmblem(wkLi(r.lg), 'wk-pe')}<span class="kk-step"><span>${[2, 1, 3][i]}</span><small>${num(r.p)}</small></span></div>` : '').join('')}</div>`;
-    const strip = tab === 'neu' && rows.length ? `<div class="wk-new" data-noswipe>${rows.map((r, i) => `<span class="wk-nw" style="--i:${Math.min(i, 9)}">${wkAvS(r, 'av-md')}<b>${esc(r.n)}</b></span>`).join('')}</div>` : '';
-    const top = Math.max(1, rows[0] ? rows[0].p : 1);
-    const li = (r, i) => `<li class="${r.me ? 'me' : ''}${r.rank <= 10 ? ' t10' : ''}" style="--i:${Math.min(i, 12)};--lc:${r.lg[3]}"${r.me ? ' aria-current="true"' : ''}><span class="kk-rk">${r.rank}</span>${wkAvS(r)}<span class="wk-nm"><b>${esc(r.n)}${r.me ? ' <em>du</em>' : ''}${r.me && ab && tab === 'saison' ? `<small>+${ab.p - r.p + 1} bis #${ab.rank}</small>` : ''}</b><span class="wk-bar" aria-hidden="true"><i style="--w:${clamp(r.p / top, .04, 1).toFixed(3)}"></i></span></span>${wkLgPill(r.lg)}${tab === 'saison' ? wkMv(r.mv) : '<span class="wk-mv"></span>'}<span class="kk-lp">${num(r.p)}</span></li>`;
-    const rest = rows.slice(3), z1 = rest.filter((r) => r.rank <= 10), z2 = rest.filter((r) => r.rank > 10);
-    const list = `${z1.length ? `<p class="wk-zone">Top 10</p><ol class="kk-list wk-list" start="4">${z1.map(li).join('')}</ol>` : ''}${z2.length ? `<p class="wk-zone z2">Verfolger · ab Platz 11</p><ol class="kk-list wk-list" start="11">${z2.map((r, i) => li(r, i + z1.length)).join('')}</ol>` : ''}`;
+    const full = tab === 'saison' ? all : wkBoard(tab), cnt = {}; full.forEach((r) => { const g = wkSigFor(r); if (g) cnt[g.id] = (cnt[g.id] || 0) + 1; });
+    if (wkSf && !cnt[wkSf]) wkSf = '';
+    const rows = wkSf ? full.filter((r) => { const g = wkSigFor(r); return g && g.id === wkSf; }) : full, top3 = rows.slice(0, 3);
+    const lead = WK_SIG.filter((g) => cnt[g.id]).sort((a, b) => cnt[b.id] - cnt[a.id])[0];
+    const sf = `<div class="wk-sf" role="group" aria-label="Nach Kampfzeichen filtern" data-noswipe><button type="button" class="wk-sfc all" data-wksf="" aria-pressed="${!wkSf}"><b>Alle</b><small>${full.length}</small></button>${WK_SIG.filter((g) => cnt[g.id]).map((g, i) => `<button type="button" class="wk-sfc" data-wksf="${g.id}" aria-pressed="${wkSf === g.id}" style="--c:${g.c};--c2:${g.c2};--i:${i}" aria-label="${esc(g.n)}: ${cnt[g.id]} Krieger">${wkSig(g)}<small>${cnt[g.id]}</small></button>`).join('')}</div>
+      ${lead && !wkSf ? `<p class="wk-sf-l">${wkSig(lead, 'live')}<span><b>${esc(lead.n)}</b> ist das häufigste Zeichen an der Wand · ${cnt[lead.id]} Krieger</span></p>` : ''}${wkSf ? `<p class="wk-sf-l on">${wkSig(wkSigOf(wkSf), 'live')}<span><b>${esc(wkSigOf(wkSf).n)}</b> · ${rows.length} Krieger · Plätze aus der Gesamtwertung</span></p>` : ''}`;
+    const pod = `<div class="kk-pod wk-pod">${[top3[1], top3[0], top3[2]].map((r, i) => r ? `<div class="kk-p p${[2, 1, 3][i]}${r.me ? ' me' : ''}">${[2, 1, 3][i] === 1 ? `<span class="kk-crown">${ICON.crown}</span>` : ''}${wkIc(r, 'wk-ic-pod', [2, 1, 3][i] === 1)}<b>${esc(r.n)}${r.me ? ' (du)' : ''}</b>${wkEmblem(wkLi(r.lg), 'wk-pe')}<span class="kk-step"><span>${[2, 1, 3][i]}</span><small>${num(r.p)}</small></span></div>` : '').join('')}</div>`;
+    const strip = tab === 'neu' && rows.length ? `<div class="wk-new" data-noswipe>${rows.map((r, i) => `<span class="wk-nw" style="--i:${Math.min(i, 9)}">${wkIc(r, 'wk-ic-md')}<b>${esc(r.n)}</b></span>`).join('')}</div>` : '';
+    const top = Math.max(1, full[0] ? full[0].p : 1);
+    const li = (r, i) => `<li class="${r.me ? 'me' : ''}${r.rank <= 10 ? ' t10' : ''}" style="--i:${Math.min(i, 12)};--lc:${r.lg[3]}"${r.me ? ' aria-current="true"' : ''}><span class="kk-rk">${r.rank}</span>${wkIc(r)}<span class="wk-nm"><b>${esc(r.n)}${r.me ? ' <em>du</em>' : ''}${r.me && ab && tab === 'saison' ? `<small>+${ab.p - r.p + 1} bis #${ab.rank}</small>` : ''}</b><span class="wk-bar" aria-hidden="true"><i style="--w:${clamp(r.p / top, .04, 1).toFixed(3)}"></i></span></span>${wkLgPill(r.lg)}${tab === 'saison' ? wkMv(r.mv) : '<span class="wk-mv"></span>'}<span class="kk-lp">${num(r.p)}</span></li>`;
+    const rest = wkSf ? rows : rows.slice(3), z1 = rest.filter((r) => r.rank <= 10), z2 = rest.filter((r) => r.rank > 10);
+    const list = `${z1.length ? `<p class="wk-zone">${wkSf ? 'Unter den Top 10' : 'Top 10'}</p><ol class="kk-list wk-list" start="4">${z1.map(li).join('')}</ol>` : ''}${z2.length ? `<p class="wk-zone z2">${wkSf ? 'Ab Platz 11' : 'Verfolger · ab Platz 11'}</p><ol class="kk-list wk-list" start="11">${z2.map((r, i) => li(r, i + z1.length)).join('')}</ol>` : ''}`;
     const out = me0 ? `<p class="kk-note wk-out">Du bist mit Spitznamen „${esc(kkMeName())}“ dabei. <button type="button" class="link" data-kkout>Austreten</button></p>` : '';
-    body = `<div class="kk-top"><div class="kk-th"><b>${tab === 'woche' ? 'Diese Woche' : tab === 'neu' ? 'Neu dabei · bis 3 Einkäufe' : 'Saison ' + (sn + 1)}</b><small>Demodaten · nur Spitznamen${tab === 'saison' ? ' · ▲▼ seit gestern' : ''}</small></div>${rows.length ? strip + pod + list + out : '<p class="kk-note">Noch niemand in dieser Ansicht.</p>'}</div>`;
+    body = `<div class="kk-top"><div class="kk-th"><b>${tab === 'woche' ? 'Diese Woche' : tab === 'neu' ? 'Neu dabei · bis 3 Einkäufe' : 'Saison ' + (sn + 1)}</b><small>Demodaten · nur Spitznamen${tab === 'saison' ? ' · ▲▼ seit gestern' : ''}</small></div>${rows.length ? sf + strip + (wkSf ? '' : pod) + list + out : '<p class="kk-note">Noch niemand in dieser Ansicht.</p>'}</div>`;
   }
   const how = `<details class="wk-more"><summary>${ICON.help}<span>So kommst du an die Wand</span>${ICON.chevD}</summary><div class="kk-how wk-how"><div><span>${ICON.store}<b>Einkaufen</b><small>+${WK_RUHM.buy} Ruhm pro Tag mit Einkauf · volle Karte +${WK_RUHM.card}</small></span><span>${ICON.flame}<b>Challenges</b><small>Antreten +${WK_RUHM.try} · Sieg +100 bis +400 · Rekord +${WK_RUHM.rec}</small></span><span>${ICON.users}<b>Crew</b><small>Verifizierte Einladung +${WK_RUHM.inv}</small></span></div>
       <div class="wk-how-b"><button type="button" class="btn btn-sm btn-k" data-go="so-gehts">${ICON.help}Alles erklärt</button><button type="button" class="btn btn-sm btn-g" data-wkscene>${ICON.play}Saisonende ansehen (Demo)</button></div><p class="kk-note">Vapes und Pfand zählen nie. Fair-Play: Niemand muss etwas essen – Antreten zählt schon.</p></div></details>`;
@@ -347,6 +359,7 @@ function wkClick(e) {
   if (c('[data-me-set]')) { const d = $('#meSet'); if (d) { d.open = true; d.scrollIntoView({ block: 'start', behavior: RM() ? 'auto' : 'smooth' }); $('summary', d).focus({ preventScroll: true }); } return true; }
   if ((b = c('[data-me-to]'))) { const t = $('#' + b.dataset.meTo); if (t) { t.scrollIntoView({ block: 'start', behavior: RM() ? 'auto' : 'smooth' }); t.classList.remove('me-hl'); void t.offsetWidth; t.classList.add('me-hl'); } return true; }
   if ((b = c('[data-wksig-open]'))) { wkPickOpen(b); return true; }
+  if ((b = c('[data-wksf]'))) { wkSf = b.dataset.wksf; renderWand(); const l = $('.wk-sf'); if (l) { const x = $(`[data-wksf="${wkSf}"]`, l); if (x) x.focus({ preventScroll: true }); } return true; }
   if ((b = c('[data-wksig]'))) { wkSigSet(b.dataset.wksig, b); return true; }
   if ((b = c('[data-wktab]'))) { S.wk.tab = b.dataset.wktab; save(); renderWand(); return true; }
   if ((b = c('[data-chhelp]'))) { wkOpen(b.dataset.chhelp, true); return true; }

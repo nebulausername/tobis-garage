@@ -109,7 +109,7 @@ Dazu Liquid-Übergänge wie bisher: Am Desktop schwappt die rote Fläche von Sch
 
 - **6 Kampfzeichen** (`WK_SIG` in `dom-drops-src/v3/js/04d-wand.js`): Brause-Blitz, Kronkorken-Schild und Gummi-Berserker sind sofort frei. Sauer-Schädel (ab Liga Kämpfer oder Sieg in der Sauer-Hölle), Chili-Drache (ab Liga Krieger oder Sieg in der Schärfe-Leiter) und Fizz-Phönix (ab Liga Held oder Turnier-Runde 1) werden freigeschaltet. Reine Optik: kein Ruhm, keine Coins.
 - **Auswahl wie ein Modell-Wähler**: Knopf in der Arena → Popover (Desktop) bzw. Sheet von unten (Handy). Die Markierung gleitet mit, der Haken zeichnet sich. Bedienbar mit Pfeiltasten, Enter und Escape.
-- **Bestenliste**: Kampfzeichen am Avatar, Balken für den Abstand zur Spitze, Top 10 hervorgehoben, Lichtkegel auf dem Podium. Die Liga-Wappen haben jetzt Rand und Glanz.
+- **Bestenliste**: Das Kampfzeichen ist das Bild jedes Kriegers (Podium groß, Platz 1 animiert; die eigene Zeile trägt zusätzlich den Avatar). Filter-Chips „Alle / je Zeichen“ mit Anzahl, Hinweis auf das häufigste Zeichen; gefiltert bleiben die Plätze aus der Gesamtwertung. Außerdem: Balken für den Abstand zur Spitze, Top 10 hervorgehoben, Lichtkegel auf dem Podium. Die Liga-Wappen haben jetzt Rand und Glanz.
 - **Bild-Prompts** für gerenderte Versionen (Social Media, Aufkleber): `docs/wand-kampfzeichen-prompts.md`.
 
 ## Nicht erfunden / nicht enthalten
