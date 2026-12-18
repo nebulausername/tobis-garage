@@ -1420,3 +1420,4 @@ Gefunden per Trace (4× CPU-Drosselung): Die App wurde hinter der geschlossenen 
 - Startseite und Wand-Knopf werden beim Start hinter der Tür nicht gezeichnet; alle Wege zu `gateClose` rufen vorher `renderAll()`.
 - Tür-Hintergrund: `filter: blur(60px)` auf drei animierten 60-vmax-Kugeln entfernt (Radialverlauf ist schon weich).
 - Messskript (`perf.js`, Median 5 Läufe, Pixel-Viewport, 4× CPU): Blockierzeit 668 → 173 ms, LCP 1372 → 672 ms, längste Aufgabe 397 → 152 ms. `init` 253 → 92 ms.
+- Lighthouse (7 Läufe im Wechsel, Median, Club-Tür-Startseite): Performance 67 → 81, LCP 5103 → 4502 ms, TBT 522 → 235 ms, Speed Index 1872 → 1670 ms, CLS 0 → 0. SEO 63 bleibt absichtlich (`noindex` für die Demo).
