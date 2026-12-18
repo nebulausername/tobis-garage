@@ -1211,3 +1211,32 @@ Lighthouse mobil, 7 abwechselnde Läufe, Median:
   | V2 | 71 | 4577 ms | 496 ms |
 
   Die Maschine war in diesem Durchgang deutlich langsamer als in den Runden davor (TBT der Grundlinie vorher 342 ms). Die Werte taugen nur zum Vergleich innerhalb dieser Runde.
+
+## 41 · Feinschliff V3
+
+**Was neu ist**
+- Freie Challenge-Karten zeigen statt der 3-Wege-Leiste nur eine Zeile: „Freigeschaltet über Stempel und Einkauf“. Gesperrte Karten behalten die Leiste.
+- Spotlight:
+  - Bei gesperrten Challenges steht der schnellste Weg, z. B. „Am schnellsten: noch 1 Stempel“.
+  - Bei freien Challenges pulsiert ein Ring und über den Knopf läuft ein Glanz.
+- Wand: Unter dem Abstand zum Vordermann steht die Prognose „≈ 1 Challenge-Sieg oder 12 Einkaufstage“. Sie ist aus den Ruhm-Konstanten berechnet: Sieg in Stufe 1 plus Antreten = 120, Einkauf = 10 pro Tag.
+- Lernseite:
+  - Ein Lesefortschritts-Balken sitzt unter der Kapitel-Leiste.
+  - Die Kapitel-Leiste markiert beim Scrollen das aktuelle Kapitel und schiebt es ins Bild.
+  - Wer das Quiz komplett richtig beantwortet, bekommt das Abzeichen „Krieger-Akademie“ 🎓 in der Vitrine, aber keinen Ruhm.
+
+**Fehler behoben:** Der Knopf im gesperrten Spotlight war dunkel auf dunkel.
+
+**Gemessen**
+- selfTest 146/146; neuer Test: das Abzeichen gibt es nur mit bestandenem Quiz.
+- flow, biz, early, mix, latechk und der Filter-Test ohne Fehler; undef nur die bekannte Liste.
+- axe 0 Verstöße: qa/a11y, ax2 bis ax5 und das neue ax6 (gesperrtes Spotlight, fertiges Quiz).
+- Quiz-Test: Abzeichen gesetzt, Fortschritt scaleX 0,999, aktives Kapitel „quiz“, Abzeichen in der Vitrine sichtbar.
+- Challenges 6269 px bei 390 px (vorher 6650 px).
+- index.html 187,6 KB gzip, late.js 14,3 KB gzip.
+- Lighthouse mobil, 7 Läufe abwechselnd, Median:
+
+  | | Score | LCP | TBT |
+  |---|---|---|---|
+  | Grundlinie | 73 | 4501 ms | 441 ms |
+  | V3 | 71 | 4577 ms | 497 ms |

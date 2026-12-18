@@ -399,6 +399,7 @@ function selfTest() {
     const ST = (o) => Object.assign({ stamps: 0, cards: 0, inv: 0, spend: 0, liga: 0, buys: 0 }, o), C = (id) => WK_CH.find((c) => c.id === id);
     ok('Freischaltung: 0 Stempel → Sniper gesperrt, 1 Stempel → frei', !wkUnlock(C('sniper'), ST()).ok && wkUnlock(C('sniper'), ST({ stamps: 1 })).ok);
     ok('Freischaltung ODER: Sauer-Hölle mit 2 Einladungen statt 2 Stempeln, 1 reicht nicht', wkUnlock(C('sauer'), ST({ inv: 2 })).ok && !wkUnlock(C('sauer'), ST({ inv: 1 })).ok && !wkUnlock(C('sauer'), ST({ stamps: 1 })).ok);
+    ok('Abzeichen Krieger-Akademie nur nach bestandenem Quiz', !!WK_BADGES.aka && (() => { const o = S.wk.aka; S.wk.aka = 0; const a1 = wkBadges().includes('aka'); S.wk.aka = 1; const a2 = wkBadges().includes('aka'); S.wk.aka = o; return !a1 && a2; })());
     ok('3 Wege je Challenge: Stempel, Einkaufswert, 2 Einladungen', WK_CH.every((c) => c.un.length === 3 && c.un.map((p) => p[0][0]).join() === 'stamps,spend,inv' && c.un[2][0][1] === 2 && c.k));
     ok('Freischaltung Betrag: Preis ist heiß ab 75 € Einkaufswert', !wkUnlock(C('preis'), ST({ spend: 7499 })).ok && wkUnlock(C('preis'), ST({ spend: 7500 })).ok);
     S.wk.ch = {}; S.cust.find((c) => c.id === 'c-darius').stamps = 2;

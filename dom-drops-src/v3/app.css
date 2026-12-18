@@ -2220,3 +2220,20 @@ html.rm :is(.wk-spot, .wk-spot::after, .wk-spr .wk-ring, .wk-lad button, .wk-lkb
 @keyframes howShake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
 @media (prefers-reduced-motion: reduce) { .wk-what i, .wk-jp b.pop, .wk-dice.roll svg, .wk-seg button svg, .wk-panel, .wk-pod .kk-p.p1 .kk-step::after, .wk-3w li::after, .how-w, .how-q button.no { animation: none; } }
 html.rm :is(.wk-what i, .wk-jp b.pop, .wk-dice.roll svg, .wk-seg button svg, .wk-panel, .wk-pod .kk-p.p1 .kk-step::after, .wk-3w li::after, .how-w, .how-q button.no) { animation: none; }
+
+/* V3 · Feinschliff: freie Karten kompakt, schnellster Weg, Überhol-Prognose, Lesefortschritt */
+.wk-via { display: flex; align-items: center; gap: 8px; margin: 0; padding: 9px 12px; border-radius: 14px; font-size: .82rem; background: color-mix(in srgb, var(--mint) 55%, var(--white)); }
+.wk-via svg { width: 18px; height: 18px; flex: none; color: var(--mint-d); }
+.wk-fast { margin-top: 4px; padding: 4px 10px 4px 6px; border-radius: var(--r-pill); align-self: start; width: max-content; max-width: 100%; color: var(--ink); background: var(--yellow); font-weight: 800; opacity: 1 !important; }
+.wk-fast svg { color: var(--cherry) !important; }
+.wk-spot.s-frei .wk-spr::before, .wk-spot.s-lost .wk-spr::before { content: ''; position: absolute; inset: -4px; border-radius: 50%; box-shadow: 0 0 0 0 color-mix(in srgb, var(--c) 70%, transparent); animation: wkBeat 2s ease-out infinite; }
+.wk-spot .btn-y { position: relative; overflow: hidden; }
+.wk-spot .btn-y::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .55) 50%, transparent 65%); transform: translateX(-120%); animation: wkGlint 3.2s ease-in-out 1.4s infinite; }
+.wk-eta { display: block; margin-top: 2px; font-size: .72rem; opacity: .75; }
+.how-pr { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--line); }
+.how-pr i { display: block; height: 100%; background: linear-gradient(90deg, var(--purple), var(--cherry), var(--yellow)); transform: scaleX(0); transform-origin: left; }
+.how-nav button[aria-current="true"] { animation: wkPop 360ms var(--ease-x); }
+@keyframes wkBeat { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--c) 70%, transparent); } 100% { box-shadow: 0 0 0 16px transparent; } }
+@media (prefers-reduced-motion: reduce) { .wk-spot .wk-spr::before, .wk-spot .btn-y::after, .how-nav button[aria-current="true"] { animation: none; } }
+html.rm :is(.wk-spot .wk-spr::before, .wk-spot .btn-y::after, .how-nav button[aria-current="true"]) { animation: none; }
+.wk-spot .btn-g { --fg: var(--cream); color: var(--cream); border-color: rgba(255, 248, 236, .55); background: rgba(255, 248, 236, .08); }
