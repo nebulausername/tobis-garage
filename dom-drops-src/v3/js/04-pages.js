@@ -571,7 +571,7 @@ function renderMe() {
           <button class="mrow2" type="button" data-go="mix"><i>${ICON.save}</i><span><b>Mix Studio</b><small>${S.mixes.length ? S.mixes.map((x) => esc(x.name)).slice(0, 2).join(', ') : 'Mix vorschlagen lassen'}</small></span>${ICON.chevR}</button>
           <button class="mrow2" type="button" data-go="so-gehts"><i>${ICON.help}</i><span><b>So funktioniert’s</b><small>Anmelden, Stempel, Punkte, Challenges</small></span>${ICON.chevR}</button>
           <button class="mrow2" type="button" data-open-loc><i>${ICON.pin}</i><span><b>Standort &amp; Infos</b><small>${esc(set.address)}</small></span>${ICON.chevR}</button></div></section>
-        <details class="card me-set" id="meSet"><summary><i>${ICON.gear}</i><span><b>Einstellungen &amp; Händler</b><small>App, Winterzauber, Bewegung, Konto, Demo</small></span>${ICON.chevD}</summary>
+        <details class="card me-set" id="meSet"><summary><i>${ICON.gear}</i><span><b>${REAL ? 'Einstellungen &amp; Konto' : 'Einstellungen &amp; Händler'}</b><small>${REAL ? 'App, Winterzauber, Bewegung, Abmelden, Konto löschen' : 'App, Winterzauber, Bewegung, Konto, Demo'}</small></span>${ICON.chevD}</summary>
           <h2 class="sr" id="hSet">Einstellungen</h2><div class="mlist">
           ${PWA.row()}
           ${XMAS.row()}
@@ -580,13 +580,14 @@ function renderMe() {
           <div class="mrow2"><i>${ICON.bell}</i><span><b>Hinweise</b><small>Toast bei Stempel, Prämie und Challenge-Antwort</small></span><button class="tgl" type="button" role="switch" data-uset="notify" aria-checked="${!!S.ui.notify}" aria-label="Hinweise"></button></div>
           ${u ? `<button class="mrow2" type="button" id="meLogout"><i>${ICON.logout}</i><span><b>Abmelden</b><small>${esc(u.email)}</small></span>${ICON.chevR}</button>` : `<button class="mrow2" type="button" id="meLogin"><i>${ICON.user}</i><span><b>Mit Konto anmelden</b><small>Demo-Kunde, Demo-Admin oder eigenes Konto</small></span>${ICON.chevR}</button>`}
           </div>
-          <h2 class="me-h3" id="hAdm">Für Händler</h2><div class="mlist">
+          ${u && REAL ? `<button class="mrow2" type="button" id="meDel"><i>${ICON.trash || ICON.x}</i><span><b>Konto löschen</b><small>Club-Konto auf dem Server endgültig löschen</small></span>${ICON.chevR}</button>` : ''}
+          ${REAL ? '' : `<h2 class="me-h3" id="hAdm">Für Händler</h2><div class="mlist">
           <button class="mrow2" type="button" data-biz-open><i>${ICON.store}</i><span><b>Händlerbereich öffnen</b><small>Theke, Lager, Kundenclub · auch über /#admin</small></span>${ICON.chevR}</button>
           <button class="mrow2" type="button" data-pres><i>${ICON.play}</i><span><b>Live-Demo starten</b><small>Szenarien automatisch vorgeführt</small></span>${ICON.chevR}</button>
-          <button class="mrow2" type="button" data-reset><i>${ICON.refresh}</i><span><b>Demo zurücksetzen</b><small>Alle Beispieldaten neu anlegen</small></span>${ICON.chevR}</button></div></details>
+          <button class="mrow2" type="button" data-reset><i>${ICON.refresh}</i><span><b>Demo zurücksetzen</b><small>Alle Beispieldaten neu anlegen</small></span>${ICON.chevR}</button></div>`}</details>
       </div>
     </div>
-    <p class="demo-tag me-foot">${ICON.info}Demo · auf diesem Gerät · keine echte Anmeldung, kein Server</p>`;
+    <p class="demo-tag me-foot">${ICON.info}${REAL ? 'Konto und Club-Nummer: echt, auf dem Server (EU) · Stempel, Coins und Punkte: in dieser Version auf diesem Gerät' : 'Demo · auf diesem Gerät · keine echte Anmeldung, kein Server'}</p>`;
   renderMeTop(); renderKK(); renderMeInbox();
 }
 

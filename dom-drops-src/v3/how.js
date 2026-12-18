@@ -17,7 +17,7 @@ function renderHow() {
   B.innerHTML = `<nav class="how-nav" aria-label="Kapitel"><span class="how-pr" aria-hidden="true"><i id="howPr"></i></span>${HOW_CH.map(([id, l, ic], i) => `<button type="button" data-howto="${id}">${ICON[ic] || ''}<span>${i ? i + ' · ' : ''}${l}</span></button>`).join('')}</nav>
     <section class="how-hero" id="how-start"><span class="eb">Krieger-Akademie · in 2 Minuten</span><h3>In drei Schritten zum Krieger.</h3>
       <ol class="how-steps">
-        ${step(1, 'user', 'Club-Karte holen', 'Kostenlos registrieren: Name, E-Mail, Passwort. In dieser Demo bleibt alles nur in diesem Browser.')}
+        ${step(1, 'user', 'Club-Karte holen', 'Kostenlos registrieren: Name, E-Mail, Passwort. ' + (REAL ? 'Dein Konto und deine Club-Nummer liegen auf dem Server, du kannst dich auf jedem Gerät anmelden.' : 'In dieser Demo bleibt alles nur in diesem Browser.'))}
         ${step(2, 'qr', 'Im Laden einkaufen', 'An der Theke unter „Ich“ den QR-Code scannen oder deine Club-Karte zeigen. Das Personal bucht deinen Einkauf.')}
         ${step(3, 'trophy', 'Sammeln und antreten', 'Stempel, Coins und Punkte landen automatisch auf deiner Karte. Damit schaltest du Challenges frei und steigst an der Wand auf.')}
       </ol>
@@ -46,7 +46,7 @@ function renderHow() {
     <section class="how-sec how-c" id="how-geheim" aria-labelledby="howH-geheim"><h3 id="howH-geheim">${ICON.lock}Geheime Challenges</h3><p>20 weitere Challenges kommen bald. Ab deinem ersten Stempel siehst du Name und Motiv. Mit der Glocke merkst du dir eine – du siehst sie dann hier zuerst.</p></section>
     ${chap('karte', 5, 'card', 'Club-Karte, Stempel und Coins', 'Deine Club-Karte liegt unter „Ich“. Damit sammelst du drei Dinge.',
       `<table class="how-t"><tbody>${row('Stempel', '1 pro Einkauf ab ' + eur(st.stampMin) + ' (ohne Pfand und 18+-Artikel), höchstens 1 pro Tag. ' + st.stampsReq + ' Stempel = Gratis-Snack bis ' + eur(st.rewardMax) + '.')}${row('Coins', KK_PER_EURO + ' pro Euro Einkauf (ohne Pfand und Vapes). Einlösen unter „Ich“ → Wallet.')}${row('Punkte', 'Dein Rang an der Wand – siehe Kapitel 2.')}</tbody></table>
-      <ul class="how-l"><li><b>Was gespeichert wird:</b> In dieser Demo nur lokal in deinem Browser. Kein Server, keine E-Mail, kein Newsletter.</li><li><b>Abmelden oder löschen:</b> Unter „Ich“ → Einstellungen. „Demo zurücksetzen“ entfernt alle Daten auf diesem Gerät.</li></ul>`, '')}
+      <ul class="how-l"><li><b>Was gespeichert wird:</b> ${REAL ? 'Name, E-Mail und Club-Nummer in deinem Konto auf dem Server (EU). Stempel, Coins und Punkte liegen in dieser Version noch auf deinem Gerät. Kein Newsletter.' : 'In dieser Demo nur lokal in deinem Browser. Kein Server, keine E-Mail, kein Newsletter.'}</li><li><b>Abmelden oder löschen:</b> Unter „Ich“ → Einstellungen. „Demo zurücksetzen“ entfernt alle Daten auf diesem Gerät.</li></ul>`, '')}
     <section class="how-sec how-c fair" id="how-fair" aria-labelledby="howH-fair"><div class="how-ch"><span class="how-ci" aria-hidden="true">${ICON.shield}<em>6</em></span><span><small>Kapitel 6</small><h3 id="howH-fair">Fair Play</h3></span></div>
       <ul class="how-l"><li>Niemand muss etwas essen oder trinken. Abbrechen ist jederzeit okay und kostet nichts.</li>
         <li>Allergene und Mindestalter stehen auf jeder Challenge. Das Personal prüft vor dem Start.</li>
@@ -94,7 +94,8 @@ function faqData() {
   return [
     ['start', 'was', 'Was ist der Sömmerda-Drinks-Club?', `Der Club ist deine digitale Stempelkarte – plus Coins, Punkte und Challenges. Du kaufst im Laden ein, zeigst an der Theke deine Club-Karte und sammelst dabei Stempel und Coins. Mit Punkten kommst du auf die <b>Wand der Krieger</b>.`],
     ['start', 'kosten', 'Kostet der Club etwas?', 'Nein. Mitmachen, Stempel, Coins, Punkte und die Wand sind kostenlos. Geld kostet nur dein Einkauf – und bei Challenges der Einsatz, aber nur wenn du verlierst.'],
-    ['start', 'anmelden', 'Wie melde ich mich an?', 'Tippe oben rechts auf das Profil-Symbol und leg ein Konto mit Name und E-Mail an. Danach hast du deine Club-Karte unter „Ich“. In dieser Demo bleibt alles auf deinem Gerät.'],
+    ['start', 'anmelden', 'Wie melde ich mich an?', REAL ? 'Tippe auf „Jetzt Mitglied werden“ und leg dein Konto mit Name, E-Mail und Passwort an. Danach bekommst du deine Club-Nummer und deine Karte unter „Ich“. Anmelden kannst du dich auf jedem Gerät.' : 'Tippe oben rechts auf das Profil-Symbol und leg ein Konto mit Name und E-Mail an. Danach hast du deine Club-Karte unter „Ich“. In dieser Demo bleibt alles auf deinem Gerät.'],
+    ...(REAL ? [['start', 'passwort', 'Ich habe mein Passwort vergessen. Was jetzt?', 'Ein Link zum Zurücksetzen per E-Mail ist in dieser Version noch nicht eingerichtet. Schreib uns über „Uns kontaktieren“ mit der E-Mail-Adresse deines Kontos – wir helfen dir weiter.']] : []),
     ['start', 'karte', 'Wo finde ich meine Club-Karte?', 'Unter „Ich“ ganz oben, mit deinem QR-Code. Die Theke scannt ihn – oder du scannst an der Theke selbst den Laden-Code.'],
     ['start', 'glocke', 'Was zeigt die Glocke oben?', 'Dein Postfach: Willkommen, neue Stempel, Prämien, Punkte und Aufstiege. Die Zahl zeigt, wie viele Meldungen neu sind. Die letzten Meldungen siehst du auch unter „Ich“.'],
     ['start', 'avatar', 'Kann ich Avatar und Krieger-Namen ändern?', 'Ja. Unter „Ich“ → „Krieger-Avatar“ wählst du Motiv, Rahmen oder ein Foto. Deinen Krieger-Namen legst du auf der Wand fest. Manche Rahmen schaltest du mit Abzeichen frei.'],
@@ -123,8 +124,8 @@ function faqData() {
     ['laden', 'mix', 'Was ist das Mix Studio?', 'Stell dir aus Drinks und Snacks einen eigenen Mix zusammen oder lass dir einen vorschlagen. Gespeicherte Mixe findest du unter „Ich“.'],
     ['jugend', 'alter', 'Warum werde ich nach meinem Alter gefragt?', 'Einige Produkte dürfen nur an Erwachsene verkauft werden. Sie sind hinter einer Altersabfrage versteckt, und an der Theke wird der Ausweis kontrolliert.'],
     ['jugend', 'vapes', 'Gibt es für Vapes Stempel, Coins oder Punkte?', 'Nein, nie. Nikotinprodukte bringen keine Stempel, Coins oder Punkte und kommen in keiner Challenge und keiner Prämie vor.'],
-    ['daten', 'demo', 'Ist das eine echte App?', 'Das ist eine Demo. Konto, Stempel, Coins und Meldungen werden nur auf diesem Gerät gespeichert – es gibt keine echte Anmeldung und keinen Server.'],
-    ['daten', 'loeschen', 'Wie lösche ich meine Daten?', 'Unter „Ich“ → „Einstellungen & Händler“ → „Demo zurücksetzen“. Oder lösch die Website-Daten in deinem Browser.'],
+    ['daten', 'demo', 'Ist das eine echte App?', REAL ? 'Das Konto ist echt: Name, E-Mail und Club-Nummer liegen auf einem Server in der EU. Stempel, Coins, Punkte und Meldungen werden in dieser Version noch auf deinem Gerät gespeichert – pro Konto getrennt. Die Theke ist nur in der Demo-Version zu sehen.' : 'Das ist eine Demo. Konto, Stempel, Coins und Meldungen werden nur auf diesem Gerät gespeichert – es gibt keine echte Anmeldung und keinen Server.'],
+    ['daten', 'loeschen', 'Wie lösche ich meine Daten?', REAL ? 'Unter „Ich“ → „Konto löschen“. Das löscht dein Konto und deine Club-Nummer auf dem Server und die Daten auf diesem Gerät.' : 'Unter „Ich“ → „Einstellungen & Händler“ → „Demo zurücksetzen“. Oder lösch die Website-Daten in deinem Browser.'],
     ['daten', 'mail', 'Wie erreiche ich den Laden?', `Unter „Ich“ → „Hilfe & Support“ → „Uns kontaktieren“: per E-Mail an <b>${esc(st.supportMail)}</b> oder direkt an der Theke.`]
   ];
 }

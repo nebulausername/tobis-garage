@@ -188,6 +188,9 @@ function wireClicks() {
     if (c('[data-av-edit]')) { renderAvSheet(); openDlg($('#dlgAv')); return; }
     if ((b = c('[data-avp]'))) { const i = +b.dataset.avp; setAv(i < 0 ? null : { t: 'p', i }); return; }
     if (c('#meLogin')) { openAuth('login', () => Pager.go(4)); return; }
+    if (c('#meLogout') && REAL) { clubLogout(); return; }
+    if (c('#meDel')) { clubDelete(); return; }
+    if ((b = c('[data-gate]'))) { openAuth(b.dataset.gate, () => Pager.go(4)); return; }
     if (c('#meLogout')) { S.session = null; commit('user'); toast('Abgemeldet – das Demo-Profil bleibt erhalten.', 'logout'); return; }
     /* Suche */
     if ((b = c('[data-sq]'))) { $('#sq').value = b.dataset.sq; renderSearch(); $('#sq').focus({ preventScroll: true }); return; }
@@ -583,7 +586,7 @@ function selfTest() {
 function init() {
   document.documentElement.classList.toggle('rm', !!S.ui.rm);
   icons();
-  $('#logoMark').innerHTML = wordmark(); renderHdrAv(); renderBell(); kkCheck(true); renderKKNav();
+  $('#logoMark').innerHTML = wordmark(); gateBoot(); renderHdrAv(); renderBell(); kkCheck(true); renderKKNav();
   /* Statuszeile (Öffnungszeit) regelmäßig nachführen */
   setInterval(renderHeroLive, 30000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) renderHeroLive(); });

@@ -7,9 +7,9 @@ const D = new URL('.', import.meta.url).pathname;
 const r = (p) => readFileSync(D + p, 'utf8');
 const b64 = (p) => readFileSync(p).toString('base64');
 const anton = b64(D + 'fonts/anton-sub2-nh.woff2');
-const inter = b64(D + 'fonts/inter-sub3.woff2');
-const fonts = `@font-face{font-family:'Anton';src:url(data:font/woff2;base64,${anton}) format('woff2');font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:'Inter';src:url(data:font/woff2;base64,${inter}) format('woff2');font-weight:400 800;font-style:normal;font-display:swap}`;
+const inter = b64(D + 'fonts/bricolage-sub.woff2');
+const fonts = `@font-face{font-family:'Anton';src:url(data:font/woff2;base64,${anton}) format('woff2');font-weight:400;font-style:normal;font-display:block}
+@font-face{font-family:'Bricolage';src:url(data:font/woff2;base64,${inter}) format('woff2');font-weight:400 800;font-style:normal;font-display:block}`;
 /* W0 · Händlerbereich (nur für den Laden) als eigene Datei /biz.js, lädt erst bei Bedarf (v3/js/05c-bizload.js) */
 const BIZ_FILES = ['06-biz.js', '06e-biztouch.js', '06f-bizx.js', '06g-scan.js'];
 const v3files = readdirSync(D + 'v3/js').filter((f) => f.endsWith('.js')).sort();

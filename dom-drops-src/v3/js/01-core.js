@@ -133,7 +133,7 @@ function stickerSVG() {
   return `<svg viewBox="0 0 120 120" role="img" aria-label="Wand der Krieger: Traust du dich?"><path d="${d}Z" fill="#FFDC45" stroke="#220E18" stroke-width="2.4" stroke-linejoin="round"/>
     <text x="60" y="47" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="11" fill="#D91E3A" letter-spacing=".8">WAND DER</text>
     <text x="60" y="68" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="21" fill="#220E18">KRIEGER</text>
-    <text x="60" y="84" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="9" fill="#220E18">TRAUST DU DICH?</text></svg>`;
+    <text x="60" y="84" text-anchor="middle" font-family="Bricolage,sans-serif" font-weight="800" font-size="9" fill="#220E18">TRAUST DU DICH?</text></svg>`;
 }
 
 /* ==========================================================================

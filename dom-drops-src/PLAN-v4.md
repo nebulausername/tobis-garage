@@ -1339,3 +1339,33 @@ Lighthouse mobil, 7 abwechselnde Läufe, Median:
 - **FAQ (lädt mit /late.js):** 34 Fragen in 8 Kategorien (Start & Konto, Stempel & Snack, Coins & Prämien, Punkte & Wand, Challenges, Laden & Einkauf, Jugendschutz, Daten & Demo). Suche, Kategorie-Chips und Sprung zu einer Frage. Werte (Stempel-Schwelle, Prämien, Coins/€, Punkte, Einsatz-Spanne) kommen live aus den Einstellungen und Konstanten. Öffnungszeiten werden als vorläufig gekennzeichnet.
 - **Uns kontaktieren:** Dialog mit E-Mail (Betreff und Club-Nummer vorausgefüllt), „E-Mail-Adresse kopieren“, „Direkt im Laden“ und „Zur FAQ“. Die Adresse steht in der Theke unter Einstellungen → „Support-E-Mail“ (mit Prüfung). Voreingestellt ist eine `.example`-Demo-Adresse, die als Demo gekennzeichnet ist – es wird keine echte Adresse erfunden.
 - **Gemessen:** selfTest 152/152; Flows ohne Fehler; axe 0 Verstöße (ax2–ax8, Postfach, Ich-Karten, FAQ, Kontakt bei 390/1440 px); Suche „vape“ findet genau 1 Frage; Einstellungen lehnen „kaputt“ ab und speichern eine gültige Adresse. Lighthouse (Median aus 7): Grundlinie 73 / LCP 4502 ms / TBT 443 ms – aktuell 73 / 4727 ms / 420 ms. index.html 554,7 KB (193,4 KB gzip).
+
+## §46 Schrift & Club-Tür-Feinschliff
+
+- **Neue Textschrift:** Bricolage Grotesque (OFL) ersetzt Inter. Sie hat mehr Charakter und passt zur Anton-Headline.
+  - Aus der variablen Fassung auf Text-Optik (opsz 16) und Breite 100 festgelegt. Gewicht bleibt variabel (400–800).
+  - Auf dieselben 182 Zeichen wie vorher reduziert. Datei `fonts/bricolage-sub.woff2`, 30,6 KB (Inter: 23,2 KB).
+- **Typografie:**
+  - Überschriften mit `text-wrap: balance`, Absätze mit `pretty`.
+  - Feinere Laufweite: Text −0,006 em, Anton +0,012 em, Kicker 0,14 em.
+  - Kerning an.
+  - In der schmalen Bestenliste (≤ 380 px) etwas enger gesetzt, damit Namen wie „Brause Bande“ ganz zu sehen sind.
+- **Tür ohne Springen:**
+  - Lighthouse fand CLS 0,079. Ursache: Die Überschrift brach mit der Ersatzschrift anders um.
+  - Jetzt erscheint der Tür-Inhalt erst, wenn beide Schriften dekodiert sind (höchstens 1,2 s). Ergebnis: CLS 0.
+  - Schriften laufen jetzt mit `font-display: block`.
+- **FAQ und Erklärseite je nach Modus:**
+  - Im echten Modus steht dort: Konto echt auf dem Server (EU), Stempel, Coins und Punkte noch auf dem Gerät, „Konto löschen“.
+  - Neue Frage „Passwort vergessen?“.
+  - Die Demo behält ihre Texte.
+- **Logout nach dem Löschen:** Nach dem Löschen wird nur noch lokal abgemeldet. Vorher gab es einen 403, weil das Konto schon weg war.
+- **Gemessen:**
+  - selfTest 152/152.
+  - Flows ohne Fehler.
+  - axe 0 Verstöße (ax2–ax8, Tür, Postfach, FAQ, Kontakt).
+  - Kein horizontaler Überlauf auf allen Seiten bei 360 und 390 px.
+  - Lighthouse, Median aus 7 Läufen (echter Modus = Tür):
+    - Score 68, LCP 5026 ms, TBT 536 ms, CLS 0.
+    - Grundlinie bc36: 73 / 4503 ms / 423 ms / 0.
+    - Stand ef03ba6: 73 / 4727 ms.
+  - index.html 581,5 KB (205,9 KB gzip).

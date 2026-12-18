@@ -76,3 +76,24 @@ Wer die App öffnet, steht vor der **Club-Tür**: Registrieren ist der große Kn
 | A3 | Echte Konten, E-Mail-Bestätigung, Daten in der DB | A0: Supabase-Projekt |
 | A4 | Theke mit Personal-Konten | A3 |
 | A5–A7 | Sicherheit, Recht, Abnahme, Deploy | A3/A4 |
+
+## 5. Umgesetzt (Stand 18.12.2026)
+
+- **Backend:** Supabase-Projekt `ausqirgaghwsnupfoeuv` (EU, Frankfurt). Das Projekt teilt sich die Anmeldung mit der Vape-am-Dom-Seite (gleiche `auth.users`). Der vorhandene Trigger legt für jedes neue Konto eine Zeile in `sd_members` mit echter 8-stelliger Club-Nummer an. Eine Zeile in `profiles` (Vape-Seite) entsteht nur mit Telefonnummer unter dem Schlüssel `phone`. Der Club sendet `tel`, deshalb entsteht dort keine.
+- **Club-Tür (A1):** Ohne Konto ist die App gesperrt (`inert`). Davor liegt eine Tür mit Lichtstrahl, 3 gesperrten Vorschau-Karten, „Jetzt Mitglied werden“ und „Anmelden“. Beim Eintritt öffnen sich die Türflügel. Standort, FAQ und Kontakt gehen auch ohne Konto.
+- **Registrierung, Login, Logout, Konto löschen** laufen echt über Supabase. Die Sitzung wird beim Start erneuert. Stempel, Coins und Punkte liegen pro Konto getrennt auf dem Gerät.
+- **Demo:** nur über `/?demo` (bleibt gemerkt). `/?demo=0` beendet den Demo-Modus. Die Theke („Für Händler“) gibt es nur in der Demo.
+- **Bewusst noch nicht:**
+  - Keine E-Mail-Bestätigung: Der Standard-Mailversand von Supabase schickt nur an Team-Adressen. „Passwort vergessen?“ führt deshalb zu „Uns kontaktieren“.
+  - Stempel und Coins liegen noch nicht auf dem Server.
+  - Keine Personal-Konten.
+- **Geprüft:**
+  - Ende-zu-Ende gegen den echten Server: Tür → Registrierung (echte Club-Nummer) → Neu laden (bleibt angemeldet) → Logout (Tür) → falsches Passwort („E-Mail oder Passwort stimmt nicht.“) → Login (gleiche Karte) → Konto löschen (Tür, Meldung).
+  - Einzige Netzwerkfehler: der erwartete 400 beim falschen Passwort.
+  - Alle Testkonten sind wieder gelöscht (0 Konten).
+  - axe auf der Tür: 0 Verstöße bei 360, 390 und 1440 px, kein Überlauf.
+- **Sicherheitshinweise von Supabase (unverändert, betreffen die Vape-Seite):** 9 Tabellen haben RLS ohne Policy. Das ist gewollt und heißt: kein Zugriff von außen. Dazu kommen Hinweise zu SECURITY-DEFINER-Funktionen. Nicht geändert, damit die Vape-Seite weiterläuft.
+- **Nächste Schritte:**
+  - eigener Mailversand (SMTP) für Bestätigung und Passwort-Reset
+  - Stempel und Coins serverseitig über eine Theke-Funktion
+  - Personal-Konten mit Rollen
