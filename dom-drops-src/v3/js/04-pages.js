@@ -172,7 +172,7 @@ function card(p, i) {
       <h3 class="pc-name"><button type="button" data-open="${p.id}">${nm}</button></h3>
       <div class="pc-buy">
         <span class="pc-price"><b>${eur(p.priceInCents)}${p.promo ? `<s>${eur(p.list)}</s>` : ''}</b><small>${p.depositInCents ? '+ ' + eur(p.depositInCents) + ' Pfand' : p.adult ? esc(p.nic || 'Zubehör') : esc(CATL[p.category] || '')}</small></span>
-        ${p.adult ? '<span class="pc-kk pc-kk0">im Laden · 18+</span>' : `<span class="pc-kk" title="Kronkorken beim Kauf im Laden">${capSVG()}+${Math.floor(p.priceInCents * KK_PER_EURO / 100)}</span>`}
+        ${p.adult ? '<span class="pc-kk pc-kk0"><span class="pc-kk-l">im Laden · </span>18+</span>' : `<span class="pc-kk" title="Kronkorken beim Kauf im Laden">${capSVG()}+${Math.floor(p.priceInCents * KK_PER_EURO / 100)}</span>`}
       </div>
     </div></article>`;
 }
@@ -563,7 +563,7 @@ function renderMe() {
           <button class="mrow2" type="button" data-go="so-gehts"><i>${ICON.help}</i><span><b>So funktioniert’s</b><small>Anmelden, Stempel, Ruhm, Challenges</small></span>${ICON.chevR}</button>
           <button class="mrow2" type="button" data-open-loc><i>${ICON.pin}</i><span><b>Standort &amp; Infos</b><small>${esc(set.address)}</small></span>${ICON.chevR}</button></div></section>
         ${u && u.sb ? `<section class="card me-acc" aria-labelledby="hAcc"><h2 id="hAcc">${ICON.user}Dein Club-Konto</h2>
-          <dl class="me-acc-l"><div><dt>Angemeldet mit</dt><dd><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.2C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C1 16.5 0 20.1 0 24s1 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.8-5.8l-7.4-5.7c-2.1 1.4-4.8 2.2-8.4 2.2-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>${esc(u.email || 'Google')}</dd></div>
+          <dl class="me-acc-l"><div><dt>Angemeldet mit</dt><dd><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.2C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C1 16.5 0 20.1 0 24s1 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.8-5.8l-7.4-5.7c-2.1 1.4-4.8 2.2-8.4 2.2-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg><span class="me-mail" title="${esc(u.email || 'Google')}">${esc(u.email || 'Google')}</span></dd></div>
           <div><dt>Handynummer</dt><dd>${esc(telMask(u.phone))} <span class="me-ok">bestätigt</span></dd></div><div><dt>Club-Karte</dt><dd>Nr. ${esc(u.card || me().no)}</dd></div></dl>
           <div class="mlist"><button class="mrow2" type="button" id="meLogout"><i>${ICON.logout}</i><span><b>Abmelden</b><small>Auf diesem Gerät</small></span>${ICON.chevR}</button>
           <button class="mrow2 me-del" type="button" id="meDel"><i>${ICON.trash}</i><span><b>Konto löschen</b><small>Name, E-Mail, Nummer und Kronkorken werden endgültig gelöscht</small></span>${ICON.chevR}</button></div></section>` : ''}
