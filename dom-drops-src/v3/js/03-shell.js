@@ -46,9 +46,9 @@ function closeDlg(d, cb) {
 }
 function wireDialogs() {
   $$('dialog').forEach((d) => {
-    d.addEventListener('cancel', (e) => { e.preventDefault(); if (d.id === 'dlgBiz') { if (Biz.drawerOpen()) Biz.closeDrawer(); else Biz.close(); } else if (d.id === 'dlgReward') { if (Reward.running()) Reward.skip(); else Reward.close(); } else closeDlg(d); });
+    d.addEventListener('cancel', (e) => { e.preventDefault(); if (d.dataset.lock) return; if (d.id === 'dlgBiz') { if (Biz.drawerOpen()) Biz.closeDrawer(); else Biz.close(); } else if (d.id === 'dlgReward') { if (Reward.running()) Reward.skip(); else Reward.close(); } else closeDlg(d); });
     d.addEventListener('close', () => { const sin = d.querySelector('.sheet-in'); if (sin) { sin.style.transform = ''; sin.style.transition = ''; } if (lastFocus && !anyOpen() && document.contains(lastFocus)) { try { lastFocus.focus({ preventScroll: true }); } catch (e) { /* egal */ } } });
-    d.addEventListener('click', (e) => { if (e.target === d && !d.classList.contains('biz') && !d.classList.contains('srch') && !d.classList.contains('rwfx')) closeDlg(d); if (e.target.closest('[data-close]') && e.target.closest('dialog') === d) closeDlg(d); });
+    d.addEventListener('click', (e) => { if (d.dataset.lock) return; if (e.target === d && !d.classList.contains('biz') && !d.classList.contains('srch') && !d.classList.contains('rwfx')) closeDlg(d); if (e.target.closest('[data-close]') && e.target.closest('dialog') === d) closeDlg(d); });
     if (d.classList.contains('sheet')) sheetDrag(d);
     if (d.classList.contains('sheet')) edgeBack(d);
   });

@@ -84,7 +84,7 @@ function flood(mid) {
     requestAnimationFrame(stp);
   })(t0);
 }
-const MHEAD = { login: ['Schon dabei?', 'Schön, dich zu sehen.'], reg: ['Neu hier?', 'Ab in den Club.'] };
+const MHEAD = { login: ['Sömmerda Drinks Club', 'Rein in den Club.'], reg: ['Schritt 2 von 2', 'Nummer = 100.'] };
 let afterAuth = null;
 function applyMode(m) {
   const sh = $('#authShell'); sh.dataset.mode = m;
@@ -98,10 +98,8 @@ function setMode(m) {
   const focusNext = () => { if (fine()) setTimeout(() => { const i = $(`.auth-pane[data-pane="${m}"] input`); if (i) i.focus({ preventScroll: true }); }, desk() ? 520 : 80); };
   if (desk()) { applyMode(m); Liq.kick(m === 'login' ? 1 : -1); focusNext(); } else flood(() => { applyMode(m); Liq.kick(1); focusNext(); });
 }
-function openAuth(mode, then) {
-  afterAuth = then || null; applyMode(mode || 'login'); openDlg($('#dlgAuth')); Liq.start();
-  if (fine()) setTimeout(() => { const i = $(`.auth-pane[data-pane="${mode || 'login'}"] input`); if (i) i.focus({ preventScroll: true }); }, 60);
-}
+/* Anmeldung läuft über den Türsteher (05d-gate.js): ohne fertiges Konto kein Zutritt */
+function openAuth(mode, then) { afterAuth = then || null; Gate.show('login'); }
 async function hash(pw, salt) {
   try { if (crypto && crypto.subtle) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + pw)); return 'sha256:' + Array.from(new Uint8Array(b)).map((x) => x.toString(16).padStart(2, '0')).join(''); } } catch (e) { /* Fallback */ }
   let h = 2166136261; const s = salt + ':' + pw; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return 'fnv:' + (h >>> 0).toString(16);
@@ -140,6 +138,9 @@ async function doReg(e) {
   celebrate('reg', b, null, first(name));
 }
 async function demoLogin(btn) {
+  delete $('#dlgAuth').dataset.lock; $('#app').inert = false;
+  /* Vorführmodus nach echtem Konto auf diesem Gerät: wieder Demo-Profil Darius mit Demo-Punkten */
+  if (S.me !== 'c-darius') { S.me = 'c-darius'; S.kk = {}; kkInit(S); S.wk = {}; wkInit(S); invalidateCust(); }
   let u = S.users.find((x) => x.email === 'demo@soemmerda-drinks.example');
   if (!u) { const salt = 'demo'; u = { id: 'u-demo', name: 'Darius', email: 'demo@soemmerda-drinks.example', phone: '', salt, hash: await hash('domdrops-demo', salt), createdAt: Date.now() - 400 * DAY }; S.users.push(u); }
   S.session = u.id; commit('user', 'club'); celebrate('login', btn, null, 'Darius');
@@ -151,11 +152,12 @@ function pwMeter() {
   const C = ['#D91E3A', '#D91E3A', '#F2A93B', '#7ED957', '#1FB264'], T = [v ? 'Noch zu kurz (mind. 8 Zeichen)' : '', 'Schwach', 'Okay', 'Gut', 'Stark'];
   const bar = $('#pwBar'); bar.style.width = (v ? Math.max(12, lv * 25) : 0) + '%'; bar.style.backgroundColor = C[lv]; $('#pwHint').textContent = T[lv];
 }
-function confetti(cv) {
+function confetti(cv, caps) {
   if (RM() || !cv.getContext) return;
   const ctx = cv.getContext('2d'), dpr = Math.min(2, devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight;
   cv.width = W * dpr; cv.height = H * dpr; ctx.scale(dpr, dpr);
   const COL = ['#D91E3A', '#6236E8', '#FFFFFF', '#FFDC45', '#BDF5D0', '#FF5C7A'], P = [], n = Math.min(170, Math.round(W * H / 5200));
+  if (caps) for (let i = 0; i < 46; i++) P.push({ x: Math.random() * W, y: -30 - Math.random() * H * .7, vx: (Math.random() - .5) * 2, vy: 2 + Math.random() * 4, w: 15 + Math.random() * 11, h: 0, r: Math.random() * 6, vr: (Math.random() - .5) * .25, c: '#F5BE16', o: 1, cap: true });
   for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (Math.random() - .5) * 2.2, v = 7 + Math.random() * 11; P.push({ x: W / 2 + (Math.random() - .5) * 40, y: H * .42, vx: Math.cos(a) * v, vy: Math.sin(a) * v, w: 5 + Math.random() * 7, h: 8 + Math.random() * 10, r: Math.random() * 6, vr: (Math.random() - .5) * .4, c: COL[i % COL.length], o: 1, s: i % 4 === 0, st: i % 7 === 0 }); }
   const t0 = performance.now();
   (function f(now) {
@@ -163,7 +165,8 @@ function confetti(cv) {
     P.forEach((p) => {
       p.vy += .32; p.vx *= .985; p.vy *= .985; p.x += p.vx; p.y += p.vy; p.r += p.vr; if (k > 1800) p.o = Math.max(0, p.o - .025);
       ctx.save(); ctx.globalAlpha = p.o; ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c;
-      if (p.st) { ctx.beginPath(); for (let j = 0; j < 8; j++) { const rr = j % 2 ? p.w * .35 : p.w; ctx.lineTo(Math.cos(j * Math.PI / 4) * rr, Math.sin(j * Math.PI / 4) * rr); } ctx.closePath(); ctx.fill(); }
+      if (p.cap) { ctx.beginPath(); for (let j = 0; j < 24; j++) { const rr = j % 2 ? p.w * .86 : p.w; ctx.lineTo(Math.cos(j * Math.PI / 12) * rr, Math.sin(j * Math.PI / 12) * rr); } ctx.closePath(); ctx.fill(); ctx.fillStyle = '#D91E3A'; ctx.beginPath(); ctx.arc(0, 0, p.w * .66, 0, 7); ctx.fill(); ctx.fillStyle = '#FFDC45'; ctx.beginPath(); ctx.arc(0, 0, p.w * .22, 0, 7); ctx.fill(); }
+      else if (p.st) { ctx.beginPath(); for (let j = 0; j < 8; j++) { const rr = j % 2 ? p.w * .35 : p.w; ctx.lineTo(Math.cos(j * Math.PI / 4) * rr, Math.sin(j * Math.PI / 4) * rr); } ctx.closePath(); ctx.fill(); }
       else if (p.s) { ctx.beginPath(); ctx.arc(0, 0, p.w / 2, 0, 7); ctx.fill(); } else ctx.fillRect(-p.w / 2, -p.h / 2 * Math.abs(Math.cos(p.r * 2)), p.w, p.h * Math.abs(Math.cos(p.r * 2)) + 1);
       ctx.restore();
     });
@@ -171,7 +174,7 @@ function confetti(cv) {
   })(t0);
 }
 let celeT = 0, celeDone = null;
-function celebrate(kind, fromEl, next, nm) {
+function celebrate(kind, fromEl, next, nm, x) {
   const c = $('#cele'), host = [$('#dlgAuth')].find((d) => d.open) || document.body;
   host.appendChild(c);
   const r = fromEl ? fromEl.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 };
@@ -179,12 +182,15 @@ function celebrate(kind, fromEl, next, nm) {
   const name = nm || meName(), m = me();
   const T = {
     login: ['Erfolgreich angemeldet', 'Willkommen zurück' + (name ? ', ' + name : '') + '!', 'Deine Stempelkarte steht bei ' + m.stamps + ' von ' + S.settings.stampsReq + '.', 'Zu meinem Bereich'],
+    kk100: ['Willkommen im Club' + (name ? ', ' + name : ''), '+100', 'Kronkorken liegen auf deiner Club-Karte' + (x && x.card ? ' Nr. ' + x.card : '') + '. Noch 200 bis zum Gratis-Drink – sammeln geht an der Theke.', 'Rein in den Club'],
+    kkUsed: ['Nummer bestätigt', 'Drin' + (name ? ', ' + name : '') + '!', 'Für diese Nummer gab’s den Startbonus schon einmal. Kronkorken sammelst du ab jetzt beim Einkauf im Laden.', 'Rein in den Club'],
     reg: ['Club-Karte erstellt', 'Willkommen, Krieger' + (name ? ' ' + name : '') + '!', 'Deine Karte liegt unter „Ich“. Zeig sie an der Theke – ab dem 1. Stempel gehen die Challenges auf.', 'Zu meiner Karte']
   }[kind];
   $('#celeKick').textContent = T[0]; $('#celeH').textContent = T[1]; $('#celeP').textContent = T[2]; $('#celeGo span').textContent = T[3];
-  c.hidden = false; void c.offsetWidth; c.classList.add('on');
+  c.hidden = false; void c.offsetWidth; c.classList.add('on'); c.classList.toggle('kk', kind === 'kk100');
+  if (kind === 'kk100' && !RM()) { const h = $('#celeH'), t0 = performance.now() + 950; h.textContent = '+0'; (function cnt(now) { const k = Math.min(1, Math.max(0, (now - t0) / 1300)); h.textContent = '+' + Math.round(100 * (1 - Math.pow(1 - k, 3))); if (k < 1 && !c.hidden) requestAnimationFrame(cnt); })(performance.now()); }
   buzz([18, 60, 28]); /* H4: respektiert den Haptik-Schalter */
-  setTimeout(() => confetti($('#celeFx')), RM() ? 0 : 950);
+  setTimeout(() => confetti($('#celeFx'), kind === 'kk100'), RM() ? 0 : 950);
   setTimeout(() => { if (!c.hidden) $('#celeGo').focus({ preventScroll: true }); }, RM() ? 50 : 1500);
   celeDone = () => {
     clearTimeout(celeT); celeDone = null;
@@ -192,5 +198,5 @@ function celebrate(kind, fromEl, next, nm) {
     const cb = next || afterAuth || (() => Pager.go(4)); afterAuth = null;
     closeDlg($('#dlgAuth')); Liq.stop(); setTimeout(cb, 260);
   };
-  celeT = setTimeout(() => celeDone && celeDone(), RM() ? 2600 : 4100);
+  celeT = setTimeout(() => celeDone && celeDone(), kind === 'kk100' || kind === 'kkUsed' ? 9000 : RM() ? 2600 : 4100);
 }

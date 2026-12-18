@@ -180,7 +180,7 @@ function wireClicks() {
     if (c('[data-av-edit]')) { renderAvSheet(); openDlg($('#dlgAv')); return; }
     if ((b = c('[data-avp]'))) { const i = +b.dataset.avp; setAv(i < 0 ? null : { t: 'p', i }); return; }
     if (c('#meLogin')) { openAuth('login', () => Pager.go(4)); return; }
-    if (c('#meLogout')) { S.session = null; commit('user'); toast('Abgemeldet – das Demo-Profil bleibt erhalten.', 'logout'); return; }
+    if (c('#meLogout')) { Gate.logout(); return; }
     /* Suche */
     if ((b = c('[data-sq]'))) { $('#sq').value = b.dataset.sq; renderSearch(); $('#sq').focus({ preventScroll: true }); return; }
     if (c('[data-sclear]')) { S.searchHist = []; save(); renderSearch(); $('#sq').focus({ preventScroll: true }); return; }
@@ -195,7 +195,7 @@ function wireClicks() {
     if ((b = c('[data-switch]'))) { setMode(b.dataset.switch); return; }
     if ((b = c('[data-eye]'))) { const i = $('#' + b.dataset.eye), sh = i.type === 'password'; i.type = sh ? 'text' : 'password'; b.setAttribute('aria-pressed', String(sh)); b.setAttribute('aria-label', sh ? 'Passwort verbergen' : 'Passwort anzeigen'); return; }
     if ((b = c('#demoLogin'))) { demoLogin(b); return; }
-    if ((b = c('#demoAdmin'))) { closeDlg($('#dlgAuth')); Liq.stop(); setTimeout(() => openBiz(), 260); return; }
+    if ((b = c('#demoAdmin'))) { delete $('#dlgAuth').dataset.lock; $('#app').inert = false; closeDlg($('#dlgAuth')); Liq.stop(); setTimeout(() => openBiz(), 260); return; }
     if (c('#celeGo')) { if (celeDone) celeDone(); return; }
   });
   document.addEventListener('input', (e) => {
@@ -590,6 +590,7 @@ function init() {
   on('drag', () => { if (LZ.dirty.size) flushLazy(false); });
   PTR.init({ 0: () => { renderHome(); renderHomeMore(); }, 4: renderMeK0 });
   initRouter();
+  Gate.boot();
   /* Splash sichtbar (Animation läuft im Worker/Compositor): Seiten sofort im Hintergrund vorrendern, sonst nach 1,2 s */
   /* LCP/TBT: ohne Splash erst bei der ersten Eingabe (Antippen, Taste, Wischen) vorzeichnen – Sortiment, Wand, Challenges und Ich
      sind groß und sollen nicht in den Start fallen. Seitenwechsel zeichnen die Zielseite ohnehin sofort (Pager.go oben). */

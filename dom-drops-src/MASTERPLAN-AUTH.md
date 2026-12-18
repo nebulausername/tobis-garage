@@ -377,4 +377,12 @@ Gemessen ohne Tracking-Dienst: Zähler pro Schritt in einer eigenen Tabelle `aut
 
 ## Stand
 
-Plan erstellt, noch nichts umgesetzt. Start mit A0, sobald E-1 bis E-4 entschieden sind.
+**Entschieden (Inhaber):** E-1 bestehendes Projekt `vape-am-dom`. Nur **Google** (kein Apple, keine eigene E-Mail), dazu **SMS**. Liquid-Übergänge wie im Referenzvideo, aber im eigenen Design (Kirschrot, Anton, Creme).
+
+**Umgesetzt:**
+- A1: Migration `sd_club_auth` (Datei `supabase/sd-club-auth.sql`), Bonus-Logik getestet. Dabei behoben: `handle_new_user` hätte jede Anmeldung ohne Telefon abgelehnt.
+- A2: Mini-Client in `v3/js/05d-gate.js` (PKCE, Refresh, SMS, RPC).
+- A3: Gate mit harter Sperre (Esc und Klick daneben schließen nicht, `#app` bleibt bis zur Entscheidung `inert`). Deep Link wird gemerkt.
+- A4–A6: Tür (nur Google), Nummer (+49 vorbelegt, Gruppierung, Festnetz-Hinweis), Code (6 Kästchen, Autofill, WebOTP, automatisches Absenden, Schütteln bei Fehler, wachsende Wartezeit), Jackpot (+100-Zähler, Kronkorken-Regen, Navigations-Kronkorken fliegt +100). Echtes Konto bekommt eine eigene Club-Karte mit frischem Stand.
+
+**Offen:** Google- und SMS-Anbieter im Supabase-Dashboard eintragen (README), A8 (Konto löschen im Profil), A9 (Turnstile, Datenschutztext).

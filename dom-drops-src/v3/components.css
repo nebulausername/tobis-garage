@@ -435,3 +435,4 @@ dialog.auth[open] { display: grid; place-items: center; }
 html:is(.rm, .q-rm) :is(.glow, .glow *)::before, html:is(.rm, .q-rm) .glow::after { animation: none !important; transition: none !important; }
 html:is(.rm, .q-rm) .hm-card.glow.pulse::after { opacity: .7; }
 @media (prefers-reduced-motion: reduce) { :is(.glow, .glow *)::before, .glow::after { animation: none !important; transition: none !important; } .hm-card.glow.pulse::after { opacity: .7; } }
+.cele.kk .cele-h { font-size: clamp(5.5rem, 26vw, 10rem); color: var(--cherry); font-variant-numeric: tabular-nums; text-shadow: 0 6px 0 var(--ink); }

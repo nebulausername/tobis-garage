@@ -2044,3 +2044,75 @@ html.rm .wk-arena::before, html.rm .wk-tr::after { animation: none; }
 .me-wallet .kk-whow > summary { color: var(--muted); }
 .me-wallet .kk-whow > div { padding-bottom: 12px; }
 .wk-list li.me { bottom: calc(var(--nav-h) + var(--nav-gap) + var(--safe-b) + 58px); }
+
+/* ==========================================================================
+   TÜRSTEHER · Google → Nummer → 100 Kronkorken (alles unter #dlgAuth → späte Styles)
+   ========================================================================== */
+#dlgAuth .auth-h em { font-style: normal; color: var(--cherry); }
+#dlgAuth .gt-prog { list-style: none; margin: 0 0 .2rem; padding: 0; display: flex; align-items: center; gap: 0; }
+#dlgAuth .gt-prog li { position: relative; display: flex; align-items: center; gap: .45rem; font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+#dlgAuth .gt-prog li + li { margin-left: .6rem; padding-left: 1.6rem; }
+#dlgAuth .gt-prog li + li::after { content: ''; position: absolute; left: 0; top: 50%; width: 1.1rem; height: 2px; border-radius: 2px; background: var(--line-2); }
+#dlgAuth .gt-prog li.done + li::after { background: var(--cherry); }
+#dlgAuth .gt-prog li::before { content: ''; flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line-2); background: var(--white); box-sizing: border-box; }
+#dlgAuth .gt-prog li.on { color: var(--ink); }
+#dlgAuth .gt-prog li.on::before { border-color: var(--ink); box-shadow: 0 0 0 4px rgba(217, 30, 58, .16); animation: gtRing 1.8s var(--ease) infinite; }
+#dlgAuth .gt-prog li.done::before { border-color: var(--cherry); background: var(--cherry) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px no-repeat; animation: gtPlop 420ms var(--ease-x); }
+#dlgAuth .gt-prog li.gold::before { border-color: var(--ink); background: var(--yellow); }
+#dlgAuth .gt-prog li.gold { color: var(--ink); }
+@keyframes gtRing { 50% { box-shadow: 0 0 0 7px rgba(217, 30, 58, .06); } }
+@keyframes gtPlop { 0% { transform: rotate(-180deg) scale(.4); } 70% { transform: rotate(10deg) scale(1.15); } }
+
+#dlgAuth .gt-google { position: relative; width: 100%; min-height: 62px; display: flex; align-items: center; justify-content: center; gap: .85rem; padding: 0 1.4rem; border-radius: var(--r-pill); border: 2px solid var(--ink); background: var(--white); color: var(--ink); font-weight: 800; font-size: 1.05rem; box-shadow: 0 5px 0 var(--ink); transition: transform var(--d-btn) var(--ease-x), box-shadow var(--d-btn) var(--ease-x), background-color var(--d-btn) var(--ease); }
+#dlgAuth .gt-google svg { width: 24px; height: 24px; flex: none; }
+#dlgAuth .gt-google::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(100deg, transparent 30%, rgba(255, 220, 69, .45) 50%, transparent 70%) -120% 0 / 60% 100% no-repeat; animation: gtSheen 3.6s 1.2s var(--ease) infinite; pointer-events: none; }
+@keyframes gtSheen { 0%, 60% { background-position: -120% 0; } 100% { background-position: 260% 0; } }
+@media (hover: hover) { #dlgAuth .gt-google:hover { transform: translateY(-2px); box-shadow: 0 7px 0 var(--ink); } }
+#dlgAuth .gt-google:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
+#dlgAuth .gt-google[aria-busy="true"] { pointer-events: none; color: transparent; }
+#dlgAuth .gt-google[aria-busy="true"] svg { opacity: 0; }
+#dlgAuth .gt-google[aria-busy="true"]::before, #dlgAuth .btn.busy::before { content: ''; position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; border: 3px solid var(--line-2); border-top-color: var(--cherry); animation: gtSpin 700ms linear infinite; }
+#dlgAuth .btn.busy { position: relative; color: transparent; pointer-events: none; }
+@keyframes gtSpin { to { transform: rotate(1turn); } }
+
+#dlgAuth .gt-perk { display: flex; align-items: center; gap: .8rem; padding: .8rem 1rem; border-radius: var(--r-int); background: var(--cream-2); border: 2px solid var(--ink); font-size: .9rem; line-height: 1.35; }
+#dlgAuth .gt-perk b { display: block; font-size: 1rem; }
+#dlgAuth .gt-perk-cap { flex: none; width: 46px; height: 46px; animation: gtWob 2.8s var(--ease) infinite; }
+#dlgAuth .gt-perk-cap svg { width: 100%; height: 100%; }
+@keyframes gtWob { 0%, 70%, 100% { transform: rotate(0); } 78% { transform: rotate(-14deg) scale(1.06); } 88% { transform: rotate(10deg); } }
+#dlgAuth .gt-legal { font-size: .78rem; line-height: 1.45; color: var(--muted); }
+#dlgAuth .gt-demo summary { cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; font-size: .84rem; font-weight: 700; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+#dlgAuth .gt-demo .demo-login { margin-top: .4rem; }
+
+#dlgAuth [data-ph="num"] .gt-code, #dlgAuth [data-ph="code"] .gt-num { display: none; }
+#dlgAuth .gt-tel { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 10px; }
+#dlgAuth .gt-cc select { width: 100%; height: 60px; padding: 0 .8rem; border-radius: var(--r-int); border: 2px solid var(--line-2); background: var(--white); font: inherit; font-size: 1rem; font-weight: 700; color: var(--ink); }
+#dlgAuth .gt-cc select:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 4px rgba(217, 30, 58, .15); }
+#dlgAuth #gtTel { font-size: 1.15rem; font-weight: 700; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+#dlgAuth .gt-sent { font-size: .95rem; }
+#dlgAuth .gt-sent b { white-space: nowrap; }
+#dlgAuth .gt-otp { position: relative; display: block; }
+#dlgAuth .gt-otp input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; caret-color: transparent; z-index: 1; }
+#dlgAuth .gt-box { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+#dlgAuth .gt-box i { position: relative; height: 66px; display: grid; place-items: center; border-radius: var(--r-int); border: 2px solid var(--line-2); background: var(--white); font-style: normal; font-family: var(--f-d); font-size: 2.1rem; line-height: 1; color: var(--ink); transition: border-color var(--d-micro) var(--ease), background-color 260ms var(--ease), transform 260ms var(--ease-x); }
+#dlgAuth .gt-box i.f { border-color: var(--ink); animation: gtDigit 220ms var(--ease-x); }
+#dlgAuth .gt-otp input:focus + .gt-box i.cur { border-color: var(--cherry); box-shadow: 0 0 0 4px rgba(217, 30, 58, .15); }
+#dlgAuth .gt-otp input:focus + .gt-box i.cur::after { content: ''; width: 2px; height: 30px; background: var(--cherry); animation: gtCaret 1s steps(1) infinite; }
+#dlgAuth .gt-box.ok i { background: var(--mint); border-color: var(--mint-d); transform: translateY(-3px); }
+#dlgAuth .gt-box.ok i:nth-child(2) { transition-delay: 40ms; } #dlgAuth .gt-box.ok i:nth-child(3) { transition-delay: 80ms; } #dlgAuth .gt-box.ok i:nth-child(4) { transition-delay: 120ms; } #dlgAuth .gt-box.ok i:nth-child(5) { transition-delay: 160ms; } #dlgAuth .gt-box.ok i:nth-child(6) { transition-delay: 200ms; }
+#dlgAuth .gt-box.bad i { border-color: var(--cherry); color: var(--cherry); }
+#dlgAuth .gt-shake { animation: gtShake 340ms var(--ease); }
+@keyframes gtDigit { 0% { transform: scale(.7); } 60% { transform: scale(1.1); } }
+@keyframes gtCaret { 50% { opacity: 0; } }
+@keyframes gtShake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+#dlgAuth .gt-row { display: flex; justify-content: space-between; gap: 1rem; font-size: .9rem; }
+#dlgAuth .gt-row .link:disabled { color: var(--muted); text-decoration: none; cursor: default; }
+#dlgAuth .liq-cap { position: relative; display: none; width: 118px; height: 118px; justify-self: start; filter: drop-shadow(0 14px 18px rgba(34, 14, 24, .35)); animation: gtFloat 4.5s var(--ease) infinite; }
+#dlgAuth .liq-cap svg { width: 100%; height: 100%; }
+#dlgAuth .liq-cap b { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--f-d); font-weight: 400; font-size: 2.2rem; color: var(--ink); text-shadow: 0 0 6px var(--yellow), 0 0 2px var(--yellow); }
+@keyframes gtFloat { 50% { transform: translateY(-10px) rotate(8deg); } }
+@media (min-width: 860px) { #dlgAuth .liq-cap { display: block; } #dlgAuth .auth-shell .auth-pane { align-content: center; } }
+#dlgAuth .auth-pane .auth-alt { display: block; }
+@media (prefers-reduced-motion: reduce) { #dlgAuth .gt-google::after, #dlgAuth .gt-perk-cap, #dlgAuth .liq-cap, #dlgAuth .gt-prog li.on::before { animation: none; } #dlgAuth .gt-shake, #dlgAuth .gt-box i.f { animation: none; } }
+#dlgAuth .gt-google.ok { background: var(--mint); border-color: var(--mint-d); box-shadow: 0 5px 0 var(--mint-d); pointer-events: none; }
+#dlgAuth .gt-google.ok::after { display: none; }

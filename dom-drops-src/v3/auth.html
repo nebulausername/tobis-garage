@@ -1,7 +1,7 @@
-<!-- LIQUID-ANMELDUNG -->
+<!-- TÜRSTEHER · echte Anmeldung: Google → Handynummer per SMS → 100 Kronkorken (Logik: v3/js/05d-gate.js) -->
 <dialog class="auth" id="dlgAuth" aria-labelledby="authTitle">
   <div class="auth-shell" id="authShell" data-mode="login">
-    <button class="auth-x" type="button" data-close aria-label="Schließen" data-i="x"></button>
+    <button class="auth-x" type="button" data-close aria-label="Schließen" data-i="x" hidden></button>
     <div class="liq" id="liq">
       <svg class="liq-svg" id="liqSvg" viewBox="0 0 140 100" preserveAspectRatio="none" aria-hidden="true">
         <defs>
@@ -13,49 +13,49 @@
       <div class="liq-balls" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <span class="liq-brand" id="liqBrand" aria-hidden="true"></span>
       <div class="liq-copy" data-for="login">
-        <span class="liq-kicker">Neu im SÖMMERDA DRINKS CLUB?</span>
-        <h3>Konto <em>erstellen.</em></h3>
-        <p>Stempel sammeln, Challenges freischalten und auf die Wand der Sömmerdaer Krieger kommen.</p>
-        <button class="liq-btn" type="button" data-switch="reg">Konto erstellen <i data-i="arrow"></i></button>
+        <span class="liq-kicker">Sömmerda Drinks Club</span>
+        <h3>100 Kronkorken <em>warten.</em></h3>
+        <p>Google verbinden, Handynummer bestätigen – und dein Startguthaben liegt sofort auf deiner Club-Karte.</p>
+        <span class="liq-cap" aria-hidden="true"><b>100</b></span>
       </div>
       <div class="liq-copy" data-for="reg">
-        <span class="liq-kicker">Schon dabei?</span>
-        <h3>Willkommen <em>zurück.</em></h3>
-        <p>Melde dich an – deine Club-Karte und dein Ruhm warten schon.</p>
-        <button class="liq-btn" type="button" data-switch="login"><i data-i="arrowL"></i> Zur Anmeldung</button>
+        <span class="liq-kicker">Schritt 2 von 2</span>
+        <h3>Fast <em>drin.</em></h3>
+        <p>Ein Startbonus pro Nummer – darum fragen wir. Keine Werbung, kein Weitergeben.</p>
+        <span class="liq-cap" aria-hidden="true"><b>100</b></span>
       </div>
-      <div class="liq-mhead" aria-hidden="true"><span class="liq-kicker" id="mKick">Schon dabei?</span><b id="mHead">Schön, dich zu sehen.</b></div>
+      <div class="liq-mhead" aria-hidden="true"><span class="liq-kicker" id="mKick">Sömmerda Drinks Club</span><b id="mHead">Rein in den Club.</b></div>
     </div>
     <div class="auth-panes">
       <section class="auth-pane" data-pane="login" aria-labelledby="authTitle">
-        <h2 id="authTitle" class="auth-h">Anmelden</h2>
-        <p class="auth-sub">Mit E-Mail und Passwort deines Demo-Kontos.</p>
-        <form class="form" id="formLogin" novalidate>
-          <div class="fl"><input id="liMail" type="email" autocomplete="email" inputmode="email" placeholder=" " required><label for="liMail">E-Mail-Adresse</label></div>
-          <div class="fl"><input id="liPw" type="password" autocomplete="current-password" placeholder=" " required><label for="liPw">Passwort</label><button class="eye" type="button" data-eye="liPw" aria-label="Passwort anzeigen" aria-pressed="false" data-i="eye"></button></div>
-          <p class="err" id="liErr" role="alert"></p>
-          <button class="btn btn-p btn-wide" type="submit">Anmelden</button>
-        </form>
-        <div class="or">oder</div>
-        <div class="demo-login"><span>Schnell vorführen, ohne Passwort. Alles bleibt nur in diesem Browser.</span><span class="demo-btns"><button class="btn btn-sm" type="button" id="demoLogin">Demo-Kunde</button><button class="btn btn-sm btn-p" type="button" id="demoAdmin">Demo-Admin</button></span></div>
-        <p class="auth-alt">Noch kein Konto? <button type="button" data-switch="reg">Jetzt registrieren</button></p>
+        <ol class="gt-prog" aria-label="Fortschritt"><li class="on" aria-current="step"><span>Konto</span></li><li><span>Nummer</span></li><li class="gold"><span>100</span></li></ol>
+        <h2 id="authTitle" class="auth-h">Rein in den <em>Club.</em></h2>
+        <p class="auth-sub">Ein Tipp mit deinem Google-Konto. Kein Passwort, kein Formular.</p>
+        <button class="gt-google" type="button" id="gtGoogle"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.2C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C1 16.5 0 20.1 0 24s1 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.8-5.8l-7.4-5.7c-2.1 1.4-4.8 2.2-8.4 2.2-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg><span>Mit Google fortfahren</span></button>
+        <p class="err" id="liErr" role="alert"></p>
+        <p class="gt-perk"><span class="gt-perk-cap" aria-hidden="true"></span><span><b>100 Kronkorken Startbonus</b> nach Schritt 2 · das ist ein Drittel bis zum Gratis-Drink.</span></p>
+        <p class="gt-legal">Mit dem Fortfahren akzeptierst du, dass wir Name, E-Mail und Handynummer für deine Club-Karte speichern (Supabase, Frankfurt). Neu und schon dabei – derselbe Knopf.</p>
+        <details class="gt-demo"><summary>Nur vorführen?</summary><div class="demo-login"><span>Vorführmodus ohne Konto. Alles bleibt nur in diesem Browser, es gibt keine echten Kronkorken.</span><span class="demo-btns"><button class="btn btn-sm" type="button" id="demoLogin">Demo-Kunde</button><button class="btn btn-sm btn-p" type="button" id="demoAdmin">Demo-Admin</button></span></div></details>
       </section>
-      <section class="auth-pane" data-pane="reg" aria-labelledby="authTitleReg">
-        <h2 id="authTitleReg" class="auth-h">Konto erstellen</h2>
-        <p class="auth-sub">In 30 Sekunden im Club. Gespeichert wird nur lokal auf diesem Gerät.</p>
-        <ol class="auth-steps"><li><b>Konto erstellen</b><span>Name, E-Mail, Passwort – mehr nicht.</span></li><li><b>Im Laden scannen</b><span>Unter „Ich“ auf „QR-Code jetzt scannen“ oder Club-Karte zeigen.</span></li><li><b>Sammeln &amp; antreten</b><span>Stempel, Kronkorken, Ruhm – und Challenges freischalten.</span></li></ol>
-        <p class="auth-how"><button type="button" data-go="so-gehts">So funktioniert’s – alles erklärt</button></p>
-        <form class="form" id="formReg" novalidate>
-          <div class="fl"><input id="rgName" type="text" autocomplete="name" placeholder=" " maxlength="60" required><label for="rgName">Vor- und Nachname</label></div>
-          <div class="fl"><input id="rgMail" type="email" autocomplete="email" inputmode="email" placeholder=" " maxlength="120" required><label for="rgMail">E-Mail-Adresse</label></div>
-          <div class="fl"><input id="rgTel" type="tel" autocomplete="tel" inputmode="tel" placeholder=" " maxlength="24"><label for="rgTel">Handynummer (optional)</label></div>
-          <div class="fl"><input id="rgPw" type="password" autocomplete="new-password" placeholder=" " minlength="8" required><label for="rgPw">Passwort (mind. 8 Zeichen)</label><button class="eye" type="button" data-eye="rgPw" aria-label="Passwort anzeigen" aria-pressed="false" data-i="eye"></button></div>
-          <div class="pw-meter" aria-hidden="true"><i id="pwBar"></i></div><p class="pw-hint" id="pwHint" aria-live="polite"></p>
-          <label class="check"><input type="checkbox" id="rgPriv" required><span>Mir ist klar, dass dies eine Demo ist und meine Angaben nur lokal in diesem Browser gespeichert werden.</span></label>
-          <p class="err" id="rgErr" role="alert"></p>
-          <button class="btn btn-p btn-wide" type="submit">Konto erstellen</button>
+      <section class="auth-pane" data-pane="reg" aria-labelledby="authTitleReg" data-ph="num">
+        <ol class="gt-prog" aria-label="Fortschritt"><li class="done"><span>Konto</span></li><li class="on" aria-current="step"><span>Nummer</span></li><li class="gold"><span>100</span></li></ol>
+        <h2 id="authTitleReg" class="auth-h">Deine Nummer. <em>Deine 100.</em></h2>
+        <p class="auth-sub" id="gtHi">Wir schicken dir einen 6-stelligen Code per SMS.</p>
+        <form class="form gt-num" id="formTel" novalidate>
+          <div class="gt-tel">
+            <label class="gt-cc"><span class="sr">Ländervorwahl</span><select id="gtCc" autocomplete="tel-country-code"><option value="49">🇩🇪 +49</option><option value="43">🇦🇹 +43</option><option value="41">🇨🇭 +41</option><option value="48">🇵🇱 +48</option><option value="90">🇹🇷 +90</option><option value="31">🇳🇱 +31</option></select></label>
+            <div class="fl"><input id="gtTel" type="tel" autocomplete="tel-national" inputmode="tel" placeholder=" " maxlength="20" required><label for="gtTel">Handynummer</label></div>
+          </div>
+          <button class="btn btn-p btn-wide" type="submit" id="gtSend"><span>Code per SMS holen</span></button>
         </form>
-        <p class="auth-alt">Schon registriert? <button type="button" data-switch="login">Zur Anmeldung</button></p>
+        <form class="form gt-code" id="formCode" novalidate>
+          <p class="gt-sent" id="gtSent" aria-live="polite"></p>
+          <label class="gt-otp" for="gtOtp"><span class="sr">6-stelliger Code aus der SMS</span><input id="gtOtp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6" spellcheck="false"><span class="gt-box" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span></label>
+          <div class="gt-row"><button type="button" class="link" id="gtResend" disabled>Neu senden</button><button type="button" class="link" id="gtChange">Nummer ändern</button></div>
+        </form>
+        <p class="err" id="rgErr" role="alert"></p>
+        <p class="gt-legal">Ein Startbonus pro Handynummer. Keine Werbung ohne dein Ja.</p>
+        <p class="auth-alt">Falsches Google-Konto? <button type="button" id="gtOut">Anderes Konto</button></p>
       </section>
     </div>
   </div>

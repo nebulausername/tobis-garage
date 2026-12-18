@@ -9,6 +9,21 @@
 
 Alte Links `/DOM-DROPS-3` und `/DOM-DROPS-2` leiten auf `/` weiter.
 
+**Türsteher · echte Anmeldung (neu):** Ohne Club-Konto kommt niemand mehr in die App.
+1. **Mit Google fortfahren** (ein Knopf für Neu und Bestehend, kein Passwort).
+2. **Handynummer per SMS bestätigen** (6-stelliger Code, Autofill auf iPhone, WebOTP auf Android).
+3. **+100 Kronkorken** Startbonus, serverseitig gebucht, **1× pro Konto und 1× pro Nummer** (für immer).
+
+Dazu Liquid-Übergänge wie bisher: Am Desktop schwappt die rote Fläche von Schritt zu Schritt, am Handy flutet sie den Bildschirm. Nach dem Bonus gibt es Kronkorken-Regen und einen Zähler bis +100.
+- Backend: Supabase-Projekt `vape-am-dom` (Frankfurt), Tabellen `sd_members`, `sd_kk_ledger`, `sd_phone_claims`, Funktionen `sd_me`, `sd_claim_phone_bonus` → `supabase/sd-club-auth.sql`. Client ohne SDK: `dom-drops-src/v3/js/05d-gate.js`.
+- Vorführmodus (Demo-Kunde / Demo-Admin) bleibt unter „Nur vorführen?“ auf der Anmeldeseite, rein lokal. `#admin` öffnet den Händlerbereich ohne Gate.
+- **Damit es live läuft, im Supabase-Dashboard (einmalig):**
+  - *Authentication → Providers → Google* einschalten. Dafür in der Google Cloud Console einen OAuth-Client vom Typ „Web“ anlegen, Redirect-URI `https://ausqirgaghwsnupfoeuv.supabase.co/auth/v1/callback`, Client-ID und Secret eintragen.
+  - *Authentication → Providers → Phone* einschalten und einen SMS-Anbieter eintragen (Twilio ist vorausgewählt: Account SID, Auth Token, Message Service SID).
+  - *Authentication → URL Configuration*: Site-URL `https://tobis-garage.vercel.app`, Redirect-URLs `https://tobis-garage.vercel.app/**`.
+  - Empfohlen: *Rate Limits* für SMS niedrig halten und *Bot-Schutz* (Turnstile) einschalten.
+  - Solange Google aus ist, zeigt die Anmeldung das ehrlich an („noch nicht freigeschaltet“) und verweist auf den Vorführmodus.
+
 **Demo-Logins (ohne Passwort, nur Beispieldaten im Browser):**
 - Startseite `/`: Profil → „Mit Konto anmelden“ → **Demo-Kunde** oder **Demo-Admin** (öffnet den Händlerbereich).
 - `/vape-am-dom`: Personen-Symbol → **Demo-Kunde** oder **Demo-Admin**; auf `/admin` zusätzlich „Als Demo-Admin anmelden“. Im Demo-Modus läuft alles über einen lokalen Ersatz im Browser (`vad-demo-v1`), die echte Supabase-Datenbank wird nicht angefragt. Ein gelbes Schild „Demo · …“ zeigt den Modus und beendet ihn.
