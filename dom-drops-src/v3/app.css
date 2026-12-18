@@ -2127,6 +2127,10 @@ html.rm .wk-arena::before, html.rm .wk-tr::after { animation: none; }
 #dlgAuth .liq-drop { position: absolute; z-index: 7; border-radius: 50%; pointer-events: none; background: radial-gradient(circle at 32% 28%, var(--pink) 0 18%, var(--cherry) 55%, var(--cherry-d)); box-shadow: 0 4px 10px -4px rgba(34, 14, 24, .5); will-change: transform, opacity; }
 #dlgAuth .err.ok { color: var(--mint-d); }
 html.gate-on #app *, html.gate-on #app *::before, html.gate-on #app *::after { animation-play-state: paused !important; }
+/* Tür zu = App dahinter gar nicht zeichnen. Der Hintergrund deckt sie ohnehin zu ~90 % ab; sonst rechnet der Browser
+   jedes Bild der Welle über 100 Ebenen der App (inkl. Unschärfe-Filter) neu zusammen → Desktop fiel auf 30 fps.
+   Verzögert ausblenden, damit die Tür beim Öffnen sauber über die App blendet; beim Schließen sofort wieder da. */
+html.gate-on #app { visibility: hidden; transition: visibility 0s linear .7s; }
 /* Konto im Profil */
 .me-acc h2 { display: flex; align-items: center; gap: .5rem; }
 .me-acc-l { display: grid; gap: .55rem; margin: .4rem 0 .8rem; }
