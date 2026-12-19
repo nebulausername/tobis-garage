@@ -253,7 +253,7 @@ function applySearch(q) {
 const SC = [
   ['1', 'Einkauf an der Theke buchen', 'Club-Karte scannen, Betrag eintippen – Stempel, Coins und Punkte landen sofort beim Kunden.'],
   ['2', 'Sechsten Stempel erleben', 'Darius steht auf 5/6. Ein Einkauf an der Theke – dann startet die Feier unter „Ich“.'],
-  ['3', 'Gratis-Snack einlösen', 'Kunde wählt seinen Wunsch und zeigt den Code – der Laden löst an der Theke ein.'],
+  ['3', 'Gutschein einlösen', 'Kunde zeigt den Gutschein-Code – der Laden löst an der Theke ein.'],
   ['4', 'Produktpreis live ändern', 'Neuer Preis ist sofort im Sortiment sichtbar.'],
   ['5', 'Challenge: Der stinkendste Fisch', 'Darius fragt Surströmming an, der Laden trägt den Sieg ein – Punkte, Abzeichen, Wand.'],
   ['6', 'Wand-Bildschirm', 'Die Bestenliste groß für den Fernseher im Laden – mit Theken-QR zum Scannen.']
@@ -465,8 +465,8 @@ function selfTest() {
     { const fr = dtFridays(); ok('Drehtage: Vorschläge = diese, nächste, übernächste Woche Freitag; Feiertage gesperrt', fr.length === 3 && fr.every((d) => new Date(d + 'T12:00:00Z').getUTCDay() === 5) && dtAdd(fr[0], 7) === fr[1] && dtAdd(fr[1], 7) === fr[2] && fr[0] >= berlin().date && fr[0] <= dtAdd(berlin().date, 7) && /Weihnachtstag/.test(dtDayWhy('2026-12-25')) && !!dtDayWhy(dtAdd(fr[0], 1)), fr.join()); }
     { const tm0 = S.wk.tm.slice(), n0 = S.notifs.slice(), i0 = S.inbox.slice(), d20 = S.wk.dt2, b0 = S.wk.dtb, V = dtFridays().filter((d) => !DT_OFF[d.slice(5)]), V0 = V[0];
       S.wk.tm = []; S.wk.dt2 = false; S.wk.dtb = false;
-      const cards0 = wkStats().cards;
-      ok('Drehtage: unter 2 vollen Stempelkarten gesperrt', cards0 >= DT_CARDS || /2 vollen Stempelkarten/.test(dtReserve(['box', 'chip', 'fisch'], V0, { film: true, stufe: 1 }).why || ''));
+      const st0 = wkStats();
+      ok('Drehtage: Probemonat ohne Stempel gesperrt, ab 1 Stempel offen', DT_STAMPS === 1 && (st0.stamps >= 1 || st0.cards >= 1 || /ab 1 Stempel/.test(dtReserve(['box', 'chip', 'fisch'], V0, { film: true, stufe: 1 }).why || '')));
       S.wk.dt2 = true;
       ok('Drehtage: genau 3 verschiedene Challenges + gültiger Freitag nötig', !dtReserve(['box', 'chip'], V0).ok && !dtReserve(['box', 'box', 'chip'], V0).ok && !dtReserve(['box', 'chip', 'vape'], V0).ok && !dtReserve(['box', 'chip', 'fisch'], dtAdd(V0, 1)).ok && /Weihnachtstag/.test(dtReserve(['box', 'chip', 'fisch'], '2026-12-25').why || 'x Weihnachtstag'));
       ok('Drehtage: alte Einträge – offene Wunschtermine fallen weg, Ergebnisse bleiben', dtMig({ id: 'a', f: 'box', d: '2026-01-05', p: ['2026-01-05', '2026-01-12', '2026-01-19'], st: 'angefragt', film: true }) === null && dtMig({ id: 'a', f: 'box', d: '2026-01-05', st: 'da', film: 'ja' }).fa === 'box' && dtMig({ id: 'a', f: 'box', d: '2026-01-05', st: 'da', film: 'ja' }).p.length === 3 && dtMig({ id: 'b', f: 'fisch', d: V0, p: ['fisch', 'box', 'chip'], st: 'angefragt', film: true, stufe: 2 }).p.join() === 'fisch,box,chip');

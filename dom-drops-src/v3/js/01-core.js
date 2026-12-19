@@ -12,6 +12,8 @@ const wide = () => mq('(min-width: 1024px)');
 const fine = () => mq('(hover: hover) and (pointer: fine)');
 const EUR_F = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }), NUM_F = new Intl.NumberFormat('de-DE');
 const eur = (c) => EUR_F.format(c / 100);
+/* Prämie der vollen Stempelkarte als Gutschein (Wert = S.settings.rewardMax, Standard 2 €) */
+const rwG = () => { const v = S.settings.rewardMax; return (v % 100 ? (v / 100).toFixed(2).replace('.', ',') : v / 100) + '-€-Gutschein'; };
 const num = (n) => NUM_F.format(Math.round(n));
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const first = (n) => String(n || '').trim().split(/\s+/)[0] || '';
@@ -165,7 +167,7 @@ const base = (id) => ALLP.find((p) => p.id === id);
 const SEED_STOCK = { 'melon-soda': 24, 'honey-butter-chips': 6, 'korean-strawberry-soda': 9, 'wasabi-crunch': 7, 'sour-apple-cubes': 8 };
 const SKU_C = { candy: 'CA', drinks: 'DR', snacks: 'SN', vape: 'VP' };
 function defaultSettings() {
-  return { name: 'Sömmerda Drinks', address: 'Lange Straße 64, 99610 Sömmerda', hours: 'Mo–Sa 12–20 Uhr', open: 720, close: 1200, stampMin: 1000, stampsReq: 6, rewardMax: 300, goalRev: 50000, goalPick: 28, chBudget: 25000, supportMail: 'hallo@soemmerda-drinks.example' };
+  return { name: 'Sömmerda Drinks', address: 'Lange Straße 64, 99610 Sömmerda', hours: 'Mo–Sa 12–20 Uhr', open: 720, close: 1200, stampMin: 1000, stampsReq: 6, rewardMax: 200, goalRev: 50000, goalPick: 28, chBudget: 25000, supportMail: 'hallo@soemmerda-drinks.example' };
 }
 /* Uhrzeit "17:30" für heute in Europe/Berlin (Demo-Zeitstempel) */
 let BERLIN_F = null;
@@ -236,7 +238,7 @@ function validate(s) {
   /* WK1: Abholrabatt, Schwelle und Vorbereitungszeit gibt es nicht mehr */
   ['pct', 'threshold', 'prep'].forEach((k) => delete st[k]); delete o.cart; delete o.reward;
   st.stampMin = clamp(int(st.stampMin, 1000), 0, 100000);
-  st.stampsReq = clamp(int(st.stampsReq, 6), 2, 12); st.rewardMax = clamp(int(st.rewardMax, 300), 0, 5000); st.chBudget = clamp(int(st.chBudget, 25000), 0, 500000); if (typeof st.supportMail !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(st.supportMail)) st.supportMail = 'hallo@soemmerda-drinks.example';
+  st.stampsReq = clamp(int(st.stampsReq, 6), 2, 12); st.rewardMax = clamp(int(st.rewardMax, 200), 0, 5000); if (!st.rw2) { st.rewardMax = 200; st.rw2 = 1; } /* Probemonat: volle Karte = 2-€-Gutschein (einmalig umgestellt) */ st.chBudget = clamp(int(st.chBudget, 25000), 0, 500000); if (typeof st.supportMail !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(st.supportMail)) st.supportMail = 'hallo@soemmerda-drinks.example';
   st.goalRev = clamp(int(st.goalRev, 50000), 1000, 1000000); st.goalPick = clamp(int(st.goalPick, 28), 1, 500);
   st.open = clamp(int(st.open, 720), 0, 1410); st.close = clamp(int(st.close, 1200), st.open + 30, 1439);
   ['prod', 'cadj', 'votes', 'ui', 'plog', 'mute', 'wb'].forEach((k) => { if (!o[k] || typeof o[k] !== 'object' || Array.isArray(o[k])) o[k] = d[k]; });
@@ -393,7 +395,8 @@ function rewardState() {
   const m = me(), req = S.settings.stampsReq, v = openVoucher();
   return { full: !!v, voucher: v, stamps: m.stamps, req, opts: rewardOptions().filter((p) => p.active && avail(p.id) > 0) };
 }
-function rewardOptions() { return REWARDS.map(prod).filter((p) => p && p.priceInCents <= S.settings.rewardMax); }
+/* Wunsch-Snacks für den Gutschein: Wertgutschein (rewardMax) wird angerechnet, Rest zahlt der Kunde */
+function rewardOptions() { return REWARDS.map(prod).filter(Boolean); }
 /* Kunde merkt sich seinen Wunsch-Snack am Gutschein (nur Anzeige für die Theke, keine Reservierung) */
 function wishReward(id) { const v = openVoucher(); if (!v || !rewardOptions().some((p) => p.id === id && p.active && avail(id) > 0)) return false; v.wish = id; commit('club'); return true; }
 /* Gutschein an der Theke einlösen (Händler-Demo): Prämie aus dem Regal, Bestand −1, Stempelkarte startet neu */

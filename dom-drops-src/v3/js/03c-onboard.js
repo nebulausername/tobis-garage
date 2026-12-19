@@ -126,7 +126,7 @@ function celeTilt(c) {
 /* ---------- Onboarding: 5 Schritte, jederzeit überspringbar ---------- */
 const TOUR = [
   ['card', 'Deine Club-Karte', 'Zeig sie an der Theke – dann gibt’s Stempel und Coins. Hinten ist dein Club-Code.', 'Tipp auf die Karte'],
-  ['stamp', '6 Stempel = Gratis-Snack', 'Ab Mindesteinkauf gibt’s 1 Stempel. Volle Karte? Snack aufs Haus.', 'Füll die Karte voll'],
+  ['stamp', '6 Stempel = 2-€-Gutschein', 'Ab Mindesteinkauf gibt’s 1 Stempel. Volle Karte? 2 € Gutschein für deinen nächsten Einkauf.', 'Füll die Karte voll'],
   ['coin', 'Coins & Prämien', 'Jeder Einkauf bringt Coins. Tausch sie unter „Ich“ gegen Prämien.', 'Tipp auf die Dose'],
   ['wall', 'Wand & Mutproben', 'Nimm Mutproben an, sammle Punkte, steig in den Ligen auf – und hol dir deinen Platz an der Wand.', 'Dein Weg nach oben'],
   ['done', 'Du bist startklar!', 'Fragen oder ein Anliegen? Alles findest du jederzeit unter „Ich“ → Hilfe & Support.', '']

@@ -36,7 +36,7 @@ const WK_CH = [
 /* §58 Jede Challenge hat ihren eigenen Gewinn – je höher die Stufe, desto mehr. [Wert in Cent, Text]. Nie Vapes/Nikotin, nie Alkohol oder Energy. */
 const WK_PZ = { sniper: [300, 'Snack nach Wahl (bis 3 €)'], blind: [400, '3 Limos nach Wahl (bis 4 €)'], sauer: [500, 'Sauer-Tüte XL (Wert 5 €)'], bohnen: [450, 'Süßigkeiten-Box (Wert 4,50 €)'],
   surstroemming: [600, '6-€-Gutschein'], dosenturm: [650, '6 Softdrinks nach Wahl (bis 6,50 €)'], gedaechtnis: [800, '8-€-Gutschein'], schaerfe: [850, 'Schärfe-Box (Wert 8,50 €)'], preis: [1000, '10-€-Gutschein'], fuenfkampf: [1500, '15-€-Gutschein'] };
-const WK_STV = 50; // Kosten je Stempel-Alternative (Annahme: Stempel ≈ 1/6 Gratis-Snack)
+const WK_STV = 50; // Kosten je Stempel-Alternative (Annahme: Stempel ≈ 1/6 Gutschein)
 WK_CH.forEach((c) => { const p = WK_PZ[c.id] || [300, '3-€-Gutschein']; c.w = p[0]; c.wt = p[1]; c.prize = c.wt + ' oder 1 Stempel' + (c.x ? ' + ' + c.x : ''); });
 const WK_WMIN = Math.min(...WK_CH.map((c) => c.w)), WK_WMAX = Math.max(...WK_CH.map((c) => c.w)), WK_WIN = 'den Gewinn der Challenge (' + wkEuS(WK_WMIN) + ' bis ' + wkEuS(WK_WMAX) + ') oder 1 Stempel';
 function wkEuS(c) { return c % 100 ? eur(c) : c / 100 + ' €'; }

@@ -114,13 +114,13 @@ const Scan = (() => {
     'Läuft bei dir, {n}! Frischer Stempel auf der Karte.',
     'Danke für deinen Besuch, {n}! Wir sehen uns.',
     'Frisch gestempelt, {n}! Genieß deine Snacks – bis bald.',
-    'Stark, {n}! Noch {r} und der Gratis-Snack gehört dir.',
+    'Stark, {n}! Noch {r} und der Gutschein gehört dir.',
     'Stempel Nummer {k}, {n}! Bis zum nächsten Mal.',
     'Mega, {n}! Deine Karte füllt sich. Bis bald!',
     'Hat Spaß gemacht, {n}! Stempel ist drauf – komm bald wieder.'
   ];
   const FULL = [
-    'Karte voll, {n}! Dein Gratis-Snack wartet auf dich.',
+    'Karte voll, {n}! Dein Gutschein wartet auf dich.',
     'Jackpot, {n}! Alle {q} Stempel geschafft – Prämie freigeschaltet.',
     'Geschafft, {n}! Beim nächsten Mal gibt’s was gratis.',
     'Volle Karte, volle Freude, {n}! Bis ganz bald.'
@@ -150,7 +150,7 @@ const Scan = (() => {
       <p class="stp-kick">${full ? ICON.gift + 'Karte voll' : ICON.star + 'Stempel ' + k + ' von ' + q}</p>
       <div class="stp-card"><div class="stp-top"><b>Sömmerda Drinks · Club</b><span>${esc(o.name)}</span></div><div class="stp-g" style="--n:${q}">${slots}</div></div>
       <h2 id="bzStH">${esc(txt)}</h2>
-      <p class="stp-p" id="bzStP">${full ? 'Prämie freigeschaltet – einlösbar beim nächsten Besuch an der Theke.' : 'Noch ' + (q - k) + (q - k === 1 ? ' Stempel' : ' Stempel') + ' bis zum Gratis-Snack.'}</p>
+      <p class="stp-p" id="bzStP">${full ? 'Prämie freigeschaltet – einlösbar beim nächsten Besuch an der Theke.' : 'Noch ' + (q - k) + (q - k === 1 ? ' Stempel' : ' Stempel') + ' bis zum ' + rwG() + '.'}</p>
       <button class="bbtn pri stp-go" type="button" data-stp-x>${isOpen() ? 'Nächsten Code scannen' : 'Weiter'}</button>
       <small class="stp-f">Demo · auf diesem Gerät</small><i class="stp-bar" aria-hidden="true"></i></div>`;
     host.hidden = false; void host.offsetWidth; host.classList.add('on');

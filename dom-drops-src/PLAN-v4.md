@@ -1622,3 +1622,9 @@ Freiwillig, Abbruch jederzeit, Mitmachen zählt trotzdem · kein Extrem-Chili, k
 | 📦 Die richtige Box | 1 aus 3/4/5 Boxen, nur eine hat den Gutschein | 5 / 10 / 20 € |
 
 Ohne Video je 2 / 3 / 5 €. **Teilnahme gratis** im Probemonat. Begründung: Box und Bonbon sind (überwiegend) Zufall – Einsatz + Zufall + Gewinn = Glücksspiel (GlüStV) und ohne Erlaubnis verboten. Gebühren später höchstens für Ausdauer-Challenges (Chip, Fisch) und vorher rechtlich prüfen lassen. Ab Monat 2: neue Challenges, die beliebtesten bleiben (Maß: Anfragen je Challenge, Aufrufe der Videos).
+
+### §69b Probemonat: ab 1 Stempel · volle Karte = 2-€-Gutschein
+- Drehtag-Teilnahme im Probemonat schon ab **1 Stempel** (vorher 2 volle Karten). Client: `DT_STAMPS = 1`, `dtLocked()`; Server: `sd_dreh_request` lehnt nur noch ab, wenn `p_stamps < 1 und p_cards < 1` (Migration `sd_dreh_probemonat_ab_1_stempel`).
+- Ehrlich: Stempel liegen weiterhin nur auf dem Gerät des Kunden, der Server prüft die gemeldete Zahl, nicht echte Einkäufe. Die Theke sieht Stempel/Karten je Anfrage und entscheidet bei der Zusage.
+- Volle Stempelkarte = **Wertgutschein** über `S.settings.rewardMax` (Standard jetzt 200 = 2 €, einmalig von 3 € umgestellt per `st.rw2`). Texte über `rwG()` („2-€-Gutschein“). Wunsch-Snack bleibt optional: 2 € werden angerechnet, Rest zahlt der Kunde. Nicht für Vapes, Alkohol oder Energy-Drinks.
+- Coin-Prämie „Gratis-Snack“ (250 Coins, `KK_REW`) ist davon getrennt und unverändert.

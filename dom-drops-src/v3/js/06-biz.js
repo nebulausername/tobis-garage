@@ -317,7 +317,7 @@ const Biz = (() => {
   async function rdv(vid) {
     const v = S.vouchers.find((x) => x.id === vid); if (!v || v.status !== 'available') return;
     const sel = body().querySelector('[data-rdsel="' + vid + '"]'), item = sel ? sel.value : (v.wish || ''), p = item ? prod(item) : null;
-    const k = await confirmDlg({ title: 'Gutschein einlösen?', html: `<p>${esc(cName(v.cust))} bekommt <b>${p ? esc(p.name) : 'einen Gratis-Snack'}</b> (bis ${eur(S.settings.rewardMax)}). Die Stempelkarte startet danach wieder bei 0.</p>`, actions: [{ k: 'y', label: 'Einlösen', cls: 'btn-k' }, { k: 'n', label: 'Abbrechen', cls: 'btn-g' }] });
+    const k = await confirmDlg({ title: 'Gutschein einlösen?', html: `<p>${esc(cName(v.cust))} bekommt einen <b>${rwG()}</b>${p ? ' (Wunsch: ' + esc(p.name) + ')' : ''} – nicht für Vapes, Alkohol oder Energy-Drinks. Die Stempelkarte startet danach wieder bei 0.</p>`, actions: [{ k: 'y', label: 'Einlösen', cls: 'btn-k' }, { k: 'n', label: 'Abbrechen', cls: 'btn-g' }] });
     if (k !== 'y') return;
     const snap = JSON.stringify(S), r = redeemVoucher(vid, item || null, 'Theke');
     if (!r.ok) { bzToast(r.why === 'item' ? 'Dieser Snack ist gerade nicht verfügbar.' : 'Gutschein ist nicht mehr offen.', 'info'); return render(); }
@@ -618,7 +618,7 @@ const Biz = (() => {
   }
   async function redeem(id) {
     const c = cust(id); if (!c || c.stamps < S.settings.stampsReq) return;
-    const k = await confirmDlg({ title: 'Prämie einlösen?', html: `<p>${esc(c.name)} erhält einen Gratis-Snack bis ${eur(S.settings.rewardMax)}. Die Stempelkarte startet danach wieder bei 0.</p>`, actions: [{ k: 'y', label: 'Einlösen', cls: 'btn-k' }, { k: 'n', label: 'Abbrechen', cls: 'btn-g' }] });
+    const k = await confirmDlg({ title: 'Prämie einlösen?', html: `<p>${esc(c.name)} erhält einen ${rwG()} – nicht für Vapes, Alkohol oder Energy-Drinks. Die Stempelkarte startet danach wieder bei 0.</p>`, actions: [{ k: 'y', label: 'Einlösen', cls: 'btn-k' }, { k: 'n', label: 'Abbrechen', cls: 'btn-g' }] });
     if (k !== 'y') return;
     const ref = custRef(id); if (ref.stamps < S.settings.stampsReq) return; ref.stamps = 0; ref.rewards = (ref.rewards || 0) + 1;
     const v = openVoucher(id); if (v) { v.status = 'redeemed'; v.redeemedAt = Date.now(); v.instore = true; }
@@ -643,7 +643,7 @@ const Biz = (() => {
         <section class="bcard"><h3>Geschäft</h3><div class="bform">${f('name', 'Name', s.name, 'maxlength="40" class="b-inp full"')}${f('address', 'Adresse', s.address, 'maxlength="80"')}<label class="full">Öffnungszeiten (Beispiel)<input class="b-inp" name="hours" value="${esc(s.hours)}" maxlength="60"></label><label class="full">Support-E-Mail (erscheint bei Kunden unter „Hilfe &amp; Support“)<input class="b-inp" type="email" name="supportMail" value="${esc(s.supportMail || '')}" maxlength="80" autocomplete="off"></label></div></section>
         <section class="bcard"><h3>Theke</h3><div class="bform"><label>Geöffnet ab (Beispiel)<input class="b-inp" type="time" name="open" value="${hm(s.open)}" step="1800"></label><label>Geöffnet bis (Beispiel)<input class="b-inp" type="time" name="close" value="${hm(s.close)}" step="1800"></label></div></section>
         <section class="bcard"><h3>Tagesziele</h3><div class="bform">${f('goalRev', 'Umsatzziel pro Tag (€)', eurIn(s.goalRev), 'inputmode="decimal"')}${f('goalPick', 'Einkäufe pro Tag', s.goalPick, 'inputmode="numeric"')}</div></section>
-        <section class="bcard"><h3>Club</h3><div class="bform">${f('stampMin', 'Stempel ab Warenwert (€)', eurIn(s.stampMin), 'inputmode="decimal"')}${f('stampsReq', 'Stempel bis Prämie', s.stampsReq, 'inputmode="numeric"')}${f('rewardMax', 'Prämie bis Warenwert (€)', eurIn(s.rewardMax), 'inputmode="decimal"')}${f('chBudget', 'Challenge-Topf pro Monat (€)', eurIn(s.chBudget), 'inputmode="decimal"')}</div></section>
+        <section class="bcard"><h3>Club</h3><div class="bform">${f('stampMin', 'Stempel ab Warenwert (€)', eurIn(s.stampMin), 'inputmode="decimal"')}${f('stampsReq', 'Stempel bis Prämie', s.stampsReq, 'inputmode="numeric"')}${f('rewardMax', 'Gutschein-Wert je volle Karte (€)', eurIn(s.rewardMax), 'inputmode="decimal"')}${f('chBudget', 'Challenge-Topf pro Monat (€)', eurIn(s.chBudget), 'inputmode="decimal"')}</div></section>
         <p id="bzSErr" role="alert" style="color:var(--b-acc2);font-weight:700;font-size:.88rem"></p>
         <div class="oc-a"><button class="bbtn pri" type="submit">${ICON.save}Speichern</button><button class="bbtn" type="button" data-sdiscard>Verwerfen</button><button class="bbtn warn" type="button" data-reset>Demo zurücksetzen</button></div>
       </form>`;

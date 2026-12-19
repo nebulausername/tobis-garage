@@ -1,6 +1,6 @@
 /* ==========================================================================
    §66–§68 DREHTAGE · jeden Freitag 17–19 Uhr · 4 Challenges · Gutschein je nach Gewinnstufe
-   Ablauf: ab 2 vollen Stempelkarten → 3 Challenges nach Priorität (①②③) → einen der nächsten 3 Freitage →
+   Ablauf: Probemonat ab 1 Stempel → 3 Challenges nach Priorität (①②③) → einen der nächsten 3 Freitage →
    mit/ohne Video + Gewinnstufe → Anfrage → Laden teilt eine der 3 Challenges zu (nach Treue, mit Video +20 Vorrang).
    Sind alle 3 voll: „Neu wählen“. Am Freitag ruft die Theke („Jetzt rufen“), Dreh ca. 10–25 Min.
    Absagen nach Zusage nur bis 16:30 Uhr; 3 Absagen nach Zusage oder Nicht-Erscheinen = dauerhaft gesperrt (Konto).
@@ -28,7 +28,7 @@ const WK_DT = [
     r: ['Verschlossene Boxen – nur in einer liegt der Gutschein, das Personal mischt vor der Kamera', 'Du darfst die Boxen anheben und schütteln – dann entscheidest du dich'],
     lv: [['Leicht', '1 aus 3 Boxen'], ['Mittel', '1 aus 4 Boxen'], ['Profi', '1 aus 5 Boxen – um 20 €']], wv: [500, 1000, 2000] }
 ];
-const DT_MAX = 2, DT_WIN = 100, DT_VID = 20, DT_CARDS = 2, DT_STRIKES = 3; /* DT_VID: Vorrang mit Video (wie sd_dreh_auto) */
+const DT_MAX = 2, DT_WIN = 100, DT_VID = 20, DT_STAMPS = 1, DT_STRIKES = 3; /* Probemonat: ab 1 Stempel */ /* DT_VID: Vorrang mit Video (wie sd_dreh_auto) */
 const DT_H = 1020, DT_END = 1140, DT_CXL = 990; /* Freitag 17:00–19:00, absagen bis 16:30 (wie sd_dreh_cancel) */
 const DT_WD = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'], DT_WDL = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
 /* Feste Feier- und Sondertage ohne Dreh (gleiche Liste prüft der Server in sd_dreh_off) */
@@ -67,8 +67,11 @@ const DT_WK = ['Diese Woche', 'Nächste Woche', 'Übernächste Woche', 'In 3 Woc
 const dtWk = (iso) => DT_WK[Math.min(3, Math.round((Date.parse(dtMon(iso)) - Date.parse(dtMon(berlin().date))) / 6048e5))] || '';
 const dtFa = (b) => dtF(b.fa) || null;
 const dtDone = (b) => dtPast(b.d, true);
-/* Volle Stempelkarten (Voraussetzung). Vorführung: Vorschau mit 2 Karten per Knopf (gekennzeichnet) */
-const dtCards = () => { const c = wkStats().cards || 0; return !dtLive() && S.wk && S.wk.dt2 ? Math.max(c, DT_CARDS) : c; };
+/* Volle Stempelkarten (für Treue) + Stempel gesamt (Voraussetzung Probemonat: ab 1 Stempel).
+   Vorführung: Vorschau mit 1 Stempel per Knopf (gekennzeichnet) */
+const dtCards = () => wkStats().cards || 0;
+const dtStamps = () => { const n = wkStats().stamps || 0; return !dtLive() && S.wk && S.wk.dt2 ? Math.max(n, DT_STAMPS) : n; };
+const dtLocked = () => dtStamps() < DT_STAMPS && dtCards() < 1;
 /* Absagen nach Zusage + Nicht-Erscheinen; ab 3 dauerhaft gesperrt (Server: sd_dreh_block) */
 const dtStrikes = () => (dtLive() ? DT.strikes | 0 : dtList().filter((x) => x.strike || x.st === 'nicht_da').length);
 const dtBlocked = () => (dtLive() ? !!DT.blocked : !!(S.wk && S.wk.dtb) || dtStrikes() >= DT_STRIKES);
@@ -146,7 +149,7 @@ function dtDayWhy(iso) {
 function dtPrioWhy(p) { return Array.isArray(p) && p.length === 3 && new Set(p).size === 3 && p.every(dtF) ? '' : 'Bitte 3 verschiedene Challenges nach Priorität wählen.'; }
 function dtCheck(p, day, self) {
   if (dtBlocked()) return 'Du bist für Drehtage gesperrt (3× abgesagt oder nicht gekommen).';
-  if (dtCards() < DT_CARDS) return 'Drehtage gibt es ab ' + DT_CARDS + ' vollen Stempelkarten.';
+  if (dtLocked()) return 'Drehtage gibt es ab ' + DT_STAMPS + ' Stempel.';
   const w = dtPrioWhy(p) || dtDayWhy(day); if (w) return w;
   if (dtOnDay(day, self)) return 'Für diesen Freitag hast du schon eine Anfrage.';
   if (!self && dtUp().length >= DT_MAX) return 'Du hast schon ' + DT_MAX + ' offene Anfragen. Sag eine ab, damit alle drankommen.';
@@ -246,7 +249,7 @@ const dtEm = (p, fa) => (p || []).map((f, i) => { const F = dtF(f); return F ? `
 function dtHTML() {
   if (!S.wk || !Array.isArray(S.wk.tm)) return '';
   setTimeout(dtRemind, 0); if (dtLive()) setTimeout(() => dtSync(false), 0);
-  const live = dtLive(), up = dtUp(), tr = dtTreue(), cards = dtCards(), lock = cards < DT_CARDS, blk = dtBlocked(), sk = dtStrikes(), fr = dtFridays(), maxV = dtMaxV(WK_DT.map((F) => F.id));
+  const live = dtLive(), up = dtUp(), tr = dtTreue(), stn = dtStamps(), lock = dtLocked(), blk = dtBlocked(), sk = dtStrikes(), fr = dtFridays(), maxV = dtMaxV(WK_DT.map((F) => F.id));
   const info = `<ul class="wk-dtinfo"><li>${ICON.cal}<span><b>Jeden Freitag</b><small>17–19 Uhr</small></span></li><li>${ICON.clock}<span><b>ca. 10–25 Min.</b><small>meist nur Warten</small></span></li><li>${ICON.bell}<span><b>Wir rufen dich</b><small>wenn du dran bist</small></span></li></ul>`;
   const frs = `<ol class="wk-dtfr" aria-label="Die nächsten 3 Freitage">${fr.map((d) => { const hol = DT_OFF[d.slice(5)], m = dtOnDay(d), req = WK_DT.reduce((a, F) => { const c = dtCount(F.id, d); return a + (c ? c.req + c.ok : 0); }, 0), cap = WK_DT.reduce((a, F) => a + F.cap, 0);
     return `<li class="${hol ? 'off' : m ? 'mine' : req > cap ? 'hot' : ''}"><small>${dtWk(d)}</small><b>Fr ${dtDay(d)}</b><em>${hol ? esc(hol) + ' · kein Dreh' : m ? DT_ST[m.st][0] : req > cap ? 'Sehr gefragt' : live && !dtCount('box', d) ? '…' : 'Plätze frei'}</em></li>`; }).join('')}</ol>`;
@@ -258,9 +261,9 @@ function dtHTML() {
   const mine = up.length ? `<div class="wk-dtm"><b>Deine Anfragen</b><ul>${up.map((b) => { const F = dtFa(b);
     return `<li><button type="button" data-dtm="${b.id}" style="--c:${(F || dtF(b.p[0])).c}"><span class="wk-dtme" aria-hidden="true">${F ? F.e : dtEm(b.p)}</span><span><b>${dtWhen(b.d)} ${dtPill(b.st)}</b><small>${F ? esc(F.n) + ' · ' + dtE(b.wert) : b.p.map((f, k) => DT_NUM[k] + ' ' + esc(dtF(f).n)).join(' · ') + ' · bis ' + dtE(b.film ? dtMaxV(b.p) : DT_WO[2])}${b.st === 'zugesagt' && b.called && b.d === berlin().date ? ' · 📣 Du bist dran!' : ''}</small></span>${ICON.chevR}</button></li>`; }).join('')}</ul></div>` : '';
   const gate = blk ? `<div class="wk-dtgate wk-dtblk" role="status"><p><b>${ICON.lock}Du bist für Drehtage gesperrt</b><span>Du hast ${DT_STRIKES}× nach einer Zusage abgesagt oder bist nicht gekommen. Andere Challenges und deine Punkte bleiben dir natürlich.</span></p></div>`
-    : lock ? `<div class="wk-dtgate"><p><b>${ICON.lock}Ab ${DT_CARDS} vollen Stempelkarten bist du dabei</b><span>Du hast ${cards} von ${DT_CARDS}. Jeder Einkauf ab ${eur(S.settings.stampMin)} bringt einen Stempel.</span></p><span class="wk-dtgb" style="--p:${Math.round(cards / DT_CARDS * 100)}%" aria-hidden="true"><i></i></span>${live ? '' : '<button type="button" class="btn btn-sm btn-y" data-dtdemo2>Demo: mit 2 Karten ansehen</button>'}</div>` : '';
+    : lock ? `<div class="wk-dtgate"><p><b>${ICON.lock}Probemonat: ab ${DT_STAMPS} Stempel bist du dabei</b><span>Du hast ${stn} von ${DT_STAMPS}. Ein Einkauf ab ${eur(S.settings.stampMin)} bringt einen Stempel – zeig dazu an der Theke deine Club-Karte.</span></p><span class="wk-dtgb" style="--p:${Math.min(100, Math.round(stn / DT_STAMPS * 100))}%" aria-hidden="true"><i></i></span>${live ? '' : '<button type="button" class="btn btn-sm btn-y" data-dtdemo2>Demo: mit 1 Stempel ansehen</button>'}</div>` : '';
   const strike = sk && !blk ? `<p class="wk-dtstrike" role="status">${ICON.alert}<span><b>${sk} von ${DT_STRIKES} Absagen</b> – bei ${DT_STRIKES} bist du dauerhaft gesperrt. Kannst du nicht, sag bis 16:30 Uhr ab.</span></p>` : '';
-  const go = !blk && up.length < DT_MAX ? `<button type="button" class="btn btn-y wk-dtgo" data-dtb="">${lock ? ICON.lock : ICON.sparkle}<span><b>${lock ? 'So kommst du rein' : 'Jetzt mitmachen'}</b><small>${lock ? 'Ab ' + DT_CARDS + ' vollen Stempelkarten' : '3 Challenges wählen → Freitag wählen → fertig'}</small></span></button>` : '';
+  const go = !blk && up.length < DT_MAX ? `<button type="button" class="btn btn-y wk-dtgo" data-dtb="">${lock ? ICON.lock : ICON.sparkle}<span><b>${lock ? 'So kommst du rein' : 'Jetzt mitmachen'}</b><small>${lock ? 'Probemonat: ab ' + DT_STAMPS + ' Stempel' : '3 Challenges wählen → Freitag wählen → fertig'}</small></span></button>` : '';
   return `<section class="wk-dt" aria-labelledby="wkDtH"><div class="wk-dth"><span class="wk-dtic" aria-hidden="true">${ICON.camera}</span><span><small>Probemonat · jeden Freitag 17–19 Uhr</small><h3 id="wkDtH">Spiel um bis zu ${dtE(maxV)}</h3></span><button type="button" class="wk-q" data-dthelp aria-label="Wie funktionieren Drehtage?">?</button></div>
     ${info}
     <p class="wk-dtprobe"><span aria-hidden="true">🧪</span><span><b>Probemonat: diese 4 Challenges, Teilnahme gratis.</b> Danach kommen neue dazu – die beliebtesten bleiben. Was dir am meisten Spaß macht, bestimmst du mit.</span></p>
@@ -356,8 +359,8 @@ document.addEventListener('change', (e) => {
   if (i.name === 'dtstufe' || i.value === '1') { sparks(card, i.name === 'dtstufe' ? 6 + 4 * +i.value : 18); buzz([10, 30, 22]); } else buzz(30);
 });
 function dtLockInfo() {
-  const c = dtCards();
-  confirmDlg({ title: 'Ab ' + DT_CARDS + ' Stempelkarten', html: `<div class="wk-sheet"><p>Drehtage sind unser Dankeschön an Stammkunden: Mitmachen kannst du ab <b>${DT_CARDS} vollen Stempelkarten</b>. Du hast gerade <b>${c} von ${DT_CARDS}</b>.</p><p>Eine Karte ist voll bei ${S.settings.stampsReq} Stempeln – jeder Einkauf ab ${eur(S.settings.stampMin)} bringt einen Stempel. Zeig dazu an der Theke deine Club-Karte.</p></div>`, actions: [{ k: 'n', label: 'Verstanden', cls: 'btn-k' }] });
+  const c = dtStamps();
+  confirmDlg({ title: 'Ab ' + DT_STAMPS + ' Stempel', html: `<div class="wk-sheet"><p>Im Probemonat kannst du schon ab <b>${DT_STAMPS} Stempel</b> bei Drehtagen mitmachen. Du hast gerade <b>${c} von ${DT_STAMPS}</b>.</p><p>Jeder Einkauf ab ${eur(S.settings.stampMin)} bringt einen Stempel – zeig dazu an der Theke deine Club-Karte. Bei ${S.settings.stampsReq} Stempeln ist die Karte voll und du bekommst einen ${eur(S.settings.rewardMax)}-Gutschein.</p></div>`, actions: [{ k: 'n', label: 'Verstanden', cls: 'btn-k' }] });
 }
 function dtBlockInfo() {
   confirmDlg({ title: 'Drehtage gesperrt', html: `<div class="wk-sheet"><p>Du hast ${DT_STRIKES}× nach einer Zusage abgesagt oder bist nicht gekommen. Damit alle eine faire Chance haben, ist die Teilnahme an Drehtagen für dein Konto dauerhaft gesperrt.</p><p>Alle anderen Challenges, deine Punkte und Prämien bleiben dir.</p></div>`, actions: [{ k: 'n', label: 'Verstanden', cls: 'btn-k' }] });
@@ -365,7 +368,7 @@ function dtBlockInfo() {
 async function dtBook(pre) {
   if (!user()) { toast('Melde dich kurz an – deine Anfrage hängt an deiner Club-Karte.', 'info'); openAuth('login', () => dtBook(pre)); return; }
   if (dtBlocked()) return dtBlockInfo();
-  if (dtCards() < DT_CARDS) return dtLockInfo();
+  if (dtLocked()) return dtLockInfo();
   if (dtUp().length >= DT_MAX) { toast('Du hast schon ' + DT_MAX + ' offene Anfragen. Sag eine ab, damit alle drankommen.', 'info'); return; }
   const p = await dtPick(dtF(pre) ? [pre] : [], 'Deine 3 Challenges'); if (!p) return;
   const day = await dtDayPick(p, null, null); if (!day) return;
@@ -411,7 +414,7 @@ async function dtOpenMine(b) {
   commit('club'); toast(r.blocked ? 'Abgesagt. Das war die ' + DT_STRIKES + '. Absage – Drehtage sind für dein Konto jetzt gesperrt.' : r.strike ? 'Abgesagt – danke! Absagen: ' + r.strikes + ' von ' + DT_STRIKES + '.' : 'Anfrage zurückgezogen.', 'info');
 }
 function dtHelp() {
-  confirmDlg({ title: 'So funktionieren Drehtage', html: `<div class="wk-sheet"><ol class="wk-dthow"><li><b>Ab ${DT_CARDS} vollen Stempelkarten</b> bist du dabei – unser Dankeschön an Stammkunden.</li><li><b>3 Challenges nach Priorität.</b> ① ist dein Favorit. Wir teilen dir eine davon zu. Ist alles voll, wählst du neu.</li><li><b>Freitag wählen.</b> Diese, nächste oder übernächste Woche – immer <b>17–19 Uhr</b>. Höchstens ${DT_MAX} offene Anfragen.</li><li><b>Gewinnstufe wählen.</b> Leicht, Mittel oder Profi – je schwerer, desto mehr. Mit Video Gutschein bis 25 € (meist 10 €), ohne Video bis 5 € (meist 3 €).</li><li><b>Zusage nach Treue.</b> Weil gerade sehr viele mitmachen wollen, kommen die treuesten Club-Mitglieder zuerst dran. Mit Video gibt’s +${DT_VID} Vorrang.</li><li><b>Am Freitag.</b> Komm zwischen 17 und 19 Uhr – wir sagen dir Bescheid, wann du dran bist. Der Dreh dauert ca. 10–25 Min., das meiste ist Warten. Vor Ort sagen wir dir, wie lange es dauert.</li><li><b>Mitmachen.</b> +${WK_RUHM.try} Punkte, egal wie es ausgeht. Sieg: Gutschein + ${DT_WIN} Punkte.</li><li><b>Kannst du nicht?</b> Sag spätestens 30 Min. vorher ab (16:30 Uhr). Wer nach Zusage ${DT_STRIKES}× absagt oder nicht kommt, ist dauerhaft gesperrt.</li></ol><p class="kk-note">${ICON.shield} Fair Play: freiwillig, Abbruch jederzeit, kein Extrem-Chili, Allergie-Check vorher. Gefilmt wird nur vom Personal. Gutscheine nicht für Vapes, Alkohol oder Energy-Drinks.</p></div>`, actions: [{ k: 'n', label: 'Verstanden', cls: 'btn-k' }] });
+  confirmDlg({ title: 'So funktionieren Drehtage', html: `<div class="wk-sheet"><ol class="wk-dthow"><li><b>Probemonat: ab ${DT_STAMPS} Stempel</b> bist du dabei – ein Einkauf ab ${eur(S.settings.stampMin)} reicht.</li><li><b>3 Challenges nach Priorität.</b> ① ist dein Favorit. Wir teilen dir eine davon zu. Ist alles voll, wählst du neu.</li><li><b>Freitag wählen.</b> Diese, nächste oder übernächste Woche – immer <b>17–19 Uhr</b>. Höchstens ${DT_MAX} offene Anfragen.</li><li><b>Gewinnstufe wählen.</b> Leicht, Mittel oder Profi – je schwerer, desto mehr. Mit Video Gutschein bis 25 € (meist 10 €), ohne Video bis 5 € (meist 3 €).</li><li><b>Zusage nach Treue.</b> Weil gerade sehr viele mitmachen wollen, kommen die treuesten Club-Mitglieder zuerst dran. Mit Video gibt’s +${DT_VID} Vorrang.</li><li><b>Am Freitag.</b> Komm zwischen 17 und 19 Uhr – wir sagen dir Bescheid, wann du dran bist. Der Dreh dauert ca. 10–25 Min., das meiste ist Warten. Vor Ort sagen wir dir, wie lange es dauert.</li><li><b>Mitmachen.</b> +${WK_RUHM.try} Punkte, egal wie es ausgeht. Sieg: Gutschein + ${DT_WIN} Punkte.</li><li><b>Kannst du nicht?</b> Sag spätestens 30 Min. vorher ab (16:30 Uhr). Wer nach Zusage ${DT_STRIKES}× absagt oder nicht kommt, ist dauerhaft gesperrt.</li></ol><p class="kk-note">${ICON.shield} Fair Play: freiwillig, Abbruch jederzeit, kein Extrem-Chili, Allergie-Check vorher. Gefilmt wird nur vom Personal. Gutscheine nicht für Vapes, Alkohol oder Energy-Drinks.</p></div>`, actions: [{ k: 'n', label: 'Verstanden', cls: 'btn-k' }] });
 }
 function dtTreueInfo() {
   const t = dtTreue(), r = (l, v, p) => `<tr><th scope="row">${l}</th><td>${v}</td><td>${p >= 0 ? '+' : '−'}${Math.abs(p)}</td></tr>`;
@@ -427,7 +430,7 @@ function dtClick(e) {
   if ((b = c('[data-dtb]'))) { dtBook(b.dataset.dtb); return true; }
   if (c('[data-dthelp]')) { dtHelp(); return true; }
   if (c('[data-dttreue]')) { dtTreueInfo(); return true; }
-  if (c('[data-dtdemo2]')) { S.wk.dt2 = true; commit('club'); toast('Demo-Vorschau: so sieht es mit 2 vollen Stempelkarten aus.', 'info'); return true; }
+  if (c('[data-dtdemo2]')) { S.wk.dt2 = true; commit('club'); toast('Demo-Vorschau: so sieht es mit 1 Stempel aus.', 'info'); return true; }
   if (c('[data-dtre]')) { DT.err = ''; renderChallenges(); dtSync(true); return true; }
   return false;
 }

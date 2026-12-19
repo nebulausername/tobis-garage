@@ -119,12 +119,12 @@ function gateHTML() {
       <p class="gt-kick"><i aria-hidden="true"></i>Nur für Mitglieder</p>
       <h1 class="gt-h" id="gateH">Hinter dieser Tür <em>wartet dein Club.</em></h1>
       <div class="gt-card" aria-hidden="true">${cardPreview('Dein Name', '•••• ••••', 0, 'Deine Club-Karte · gratis')}<span class="gt-lock">${ICON.lock}<span>Mit Konto freischalten</span></span></div>
-      <p class="gt-p">Stempel sammeln, Gratis-Snacks holen und auf die Wand der Krieger kommen – rein nur mit Konto.</p>
+      <p class="gt-p">Stempel sammeln, Gutscheine holen und auf die Wand der Krieger kommen – rein nur mit Konto.</p>
       <div class="gt-a">
         <button type="button" class="btn btn-y gt-go" data-gate="reg"><span>Jetzt Mitglied werden</span>${ICON.arrow || ''}</button>
         <button type="button" class="btn gt-in2" data-gate="login">Ich bin schon Mitglied · Anmelden</button>
       </div>
-      <ul class="gt-cards" aria-label="Das wartet im Club">${perk('card', st.stampsReq + ' Stempel', '= Gratis-Snack')}${perk('trophy', 'Wand', 'der Krieger')}${perk('flame', 'Challenges', '3-€-Gutschein')}</ul>
+      <ul class="gt-cards" aria-label="Das wartet im Club">${perk('card', st.stampsReq + ' Stempel', '= ' + rwG())}${perk('trophy', 'Wand', 'der Krieger')}${perk('flame', 'Challenges', '3-€-Gutschein')}</ul>
       <p class="gt-trust"><span>${ICON.check}kostenlos</span><span>${ICON.check}in 30 Sekunden</span><span>${ICON.check}ohne App-Download</span></p>
       <nav class="gt-f" aria-label="Infos ohne Konto"><button type="button" data-open-loc>Standort &amp; Zeiten</button><button type="button" data-faq="">FAQ</button><button type="button" data-contact>Kontakt</button></nav>
     </div>`;

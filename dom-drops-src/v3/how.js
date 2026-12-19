@@ -45,7 +45,7 @@ function renderHow() {
       'Tipp auf das „?“ an jeder Challenge – dort steht genau, was dir noch fehlt.')}
     <section class="how-sec how-c" id="how-geheim" aria-labelledby="howH-geheim"><h3 id="howH-geheim">${ICON.lock}Geheime Challenges</h3><p>20 weitere Challenges kommen bald. Ab deinem ersten Stempel siehst du Name und Motiv. Mit der Glocke merkst du dir eine – du siehst sie dann hier zuerst.</p></section>
     ${chap('karte', 5, 'card', 'Club-Karte, Stempel und Coins', 'Deine Club-Karte liegt unter „Ich“. Damit sammelst du drei Dinge.',
-      `<table class="how-t"><tbody>${row('Stempel', '1 pro Einkauf ab ' + eur(st.stampMin) + ' (ohne Pfand und 18+-Artikel), höchstens 1 pro Tag. ' + st.stampsReq + ' Stempel = Gratis-Snack bis ' + eur(st.rewardMax) + '.')}${row('Coins', KK_PER_EURO + ' pro Euro Einkauf (ohne Pfand und Vapes). Einlösen unter „Ich“ → Wallet.')}${row('Punkte', 'Dein Rang an der Wand – siehe Kapitel 2.')}</tbody></table>
+      `<table class="how-t"><tbody>${row('Stempel', '1 pro Einkauf ab ' + eur(st.stampMin) + ' (ohne Pfand und 18+-Artikel), höchstens 1 pro Tag. ' + st.stampsReq + ' Stempel = ' + rwG() + ' (nicht für Vapes, Alkohol oder Energy-Drinks).')}${row('Coins', KK_PER_EURO + ' pro Euro Einkauf (ohne Pfand und Vapes). Einlösen unter „Ich“ → Wallet.')}${row('Punkte', 'Dein Rang an der Wand – siehe Kapitel 2.')}</tbody></table>
       <ul class="how-l"><li><b>Was gespeichert wird:</b> ${REAL ? 'Name, E-Mail und Club-Nummer in deinem Konto auf dem Server (EU). Stempel, Coins und Punkte liegen in dieser Version noch auf deinem Gerät. Kein Newsletter.' : 'In dieser Demo nur lokal in deinem Browser. Kein Server, keine E-Mail, kein Newsletter.'}</li><li><b>Abmelden oder löschen:</b> Unter „Ich“ → Einstellungen. „Demo zurücksetzen“ entfernt alle Daten auf diesem Gerät.</li></ul>`, '')}
     <section class="how-sec how-c fair" id="how-fair" aria-labelledby="howH-fair"><div class="how-ch"><span class="how-ci" aria-hidden="true">${ICON.shield}<em>6</em></span><span><small>Kapitel 6</small><h3 id="howH-fair">Fair Play</h3></span></div>
       <ul class="how-l"><li>Niemand muss etwas essen oder trinken. Abbrechen ist jederzeit okay und kostet nichts.</li>
@@ -100,8 +100,8 @@ function faqData() {
     ['start', 'glocke', 'Was zeigt die Glocke?', 'Dein Postfach: neue Stempel, Prämien, Punkte, Aufstiege. Die Zahl = neue Meldungen.'],
     ['start', 'avatar', 'Avatar oder Namen ändern?', 'Avatar unter <b>„Ich“ → „Krieger-Avatar“</b>, Krieger-Namen auf der <b>Wand</b> (Stift-Symbol).'],
     ['stempel', 'stempel', 'Wie bekomme ich Stempel?', `<b>1 Stempel pro Einkauf ab ${eur(st.stampMin)}</b>, höchstens 1 pro Tag. Einfach beim Bezahlen die Karte zeigen.`],
-    ['stempel', 'wieviele', 'Wie viele Stempel brauche ich?', `<b>${st.stampsReq} Stempel = 1 Gratis-Snack</b> (bis ${eur(st.rewardMax)}). Danach geht’s von vorn los.`],
-    ['stempel', 'gutschein', 'Wo ist mein Gratis-Snack?', 'Unter <b>„Ich“</b>, direkt unter deiner Stempelkarte. „Jetzt einlösen“ oder „Code zeigen“ tippen und an der Theke vorzeigen.'],
+    ['stempel', 'wieviele', 'Wie viele Stempel brauche ich?', `<b>${st.stampsReq} Stempel = 1 ${rwG()}</b> für deinen nächsten Einkauf. Danach geht’s von vorn los.`],
+    ['stempel', 'gutschein', 'Wo ist mein Gutschein?', 'Unter <b>„Ich“</b>, direkt unter deiner Stempelkarte. „Jetzt einlösen“ oder „Code zeigen“ tippen und an der Theke vorzeigen.'],
     ['stempel', 'verfall', 'Verfallen Stempel?', 'In der Demo nicht. Im echten Laden legt das der Laden fest – frag an der Theke.'],
     ['stempel', 'vergessen', 'Karte vergessen?', 'Sprich das Personal an. Ob ein Stempel nachträglich geht, entscheidet der Laden.'],
     ['coins', 'coins', 'Was sind Coins?', `Dein Guthaben für Prämien: <b>${KK_PER_EURO} Coins pro Euro</b> Einkauf, plus Coins für Missionen.`],
