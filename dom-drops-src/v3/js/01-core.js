@@ -97,6 +97,11 @@ const ICON = {
   euro: I('<path d="M17 6.5A7 7 0 0 0 6.5 12 7 7 0 0 0 17 17.5M4 10.5h9M4 13.5h9"/>'),
   repeat: I('<path d="M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4"/>'),
   tag: I('<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.6"/>'),
+  /* Navigation · eigene Icon-Familie: Kontur + Füllflächen (.ic-f Akzent, .ic-f2 Gold), die nur im aktiven Reiter leuchten (app.css „Nav-Icons“) */
+  navFind: I('<circle cx="11.4" cy="12.6" r="8.6"/><path d="M11.4 5.4v1.5M11.4 18.3v1.5M4.2 12.6h1.5M17.1 12.6h1.5" stroke-width="1.5"/><g class="ic-nd"><path class="ic-f" d="M15.3 8.7 12.75 13.95 10.05 11.25z" stroke-width="1.5"/><path d="M15.3 8.7 12.75 13.95 7.5 16.5 10.05 11.25z" stroke-width="1.6"/></g><circle cx="11.4" cy="12.6" r=".7" fill="currentColor" stroke="none"/><path class="ic-g" d="M20.6 1.4c.3 1.3.8 1.8 2.1 2.1-1.3.3-1.8.8-2.1 2.1-.3-1.3-.8-1.8-2.1-2.1 1.3-.3 1.8-.8 2.1-2.1z" stroke-width="1.1"/>'),
+  navShelf: I('<path d="M4 21V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16"/><path d="M2.5 21h19M4 12h16"/><g class="ic-it" stroke-width="1.6"><rect class="ic-f" x="7" y="6" width="3.4" height="6" rx=".9"/><path class="ic-f2" d="M13.6 12V9.2l.9-1.3V5.8h1.6v2.1l.9 1.3V12z"/></g><g class="ic-it ic-it2" stroke-width="1.6"><path class="ic-f2" d="M7 21l.5-5.4h5l.5 5.4"/><path d="M7.5 15.6l.8-1 .8 1 .9-1 .8 1 .9-1 .8 1" stroke-width="1.1"/><circle class="ic-f" cx="16.4" cy="18.4" r="2.2"/></g>'),
+  navFire: I('<path class="ic-f ic-fl" d="M12 22c-4.4 0-7-2.9-7-6.6 0-3.5 2.3-5.6 3.6-8.1.4 1.6 1.2 2.7 2.4 3.4C11 7 12.6 4.3 15 2c.4 3.7 4 6.6 4 11.6C19 18.6 16.4 22 12 22z"/><path class="ic-f2 ic-fl2" d="M12 22c-1.7 0-3-1.2-3-3 0-1.9 1.6-2.8 2.4-4.4.9 1.2 3.6 2.2 3.6 4.4 0 1.8-1.3 3-3 3z" stroke-width="1.6"/>'),
+  navMe: I('<circle class="ic-f2" cx="12" cy="8" r="4"/><path class="ic-f" d="M4 21c1.2-4 4.3-6 8-6s6.8 2 8 6z"/><path class="ic-g ic-me" d="M19.2 2.2c.25 1 .65 1.4 1.65 1.65-1 .25-1.4.65-1.65 1.65-.25-1-.65-1.4-1.65-1.65 1-.25 1.4-.65 1.65-1.65z" stroke-width="1"/>'),
   cal: I('<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>')
 };
 const PIN = '<svg viewBox="0 0 48 56" aria-hidden="true"><path d="M24 54s20-17.6 20-32A20 20 0 0 0 4 22c0 14.4 20 32 20 32z" fill="#D91E3A" stroke="#220E18" stroke-width="2.6"/><circle cx="24" cy="22" r="9" fill="#FFF8EC" stroke="#220E18" stroke-width="2.2"/><path d="M24 15.5l1.9 4.2 4.6.5-3.4 3.1 1 4.5-4.1-2.4-4.1 2.4 1-4.5-3.4-3.1 4.6-.5z" fill="#D91E3A"/></svg>';
@@ -160,7 +165,7 @@ const base = (id) => ALLP.find((p) => p.id === id);
 const SEED_STOCK = { 'melon-soda': 24, 'honey-butter-chips': 6, 'korean-strawberry-soda': 9, 'wasabi-crunch': 7, 'sour-apple-cubes': 8 };
 const SKU_C = { candy: 'CA', drinks: 'DR', snacks: 'SN', vape: 'VP' };
 function defaultSettings() {
-  return { name: 'Sömmerda Drinks', address: 'Sömmerda · genaue Adresse folgt', hours: 'Mo–Sa 12–20 Uhr', open: 720, close: 1200, stampMin: 1000, stampsReq: 6, rewardMax: 300, goalRev: 50000, goalPick: 28, chBudget: 25000, supportMail: 'hallo@soemmerda-drinks.example' };
+  return { name: 'Sömmerda Drinks', address: 'Lange Straße 64, 99610 Sömmerda', hours: 'Mo–Sa 12–20 Uhr', open: 720, close: 1200, stampMin: 1000, stampsReq: 6, rewardMax: 300, goalRev: 50000, goalPick: 28, chBudget: 25000, supportMail: 'hallo@soemmerda-drinks.example' };
 }
 /* Uhrzeit "17:30" für heute in Europe/Berlin (Demo-Zeitstempel) */
 let BERLIN_F = null;
@@ -225,6 +230,8 @@ function validate(s) {
   if (!s || typeof s !== 'object' || s.v !== VERSION) { kkInit(d); wkInit(d); return d; }
   const o = Object.assign({}, d, s);
   o.settings = Object.assign({}, d.settings, s.settings || {});
+  /* Platzhalter aus älteren Ständen durch die echte Ladenadresse ersetzen */
+  if (/adresse folgt/i.test(o.settings.address || '')) o.settings.address = d.settings.address;
   const st = o.settings;
   /* WK1: Abholrabatt, Schwelle und Vorbereitungszeit gibt es nicht mehr */
   ['pct', 'threshold', 'prep'].forEach((k) => delete st[k]); delete o.cart; delete o.reward;

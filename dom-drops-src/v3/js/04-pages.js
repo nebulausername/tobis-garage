@@ -138,18 +138,31 @@ function didYouMean(raw) {
   return changed ? fix.join(' ') : '';
 }
 function searchList(q, adult) { return findProds(q, adult ? adultLive() : shopLive()).res.map((x) => x.p); }
+/* Kategorie-Sticker (32 × 32): Tinte-Kontur, Glanzlicht, Bodenschatten – ohne Verläufe und ohne IDs, damit sie beliebig oft auf einer Seite stehen dürfen */
+const CA_SH = (rx = 8.5) => `<ellipse cx="16" cy="29" rx="${rx}" ry="1.5" fill="#220E18" opacity=".16"/>`;
+const CATART = {
+  all: `${CA_SH()}<g stroke="#220E18" stroke-width="1.5" stroke-linejoin="round"><rect x="5" y="5" width="10" height="10" rx="3" fill="#FF8FA8"/><rect x="17" y="5" width="10" height="10" rx="3" fill="#7ED98F"/><rect x="5" y="17" width="10" height="10" rx="3" fill="#8FB0FF"/><rect x="17" y="17" width="10" height="10" rx="3" fill="#FFDC45"/></g><path d="M22 18.6l1.2 2.5 2.7.3-2 1.9.6 2.7-2.5-1.4-2.4 1.4.6-2.7-2-1.9 2.7-.3z" fill="#fff" stroke="#220E18" stroke-width="1" stroke-linejoin="round"/><path d="M7 7.6a2 2 0 0 1 1.8-1M19 7.6a2 2 0 0 1 1.8-1M7 19.6a2 2 0 0 1 1.8-1" stroke="#fff" stroke-width="1.3" stroke-linecap="round" fill="none" opacity=".85"/>`,
+  candy: `${CA_SH(9)}<g stroke="#220E18" stroke-width="1.5" stroke-linejoin="round"><path d="M9.4 16 3.2 11.6l.6 4.4-.6 4.4z" fill="#FFB3C6"/><path d="M22.6 16l6.2-4.4-.6 4.4.6 4.4z" fill="#FFB3C6"/><circle cx="16" cy="16" r="7.4" fill="#FF3F6C"/></g><path d="M11.4 11.2c2.4 1.6 3.3 4.6 2.2 9.6M16.4 8.7c2.3 2.1 3 5.6 1.4 14.4M20.6 10.6c1.4 2 1.6 5 .4 9.2" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".9"/><circle cx="16" cy="16" r="7.4" fill="none" stroke="#220E18" stroke-width="1.5"/><path d="M11.3 12.4a5.6 5.6 0 0 1 3-2.8" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none"/>`,
+  drinks: `${CA_SH(7)}<g transform="rotate(-8 16 16)"><g stroke="#220E18" stroke-width="1.5" stroke-linejoin="round"><path d="M10 7.2c0-1.2 1-2 2-2h8c1 0 2 .8 2 2v18.4c0 1.2-1 2-2 2h-8c-1 0-2-.8-2-2z" fill="#3FBF5A"/><rect x="10" y="12" width="12" height="7.6" fill="#FFF8EC"/><path d="M11.4 5.2c.6-1.4 1.6-2 2.6-2h4c1 0 2 .6 2.6 2z" fill="#C9C4CF"/></g><circle cx="16" cy="16.2" r="2.3" fill="#D91E3A"/><path d="M16 13.9c.4-1 1.2-1.5 2.2-1.4-.3.9-1.1 1.4-2.2 1.4z" fill="#3E9E3A"/><circle cx="15.2" cy="15.4" r=".6" fill="#fff" opacity=".8"/><path d="M12.4 7.6v3M12.4 21.6v3" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".75"/><circle cx="19.6" cy="9.4" r=".9" fill="#fff" opacity=".85"/><circle cx="20" cy="23.4" r=".7" fill="#fff" opacity=".85"/></g>`,
+  snacks: `${CA_SH(9)}<g stroke="#220E18" stroke-width="1.5" stroke-linejoin="round"><path d="M7.4 8.4h17.2l-1.2 19.2H8.6z" fill="#FFB020"/><path d="M7.4 8.4l1.4-2.6 1.4 2.6 1.4-2.6 1.4 2.6 1.4-2.6 1.4 2.6 1.4-2.6 1.4 2.6 1.4-2.6 1.4 2.6 1.4-2.6 1.4 2.6" fill="#FFD96A"/><circle cx="16" cy="18.4" r="4.6" fill="#FFF8EC"/><path d="M20.6 3.8c2.8.4 4.6 2.4 4.6 5-2.6.6-5.4-1-6.2-3.6z" fill="#FFE07A"/></g><path d="M12.8 18.8c.6-1.8 2-2.6 3.4-2.2 1.2-.8 2.8-.2 3 1.4.4 1.6-.8 2.8-2.4 2.6-1.2.8-2.8.6-3.4-.4-.6 0-.8-.6-.6-1.4z" fill="#F2A93B" stroke="#220E18" stroke-width="1" stroke-linejoin="round"/><circle cx="15.4" cy="18.4" r=".5" fill="#C9761A"/><circle cx="17.4" cy="19" r=".5" fill="#C9761A"/><path d="M9.6 11.6l-.6 11.4" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".6"/><circle cx="21.6" cy="6" r=".6" fill="#F2A93B"/><circle cx="23" cy="7.6" r=".6" fill="#F2A93B"/>`,
+  japan: `${CA_SH(7)}<path d="M6.2 4.6v23.6" stroke="#220E18" stroke-width="1.8" stroke-linecap="round"/><circle cx="6.2" cy="4.2" r="1.6" fill="#FFDC45" stroke="#220E18" stroke-width="1.2"/><path d="M6.8 6.4c4-1.8 7.6 1.4 11.4 0s5.6-1.6 8.4-.4v13c-2.8-1.2-4.6-1-8.4.4s-7.4-1.8-11.4 0z" fill="#fff" stroke="#220E18" stroke-width="1.5" stroke-linejoin="round"/><circle cx="16.6" cy="12.6" r="3.6" fill="#D91E3A"/><path d="M8.8 8.6c2.2-.6 4 .4 5.4.4" stroke="#E9E2EA" stroke-width="1.4" stroke-linecap="round" fill="none"/>`,
+  sour: `${CA_SH(9)}<circle cx="16" cy="17" r="10.6" fill="#FFE14D" stroke="#220E18" stroke-width="1.5"/><circle cx="16" cy="17" r="8.4" fill="#FFF7C2"/><g fill="#FFD21F"><path d="M16 17 L23.18 17.58 A7.2 7.2 0 0 1 21.51 21.64Z"/><path d="M16 17 L20.67 22.48 A7.2 7.2 0 0 1 16.61 24.17Z"/><path d="M16 17 L15.42 24.18 A7.2 7.2 0 0 1 11.36 22.51Z"/><path d="M16 17 L10.52 21.67 A7.2 7.2 0 0 1 8.83 17.61Z"/><path d="M16 17 L8.82 16.42 A7.2 7.2 0 0 1 10.49 12.36Z"/><path d="M16 17 L11.33 11.52 A7.2 7.2 0 0 1 15.39 9.83Z"/><path d="M16 17 L16.58 9.82 A7.2 7.2 0 0 1 20.64 11.49Z"/><path d="M16 17 L21.48 12.33 A7.2 7.2 0 0 1 23.17 16.39Z"/></g><circle cx="16" cy="17" r="1.1" fill="#FFF7C2"/><path d="M8.6 12.4a9 9 0 0 1 4.4-3.8" stroke="#fff" stroke-width="1.5" stroke-linecap="round" fill="none" opacity=".9"/><path d="M25.4 1.8c1.4 2.1 2.2 3.5 2.2 4.7a2.2 2.2 0 0 1-4.4 0c0-1.2.8-2.6 2.2-4.7z" fill="#8FE36B" stroke="#220E18" stroke-width="1.2" stroke-linejoin="round"/>`,
+  spicy: `${CA_SH(8)}<path d="M23.6 4.4c1.8 2 1.8 4.2.6 5.6 1.6-.2 2.4-1.2 2.6-2.4 1 1.8.6 4.4-1.6 5.6-2.4 1.2-5 0-5.4-2.4-.4-2.2 2-3 3.8-6.4z" fill="#FFB020" stroke="#220E18" stroke-width="1.2" stroke-linejoin="round"/><path d="M23.4 9.4c-.8.8-.8 2 0 2.6" stroke="#FFE07A" stroke-width="1.2" stroke-linecap="round" fill="none"/><path d="M8.2 11.4c3 .4 4.6 4 7.6 8.2 2.6 3.6 6 5.6 9.4 5.2-2.2 3-7.4 3.4-11.8.2C9 21.8 5.6 17 6 13.8c.2-1.6 1-2.4 2.2-2.4z" fill="#E8261C" stroke="#220E18" stroke-width="1.5" stroke-linejoin="round"/><path d="M8.2 11.4c-.4-2 .4-4 2.6-5 .6.8.6 1.6.2 2.2 1.4.2 2.2 1 2.4 2.2-1.8-.4-3.6-.2-5.2.6z" fill="#3E9E3A" stroke="#220E18" stroke-width="1.3" stroke-linejoin="round"/><path d="M8.6 14.4c1.2 2.4 2.8 5 5.2 7.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none" opacity=".7"/>`,
+  usa: `${CA_SH(7)}<path d="M6.2 4.6v23.6" stroke="#220E18" stroke-width="1.8" stroke-linecap="round"/><circle cx="6.2" cy="4.2" r="1.6" fill="#FFDC45" stroke="#220E18" stroke-width="1.2"/><path d="M6.8 6.4c4-1.8 7.6 1.4 11.4 0s5.6-1.6 8.4-.4v13c-2.8-1.2-4.6-1-8.4.4s-7.4-1.8-11.4 0z" fill="#fff"/><path d="M6.8 9.1c4-1.8 7.6 1.4 11.4 0s5.6-1.6 8.4-.4M6.8 12.5c4-1.8 7.6 1.4 11.4 0s5.6-1.6 8.4-.4M6.8 15.9c4-1.8 7.6 1.4 11.4 0s5.6-1.6 8.4-.4" stroke="#D91E3A" stroke-width="1.7" fill="none"/><path d="M6.8 6.4c2.6-1.2 5.2-.6 8.6.5v6.5c-3.4-1-6-1.6-8.6-.4z" fill="#2F5BFF"/><g fill="#fff"><circle cx="9" cy="7.9" r=".7"/><circle cx="12.6" cy="8.2" r=".7"/><circle cx="10.8" cy="10.2" r=".7"/><circle cx="8.6" cy="11.6" r=".6"/><circle cx="13.4" cy="11.3" r=".6"/></g><path d="M6.8 6.4c4-1.8 7.6 1.4 11.4 0s5.6-1.6 8.4-.4v13c-2.8-1.2-4.6-1-8.4.4s-7.4-1.8-11.4 0z" fill="none" stroke="#220E18" stroke-width="1.5" stroke-linejoin="round"/>`,
+  new: `${CA_SH(8)}<path d="M16.0 2.4L18.6 5.5L22.5 4.1L23.2 8.2L27.3 8.9L25.9 12.8L29.0 15.4L25.9 18.0L27.3 21.9L23.2 22.6L22.5 26.7L18.6 25.3L16.0 28.4L13.4 25.3L9.5 26.7L8.8 22.6L4.7 21.9L6.1 18.0L3.0 15.4L6.1 12.8L4.7 8.9L8.8 8.2L9.5 4.1L13.4 5.5Z" fill="#FFDC45" stroke="#220E18" stroke-width="1.4" stroke-linejoin="round"/><circle cx="16" cy="15.4" r="8" fill="#D91E3A"/><text x="16" y="18.2" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="8" fill="#fff" letter-spacing=".2">NEU</text><path d="M10.6 11.4a6.4 6.4 0 0 1 3.2-2.6" stroke="#fff" stroke-width="1.3" stroke-linecap="round" fill="none" opacity=".7"/>`
+};
 const CI = (inner, bg) => ({ svg: `<svg viewBox="0 0 32 32" aria-hidden="true">${inner}</svg>`, bg });
 const CATS3 = [
-  { id: 'all', label: 'Alle', test: () => true, ...CI(ART.motif('star', 16, 16, .95), '#FFE9A8') },
-  { id: 'candy', label: 'Candy', test: (p) => p.category === 'candy', ...CI(ART.motif('strawberry', 16, 16, .9), '#FFD3DD') },
-  { id: 'drinks', label: 'Drinks', test: (p) => p.category === 'drinks', ...CI('<rect x="10" y="5" width="12" height="22" rx="3" fill="#3FBF5A" stroke="#220E18" stroke-width="1.6"/><rect x="10" y="12" width="12" height="7" fill="#FFF8EC"/><rect x="12" y="3.5" width="8" height="2.5" rx="1" fill="#B9B4BE" stroke="#220E18" stroke-width="1.2"/>', '#D6F5DD') },
-  { id: 'snacks', label: 'Snacks', test: (p) => p.category === 'snacks', ...CI(ART.motif('corn', 16, 16, .9), '#FFEFC2') },
-  { id: 'japan', label: 'Japan', test: (p) => p.country === 'Japan', ...CI('<rect x="4" y="8" width="24" height="16" rx="3" fill="#fff" stroke="#220E18" stroke-width="1.6"/><circle cx="16" cy="16" r="4.6" fill="#D91E3A"/>', '#FFE4E8') },
-  { id: 'usa', label: 'USA', test: (p) => p.country === 'USA', ...CI('<rect x="4" y="8" width="24" height="16" rx="3" fill="#fff" stroke="#220E18" stroke-width="1.6"/><path d="M4.8 12h22.4M4.8 16h22.4M4.8 20h22.4" stroke="#D91E3A" stroke-width="1.8"/><rect x="4.8" y="8.8" width="10" height="7.2" fill="#2F5BFF"/>', '#E2E9FF') },
-  { id: 'sour', label: 'Sauer', test: (p) => (p.tags || []).includes('sour'), ...CI(ART.motif('lemon', 16, 16, .82), '#FFF5B8') },
-  { id: 'spicy', label: 'Scharf', test: (p) => (p.tags || []).includes('spicy'), ...CI(ART.motif('chili', 16, 16, .9), '#FFDCCF') },
+  { id: 'all', label: 'Alle', test: () => true, ...CI(CATART.all, '#FFE9A8') },
+  { id: 'candy', label: 'Candy', test: (p) => p.category === 'candy', ...CI(CATART.candy, '#FFD3DD') },
+  { id: 'drinks', label: 'Drinks', test: (p) => p.category === 'drinks', ...CI(CATART.drinks, '#D6F5DD') },
+  { id: 'snacks', label: 'Snacks', test: (p) => p.category === 'snacks', ...CI(CATART.snacks, '#FFEFC2') },
+  { id: 'japan', label: 'Japan', test: (p) => p.country === 'Japan', ...CI(CATART.japan, '#FFE4E8') },
+  { id: 'usa', label: 'USA', test: (p) => p.country === 'USA', ...CI(CATART.usa, '#E2E9FF') },
+  { id: 'sour', label: 'Sauer', test: (p) => (p.tags || []).includes('sour'), ...CI(CATART.sour, '#FFF5B8') },
+  { id: 'spicy', label: 'Scharf', test: (p) => (p.tags || []).includes('spicy'), ...CI(CATART.spicy, '#FFDCCF') },
   { id: 'vape', label: 'Vape 18+', adult: true, test: (p) => p.adult, ...CI('<rect x="11" y="4" width="10" height="24" rx="3" fill="#3F3833" stroke="#220E18" stroke-width="1.4"/><rect x="13" y="7" width="6" height="5" rx="1" fill="#D9CEC3"/><text x="16" y="24" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="5.6" fill="#fff">18+</text>', '#E7E2DD') },
-  { id: 'new', label: 'Neu', test: (p) => p.isNew, ...CI(ART.motif('star', 16, 16, .7) + '<path d="M26 4l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="#D91E3A"/>', '#EADFFF') }
+  { id: 'new', label: 'Neu', test: (p) => p.isNew, ...CI(CATART.new, '#EADFFF') }
 ];
 function filtered() {
   const c = CATS3.find((x) => x.id === F.cat) || CATS3[0];
@@ -159,15 +172,26 @@ function filtered() {
   return F.q && F.sort === 'feat' ? L : L.slice().sort(s);
 }
 function renderCats() {
-  $('#cats').innerHTML = CATS3.map((c) => `<button class="cat" type="button" data-cat="${c.id}" aria-pressed="${F.cat === c.id}" style="--c:${c.bg}"><i>${c.svg}</i>${c.label}</button>`).join('');
+  const el = $('#cats'), all = shopLive(), ad = adultLive();
+  el.innerHTML = CATS3.map((c) => `<button class="cat" type="button" data-cat="${c.id}" aria-pressed="${F.cat === c.id}" style="--c:${c.bg}"><i>${c.svg}</i>${c.label}<small class="cat-n" aria-label="${(c.adult ? ad : all).filter(c.test).length} Produkte">${(c.adult ? ad : all).filter(c.test).length}</small></button>`).join('');
+  /* Chips scrollen seitlich: Verlauf links/rechts zeigt, dass es weitergeht; aktiver Chip rückt in die Mitte */
+  if (!el.dataset.sc) { el.dataset.sc = 1; el.addEventListener('scroll', () => catsEdge(el), { passive: true }); addEventListener('resize', () => catsEdge(el), { passive: true }); }
+  const on = $('[aria-pressed="true"]', el);
+  if (on && on.dataset.cat !== 'all' && el.clientWidth) el.scrollLeft = Math.max(0, on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2);
+  catsEdge(el);
+}
+function catsEdge(el) {
+  const m = el.scrollWidth - el.clientWidth;
+  el.classList.toggle('more-l', el.scrollLeft > 4); el.classList.toggle('more-r', m > 4 && el.scrollLeft < m - 4);
 }
 function card(p, i) {
   const fav = S.favs.includes(p.id), av = avail(p.id), out = av <= 0, nm = esc(p.name);
   return `<article class="pc${fav ? ' inbag' : ''}${out ? ' out' : ''}" data-id="${p.id}" style="--bg:${p.color};--i:${Math.min(i, 14)}">
-    <div class="pc-tags">${p.adult ? '<span class="tag tag-18">18+</span>' : ''}${p.promo ? `<span class="tag tag-sale">−${p.promo.pct} %</span>` : ''}${p.isNew ? '<span class="tag tag-new">Neu</span>' : ''}${out ? '<span class="tag tag-out">Ausverkauft</span>' : av < 5 ? '<span class="tag tag-low">Nur noch ' + av + '</span>' : ''}</div>
+    <div class="pc-tags">${p.adult ? '<span class="tag tag-18">18+</span>' : ''}${p.promo ? `<span class="tag tag-sale">−${p.promo.pct} %</span>` : ''}${p.isNew ? '<span class="tag tag-new">Neu</span>' : ''}${out ? '<span class="tag tag-out">Ausverkauft</span>' : ''}</div>
     <button class="pc-fav" type="button" data-fav="${p.id}" aria-pressed="${fav}" aria-label="${nm} als Favorit merken">${ICON.heart}</button>
     <button class="pc-art" type="button" data-open="${p.id}"><span class="sr">Details zu ${nm}</span>${artDeco(p)}</button>
     <div class="pc-body">
+      <span class="pc-av ${out ? 'av-out' : av < 5 ? 'av-low' : 'av-ok'}"><i aria-hidden="true"></i>${out ? 'Gerade weg' : av < 5 ? 'Nur noch ' + av + ' da' : 'Im Laden verfügbar'}</span>
       <span class="pc-meta">${esc(p.country)} · ${esc(p.weight)}</span>
       <h3 class="pc-name"><button type="button" data-open="${p.id}">${nm}</button></h3>
       <div class="pc-buy">
