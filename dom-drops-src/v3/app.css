@@ -2906,7 +2906,7 @@ html:is(.rm, .q-rm) .ld *, html:is(.rm, .q-rm) .ld { animation: none !important;
 .rt-h { font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: clamp(2rem, 9vw, 2.6rem); line-height: .95; letter-spacing: .01em; text-transform: uppercase; margin: 0; }
 .rt-map { position: relative; border-radius: 20px; overflow: hidden; border: 1.5px solid var(--line-2); box-shadow: inset 0 0 0 4px rgba(255, 255, 255, .55), 0 14px 26px -20px rgba(34, 14, 24, .6); background: #F6EEDF; }
 .rt-svg { display: block; width: 100%; height: auto; }
-.rt-tag { position: absolute; left: 10px; top: 10px; padding: 3px 8px; border-radius: 8px; font-size: .64rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; background: rgba(255, 255, 255, .85); color: var(--muted); }
+.rt-tag { position: absolute; right: 10px; bottom: 10px; padding: 3px 8px; border-radius: 8px; font-size: .64rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; background: rgba(255, 255, 255, .85); color: var(--muted); }
 .rt-adr { display: grid; gap: 2px; }
 .rt-adr b { font-size: 1.05rem; }
 .rt-adr small { font-size: .8rem; color: var(--muted); }
@@ -2924,7 +2924,6 @@ html:is(.rm, .q-rm) .ld *, html:is(.rm, .q-rm) .ld { animation: none !important;
 .rt.go .rt-rev { stroke-dashoffset: 0; }
 .rt-ants { animation: rtAnts 1s linear infinite; }
 .rt-wave { animation: rtAnts 3s linear infinite; }
-.rt-ping { transform-box: fill-box; transform-origin: center; animation: rtPing 2s var(--ease) infinite; }
 .rt-veh { opacity: 0; transition: opacity .25s var(--ease); filter: drop-shadow(0 3px 3px rgba(34, 14, 24, .25)); }
 .rt.drive .rt-veh { opacity: 1; }
 .rt.arr .rt-veh { opacity: 0; transition-delay: .25s; }
@@ -2933,7 +2932,6 @@ html:is(.rm, .q-rm) .ld *, html:is(.rm, .q-rm) .ld { animation: none !important;
 .rt.arr .rt-pin { animation: rtPin .7s var(--spring) both; }
 .rt.arr .rt-shadow { animation: rtShadow .7s var(--spring) both; transform-box: fill-box; transform-origin: center; }
 @keyframes rtAnts { to { stroke-dashoffset: -24; } }
-@keyframes rtPing { 0% { transform: scale(.6); opacity: .5; } 100% { transform: scale(1.8); opacity: 0; } }
 @keyframes rtRing { 0% { transform: scale(.4); opacity: .9; } 100% { transform: scale(3.2); opacity: 0; } }
 @keyframes rtPin { 0% { transform: translateY(0); } 35% { transform: translateY(-14px) scale(1.12); } 65% { transform: translateY(2px) scale(.96, 1.04); } 100% { transform: none; } }
 @keyframes rtShadow { 35% { transform: scale(.6); opacity: .1; } 100% { transform: none; } }
@@ -2944,3 +2942,10 @@ html:is(.rm, .q-rm) .rt-rev { stroke-dashoffset: 0; }
 .rt-lbl { transform-box: fill-box; transform-origin: 100% 100%; }
 .rt.arr .rt-lbl { animation: rtLbl .6s var(--spring) both; }
 @keyframes rtLbl { 0% { scale: .7; } 60% { scale: 1.08; } 100% { scale: 1; } }
+.rt-hint { display: flex; align-items: center; gap: 8px; margin-top: 6px; padding: 8px 12px; border-radius: 14px; background: #FFF1C9; font-size: .82rem; font-weight: 600; }
+.rt-hint svg { flex: none; width: 18px; height: 22px; }
+.rt-hint > span { line-height: 1.35; }
+.rt-hint b { display: inline; font-size: inherit; font-weight: 800; }
+.rt-vz { transform-box: fill-box; transform-origin: center; }
+.rt.arr .rt-vz { animation: rtVz .8s var(--spring) .15s both; }
+@keyframes rtVz { 0% { scale: 1; } 40% { scale: 1.25; rotate: -10deg; } 100% { scale: 1; rotate: 0deg; } }
