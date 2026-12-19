@@ -909,3 +909,13 @@ html.biz-on #app { content-visibility: hidden; }
 .tk-dtr .oc-a .bbtn:not(.warn):not([data-od]) { grid-column: auto; min-height: 44px; font-size: .86rem; }
 .tk-dtclaim { display: grid; gap: 8px; }
 .tk-dtclaim label { display: grid; gap: 4px; font-weight: 700; }
+
+.tk-dtdays { display: flex; flex-wrap: wrap; gap: 6px; }
+.tk-dtday { display: inline-flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; padding: 6px 10px; border-radius: 10px; background: rgba(0, 0, 0, .04); }
+.tk-dtday small { color: var(--b-mut); font-weight: 700; }
+.tk-dtday.full small { color: var(--cherry); }
+.tk-dtday .bbtn { width: auto; min-height: 36px; padding: 4px 10px; font-size: .78rem; }
+.tk-dtps { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
+.tk-dtps .bbtn { flex: 1 1 150px; width: auto; min-height: 40px; font-size: .82rem; }
+.tk-dtpz { padding: 3px 8px; border-radius: 8px; font-size: .78rem; background: rgba(0, 0, 0, .05); }
+.tk-dtpz.on { font-weight: 800; background: rgba(46, 160, 90, .18); }

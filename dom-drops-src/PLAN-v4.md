@@ -1578,6 +1578,18 @@ Jede Woche gibt es 4 feste Drehs. Plätze sind sichtbar knapp, die Anmeldung dau
 | Theke | Live: Anfragen ±14 Tage, sortiert nach Rang, Aktionen Zusagen / Warteliste / Absagen, nach Zusage Gefilmt / Gewonnen / Mitgemacht / Nicht gekommen. Ohne Inhaber-Rechte: Freischalt-Formular mit dem einmaligen Einrichtungs-Code (`claim_admin`). Demo: eigene Anfrage + Beispieldaten (gekennzeichnet). |
 | Preise | Live: Preis wird an der Theke ausgegeben (kein App-Gutschein). Demo: Gutschein aus dem Topf wie bisher. |
 
+### §67 Drehtage v2: Wunschtermine ①②③, Gewinnstufen, ab 2 Stempelkarten (gebaut)
+| Teil | Umsetzung |
+|---|---|
+| Voraussetzung | Ab **2 vollen Stempelkarten** (`DT_CARDS`, Server prüft `p_cards >= 2`). Darunter: Hinweis mit Fortschritt; im Vorführmodus Knopf „Demo: mit 2 Karten ansehen“ (gekennzeichnet). |
+| Challenge wählen | 4 Karten (Mo–Do, 16 Uhr) mit den nächsten 4 Terminen: „x/y vergeben · N Wünsche“, „voll“, Feiertag. |
+| 3 Wunschtermine | Antippen in Reihenfolge = Priorität ①②③ (bis 5 Wochen voraus). Genau 3 nötig, sonst Hinweis. Der Laden sagt **einen** davon zu. |
+| Gewinnstufe | Leicht / Mittel / Profi je Challenge (Ziel wird schwerer). Gutschein mit Video: Box 5/10/15 €, Chip 5/10/20 €, Duell 5/10/15 €, Fisch 10/15/25 € (bis 25 €, Mittel meist 10 €). Ohne Video: 2/3/5 € (Schnitt 3 €). Mit Video gewählt, aber nicht gefilmt → Wert ohne Video. Gutscheine nicht für Vapes, Alkohol, Energy. |
+| Neu wählen | „Nach Treue vergeben“ füllt einen Tag nach Rang (Treue + 20 Video, dann Priorität, dann Zeitpunkt). Wer danach keinen späteren freien Wunschtermin hat → Status „Neu wählen“ + Nachricht; Kunde wählt 3 neue Termine, Gewinnstufe bleibt. |
+| Server | `sd_dreh` neu: `prios date[3]`, `day` (zugesagt), `stufe`, `wert`; `sd_dreh_cfg.werte_v/werte_o`. Funktionen: `sd_dreh_request(fmt, prios, film, stufe, …)`, `sd_dreh_repick`, `sd_dreh_cancel`, `sd_dreh_mine`, `sd_dreh_slots` (ok/req je Tag), Inhaber: `sd_dreh_admin`, `sd_dreh_set(id, status, day, filmed)`, `sd_dreh_auto(fmt, day)`. |
+| Theke | Je Challenge: Tage mit Belegung + „Nach Treue vergeben“; je Anfrage Knöpfe „① 14.1. zusagen“ usw., „Neu wählen lassen“, „Absagen“; danach Gefilmt / Gewonnen / Mitgemacht / Nicht gekommen. |
+| Kosten-Hinweis | Bei 4 Drehs/Woche und je 1–2 Siegen pro Dreh grob 40–100 € Gutscheine pro Woche (Mittel 10 €). Der Topf (`wkBud`) begrenzt das in der Vorführung. |
+
 ### Phase 3 · Wachstum
 - Clip des Monats: Abstimmung in der App, Gewinner-Clip auf der Highlight-Wand.
 - „Bring einen Gegner mit“: Wer beim Lügen-Duell einen neuen Kunden mitbringt, bekommt die Einladungs-Punkte (+60) automatisch, wenn der Gegner bei der Theke eingetragen wird.

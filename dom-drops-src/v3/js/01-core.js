@@ -282,7 +282,10 @@ function dtMig(x) {
   const o = Object.assign({}, x);
   if (typeof o.film !== 'boolean') o.film = o.film === 'ja' || o.film === 'haende';
   const m = { ok: o.w ? 'warteliste' : 'zugesagt', won: 'gewonnen', no: 'nicht_da' };
-  if (m[o.st]) o.st = m[o.st]; if (!['angefragt', 'zugesagt', 'warteliste', 'abgelehnt', 'abgesagt', 'da', 'gewonnen', 'nicht_da'].includes(o.st)) o.st = 'angefragt';
+  if (m[o.st]) o.st = m[o.st]; if (!['angefragt', 'zugesagt', 'warteliste', 'neu_waehlen', 'abgelehnt', 'abgesagt', 'da', 'gewonnen', 'nicht_da'].includes(o.st)) o.st = 'angefragt';
+  /* v2: 3 Wunschtermine (p), zugesagter Tag (day), Gewinnstufe + Wert */
+  if (!Array.isArray(o.p)) { o.p = [o.d]; if (['zugesagt', 'da', 'gewonnen', 'nicht_da'].includes(o.st)) o.day = o.d; }
+  if (!Number.isInteger(o.stufe)) o.stufe = 1; if (!Number.isFinite(o.wert)) o.wert = o.film ? 1000 : 300; if (o.day === undefined) o.day = null;
   delete o.w; return o;
 }
 /* Wand der Krieger: Punkte-Konto anlegen bzw. prüfen (Logik in 04d-wand.js) */
@@ -291,7 +294,7 @@ function wkInit(s) {
   s.wk = { led: Array.isArray(k.led) ? k.led.filter((e) => e && Number.isFinite(e.p) && Number.isFinite(e.t)) : [], ch: k.ch && typeof k.ch === 'object' ? k.ch : {}, bell: k.bell && typeof k.bell === 'object' ? k.bell : {},
     inv: Array.isArray(k.inv) ? k.inv.filter((x) => x && typeof x.n === 'string') : [], rec: k.rec && typeof k.rec === 'object' ? k.rec : {}, tab: typeof k.tab === 'string' ? k.tab : 'saison', init: !!k.init, seen: Number.isFinite(k.seen) ? k.seen : 0, aka: !!k.aka,
     bud: Array.isArray(k.bud) ? k.bud.filter((x) => x && Number.isFinite(x.c) && Number.isFinite(x.t)).slice(-400) : [],
-    tm: Array.isArray(k.tm) ? k.tm.filter((x) => x && typeof x.id === 'string' && typeof x.f === 'string' && /^\d{4}-\d\d-\d\d$/.test(x.d)).slice(-60).map(dtMig) : [] };
+    dt2: !!k.dt2, tm: Array.isArray(k.tm) ? k.tm.filter((x) => x && typeof x.id === 'string' && typeof x.f === 'string' && /^\d{4}-\d\d-\d\d$/.test(x.d)).slice(-60).map(dtMig) : [] };
   if (!s.wk.init) {
     /* Startstand aus den vorhandenen (Demo-)Einkäufen: je Tag mit Stempel +10 Punkte, volle Karten +50 */
     const mine = (s.orders || []).filter((o) => o.cust === s.me && o.status === 'done' && o.totals && o.totals.eligible > 0), days = new Set();
