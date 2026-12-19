@@ -1950,11 +1950,20 @@ html.rm .wk-prize.t4::after { display: none; }
 #hCard { scroll-margin-top: 90px; }
 
 /* Wallet (Kronkorken) im Ich – helle Fläche */
-.kk-wh { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; gap: 12px; margin: 6px 0 4px; }
-.kk-wring { position: relative; display: grid; place-items: center; width: 56px; height: 56px; }
-.kk-wring svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.kk-wring .cap { width: 38px; height: 38px; animation: capIn 900ms var(--ease-x) both; }
-.kk-wr { animation: wkDraw 1s var(--ease-x) both; }
+.kk-wh { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 12px; margin: 6px 0 4px; }
+.kk-wring { position: relative; display: grid; place-items: center; width: 64px; height: 64px; color: var(--ink); perspective: 420px; }
+.kk-wring::before { content: ''; position: absolute; inset: 8px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 214, 64, calc(.25 + var(--rf, 0) * .35)), transparent 70%); animation: coinHalo 3.2s ease-in-out infinite; }
+.kk-wring > .kk-rs { position: absolute; inset: 0; width: 100%; height: 100%; }
+.kk-coin { position: relative; display: grid; width: 42px; height: 42px; border-radius: 50%; cursor: pointer; -webkit-tap-highlight-color: transparent; filter: drop-shadow(0 4px 5px rgba(138, 86, 0, .35)); animation: coinIn 1100ms var(--ease-x) both, coinFloat 4s ease-in-out 1.2s infinite; }
+.kk-coin .cap { width: 100%; height: 100%; }
+.kk-coin::after { content: ''; position: absolute; inset: 2px; border-radius: 50%; background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, .7) 50%, transparent 62%) no-repeat; background-size: 260% 100%; background-position: 160% 0; animation: coinShine 5s ease-in-out 1.6s infinite; pointer-events: none; }
+.kk-coin.spin { animation: coinSpin 900ms var(--ease-x); }
+@keyframes coinIn { from { transform: rotateY(-540deg) scale(.35); opacity: 0; } 55% { opacity: 1; } }
+@keyframes coinSpin { from { transform: rotateY(0) scale(1); } 40% { transform: rotateY(400deg) scale(1.18); } to { transform: rotateY(720deg) scale(1); } }
+@keyframes coinFloat { 50% { transform: translateY(-2px) rotate(-4deg); } }
+@keyframes coinShine { 0%, 72% { background-position: 160% 0; } 100% { background-position: -60% 0; } }
+@keyframes coinHalo { 50% { transform: scale(1.12); opacity: .7; } }
+.kk-wr { animation: wkDraw 1.2s var(--ease-x) .25s both; filter: drop-shadow(0 0 2px rgba(247, 194, 27, .7)); }
 .kk-wb { display: grid; min-width: 0; }
 .kk-wb .d { font-family: var(--f-d); font-weight: 400; font-size: 2.2rem; line-height: .9; color: var(--cherry); font-variant-numeric: tabular-nums; }
 .kk-wb small { font-size: .78rem; color: var(--muted); }
@@ -2018,9 +2027,9 @@ html.rm .wk-prize.t4::after { display: none; }
 .me-set[open] > .mlist { animation: fadeUp 320ms var(--ease-x) both; }
 
 @media (prefers-reduced-motion: reduce) {
-  .wk-arena, .wk-arena::before, .wk-ring, .wk-ar-emb, .wk-snb i, .wk-pod .kk-step, .wk-pod .kk-crown, .wk-list li, .wk-nw, .wk-tr, .wk-tr::after, .wk-se-emb, .wk-se-cf i, .me-chip, .me-hl, .kk-wr, .kk-wring .cap, .me-td i.cur, .me-prog .vit-b.on, .me-tl-i { animation: none; }
+  .wk-arena, .wk-arena::before, .wk-ring, .wk-ar-emb, .wk-snb i, .wk-pod .kk-step, .wk-pod .kk-crown, .wk-list li, .wk-nw, .wk-tr, .wk-tr::after, .wk-se-emb, .wk-se-cf i, .me-chip, .me-hl, .kk-wr, .kk-wring .cap, .kk-coin, .kk-coin::after, .kk-wring::before, .me-td i.cur, .me-prog .vit-b.on, .me-tl-i { animation: none; }
 }
-html.rm :is(.wk-arena, .wk-arena::before, .wk-ring, .wk-ar-emb, .wk-snb i, .wk-pod .kk-step, .wk-pod .kk-crown, .wk-list li, .wk-nw, .wk-tr, .wk-tr::after, .wk-se-emb, .wk-se-cf i, .me-chip, .me-hl, .kk-wr, .kk-wring .cap, .me-td i.cur, .me-prog .vit-b.on, .me-tl-i) { animation: none; }
+html.rm :is(.wk-arena, .wk-arena::before, .wk-ring, .wk-ar-emb, .wk-snb i, .wk-pod .kk-step, .wk-pod .kk-crown, .wk-list li, .wk-nw, .wk-tr, .wk-tr::after, .wk-se-emb, .wk-se-cf i, .me-chip, .me-hl, .kk-wr, .kk-wring .cap, .kk-coin, .kk-coin::after, .kk-wring::before, .me-td i.cur, .me-prog .vit-b.on, .me-tl-i) { animation: none; }
 html.rm .wk-arena::before, html.rm .wk-tr::after { animation: none; }
 @keyframes wkRise { from { transform: scaleY(.05); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes wkDraw { from { stroke-dasharray: 0 400; } }

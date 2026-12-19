@@ -1517,3 +1517,8 @@ Gefunden per Trace (4× CPU-Drosselung): Die App wurde hinter der geschlossenen 
 - D6 `S.ui.kkLf` + `data-kklf`; Monatsüberschrift mit +/− Summe.
 - D7 Ring-Animation über `stroke-dasharray`, Funken via `sparks()`, `buzz()` respektiert Haptik-Einstellung und reduzierte Bewegung.
 - Gemessen: axe 0 (Prämien, Verlauf, Missionen, Challenges) bei 320/360/390/1440; Überlauf 0; Selbsttest 154/154; Flows ohne Fehler.
+
+## §62 Wallet-Coin im Ring
+- Fehler: `.kk-wring svg { position: absolute }` traf auch die Coin (ebenfalls ein SVG) → Coin klebte oben links im Ring. Jetzt nur `.kk-rs` (Ring) absolut, Coin in eigenem `.kk-coin` mittig.
+- Ring 56 → 64 px, Gold-Verlauf mit leichtem Glow; Halo dahinter wird kräftiger, je näher die nächste Prämie.
+- Animation: Coin dreht sich beim Erscheinen ein (rotateY), schwebt danach ganz leicht, Glanz-Streifen alle 5 s; Antippen = Dreh + 8 Funken + kurze Haptik. Alles aus bei reduzierter Bewegung.

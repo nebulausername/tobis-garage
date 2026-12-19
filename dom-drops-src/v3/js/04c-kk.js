@@ -202,7 +202,7 @@ function renderKK() {
   const prevR = nx ? (KK_REW.filter((r) => r.p <= bal).slice(-1)[0] || { p: 0 }).p : 0, ringF = nx ? (bal - prevR) / (nx.p - prevR) : 1;
   const C = 2 * Math.PI * 54;
   const C2 = 2 * Math.PI * 21;
-  const hero = `<div class="kk-wh"><span class="kk-wring"><svg viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="21" fill="none" stroke="var(--line)" stroke-width="4"/><circle class="kk-wr" cx="25" cy="25" r="21" fill="none" stroke="var(--yellow)" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(C2 * clamp(ringF, 0, 1)).toFixed(1)} ${C2.toFixed(1)}" transform="rotate(-90 25 25)"/></svg>${capSVG()}</span>
+  const hero = `<div class="kk-wh"><span class="kk-wring" style="--rf:${clamp(ringF, 0, 1).toFixed(2)}"><svg class="kk-rs" viewBox="0 0 50 50" aria-hidden="true"><defs><linearGradient id="kkRg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE680"/><stop offset=".55" stop-color="#F7C21B"/><stop offset="1" stop-color="#F08A00"/></linearGradient></defs><circle cx="25" cy="25" r="21" fill="none" stroke="currentColor" stroke-opacity=".12" stroke-width="4"/><circle class="kk-wr" cx="25" cy="25" r="21" fill="none" stroke="url(#kkRg)" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(C2 * clamp(ringF, 0, 1)).toFixed(1)} ${C2.toFixed(1)}" transform="rotate(-90 25 25)"/></svg><span class="kk-coin" data-kkcoin aria-hidden="true">${capSVG()}</span></span>
     <span class="kk-wb"><b class="d" id="kkBal" data-v="0">0</b><small>Coins · ${tg ? `noch <b>${tg.p - bal}</b> bis ${tg === gl ? 'zu deinem Ziel ' : ''}„${esc(tg.t)}“` : 'alle Prämien frei'}</small></span>
     <span class="kk-tp" style="--tc:${T.t[3]}" title="${T.nx ? esc(T.nx[2] - T.y + ' bis ' + T.nx[1] + ' · ' + KK_TIER_PERK[T.nx[0]]) : ''}">${ICON.crown}${T.t[1]}</span></div>`;
   const tabs = [['rew', 'Prämien', 'gift'], ['mis', 'Missionen', 'sparkle'], ['log', 'Verlauf', 'clock'], ['top', 'Ziehung', 'trophy']];
@@ -357,6 +357,7 @@ function kkClick(e) {
   const c = (s) => e.target.closest(s); let b;
   if ((b = c('[data-kktab]'))) { S.ui.kkTab = b.dataset.kktab; save(); renderKK(); if (e.detail === 0) { const n = $(`[data-kktab="${S.ui.kkTab}"]`); if (n) n.focus({ preventScroll: true }); } return true; }
   if ((b = c('[data-kkr]'))) { kkRedeem(b.dataset.kkr); return true; }
+  if ((b = c('[data-kkcoin]'))) { if (!RM()) { b.classList.remove('spin'); void b.offsetWidth; b.classList.add('spin'); sparks(b, 8); } buzz(8); return true; }
   if ((b = c('[data-kkpin]'))) { const id = b.dataset.kkpin, on = S.ui.kkGoal !== id; S.ui.kkGoal = on ? id : null; save(); if ($('#meBody')) renderMe(); else renderKK(); const n = $(`[data-kkpin="${id}"]`); if (n) n.focus({ preventScroll: true }); announce(on ? 'Als Ziel angeheftet' : 'Ziel gelöst'); if (on) buzz(10); return true; }
   if ((b = c('[data-kklf]'))) { S.ui.kkLf = b.dataset.kklf; save(); renderKK(); const n = $(`[data-kklf="${S.ui.kkLf}"]`); if (n) n.focus({ preventScroll: true }); return true; }
   if ((b = c('[data-kkback]'))) { kkBack(b.dataset.kkback); return true; }
