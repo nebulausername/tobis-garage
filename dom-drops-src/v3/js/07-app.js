@@ -454,21 +454,26 @@ function selfTest() {
     ok('Wand: Gestern-Stand ergibt ▲▼ ohne Lücken', (() => { const r = wkMoves(wkBoard('saison')); return r.every((x) => Number.isInteger(x.mv)) && r.reduce((a, x) => a + x.mv, 0) === 0 || !!S.kk.opt; })());
     /* §66 Drehtage */
     ok('Drehtage: 4 Formate Mo–Do, ohne Vapes, Extrem-Chili, Alkohol oder Energy', WK_DT.length === 4 && WK_DT.map((F) => F.wd).join() === '0,1,2,3' && WK_DT.every((F) => !/vape|nikotin|liquid|one chip|alkohol|\bbier|energy/i.test(F.n + F.k + F.r.join() + F.pz.map((p) => p[1]).join()) && F.pz[1][0] > F.pz[0][0]) && /kein Extrem-Chili/.test(dtF('chip').r.join()));
-    { const tm0 = S.wk.tm.slice(), n0 = S.notifs.slice(), w = dtWeek(1), R = (f) => dtReserve(f, dtAdd(w, dtF(f).wd), { film: 'haende' });
+    { const tm0 = S.wk.tm.slice(), n0 = S.notifs.slice(), i0 = S.inbox.slice(), w = dtWeek(1), R = (f, film) => dtReserve(f, dtAdd(w, dtF(f).wd), { film: !!film });
       S.wk.tm = [];
-      ok('Drehtage: falscher Tag, Vergangenheit und Feiertag werden abgelehnt', !dtReserve('box', dtAdd(w, 1)).ok && !dtReserve('box', dtAdd(dtMon(berlin().date), -7)).ok && !dtReserve('box', '2027-01-01').ok);
-      const ids = WK_DT.filter((F) => dtSlot(F, dtAdd(w, F.wd)).st === 'frei').map((F) => F.id);
-      const r1 = ids[0] && R(ids[0]), r2 = ids[1] && R(ids[1]), r3 = ids[2] && R(ids[2]);
-      ok('Drehtage: Platz sichern, doppelt nicht möglich, höchstens 2 gleichzeitig', ids.length < 3 || (r1.ok && r2.ok && !r3.ok && !R(ids[0]).ok && dtSlot(dtF(ids[0]), r1.b.d).st === 'mine' && dtSlot(dtF(ids[0]), r1.b.d).taken <= dtF(ids[0]).cap), ids.join());
+      ok('Drehtage: falscher Tag, Vergangenheit und Feiertag werden abgelehnt', !dtReserve('box', dtAdd(w, 1)).ok && !dtReserve('box', dtAdd(dtMon(berlin().date), -7)).ok && !dtReserve('fisch', '2026-12-24').ok && /Heiligabend/.test(dtCheck(dtF('fisch'), '2026-12-24')));
+      ok('Drehtage: alte Einträge werden übernommen', dtMig({ id: 'a', f: 'box', d: '2026-01-05', st: 'ok', film: 'haende' }).st === 'zugesagt' && dtMig({ id: 'a', f: 'box', d: '2026-01-05', st: 'ok', w: 1, film: 'nein' }).st === 'warteliste' && dtMig({ id: 'a', f: 'box', d: '2026-01-05', st: 'won', film: 'ja' }).film === true && dtMig({ st: 'no', film: 'nein' }).st === 'nicht_da');
+      const ids = WK_DT.filter((F) => dtSlot(F, dtAdd(w, F.wd)).st === 'open').map((F) => F.id);
+      const r1 = ids[0] && R(ids[0], 1), r2 = ids[1] && R(ids[1]), r3 = ids[2] && R(ids[2]);
+      ok('Drehtage: Anfrage stellen, doppelt nicht möglich, höchstens 2 offen', ids.length < 3 || (r1.ok && r2.ok && !r3.ok && !R(ids[0]).ok && ['angefragt', 'warteliste'].includes(r1.b.st) && r1.b.film === true && r2.b.film === false && dtSlot(dtF(ids[0]), r1.b.d).st === 'mine'), ids.join());
+      const t0 = dtTreueLocal(); ok('Drehtage: Treue = Stempel×10 + Karten×60 (+15 je Teilnahme)', t0.score === t0.stamps * 10 + t0.cards * 60 + t0.da * 15 - t0.nicht_da * 30, JSON.stringify(t0));
       if (r1 && r1.ok) {
         const p0 = wkRuhm(), rw0 = S.kk.rw.length, bud0 = wkBud().cost, F1 = dtF(r1.b.f), pk = wkBud().left >= F1.pz[1][0];
-        dtTheke(r1.b.id, 'film'); dtTheke(r1.b.id, 'won'); dtTheke(r1.b.id, 'won');
-        ok('Drehtage: Theke · gefilmt + gewonnen = Punkte einmalig, höherer Preis aus dem Topf', wkRuhm() - p0 === WK_RUHM.film + WK_RUHM.try + DT_WIN && S.kk.rw.length - rw0 === (pk ? 1 : 0) && wkBud().cost - bud0 === (pk ? F1.pz[1][0] : 0), [wkRuhm() - p0, S.kk.rw.length - rw0, wkBud().cost - bud0, pk, F1.id].join());
-        ok('Drehtage: Absagen gibt den Platz frei', r2 && r2.ok ? dtCancel(r2.b.id) && !dtMine(r2.b.f, r2.b.d) : true);
+        r1.b.st = 'angefragt'; dtLocalSet(r1.b.id, 'zugesagt'); const zs = r1.b.st;
+        dtLocalSet(r1.b.id, 'film'); const g1 = dtLocalSet(r1.b.id, 'gewonnen'), g2 = dtLocalSet(r1.b.id, 'gewonnen');
+        ok('Drehtage: Theke · zugesagt, gefilmt + gewonnen = Punkte einmalig, höherer Preis aus dem Topf', zs === 'zugesagt' && !!g1 && g2 === null && wkRuhm() - p0 === WK_RUHM.film + WK_RUHM.try + DT_WIN && S.kk.rw.length - rw0 === (pk ? 1 : 0) && wkBud().cost - bud0 === (pk ? F1.pz[1][0] : 0), [zs, wkRuhm() - p0, S.kk.rw.length - rw0, wkBud().cost - bud0, pk, F1.id].join());
+        ok('Drehtage: ohne Video-Zustimmung kein „Gefilmt“', r2 && r2.ok ? dtLocalSet(r2.b.id, 'film') === null && !r2.b.filmed : true);
+        ok('Drehtage: Zusage meldet sich in der Glocke', S.inbox.some((x) => x.kick === 'Zusage!'));
+        ok('Drehtage: Zurückziehen gibt den Platz frei', r2 && r2.ok ? dtCancel(r2.b.id) && !dtMine(r2.b.f, r2.b.d) : true);
         S.kk.rw = S.kk.rw.slice(S.kk.rw.length - rw0); S.wk.bud = S.wk.bud.filter((x) => !String(x.ref || '').startsWith('dt:')); S.wk.led = S.wk.led.filter((e) => !String(e.ref || '').startsWith('dt:'));
       }
-      renderChallenges(); ok('Drehtage: Bereich mit 4 Terminen und Wochenwahl', $$('#chBody .wk-dts').length === 4 && $$('#chBody [data-dtw]').length === 2);
-      S.wk.tm = tm0; S.notifs = n0; renderChallenges(); }
+      renderChallenges(); ok('Drehtage: Bereich mit 4 Terminen, Wochenwahl und Treue-Hinweis', $$('#chBody .wk-dts').length === 4 && $$('#chBody [data-dtw]').length === 2 && !!$('#chBody [data-dttreue]') && /nach Treue/.test($('#chBody .wk-dtt').textContent));
+      S.wk.tm = tm0; S.notifs = n0; S.inbox = i0; renderChallenges(); }
     ok('Liga-Wappen: 5 verschiedene Formen', new Set(WK_LIGEN.map((l, i) => wkEmblem(i))).size === 5);
     MX.fl = ['sour']; MX.budget = 1000; MX.lines = []; buildMix(); ok('Mix bleibt im Budget (10 €)', mixLines().length > 0 && mixTot().total <= 1000, eur(mixTot().total));
     MX.fl = ['surprise']; MX.budget = 3000; MX.lines = []; buildMix(); ok('Mix bleibt im Budget (30 €)', mixTot().total <= 3000, eur(mixTot().total));

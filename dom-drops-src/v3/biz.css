@@ -891,10 +891,21 @@ html.biz-on #app { content-visibility: hidden; }
 /* §66 Drehplan an der Theke */
 .tk-dtp { margin-top: 14px; display: grid; gap: 8px; }
 .tk-dt { --c: var(--yellow); padding: 10px 12px; border-radius: 14px; border: 1px solid var(--b-line); border-left: 4px solid var(--c); display: grid; gap: 8px; }
-.tk-dt.off { border-left-color: var(--b-line); color: var(--b-mut); }
-.tk-dt.off .tk-e { opacity: .5; }
-.tk-dtme { display: grid; gap: 6px; padding: 8px 10px; border-radius: 10px; background: rgba(0, 0, 0, .04); }
-.tk-dtok { display: inline-flex; gap: 6px; align-items: center; font-weight: 800; }
-.tk-dtok svg { width: 16px; height: 16px; }
-.tk-dtme .oc-a { display: flex; flex-wrap: wrap; gap: 8px; }
-.tk-dtme .oc-a .bbtn { flex: 1 1 150px; width: auto; min-width: 0; }
+.tk-dt .tk-rh { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tk-dt .tk-rh .bbtn { margin-left: auto; width: auto; }
+.tk-dtl { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.tk-dtr { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px 10px; align-items: center; padding: 8px 10px; border-radius: 10px; background: rgba(0, 0, 0, .04); }
+.tk-dtr.s-zugesagt, .tk-dtr.s-gewonnen, .tk-dtr.s-da { background: rgba(46, 160, 90, .1); }
+.tk-dtr.s-abgelehnt, .tk-dtr.s-nicht_da { color: var(--b-mut); }
+.tk-dtn { min-width: 0; }
+.tk-dtn b, .tk-dtn small { display: block; }
+.tk-dtn small { font-size: .76rem; color: var(--b-mut); }
+.tk-dttr { display: grid; justify-items: center; min-width: 48px; padding: 4px 6px; border-radius: 10px; background: rgba(255, 220, 69, .35); line-height: 1.1; }
+.tk-dttr b { font-variant-numeric: tabular-nums; }
+.tk-dttr.v { background: rgba(217, 30, 58, .14); }
+.tk-dttr small { font-size: .62rem; font-weight: 800; text-transform: uppercase; }
+.tk-dtst { font-size: .76rem; font-weight: 800; }
+.tk-dtr .oc-a { grid-column: 1 / -1; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 6px; }
+.tk-dtr .oc-a .bbtn:not(.warn):not([data-od]) { grid-column: auto; min-height: 44px; font-size: .86rem; }
+.tk-dtclaim { display: grid; gap: 8px; }
+.tk-dtclaim label { display: grid; gap: 4px; font-weight: 700; }

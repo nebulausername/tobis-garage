@@ -1561,11 +1561,22 @@ Jede Woche gibt es 4 feste Drehs. Plätze sind sichtbar knapp, die Anmeldung dau
 | Ich-Seite | Hat man einen Termin, zeigt die dritte Kachel „Mo 16:00 · 📦 Mystery-Box“ statt „N bereit“. |
 | Theke | Karte „Drehplan“: nächste 7 Tage mit Belegung (andere Namen = Beispieldaten), dazu eigene Buchungen der letzten 14 Tage, die noch nicht eingetragen sind. Knöpfe: Gefilmt (+25, nur mit Zustimmung) · Gewonnen · Mitgemacht · Nicht gekommen · bei Warteliste „Nachrücken lassen“ (Kunde bekommt eine Nachricht). Jede Eintragung lässt sich rückgängig machen; doppelt eintragen geht nicht. |
 
-### Ehrlich: was noch fehlt (Phase 2 · braucht echten Server)
-- Plätze sind nur auf diesem Gerät gespeichert. Damit alle Kunden dieselben Plätze sehen, braucht es eine Tabelle `drehtermine` in Supabase (Buchung, Warteliste, Status) mit Zeilen-Rechten: Kunde sieht nur eigene Daten, die Belegung nur als Zahl.
+### Ehrlich: was noch fehlt
+- ~~Plätze nur auf diesem Gerät~~ → erledigt in Phase 2 (siehe oben). Ursprünglicher Plan: eine Tabelle in Supabase (Buchung, Warteliste, Status) mit Zeilen-Rechten: Kunde sieht nur eigene Daten, die Belegung nur als Zahl.
 - E-Mail-Bestätigung und -Erinnerung: braucht einen Versanddienst und eine Absender-Domain. Danach drei Mails (Bestätigung, Vortag, „dein Clip ist online“) und ein Newsletter nur mit eigener Zustimmung (Double-Opt-in, Abmelde-Link). Bis dahin: Glocke + Kalender-Datei.
 - Push-Benachrichtigung aufs Handy (Web Push), wenn jemand von der Warteliste nachrückt.
 - Der Laden stellt Zeiten, Plätze, Preise und freie Tage selbst ein (Einstellungen → Drehtage), auch bewegliche Feiertage wie Ostern.
+
+### Phase 2 · gebaut (Anfragen nach Treue, Supabase)
+| Teil | Umsetzung |
+|---|---|
+| Server | Tabellen `sd_dreh_cfg` (Format, Wochentag, Startzeit, Plätze) und `sd_dreh` (Mitglied, Format, Tag, Video ja/nein, Status, gefilmt). Zeilenrechte an, kein direkter Tabellenzugriff; nur geprüfte Funktionen: `sd_dreh_slots` (nur Zahlen), `sd_dreh_request`, `sd_dreh_cancel`, `sd_dreh_mine`; für das Inhaber-Konto (`is_admin`) `sd_dreh_admin`, `sd_dreh_set`, `sd_dreh_auto`. Der Server prüft Wochentag, Feiertag, Vergangenheit, höchstens 3 Wochen voraus, doppelt, höchstens 2 offen. |
+| Ablauf | Kunde fragt an → Status „Angefragt“ (bzw. „Warteliste“, wenn schon alle Plätze zugesagt sind) → Laden sagt zu („Nach Treue vergeben“ oder einzeln) → Nachricht in der Glocke: Zusage / Warteliste / Diesmal nicht. Kalender-Datei und Erinnerungen erst nach der Zusage. |
+| Treue | Stempel ×10 · volle Karten ×60 · Monate im Club ×5 · Drehtage dabei ×15 · nicht gekommen −30 (`sd_dreh_treue`). Rang an der Theke = Treue + 20 bei Video-Zustimmung (`DT_VID`, gleich in `sd_dreh_auto`). Stempel stehen in dieser Version auf dem Gerät und werden „laut App“ übermittelt – an der Theke kurz prüfen. |
+| Kunden-Text | „Gerade wollen sehr viele mitmachen! Darum vergeben wir die Plätze nach Treue …“ + Treue-Chip mit Aufschlüsselung. Belegung als „X von Y Plätzen vergeben · N Anfragen“, ab Überbuchung „Sehr gefragt“. |
+| Video-Wahl | Nur noch „Mit Video“ / „Ohne Video“, keine Vorauswahl (Einwilligung muss aktiv sein; ohne Wahl öffnet sich der Schritt erneut mit Hinweis). „Mit Video“ ist die große Karte: großer Preis, +20 Vorrang, +25 Punkte, Glanz- und Funken-Animation. „Ohne Video“ bleibt möglich und zeigt beim Wählen, was man verpasst. Unter-16-Regel und Widerruf an der Theke stehen direkt darunter. |
+| Theke | Live: Anfragen ±14 Tage, sortiert nach Rang, Aktionen Zusagen / Warteliste / Absagen, nach Zusage Gefilmt / Gewonnen / Mitgemacht / Nicht gekommen. Ohne Inhaber-Rechte: Freischalt-Formular mit dem einmaligen Einrichtungs-Code (`claim_admin`). Demo: eigene Anfrage + Beispieldaten (gekennzeichnet). |
+| Preise | Live: Preis wird an der Theke ausgegeben (kein App-Gutschein). Demo: Gutschein aus dem Topf wie bisher. |
 
 ### Phase 3 · Wachstum
 - Clip des Monats: Abstimmung in der App, Gewinner-Clip auf der Highlight-Wand.

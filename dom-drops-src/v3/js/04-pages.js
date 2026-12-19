@@ -560,7 +560,7 @@ function meToday() {
   return `<div class="me-today" role="group" aria-label="Heute auf einen Blick">`
     + `<button type="button" class="mt-t${sk ? ' on' : ''}" data-me-to="hCard"><i aria-hidden="true">${ICON.flame}</i><b>${sk ? sk + (sk === 1 ? ' Woche' : ' Wochen') : 'Serie'}</b><small>${sk ? 'in Folge' : 'Diese Woche starten'}</small></button>`
     + `<button type="button" class="mt-t" data-me-to="meWallet"><i aria-hidden="true">${ICON.gift}</i><b>${tg ? 'noch ' + (tg.p - bal) : 'Alles frei'}</b><small>${tg ? (tg === g ? 'Ziel: ' : '') + esc(tg.t) : 'Prämien einlösbar'}</small><span class="mt-bar" aria-hidden="true"><i style="width:${pc}%"></i></span></button>`
-    + (dn ? `<button type="button" class="mt-t on" data-go="challenges"><i aria-hidden="true">${ICON.cal}</i><b>${DT_WD[dn.F.wd]} ${dtHm(dn.F.h)}</b><small>${dn.F.e} ${esc(dn.F.n)}</small></button></div>`
+    + (dn ? `<button type="button" class="mt-t on" data-go="challenges"><i aria-hidden="true">${ICON.cal}</i><b>${DT_WD[dn.F.wd]} ${dtHm(dn.F.h)}</b><small>${dn.F.e} ${esc(dn.F.n)} · ${dn.b.st === 'zugesagt' ? 'zugesagt' : 'angefragt'}</small></button></div>`
       : `<button type="button" class="mt-t" data-go="challenges"><i aria-hidden="true">${ICON.trophy}</i><b>${rdy} bereit</b><small>Mutproben</small></button></div>`);
 }
 function renderMeTop() {
