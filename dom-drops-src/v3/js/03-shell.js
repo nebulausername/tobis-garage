@@ -21,11 +21,12 @@ function toast(msg, ic = 'check', action, o = {}) {
 }
 /* Kunden-Postfach (Glocke oben): Willkommen + alle Glow-Meldungen zum Nachlesen. Demo · auf diesem Gerät */
 function inboxAdd(txt, ic, o = {}) {
-  if (!Array.isArray(S.inbox)) return; const h = S.inbox[0];
-  if (h && h.txt === txt && Date.now() - h.t < 60000) return;
-  S.inbox.unshift({ id: 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), t: Date.now(), ic, txt, big: o.big || '', kick: o.kick || '', read: false });
+  if (!Array.isArray(S.inbox)) return false; const h = S.inbox[0];
+  if (h && h.txt === txt && Date.now() - h.t < 60000) return false;
+  if (o.key && S.inbox.some((x) => x.key === o.key)) return false;
+  S.inbox.unshift({ id: 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), t: Date.now(), ic, txt, big: o.big || '', kick: o.kick || '', key: o.key || '', go: o.go || '', read: false });
   if (S.inbox.length > 60) S.inbox.length = 60;
-  save(); renderBell(true);
+  save(); renderBell(true); return true;
 }
 function renderBell(ring) {
   const b = $('#btnBell'), n = $('#bellN'); if (!b || !n) return;
@@ -37,18 +38,46 @@ function renderBell(ring) {
   if (ring && !RM()) { b.classList.remove('ring'); void b.offsetWidth; b.classList.add('ring'); }
 }
 function inboxAgo(t) { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'gerade eben' : m < 60 ? 'vor ' + m + ' Min.' : m < 1440 ? 'vor ' + Math.round(m / 60) + ' Std.' : 'vor ' + Math.round(m / 1440) + (Math.round(m / 1440) === 1 ? ' Tag' : ' Tagen'); }
+/* Glocke 2.0: Gruppen nach Tag, Filter, Tippen springt zum Ziel, einzeln löschen, Favoriten-Angebote */
+const IB = { f: 'all' };
+const IB_CAT = { gift: 'rw', star: 'rw', sparkle: 'rw', card: 'rw', receipt: 'rw', trophy: 'ch', flame: 'ch', crown: 'ch', medal: 'ch', heart: 'fav' };
+const IB_GO = { rw: 'ich', ch: 'challenges', fav: 'fav' };
+const ibCat = (x) => (x.k === 'welcome' ? 'club' : IB_CAT[x.ic] || 'club');
+const ibGo = (x) => x.go || IB_GO[ibCat(x)] || '';
+function ibDay(t) {
+  const d0 = new Date(); d0.setHours(0, 0, 0, 0); const d = t >= d0.getTime() ? 0 : Math.ceil((d0.getTime() - t) / 864e5);
+  return d === 0 ? 'Heute' : d === 1 ? 'Gestern' : d < 7 ? 'Diese Woche' : 'Früher';
+}
+/* Favorit im Angebot → einmal pro Aktion in die Glocke */
+function inboxFavSales() {
+  if (!Array.isArray(S.inbox) || !S.favs.length) return 0; let n = 0;
+  favList().filter((p) => p.promo).forEach((p) => { if (inboxAdd(p.name + ' ist gerade −' + p.promo.pct + ' % günstiger: ' + eur(p.priceInCents) + ' statt ' + eur(p.list) + '.', 'heart', { kick: 'Dein Favorit im Angebot', key: 'sale-' + p.id + '-' + p.promo.from, go: 'fav' })) n++; });
+  return n;
+}
+const ibItem = (x) => { const g = ibGo(x); return `<li class="ib-i${x.read ? '' : ' new'}${g ? ' go' : ''}" data-ic="${esc(x.ic || '')}" data-ibid="${esc(x.id)}"><button type="button" class="ib-hit" data-ibtap="${esc(x.id)}"${g ? '' : ' tabindex="-1"'}><span class="ib-ic" aria-hidden="true">${x.big ? '<b>' + esc(x.big) + '</b>' : ICON[x.ic] || ICON.bell}</span>
+    <span class="ib-tx">${x.kick ? '<small class="ib-k">' + esc(x.kick) + '</small>' : ''}<span>${esc(x.txt)}</span><small class="ib-t">${x.read ? '' : '<em>Neu</em> · '}${inboxAgo(x.t)}${g ? ' · <u>' + ({ ich: 'Zu „Ich“', challenges: 'Zu den Challenges', fav: 'Zu deinen Favoriten', wand: 'Zur Wand' }[g] || 'Öffnen') + '</u>' : ''}</small></span></button><button type="button" class="ib-del" data-ibdel="${esc(x.id)}" aria-label="Meldung löschen">${ICON.x}</button></li>`; };
 function renderInbox() {
   const box = $('#ibBody'); if (!box) return; const L = S.inbox || [];
   const welcome = (x) => `<li class="ib-w${x.read ? '' : ' new'}"><div class="ib-wg" aria-hidden="true"></div><span class="ib-wk">${x.read ? 'Willkommen' : 'Neu · Willkommen'}</span>
     <h3>Willkommen bei Sömmerda Drinks${user() ? ', ' + esc(first(meName())) : ''}! 👋</h3>
-    <p>Schön, dass du da bist. Hier landen ab jetzt deine Stempel, Prämien, Punkte und Aufstiege – damit du nichts verpasst.</p>
+    <p>Schön, dass du da bist. Hier landen ab jetzt deine Stempel, Prämien, Punkte, Aufstiege und Angebote für deine Favoriten – damit du nichts verpasst.</p>
     <ul class="ib-steps"><li><b>1</b>Einkaufen ab ${eur(S.settings.stampMin)} = 1 Stempel</li><li><b>2</b>6 Stempel = Gratis-Snack</li><li><b>3</b>Challenges meistern, auf die Wand kommen</li></ul>
     <div class="ib-wa"><button type="button" class="btn btn-y" data-ib-how>So funktioniert’s</button><button type="button" class="btn btn-k" data-ib-go="2">Zur Wand</button></div>
     <button type="button" class="ib-faq" data-faq="">${ICON.help}Fragen? Zur FAQ &amp; Support</button>
     <small class="ib-t">${inboxAgo(x.t)}</small></li>`;
-  const item = (x) => `<li class="ib-i${x.read ? '' : ' new'}" data-ic="${esc(x.ic || '')}"><span class="ib-ic" aria-hidden="true">${x.big ? '<b>' + esc(x.big) + '</b>' : ICON[x.ic] || ICON.bell}</span>
-    <span class="ib-tx">${x.kick ? '<small class="ib-k">' + esc(x.kick) + '</small>' : ''}<span>${esc(x.txt)}</span><small class="ib-t">${x.read ? '' : '<em>Neu</em> · '}${inboxAgo(x.t)}</small></span></li>`;
-  box.innerHTML = (L.length ? `<ul class="ib-l">${L.map((x) => (x.k === 'welcome' ? welcome(x) : item(x))).join('')}</ul>` : '<p class="ib-empty">Noch keine Benachrichtigungen.</p>') + '<p class="ib-demo">Demo · auf diesem Gerät gespeichert</p>';
+  const un = L.filter((x) => !x.read).length, cnt = (k) => L.filter((x) => ibCat(x) === k).length;
+  const F = [['all', 'Alle', L.length], ['new', 'Neu', un], ['rw', 'Belohnungen', cnt('rw')], ['ch', 'Challenges', cnt('ch')], ['fav', 'Favoriten', cnt('fav')]].filter(([k, , n]) => k === 'all' || n);
+  if (!F.some(([k]) => k === IB.f)) IB.f = 'all';
+  const V = L.filter((x) => IB.f === 'all' || (IB.f === 'new' ? !x.read : ibCat(x) === IB.f));
+  let day = '', html = '';
+  V.forEach((x) => { const d = ibDay(x.t); if (d !== day) { html += (day ? '</ul>' : '') + `<h3 class="ib-day">${d}</h3><ul class="ib-l">`; day = d; } html += x.k === 'welcome' ? welcome(x) : ibItem(x); });
+  if (day) html += '</ul>';
+  const has = L.some((x) => x.k !== 'welcome');
+  box.innerHTML = (L.length > 2 ? `<div class="fv-cs ib-f" role="group" aria-label="Benachrichtigungen filtern">${F.map(([k, l, n]) => `<button class="fv-c" type="button" data-ibf="${k}" aria-pressed="${IB.f === k}">${l}<small>${n}</small></button>`).join('')}</div>` : '')
+    + (V.length ? html : `<div class="ib-none"><span class="fv-big ib-bell" aria-hidden="true">${ICON.bell}</span><b>${IB.f === 'new' ? 'Alles gelesen' : 'Hier ist es noch ruhig'}</b><p class="muted">Stempel, Prämien, Challenge-Antworten und Angebote für deine Favoriten landen hier.</p></div>`)
+    + `<div class="ib-foot">${has ? `<button type="button" class="link ib-clr" data-ibclear>${ICON.trash}Aufräumen</button>` : ''}<button type="button" class="ib-mute" role="switch" data-ibmute aria-checked="${!!S.ui.notify}">${ICON.bell}<span>Pop-up-Hinweise ${S.ui.notify ? 'an' : 'aus'}</span></button></div>`
+    + '<p class="ib-demo">Demo · auf diesem Gerät gespeichert</p>';
+  const h = $('#ibTitle'); if (h) h.innerHTML = 'Benachrichtigungen<small class="fl-sub">' + (un ? '<b class="ib-un">' + un + ' neu</b> Tipp drauf – du landest direkt dort' : 'Alles gelesen · Stempel, Prämien und Angebote landen hier') + '</small>';
 }
 function renderMeInbox() {
   const box = $('#meIb'); if (!box) return; const L = (S.inbox || []).slice(0, 3), un = (S.inbox || []).filter((x) => !x.read).length;
@@ -73,7 +102,21 @@ async function openContact() {
   else if (k === 'copy') { try { await navigator.clipboard.writeText(st.supportMail); toast('E-Mail-Adresse kopiert', 'check'); } catch (e) { toast('Kopieren ging nicht – Adresse: ' + st.supportMail, 'info'); } }
   else if (k === 'faq') openFaq('');
 }
-function openInbox() { renderInbox(); openDlg($('#dlgInbox')); (S.inbox || []).forEach((x) => (x.read = true)); save(); renderBell(); }
+/* Gelesen erst beim Schließen: so bleibt „Neu“ sichtbar, solange die Glocke offen ist */
+function inboxReadAll() { let ch = false; (S.inbox || []).forEach((x) => { if (!x.read) { x.read = true; ch = true; } }); if (ch) { save(); renderBell(); } }
+function openInbox() {
+  inboxFavSales(); IB.f = (S.inbox || []).some((x) => !x.read) && (S.inbox || []).length > 6 ? 'new' : 'all'; renderInbox();
+  const d = $('#dlgInbox'); openDlg(d); if (!d._rd) { d._rd = 1; d.addEventListener('close', inboxReadAll); }
+}
+function inboxClick(c) {
+  let b;
+  if ((b = c('[data-ibf]'))) { IB.f = b.dataset.ibf; renderInbox(); return true; }
+  if ((b = c('[data-ibdel]'))) { const id = b.dataset.ibdel, i = S.inbox.findIndex((x) => x.id === id); if (i < 0) return true; const x = S.inbox[i], li = b.closest('li'), go = () => { S.inbox.splice(S.inbox.indexOf(x), 1); save(); renderInbox(); renderBell(); toast('Meldung gelöscht', 'trash', { label: 'Zurück', fn: () => { S.inbox.splice(Math.min(i, S.inbox.length), 0, x); save(); renderInbox(); renderBell(); } }); }; buzz(6); if (li && !RM()) { li.classList.add('out'); setTimeout(go, 200); } else go(); return true; }
+  if (c('[data-ibclear]')) { const snap = S.inbox.slice(); S.inbox = S.inbox.filter((x) => x.k === 'welcome'); save(); renderInbox(); renderBell(); toast('Glocke aufgeräumt', 'trash', { label: 'Zurück', fn: () => { S.inbox = snap; save(); renderInbox(); renderBell(); } }); return true; }
+  if ((b = c('[data-ibmute]'))) { S.ui.notify = !S.ui.notify; save(); renderInbox(); toast(S.ui.notify ? 'Pop-up-Hinweise an' : 'Pop-up-Hinweise aus – die Glocke sammelt trotzdem alles.', 'bell'); return true; }
+  if ((b = c('[data-ibtap]'))) { const x = (S.inbox || []).find((y) => y.id === b.dataset.ibtap); const g = x && ibGo(x); if (!g) return true; x.read = true; save(); if (g === 'fav') openFav(); else goPage(g); return true; }
+  return false;
+}
 /* Toast in der Top-Layer-Ebene halten – auch über offenen Sheets/Dialogen sichtbar und bedienbar */
 function topToast(t) {
   const ds = [...document.querySelectorAll('dialog[open]')].filter((d) => d.matches(':modal')), host = ds.length ? ds[ds.length - 1] : document.body;
@@ -539,14 +582,14 @@ function initRouter() {
   $('#nav').addEventListener('click', (e) => { const a = e.target.closest('[data-nav]'); if (!a) return; e.preventDefault(); const i = +a.dataset.nav; if (i === Pager.cur()) { const pg = Pager.page(i); pg.scrollTo({ top: 0, behavior: RM() ? 'auto' : 'smooth' }); } else Pager.go(i); });
 }
 
-/* ---------- Header · Merkliste mit Live-Zähler (WK1: ersetzt die Einkaufstüte) ---------- */
+/* ---------- Header · Favoriten mit Live-Zähler (WK1: ersetzt die Einkaufstüte) ---------- */
 let prevCount = -1;
 function renderHeader() {
   const n = S.favs.filter((id) => prod(id)).length, b = $('#btnBag'), bn = $('#bagN');
   if (!n) bn.hidden = true; else { const wasHidden = bn.hidden; bn.hidden = false; if (wasHidden) bn.innerHTML = '<span class="rn">' + n + '</span>'; else rollNum(bn, n, prevCount > -1 && n < prevCount ? -1 : 1); }
-  $('#bagT').textContent = n ? 'Merkliste' : '';
+  $('#bagT').textContent = n ? 'Favoriten' : '';
   b.classList.toggle('has', n > 0);
-  $('#bagS').textContent = n ? ', ' + n + ' gemerkt, öffnen' : 'Merkliste öffnen';
+  $('#bagS').textContent = n ? ', ' + n + ' Favoriten, öffnen' : 'Favoriten öffnen';
   if (prevCount > -1 && n > prevCount && !flying) bump();
   prevCount = n;
 }
@@ -630,15 +673,14 @@ function renderSearch() {
       <div class="s-res" role="listbox" id="sList" aria-label="Suchergebnisse">
         <div class="s-top" role="option" id="sr0" data-sopen="${tp.id}" aria-selected="false"><span class="s-top-art" style="background:${tp.color}">${ART.product(tp, { plain: true })}</span>
           <span class="s-top-t"><small>Bester Treffer · ${esc(tp.country)}</small><b>${hiName(tp.name, o.toks)}</b><span>${esc(tp.flavor || '')}</span><em>${eur(tp.priceInCents)} · +${Math.floor(tp.priceInCents * KK_PER_EURO / 100)} Coins beim Kauf im Laden</em></span>
-          <button class="mini-b s-add" type="button" data-add="${tp.id}" aria-label="${esc(tp.name)} merken">${ICON.plus}</button></div>
+          <button class="mini-b s-add s-like" type="button" data-add="${tp.id}" aria-label="${esc(tp.name)} liken" aria-pressed="${S.favs.includes(tp.id)}">${ICON.heart}</button></div>
         ${shown.slice(1, 15).map((x, i) => resRow(x.p, o.toks, i + 1)).join('')}</div></div>`;
   }
   box.innerHTML = chips + fac + body;
   $('#sqLive').textContent = res.length ? res.length + ' Treffer' : 'Keine Treffer';
 }
 function resRow(p, toks = [], i = 0) {
-  const q = S.favs.includes(p.id);
-  return `<div class="li s-row" role="option" id="sr${i}" data-sopen="${p.id}" aria-selected="false" style="--i:${i}"><span class="li-art" style="background:${p.color}">${ART.product(p, { plain: true })}</span><span class="li-t"><b>${hiName(p.name, toks)}</b><small>${esc(p.country)} · ${eur(p.priceInCents)}</small></span><span class="li-act">${q ? `<span class="s-inbag">♥</span>` : ''}<button class="mini-b" type="button" data-add="${p.id}" aria-label="${esc(p.name)} merken" style="background:var(--ink);color:var(--cream)">${ICON.plus}</button></span></div>`;
+  return `<div class="li s-row" role="option" id="sr${i}" data-sopen="${p.id}" aria-selected="false" style="--i:${i}"><span class="li-art" style="background:${p.color}">${ART.product(p, { plain: true })}</span><span class="li-t"><b>${hiName(p.name, toks)}</b><small>${esc(p.country)} · ${eur(p.priceInCents)}</small></span><span class="li-act"><button class="mini-b s-like" type="button" data-add="${p.id}" aria-label="${esc(p.name)} liken" aria-pressed="${S.favs.includes(p.id)}">${ICON.heart}</button></span></div>`;
 }
 /* Tastatur: Pfeile wählen einen Treffer, Enter öffnet ihn, sonst Shop mit der Suche */
 function searchKey(e) {

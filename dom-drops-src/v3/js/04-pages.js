@@ -162,10 +162,10 @@ function renderCats() {
   $('#cats').innerHTML = CATS3.map((c) => `<button class="cat" type="button" data-cat="${c.id}" aria-pressed="${F.cat === c.id}" style="--c:${c.bg}"><i>${c.svg}</i>${c.label}</button>`).join('');
 }
 function card(p, i) {
-  const fav = S.favs.includes(p.id), fq = favQty(p.id), nm = esc(p.name);
+  const fav = S.favs.includes(p.id), nm = esc(p.name);
   return `<article class="pc${fav ? ' inbag' : ''}" data-id="${p.id}" style="--bg:${p.color};--i:${Math.min(i, 14)}">
     <div class="pc-tags">${p.adult ? '<span class="tag tag-18">18+</span>' : ''}${p.promo ? `<span class="tag tag-sale">−${p.promo.pct} %</span>` : ''}${p.isNew ? '<span class="tag tag-new">Neu</span>' : ''}</div>
-    <button class="pc-fav" type="button" data-fav="${p.id}" aria-pressed="${fav}" aria-label="${nm} merken">${ICON.heart}<span class="pc-q"${fq > 1 ? '' : ' hidden'}>${fq}×</span></button>
+    <button class="pc-fav" type="button" data-fav="${p.id}" aria-pressed="${fav}" aria-label="${nm} liken">${ICON.heart}</button>
     <button class="pc-art" type="button" data-open="${p.id}"><span class="sr">Details zu ${nm}</span>${artDeco(p)}</button>
     <div class="pc-body">
       <span class="pc-meta">${esc(p.country)} · ${esc(p.weight)}</span>
@@ -190,13 +190,12 @@ function renderGrid(anim) {
   g.innerHTML = L.length ? L.map(card).join('') : `<div class="empty">${ART.bagFront({})}<h3>Nichts gefunden</h3><p class="muted">Andere Kategorie oder weniger Filter probieren.</p><button class="btn btn-k btn-sm" type="button" data-freset>Filter zurücksetzen</button></div>`;
   if (anim && !RM()) { void g.offsetWidth; g.classList.add('anim'); setTimeout(() => g.classList.remove('anim'), 1100); }
 }
-/* Merkliste-Status ohne Neuaufbau (behält Fokus und Scrollposition) */
+/* Favoriten-Status ohne Neuaufbau (behält Fokus und Scrollposition) */
 function syncCards() {
   $$('#grid .pc').forEach((c) => {
     const id = c.dataset.id, p = prod(id); if (!p) return;
     const fav = S.favs.includes(id); c.classList.toggle('inbag', fav);
     const f = c.querySelector('.pc-fav'); if (f) f.setAttribute('aria-pressed', String(fav));
-    const qn = c.querySelector('.pc-q'), n = favQty(id); if (qn) { qn.hidden = n < 2; qn.textContent = n + '×'; }
   });
 }
 function resetFilters() { Object.assign(F, { cat: 'all', q: '', max: 0, country: '', inStock: false, sort: 'feat' }); $('#fSort').value = 'feat'; renderCats(); renderGrid(true); }
@@ -212,20 +211,20 @@ function renderFilter() {
 }
 
 /* ---------- Produktdetail mit Shared-Element-Übergang ---------- */
-/* ML1: Menge wählen und merken. Es wird nichts bestellt – gekauft wird im Laden. */
+/* Favorit = Like. Kein Mengenwähler, nichts wird bestellt – gekauft wird im Laden. */
 function pdBuyHTML(p) {
-  const on = S.favs.includes(p.id), n = on ? favQty(p.id) : PD.qty, nm = esc(p.name);
-  return `<div class="qstep qstep-l" role="group" aria-label="Menge für ${nm}"><button type="button" data-pdq="-1" aria-label="Eins weniger"${n <= 1 && !on ? ' disabled' : ''}>${n <= 1 && on ? ICON.trash : '−'}</button><output aria-live="polite"><b>${n}</b><small>Stück</small></output><button type="button" data-pdq="1" aria-label="Eins mehr"${n >= FAV_MAX ? ' disabled' : ''}>+</button></div>
-    <button class="btn btn-p pd-merk${on ? ' on' : ''}" type="button" data-pdfav="${p.id}" aria-pressed="${on}">${on ? ICON.check : ICON.heart}<span>${on ? n + '× gemerkt' : n + '× merken'}</span></button>`;
+  const on = S.favs.includes(p.id), n = S.favs.length;
+  return `<button class="btn btn-p pd-merk${on ? ' on' : ''}" type="button" data-fav="${p.id}" aria-pressed="${on}">${ICON.heart}<span>${on ? 'In deinen Favoriten' : 'Zu Favoriten'}</span></button>
+    <small class="pd-lk">${on ? (n > 1 ? 'Du hast ' + n + ' Favoriten' : 'Dein erster Favorit') + ' · <button type="button" class="link" data-favopen>ansehen</button>' : 'Tipp: Doppeltipp aufs Bild = Like'}</small>`;
 }
 function pdBuySync() { const d = $('#dlgProd'), box = $('#pdQty'); if (!d || !d.open || !box || !PD.id) return; const p = prod(PD.id); if (p) box.innerHTML = pdBuyHTML(p); }
-let PD = { id: null, qty: 1 };
+let PD = { id: null };
 function related(p) { return (p.adult ? adultLive() : shopLive()).filter((x) => x.id !== p.id).map((x) => [x, (x.category === p.category ? 2 : 0) + (x.tags || []).filter((t) => (p.tags || []).includes(t)).length + (x.country === p.country ? 1 : 0)]).sort((a, b) => b[1] - a[1]).slice(0, 3).map((x) => x[0]); }
 /* H6: Favorit sitzt neben (nicht in) der drehbaren Dose (role=slider) – keine verschachtelten Bedienelemente */
 function pdHTML(p) {
   const isCan = p.illustration.type === 'can';
   return `<div class="pd">
-    <div class="pd-sw"><div class="pd-stage${isCan ? ' spin' : ''}" style="--bg:${p.color}" ${isCan ? 'tabindex="0" role="slider" aria-label="Dose drehen" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0"' : ''}>${ART.product(p)}${isCan ? '<span class="pd-hint">' + ICON.rotate + 'Zum Drehen wischen</span>' : ''}</div><button class="pd-fav" type="button" data-fav="${p.id}" aria-pressed="${S.favs.includes(p.id)}" aria-label="${esc(p.name)} als Favorit merken">${ICON.heart}</button></div>
+    <div class="pd-sw"><div class="pd-stage${isCan ? ' spin' : ''}" style="--bg:${p.color}" ${isCan ? 'tabindex="0" role="slider" aria-label="Dose drehen" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0"' : ''}>${ART.product(p)}${isCan ? '<span class="pd-hint">' + ICON.rotate + 'Zum Drehen wischen</span>' : ''}</div><button class="pd-fav" type="button" data-fav="${p.id}" aria-pressed="${S.favs.includes(p.id)}" aria-label="${esc(p.name)} liken">${ICON.heart}</button></div>
     <div class="pd-info">
       <h2 id="pdTitle">${esc(p.name)}</h2>
       <div class="pd-meta"><span>Herkunft: ${esc(p.country)}</span><span>${esc(p.flavor || '')}</span><span>Inhalt: ${esc(p.weight)}</span>${p.isNew ? '<span>Neu</span>' : ''}${p.adult ? '' : `<span class="pd-kk" title="${KK_PER_EURO} Coins pro Euro Warenwert beim Kauf im Laden, ohne Pfand">${capSVG()}≈ +${Math.floor(p.priceInCents * KK_PER_EURO / 100)} Coins</span>`}</div>
@@ -242,7 +241,7 @@ function pdHTML(p) {
 }
 function openProduct(id, srcEl) {
   const p = prod(id); if (!p) return;
-  PD = { id, qty: 1 };
+  PD = { id };
   const d = $('#dlgProd'), fill = () => { $('#pdKick').textContent = (CATL[p.category] || '') + ' · ' + p.country; $('#pdBody').innerHTML = pdHTML(p); };
   const tile = srcEl && srcEl.closest('.pc, .hm-p'), art = tile ? tile.querySelector('.pc-art svg, .hm-art svg') : null; /* H4: auch Rail-Kacheln der Startseite */
   const canVT = document.startViewTransition && !RM() && art && !d.open;
@@ -256,6 +255,18 @@ function openProduct(id, srcEl) {
   }
   fill(); if (d.open) $('#pdBody').scrollTop = 0; else openDlg(d);
   if (p.illustration.type === 'can') canSpin($('#pdBody .pd-stage'));
+  pdDblLike($('#pdBody .pd-stage'), id);
+}
+/* Doppeltipp aufs Bild = Like (nur an, nie aus) – Drehen per Wischen bleibt unberührt */
+function pdDblLike(stage, id) {
+  if (!stage || stage._dbl) return; stage._dbl = 1; let last = 0, sx = 0, sy = 0;
+  stage.addEventListener('pointerdown', (e) => { sx = e.clientX; sy = e.clientY; }, { passive: true });
+  stage.addEventListener('pointerup', (e) => {
+    if (e.target.closest('button') || Math.hypot(e.clientX - sx, e.clientY - sy) > 12) { last = 0; return; }
+    const now = performance.now(); if (now - last > 320) { last = now; return; } last = 0;
+    const p = prod(id); if (!p) return; likeBurst(stage);
+    if (addFav(id)) { $$(`[data-fav="${id}"]`).forEach((x) => x.setAttribute('aria-pressed', 'true')); likeFx($('#pdBody .pd-fav'), true); toast(p.name + ' ist jetzt Favorit', 'heart', { label: 'Ansehen', fn: openFav }); } else buzz(6);
+  }, { passive: true });
 }
 function canSpin(stage) {
   if (!stage || stage._spin) return; const mv = stage.querySelector('.lbl-mv'); if (!mv) return; stage._spin = 1;
@@ -385,7 +396,7 @@ function renderMix(quiet) {
       <span class="mact"><span class="qty" role="group" aria-label="Menge ${esc(p.name)}"><button type="button" data-mx="dec|${i}" aria-label="Weniger ${esc(p.name)}">${ICON.minus}</button><output>${l.qty}</output><button type="button" data-mx="inc|${i}" aria-label="Mehr ${esc(p.name)}">${ICON.plus}</button></span>
       <button class="mini-b" type="button" data-mx="lock|${i}" aria-pressed="${!!l.lock}" aria-label="${esc(p.name)} ${l.lock ? 'lösen' : 'fixieren'}">${l.lock ? ICON.lock : ICON.unlock}</button><button class="mini-b" type="button" data-mx="swap|${i}" aria-label="${esc(p.name)} tauschen">${ICON.swap}</button><button class="mini-b" type="button" data-mx="rm|${i}" aria-label="${esc(p.name)} entfernen">${ICON.trash}</button></span></li>`; }).join('')}</ul>
     <p class="mx-tip">${ICON.lock}<span>Fixier deine Favoriten – „Neu mischen“ tauscht nur den Rest.</span></p>
-    <div class="mx-actions"><button class="btn btn-y" type="button" id="mxTake">${ICON.heart}Auf die Merkliste · ${eur(t.total)}</button><button class="btn btn-g" type="button" id="mxAgain" aria-label="Neu mischen (fixierte bleiben)">${ICON.refresh}</button><button class="btn btn-g" type="button" id="mxSave" aria-label="Mix speichern">${ICON.save}</button><button class="btn btn-g" type="button" id="mxShare" aria-label="Mix teilen">${ICON.share}</button></div>`;
+    <div class="mx-actions"><button class="btn btn-y" type="button" id="mxTake">${ICON.heart}Alle als Favoriten</button><button class="btn btn-g" type="button" id="mxAgain" aria-label="Neu mischen (fixierte bleiben)">${ICON.refresh}</button><button class="btn btn-g" type="button" id="mxSave" aria-label="Mix speichern">${ICON.save}</button><button class="btn btn-g" type="button" id="mxShare" aria-label="Mix teilen">${ICON.share}</button></div>`;
   renderBag($('#mxBag'), L, { max: 5 });
   if (anim) { const el = $('#mxTotal'); el._v = 0; tween(el, t.total, eur, 700); }
   renderSaved();
@@ -576,7 +587,7 @@ function renderMe() {
         <section class="card" aria-labelledby="hBen"><h2 id="hBen">Mehr</h2>
           <div class="mlist">
           <button class="mrow2" type="button" data-av-edit><i>${ICON.camera}</i><span><b>Krieger-Avatar</b><small>Motiv, Rahmen – oder Foto</small></span>${ICON.chevR}</button>
-          <button class="mrow2" type="button" id="meFavs"><i>${ICON.heart}</i><span><b>Merkliste</b><small>${S.favs.length ? S.favs.length + ' gemerkt' : 'Herz im Sortiment tippen'}</small></span>${ICON.chevR}</button>
+          <button class="mrow2" type="button" id="meFavs"><i>${ICON.heart}</i><span><b>Favoriten</b><small>${S.favs.length ? S.favs.length + (S.favs.length === 1 ? ' Like' : ' Likes') : 'Herz im Sortiment tippen'}</small></span>${ICON.chevR}</button>
           <button class="mrow2" type="button" data-go="mix"><i>${ICON.save}</i><span><b>Mix Studio</b><small>${S.mixes.length ? S.mixes.map((x) => esc(x.name)).slice(0, 2).join(', ') : 'Mix vorschlagen lassen'}</small></span>${ICON.chevR}</button>
           <button class="mrow2" type="button" data-go="so-gehts"><i>${ICON.help}</i><span><b>So funktioniert’s</b><small>Anmelden, Stempel, Punkte, Challenges</small></span>${ICON.chevR}</button>
           <button class="mrow2" type="button" data-tour><i>${ICON.flash}</i><span><b>Kurze Tour (30 s)</b><small>Die 5 wichtigsten Dinge – überspringbar</small></span>${ICON.chevR}</button>

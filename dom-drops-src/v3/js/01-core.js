@@ -212,7 +212,7 @@ const NAMED = [
 function defaults() {
   const set = defaultSettings();
   return {
-    v: VERSION, settings: set, prod: {}, custom: [], favs: ['melon-soda', 'peach-rings'], favQ: { 'melon-soda': 2 }, favChk: [],
+    v: VERSION, settings: set, prod: {}, custom: [], favs: ['melon-soda', 'peach-rings'],
     orders: seedBuys(), cust: NAMED.map((c) => Object.assign({ rewards: 0, log: [] }, c, { favs: c.favs.slice() })), cadj: {},
     me: 'c-darius', mixes: [], searchHist: [], log: [], notifs: [{ id: 'n0', t: Date.now() - 21 * 60000, ic: 'receipt', txt: 'Einkauf an der Theke · EK-4831', sub: 'Max · +1 Stempel', read: false }], inbox: [{ id: 'welcome', k: 'welcome', t: Date.now(), ic: 'gift', txt: 'Willkommen bei Sömmerda Drinks!', read: false }],
     seq: 5841, users: [], session: null, promos: [], votes: {}, pending: 0, demo: null, plog: {}, mute: {}, wb: {},
@@ -232,9 +232,9 @@ function validate(s) {
   st.stampsReq = clamp(int(st.stampsReq, 6), 2, 12); st.rewardMax = clamp(int(st.rewardMax, 300), 0, 5000); st.chBudget = clamp(int(st.chBudget, 15000), 0, 500000); if (typeof st.supportMail !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(st.supportMail)) st.supportMail = 'hallo@soemmerda-drinks.example';
   st.goalRev = clamp(int(st.goalRev, 50000), 1000, 1000000); st.goalPick = clamp(int(st.goalPick, 28), 1, 500);
   st.open = clamp(int(st.open, 720), 0, 1410); st.close = clamp(int(st.close, 1200), st.open + 30, 1439);
-  ['prod', 'cadj', 'votes', 'ui', 'plog', 'mute', 'wb', 'favQ'].forEach((k) => { if (!o[k] || typeof o[k] !== 'object' || Array.isArray(o[k])) o[k] = d[k]; });
+  ['prod', 'cadj', 'votes', 'ui', 'plog', 'mute', 'wb'].forEach((k) => { if (!o[k] || typeof o[k] !== 'object' || Array.isArray(o[k])) o[k] = d[k]; });
   o.ui = Object.assign({}, d.ui, o.ui);
-  ['custom', 'favs', 'orders', 'cust', 'mixes', 'searchHist', 'log', 'notifs', 'inbox', 'users', 'vouchers', 'promos', 'favChk'].forEach((k) => { if (!Array.isArray(o[k])) o[k] = d[k]; });
+  ['custom', 'favs', 'orders', 'cust', 'mixes', 'searchHist', 'log', 'notifs', 'inbox', 'users', 'vouchers', 'promos'].forEach((k) => { if (!Array.isArray(o[k])) o[k] = d[k]; });
   /* WK1-Migration: nur abgeschlossene Einkäufe bleiben; offene Abholungen aus alten Ständen entfallen (nie bezahlt) */
   o.orders = o.orders.filter((x) => x && x.id && Array.isArray(x.lines) && x.status === 'done' && x.totals);
   o.orders.forEach((x) => { ['pickup', 'msgs', 'here', 'snap', 'reward', 'voucher', 'noshow'].forEach((k) => delete x[k]); });
@@ -245,10 +245,7 @@ function validate(s) {
   o.vouchers.forEach((v) => { if (v.status === 'reserved') { v.status = 'available'; v.order = null; } });
   /* Aktionen: nur gültige, nie für Vapes (18+) */
   o.promos = o.promos.filter((x) => promoOk(x, base(x && x.pid) || o.custom.find((c) => c && c.id === x.pid))).slice(0, 40);
-  o.favs = o.favs.filter((x, i, a) => typeof x === 'string' && a.indexOf(x) === i);
-  /* ML1: Menge je gemerktem Artikel (1–20), abgehakte Artikel im Ladenmodus */
-  { const q = {}; o.favs.forEach((id) => { const n = int(o.favQ[id], 1); if (n > 1) q[id] = Math.min(FAV_MAX, n); }); o.favQ = q; }
-  o.favChk = o.favChk.filter((id) => o.favs.includes(id));
+  o.favs = o.favs.filter((x, i, a) => typeof x === 'string' && a.indexOf(x) === i); delete o.favQ; delete o.favChk;
   if (!o.cust.some((c) => c.id === o.me)) o.me = 'c-darius';
   if (!o.cust.length) o.cust = d.cust;
   o.seq = Math.max(int(o.seq, 5841), 5841);
@@ -347,32 +344,14 @@ function price(lines) {
   return { sub, dep, total: sub + dep, eligible: sub - ex, items, ex };
 }
 
-/* ---------- Merkliste (ersetzt die Tüte) · ML1: mit Menge, ohne Bestellung, ohne Bestand ----------
-   Hier wird nichts bestellt oder reserviert: Die Liste ist nur ein Merkzettel für den Ladenbesuch. */
-const FAV_MAX = 20;
-const favQty = (id) => (S.favs.includes(id) ? Math.min(FAV_MAX, Math.max(1, int(S.favQ && S.favQ[id], 1))) : 0);
-function favDrop(id) { const i = S.favs.indexOf(id); if (i > -1) S.favs.splice(i, 1); if (S.favQ) delete S.favQ[id]; S.favChk = (S.favChk || []).filter((x) => x !== id); }
-function toggleFav(id) { const had = S.favs.includes(id); if (had) favDrop(id); else S.favs.push(id); commit('favs'); return !had; }
-/* Menge setzen: 0 nimmt den Artikel von der Liste */
-function setFavQty(id, n) {
-  n = Math.min(FAV_MAX, Math.max(0, int(n, 0)));
-  if (!n) { favDrop(id); commit('favs'); return 0; }
-  if (!S.favs.includes(id)) S.favs.push(id);
-  if (!S.favQ) S.favQ = {};
-  if (n > 1) S.favQ[id] = n; else delete S.favQ[id];
-  commit('favs'); return n;
-}
-const addFav = (id, n = 1) => setFavQty(id, favQty(id) + n);
-/* Gemerkte Positionen in Regal-Reihenfolge, mit Menge und Summen (Coins nur ohne 18+ und ohne Pfand) */
+/* ---------- Favoriten (Herz / Like) ----------
+   Nur liken, nichts bestellen, keine Menge, kein Bestand. Gekauft wird im Laden. */
+function favDrop(id) { const i = S.favs.indexOf(id); if (i > -1) S.favs.splice(i, 1); }
+function toggleFav(id) { const had = S.favs.includes(id); if (had) favDrop(id); else S.favs.unshift(id); commit('favs'); return !had; }
+const addFav = (id) => { if (!S.favs.includes(id)) { S.favs.unshift(id); commit('favs'); return true; } return false; };
+/* Aktive Favoriten, neueste zuerst; FAV_ORDER für die Kategorie-Filter */
 const FAV_ORDER = ['drinks', 'candy', 'snacks', 'vape'];
-function favLines() {
-  return S.favs.map((id) => { const p = prod(id); return p && p.active ? { p, id, qty: favQty(id), chk: (S.favChk || []).includes(id) } : null; }).filter(Boolean)
-    .sort((a, b) => ((FAV_ORDER.indexOf(a.p.category) + 99) % 99) - ((FAV_ORDER.indexOf(b.p.category) + 99) % 99));
-}
-function favSum(L = favLines()) {
-  const t = price(L.map((l) => ({ qty: l.qty, price: l.p.priceInCents, dep: l.p.depositInCents, ex: l.p.adult })));
-  return Object.assign(t, { coins: Math.floor(t.eligible * KK_PER_EURO / 100), stampOk: t.eligible >= S.settings.stampMin, stampGap: Math.max(0, S.settings.stampMin - t.eligible) });
-}
+const favList = () => S.favs.map(prod).filter((p) => p && p.active);
 
 /* ==========================================================================
    CLUB · Stempel nur für einen an der Theke gebuchten Einkauf, höchstens einer pro Tag

@@ -1,58 +1,44 @@
 /* ==========================================================================
-   MERKLISTE · Standort · Anmeldung (Abholsystem entfernt, Archiv: dom-drops-src/archiv/abholsystem-v3)
+   FAVORITEN · Standort · Anmeldung (Abholsystem entfernt, Archiv: dom-drops-src/archiv/abholsystem-v3)
    ========================================================================== */
-/* ---------- Merkliste 2.0 (ML1–ML4) ----------
-   Nur merken, nichts bestellen: Menge wählen, Summe und Coins sehen, im Laden abhaken, teilen.
-   Kein Bestand, keine Reservierung – gekauft und bezahlt wird an der Theke. */
-const qStep = (id, n, nm) => `<div class="qstep" role="group" aria-label="Menge ${esc(nm)}"><button type="button" data-fq="${id}|-1" aria-label="${n > 1 ? 'Eins weniger' : esc(nm) + ' entfernen'}">${n > 1 ? '−' : ICON.trash}</button><output aria-live="polite">${n}</output><button type="button" data-fq="${id}|1" aria-label="Eins mehr"${n >= FAV_MAX ? ' disabled' : ''}>+</button></div>`;
-function favPicks(n = 3) { return promoLive().filter((p) => !p.adult && !S.favs.includes(p.id)).sort((a, b) => (b.isFeatured - a.isFeatured) || (b.isNew - a.isNew)).slice(0, n); }
+/* ---------- Favoriten (Likes) ----------
+   Nur liken: kein Bestellen, keine Menge, kein Bestand. Gekauft wird an der Theke. */
+const FV = { cat: 'all' };
+function favPicks(n = 4) { return promoLive().filter((p) => !S.favs.includes(p.id)).sort((a, b) => (!!b.promo - !!a.promo) || (b.isFeatured - a.isFeatured) || (b.isNew - a.isNew)).slice(0, n); }
+const favTile = (p, i) => `<article class="fv-t" style="--bg:${p.color};--i:${Math.min(i, 12)}">
+    <button class="fv-art" type="button" data-open="${p.id}"><span class="sr">Details zu ${esc(p.name)}</span>${ART.product(p, { plain: true })}</button>
+    ${p.promo ? `<span class="tag tag-sale fv-sale">−${p.promo.pct} %</span>` : p.isNew ? '<span class="tag tag-new fv-sale">Neu</span>' : ''}
+    <button class="fv-h" type="button" data-funlike="${p.id}" aria-pressed="true" aria-label="${esc(p.name)} aus Favoriten entfernen">${ICON.heart}</button>
+    <button class="fv-tx" type="button" data-open="${p.id}"><b>${esc(p.name)}</b><small>${eur(p.priceInCents)}${p.promo ? ` <s>${eur(p.list)}</s>` : ''}</small></button></article>`;
 function renderFav() {
-  const L = favLines(), t = favSum(L);
-  const sub = $('#favSub'); if (sub) sub.textContent = L.length ? t.items + (t.items === 1 ? ' Teil' : ' Teile') + ' · nur gemerkt, nicht bestellt' : 'Nur zum Merken – bestellt wird hier nichts';
-  if (!L.length) {
-    $('#favBody').innerHTML = `<div class="fl-empty">${ART.bagFront({})}<h3>Noch nichts gemerkt</h3><p class="muted">Tipp im Sortiment aufs Herz und wähl die Menge. Im Laden hakst du dann alles ab.</p>
-      <div class="fl-picks">${favPicks().map((p) => `<button class="rel" type="button" data-add="${p.id}" style="--bg:${p.color}">${ART.product(p, { plain: true })}${esc(p.name)}<small>${eur(p.priceInCents)} · + merken</small></button>`).join('')}</div>
-      <button class="btn btn-k" type="button" data-go="1">${ICON.store}<span>Zum Sortiment</span></button></div>`;
-    $('#favFoot').innerHTML = ''; return;
+  const all = favList(), sale = all.filter((p) => p.promo).length;
+  const cats = FAV_ORDER.map((k) => [k, all.filter((p) => p.category === k).length]).filter(([, n]) => n);
+  if (FV.cat === 'sale' ? !sale : FV.cat !== 'all' && !cats.some(([k]) => k === FV.cat)) FV.cat = 'all';
+  const L = FV.cat === 'all' ? all : FV.cat === 'sale' ? all.filter((p) => p.promo) : all.filter((p) => p.category === FV.cat);
+  const sub = $('#favSub'); if (sub) sub.textContent = all.length ? all.length + (all.length === 1 ? ' Like' : ' Likes') + (sale ? ' · ' + sale + ' gerade im Angebot' : '') : 'Was du magst – gekauft wird im Laden';
+  if (!all.length) {
+    $('#favBody').innerHTML = `<div class="fv-empty"><span class="fv-big" aria-hidden="true">${ICON.heart}</span><h3>Noch keine Favoriten</h3><p class="muted">Tipp aufs Herz – oder doppelt aufs Produktbild. So findest du deine Lieblinge im Laden sofort wieder.</p>
+      <div class="fv-g">${favPicks().map((p, i) => `<article class="fv-t" style="--bg:${p.color};--i:${i}"><button class="fv-art" type="button" data-open="${p.id}"><span class="sr">Details zu ${esc(p.name)}</span>${ART.product(p, { plain: true })}</button>${p.promo ? `<span class="tag tag-sale fv-sale">−${p.promo.pct} %</span>` : ''}<button class="fv-h" type="button" data-add="${p.id}" aria-pressed="false" aria-label="${esc(p.name)} liken">${ICON.heart}</button><button class="fv-tx" type="button" data-open="${p.id}"><b>${esc(p.name)}</b><small>${eur(p.priceInCents)}</small></button></article>`).join('')}</div></div>`;
+    $('#favFoot').innerHTML = `<button class="btn btn-k btn-wide" type="button" data-go="sortiment">${ICON.store}<span>Sortiment entdecken</span></button>`; return;
   }
-  let cat = '';
-  $('#favBody').innerHTML = `<div class="lines fl">${L.map(({ p, id, qty }) => { const h = p.category !== cat ? `<h3 class="fl-cat">${esc(CATL[p.category] || 'Sonstiges')}</h3>` : ''; cat = p.category;
-    return h + `<div class="li fl-li"><span class="li-art" style="background:${p.color}">${ART.product(p, { plain: true })}</span><button class="li-t" type="button" data-open="${id}" style="text-align:left"><b>${esc(p.name)}</b><small>${qty > 1 ? qty + ' × ' + eur(p.priceInCents) + ' = <b>' + eur(p.priceInCents * qty) + '</b>' : eur(p.priceInCents)}${p.depositInCents ? ' + Pfand' : ''}</small></button>${qStep(id, qty, p.name)}</div>`; }).join('')}</div>
-    <button class="link fl-clear" type="button" data-favclear>${ICON.trash}Liste leeren</button>`;
-  $('#favFoot').innerHTML = `<div class="fl-sum">
-      <div><small>Ungefähr im Laden</small><b>${eur(t.total)}</b>${t.dep ? `<em>inkl. ${eur(t.dep)} Pfand</em>` : ''}</div>
-      <div class="fl-kk">${t.coins ? `${capSVG()}<span><b>≈ +${t.coins}</b> Coins</span>` : ''}<span class="fl-st${t.stampOk ? ' ok' : ''}">${t.stampOk ? ICON.check + 'reicht für 1 Stempel' : 'noch ' + eur(t.stampGap) + ' bis zum Stempel'}</span></div>
-    </div>
-    <div class="fl-act"><button class="btn btn-p" type="button" data-favshop>${ICON.store}<span>Im Laden abhaken</span></button><button class="btn btn-k fl-share" type="button" data-favshare aria-label="Liste teilen">${ICON.share}<span>Teilen</span></button></div>
-    <p class="fav-n">${ICON.info}Hier wird nichts bestellt oder reserviert. Gekauft wird im Laden – zeig an der Theke deine Club-Karte für Stempel und Coins.</p>`;
+  const chip = (k, lbl, n) => `<button class="fv-c" type="button" data-fvcat="${k}" aria-pressed="${FV.cat === k}">${lbl}<small>${n}</small></button>`;
+  $('#favBody').innerHTML = (all.length > 3 || cats.length > 1 || sale ? `<div class="fv-cs" role="group" aria-label="Favoriten filtern">${chip('all', 'Alle', all.length)}${sale ? chip('sale', '🔥 Angebot', sale) : ''}${cats.map(([k, n]) => chip(k, esc(CATL[k] || k), n)).join('')}</div>` : '')
+    + `<div class="fv-g">${L.map(favTile).join('')}</div>`;
+  $('#favFoot').innerHTML = `<div class="fv-act"><button class="btn btn-p" type="button" data-favshare>${ICON.share}<span>Favoriten teilen</span></button><button class="btn btn-k" type="button" data-go="sortiment" aria-label="Mehr entdecken">${ICON.store}<span>Mehr</span></button></div>
+    <p class="fav-n">${ICON.info}Nur zum Liken – hier wird nichts bestellt oder reserviert. Gekauft wird im Laden.</p>`;
 }
-/* ML3 · Ladenmodus: große Checkliste zum Abhaken am Regal, Bildschirm bleibt an (falls das Gerät es erlaubt) */
-let wakeL = null;
-async function wake(on) {
-  try { if (on && 'wakeLock' in navigator && !wakeL) { wakeL = await navigator.wakeLock.request('screen'); wakeL.addEventListener('release', () => { wakeL = null; }); } else if (!on && wakeL) { await wakeL.release(); wakeL = null; } } catch (e) { wakeL = null; }
-}
-function renderShop() {
-  const L = favLines(), t = favSum(L), done = L.filter((l) => l.chk).length, all = L.length && done === L.length, m = me();
-  $('#shopBody').innerHTML = `<div class="sm-prog" style="--p:${L.length ? done / L.length : 0}"><b>${done} von ${L.length}</b><span>im Korb</span><i></i></div>
-    <div class="sm-list">${L.map(({ p, id, qty, chk }) => `<button class="sm-li${chk ? ' on' : ''}" type="button" data-fchk="${id}" aria-pressed="${chk}"><span class="sm-box">${ICON.check}</span><span class="sm-q">${qty}×</span><span class="sm-n"><b>${esc(p.name)}</b><small>${esc(CATL[p.category] || '')} · ${eur(p.priceInCents)}</small></span><span class="li-art" style="background:${p.color}">${ART.product(p, { plain: true })}</span></button>`).join('')}</div>
-    ${all ? `<div class="sm-done"><b>Alles im Korb!</b><span>Ab zur Theke: Club-Karte zeigen, bezahlen, Stempel und Coins kassieren.</span></div>` : ''}`;
-  $('#shopFoot').innerHTML = `<div class="sm-card"><span>Club-Karte</span><b>${esc(m.no || '')}</b><small>${esc(meName() || '')} · zeig sie an der Theke</small></div>
-    <div class="sm-tot"><small>Ungefähr</small><b>${eur(t.total)}</b>${t.coins ? `<em>≈ +${t.coins} Coins</em>` : ''}</div>
-    ${done ? `<button class="btn btn-k" type="button" data-favbought>${ICON.check}<span>Gekauft · ${done === 1 ? '1 Artikel' : done + ' Artikel'} von der Liste nehmen</span></button>` : ''}`;
-}
-function openShop() {
-  if (!favLines().length) return; renderShop();
-  const go = () => { const d = $('#dlgShop'); openDlg(d); wake(true); d.addEventListener('close', () => wake(false), { once: true }); };
-  if ($('#dlgFav').open) closeDlg($('#dlgFav'), go); else go();
-}
+function openFav() { const go = () => { renderFav(); openDlg($('#dlgFav')); }; const d = $$('dialog[open]').find((x) => x.id !== 'dlgFav' && x.id !== 'dlgBiz'); if (d) closeDlg(d, go); else go(); }
+/* Like-Animation: Herz ploppt, beim Liken kleine Funken */
+function likeFx(b, on) { if (!b || RM()) return; b.classList.remove('fav-pop'); void b.offsetWidth; if (on) { b.classList.add('fav-pop'); sparks(b, 4); buzz(10); } }
+/* Doppeltipp aufs Produktbild = Like (wie bei Insta), großes Herz in der Mitte */
+function likeBurst(host) { if (!host || RM()) return; const h = document.createElement('span'); h.className = 'like-burst'; h.setAttribute('aria-hidden', 'true'); h.innerHTML = ICON.heart; host.appendChild(h); setTimeout(() => h.parentNode && h.parentNode.removeChild(h), 900); }
 function favShareText() {
-  const L = favLines(), t = favSum(L);
-  return 'Meine Merkliste für Sömmerda Drinks:\n' + L.map((l) => '• ' + l.qty + '× ' + l.p.name + ' (' + eur(l.p.priceInCents) + ')').join('\n') + '\nUngefähr ' + eur(t.total) + (t.dep ? ' inkl. Pfand' : '') + ' · gekauft wird im Laden.';
+  return 'Meine Favoriten bei Sömmerda Drinks ❤️\n' + favList().map((p) => '• ' + p.name + ' (' + eur(p.priceInCents) + (p.promo ? ', Aktion −' + p.promo.pct + ' %' : '') + ')').join('\n') + '\nGibt’s im Laden in Sömmerda.';
 }
 async function shareFav() {
   const text = favShareText();
-  try { if (navigator.share) { await navigator.share({ title: 'Meine Merkliste', text }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
-  try { await navigator.clipboard.writeText(text); toast('Liste kopiert – einfach in den Chat einfügen.', 'check'); } catch (e) { toast('Teilen geht auf diesem Gerät gerade nicht.', 'info'); }
+  try { if (navigator.share) { await navigator.share({ title: 'Meine Favoriten', text }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(text); toast('Favoriten kopiert – einfach in den Chat einfügen.', 'check'); } catch (e) { toast('Teilen geht auf diesem Gerät gerade nicht.', 'info'); }
 }
 
 /* ---------- Standort ---------- */

@@ -8,7 +8,7 @@
       <button class="hb hb-biz" type="button" data-biz-open aria-label="Händlerbereich (Admin) öffnen" title="Händlerbereich" data-i="store"></button>
       <button class="hb" type="button" id="btnSearch" aria-label="Suche öffnen" aria-haspopup="dialog" data-i="search"></button>
       <button class="bagbtn" type="button" id="btnBag" aria-haspopup="dialog">
-        <span class="bag-ic"><i data-i="heart"></i><span class="bag-n" id="bagN" aria-hidden="true" hidden>0</span></span><span class="bag-t" id="bagT"></span><span class="sr" id="bagS">Merkliste öffnen</span>
+        <span class="bag-ic"><i data-i="heart"></i><span class="bag-n" id="bagN" aria-hidden="true" hidden>0</span></span><span class="bag-t" id="bagT"></span><span class="sr" id="bagS">Favoriten öffnen</span>
       </button>
       <button class="hb hb-bell" type="button" id="btnBell" aria-haspopup="dialog" aria-label="Benachrichtigungen"><i data-i="bell"></i><span class="bell-n" id="bellN" aria-hidden="true" hidden></span></button>
       <button class="hb hb-av" type="button" id="hdrAv" aria-label="Anmelden oder Profil öffnen"></button>
@@ -55,12 +55,12 @@
 
     <section class="page p-shop off idle" id="pg-shop" data-page="1" aria-label="Sortiment">
       <div class="pg">
-        <div class="pg-head" data-px="head"><span class="eb pg-k">Sortiment · im Laden kaufen</span><h2 class="pg-h">Finde deinen Geschmack.</h2><p class="pg-sub">Stöbern, merken, im Laden holen. An der Theke gibt’s Stempel, Coins und Punkte.</p></div>
+        <div class="pg-head" data-px="head"><span class="eb pg-k">Sortiment · im Laden kaufen</span><h2 class="pg-h">Finde deinen Geschmack.</h2><p class="pg-sub">Stöbern, liken, im Laden holen. An der Theke gibt’s Stempel, Coins und Punkte.</p></div>
         <div class="shop-top" id="shopTop">
           <div class="tools">
             <button class="sfield" type="button" id="shopSearch" aria-haspopup="dialog"><i data-i="search"></i><span id="shopQ">Suche: Melone, sauer, Japan …</span></button>
             <button class="tb" type="button" id="btnFilter" aria-label="Filter und Sortierung" aria-haspopup="dialog"><i data-i="sliders"></i><span class="dot" id="fDot" hidden></span></button>
-            <button class="tb" type="button" id="btnFavs" aria-label="Merkliste" aria-haspopup="dialog"><i data-i="heart"></i><span class="dot" id="favDot" hidden></span></button>
+            <button class="tb" type="button" id="btnFavs" aria-label="Favoriten" aria-haspopup="dialog"><i data-i="heart"></i><span class="dot" id="favDot" hidden></span></button>
           </div>
           <div class="cats" id="cats" role="toolbar" aria-label="Kategorien" data-noswipe></div>
         </div>
@@ -136,13 +136,8 @@
 <!-- Favoriten -->
 <dialog class="sheet" id="dlgFav" aria-labelledby="favTitle"><div class="sheet-in">
   <div class="grab" data-grab aria-hidden="true"></div>
-  <div class="sh-head" data-grab><h2 id="favTitle">Deine Merkliste<small id="favSub" class="fl-sub">Nur zum Merken – bestellt wird hier nichts</small></h2><button class="x" type="button" data-close aria-label="Schließen" data-i="x"></button></div>
+  <div class="sh-head" data-grab><h2 id="favTitle">Deine Favoriten<small id="favSub" class="fl-sub">Was du magst – gekauft wird im Laden</small></h2><button class="x" type="button" data-close aria-label="Schließen" data-i="x"></button></div>
   <div class="sh-body" id="favBody"></div><div class="sh-foot" id="favFoot"></div>
-</div></dialog>
-<dialog class="sheet tall shopm" id="dlgShop" aria-labelledby="shopTitle"><div class="sheet-in">
-  <div class="grab" data-grab aria-hidden="true"></div>
-  <div class="sh-head" data-grab><h2 id="shopTitle">Im Laden<small class="fl-sub">Tipp an, was im Korb liegt</small></h2><button class="x" type="button" data-close aria-label="Schließen" data-i="x"></button></div>
-  <div class="sh-body" id="shopBody"></div><div class="sh-foot" id="shopFoot"></div>
 </div></dialog>
 
 <dialog class="sheet ib" id="dlgInbox" aria-labelledby="ibTitle"><div class="sheet-in">

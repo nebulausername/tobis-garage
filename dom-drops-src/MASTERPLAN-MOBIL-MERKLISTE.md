@@ -1,7 +1,7 @@
-# Masterplan · Mobil-Tauglichkeit + Merkliste 2.0
+# Masterplan · Mobil-Tauglichkeit + Favoriten + Glocke
 
 Grundsatz: **In der App wird nichts bestellt, reserviert oder bezahlt.**
-Kund:innen merken sich Produkte mit Menge, gekauft wird an der Theke.
+Kund:innen liken Produkte (Favoriten), gekauft wird an der Theke.
 Bestand/Lager ist für Kund:innen unsichtbar und wird nur noch im Händlerbereich gepflegt.
 
 ---
@@ -32,44 +32,41 @@ Produkte, die nicht mehr geführt werden, blendet der Händler über „aktiv“
 
 ---
 
-## 3 · Merkliste 2.0 (umgesetzt)
+## 3 · Favoriten (Likes) – ersetzt die Merkliste
 
-**ML1 · Menge wählen**
-- Produktseite: Mengen-Stepper (1–20) + Button „3× merken“ / „3× gemerkt“
-- Karten zeigen ein Mengen-Badge am Herz („2×“)
-- „+“ in Suche und Vorschlägen erhöht die Menge
+Entscheidung: **keine Menge, kein Einkaufszettel** – einfach nur Favoriten / Likes.
 
-**ML2 · Liste**
-- Nach Kategorie sortiert (Drinks → Candy → Snacks)
-- Stepper in jeder Zeile, bei 1 wird „–“ zum Papierkorb, mit **Rückgängig**-Toast
-- „Liste leeren“ mit Rückgängig
-- Unten: ungefährer Preis inkl. Pfand, ≈ Coins, wie viel bis zum nächsten Stempel
-- Klarer Hinweis: „Hier wird nichts bestellt oder reserviert“
-- Leere Liste: 3 Vorschläge + „Zum Sortiment“
+- Herz auf Karte, Produktseite und in der Suche = Like an/aus, mit Pop-Animation und „Zurück“
+- **Doppeltipp aufs Produktbild** = Like mit großem Herz (wie bei Insta)
+- Produktseite: großer Button „Zu Favoriten“ / „In deinen Favoriten“ + Link zur Liste
+- Favoriten-Fenster: Kacheln (2 Spalten, ab Tablet 3), neueste zuerst,
+  Filter „Alle · 🔥 Angebot · Drinks · Candy · Snacks“, Aktionspreis mit Streichpreis
+- „Favoriten teilen“ (WhatsApp usw.), leerer Zustand mit 4 Vorschlägen zum Liken
+- Hinweis: nur zum Liken, nichts wird bestellt oder reserviert
+- Entfernt: Mengenwähler, Summe, Ladenmodus/Abhaken
 
-**ML3 · Im Laden abhaken (Shop-Modus)**
-- Dunkler Vollbild-Einkaufszettel mit großen Häkchen, Fortschrittsbalken
-- Bildschirm bleibt an (Wake Lock), solange der Zettel offen ist
-- „Alles im Korb!“ + Club-Karten-Nummer für die Theke
-- „Gekauft“ entfernt die abgehakten Produkte von der Liste
+## 3b · Glocke 2.0
 
-**ML4 · Teilen**
-- Liste als Text teilen (WhatsApp usw. über das Teilen-Menü, sonst Zwischenablage)
+- Meldungen nach **Heute · Gestern · Diese Woche · Früher** gruppiert
+- Filter **Alle · Neu · Belohnungen · Challenges · Favoriten**
+- Antippen springt direkt zum Ziel („Zu ‚Ich‘“, „Zu den Challenges“, „Zu deinen Favoriten“)
+- Einzeln löschen (×) mit „Zurück“, „Aufräumen“ mit „Zurück“
+- **„Dein Favorit im Angebot“**: liegt ein gelikter Artikel in einer Aktion, kommt einmal pro Aktion eine Meldung
+- „Neu“ bleibt sichtbar, solange die Glocke offen ist – gelesen erst beim Schließen
+- Schalter „Pop-up-Hinweise an/aus“ direkt in der Glocke
+- Zahl an der Glocke pulsiert sanft, solange es Ungelesenes gibt
 
-Technik: alles lokal pro Gerät (`S.favs`, `S.favQ`, `S.favChk`), kein Server-Aufruf, Supabase unberührt.
-Selbsttest: 9 neue Prüfungen, gesamt 161/161 grün.
+Selbsttest: 162/162 grün.
 
 ---
 
 ## 4 · Nächste Ideen (noch offen)
 
-1. **Merkliste in der Cloud** für eingeloggte Mitglieder (gleiche Liste auf Handy + Tablet)
-2. **„Wieder da“-Hinweis** ohne Bestandszahl: Händler markiert Neuheiten/Rückkehrer, Merkliste zeigt ein „Neu da“-Label
-3. **Listen-QR an der Theke**: Personal scannt den Zettel und sieht, was gesucht wird (nur zum Zeigen, kein Bestellen)
-4. **Mehrere Listen** („Zocker-Abend“, „Geburtstag“) mit Emoji
-5. **Mission „Liste komplett gekauft“** → Bonus-Coins nach Kassen-Scan
-6. **Haptik** beim Abhaken auf Android verstärken, iOS über Animation
-7. **Offline-Test** des Shop-Modus im Laden mit schlechtem Netz (PWA-Cache prüfen)
+1. **Favoriten in der Cloud** für eingeloggte Mitglieder (gleiche Liste auf Handy + Tablet)
+2. **„Wieder da“-Hinweis** ohne Bestandszahl: Händler markiert Neuheiten/Rückkehrer, Favoriten zeigen ein „Neu da“-Label
+3. **„Beliebt in Sömmerda“**: anonyme Like-Zahlen pro Produkt als Ranking
+4. **Push-Benachrichtigungen** (PWA) für „Favorit im Angebot“, wenn die App zu ist
+5. **Offline-Test** im Laden mit schlechtem Netz (PWA-Cache prüfen)
 
 ---
 

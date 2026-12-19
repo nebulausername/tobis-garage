@@ -56,7 +56,7 @@ function kkOrder(o) {
 const KK_MIS = [
   { id: 'first', t: 'Erster Einkauf', s: 'Zeig beim ersten Einkauf deine Club-Karte an der Theke.', p: 50, per: 'once', ic: 'bag', g: (D) => [Math.min(1, D.filter((o) => kkPts(o) > 0).length), 1] },
   { id: 'avatar', t: 'Profilbild setzen', s: 'Foto oder Sticker im Profil wählen.', p: 20, per: 'once', ic: 'camera', g: () => [avData() ? 1 : 0, 1] },
-  { id: 'favs', t: '3 Favoriten merken', s: 'Tipp aufs Herz bei Produkten, die du magst.', p: 15, per: 'once', ic: 'heart', g: () => [Math.min(3, S.favs.length), 3] },
+  { id: 'favs', t: '3 Produkte liken', s: 'Tipp aufs Herz bei Produkten, die du magst.', p: 15, per: 'once', ic: 'heart', g: () => [Math.min(3, S.favs.length), 3] },
   { id: 'new', t: 'Neue Sorte probieren', s: 'Diese Woche im Laden etwas kaufen, das du noch nie hattest.', p: 30, per: 'week', ic: 'sparkle', g: (D) => {
     const wk = kkWeek(), seen = new Set(); let hit = 0;
     D.slice().sort((a, b) => kkDoneT(a) - kkDoneT(b)).forEach((o) => { const ids = o.lines.filter((l) => !l.ex).map((l) => l.id); if (kkWeek(kkDoneT(o)) === wk && ids.some((id) => !seen.has(id))) hit = 1; ids.forEach((id) => seen.add(id)); });
