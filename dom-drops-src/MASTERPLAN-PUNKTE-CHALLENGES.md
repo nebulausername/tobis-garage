@@ -1,6 +1,6 @@
 # Masterplan · Punkte-System & Challenge-Gebühren
 
-Stand: Dezember 2026 · Plan, noch nicht umgesetzt · baut auf PLAN-v4 §39 (Challenges 2.0), §44 (Fair-Deal, Challenge-Topf) und der Wand (`04d-wand.js`) auf.
+Stand: Dezember 2026 · **umgesetzt (siehe Abschnitt 11)** · baut auf PLAN-v4 §39 (Challenges 2.0), §44 (Fair-Deal, Challenge-Topf) und der Wand (`04d-wand.js`) auf.
 
 ## 0 · Leitidee in einem Satz
 
@@ -195,3 +195,24 @@ Messziele: selfTest grün, axe 0 Verstöße auf Challenges, Detail und Theke, ke
 2. Sind die Club-Preise pro Challenge so okay, oder lieber einfach nach Stufe (Stufe 1: 2 €, Stufe 2: 2,50 €, Stufe 3: 3 €, ab Stufe 4: 3,50 €)?
 3. Sollen die kleineren Gewinne (↓ in 3.2) so kommen, oder lieber höhere Gewinne mit höherem Direkt-Preis?
 4. Echte Materialkosten (vor allem Surströmming-Dose und Schärfe-Proben) liefern, dann rechne ich 3.3 neu.
+
+## 11 · Entscheidung & Umsetzung (Dezember 2026)
+
+**Entschieden:**
+- **Nur Grundgebühren.** Kein Aufschlag bei „Nicht geschafft“ (3.4 entfällt). Einmal zahlen, kein Nachzahlen.
+- **Club-Preis und Direkt-Preis** wie in 3.2. Ohne Freischaltung darf man zum Direkt-Preis antreten, der Fünfkampf bleibt nur mit Freischaltung.
+- **Mit Video gratis:** Wer sich vom Personal mit dem Laden-Handy filmen lässt und dem Posten zustimmt, zahlt **0 €**.
+  - Gilt nur, wenn wirklich gefilmt wird. Wird nicht gefilmt, gilt der normale Preis.
+  - **1× pro Person und Woche** (dazu ein Laden-Limit `vidWeek`, Standard 10 pro Woche). Danach bringt Video weiter +25 Punkte, aber kostet den normalen Preis.
+  - Warum das für den Inhaber lohnt: Ein Video kostet nur Material (0–2 €), bringt aber Reichweite auf Instagram und TikTok, die sonst Werbegeld kostet. Das Limit hält die Kosten planbar.
+  - Unter 16 nur mit Einwilligung der Eltern. Widerruf jederzeit an der Theke, dann wird das Video gelöscht.
+
+**Umgesetzt in der App:**
+- `04d-wand.js`: `ein` = Grundgebühr, `dir` = Direkt-Aufschlag, neue Gewinne (3.2), `wkPrice()`, `wkVidLeft()`, `wkDue()`. Anfrage speichert Preis, Preisart und Gratis-Video. Ergebnis bucht Grundgebühr bzw. „gratis mit Video“.
+- Grundgebühren füllen den Gewinn-Topf wieder auf. Ein leerer Topf sperrt kein Antreten mehr, ein Sieg wird dann ein Stempel.
+- Antreten-Punkte höchstens 3× pro Woche.
+- Karten: Preis-Zeile („Grundgebühr“ / „Direkt-Preis · freigeschaltet nur …“, immer „mit Video gratis“), Knopf „Sofort antreten · 6,50 €“.
+- Banner „Einmal zahlen. Mit Video gratis.“, Detailansicht mit „Was kostet das?“ und „Das bekommst du“, Video-Dialog „Mit Video · 0 €“ / „Ohne Video · X €“.
+- Theke: „Kassieren: X €“ mit Hinweis „0 €, wenn gefilmt“, Knöpfe „Gewonnen · Gewinn“, „Gewonnen · +1 Stempel“, „Nicht geschafft“. Topf-Karte zeigt Gebühren, Gratis-Videos und Bilanz.
+- FAQ und „So funktioniert's“: neue Fragen „Warum ist es ohne Freischaltung teurer?“ und „Wie bekomme ich eine Challenge gratis?“.
+- Selbsttest 169/169, neu: Preisspannen, Club- vs. Direkt-Preis, Fünfkampf nur freigeschaltet, Gratis-Video nur wenn gefilmt, 1 Gratis-Video pro Woche, Punkte-Grenze, leerer Topf sperrt kein Antreten.
