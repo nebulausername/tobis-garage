@@ -646,6 +646,15 @@ function meNow() {
   return { k: 'done', ic: 'trophy', t: 'Alle Challenges gemeistert', s: 'Halte deine Rekorde – die Saison läuft noch.', b: 'Zur Wand', a: 'data-go="wand"' };
 }
 /* AD2 · Ausweis-Kopf: Begrüßung + Liga über der Karte, drei Währungs-Chips darunter (je ein Zeichen, je ein Sprungziel) */
+/* D4 · Heute auf einen Blick: Serie · Ziel · bereite Mutproben (je ein Sprungziel, ruhig gehalten) */
+function meToday() {
+  const sk = kkStreak(), bal = kkBal(), g = kkGoal(), tg = g && g.p > bal ? g : kkNext(), st = wkStats(), rdy = WK_CH.filter((c) => { const s = wkState(c, st); return s === 'frei' || s === 'lost'; }).length;
+  const pc = tg ? Math.min(100, Math.round(bal / tg.p * 100)) : 100;
+  return `<div class="me-today" role="group" aria-label="Heute auf einen Blick">`
+    + `<button type="button" class="mt-t${sk ? ' on' : ''}" data-me-to="hCard"><i aria-hidden="true">${ICON.flame}</i><b>${sk ? sk + (sk === 1 ? ' Woche' : ' Wochen') : 'Serie'}</b><small>${sk ? 'in Folge' : 'Diese Woche starten'}</small></button>`
+    + `<button type="button" class="mt-t" data-me-to="meWallet"><i aria-hidden="true">${ICON.gift}</i><b>${tg ? 'noch ' + (tg.p - bal) : 'Alles frei'}</b><small>${tg ? (tg === g ? 'Ziel: ' : '') + esc(tg.t) : 'Prämien einlösbar'}</small><span class="mt-bar" aria-hidden="true"><i style="width:${pc}%"></i></span></button>`
+    + `<button type="button" class="mt-t" data-go="challenges"><i aria-hidden="true">${ICON.trophy}</i><b>${rdy} bereit</b><small>Mutproben</small></button></div>`;
+}
 function renderMeTop() {
   const L = wkLiga(), m = me(), h = new Date().getHours(), hi = h < 11 ? 'Guten Morgen' : h < 18 ? 'Hallo' : 'Guten Abend', bal = kkBal(), hiEl = $('#meHi'), ch = $('#meChips');
   if (hiEl) hiEl.innerHTML = `<span>${hi},</span><b>${esc(meName())}</b>${wkLgPill(L.l)}`;
@@ -662,7 +671,7 @@ function renderMe() {
     return `<li class="me-tl-i" style="--i:${i}"><span class="me-tl-d"><b>${d.getDate()}</b><small>${MON[d.getMonth()]}</small></span><span class="me-tl-m"><span class="me-tl-h"><b>${esc(o.code)}</b><b class="me-tl-s">${eur(o.totals.total)}</b></span>${o.lines.length ? `<span class="ord-th">${th}${more > 0 ? `<em>+${more}</em>` : ''}</span>` : '<span class="ord-amt">Betrag an der Theke</span>'}<span class="me-tl-r">${o.stamp ? `<span>${IC_STAMP}+1 Stempel</span>` : ''}<span>${capSVG('ic-cur')}+${kkPts(o)}</span></span></span></li>`; };
   meJumpInit();
   $('#meBody').innerHTML = exPreviewHTML() + `
-    <section class="me-now k-${now.k}" aria-labelledby="hNow"><i>${ICON[now.ic]}</i><span><small class="eb">Jetzt dran</small><b id="hNow">${esc(now.t)}</b><small>${esc(now.s)}</small></span><button type="button" class="btn btn-sm btn-y" ${now.a}>${esc(now.b)}${ICON.arrow}</button></section>
+    <section class="me-now k-${now.k}" aria-labelledby="hNow"><i>${ICON[now.ic]}</i><span><small class="eb">Jetzt dran</small><b id="hNow">${esc(now.t)}</b><small>${esc(now.s)}</small></span><button type="button" class="btn btn-sm btn-y" ${now.a}>${esc(now.b)}${ICON.arrow}</button>${meToday()}</section>
     <div class="me-grid">
       <div style="display:grid;gap:14px;align-content:start">
         <section class="card me-wallet" id="meWallet" aria-labelledby="hWal" tabindex="-1"><h2 id="hWal">${ICON.gift}Wallet</h2>
@@ -671,7 +680,7 @@ function renderMe() {
         <section class="card me-prog" id="meProg" aria-labelledby="hProg"><h2 id="hProg">${ICON.medal}Fortschritt</h2>
           <button type="button" class="me-tour1" data-go="challenges"><span class="me-td" aria-hidden="true">${T.map((x, i) => `<i class="${x.ok ? 'ok' : i === tc ? 'cur' : ''}"></i>`).join('')}</span><span><b>Turnierweg · ${esc(cur.n)}</b><small>${cur.secret ? 'Die Krieger-Kiste · Inhalt geheim' : cur.h + ' von ' + cur.z + ' · ' + esc(cur.s)}</small></span>${ICON.chevR}</button>
           <h3 class="me-h3">Vitrine <span>${bdg.length}/${nB}</span></h3>
-          <div class="vit${S.ui.vitAll ? ' all' : ''}" id="vitG">${vord.map((k, i) => { const [e, n] = WK_BADGES[k], on = bdg.includes(k); return `<button type="button" class="vit-b ${on ? 'on' : 'off'}" style="--i:${i % 6}" data-vit="${k}" aria-label="${esc(n)} – ${on ? 'erhalten' : 'noch nicht erhalten, so bekommst du es'}"><i aria-hidden="true">${e}${on ? '' : `<span class="vit-lock">${ICON.lock}</span>`}</i><small>${esc(n)}</small></button>`; }).join('')}</div>
+          <div class="vit${S.ui.vitAll ? ' all' : ''}" id="vitG">${vord.map((k, i) => { const [e, n] = WK_BADGES[k], on = bdg.includes(k); return `<button type="button" class="vit-b ${on ? 'on' : 'off'}" style="--i:${i % 6}" data-vit="${k}" aria-label="${esc(n)} – ${on ? 'erhalten, so hast du es geschafft' : 'noch nicht erhalten: ' + esc(wkTip(k)) + ' – so schaltest du es frei'}"><span class="wk-q2" aria-hidden="true">?</span>${wkMedal(k, on)}<small>${esc(n)}</small></button>`; void e; }).join('')}</div>
           ${nB > 6 ? `<button type="button" class="vit-more" data-vit-all aria-expanded="${!!S.ui.vitAll}" aria-controls="vitG"><span>${S.ui.vitAll ? 'Weniger zeigen' : 'Alle ' + nB + ' Abzeichen ansehen'}</span>${ICON.chevR}</button>` : ''}
           <p class="vit-lk">${lock ? `Noch ${lock} offen – tipp ein Abzeichen an, um zu sehen, wie du es bekommst.` : 'Alle Abzeichen gesammelt!'}</p></section>
       </div>
