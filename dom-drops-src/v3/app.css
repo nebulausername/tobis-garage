@@ -2941,7 +2941,7 @@ html:is(.rm, .q-rm) .rt-rev { stroke-dashoffset: 0; }
 .rt-pin { transform-box: fill-box; transform-origin: 50% 100%; }
 .rt-shop { opacity: 0; transition: opacity .5s var(--ease); }
 .rt.arr .rt-shop { opacity: 1; animation: rtShop 2.4s var(--ease) .4s infinite; }
-@keyframes rtShop { 0%, 100% { stroke-opacity: 1; } 50% { stroke-opacity: .35; } }
+@keyframes rtShop { 0%, 100% { stroke-opacity: 1; } 50% { stroke-opacity: .7; } }
 html:is(.rm, .q-rm) .rt-shop { opacity: 1; animation: none; }
 @media (prefers-reduced-motion: reduce) { .rt-shop { opacity: 1; } }
 .rt-lbl { transform-box: fill-box; transform-origin: 100% 100%; }
