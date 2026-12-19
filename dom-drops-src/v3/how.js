@@ -39,8 +39,8 @@ function renderHow() {
       `<ol class="how-ws">${way(1, IC_STAMP, 'Stempel', 'Ein Stempel pro Einkauf ab ' + eur(st.stampMin) + ' (höchstens 1 pro Tag).', mine.stamps)}${way(2, ICON.euro, 'Einkaufswert', 'Was du im Laden schon bezahlt hast – ohne Pfand und Vapes.', eur(mine.spend))}${way(3, ICON.users, '2 Einladungen', 'Zwei Freunde, die zum ersten Mal im Laden einkaufen und deinen Club-Code nennen.', mine.inv)}</ol>
       <div class="how-tw"><table class="how-t how-tt"><thead><tr><th scope="col">Challenge</th><th scope="col">Stempel</th><th scope="col">oder Einkauf</th><th scope="col">oder Einl.</th></tr></thead><tbody>${WK_CH.map((c) => `<tr><th scope="row">${c.e} ${esc(c.n)}<small>Stufe ${c.st} · ${WK_STUFE[c.st][0]}</small></th>${c.un.map((p) => `<td>${p[0][0] === 'spend' ? wkEu(p[0][1]) : p[0][1]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
       <ol class="how-flow"><li><b>Anfragen</b><small>In der App „Antreten“ tippen</small></li><li><b>Antreten</b><small>Im Laden, mit Personal, nach den Regeln</small></li><li><b>Ergebnis</b><small>Das Personal trägt es ein – Punkte gibt’s schon fürs Antreten</small></li></ol>
-      <div class="how-2"><div class="how-box"><b>${ICON.trophy}Gewonnen</b><p>Kostet dich nichts. Dazu wählst du ${esc(WK_WIN)} – je härter die Challenge, desto größer der Gewinn.</p></div><div class="how-box"><b>${ICON.euro}Nicht geschafft</b><p>Du zahlst nur den Einsatz der Challenge (Demo: ${eur(Math.min(...WK_CH.map((c) => c.ein)))} bis ${eur(Math.max(...WK_CH.map((c) => c.ein)))}).</p></div></div>
-      <p class="how-tip">${ICON.camera}<span><b>Video:</b> Gefilmt wird nur vom Personal mit dem Laden-Handy und nur mit deinem OK. Dafür gibt’s +${WK_RUHM.film} Punkte.</span></p>
+      <div class="how-2"><div class="how-box"><b>${ICON.euro}Fester Preis</b><p>Grundgebühr ${eur(WK_EMIN)} bis ${eur(WK_EMAX)} (Club-Preis, deckt das Material). Einmal zahlen, kein Nachzahlen. Noch nicht freigeschaltet? Dann Direkt-Preis, +${eur(WK_DMIN)} bis +${eur(WK_DMAX)}.</p></div><div class="how-box"><b>${ICON.trophy}Geschafft</b><p>Du wählst ${esc(WK_WIN)} – je härter die Challenge, desto größer der Gewinn. Nicht geschafft: +${WK_RUHM.try} Punkte.</p></div></div>
+      <p class="how-tip">${ICON.camera}<span><b>Mit Video gratis:</b> Lässt du dich vom Personal mit dem Laden-Handy filmen und dürfen wir posten, zahlst du 0 € – 1× pro Woche. Dazu +${WK_RUHM.film} Punkte.</span></p>
       <p>Stufe 1 (Aufwärmen) bis 6 (Königsklasse) zeigen, wie schwer eine Challenge ist – und wie viele Punkte ein Sieg bringt.</p>`,
       'Tipp auf das „?“ an jeder Challenge – dort steht genau, was dir noch fehlt.')}
     <section class="how-sec how-c" id="how-geheim" aria-labelledby="howH-geheim"><h3 id="howH-geheim">${ICON.lock}Geheime Challenges</h3><p>20 weitere Challenges kommen bald. Ab deinem ersten Stempel siehst du Name und Motiv. Mit der Glocke merkst du dir eine – du siehst sie dann hier zuerst.</p></section>
@@ -90,10 +90,10 @@ function howOpen(ch) {
 /* FAQ · Hilfe & Support: ausführliche Antworten, Suche, Kategorien, Sprung zu einer Frage, E-Mail an den Laden */
 const FAQ_CAT = [['start', 'Start & Konto', 'user'], ['stempel', 'Stempel & Snack', 'card'], ['coins', 'Coins & Prämien', 'gift'], ['punkte', 'Punkte & Wand', 'flame'], ['ch', 'Challenges', 'trophy'], ['laden', 'Laden & Einkauf', 'store'], ['jugend', 'Jugendschutz', 'shield'], ['daten', 'Daten & Demo', 'lock']];
 function faqData() {
-  const st = S.settings, ein = WK_CH.map((c) => c.ein).filter((x) => x > 0), lo = Math.min(...ein), hi = Math.max(...ein);
+  const st = S.settings, lo = WK_EMIN, hi = WK_EMAX;
   return [
     ['start', 'was', 'Was ist der Club?', `Deine digitale Stempelkarte – plus <b>Coins</b>, <b>Punkte</b> und <b>Challenges</b>. Einkaufen, Karte an der Theke zeigen, sammeln.`],
-    ['start', 'kosten', 'Kostet das was?', '<b>Nein.</b> Nur dein Einkauf kostet – und bei Challenges der Einsatz, aber nur wenn du verlierst.'],
+    ['start', 'kosten', 'Kostet das was?', '<b>Nein.</b> Nur dein Einkauf kostet – und bei Challenges eine kleine Grundgebühr. Mit Video sind sie gratis.'],
     ['start', 'anmelden', 'Wie melde ich mich an?', REAL ? '„Jetzt Mitglied werden“ tippen, Name, E-Mail und Passwort eingeben – fertig. Deine Karte liegt dann unter „Ich“.' : 'Oben rechts aufs Profil-Symbol tippen und Name + E-Mail eingeben. Deine Karte liegt dann unter „Ich“. Demo: alles bleibt auf deinem Gerät.'],
     ...(REAL ? [['start', 'passwort', 'Passwort vergessen?', 'Zurücksetzen per E-Mail gibt es noch nicht. Schreib uns über „Uns kontaktieren“ mit deiner Konto-E-Mail.']] : []),
     ['start', 'karte', 'Wo ist meine Club-Karte?', 'Unter <b>„Ich“</b> ganz oben, mit QR-Code. Die Theke scannt ihn – oder du scannst den Laden-Code.'],
@@ -115,10 +115,12 @@ function faqData() {
     ['punkte', 'abzeichen', 'Wie bekomme ich Abzeichen?', '<b>Wand → Erfolge</b> oder <b>„Ich“ → Vitrine</b>: aufs <b>?</b> am Abzeichen tippen – dort steht, wie du es freischaltest und was noch fehlt.'],
     ['ch', 'challenge', 'Was sind Challenges?', 'Mutproben im Laden, Stufe 1 bis 6. Das Personal nimmt sie ab. Jede hat einen <b>eigenen Gewinn</b> und einen Rekord.'],
     ['ch', 'gewinn', 'Was kann ich gewinnen?', `Je härter, desto mehr – du wählst den Gewinn oder 1 Stempel:<ul>${WK_CH.map((c) => `<li>${c.e} ${esc(c.n)}: <b>${esc(c.wt)}</b></li>`).join('')}</ul>`],
-    ['ch', 'fair', 'Was kostet eine Challenge?', `<b>Nur wer verliert, zahlt</b> den Einsatz (${eur(lo)}–${eur(hi)}). Gewinnst du, zahlst du nichts und bekommst den Gewinn.`],
+    ['ch', 'fair', 'Was kostet eine Challenge?', `<b>Eine feste Grundgebühr</b> von ${eur(lo)} bis ${eur(hi)}, je nach Challenge. Sie deckt das Material. Einmal zahlen an der Theke, kein Nachzahlen – auch wenn du es nicht schaffst.`],
+    ['ch', 'direkt', 'Warum ist es ohne Freischaltung teurer?', `Freigeschaltet zahlst du den <b>Club-Preis</b>. Ohne Freischaltung darfst du trotzdem sofort antreten, zum <b>Direkt-Preis</b> (+${eur(WK_DMIN)} bis +${eur(WK_DMAX)}). Schon 1 Stempel macht die meisten günstiger. Nur der Fünfkampf geht ausschließlich mit Freischaltung.`],
+    ['ch', 'video', 'Wie bekomme ich eine Challenge gratis?', `<b>Mit Video.</b> Das Personal filmt dich mit dem Laden-Handy und wir dürfen es auf Instagram und TikTok posten – dann zahlst du 0 €. Gilt 1× pro Woche und nur, wenn wirklich gefilmt wird. Widerruf jederzeit an der Theke, dann wird das Video gelöscht.`],
     ['ch', 'frei', 'Wie schalte ich eine frei?', '<b>Einer von 3 Wegen reicht:</b> genug Stempel, genug Einkauf oder 2 Einladungen. Die Karte zeigt, was fehlt.'],
-    ['ch', 'film', 'Werde ich gefilmt?', `Nur mit deinem OK und nur vom Personal. Dafür gibt’s +${WK_RUHM.film} Punkte.`],
-    ['ch', 'topf', 'Warum kann ich gerade nicht antreten?', 'Der monatliche Gewinn-Topf ist leer. Ab dem 1. geht’s weiter.'],
+    ['ch', 'film', 'Werde ich gefilmt?', `Nur mit deinem OK und nur vom Personal. Dafür gibt’s +${WK_RUHM.film} Punkte – und 1× pro Woche ist die Challenge dann gratis.`],
+    ['ch', 'topf', 'Warum bekomme ich einen Stempel statt Gutschein?', 'Der monatliche Gewinn-Topf ist aufgebraucht. Antreten geht trotzdem, ein Sieg bringt dann 1 Stempel. Ab dem 1. gibt’s wieder Gutscheine.'],
     ['laden', 'kaufen', 'Kann ich online bestellen?', '<b>Nein</b> – gekauft wird im Laden. Die App zeigt Sortiment, Merkliste und Mixe.'],
     ['laden', 'zeiten', 'Wann ist offen?', `Vorläufig: ${esc(st.hours)}. Verbindlich ist der Aushang im Laden.`],
     ['laden', 'merkliste', 'Wofür ist die Merkliste?', 'Herz im Sortiment tippen – so findest du Produkte im Laden schnell wieder.'],

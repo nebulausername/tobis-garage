@@ -2331,6 +2331,9 @@ html.rm .wk-pod .kk-crown svg { animation: none; } @media (prefers-reduced-motio
 .wk-sheet .wk-dl li { color: var(--ink); }
 .wk-sheet .wk-dl li.w > svg { color: var(--mint-d); }
 .wk-sheet .wk-dl li.l > svg { color: var(--cherry); }
+.wk-dl li.v > svg { color: var(--mint); }
+.wk-sheet .wk-dl li.v > svg { color: var(--mint-d); }
+.wk-sheet .wk-pr em { font-style: normal; font-weight: 800; color: var(--mint-d); }
 .wk-topf { margin-top: 12px; display: grid; gap: 6px; }
 .wk-topf b { display: block; font-size: .95rem; }
 .wk-topf small { font-size: .76rem; opacity: .8; }
@@ -2339,6 +2342,7 @@ html.rm .wk-pod .kk-crown svg { animation: none; } @media (prefers-reduced-motio
 .wk-topf.leer b { color: var(--pink); }
 .wk-ein { display: flex; gap: 8px; align-items: center; margin: 6px 0 0; font-size: .8rem; color: var(--muted); }
 .wk-ein svg { width: 15px; height: 15px; flex: none; }
+.wk-ein.club svg { color: var(--mint-d); }
 .wk-spot .wk-spein { opacity: .82; font-size: .8rem; }
 @media (prefers-reduced-motion: reduce) { .wk-deal, .wk-topf i::after { animation: none; } }
 html.rm :is(.wk-deal, .wk-topf i::after) { animation: none; }
