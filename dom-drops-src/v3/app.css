@@ -2957,3 +2957,69 @@ html.rm .wkp-ln { animation: none; stroke-dashoffset: 0; }
 @media (prefers-reduced-motion: reduce) { .pe-av .av-xl, .pe-st .avs-p, .pe-body { animation: none; } }
 .pe-acc dt { white-space: nowrap; }
 .pe-hint .link { display: inline; padding: 0; }
+
+/* ==========================================================================
+   IA · Icon-Animationen
+   Zeichnen (pathLength=1 + dashoffset), Duotone-Füllung blendet ein,
+   jedes Icon mit eigener Bewegung (svg[data-ic]); nur rotate/scale/translate,
+   damit bestehende transform-Zustände unangetastet bleiben.
+   ========================================================================== */
+svg[data-ic] .ic-d { transform-box: fill-box; transform-origin: center; }
+
+/* Navigation: aktiver Tab zeichnet sich neu, Füllung wird kräftiger */
+.nav-it[aria-current="page"] svg[data-ic] > :not(.ic-d) { stroke-dasharray: 1; animation: icDraw .62s cubic-bezier(.65, 0, .35, 1) both; }
+.nav-it[aria-current="page"] svg[data-ic] .ic-d { fill-opacity: .3; animation: icFill .5s .18s cubic-bezier(.34, 1.56, .64, 1) both; }
+.nav-it[aria-current="page"] svg[data-ic="compass"] { animation: icSpin .8s cubic-bezier(.34, 1.4, .64, 1) both; }
+.nav-it[aria-current="page"] svg[data-ic="grid"] > rect:not(.ic-d) { transform-box: fill-box; transform-origin: center; animation: icDraw .5s cubic-bezier(.65, 0, .35, 1) both, icTile .5s cubic-bezier(.34, 1.8, .64, 1) both; }
+.nav-it[aria-current="page"] svg[data-ic="grid"] > rect:not(.ic-d):nth-of-type(4) { animation-delay: .06s; }
+.nav-it[aria-current="page"] svg[data-ic="grid"] > rect:not(.ic-d):nth-of-type(5) { animation-delay: .12s; }
+.nav-it[aria-current="page"] svg[data-ic="grid"] > rect:not(.ic-d):nth-of-type(6) { animation-delay: .18s; }
+.nav-it[aria-current="page"] svg[data-ic="flame"] { transform-origin: 50% 90%; animation: icFlicker 1.8s ease-in-out .6s infinite; }
+.nav-it[aria-current="page"] svg[data-ic="user"] { animation: icNod .6s cubic-bezier(.34, 1.56, .64, 1) both; }
+
+/* Tipp-Feedback (Klasse .ic-pop per JS, startet bei jedem Tipp neu) */
+.ic-pop svg[data-ic] { animation: icPop .42s cubic-bezier(.34, 1.8, .64, 1); }
+.ic-pop svg[data-ic="bell"] { transform-origin: 50% 10%; animation: icSwing .8s cubic-bezier(.36, .07, .19, .97); }
+.ic-pop svg[data-ic="heart"] { animation: icBeat .7s ease-out; }
+.ic-pop svg[data-ic="search"] { animation: icWiggle .55s ease-in-out; }
+.ic-pop svg[data-ic="gear"], .ic-pop svg[data-ic="store"] { animation: icTurn .6s cubic-bezier(.34, 1.56, .64, 1); }
+.ic-pop svg[data-ic="edit"] { transform-origin: 20% 80%; animation: icScribble .6s ease-in-out; }
+.ic-pop svg[data-ic="camera"] { animation: icShutter .5s ease-out; }
+.ic-pop svg[data-ic="qr"] > :not(.ic-d), .ic-pop svg[data-ic="edit"] > :not(.ic-d), .ic-pop svg[data-ic="help"] > :not(.ic-d), .ic-pop svg[data-ic="shield"] > :not(.ic-d) { stroke-dasharray: 1; animation: icDraw .55s cubic-bezier(.65, 0, .35, 1) both; }
+.ic-pop svg[data-ic="logout"] { animation: icOut .55s cubic-bezier(.34, 1.56, .64, 1); }
+.ic-pop svg[data-ic] .ic-d { animation: icFill .45s cubic-bezier(.34, 1.56, .64, 1) both; }
+
+/* Profil-Menü: Zeilen-Icons ploppen gestaffelt rein */
+#dlgPm[open] .pm-r > i svg { animation: icIn .5s cubic-bezier(.34, 1.7, .64, 1) both; }
+#dlgPm[open] .pm-l li:nth-child(2) .pm-r > i svg { animation-delay: .05s; }
+#dlgPm[open] .pm-l li:nth-child(3) .pm-r > i svg { animation-delay: .1s; }
+#dlgPm[open] .pm-l li:nth-child(4) .pm-r > i svg { animation-delay: .15s; }
+#dlgPm[open] .pm-l li:nth-child(5) .pm-r > i svg { animation-delay: .2s; }
+#dlgPm[open] .pm-l li:nth-child(6) .pm-r > i svg { animation-delay: .25s; }
+#dlgPm[open] .pm-r:hover > i svg { scale: 1.12; transition: scale .2s; }
+/* Profil-Editor: gewählter Tab zeichnet sein Icon */
+.pe-tab[aria-selected="true"] svg[data-ic] > :not(.ic-d) { stroke-dasharray: 1; animation: icDraw .55s cubic-bezier(.65, 0, .35, 1) both; }
+.pe-tab[aria-selected="true"] svg[data-ic] { animation: icPop .45s cubic-bezier(.34, 1.8, .64, 1); }
+/* Glocke mit Ungelesenem: alle paar Sekunden ein kleines Läuten */
+.hb-bell.has:not(.ring) svg[data-ic="bell"] { transform-origin: 50% 10%; animation: icNudge 5s ease-in-out 2s infinite; }
+
+@keyframes icDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes icFill { from { fill-opacity: 0; scale: .4; } }
+@keyframes icSpin { from { rotate: -270deg; } to { rotate: 0deg; } }
+@keyframes icTile { from { scale: .2; } }
+@keyframes icFlicker { 0%, 100% { scale: 1 1; rotate: 0deg; } 30% { scale: .96 1.07; rotate: -3deg; } 60% { scale: 1.04 .96; rotate: 2deg; } }
+@keyframes icNod { 0% { translate: 0 0; } 35% { translate: 0 -4px; } 65% { translate: 0 1px; } 100% { translate: 0 0; } }
+@keyframes icPop { 0% { scale: 1; } 35% { scale: .78; } 70% { scale: 1.16; } 100% { scale: 1; } }
+@keyframes icSwing { 0%, 100% { rotate: 0deg; } 15% { rotate: 22deg; } 32% { rotate: -18deg; } 50% { rotate: 12deg; } 68% { rotate: -7deg; } 84% { rotate: 3deg; } }
+@keyframes icNudge { 0%, 88%, 100% { rotate: 0deg; } 91% { rotate: 14deg; } 94% { rotate: -11deg; } 97% { rotate: 6deg; } }
+@keyframes icBeat { 0%, 100% { scale: 1; } 15% { scale: 1.3; } 30% { scale: .92; } 45% { scale: 1.2; } 65% { scale: 1; } }
+@keyframes icWiggle { 0%, 100% { rotate: 0deg; translate: 0 0; } 25% { rotate: -14deg; translate: -1px 0; } 50% { rotate: 10deg; translate: 1px -1px; } 75% { rotate: -5deg; } }
+@keyframes icTurn { from { rotate: 0deg; } to { rotate: 180deg; } }
+@keyframes icScribble { 0%, 100% { rotate: 0deg; translate: 0 0; } 25% { rotate: -12deg; translate: -1px 1px; } 50% { rotate: 6deg; translate: 2px -1px; } 75% { rotate: -6deg; translate: 0 1px; } }
+@keyframes icShutter { 0% { scale: 1; } 30% { scale: .8 .7; } 60% { scale: 1.12; } 100% { scale: 1; } }
+@keyframes icOut { 0% { translate: 0 0; } 45% { translate: 4px 0; opacity: .4; } 46% { translate: -4px 0; } 100% { translate: 0 0; opacity: 1; } }
+@keyframes icIn { from { scale: 0; rotate: -25deg; } }
+
+@media (prefers-reduced-motion: reduce) {
+  svg[data-ic], svg[data-ic] > *, .ic-pop svg[data-ic], .ic-pop svg[data-ic] > * { animation: none !important; }
+}

@@ -130,6 +130,9 @@ function goPage(name) {
 }
 function wireClicks() {
   document.addEventListener('click', (e) => {
+    /* IA · Tipp-Animation fürs Icon (neu starten bei jedem Tipp) */
+    { const ib = e.target.closest && e.target.closest('.hb, .bagbtn, .pm-r, .pm-card, .pe-tab, .pe-act, .nav-it, .pm-out');
+      if (ib) { ib.classList.remove('ic-pop'); void ib.offsetWidth; ib.classList.add('ic-pop'); clearTimeout(ib._icT); ib._icT = setTimeout(() => ib.classList.remove('ic-pop'), 900); } }
     const c = (s) => e.target.closest(s); let b;
     if (c('#dlgBiz') && !c('[data-pres]') && !c('[data-reset]')) return;   // eigener Handler
     if ((b = c('#logoTop'))) { e.preventDefault(); goPage('entdecken'); return; }

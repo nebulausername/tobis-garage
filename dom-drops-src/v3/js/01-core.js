@@ -40,7 +40,8 @@ const DAY = 864e5;
 /* ---------- Icons ---------- */
 /* IC2 · Duotone: D-Flächen in Strichfarbe mit 16 % Deckkraft – wirkt runder und hochwertiger */
 const D = (d) => d.replace(/<(path|circle|rect)/g, '<$1 class="ic-d" fill="currentColor" fill-opacity=".16" stroke="none"');
-const I = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+/* IA · Konturen mit pathLength=1 → per CSS „zeichnen“ (stroke-dashoffset) */
+const I = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d.replace(/<(path|circle|rect|line|polyline)(?![^>]*class="ic-d")/g, '<$1 pathLength="1"')}</svg>`;
 const ICON = {
   search: I(D('<circle cx="10.5" cy="10.5" r="6.5"/>') + '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4L20 20"/><path d="M7.8 8.6a3.2 3.2 0 0 1 2.6-1.4" stroke-width="1.6" opacity=".6"/>'),
   heart: I(D('<path d="M12 20.2c-.4 0-.8-.2-1.1-.4C7.5 17.2 3 13.5 3 9.1 3 6.3 5.1 4 7.9 4c1.7 0 3.1.9 4.1 2.2C13 4.9 14.4 4 16.1 4 18.9 4 21 6.3 21 9.1c0 4.4-4.5 8.1-7.9 10.7-.3.2-.7.4-1.1.4z"/>') + '<path d="M12 20.2c-.4 0-.8-.2-1.1-.4C7.5 17.2 3 13.5 3 9.1 3 6.3 5.1 4 7.9 4c1.7 0 3.1.9 4.1 2.2C13 4.9 14.4 4 16.1 4 18.9 4 21 6.3 21 9.1c0 4.4-4.5 8.1-7.9 10.7-.3.2-.7.4-1.1.4z"/>'),
@@ -102,6 +103,8 @@ const ICON = {
   cal: I('<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>')
 };
 const PIN = '<svg viewBox="0 0 48 56" aria-hidden="true"><path d="M24 54s20-17.6 20-32A20 20 0 0 0 4 22c0 14.4 20 32 20 32z" fill="#D91E3A" stroke="#220E18" stroke-width="2.6"/><circle cx="24" cy="22" r="9" fill="#FFF8EC" stroke="#220E18" stroke-width="2.2"/><path d="M24 15.5l1.9 4.2 4.6.5-3.4 3.1 1 4.5-4.1-2.4-4.1 2.4 1-4.5-3.4-3.1 4.6-.5z" fill="#D91E3A"/></svg>';
+/* IA · jedes SVG kennt seinen Namen → icon-eigene Animationen per svg[data-ic] */
+for (const k in ICON) ICON[k] = ICON[k].replace('<svg ', `<svg data-ic="${k}" `);
 function icons(root = document) {
   $$('[data-i]', root).forEach((el) => {
     if (el.dataset.iDone) return; const ic = ICON[el.dataset.i]; if (!ic) return; el.dataset.iDone = 1;
