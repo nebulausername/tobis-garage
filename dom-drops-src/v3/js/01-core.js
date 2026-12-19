@@ -165,7 +165,7 @@ const base = (id) => ALLP.find((p) => p.id === id);
 const SEED_STOCK = { 'melon-soda': 24, 'honey-butter-chips': 6, 'korean-strawberry-soda': 9, 'wasabi-crunch': 7, 'sour-apple-cubes': 8 };
 const SKU_C = { candy: 'CA', drinks: 'DR', snacks: 'SN', vape: 'VP' };
 function defaultSettings() {
-  return { name: 'Sömmerda Drinks', address: 'Sömmerda · genaue Adresse folgt', hours: 'Mo–Sa 12–20 Uhr', open: 720, close: 1200, stampMin: 1000, stampsReq: 6, rewardMax: 300, goalRev: 50000, goalPick: 28, chBudget: 25000, supportMail: 'hallo@soemmerda-drinks.example' };
+  return { name: 'Sömmerda Drinks', address: 'Lange Straße 64, 99610 Sömmerda', hours: 'Mo–Sa 12–20 Uhr', open: 720, close: 1200, stampMin: 1000, stampsReq: 6, rewardMax: 300, goalRev: 50000, goalPick: 28, chBudget: 25000, supportMail: 'hallo@soemmerda-drinks.example' };
 }
 /* Uhrzeit "17:30" für heute in Europe/Berlin (Demo-Zeitstempel) */
 let BERLIN_F = null;
@@ -230,6 +230,8 @@ function validate(s) {
   if (!s || typeof s !== 'object' || s.v !== VERSION) { kkInit(d); wkInit(d); return d; }
   const o = Object.assign({}, d, s);
   o.settings = Object.assign({}, d.settings, s.settings || {});
+  /* Platzhalter aus älteren Ständen durch die echte Ladenadresse ersetzen */
+  if (/adresse folgt/i.test(o.settings.address || '')) o.settings.address = d.settings.address;
   const st = o.settings;
   /* WK1: Abholrabatt, Schwelle und Vorbereitungszeit gibt es nicht mehr */
   ['pct', 'threshold', 'prep'].forEach((k) => delete st[k]); delete o.cart; delete o.reward;

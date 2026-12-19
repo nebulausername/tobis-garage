@@ -270,12 +270,12 @@ function renderHomeMore() {
       <button type="button" class="hm-card hm-kk" data-go="ich" data-kktab-go="rew"><span class="hm-cap">${capSVG()}</span><span class="eb">Coins</span><b class="d">${bal.toLocaleString('de-DE')}</b><small>${nx ? 'Noch ' + (nx.p - bal) + ' bis „' + esc(nx.t) + '“' : 'Alle Prämien frei'}</small><span class="hm-go">Prämien ansehen ${ICON.arrow}</span></button>
       <button type="button" class="hm-card hm-top" data-go="wand"><span class="eb">${ICON.trophy}Wand · Saison ${wkSeason() + 1}</span><ol>${wb.slice(0, 3).map((r) => `<li${r.me ? ' class="me"' : ''}><span>${r.rank}</span>${esc(r.n)}<em>${r.p}</em></li>`).join('')}</ol><small>${wm ? 'Du: Platz ' + wm.rank : 'Mit Spitznamen mitmachen'} · Punkte</small><span class="hm-go">Zur Wand ${ICON.arrow}</span></button></div>`,
     how: () => `<section class="hm-sec hm-how"><h2 class="eb">So funktioniert die Wand</h2><ol><li><b>1</b><span><strong>Club-Karte holen</strong><small>Kostenlos anmelden, Karte liegt unter „Ich“</small></span></li><li><b>2</b><span><strong>Im Laden kaufen</strong><small>Karte an der Theke zeigen: Stempel, Coins, Punkte</small></span></li><li><b>3</b><span><strong>Challenges meistern</strong><small>Aufsteigen und an die Wand kommen</small></span></li></ol><button type="button" class="btn btn-sm btn-k" data-go="so-gehts">Alles erklärt ${ICON.arrow}</button></section>`,
-    loc: () => `<button type="button" class="hm-card hm-loc" data-open-loc><span class="eb">${ICON.pin}Standort &amp; Infos</span><b>${esc(S.settings.name)}</b><small>${esc(S.settings.address)} · ${esc(S.settings.hours)} (vorläufig)</small><span class="hm-go">Details ${ICON.arrow}</span></button>`
+    loc: () => routeCard(),
   };
   const order = homeOrder({ rw: v || !stL ? 'ready' : stL === 1 ? 'near' : 'prog', promo: promos.length > 0, xmas: !!xm, pwa: !!pw });
   el.dataset.order = order.join(' ');
   el.innerHTML = order.map((k) => C[k]()).join('');
-  hmReveal(el); mainLight(); hmOnce(el); railNav(el);
+  hmReveal(el); mainLight(); hmOnce(el); railNav(el); routeWire(el);
 }
 /* W4 · Einmal-Momente beim ersten Sichtbarwerden: Kategorie-Icons hüpfen gestaffelt; Aktionsbanner-Glanz nur 1× je Sitzung. Nie bei „Weniger Bewegung“. */
 let hmOnceIO = null;

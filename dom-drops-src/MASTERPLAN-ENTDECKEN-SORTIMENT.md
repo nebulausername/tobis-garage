@@ -149,6 +149,22 @@ Gemessen wie oben (kein echtes Handy): Median 16,7 ms, p95 16,8 ms, kein Bild ü
 - **Gewicht:** +3,0 KB gzip.
 - **Verworfen:** Leuchtschilder in der mittleren Ebene. Sie schimmerten durch die halbtransparenten Karten und wirkten unruhig.
 
+### 3.0b Route zum Laden (**umgesetzt**, `v3/js/04f-route.js`)
+
+Die Karte „Standort & Infos“ ganz unten ist jetzt die Karte **„Dein Weg zum Laden“**:
+
+- **Adresse:** Lange Straße 64, 99610 Sömmerda. Gilt überall (Ich, Hilfe, Tüte). Alte gespeicherte Platzhalter „genaue Adresse folgt“ werden beim Laden ersetzt.
+- **Kopf:** Live-Status als Pille (grün „Geöffnet · bis 20:00“, gelb „Schließt in N Min“, grau „Öffnet …“) aus `shopStatus()`.
+- **Schematische Karte im App-Stil:** Unstrut, Park, Bahnhof, Straßen und Lange Straße. Dazu „Du“ mit Puls und der Laden-Pin mit Etikett „Sömmerda Drinks · Lange Str. 64“.
+- **Ablauf beim Sichtbarwerden:** Die Route zeichnet sich (1,4 s), eine Ameisenstraße läuft darauf, und das gewählte Verkehrsmittel fährt sie ab (SMIL `animateMotion`, skaliert mit der Karte). Bei Ankunft hüpft der Pin, ein Ring geht auf und das Etikett federt.
+- **Verkehrsmittel:** Zu Fuß, Rad, Auto, Bus & Bahn. Die Wahl tauscht das Fahrzeug, fährt die Route neu und setzt `travelmode` im Link.
+- **„Route starten in Google Maps“:** `https://www.google.com/maps/dir/?api=1&destination=…&travelmode=…`. Am Handy öffnet das die Maps-App mit Navigation vom eigenen Standort.
+- Dazu „Adresse kopieren“ und „Öffnungszeiten & Infos“ (bisheriger Standort-Dialog).
+
+**Warum keine eingebettete Google-Karte:** Die CSP der Seite erlaubt keine fremden Frames (`default-src 'none'`), und Standortabfragen sind per Permissions-Policy aus (`geolocation=()`). Eine eingebettete Karte würde beides aufweichen. In Deutschland bräuchte sie außerdem eine Einwilligung vor dem Laden (Google setzt Cookies). Die eigene Karte lädt nichts von außen. Erst der Knopf übergibt das Ziel an Google, und das steht auch unter dem Knopf.
+
+**Weniger Bewegung:** Die Route steht fertig da, ohne Fahrzeug und ohne Puls.
+
 ### 3.1 Hero: ein Hauptweg
 - **„Jetzt entdecken“ bleibt der einzige volle Knopf.** „Eigenen Mix“ wird zum Text-Link mit Swirl-Icon unter dem Knopf.
 - „Wisch mich“ erscheint nur beim **ersten Besuch** (heute bei jedem Besuch ohne Wischen), danach nie wieder.
@@ -241,6 +257,7 @@ Ohne Vapes, mit dem Schild „Beispieldaten“, solange es Demo ist.
 |---|---|---|
 | **1 · Icons** | Nav-Duoton-Familie mit Gesten, 9 Kategorie-Sticker, Chip-Pop | **umgesetzt** |
 | **2a · Laden-Kulisse** | 3D-Ebenen hinter Entdecken, Kamerafahrt, Theke am Ende, Zeiger-Tiefe | **umgesetzt** |
+| **2c · Route zum Laden** | echte Adresse, animierte Routenkarte, Verkehrsmittel, Google-Maps-Route, Live-Status | **umgesetzt** |
 | **2b · Kulisse Feinschliff** | hintere Regalreihe mit Unschärfe, Kamera-Trägheit, Tempo-Kippen, Auftritt, Staub im Licht, Handy-Neigung | **umgesetzt** |
 | **1b · Verfügbar & Wow** | Grüne Live-Verfügbarkeit, Stöbern 2.0 mit Auftritt, Chips mit Anzahl, Rand-Verlauf und Auto-Mitte | **umgesetzt** |
 | **2 · Schaufenster** | Hero mit einem Hauptweg, neue Kartenfolge, „Heute im Laden“, Arena-Karte, Stöbern-Raster, Schnee-Maske | offen |
