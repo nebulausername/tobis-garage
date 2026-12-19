@@ -1628,3 +1628,9 @@ Ohne Video je 2 / 3 / 5 €. **Teilnahme gratis** im Probemonat. Begründung: Bo
 - Ehrlich: Stempel liegen weiterhin nur auf dem Gerät des Kunden, der Server prüft die gemeldete Zahl, nicht echte Einkäufe. Die Theke sieht Stempel/Karten je Anfrage und entscheidet bei der Zusage.
 - Volle Stempelkarte = **Wertgutschein** über `S.settings.rewardMax` (Standard jetzt 200 = 2 €, einmalig von 3 € umgestellt per `st.rw2`). Texte über `rwG()` („2-€-Gutschein“). Wunsch-Snack bleibt optional: 2 € werden angerechnet, Rest zahlt der Kunde. Nicht für Vapes, Alkohol oder Energy-Drinks.
 - Coin-Prämie „Gratis-Snack“ (250 Coins, `KK_REW`) ist davon getrennt und unverändert.
+
+### §69c Challenges-Seite = die 4 Probemonat-Challenges
+- `WK_CH` hat jetzt nur noch die 4 Challenges (gleiche ids wie Drehtage): 🍬 Sauer oder normal? (Stufe 1, 5-€-Gutschein), 📦 Die richtige Box (Stufe 2, 20-€-Gutschein, 1 aus 5), 🌶️ Schärfster Chip (Stufe 3, 16+, 10-€-Gutschein, Flammen-Rahmen), 🐟 Stinkendster Fisch der Welt (Stufe 4, 16+, 15-€-Gutschein, Eiserne Nase). Sieg = Gutschein oder 1 Stempel, wie bisher; Topf leer → Stempel.
+- Teilnahme gratis (`ein`/`dir` = 0, `WK_FREE`): Box und Bonbon sind Zufall, mit Einsatz wäre es Glücksspiel. Frei ab 1 Stempel, 5 € Einkauf oder 2 Einladungen. Alle Preistexte (Karte, Sheet, Fair-Deal, Startseite, Theke, Lernseite/FAQ) zeigen im Gratis-Modus „gratis“; das Gebühren-System bleibt im Code für später.
+- Gratis-Ergebnisse buchen `k: 'free'` statt `vid` (kein Gratis-Video verbraucht). Abzeichen „Probemonat-Champion“ (gold) = alle 4 besiegt. Stufen-Leiter und Pips zeigen 4 statt 6 Stufen.
+- Nebenbei behoben: Prognose meldete bei Bestand 0 „reicht 1 Tag“, wenn heute als Ruhetag zählt – jetzt immer 0.

@@ -269,7 +269,7 @@ const Biz = (() => {
           </form></section>
         <section class="bcard tk-ch"><h3>Challenge-Anfragen <small>${R.length} offen</small></h3>${topf()}
           ${R.length ? R.map(({ ch, r }) => { const gsOk = wkBud().left + wkDue(ch, r, false) >= ch.w, due = wkDue(ch, r, false); return `<article class="tk-req"><div class="tk-rh"><span class="tk-e" aria-hidden="true">${ch.e}</span><span class="tk-rt"><b>${esc(ch.n)}</b><small>${esc(kkMeName())} · Stufe ${ch.st} · ${ago(r.t)}</small></span></div>
-            <p class="tk-deal"><span>Kassieren: <b>${eur(due)}</b> ${r.kind === 'direkt' ? 'Direkt-Preis' : 'Club-Preis'} (${esc(ch.ew)})${r.vid ? ' · <b>0 €, wenn gefilmt</b> (Gratis-Video)' : ''} · vor dem Start, kein Nachzahlen</span><span class="tk-film${r.film ? ' ok' : ''}">${ICON.camera}${r.film ? 'Filmen erlaubt – nur Laden-Handy' : 'Nicht filmen'}</span></p>
+            <p class="tk-deal"><span>${due ? `Kassieren: <b>${eur(due)}</b> ${r.kind === 'direkt' ? 'Direkt-Preis' : 'Club-Preis'} (${esc(ch.ew)})${r.vid ? ' · <b>0 €, wenn gefilmt</b> (Gratis-Video)' : ''} · vor dem Start, kein Nachzahlen` : `<b>Nichts kassieren</b> – Teilnahme gratis (Probemonat) · Material: ${esc(ch.ew)}`}</span><span class="tk-film${r.film ? ' ok' : ''}">${ICON.camera}${r.film ? 'Filmen erlaubt – nur Laden-Handy' : 'Nicht filmen'}</span></p>
             ${r.film ? `<label class="tk-fl"><input type="checkbox" data-wkfilm="${ch.id}"><span>Wurde vom Personal gefilmt (+${WK_RUHM.film} Punkte${r.vid ? ', dann 0 €' : ''})</span></label>` : ''}
             ${ch.rec ? `<label class="tk-rec"><span>Ergebnis für die Rekordliste (optional, Rekord: ${esc(String(wkRecord(ch).v))})</span><input class="b-inp" data-wkrec="${ch.id}" inputmode="decimal" placeholder="z. B. ${esc(String(wkRecord(ch).v))}"></label>` : ''}
             <div class="oc-a tk-res"><button class="bbtn ok" type="button" data-wkres="${ch.id}|1|gs"${gsOk ? '' : ' disabled title="Topf reicht nicht für einen Gutschein"'}>${ICON.trophy}Gewonnen · ${esc(ch.wt)}</button><button class="bbtn ok" type="button" data-wkres="${ch.id}|1|st">${ICON.trophy}Gewonnen · +1 Stempel</button><button class="bbtn" type="button" data-wkres="${ch.id}|0">Nicht geschafft</button></div></article>`; }).join('')
@@ -329,7 +329,7 @@ const Biz = (() => {
     const inp = body().querySelector('[data-wkrec="' + id + '"]'), rv = inp && inp.value.trim() ? parseFloat(inp.value.replace(',', '.')) : NaN, fl = body().querySelector('[data-wkfilm="' + id + '"]');
     const snap = JSON.stringify(S), r = wkResult(id, won, rv, 'Theke', { pz, film: !!(fl && fl.checked) }); if (!r.ok) return render();
     invalidateCust(); commit('club', 'user'); render();
-    bzToast(x.ch.n + ' · ' + (won ? 'gewonnen · ' + (r.pz === 'gs' ? x.ch.wt : '+1 Stempel') : 'nicht geschafft') + ' · ' + (r.paid ? eur(r.paid) + ' kassiert' : 'gratis mit Video') + (r.rec ? ' · neuer Rekord' : ''), won ? 'trophy' : 'info', undoAct(snap, 'Ergebnis'));
+    bzToast(x.ch.n + ' · ' + (won ? 'gewonnen · ' + (r.pz === 'gs' ? x.ch.wt : '+1 Stempel') : 'nicht geschafft') + ' · ' + (r.paid ? eur(r.paid) + ' kassiert' : x.r && x.r.vid ? 'gratis mit Video' : 'gratis') + (r.rec ? ' · neuer Rekord' : ''), won ? 'trophy' : 'info', undoAct(snap, 'Ergebnis'));
   }
   /* Gewinn-Topf des Monats: Budget, Kosten der Gewinne, Einnahmen aus Grundgebühren */
   function topf() {

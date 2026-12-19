@@ -329,7 +329,7 @@ async function runScenario(k) {
     }
     if (k === '5') {
       if (Biz.isOpen()) { Biz.close(); await wait(400); }
-      const ch = WK_CH.find((c) => c.id === 'surstroemming'); delete S.wk.ch[ch.id];
+      const ch = WK_CH.find((c) => c.id === 'fisch'); delete S.wk.ch[ch.id];
       if (!wkUnlock(ch).ok) { custRef(S.me).stamps = Math.max(1, me().stamps); invalidateCust(); }
       goPage('challenges'); await wait(700); wkRequest(ch.id); await wait(900);
       Biz.open(); Biz.go('theke'); await wait(1200); wkResult(ch.id, true, 0, 'Präsentation'); commit('club'); Biz.render(); Biz.toast('Sieg eingetragen · Abzeichen „Eiserne Nase“ für Darius', 'trophy'); await wait(1400);
@@ -410,44 +410,46 @@ function selfTest() {
     ok('Eingelöster Gutschein nicht erneut einlösbar', !redeemVoucher(vs()[0].id, 'peach-rings').ok);
     /* Wand der Krieger */
     ok('Ligen: Grenzen 0/300/800/1500/3000', [0, 299, 300, 799, 800, 1500, 2999, 3000].map((r) => wkLiga(r).l[0]).join() === 'rookie,rookie,kaempfer,kaempfer,krieger,held,held,legende');
-    ok('10 Live-Challenges, alle verschieden, Stufen 1–6 aufsteigend', WK_CH.length === 10 && new Set(WK_CH.map((c) => c.n)).size === 10 && WK_CH.every((c, i) => !i || c.st >= WK_CH[i - 1].st) && WK_CH[0].st === 1 && WK_CH[9].st === 6);
+    const C0 = (id) => WK_CH.find((c) => c.id === id);
+    ok('Probemonat: genau die 4 Challenges (Chip, Sauer oder normal, Fisch, Box), Stufen 1–4', WK_CH.length === 4 && WK_CH.map((c) => c.id).sort().join() === 'box,chip,duell,fisch' && WK_CH.map((c) => c.st).join() === '1,2,3,4' && WK_CH.every((c) => WK_DT.some((F) => F.id === c.id && F.e === c.e)));
     ok('20 Challenges „Demnächst“, alle verschieden', WK_SOON.length === 20 && new Set(WK_SOON.map((x) => x[0])).size === 20 && WK_SOON.every((x) => !WK_CH.some((c) => c.n === x[0])));
-    ok('Surströmming: ab 1 Stempel, Grundgebühr 3,50 €, direkt 6 €, 16+', (() => { const c = WK_CH.find((x) => x.id === 'surstroemming'); return c.un.length === 3 && c.un[0][0].join() === 'stamps,1' && /^6-€-Gutschein oder 1 Stempel/.test(c.prize) && c.w === 600 && c.ein === 350 && c.dir === 250 && c.age === 16 && !!c.food; })());
-    ok('Grundgebühr 2–3,50 €, Direkt-Aufschlag 2–3 €, Fünfkampf nur mit Freischaltung', WK_CH.every((c) => c.ein >= 200 && c.ein <= 350 && (c.id === 'fuenfkampf' ? c.dir === 0 : c.dir >= 200 && c.dir <= 300)));
+    ok('Fisch: ab 1 Stempel, gratis, 15-€-Gutschein, 16+, Allergie-Hinweis', (() => { const c = WK_CH.find((x) => x.id === 'fisch'); return c.un.length === 3 && c.un[0][0].join() === 'stamps,1' && /^15-€-Gutschein oder 1 Stempel/.test(c.prize) && c.w === 1500 && c.ein === 0 && c.age === 16 && !!c.food; })() && C0('box').w === 2000 && C0('chip').w === 1000);
+    ok('Probemonat: Teilnahme gratis (Box/Bonbon wären mit Einsatz Glücksspiel), nur mit Freischaltung', WK_FREE && WK_CH.every((c) => c.ein === 0 && c.dir === 0));
     ok('Keine Vapes in Challenges oder Preisen', WK_CH.every((c) => !/vape|liquid|nikotin/i.test(c.n + c.d + c.prize + c.food)));
-    ok('Kein Extrem-Chili, kein Wetttrinken', WK_CH.every((c) => !/one chip|wetttrinken|energy/i.test(c.d)) && /verboten/.test(WK_CH.find((c) => c.id === 'schaerfe').r.join()));
+    ok('Kein Extrem-Chili, kein Wetttrinken', WK_CH.every((c) => !/one chip|wetttrinken|energy/i.test(c.d)) && /verboten/.test(WK_CH.find((c) => c.id === 'chip').r.join()));
     const ST = (o) => Object.assign({ stamps: 0, cards: 0, inv: 0, spend: 0, liga: 0, buys: 0 }, o), C = (id) => WK_CH.find((c) => c.id === id);
-    ok('Freischaltung: 0 Stempel → Sniper gesperrt, 1 Stempel → frei', !wkUnlock(C('sniper'), ST()).ok && wkUnlock(C('sniper'), ST({ stamps: 1 })).ok);
-    ok('Freischaltung ODER: Sauer-Hölle mit 2 Einladungen statt 2 Stempeln, 1 reicht nicht', wkUnlock(C('sauer'), ST({ inv: 2 })).ok && !wkUnlock(C('sauer'), ST({ inv: 1 })).ok && !wkUnlock(C('sauer'), ST({ stamps: 1 })).ok);
+    ok('Freischaltung: 0 Stempel → gesperrt, 1 Stempel → frei (alle 4)', WK_CH.every((c) => !wkUnlock(c, ST()).ok && wkUnlock(c, ST({ stamps: 1 })).ok));
+    ok('Freischaltung ODER: 2 Einladungen statt Stempel, 1 reicht nicht', wkUnlock(C('box'), ST({ inv: 2 })).ok && !wkUnlock(C('box'), ST({ inv: 1 })).ok);
     ok('Abzeichen Akademie-Absolvent nur nach bestandenem Quiz', !!WK_BADGES.aka && (() => { const o = S.wk.aka; S.wk.aka = 0; const a1 = wkBadges().includes('aka'); S.wk.aka = 1; const a2 = wkBadges().includes('aka'); S.wk.aka = o; return !a1 && a2; })());
     ok('3 Wege je Challenge: Stempel, Einkaufswert, 2 Einladungen', WK_CH.every((c) => c.un.length === 3 && c.un.map((p) => p[0][0]).join() === 'stamps,spend,inv' && c.un[2][0][1] === 2 && c.k));
-    ok('Freischaltung Betrag: Preis ist heiß ab 35 € Einkaufswert', !wkUnlock(C('preis'), ST({ spend: 3499 })).ok && wkUnlock(C('preis'), ST({ spend: 3500 })).ok);
+    ok('Freischaltung Betrag: ab 5 € Einkaufswert', !wkUnlock(C('chip'), ST({ spend: 499 })).ok && wkUnlock(C('chip'), ST({ spend: 500 })).ok);
     ok('Schaffbar: höchstens 8 Stempel, 50 € Einkauf, 5 € Einsatz', WK_CH.every((c) => c.un[0][0][1] <= 8 && c.un[1][0][1] <= 5000 && c.ein <= 500));
     S.wk.ch = {}; S.wk.bud = []; S.wk.led = S.wk.led.filter((e) => e.k !== 'try'); S.cust.find((c) => c.id === 'c-darius').stamps = 2;
-    ok('Preis: frei → Club-Preis, gesperrt → Direkt-Preis, Fünfkampf gesperrt → nicht anfragbar', (() => { const a = wkPrice(C('sniper'), ST({ stamps: 1 })), b = wkPrice(C('sniper'), ST()), f = wkPrice(C('fuenfkampf'), ST()); return a.now === 200 && a.kind === 'club' && b.now === 400 && b.kind === 'direkt' && b.ok && !f.ok; })());
-    ok('Anfrage nur wenn frei, nicht doppelt', wkRequest('sniper') && !wkRequest('sniper') && (() => { const c = C('fuenfkampf'), u0 = c.un; c.un = [[['stamps', 99]], [['spend', 999999]], [['inv', 99]]]; const r = !wkRequest('fuenfkampf'); c.un = u0; return r; })());
-    const r1 = wkRuhm(); wkResult('sniper', true, 5);
-    ok('Sieg: +20 Antreten, +100 Stufe 1, Rekord +150', wkRuhm() - r1 === 270 && S.wk.ch.sniper.st === 'won' && wkRecord(C('sniper')).me, wkRuhm() - r1);
-    ok('Ergebnis nicht doppelt eintragbar', !wkResult('sniper', true, 9).ok);
-    wkRequest('blind'); const r2 = wkRuhm(); wkResult('blind', false);
-    ok('Nicht geschafft: trotzdem +20 Punkte, erneut anfragbar', wkRuhm() - r2 === 20 && wkState(C('blind'), wkStats()) === 'lost' && wkRequest('blind'));
-    ok('Sieg → eigener Gewinn, Topf trägt Gewinnwert, Grundgebühr als Einnahme', S.kk.rw.some((v) => v.r === 'ch3' && /^Snack nach Wahl.*Kronkorken-Sniper/.test(v.title)) && wkBud().cost === C('sniper').w && S.wk.bud.some((x) => x.k === 'fee' && x.c === -C('sniper').ein && x.ref === 'sniper:1'));
-    ok('Gewinne: jede Challenge eigener Preis, steigt mit Stufe', new Set(WK_CH.map((c) => c.wt)).size === WK_CH.length && WK_CH.every((c) => WK_CH.every((d) => c.st >= d.st || c.w <= d.w)));
-    ok('Nicht geschafft: kein Nachzahlen, nur die Grundgebühr', wkBud().inc === C('sniper').ein + C('blind').ein && wkBud().losses === 1 && wkBud().fees === 2);
-    { const me0 = S.cust.find((c) => c.id === S.me), s0 = me0.stamps; S.wk.ch.sauer = { st: 'req', n: 1, t: 0, film: false }; wkResult('sauer', true, NaN, 'Test', { pz: 'st', film: true });
+    ok('Preis: freigeschaltet → 0 €, gesperrt → nicht anfragbar', (() => { const a = wkPrice(C('duell'), ST({ stamps: 1 })), b = wkPrice(C('duell'), ST()); return a.now === 0 && a.kind === 'club' && a.ok && !b.ok; })());
+    ok('Anfrage nur wenn frei, nicht doppelt', wkRequest('duell') && !wkRequest('duell') && (() => { const c = C('fisch'), u0 = c.un; c.un = [[['stamps', 99]], [['spend', 999999]], [['inv', 99]]]; const r = !wkRequest('fisch'); c.un = u0; return r; })());
+    const r1 = wkRuhm(); wkResult('duell', true, 5);
+    ok('Sieg: +20 Antreten, +100 Stufe 1, Rekord +150', wkRuhm() - r1 === 270 && S.wk.ch.duell.st === 'won' && wkRecord(C('duell')).me, wkRuhm() - r1);
+    ok('Ergebnis nicht doppelt eintragbar', !wkResult('duell', true, 9).ok);
+    wkRequest('box'); const r2 = wkRuhm(); wkResult('box', false);
+    ok('Nicht geschafft: trotzdem +20 Punkte, erneut anfragbar', wkRuhm() - r2 === 20 && wkState(C('box'), wkStats()) === 'lost' && wkRequest('box'));
+    ok('Sieg → eigener Gewinn, Topf trägt Gewinnwert, keine Gebühr kassiert', S.kk.rw.some((v) => v.r === 'ch3' && /^5-€-Gutschein.*Sauer oder normal/.test(v.title)) && wkBud().cost === C('duell').w && !S.wk.bud.some((x) => x.k === 'fee' && x.c));
+    ok('Gewinne: jede Challenge eigener Gutschein, 5–20 €', new Set(WK_CH.map((c) => c.wt)).size === WK_CH.length && WK_CH.every((c) => c.w >= 500 && c.w <= 2000 && /Gutschein/.test(c.wt)));
+    ok('Nicht geschafft: nichts zu zahlen', wkBud().inc === 0 && wkBud().losses === 1);
+    { const me0 = S.cust.find((c) => c.id === S.me), s0 = me0.stamps; S.wk.ch.chip = { st: 'req', n: 1, t: 0, film: false }; wkResult('chip', true, NaN, 'Test', { pz: 'st', film: true });
       ok('Fair-Deal: Sieg mit Stempel, Filmen ohne Einwilligung bringt nichts', me0.stamps === Math.min(S.settings.stampsReq, s0 + 1) && !S.wk.led.some((e) => e.k === 'film')); }
-    { S.wk.led = S.wk.led.filter((e) => e.k !== 'try'); S.wk.ch.bohnen = { st: 'req', n: 1, t: 0, film: true, vid: true, pay: 250, kind: 'club' }; const f0 = wkRuhm(), i0 = wkBud().inc; const r = wkResult('bohnen', false, NaN, 'Test', { film: true });
-      ok('Gefilmt mit Einwilligung: +25 Punkte und gratis (Gratis-Video)', wkRuhm() - f0 === WK_RUHM.try + WK_RUHM.film && r.paid === 0 && wkBud().inc === i0 && wkBud().vids === 1); }
-    { S.wk.ch.bohnen = { st: 'req', n: 2, t: 0, film: true, vid: true, pay: 250, kind: 'club' }; const r = wkResult('bohnen', false, NaN, 'Test', { film: false });
-      ok('Video erlaubt, aber nicht gefilmt: normale Grundgebühr', r.paid === 250); }
-    ok('Gratis-Video: höchstens 1 pro Woche', wkVidLeft() === 0 && (() => { delete S.wk.ch.dosenturm; S.cust.find((c) => c.id === S.me).stamps = Math.max(5, S.cust.find((c) => c.id === S.me).stamps); const okR = wkRequest('dosenturm', true), v = S.wk.ch.dosenturm && S.wk.ch.dosenturm.vid; delete S.wk.ch.dosenturm; return okR && v === false; })());
-    ok('Antreten-Punkte höchstens 3× pro Woche', (() => { S.wk.led = S.wk.led.filter((e) => e.k !== 'try'); ['a', 'b', 'c', 'd'].forEach((x) => wkAdd(WK_RUHM.try, 'T', 'try', 'cap' + x)); S.wk.ch.gedaechtnis = { st: 'req', n: 1, t: 0, pay: 250 }; const p0 = wkRuhm(); wkResult('gedaechtnis', false, NaN, 'Test'); return wkRuhm() === p0; })());
-    { const b0 = S.settings.chBudget, bu = S.wk.bud; S.settings.chBudget = 0; S.wk.bud = []; delete S.wk.ch.blind;
-      ok('Topf leer: Antreten geht trotzdem', wkFree() === 0 && wkRequest('blind')); delete S.wk.ch.blind;
-      ok('Topf zu knapp für Gutschein: Sieg wird Stempel, Grundgebühr füllt den Topf', (() => { const ok1 = wkRequest('blind'); const r = wkResult('blind', true, NaN, 'Test', { pz: 'gs' }); return ok1 && r.pz === 'st' && wkBud().inc === r.paid; })());
+    { S.wk.led = S.wk.led.filter((e) => e.k !== 'try'); S.wk.ch.fisch = { st: 'req', n: 1, t: 0, film: true, vid: true, pay: 250, kind: 'club' }; const f0 = wkRuhm(), i0 = wkBud().inc; const r = wkResult('fisch', false, NaN, 'Test', { film: true });
+      ok('Gefilmt mit Einwilligung: +25 Punkte und gratis (alte Anfrage mit Gratis-Video)', wkRuhm() - f0 === WK_RUHM.try + WK_RUHM.film && r.paid === 0 && wkBud().inc === i0 && wkBud().vids === 1); }
+    { S.wk.ch.fisch = { st: 'req', n: 2, t: 0, film: true, vid: true, pay: 250, kind: 'club' }; const r = wkResult('fisch', false, NaN, 'Test', { film: false });
+      ok('Alte Anfrage: Video erlaubt, aber nicht gefilmt → gespeicherter Preis', r.paid === 250); }
+    ok('Gratis-Teilnahme: Video bringt Punkte, verbraucht aber kein Gratis-Video', (() => { delete S.wk.ch.fisch; S.cust.find((c) => c.id === S.me).stamps = Math.max(5, S.cust.find((c) => c.id === S.me).stamps); const okR = wkRequest('fisch', true), r = S.wk.ch.fisch; delete S.wk.ch.fisch; return okR && r.vid === false && r.film === true && r.pay === 0; })());
+    ok('Antreten-Punkte höchstens 3× pro Woche', (() => { S.wk.led = S.wk.led.filter((e) => e.k !== 'try'); ['a', 'b', 'c', 'd'].forEach((x) => wkAdd(WK_RUHM.try, 'T', 'try', 'cap' + x)); S.wk.ch.fisch = { st: 'req', n: 3, t: 0, pay: 0 }; const p0 = wkRuhm(); wkResult('fisch', false, NaN, 'Test'); return wkRuhm() === p0; })());
+    { const b0 = S.settings.chBudget, bu = S.wk.bud; S.settings.chBudget = 0; S.wk.bud = []; delete S.wk.ch.box;
+      ok('Topf leer: Antreten geht trotzdem', wkFree() === 0 && wkRequest('box')); delete S.wk.ch.box;
+      ok('Topf zu knapp für Gutschein: Sieg wird Stempel', (() => { const ok1 = wkRequest('box'); const r = wkResult('box', true, NaN, 'Test', { pz: 'gs' }); return ok1 && r.pz === 'st' && r.paid === 0; })());
       S.settings.chBudget = b0; S.wk.bud = bu.concat(S.wk.bud); }
-    S.wk.ch = { sniper: S.wk.ch.sniper, blind: { st: 'lost', n: 1, t: 0 } };
-    ok('Turnier: Runde 1 erst ab 3 Siegen aus Stufe 1–3', !wkTurnier()[0].ok && (['blind', 'sauer'].forEach((id) => { S.wk.ch[id] = { st: 'won', n: 1, t: 0 }; }), wkTurnier()[0].ok));
+    S.wk.ch = { duell: S.wk.ch.duell, box: { st: 'lost', n: 1, t: 0 } };
+    ok('Turnier: Runde 1 erst ab 3 Siegen aus Stufe 1–3', !wkTurnier()[0].ok && (['box', 'chip'].forEach((id) => { S.wk.ch[id] = { st: 'won', n: 1, t: 0 }; }), wkTurnier()[0].ok));
+    ok('Abzeichen: Probemonat-Champion erst mit allen 4 Siegen', !wkBadges().includes('gold') && (S.wk.ch.fisch = { st: 'won', n: 1, t: 0 }, wkBadges().includes('gold') && wkBadges().includes('helm') && wkBadges().includes('flamme')));
     S.kk.opt = false; ok('Wand: ohne Zustimmung nicht in der Bestenliste', !wkBoard().some((r) => r.me));
     S.kk.opt = true; S.kk.nick = 'Test'; ok('Wand: mit Spitznamen sichtbar, sortiert', (() => { const b = wkBoard(); return b.some((r) => r.me && r.n === 'Test') && b.every((r, i) => !i || b[i - 1].p >= r.p); })());
     const iv = wkRuhm(); [1, 2, 3, 4, 5, 6].forEach((i) => wkInvite('Freund ' + i));
