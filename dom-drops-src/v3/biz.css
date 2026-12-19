@@ -919,3 +919,10 @@ html.biz-on #app { content-visibility: hidden; }
 .tk-dtps .bbtn { flex: 1 1 150px; width: auto; min-height: 40px; font-size: .82rem; }
 .tk-dtpz { padding: 3px 8px; border-radius: 8px; font-size: .78rem; background: rgba(0, 0, 0, .05); }
 .tk-dtpz.on { font-weight: 800; background: rgba(46, 160, 90, .18); }
+
+/* §68 Drehtag-Freitag an der Theke */
+.tk-dt.past { opacity: .75; }
+.tk-dtsk { display: inline-flex; margin-left: 4px; padding: 1px 6px; border-radius: 99px; font-style: normal; font-size: .7rem; font-weight: 900; color: var(--ink); background: var(--yellow); }
+.tk-dtr { grid-template-columns: minmax(0, 1fr) auto; }
+.tk-dtr .tk-dtst { grid-column: 1 / -1; }
+@media (min-width: 700px) { .tk-dtr { grid-template-columns: minmax(0, 1fr) auto auto; } .tk-dtr .tk-dtst { grid-column: auto; max-width: 260px; } }

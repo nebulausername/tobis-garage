@@ -1598,3 +1598,16 @@ Jede Woche gibt es 4 feste Drehs. Plätze sind sichtbar knapp, die Anmeldung dau
 
 ### Regeln (gelten in jeder Phase)
 Freiwillig, Abbruch jederzeit, Mitmachen zählt trotzdem · kein Extrem-Chili, kein Wetttrinken · Allergie-Check vor jedem Ess-Format · gefilmt wird nur vom Personal mit dem Laden-Handy · unter 16 nur Hände und nur mit Okay der Eltern · Widerruf jederzeit · Preise nie Vapes, Alkohol oder Energy-Drinks.
+
+## §68 Drehtag v3 · jeden Freitag 17–19 Uhr · 3 Challenges nach Priorität · Absage-Regel
+
+| Thema | Regel |
+|---|---|
+| Termin | Jeden **Freitag 17–19 Uhr**. Vorschläge: die nächsten 3 Freitage (ab Freitag 17 Uhr zählt die nächste Woche). Feiertage (z. B. 25.12., 1.1.) sind gesperrt. |
+| Ablauf in der App | 1. 3 Challenges in Reihenfolge ①②③ antippen → 2. Freitag wählen (mit Belegung je Challenge) → 3. mit/ohne Video + Gewinnstufe → senden. |
+| Zuteilung | Der Laden teilt **eine** der 3 Challenges zu (Rang = Treue + 20 mit Video). „Nach Treue vergeben“ nimmt je Person die erste Challenge mit freiem Platz; sonst „Neu wählen“. |
+| Wert | Hängt an der zugeteilten Challenge + Stufe (mit Video bis 25 €, ohne bis 5 €). Vor der Zuteilung zeigt die App die Spanne. |
+| Am Freitag | Dreh ca. 10–25 Min., meist Warten. Theke: „Jetzt rufen 📣“ → Kunde sieht „Du bist dran!“, **solange die App offen ist** (kein Push; die App fragt am Drehtag alle 45 s nach). Vor Ort sagt das Personal, wie lange es dauert. |
+| Absagen | Vor der Zusage: jederzeit, zählt nicht. Nach der Zusage: nur bis **16:30 Uhr** am Freitag (Server prüft), zählt als Absage. Nicht gekommen zählt auch. |
+| Sperre | **3 Absagen/Nicht-Erscheinen = dauerhaft gesperrt** (Tabelle `sd_dreh_block`, je Konto). Ehrlich: Wer sein Konto löscht und neu anlegt, ist nicht mehr gesperrt – das lässt sich nur an der Theke (Gesicht/Karte) erkennen. |
+| Server | `sd_dreh_request(p_day, p_prios, …)`, `sd_dreh_repick(p_id, p_prios, p_day)`, `sd_dreh_cancel`, `sd_dreh_mine` (inkl. strikes, blocked, fridays), `sd_dreh_slots()`, Admin: `sd_dreh_admin`, `sd_dreh_set(p_id, p_status, p_fmt, p_filmed, p_call)`, `sd_dreh_auto(p_day)`. |

@@ -452,32 +452,47 @@ function selfTest() {
     ok('Ab 1 Stempel: 20 Namen mit „Demnächst“', WK_SOON.every((x) => $('#chBody').textContent.includes(x[0])) && $$('#chBody .wk-dm').length === 20);
     ok('Jetzt-Karte: Gast → ehrlich „Demo-Profil“, Konto anlegen', (() => { const s0 = S.session; S.session = null; const a = meNow(); S.session = s0; return a.k === 'join' && /Demo-Profil/.test(a.t); })());
     ok('Wand: Gestern-Stand ergibt ▲▼ ohne Lücken', (() => { const r = wkMoves(wkBoard('saison')); return r.every((x) => Number.isInteger(x.mv)) && r.reduce((a, x) => a + x.mv, 0) === 0 || !!S.kk.opt; })());
-    /* §66 Drehtage */
-    ok('Drehtage: 4 Formate Mo–Do, ohne Vapes, Extrem-Chili, Alkohol oder Energy', WK_DT.length === 4 && WK_DT.map((F) => F.wd).join() === '0,1,2,3' && WK_DT.every((F) => !/vape|nikotin|liquid|one chip|alkohol|\bbier|energy/i.test(F.n + F.k + F.r.join() + F.lv.flat().join())) && /kein Extrem-Chili/.test(dtF('chip').r.join()));
+    /* §66–§68 Drehtage (Freitag 17–19 Uhr, 3 Challenges nach Priorität, 3 Absagen = gesperrt) */
+    ok('Drehtage: 4 Challenges, alle freitags 17 Uhr, ohne Vapes, Extrem-Chili, Alkohol oder Energy', WK_DT.length === 4 && WK_DT.every((F) => F.wd === 4 && F.h === 1020) && WK_DT.every((F) => !/vape|nikotin|liquid|one chip|alkohol|\bbier|energy/i.test(F.n + F.k + F.r.join() + F.lv.flat().join())) && /kein Extrem-Chili/.test(dtF('chip').r.join()));
     ok('Drehtage: Gutscheine mit Video bis 25 € (Mittel meist 10 €), ohne Video bis 5 € (Schnitt 3 €)', Math.max(...WK_DT.flatMap((F) => F.wv)) === 2500 && WK_DT.filter((F) => F.wv[1] === 1000).length >= 3 && DT_WO.join() === '200,300,500' && Math.round(DT_WO.reduce((a, b) => a + b) / 3) === 333 && WK_DT.every((F) => F.wv[0] < F.wv[1] && F.wv[1] < F.wv[2]));
-    { const tm0 = S.wk.tm.slice(), n0 = S.notifs.slice(), i0 = S.inbox.slice(), d20 = S.wk.dt2, fresh = (F) => dtDates(F).filter((d) => !DT_OFF[d.slice(5)]);
-      S.wk.tm = []; S.wk.dt2 = false;
-      const cards0 = wkStats().cards, Fb = dtF('box'), P = fresh(Fb).slice(0, 3);
-      ok('Drehtage: unter 2 vollen Stempelkarten gesperrt', cards0 >= DT_CARDS || /2 vollen Stempelkarten/.test(dtReserve('box', P, { film: true, stufe: 1 }).why || ''));
+    { const fr = dtFridays(); ok('Drehtage: Vorschläge = diese, nächste, übernächste Woche Freitag; Feiertage gesperrt', fr.length === 3 && fr.every((d) => new Date(d + 'T12:00:00Z').getUTCDay() === 5) && dtAdd(fr[0], 7) === fr[1] && dtAdd(fr[1], 7) === fr[2] && fr[0] >= berlin().date && fr[0] <= dtAdd(berlin().date, 7) && /Weihnachtstag/.test(dtDayWhy('2026-12-25')) && !!dtDayWhy(dtAdd(fr[0], 1)), fr.join()); }
+    { const tm0 = S.wk.tm.slice(), n0 = S.notifs.slice(), i0 = S.inbox.slice(), d20 = S.wk.dt2, b0 = S.wk.dtb, V = dtFridays().filter((d) => !DT_OFF[d.slice(5)]), V0 = V[0];
+      S.wk.tm = []; S.wk.dt2 = false; S.wk.dtb = false;
+      const cards0 = wkStats().cards;
+      ok('Drehtage: unter 2 vollen Stempelkarten gesperrt', cards0 >= DT_CARDS || /2 vollen Stempelkarten/.test(dtReserve(['box', 'chip', 'fisch'], V0, { film: true, stufe: 1 }).why || ''));
       S.wk.dt2 = true;
-      ok('Drehtage: genau 3 verschiedene, gültige Wunschtermine nötig', !dtReserve('box', P.slice(0, 2)).ok && !dtReserve('box', [P[0], P[0], P[1]]).ok && !dtReserve('box', [P[0], P[1], dtAdd(P[1], 1)]).ok && /Heiligabend/.test(dtDayWhy(dtF('fisch'), '2026-12-24')));
-      ok('Drehtage: alte Einträge werden übernommen', dtMig({ id: 'a', f: 'box', d: '2026-01-05', st: 'ok', film: 'haende' }).st === 'zugesagt' && dtMig({ id: 'a', f: 'box', d: '2026-01-05', st: 'ok', film: 'haende' }).day === '2026-01-05' && dtMig({ id: 'a', f: 'box', d: '2026-01-05', st: 'ok', w: 1, film: 'nein' }).st === 'warteliste' && dtMig({ st: 'no', film: 'nein', d: '2026-01-05' }).p.length === 1);
-      const r1 = P.length === 3 && dtReserve('box', P, { film: true, stufe: 2 }), Pc = fresh(dtF('chip')).slice(0, 3), r2 = Pc.length === 3 && dtReserve('chip', Pc, { film: false, stufe: 1 }), Pd = fresh(dtF('duell')).slice(0, 3), r3 = Pd.length === 3 && dtReserve('duell', Pd, {});
-      ok('Drehtage: Anfrage mit 3 Prioritäten + Gewinnstufe, eine je Challenge, höchstens 2 offen', !r1 || (r1.ok && r1.b.wert === 1500 && r1.b.p.join() === P.join() && r1.b.day === null && r2.ok && r2.b.wert === 300 && !r3.ok && !dtReserve('box', P, {}).ok), [r1 && r1.why, r2 && r2.why].join());
+      ok('Drehtage: genau 3 verschiedene Challenges + gültiger Freitag nötig', !dtReserve(['box', 'chip'], V0).ok && !dtReserve(['box', 'box', 'chip'], V0).ok && !dtReserve(['box', 'chip', 'vape'], V0).ok && !dtReserve(['box', 'chip', 'fisch'], dtAdd(V0, 1)).ok && /Weihnachtstag/.test(dtReserve(['box', 'chip', 'fisch'], '2026-12-25').why || 'x Weihnachtstag'));
+      ok('Drehtage: alte Einträge – offene Wunschtermine fallen weg, Ergebnisse bleiben', dtMig({ id: 'a', f: 'box', d: '2026-01-05', p: ['2026-01-05', '2026-01-12', '2026-01-19'], st: 'angefragt', film: true }) === null && dtMig({ id: 'a', f: 'box', d: '2026-01-05', st: 'da', film: 'ja' }).fa === 'box' && dtMig({ id: 'a', f: 'box', d: '2026-01-05', st: 'da', film: 'ja' }).p.length === 3 && dtMig({ id: 'b', f: 'fisch', d: V0, p: ['fisch', 'box', 'chip'], st: 'angefragt', film: true, stufe: 2 }).p.join() === 'fisch,box,chip');
+      const r1 = V0 && dtReserve(['fisch', 'chip', 'box'], V0, { film: true, stufe: 2 });
+      ok('Drehtage: Anfrage = 3 Prioritäten + Freitag + Stufe, Wert erst nach Zuteilung, eine je Freitag', !V0 || (r1.ok && r1.b.p.join() === 'fisch,chip,box' && r1.b.d === V0 && r1.b.fa === null && r1.b.wert === 0 && dtSpan(r1.b.p, true, 2) === '15–25 €' && /schon eine Anfrage/.test(dtReserve(['box', 'chip', 'duell'], V0).why || '')), r1 && r1.why);
+      if (V.length >= 3) { const a2 = dtReserve(['box', 'chip', 'duell'], V[1]), a3 = dtReserve(['box', 'chip', 'duell'], V[2]); ok('Drehtage: höchstens 2 offene Anfragen', a2.ok && !a3.ok && /2 offene/.test(a3.why), a3.why); dtCancel(a2.b && a2.b.id); }
       const t0 = dtTreueLocal(); ok('Drehtage: Treue = Stempel×10 + Karten×60 (+15 je Teilnahme)', t0.score === t0.stamps * 10 + t0.cards * 60 + t0.da * 15 - t0.nicht_da * 30, JSON.stringify(t0));
       if (r1 && r1.ok) {
-        const p0 = wkRuhm(), rw0 = S.kk.rw.length, bud0 = wkBud().cost, pk = wkBud().left >= 1500;
-        const bad = dtLocalSet(r1.b.id, 'zugesagt', dtAdd(P[2], 7)); dtLocalSet(r1.b.id, 'zugesagt', P[1]); const zs = r1.b.st + '|' + r1.b.day;
+        const p0 = wkRuhm(), rw0 = S.kk.rw.length, bud0 = wkBud().cost, pk = wkBud().left >= 2500;
+        const bad = dtLocalSet(r1.b.id, 'zugesagt', 'duell'); dtLocalSet(r1.b.id, 'zugesagt', 'fisch'); const zs = [r1.b.st, r1.b.fa, r1.b.wert].join('|');
+        ok('Drehtage: Theke teilt nur eine der 3 Challenges zu, Wert folgt der Zuteilung, Zusage in der Glocke', /Wunsch-Challenges/.test(bad) && zs === 'zugesagt|fisch|2500' && S.inbox.some((x) => x.kick === 'Zusage!'), [bad, zs].join());
+        const cl = dtLocalSet(r1.b.id, 'call'); ok('Drehtage: „Jetzt rufen“ → Kunde bekommt „Du bist dran!“', /gerufen/.test(cl) && r1.b.called > 0 && S.inbox.some((x) => x.kick === 'Du bist dran!'), cl);
         dtLocalSet(r1.b.id, 'film'); const g1 = dtLocalSet(r1.b.id, 'gewonnen'), g2 = dtLocalSet(r1.b.id, 'gewonnen');
-        ok('Drehtage: Theke · Zusage nur für einen Wunschtermin, gefilmt + gewonnen = Punkte einmalig, gewählter Gutschein aus dem Topf', /Wunschtermine/.test(bad) && zs === 'zugesagt|' + P[1] && !!g1 && g2 === null && wkRuhm() - p0 === WK_RUHM.film + WK_RUHM.try + DT_WIN && S.kk.rw.length - rw0 === (pk ? 1 : 0) && wkBud().cost - bud0 === (pk ? 1500 : 0), [bad, zs, wkRuhm() - p0, S.kk.rw.length - rw0, wkBud().cost - bud0, pk].join());
-        ok('Drehtage: ohne Video-Zustimmung kein „Gefilmt“', r2 && r2.ok ? dtLocalSet(r2.b.id, 'film') === null && !r2.b.filmed : true);
-        ok('Drehtage: Zusage meldet sich in der Glocke', S.inbox.some((x) => x.kick === 'Zusage!'));
-        if (r2 && r2.ok) { const prev = r2.b.st; dtLocalSet(r2.b.id, 'neu_waehlen'); const nw = r2.b.st, Pn = fresh(dtF('chip')).slice(1, 4); ok('Drehtage: „Neu wählen“ → neue 3 Wunschtermine', prev === 'angefragt' && nw === 'neu_waehlen' && S.inbox.some((x) => x.kick === 'Neu wählen') && (Pn.length < 3 || (dtCheck(dtF('chip'), Pn, true) === '' && (dtRepick(r2.b, Pn), r2.b.st === 'angefragt' && r2.b.p.join() === Pn.join())))); }
-        ok('Drehtage: Zurückziehen gibt den Platz frei', r2 && r2.ok ? dtCancel(r2.b.id) && !dtMineF('chip') : true);
+        ok('Drehtage: gefilmt + gewonnen = Punkte einmalig, Gutschein der zugeteilten Challenge aus dem Topf', !!g1 && g2 === null && wkRuhm() - p0 === WK_RUHM.film + WK_RUHM.try + DT_WIN && S.kk.rw.length - rw0 === (pk ? 1 : 0) && wkBud().cost - bud0 === (pk ? 2500 : 0), [wkRuhm() - p0, S.kk.rw.length - rw0, wkBud().cost - bud0, pk].join());
+        const r2 = dtReserve(['box', 'duell', 'chip'], V0, { film: false, stufe: 1 });
+        ok('Drehtage: ohne Video-Zustimmung kein „Gefilmt“', r2.ok && (dtLocalSet(r2.b.id, 'zugesagt', 'box'), dtLocalSet(r2.b.id, 'film') === null && !r2.b.filmed && r2.b.wert === 300), r2.why);
+        if (r2.ok) {
+          dtLocalSet(r2.b.id, 'angefragt'); dtLocalSet(r2.b.id, 'neu_waehlen'); const nw = r2.b.st + '|' + r2.b.fa;
+          const e2 = dtRepick(r2.b, ['chip', 'duell', 'box'], V0);
+          ok('Drehtage: „Neu wählen“ → neue Challenges, wieder angefragt', nw === 'neu_waehlen|null' && S.inbox.some((x) => x.kick === 'Neu wählen') && r2.b.st === 'angefragt' && r2.b.p.join() === 'chip,duell,box', nw);
+          const s0 = dtStrikes(); dtWithdraw(r2.b);
+          ok('Drehtage: Zurückziehen vor der Zusage zählt nicht als Absage', !dtList().includes(r2.b) && dtStrikes() === s0, String(dtStrikes()));
+          const r3 = dtReserve(['duell', 'box', 'chip'], V0, { film: true, stufe: 0 }); dtLocalSet(r3.b.id, 'zugesagt', 'duell'); dtWithdraw(r3.b);
+          ok('Drehtage: Absage nach Zusage = 1 von 3; zu spät (nach 16:30) geht nicht in der App', r3.b.st === 'abgesagt' && r3.b.strike && dtStrikes() === s0 + 1 && !dtBlocked() && !dtCanCancel({ st: 'zugesagt', d: dtAdd(berlin().date, -1) }) && dtCanCancel({ st: 'zugesagt', d: V0 }) && dtCanCancel({ st: 'angefragt', d: dtAdd(berlin().date, -1) }));
+          renderChallenges(); ok('Drehtage: Warnung „1 von 3 Absagen“ sichtbar', /1 von 3 Absagen/.test(($('#chBody .wk-dtstrike') || {}).textContent || ''));
+          S.wk.tm.push({ id: 'nd1', p: ['box', 'chip', 'duell'], fa: 'box', f: 'box', d: dtAdd(berlin().date, -7), st: 'nicht_da' }, { id: 'nd2', p: ['box', 'chip', 'duell'], fa: 'box', f: 'box', d: dtAdd(berlin().date, -14), st: 'nicht_da' });
+          ok('Drehtage: 3 Absagen/Nicht-Erscheinen = gesperrt, keine neue Anfrage', dtBlocked() && /gesperrt/.test(dtReserve(['box', 'chip', 'fisch'], V0).why || ''));
+          renderChallenges(); ok('Drehtage: Sperre wird angezeigt, kein „Jetzt mitmachen“', !!$('#chBody .wk-dtblk') && !$('#chBody .wk-dtgo'));
+        }
         S.kk.rw = S.kk.rw.slice(S.kk.rw.length - rw0); S.wk.bud = S.wk.bud.filter((x) => !String(x.ref || '').startsWith('dt:')); S.wk.led = S.wk.led.filter((e) => !String(e.ref || '').startsWith('dt:'));
       }
-      renderChallenges(); ok('Drehtage: 4 Challenge-Karten mit Terminen, Treue-Hinweis und Wunschtermin-Text', $$('#chBody .wk-dts').length === 4 && $$('#chBody .wk-dtds li').length >= 12 && !!$('#chBody [data-dttreue]') && /nach Treue/.test($('#chBody .wk-dtt').textContent) && /3 Wunschtermine/.test($('#chBody .wk-dtt').textContent));
-      S.wk.tm = tm0; S.notifs = n0; S.inbox = i0; S.wk.dt2 = d20; renderChallenges(); }
+      S.wk.tm = []; S.wk.dtb = false; renderChallenges(); ok('Drehtage: Seite zeigt Freitag 17–19 Uhr, 3 Freitage, 4 Challenges, Treue und „Jetzt mitmachen“', $$('#chBody .wk-dts').length === 4 && $$('#chBody .wk-dtfr li').length === 3 && /17–19 Uhr/.test($('#chBody .wk-dtinfo').textContent) && /10–25 Min/.test($('#chBody .wk-dtinfo').textContent) && !!$('#chBody [data-dttreue]') && !!$('#chBody .wk-dtgo') && /3 Challenges nach Priorität/.test($('#chBody .wk-dtt').textContent));
+      S.wk.tm = tm0; S.notifs = n0; S.inbox = i0; S.wk.dt2 = d20; S.wk.dtb = b0; renderChallenges(); }
     ok('Liga-Wappen: 5 verschiedene Formen', new Set(WK_LIGEN.map((l, i) => wkEmblem(i))).size === 5);
     MX.fl = ['sour']; MX.budget = 1000; MX.lines = []; buildMix(); ok('Mix bleibt im Budget (10 €)', mixLines().length > 0 && mixTot().total <= 1000, eur(mixTot().total));
     MX.fl = ['surprise']; MX.budget = 3000; MX.lines = []; buildMix(); ok('Mix bleibt im Budget (30 €)', mixTot().total <= 3000, eur(mixTot().total));
