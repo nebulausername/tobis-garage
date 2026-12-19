@@ -195,7 +195,7 @@ html:is(.rm, .q-rm) .hs-ring .on { animation: none; }
 .home-cta { display: grid; grid-template-columns: 1.5fr 1fr; gap: 10px; align-items: center; }
 .home-cta .btn { white-space: normal; line-height: 1.15; text-align: center; padding-inline: .9rem; }
 .home-cta .btn-p { min-height: 62px; font-size: var(--fs-18); box-shadow: 0 14px 26px -14px rgba(217, 30, 58, .7); }
-.home-cta .btn-g { min-height: 58px; border: 2px solid var(--ink); }
+.home-cta .btn-g { min-height: 58px; border: 2px solid var(--ink); background: color-mix(in srgb, var(--cream) 94%, transparent); }
 .home-cta .btn-p.sec { --bg: var(--white); --fg: var(--cherry-d); box-shadow: 0 3px 0 var(--ink); } /* W6: zweitrangig, wenn ein anderes Element Hauptlicht ist */
 .home-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; margin-top: 6px; }
 @keyframes nudge { 50% { transform: translateX(6px); } }
@@ -268,7 +268,6 @@ html:is(.rm, .q-rm) .cat i, html:is(.rm, .q-rm) .cat i svg { animation: none !im
 .pc-price { display: grid; line-height: 1.1; min-width: 0; }
 .pc-price b { font-size: 1.06rem; font-variant-numeric: tabular-nums; }
 .pc-price small { font-size: .68rem; color: var(--muted); font-weight: 600; white-space: nowrap; }
-.pc.inbag .pc-price { opacity: 0; width: 0; overflow: hidden; }
 .pm { flex: none; display: flex; justify-content: flex-end; align-items: center; width: 44px; height: 44px; border-radius: 22px; background: var(--ink); color: var(--cream); overflow: hidden; transition: width var(--d-card) var(--ease-x), background-color var(--d-btn) var(--ease); }
 .pm button { flex: none; width: 40px; height: 44px; display: grid; place-items: center; }
 .pm button svg { width: 19px; height: 19px; transition: transform var(--d-btn) var(--ease); }
@@ -2473,7 +2472,9 @@ html.rm :is(.rwt-g, .rwt-v .voucher::after, .rwt-v.land, .rwt-v.land .rwt-g, .vi
 .faq-sup small { display: block; margin-top: 8px; font-size: .76rem; opacity: .75; }
 @media (prefers-reduced-motion: reduce) { .faq-q summary svg { transition: none; } }
 .me-iball { white-space: nowrap; flex: none; }
-.me-ibh h2 { min-width: 0; }
+.me-ibh h2 { min-width: 0; flex: 1 1 auto; font-size: clamp(1.2rem, 5.8vw, 1.5rem); }
+.me-iball { display: inline-flex; align-items: center; gap: 2px; padding: 0 10px 0 16px; }
+.me-iball svg { width: 18px; height: 18px; }
 .me-sup h2 { letter-spacing: 0; }
 .faq-top { box-shadow: 0 -24px 0 var(--cream); }
 /* Kontakt-Dialog */
@@ -3402,7 +3403,7 @@ html.rm :is(.faq-tp, .faq-q[open] .faq-a, .faq-q.hl) { animation: none; }
 .wk-am .md { margin-bottom: 2px; }
 .wk-am.on .md { animation: mdIn 800ms var(--ease-x) calc(var(--i, 0) * 70ms) both; }
 .wk-am.fresh .md { animation: mdFresh 900ms var(--ease-x) 2; }
-.wk-am b { max-width: 100%; font-size: .72rem; line-height: 1.2; overflow-wrap: anywhere; }
+.wk-am b { max-width: 100%; font-size: clamp(.64rem, 2.9vw, .72rem); line-height: 1.2; hyphens: auto; overflow-wrap: break-word; }
 .wk-am small { font-size: .6rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; opacity: .55; }
 .wk-am.on small.r-e { color: rgba(196, 170, 255, 1); opacity: 1; } .wk-am.on small.r-l { color: var(--yellow); opacity: 1; }
 .wk-am:not(.on) b { opacity: .6; }
@@ -3500,7 +3501,7 @@ html:is(.rm, .q-rm) .ld *, html:is(.rm, .q-rm) .ld { animation: none !important;
 /* ==========================================================================
    Route · „Dein Weg zum Laden“ (v3/js/04f-route.js)
    ========================================================================== */
-.rt { gap: 12px; padding: 18px 16px 14px; }
+.rt { gap: 12px; padding: 18px 16px 14px; grid-template-columns: minmax(0, 1fr); }
 .rt-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .rt-head .eb { display: inline-flex; align-items: center; gap: 6px; color: var(--acc); }
 .rt-head .eb svg { width: 16px; height: 16px; }
@@ -3515,14 +3516,16 @@ html:is(.rm, .q-rm) .ld *, html:is(.rm, .q-rm) .ld { animation: none !important;
 .rt-adr { display: grid; gap: 2px; }
 .rt-adr b { font-size: 1.05rem; }
 .rt-adr small { font-size: .8rem; color: var(--muted); }
-.rt-modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.rt-modes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .rt-m { display: grid; justify-items: center; gap: 3px; min-height: 56px; padding: 7px 2px; border-radius: 14px; border: 1.5px solid var(--line-2); background: var(--white); font-size: .7rem; font-weight: 800; transition: background-color var(--d-btn) var(--ease), color var(--d-btn) var(--ease), border-color var(--d-btn) var(--ease), scale var(--d-press) var(--ease); }
 .rt-m svg { width: 22px; height: 22px; }
 .rt-m[aria-checked="true"] { background: var(--ink); color: var(--cream); border-color: var(--ink); }
 .rt-m:active { scale: .94; }
 .rt-go { gap: 8px; }
 .rt-go svg { width: 20px; height: 20px; }
-.rt-sub { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: .84rem; }
+.rt-sub { display: flex; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; font-size: .84rem; }
+.rt-m { min-width: 0; text-align: center; line-height: 1.15; }
+@media (max-width: 400px) { .rt-m { font-size: .66rem; } .rt-sub { justify-content: center; } }
 .rt-fine { margin: 0; font-size: .7rem; color: var(--muted); line-height: 1.4; }
 /* Karte: Route zeichnet sich, Ameisenstraße läuft, „Du“ pulsiert, Fahrzeug fährt, Pin hüpft bei Ankunft */
 .rt-rev { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.4s cubic-bezier(.65, 0, .35, 1); }
@@ -3566,3 +3569,24 @@ html:is(.rm, .q-rm) .rt-shop { opacity: 1; animation: none; }
 .nav-it[aria-current="page"] svg[data-ic="flame"] > path:last-child { fill: var(--yellow); fill-opacity: .9; }
 /* Kopfleisten-Icons: Füllung beim Antippen kurz kräftig */
 .hb:active svg[data-ic] .ic-d, .bagbtn:active svg[data-ic] .ic-d { fill-opacity: .5; }
+/* Schmale Geräte: Inbox-Knöpfe und Kennzahl-Chips dürfen nicht an den Rand stoßen. */
+.ib-wa .btn { padding-inline: 8px; white-space: nowrap; font-size: clamp(.8rem, 4vw, .95rem); }
+@media (max-width: 340px) { .me-chip { gap: 0 5px; padding: 8px 7px; } .me-chip .ic-cur { width: 18px !important; height: 18px !important; } .me-chip { grid-template-columns: 18px minmax(0, 1fr); } }
+
+/* Hilfe-Karte: zwei Knöpfe untereinander, wenn nebeneinander kein Platz ist */
+@media (max-width: 400px) { .me-supa { grid-template-columns: 1fr; } }
+/* Preiszeile der Produktkarte: lange Hinweise rutschen in die nächste Zeile statt aus der Karte */
+.pc-buy { flex-wrap: wrap; row-gap: 4px; }
+/* Wand-Arena: Inhalt darf die Karte nie breiter machen als den Bildschirm */
+.wk-arena { grid-template-columns: minmax(0, 1fr); }
+.wk-arena > * { min-width: 0; }
+/* Challenge-Filter auf sehr schmalen Handys: Zahl unter dem Wort statt daneben */
+@media (max-width: 380px) {
+  .wk-fil button { flex-direction: column; gap: 1px; min-height: 46px; font-size: .7rem; line-height: 1.1; }
+  .wk-fil button b { min-width: 0; padding: 0 6px; font-size: .64rem; }
+}
+.wk-how-b .btn { min-width: 0; max-width: 100%; white-space: normal; }
+/* Schmale Handys: Grid-Spalten dürfen schrumpfen (sonst drückt der breiteste Knopf die Karte auf) */
+.xm-tx, .wk-join { grid-template-columns: minmax(0, 1fr); }
+.wk-join > * { min-width: 0; }
+.vit-b small { hyphens: auto; overflow-wrap: break-word; max-width: 100%; }

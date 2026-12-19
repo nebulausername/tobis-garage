@@ -228,7 +228,7 @@ function syncCards() {
 function resetFilters() { Object.assign(F, { cat: 'all', q: '', max: 0, country: '', inStock: false, sort: 'feat' }); $('#fSort').value = 'feat'; renderCats(); renderGrid(true); }
 function renderFilter() {
   const countries = Array.from(new Set(shopLive().map((p) => p.country))).sort((a, b) => a.localeCompare(b, 'de'));
-  const mx = Math.max(...shopLive().map((p) => p.priceInCents)), cur = F.max || mx;
+  const mx = Math.ceil(Math.max(...shopLive().map((p) => p.priceInCents)) / 10) * 10, cur = F.max || mx;
   $('#filtBody').innerHTML = `<div class="fgrid">
     <div class="co-sec" style="margin:0"><h3>Herkunft</h3><div class="seg" data-noswipe><button type="button" data-fc="" aria-pressed="${!F.country}">Alle Länder</button>${countries.map((c) => `<button type="button" data-fc="${esc(c)}" aria-pressed="${F.country === c}">${esc(c)}</button>`).join('')}</div></div>
     <div class="co-sec" style="margin:0"><h3>Preis bis <output id="fMaxV">${eur(cur)}</output></h3><input class="frange" id="fMax" type="range" min="200" max="${mx}" step="10" value="${cur}" style="--v:${((cur - 200) / (mx - 200) * 100).toFixed(1)}%" aria-label="Höchstpreis"></div>
@@ -276,7 +276,7 @@ function openProduct(id, srcEl) {
     art.style.viewTransitionName = 'dd-art';
     try {
       const vt = document.startViewTransition(() => { art.style.viewTransitionName = ''; fill(); const s = $('#pdBody .pd-stage > svg'); if (s) s.style.viewTransitionName = 'dd-art'; openDlg(d); });
-      vt.finished.finally(() => { const s = $('#pdBody .pd-stage > svg'); if (s) s.style.viewTransitionName = ''; art.style.viewTransitionName = ''; if (p.illustration.type === 'can') canSpin($('#pdBody .pd-stage')); });
+      vt.finished.finally(() => { const s = $('#pdBody .pd-stage > svg'); if (s) s.style.viewTransitionName = ''; art.style.viewTransitionName = ''; if (p.illustration.type === 'can') canSpin($('#pdBody .pd-stage')); pdDblLike($('#pdBody .pd-stage'), id); });
       return;
     } catch (e) { art.style.viewTransitionName = ''; }
   }
@@ -494,9 +494,9 @@ function tiltCard() {
   let rc = null, q = 0, pend = null;
   const flush = () => { q = 0; if (!pend) return; c.classList.add('tilting'); for (const k in pend) c.style.setProperty(k, pend[k]); pend = null; };
   const put = (o) => { pend = o; if (!q) q = requestAnimationFrame(flush); };
-  const move = (e) => { if (RM() || e.pointerType !== 'mouse') return; const r = rc || (rc = c.getBoundingClientRect()), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; put({ '--ry': ((x - .5) * 16).toFixed(2) + 'deg', '--rx': ((.5 - y) * 12).toFixed(2) + 'deg', '--gx': (x * 100).toFixed(1) + '%', '--gy': (y * 100).toFixed(1) + '%' }); };
+  const move = (e) => { if (RM() || e.pointerType !== 'mouse') return; const r = rc || (rc = c.getBoundingClientRect()), x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)); put({ '--ry': ((x - .5) * 16).toFixed(2) + 'deg', '--rx': ((.5 - y) * 12).toFixed(2) + 'deg', '--gx': (x * 100).toFixed(1) + '%', '--gy': (y * 100).toFixed(1) + '%' }); };
   const reset = () => { rc = null; pend = null; if (!c.classList.contains('tilting') && !c.style.getPropertyValue('--rx')) return; c.classList.remove('tilting'); c.style.setProperty('--rx', '0deg'); c.style.setProperty('--ry', '0deg'); };
-  c.addEventListener('pointermove', move); c.addEventListener('pointerleave', reset);
+  c.addEventListener('pointermove', move); c.addEventListener('pointerleave', reset); addEventListener('scroll', () => { rc = null; }, { capture: true, passive: true });
   /* Touch: sanftes Kippen beim Halten, Tippen dreht die Karte */
   let t0 = null;
   c.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') return; t0 = { x: e.clientX, y: e.clientY }; rc = c.getBoundingClientRect(); });
@@ -718,7 +718,7 @@ function renderMe() {
       </div>
       <div style="display:grid;gap:14px;align-content:start">
         <section class="card me-ord" id="meOrd" aria-labelledby="hOrd"><h2 id="hOrd">${ICON.receipt}Deine Einkäufe <span>${mine.length}</span></h2>${mine.length ? `<ol class="me-tl">${mine.slice(0, 3).map(ord).join('')}</ol>${mine.length > 3 ? `<details class="me-more"><summary>Ältere Einkäufe (${Math.min(mine.length, 12) - 3})${ICON.chevD}</summary><ol class="me-tl">${mine.slice(3, 12).map(ord).join('')}</ol></details>` : ''}` : '<div class="emp">Noch keine Einkäufe. Zeig deine Club-Karte beim nächsten Einkauf an der Theke.</div>'}</section>
-        <section class="card me-ib" aria-labelledby="hIb"><div class="me-ibh"><h2 id="hIb">Benachrichtigungen</h2><button type="button" class="me-iball" data-ib-open>Alle ansehen</button></div><div id="meIb"></div></section>
+        <section class="card me-ib" aria-labelledby="hIb"><div class="me-ibh"><h2 id="hIb">Benachrichtigungen</h2><button type="button" class="me-iball" data-ib-open aria-label="Alle Benachrichtigungen ansehen">Alle<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div id="meIb"></div></section>
         <section class="card me-sup" id="meSup" aria-labelledby="hSup"><div class="me-supg" aria-hidden="true"></div>
           <span class="me-supk">Hilfe &amp; Support</span><h2 id="hSup">Fragen? Wir helfen dir.</h2>
           <p>Die meisten Antworten findest du sofort in der FAQ. Klappt etwas nicht, kontaktier uns – per E-Mail oder direkt an der Theke.</p>
@@ -788,7 +788,7 @@ function pcHTML() {
 }
 /* Geometrie: Bild deckt die quadratische Bühne (cover), z = Zusatz-Zoom, x/y = Versatz in Bühnen-Anteilen */
 function pcGeo() {
-  const P = PE.crop, st = $('#pcStage'), Sz = st ? st.clientWidth : 300, rot = P.r % 180 !== 0;
+  const P = PE.crop, st = $('#pcStage'), Sz = (st && st.clientWidth) || 300, rot = P.r % 180 !== 0;
   const w = rot ? P.h : P.w, h = rot ? P.w : P.h, s = (Sz / Math.min(w, h)) * P.z;
   const mx = Math.max(0, (w * s - Sz) / 2) / Sz, my = Math.max(0, (h * s - Sz) / 2) / Sz;
   P.x = Math.max(-mx, Math.min(mx, P.x)); P.y = Math.max(-my, Math.min(my, P.y));

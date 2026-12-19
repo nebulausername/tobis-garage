@@ -73,7 +73,7 @@ function clubAdopt(uid, name, email, card) {
       s.cust.push({ id: cid, name: first(nm), no: fmtCard(card) || '—', stamps: 0, joined: 0, favs: [], rewards: 0, log: [] });
       s.me = cid; s.kk = null; s.wk = null; kkInit(s); wkInit(s);
     }
-    s.users = [{ id: sid, name: nm, email, sb: true }]; s.session = sid; s.ui = ui;
+    const oldU = (s.users || []).find((u) => u.id === sid); s.users = [{ id: sid, name: nm, email, sb: true, avatar: oldU && oldU.avatar }]; s.session = sid; s.ui = snap ? Object.assign({}, ui, s.ui, { page: 0 }) : ui;
     S = s; dirty(); invalidateCust(); gridSig = '';
   } else {
     const u = user(); if (u) { u.name = nm; u.email = email; }
@@ -89,8 +89,10 @@ async function clubSync() {
 }
 function clubAfterLogin() { renderAll(); renderHdrAv(); renderBell(); gateClose(); }
 async function clubLogout() {
-  const uid = SB.on ? SB.user.id : ''; await SB.signOut();
+  if (!S.session) return;
+  const uid = SB.on ? SB.user.id : '';
   if (uid) Store.set('sd.u.' + uid, S);
+  Promise.resolve().then(() => SB.signOut()).catch(() => {});
   S.session = null; save(); renderHdrAv(); renderMe();
   $$('dialog[open]').forEach((d) => d.id !== 'dlgBiz' && closeDlg(d));
   gateOpen(); toast('Abgemeldet. Bis bald im Club!', 'logout');

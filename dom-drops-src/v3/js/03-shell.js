@@ -61,7 +61,7 @@ function renderInbox() {
   const welcome = (x) => `<li class="ib-w${x.read ? '' : ' new'}"><div class="ib-wg" aria-hidden="true"></div><span class="ib-wk">${x.read ? 'Willkommen' : 'Neu · Willkommen'}</span>
     <h3>Willkommen bei Sömmerda Drinks${user() ? ', ' + esc(first(meName())) : ''}! 👋</h3>
     <p>Schön, dass du da bist. Hier landen ab jetzt deine Stempel, Prämien, Punkte, Aufstiege und Angebote für deine Favoriten – damit du nichts verpasst.</p>
-    <ul class="ib-steps"><li><b>1</b>Einkaufen ab ${eur(S.settings.stampMin)} = 1 Stempel</li><li><b>2</b>6 Stempel = Gratis-Snack</li><li><b>3</b>Challenges meistern, auf die Wand kommen</li></ul>
+    <ul class="ib-steps"><li><b>1</b>Einkaufen ab ${eur(S.settings.stampMin)} = 1 Stempel</li><li><b>2</b>${S.settings.stampsReq} Stempel = Gratis-Snack</li><li><b>3</b>Challenges meistern, auf die Wand kommen</li></ul>
     <div class="ib-wa"><button type="button" class="btn btn-y" data-ib-how>So funktioniert’s</button><button type="button" class="btn btn-k" data-ib-go="2">Zur Wand</button></div>
     <button type="button" class="ib-faq" data-faq="">${ICON.help}Fragen? Zur FAQ &amp; Support</button>
     <small class="ib-t">${inboxAgo(x.t)}</small></li>`;
@@ -111,7 +111,7 @@ function openInbox() {
 function inboxClick(c) {
   let b;
   if ((b = c('[data-ibf]'))) { IB.f = b.dataset.ibf; renderInbox(); return true; }
-  if ((b = c('[data-ibdel]'))) { const id = b.dataset.ibdel, i = S.inbox.findIndex((x) => x.id === id); if (i < 0) return true; const x = S.inbox[i], li = b.closest('li'), go = () => { S.inbox.splice(S.inbox.indexOf(x), 1); save(); renderInbox(); renderBell(); toast('Meldung gelöscht', 'trash', { label: 'Zurück', fn: () => { S.inbox.splice(Math.min(i, S.inbox.length), 0, x); save(); renderInbox(); renderBell(); } }); }; buzz(6); if (li && !RM()) { li.classList.add('out'); setTimeout(go, 200); } else go(); return true; }
+  if ((b = c('[data-ibdel]'))) { const id = b.dataset.ibdel, i = S.inbox.findIndex((x) => x.id === id); if (i < 0) return true; const x = S.inbox[i], li = b.closest('li'), go = () => { const j = S.inbox.indexOf(x); if (j < 0) return; S.inbox.splice(j, 1); save(); renderInbox(); renderBell(); toast('Meldung gelöscht', 'trash', { label: 'Zurück', fn: () => { S.inbox.splice(Math.min(i, S.inbox.length), 0, x); save(); renderInbox(); renderBell(); } }); }; if (li && li.classList.contains('out')) return true; buzz(6); if (li && !RM()) { li.classList.add('out'); setTimeout(go, 200); } else go(); return true; }
   if (c('[data-ibclear]')) { const snap = S.inbox.slice(); S.inbox = S.inbox.filter((x) => x.k === 'welcome'); save(); renderInbox(); renderBell(); toast('Glocke aufgeräumt', 'trash', { label: 'Zurück', fn: () => { S.inbox = snap; save(); renderInbox(); renderBell(); } }); return true; }
   if ((b = c('[data-ibmute]'))) { S.ui.notify = !S.ui.notify; save(); renderInbox(); toast(S.ui.notify ? 'Pop-up-Hinweise an' : 'Pop-up-Hinweise aus – die Glocke sammelt trotzdem alles.', 'bell'); return true; }
   if ((b = c('[data-ibtap]'))) { const x = (S.inbox || []).find((y) => y.id === b.dataset.ibtap); const g = x && ibGo(x); if (!g) return true; x.read = true; save(); if (g === 'fav') openFav(); else goPage(g); return true; }
@@ -143,6 +143,7 @@ function openDlg(d) {
   if (!d || d.open) return;
   /* PERF: Dialog-Stile liegen in den späten Styles – sind sie noch unterwegs (sehr früher erster Tipp), erst laden, dann öffnen: kein ungestyltes Aufblitzen */
   if (!lateReady()) { lateCss(); lateLoad().then(() => openDlg(d)); return; }
+  if (lateBad) lateCss();
   lateCss(); lastFocus = document.activeElement;
   d.classList.remove('closing'); d.showModal();
   if (!d.classList.contains('rwfx')) setTimeout(() => AnimGate.hold(anyOpen()), 260);
@@ -607,8 +608,8 @@ function renderHeader() {
 /* ==========================================================================
    SUCHE · Masken-Animation aus dem Suchsymbol
    ========================================================================== */
-const POPULAR = ['Drinks aus Japan', 'Drinks unter 3 €', 'Scharf', 'Melone', 'Korea', 'Neu', 'Pfirsich', 'Chips'];
-const HINTS = ['Wonach ist dir?', 'z. B. „Drinks aus Japan“', 'z. B. „Drinks unter 3 €“', 'z. B. „scharfe Chips“', 'z. B. „Pfirsich“'];
+const POPULAR = ['Drinks aus Japan', 'Drinks unter 3 €', 'Scharf', 'Melone', 'Korea', 'Neu', 'Pfirsich', 'Chips'];
+const HINTS = ['Wonach ist dir?', 'z. B. „Drinks aus Japan“', 'z. B. „Drinks unter 3 €“', 'z. B. „scharfe Chips“', 'z. B. „Pfirsich“'];
 const SR = { cat: 'all', act: -1, ph: 0, phT: 0, rec: null, raf: 0 };
 function openSearch(from) {
   const d = $('#dlgSearch'), r = (from || $('#btnSearch')).getBoundingClientRect();

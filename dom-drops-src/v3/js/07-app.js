@@ -201,7 +201,7 @@ function wireClicks() {
     if ((b = c('[data-ib-go]'))) { closeDlg($('#dlgInbox')); Pager.go(+b.dataset.ibGo); return; }
     if (c('#hdrAv')) { buzz(6); openPm(); return; }
     if (c('#dlgPm') && pmClick(c)) return;
-    if (c('[data-av-edit]')) { PE.tab = 'bild'; renderAvSheet(); openDlg($('#dlgAv')); return; }
+    if (c('[data-av-edit]')) { PE.tab = 'bild'; PE.crop = null; renderAvSheet(); openDlg($('#dlgAv')); return; }
     if (c('#dlgAv') && peClick(c)) return;
     if ((b = c('[data-avp]'))) { const i = +b.dataset.avp; setAv(i < 0 ? null : { t: 'p', i }); return; }
     if (c('#meLogin')) { openAuth('login', () => Pager.go(4)); return; }
@@ -374,7 +374,7 @@ function wireSync() {
     let n; try { n = JSON.parse(e.newValue); } catch (er) { return; }
     const page = S.ui.page; S = validate(n); S.ui.page = page; dirty(); invalidateCust(); gridSig = '';
     syncIn = true;
-    try { renderHeader(); renderGrid(); renderClub(); renderMe(); renderWand(); renderChallenges(); renderSticker(); if (MX.made) renderMix(); if (Biz.isOpen()) Biz.render(); CScan.sync(); } finally { syncIn = false; }
+    try { renderHeader(); renderGrid(); renderClub(); renderMe(); renderWand(); renderChallenges(); renderSticker(); if (MX.made) renderMix(); if (Biz.isOpen()) Biz.render(); CScan.sync(); renderHdrAv(); renderBell(); renderKKNav(); if (!user() && !gateOn) gateOpen(); else if (user() && gateOn) gateClose(); } finally { syncIn = false; }
   });
 }
 
@@ -416,7 +416,7 @@ function selfTest() {
     ok('Zweiter Einkauf am selben Tag: kein weiterer Stempel', !b2.stamped && S.cust.find((c) => c.id === 'c-max').stamps === st0 + 1);
     ok('Erneutes Verbuchen ohne Wirkung', !complete(b1.order) && prod('peach-rings').stock === s0 - 2);
     const l0 = S.cust.find((c) => c.id === 'c-leon').stamps; const b3 = bookBuy({ custId: 'c-leon', amount: 999 });
-    ok('Kein Stempel unter 10 € Warenwert', !b3.stamped && S.cust.find((c) => c.id === 'c-leon').stamps === l0);
+    ok('Kein Stempel unter 10 € Warenwert', !b3.stamped && S.cust.find((c) => c.id === 'c-leon').stamps === l0);
     const b4 = bookBuy({ custId: 'c-leon', amount: 3000, ex: 2500 });
     ok('Vape-Anteil zählt nicht zum Stempel', !b4.stamped && b4.order.totals.eligible === 500);
     let thr = false; try { bookBuy({ custId: 'c-leon', amount: 0 }); } catch (e) { thr = true; } ok('Einkauf ohne Betrag verhindert', thr);
@@ -445,8 +445,8 @@ function selfTest() {
     ok('Freischaltung ODER: Sauer-Hölle mit 2 Einladungen statt 2 Stempeln, 1 reicht nicht', wkUnlock(C('sauer'), ST({ inv: 2 })).ok && !wkUnlock(C('sauer'), ST({ inv: 1 })).ok && !wkUnlock(C('sauer'), ST({ stamps: 1 })).ok);
     ok('Abzeichen Akademie-Absolvent nur nach bestandenem Quiz', !!WK_BADGES.aka && (() => { const o = S.wk.aka; S.wk.aka = 0; const a1 = wkBadges().includes('aka'); S.wk.aka = 1; const a2 = wkBadges().includes('aka'); S.wk.aka = o; return !a1 && a2; })());
     ok('3 Wege je Challenge: Stempel, Einkaufswert, 2 Einladungen', WK_CH.every((c) => c.un.length === 3 && c.un.map((p) => p[0][0]).join() === 'stamps,spend,inv' && c.un[2][0][1] === 2 && c.k));
-    ok('Freischaltung Betrag: Preis ist heiß ab 35 € Einkaufswert', !wkUnlock(C('preis'), ST({ spend: 3499 })).ok && wkUnlock(C('preis'), ST({ spend: 3500 })).ok);
-    ok('Schaffbar: höchstens 8 Stempel, 50 € Einkauf, 5 € Einsatz', WK_CH.every((c) => c.un[0][0][1] <= 8 && c.un[1][0][1] <= 5000 && c.ein <= 500));
+    ok('Freischaltung Betrag: Preis ist heiß ab 35 € Einkaufswert', !wkUnlock(C('preis'), ST({ spend: 3499 })).ok && wkUnlock(C('preis'), ST({ spend: 3500 })).ok);
+    ok('Schaffbar: höchstens 8 Stempel, 50 € Einkauf, 5 € Einsatz', WK_CH.every((c) => c.un[0][0][1] <= 8 && c.un[1][0][1] <= 5000 && c.ein <= 500));
     S.wk.ch = {}; S.wk.bud = []; S.cust.find((c) => c.id === 'c-darius').stamps = 2;
     ok('Anfrage nur wenn frei, nicht doppelt', wkRequest('sniper') && !wkRequest('sniper') && (() => { const c = C('fuenfkampf'), u0 = c.un; c.un = [[['stamps', 99]], [['spend', 999999]], [['inv', 99]]]; const r = !wkRequest('fuenfkampf'); c.un = u0; return r; })());
     const r1 = wkRuhm(); wkResult('sniper', true, 5);
@@ -478,8 +478,8 @@ function selfTest() {
     ok('Jetzt-Karte: Gast → ehrlich „Demo-Profil“, Konto anlegen', (() => { const s0 = S.session; S.session = null; const a = meNow(); S.session = s0; return a.k === 'join' && /Demo-Profil/.test(a.t); })());
     ok('Wand: Gestern-Stand ergibt ▲▼ ohne Lücken', (() => { const r = wkMoves(wkBoard('saison')); return r.every((x) => Number.isInteger(x.mv)) && r.reduce((a, x) => a + x.mv, 0) === 0 || !!S.kk.opt; })());
     ok('Liga-Wappen: 5 verschiedene Formen', new Set(WK_LIGEN.map((l, i) => wkEmblem(i))).size === 5);
-    MX.fl = ['sour']; MX.budget = 1000; MX.lines = []; buildMix(); ok('Mix bleibt im Budget (10 €)', mixLines().length > 0 && mixTot().total <= 1000, eur(mixTot().total));
-    MX.fl = ['surprise']; MX.budget = 3000; MX.lines = []; buildMix(); ok('Mix bleibt im Budget (30 €)', mixTot().total <= 3000, eur(mixTot().total));
+    MX.fl = ['sour']; MX.budget = 1000; MX.lines = []; buildMix(); ok('Mix bleibt im Budget (10 €)', mixLines().length > 0 && mixTot().total <= 1000, eur(mixTot().total));
+    MX.fl = ['surprise']; MX.budget = 3000; MX.lines = []; buildMix(); ok('Mix bleibt im Budget (30 €)', mixTot().total <= 3000, eur(mixTot().total));
     MX.fl = ['salty']; MX.budget = 1500; MX.lines = []; buildMix(); ok('Mix „Salzig“ nur salzige Produkte', mixLines().length > 0 && mixLines().every((l) => prod(l.id).tags.includes('salty')));
     MOODS.forEach((m) => { Object.assign(MX, { mood: m.id, fl: m.fl.slice(), budget: m.budget, lines: [] }); buildMix(); ok('Stimmung ' + m.label + ' im Budget', mixLines().length > 0 && mixTot().total <= m.budget); });
     Object.assign(MX, { mood: 'welt', fl: ['surprise'], budget: 2500, lines: [] }); buildMix(); ok('Weltreise: ≥ 4 Länder', new Set(mixLines().map((l) => prod(l.id).country)).size >= 4);
@@ -504,13 +504,13 @@ function selfTest() {
     ok('Abwanderung: unter 3 Besuchen keine Aussage', cC === null);
     ok('Abwanderung: unter 7 Tagen nie Risiko', cD && !cD.risk);
     const AR = [1000, 1040, 980, 1010, 995, 1025, 970, 1005];
-    ok('Auffälligkeit: 20,00 € statt ~10 € wird markiert', anomaly(2000, AR).flag && anomaly(2000, AR).z > 3);
-    ok('Auffälligkeit: 10,20 € ist normal', !anomaly(1020, AR).flag);
-    ok('Auffälligkeit: Einbruch auf 3,00 € wird markiert', anomaly(300, AR).flag && anomaly(300, AR).z < -3);
+    ok('Auffälligkeit: 20,00 € statt ~10 € wird markiert', anomaly(2000, AR).flag && anomaly(2000, AR).z > 3);
+    ok('Auffälligkeit: 10,20 € ist normal', !anomaly(1020, AR).flag);
+    ok('Auffälligkeit: Einbruch auf 3,00 € wird markiert', anomaly(300, AR).flag && anomaly(300, AR).z < -3);
     const PCL = products(), PT = [
       ['Preis Melon Soda 2,79', (r) => r.k === 'price' && r.p.id === 'melon-soda' && r.cents === 279],
       ['preis melon soda auf 3', (r) => r.k === 'price' && r.p.id === 'melon-soda' && r.cents === 300],
-      ['Melon Soda kostet 2,49 €', (r) => r.k === 'price' && r.p.id === 'melon-soda' && r.cents === 249],
+      ['Melon Soda kostet 2,49 €', (r) => r.k === 'price' && r.p.id === 'melon-soda' && r.cents === 249],
       ['Preis Peach Soda 3,99', (r) => r.k === 'price' && r.p.id === 'japanese-peach-soda' && r.cents === 399],
       ['Preis Chips −10 %', (r) => r.k === 'pricePct' && r.pct === -10 && r.p.category === 'snacks' && r.alt.length >= 1],
       ['preis grape pop +5%', (r) => r.k === 'pricePct' && r.p.id === 'grape-pop' && r.pct === 5],
@@ -547,8 +547,8 @@ function selfTest() {
       ok('Einkauf schreibt Coins gut (einmalig)', kkBal() - b0 === kkPts(o) && kkPts(o) > 0 && (kkOrder(o), kkBal() - b0 === kkPts(o)), kkBal() - b0); }
     ok('Produktfoto: nur echte Bild-data-URLs', okImg('data:image/jpeg;base64,AAAA') && !okImg('javascript:alert(1)') && !okImg('data:image/svg+xml;base64,AAAA') && ART.product({ img: 'data:image/png;base64,AAAA' }).startsWith('<img') && validate(Object.assign(JSON.parse(JSON.stringify(S)), { prod: { x: { img: 'x" onerror="alert(1)' } } })).prod.x.img === undefined);
     const k = kpis(range('30')), near = (v, g, tol) => Math.abs(v - g) / g <= tol;
-    ok('KPI Umsatz ≈ 13.450 € (ohne Abholrabatt)', near(k.revenue, 1345000, .06), eur(k.revenue)); ok('KPI Einkäufe ≈ 684', near(k.orders, 684, .06), k.orders);
-    ok('KPI Ø Einkauf ≈ 19,75 €', near(k.avg, 1975, .05), eur(k.avg)); ok('KPI Wiederkehrende ≈ 38 %', near(k.returning, .38, .12), (k.returning * 100).toFixed(1));
+    ok('KPI Umsatz ≈ 13.450 € (ohne Abholrabatt)', near(k.revenue, 1345000, .06), eur(k.revenue)); ok('KPI Einkäufe ≈ 684', near(k.orders, 684, .06), k.orders);
+    ok('KPI Ø Einkauf ≈ 19,75 €', near(k.avg, 1975, .05), eur(k.avg)); ok('KPI Wiederkehrende ≈ 38 %', near(k.returning, .38, .12), (k.returning * 100).toFixed(1));
     ok('KPI Club-Mitglieder = 327', k.members === 327, k.members); ok('KPI Stempel ≈ 512', near(k.stamps, 512, .08), k.stamps); ok('KPI Prämien ≈ 48', near(k.rewards, 48, .2), k.rewards);
     ok('Code-Erkennung: Club-Karte, Einkauf, Gutschein-Fehler, alter Abholcode', Biz.codeInfo('SD CLUB ' + me().no).k === 'club' && Biz.codeInfo('EK-4831').k === 'buy' && !Biz.codeInfo('SD RW XYZ').ok && !Biz.codeInfo('SD-4829').ok && !!Biz.codeInfo('SD-4829').warn && !Biz.codeInfo('SD CLUB 000000').ok);
     ok('Theke: Buchung, Challenge-Anfragen, Gutscheine auf einer Seite', (() => { const p0 = Biz.V.page; Biz.go('theke'); const r = Biz.V.page === 'orders' && !!$('#bzBuy') && !!$('.tk-ch') && !!$('.tk-rw') && !!$('.tk-last'); Biz.go(p0); return r; })());
@@ -674,6 +674,7 @@ function init() {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) renderHeroLive(); });
   wireDialogs(); wireToast(); Reward.wire(); wireBus(); wireClicks(); wireSync(); wireVis();
   Pager.init(); AnimGate.init();
+  { const ds = $('#dlgSearch'); if (ds) ds.addEventListener('close', () => { if (SR.rec) SR.rec.abort(); }); }
   /* Start: nur sichtbare Seite ±1 sofort zeichnen, Rest im Leerlauf – kürzerer erster Long Task */
   const p0 = pageIdx((location.hash || '').slice(1)), c0 = p0 >= 0 ? p0 : 0, near = (i) => Math.abs(i - c0) <= 1;
   if (c0 !== 0) lateCss(); else ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((t) => addEventListener(t, lateCss, { once: true, capture: true, passive: true }));
@@ -689,6 +690,7 @@ function init() {
   const goRaw = Pager.go; Pager.go = (i, o) => {
     /* späte Styles noch nicht da (sehr früher Wechsel): erst laden, dann wechseln – kein ungestyltes Aufblitzen */
     if (i >= 2 && !lateReady()) { lateCss(); lateLoad().then(() => Pager.go(i, o)); return; }
+    if (i >= 2 && lateBad) lateCss();
     /* nur Seiten zeichnen, die die Animation wirklich zeigt (Weg von cur bis Ziel) – Nachbarn folgen über 'page' */
     if (LZ.dirty.size) { const c = Pager.cur(); for (let k = Math.min(c, i); k <= Math.max(c, i); k++) if (k !== c && LZ.dirty.delete(k) && LZF[k]) LZF[k](); }
     goRaw(i, o);

@@ -23,14 +23,17 @@ const PAGES = ['entdecken', 'sortiment', 'wand', 'challenges', 'ich'];
 /* Alte Adressen bleiben gültig: #shop → Sortiment, #punkte → Wand, #club/#profil → Ich (dort liegt jetzt die Club-Karte) */
 const PAGE_ALIAS = { shop: 'sortiment', punkte: 'wand', kronkorken: 'wand', club: 'ich', profil: 'ich', karte: 'ich' };
 /* Späte Styles (build.mjs: <style id="cssLate" media="not all">) einschalten – idempotent, vor dem ersten Zeichnen von Wand, Challenges, Ich und jedem Dialog */
-let lateP = 0;
+let lateP = 0, lateBad = false;
 function lateLoad() {
   const st = document.getElementById('cssLate'); if (lateP) return lateP;
   if (!st || !st.dataset.src || st.textContent) return (lateP = Promise.resolve());
-  lateP = new Promise((res) => { const sc = document.createElement('script'); sc.src = st.dataset.src; sc.onload = res; sc.onerror = () => { st.removeAttribute('data-src'); res(); }; document.head.appendChild(sc); });
+  lateBad = false;
+  /* Fehlschlag (offline, kaputte Antwort): nicht hängen bleiben, beim nächsten Aufruf neu versuchen */
+  const fail = (sc) => { lateBad = true; lateP = 0; sc.remove(); };
+  lateP = new Promise((res) => { const sc = document.createElement('script'); sc.src = st.dataset.src; sc.onload = () => { if (!st.textContent) fail(sc); res(); }; sc.onerror = () => { fail(sc); res(); }; document.head.appendChild(sc); });
   return lateP;
 }
-const lateReady = () => { const s = document.getElementById('cssLate'); return !s || !s.dataset.src || !!s.textContent; };
+const lateReady = () => { const s = document.getElementById('cssLate'); return !s || !s.dataset.src || !!s.textContent || lateBad; };
 function lateCss() { const s = document.getElementById('cssLate'); if (!s) return; if (s.media !== 'all') s.media = 'all'; lateLoad(); }
 const pageIdx = (n) => PAGES.indexOf(PAGE_ALIAS[n] || n);
 const PAGE_L = ['Entdecken', 'Shop', 'Mix Studio', 'Club', 'Mein Bereich'];

@@ -8,13 +8,13 @@ const KK_PER_EURO = 5;
 const KK_TIERS = [['bronze', 'Bronze', 0, '#D08A4E'], ['silber', 'Silber', 500, '#B9C2CC'], ['gold', 'Gold', 1500, '#F2B500'], ['platin', 'Platin', 4000, '#8FE3F2']];
 const KK_TIER_PERK = { bronze: 'Coins auf jeden Einkauf im Laden', silber: '+10 % Missions-Bonus', gold: 'Goldener Rahmen an der Wand', platin: 'Monatlich 1 Extra-Los im Gewinnspiel' };
 const KK_REW = [
-  { id: 'snack', p: 250, t: 'Gratis-Snack', s: 'Ein Snack bis 3 € nach Wahl', ic: 'gift' },
-  { id: 'drink', p: 400, t: 'Gratis-Drink', s: 'Ein Drink bis 4 € nach Wahl', ic: 'star' },
-  { id: 'myst', p: 1000, t: 'Mystery-Tüte', s: 'Überraschungs-Mix im Wert von 10 €', ic: 'bag' },
-  { id: 'mix5', p: 1200, t: '5 € auf deinen Mix', s: 'Rabatt auf einen Mix ab 15 €', ic: 'sparkle' }
+  { id: 'snack', p: 250, t: 'Gratis-Snack', s: 'Ein Snack bis 3 € nach Wahl', ic: 'gift' },
+  { id: 'drink', p: 400, t: 'Gratis-Drink', s: 'Ein Drink bis 4 € nach Wahl', ic: 'star' },
+  { id: 'myst', p: 1000, t: 'Mystery-Tüte', s: 'Überraschungs-Mix im Wert von 10 €', ic: 'bag' },
+  { id: 'mix5', p: 1200, t: '5 € auf deinen Mix', s: 'Rabatt auf einen Mix ab 15 €', ic: 'sparkle' }
 ];
 const KK_NICKS = ['Sour Queen', 'Chip Chef', 'Mango Max', 'Fizz Fritzi', 'Gummi Gustav', 'Brause Bande', 'Ramune Rudi', 'Peach Paula', 'Cola Kalle', 'Wasabi Willi', 'Bubble Bea', 'Taki Tom'];
-const KK_PRIZE = 'Mystery-Tüte im Wert von 25 €';
+const KK_PRIZE = 'Mystery-Tüte im Wert von 25 €';
 const KK_MON = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 
 /* --- Zeit (Europe/Berlin) --- */
@@ -239,7 +239,7 @@ function renderKK() {
     const row = (e) => `<div class="kk-le"><i class="${e.p < 0 ? 'neg' : ''}">${ICON[e.k === 'order' ? 'bag' : e.k === 'mission' ? 'sparkle' : e.k === 'redeem' ? 'gift' : e.k === 'refund' ? 'refresh' : 'star']}</i><span><b>${esc(e.why)}</b><small>${new Date(e.t).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</small></span><em class="${e.p < 0 ? 'neg' : ''}">${e.p > 0 ? '+' : ''}${e.p}</em></div>`;
     body = `<section class="card kk-log"><h2>Verlauf <small>${S.kk.led.length} Buchungen</small></h2><div class="kk-lf" role="group" aria-label="Verlauf filtern">${LF.map(([k, l]) => `<button type="button" data-kklf="${k}" aria-pressed="${lf === k}">${l}</button>`).join('')}</div>${G.length ? G.map((g) => `<h3 class="kk-lm"><span>${kkMonthName(g.m)}</span><span class="kk-ls">${sum(g.es)}</span></h3>${g.es.map(row).join('')}`).join('') : '<p class="kk-note">Hier gibt es noch keine Buchungen.</p>'}</section>`;
   }
-  const how = `<details class="kk-how kk-whow me-more"><summary>So funktioniert’s${ICON.chevD}</summary><div><span>${ICON.bag}<b>Im Laden kaufen</b><small>1 € = ${KK_PER_EURO} Coins, gebucht an der Theke</small></span><span>${ICON.sparkle}<b>Missionen</b><small>Extra-Coins für kleine Aufgaben</small></span><span>${ICON.gift}<b>Einlösen</b><small>Code an der Kasse zeigen</small></span></div><p class="kk-note">Vape-Artikel und Pfand bringen keine Coins. Demo: Coins werden nur auf diesem Gerät gespeichert.</p></details>`;
+  const how = `<details class="kk-how kk-whow me-more"><summary>So funktioniert’s${ICON.chevD}</summary><div><span>${ICON.bag}<b>Im Laden kaufen</b><small>1 € = ${KK_PER_EURO} Coins, gebucht an der Theke</small></span><span>${ICON.sparkle}<b>Missionen</b><small>Extra-Coins für kleine Aufgaben</small></span><span>${ICON.gift}<b>Einlösen</b><small>Code an der Kasse zeigen</small></span></div><p class="kk-note">Vape-Artikel und Pfand bringen keine Coins. Demo: Coins werden nur auf diesem Gerät gespeichert.</p></details>`;
   B.innerHTML = hero + seg + `<div class="kk-panel" role="tabpanel">${body}</div>` + how;
   const mr = $('.kk-mring circle:nth-child(2)', B); if (mr && !RM()) { const to = mr.getAttribute('stroke-dasharray'); mr.setAttribute('stroke-dasharray', '0 ' + to.split(' ')[1]); requestAnimationFrame(() => requestAnimationFrame(() => mr.setAttribute('stroke-dasharray', to))); }
   void C;

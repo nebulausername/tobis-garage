@@ -11,7 +11,7 @@ const CScan = (() => {
   const dlg = () => $('#dlgScan'), isOpen = () => !!dlg() && dlg().open;
 
   /* Bildschirm bleibt an, solange der Pass offen ist (wo der Browser es erlaubt) */
-  const wakeOn = () => { try { if (navigator.wakeLock && !wl) navigator.wakeLock.request('screen').then((l) => { wl = l; if (!isOpen()) wakeOff(); }, () => {}); } catch (e) { /* egal */ } };
+  const wakeOn = () => { try { if (navigator.wakeLock && !wl) navigator.wakeLock.request('screen').then((l) => { wl = l; l.addEventListener('release', () => { if (wl === l) wl = null; }); if (!isOpen()) wakeOff(); }, () => {}); } catch (e) { /* egal */ } };
   const wakeOff = () => { if (wl) { wl.release().catch(() => {}); wl = null; } };
 
   function html() {

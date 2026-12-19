@@ -100,3 +100,26 @@ Android-Handy), Bildschirm 360 × 780, Demo-Modus, angemeldet. Die Skripte liege
 | Einblend-Animationen auf Nachbarseiten halten Ebenen | gewollter Effekt „spielt beim Ankommen“ | ≈ 40 Ebenen weniger |
 | JavaScript aufteilen (Wand/Challenges erst bei Bedarf) | großer Umbau der Build-Schnittstelle | ≈ 60–80 KB gzip weniger im Start |
 | Stempel/Coins auf dem Server (Live-Buchung) | Funktions-, kein Performance-Thema | – |
+
+## 7 · Fehlersuche und Layout-Prüfung (Runde 2)
+
+Gesucht mit Klick-Durchlauf über alle Kundenseiten und Dialoge (360 und 320 px), Überlauf-Prüfung jedes Elements gegen seinen Rahmen und Code-Durchsicht der Kunden-Module. Behoben:
+
+| Fehler | Auswirkung | Behebung |
+|---|---|---|
+| Gemerkte Produkte zeigten keinen Preis | Rest der alten Warenkorb-Ansicht | Regel `.pc.inbag .pc-price` entfernt |
+| Preisregler erreichte das Maximum nie (Schritt 10, Preise auf 9) | teuerste Artikel verschwanden | Maximum auf Schrittweite aufgerundet |
+| Doppeltipp-Like fehlte nach View Transition | Herz per Doppeltipp ging nicht | `pdDblLike` auch nach der Transition |
+| Doppeltes Antippen von „Löschen“ in der Glocke | löschte zusätzlich die letzte Meldung | Index-Prüfung, zweiter Tipp ignoriert |
+| `late.js` einmal nicht geladen | Styles und Hilfe bis zum Neuladen kaputt, Endlos-Warten möglich | Fehlschlag merken, Dialog trotzdem öffnen, beim nächsten Mal neu laden |
+| Profilbild ging beim erneuten Anmelden verloren | Foto weg nach Ab- und Anmelden | Avatar und gespeicherte Ansicht übernommen |
+| Abmelden wartete auf den Server | App wirkte bei schlechtem Netz eingefroren | sofort abmelden, Server im Hintergrund |
+| Zweiter Tab | Tür, Kopf und Glocke blieben veraltet | Sync ruft Kopf, Glocke und Tür mit auf |
+| Bildschirm-Sperre im Club-Pass | nach App-Wechsel dimmte der Bildschirm beim Vorzeigen | Wake Lock wird neu geholt |
+| Sprachsuche | Mikrofon lief nach dem Schließen weiter | wird beim Schließen beendet |
+| Zuschneiden in geschlossenem Dialog | Bildposition konnte NaN werden | Breite 0 abgefangen, halber Zuschnitt verworfen |
+| „Einladen“ ohne Teilen/Zwischenablage | tat nichts | Text als Hinweis anzeigen |
+| Stempelzahl fest „6“ | falsch, wenn der Laden 8 einstellt | aus den Einstellungen |
+| Layout 320–360 px | Wegekarte, Wand-Arena, Adventskarte, Anmelde-Formular breiter als der Bildschirm; „Uns kontaktieren“ abgeschnitten; Glocken-Kopf überlappt; Filter-Zahlen ragten heraus; „Rekordbreche r“ | Grid-Spalten `minmax(0, 1fr)`, Knöpfe stapeln, Silbentrennung, `€` und `ab 16` mit geschütztem Leerzeichen |
+
+Regel dazu: Jede Karte mit `display: grid` ohne eigene Spalten bekommt `grid-template-columns: minmax(0, 1fr)`. Sonst bestimmt das breiteste Kind (ein Knopf, ein SVG) die Breite und die Karte ragt auf kleinen Handys aus dem Bild.

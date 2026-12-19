@@ -90,7 +90,7 @@ function goldStamp(uid) {
     <path d="${d}Z" fill="url(#gs${uid})" stroke="#8A5E06" stroke-width="2" stroke-linejoin="round"/>
     <circle r="44.5" fill="none" stroke="#FFF2B8" stroke-width="1.6" stroke-dasharray="1.6 3.6" opacity=".9"/>
     <circle r="29" fill="none" stroke="#8A5E06" stroke-width="2"/>
-    <text font-family="Anton, Impact, sans-serif" font-size="12.5" letter-spacing="2.2" fill="#6E4703"><textPath href="#ga${uid}">SÖMMERDA · REWARD · 6/6 · </textPath></text>
+    <text font-family="Anton, Impact, sans-serif" font-size="12.5" letter-spacing="2.2" fill="#6E4703"><textPath href="#ga${uid}">SÖMMERDA · REWARD · ${S.settings.stampsReq}/${S.settings.stampsReq} · </textPath></text>
     <path d="M0-19l5 11.6 12.6 1.2-9.5 8.3 2.8 12.4L0 7.2-10.9 13.5l2.8-12.4-9.5-8.3L-5-8.4z" fill="#FFF8DA" stroke="#8A5E06" stroke-width="2" stroke-linejoin="round"/></svg>`;
 }
 const SPARK4 = '<svg viewBox="-10 -10 20 20" aria-hidden="true"><path d="M0-10C1 -3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10z" fill="currentColor"/></svg>';
@@ -103,7 +103,7 @@ const Reward = (() => {
   const A = (el, kf, o) => { if (!el) return null; const a = el.animate(kf, Object.assign({ fill: 'both', easing: 'cubic-bezier(.22,1,.36,1)' }, o)); anims.push(a); return a; };
   function voucherHTML() {
     const set = S.settings;
-    return `<div class="voucher" id="rwVoucher"><div class="vc-l"><span class="vc-k">Sömmerda Drinks Reward</span><b>Gratis-Snack</b><small>bis ${eur(set.rewardMax)} · bei deinem nächsten Ladenbesuch</small></div><div class="vc-r" aria-hidden="true">${SPARK4}<span>6/6</span></div></div>`;
+    return `<div class="voucher" id="rwVoucher"><div class="vc-l"><span class="vc-k">Sömmerda Drinks Reward</span><b>Gratis-Snack</b><small>bis ${eur(set.rewardMax)} · bei deinem nächsten Ladenbesuch</small></div><div class="vc-r" aria-hidden="true">${SPARK4}<span>${set.stampsReq}/${set.stampsReq}</span></div></div>`;
   }
   function build() {
     const m = me(), req = S.settings.stampsReq;
@@ -219,7 +219,7 @@ const Reward = (() => {
     const opts = rewardOptions(), v = openVoucher();
     $('#rwPickBody').innerHTML = `<p class="rw-lead">Ein Snack bis ${eur(S.settings.rewardMax)} ist gratis. Such dir hier schon mal deinen Wunsch aus – an der Theke zeigst du den Gutschein-Code, und der Laden gibt dir den Snack.</p>
       ${v ? `<div class="rw-code">${QR.svg('SD RW ' + v.id, 'Gutschein-Code ' + v.id)}<span><small>Gutschein an der Theke zeigen</small><b>${esc(v.id)}</b><em>${pick ? 'Wunsch: ' + esc((prod(pick) || {}).name || '') : 'Noch kein Wunsch gewählt'}</em></span></div>` : ''}
-      <div class="rw-grid" role="radiogroup" aria-label="Gratis-Snack wählen">${opts.map((p) => { const out = !p.active; return `<button class="rwc${pick === p.id ? ' sel' : ''}" type="button" role="radio" aria-checked="${pick === p.id}" data-rwp="${p.id}"${out ? ' disabled' : ''} style="--c:${p.color}"><span class="rwc-art">${ART.product(p, { plain: true })}</span><span class="rwc-badge">Gratis</span><b>${esc(p.name)}</b><span class="rwc-pr"><s>${eur(p.priceInCents)}</s> <em>0,00 €</em></span><small>${out ? 'Gerade nicht im Angebot' : 'Gratis an der Theke'}</small><span class="rwc-chk" aria-hidden="true">${ICON.check}</span></button>`; }).join('')}</div>`;
+      <div class="rw-grid" role="radiogroup" aria-label="Gratis-Snack wählen">${opts.map((p) => { const out = !p.active; return `<button class="rwc${pick === p.id ? ' sel' : ''}" type="button" role="radio" aria-checked="${pick === p.id}" data-rwp="${p.id}"${out ? ' disabled' : ''} style="--c:${p.color}"><span class="rwc-art">${ART.product(p, { plain: true })}</span><span class="rwc-badge">Gratis</span><b>${esc(p.name)}</b><span class="rwc-pr"><s>${eur(p.priceInCents)}</s> <em>0,00 €</em></span><small>${out ? 'Gerade nicht im Angebot' : 'Gratis an der Theke'}</small><span class="rwc-chk" aria-hidden="true">${ICON.check}</span></button>`; }).join('')}</div>`;
     $('#rwPickFoot').innerHTML = `<button class="btn btn-p btn-wide" type="button" data-rwp-ok${pick ? '' : ' disabled'}>${ICON.gift}Als Wunsch merken</button><p class="rw-foot-n">${ICON.store}Eingelöst wird nur im Laden – der Snack muss da sein. Demo · auf diesem Gerät.</p>`;
   }
   function selectPick(id, el) {
