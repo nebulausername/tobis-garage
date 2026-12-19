@@ -214,6 +214,21 @@ function coin(cx, cy, r, o = {}) {
   x.lineWidth = r * 0.07; x.strokeStyle = '#8A6100'; x.stroke(); x.beginPath(); x.arc(0, 0, r * 0.74, 0, TAU); x.lineWidth = r * 0.05; x.strokeStyle = '#C99512'; x.stroke();
   star(0, 0, r * 0.42, r * 0.18, '#B8860B'); x.restore();
 }
+/* 15-€-Gutschein: goldenes Ticket mit Kerben */
+function voucher(cx, cy, s, a = 1, rot = -0.08) {
+  const w = s * 1.7, h = s * 0.95, r = s * 0.12, n = s * 0.13;
+  x.save(); x.globalAlpha *= a; x.translate(cx, cy); x.rotate(rot);
+  const path = () => { x.beginPath(); x.moveTo(-w / 2 + r, -h / 2); x.lineTo(w / 2 - r, -h / 2); x.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r); x.lineTo(w / 2, -n); x.arc(w / 2, 0, n, -Math.PI / 2, Math.PI / 2, true); x.lineTo(w / 2, h / 2 - r); x.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2); x.lineTo(-w / 2 + r, h / 2); x.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r); x.lineTo(-w / 2, n); x.arc(-w / 2, 0, n, Math.PI / 2, -Math.PI / 2, true); x.lineTo(-w / 2, -h / 2 + r); x.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2); x.closePath(); };
+  x.save(); x.translate(s * 0.05, s * 0.07); path(); x.fillStyle = 'rgba(0,0,0,.3)'; x.fill(); x.restore();
+  path(); const g = x.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2); g.addColorStop(0, '#FFE680'); g.addColorStop(0.5, C.gold); g.addColorStop(1, '#F0A92A'); x.fillStyle = g; x.fill();
+  x.lineWidth = s * 0.06; x.strokeStyle = C.ink; x.stroke();
+  x.setLineDash([s * 0.07, s * 0.06]); x.lineWidth = s * 0.03; x.beginPath(); x.moveTo(w * 0.18, -h / 2 + s * 0.1); x.lineTo(w * 0.18, h / 2 - s * 0.1); x.stroke(); x.setLineDash([]);
+  x.fillStyle = C.ink; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = `${s * 0.52}px Anton`; x.fillText('15 €', -w * 0.14, -s * 0.06);
+  x.font = `800 ${s * 0.15}px Brico`; x.fillText('GUTSCHEIN', -w * 0.14, s * 0.3);
+  x.font = `${s * 0.3}px Anton`; x.fillStyle = C.red; x.fillText('★', w * 0.34, 0);
+  x.restore();
+}
 function gift(cx, cy, s, a = 1) {
   x.save(); x.globalAlpha *= a; x.translate(cx, cy); x.lineWidth = s * 0.05; x.strokeStyle = C.ink; x.lineJoin = 'round';
   x.fillStyle = C.gold; [-1, 1].forEach((sg) => { x.beginPath(); x.ellipse(sg * s * 0.2, -s * 0.6, s * 0.2, s * 0.11, sg * 0.45, 0, TAU); x.fill(); x.stroke(); });
@@ -361,7 +376,7 @@ function hookPos(f) {
 function sHook(f) {
   bgR(540, 760, 1350, '#3A1A22', C.ink); cone(540, '#FFD9A0', 0.15, 280, 1100);
   const sh = shake(f, 8, 14, 8); x.save(); x.translate(sh[0], sh[1]);
-  const drop = f < 8 ? -760 * (1 - (f / 8) ** 2) : 0, sy = kf(f, [[8, 0.8, E.out], [11, 1.07], [14, 0.98], [17, 1]]), sx = 2 - sy;
+  const drop = f < 8 ? -1500 * (1 - (f / 8) ** 2) : 0, sy = kf(f, [[8, 0.8, E.out], [11, 1.07], [14, 0.98], [17, 1]]), sx = 2 - sy;
   const P = hookPos(f);
   const wob = f >= 102 ? Math.sin((f - 102) * 1.4) * 0.07 * Math.max(0, 1 - (f - 102) / 12) : 0;
   const la = tw(f, 12, 24, 0, 1);
@@ -375,6 +390,8 @@ function sHook(f) {
     if (ghost) [0.5, 1].forEach((k, gi) => { x.save(); x.globalAlpha = gi ? 0.12 : 0.25; box(p.x - p.v * k, HY + p.y + drop, HS * p.sc, { sx: 1.18, sy: 1 }); x.restore(); });
     box(p.x, HY + p.y + drop, HS * p.sc, { sx: f >= 8 ? sx : 1, sy: f >= 8 ? sy : 1.12, rot: wob * (id - 1 || 1), open: id === 0 ? lidA : 0 });
   });
+  { let t = 45, k = 0; for (; k < SDUR.length && f >= t + SDUR[k]; k++) t += SDUR[k];
+    if (k > 0 && f < 112) { const st = t, s = punch(f, st) * (f >= 104 ? 1 - clamp((f - 104) / 5) : 1); if (s > 0) { x.save(); x.translate(540, 790); x.scale(s, s); x.rotate(-0.06); x.font = '130px Anton'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = 'rgba(0,0,0,.35)'; x.fillText('×' + k, 5, 10); x.fillStyle = k >= 6 ? C.gold : C.paper; x.fillText('×' + k, 0, 0); x.restore(); } } }
   if (f >= 15 && f < 34) { const p = clamp((f - 15) / 18), cxp = lerp(540, HX[0], E.io(p)), cyp = lerp(380, HY - HS * 0.7, p) - Math.sin(p * Math.PI) * 260; coin(cxp, cyp, 62, { spin: f * 0.5, glow: 1 }); }
   x.restore();
 }
@@ -410,7 +427,7 @@ function sBox(f) {
     const bump = f >= 262 && f < 272 ? Math.sin(((f - 262) / 10) * Math.PI) * 0.25 : 0;
     let open = 0, content = null, glow = 0;
     if (i === 0) { open = tw(f, 315, 322, 0, 1); content = (op, top) => { const r = tw(f, 316, 326, 0, 1); if (f < 345) note(0, top - 30 - r * 220, 165 * r, -0.15 + Math.sin(f * 0.2) * 0.05); }; }
-    if (i === 1) { glow = f >= 330 ? tw(f, 330, 336, 0, 1) * (1 - tw(f, 342, 350, 0, 1)) : 0; open = f >= 330 ? kf(f, [[330, 0], [334, 0.38], [342, 0.38], [348, 0]]) : 0; content = (op, top) => gift(0, top - 30, 120); }
+    if (i === 1) { glow = f >= 330 ? tw(f, 330, 336, 0, 1) * (1 - tw(f, 342, 350, 0, 1)) : 0; open = f >= 330 ? kf(f, [[330, 0], [334, 0.38], [342, 0.38], [348, 0]]) : 0; content = (op, top) => voucher(0, top - 40 - op * 60, 110); }
     box(bx, BY, BS * s, { pal: 'lila', open: Math.max(open, bump * 0), lidWob: bump, glow, content, q: f < 240 });
     if (f >= 214 + i * 4 && f < 248) { x.save(); x.globalAlpha = 1 - tw(f, 238, 246, 0, 1); x.fillStyle = C.paper; x.font = '110px Anton'; x.textAlign = 'center'; x.fillText('?', bx, 850 + flt(f, i * 2, 10)); x.restore(); }
   });
@@ -420,7 +437,7 @@ function sBox(f) {
     ic.forEach((k, i) => {
       const p = clamp((f - 252) / 14), e = E.io(p), sx0 = BX[i], sy0 = 820, sx1 = BX[tgt[i]], sy1 = BY - BS * 0.8;
       const ang = e * TAU * 1.2 + i * 2, rad = Math.sin(e * Math.PI) * 170, px = lerp(sx0, sx1, e) + Math.cos(ang) * rad, py = lerp(sy0, sy1, e) + Math.sin(ang) * rad * 0.5, s = punch(f, 240 + i * 3) * lerp(1, 0.3, e);
-      x.save(); if (p > 0 && p < 1) x.filter = 'blur(3px)'; x.translate(px, py); x.scale(s, s); if (k === 'g') gift(0, 20, 120); else xmark(0, 0, 120); x.restore();
+      x.save(); if (p > 0 && p < 1) x.filter = 'blur(3px)'; x.translate(px, py); x.scale(s, s); if (k === 'g') voucher(0, 10, 105, 1, 0); else xmark(0, 0, 120); x.restore();
     });
   }
   /* Leon mit rotem Bändchen */
@@ -661,6 +678,7 @@ function sCTA(f) {
 /* ============================ Bild zusammensetzen ============================ */
 /* Text-Spur in Video-Sekunden, Wort für Wort passend zum Sprecher */
 const T = [
+  [-0.5, 0.85, { y: 520, size: 190, lines: ['KURZER', 'TEST.'], key: { 'TEST.': C.gold } }],
   [0.95, 2.85, { y: 540, size: 150, lines: ['AUGEN AUF', 'DIE MÜNZE.'], key: { 'MÜNZE.': C.gold } }],
   [2.95, 4.95, { y: 540, size: 150, lines: ['MERK DIR', 'DIE BOX.'], key: { 'BOX.': C.gold } }],
   [5.5, 8.7, { y: 600, size: 230, lines: ['WELCHE?'], key: { 'WELCHE?': C.gold } }],
@@ -669,8 +687,8 @@ const T = [
   [11.35, 13.15, { y: 430, size: 130, lines: ['JEDEN SAMSTAG', 'IST DREHTAG.'], key: { 'DREHTAG.': C.gold } }],
   [13.2, 14.3, { y: 470, size: 150, lines: ['4 CHALLENGES.'], key: { '4': C.gold } }],
   [14.4, 15.6, { y: 430, size: 132, lines: ['UND DU', 'MACHST MIT.'], key: { DU: C.gold } }],
-  [16.55, 18.4, { y: 510, size: 140, lines: ['DIE RICHTIGE', 'BOX'], key: { BOX: C.gold } }],
-  [18.5, 20.55, { y: 510, size: 140, lines: ['3 BOXEN.', '1 GEWINNT.'], key: { 'GEWINNT.': C.gold } }],
+  [16.55, 18.4, { y: 510, size: 130, lines: ['ERRATE DIE', 'RICHTIGE BOX'], key: { BOX: C.gold } }],
+  [18.5, 20.55, { y: 510, size: 130, lines: ['IN EINER:', '15 € GUTSCHEIN'], key: { GUTSCHEIN: C.gold, '15': C.gold } }],
   [20.95, 22.55, { y: 560, size: 160, lines: ['DU WÄHLST.'], key: { 'WÄHLST.': C.gold } }],
   [22.7, 24.5, { y: 530, size: 120, lines: ['…ODER EBEN NICHT.'], key: { 'NICHT.': C.gold } }],
   [25, 27.95, { y: 510, size: 140, lines: ['DAS POKERFACE-', 'DUELL'], key: { DUELL: C.yel } }],
@@ -680,10 +698,12 @@ const T = [
   [36.95, 37.9, { y: 600, size: 180, lines: ['DAS AUGE!'], key: { 'AUGE!': C.yel } }],
   [38, 39.8, { y: 630, size: 210, lines: ['ERWISCHT.'], key: { 'ERWISCHT.': C.yel } }],
   [38.9, 39.9, { small: 'Bring deinen Gegner mit.', y: 1440 }],
-  [40.15, 42.35, { y: 510, size: 140, lines: ['DER SCHARFE', 'CHIP'], key: { CHIP: C.gold } }],
+  [40.15, 41.25, { y: 510, size: 140, lines: ['DER SCHARFE', 'CHIP'], key: { CHIP: C.gold } }],
+  [41.3, 42.3, { y: 500, size: 150, lines: ['2.000.000', 'SCOVILLE'], key: { '2.000.000': C.gold } }],
+  [41.4, 42.4, { small: 'Paprika-Chip · nur ab 18', y: 1460 }],
   [42.6, 44.2, { y: 510, size: 115, lines: ['60 SEK.', 'DURCHHALTEN.'], key: { 'DURCHHALTEN.': C.gold } }],
   [44.3, 45.9, { y: 620, size: 200, lines: ['GESCHAFFT.'], key: { 'GESCHAFFT.': C.gold } }],
-  [44.3, 46.2, { small: 'Milch steht bereit · ab 16', y: 1460 }],
+  [44.3, 46.2, { small: 'Milch steht bereit · ab 18', y: 1460 }],
   [46.7, 48.9, { y: 510, size: 130, lines: ['DER', 'STINKEFISCH'], key: { STINKEFISCH: C.mint } }],
   [49, 49.95, { y: 620, size: 180, lines: ['DOSE AUF.'], key: { 'AUF.': C.mint } }],
   [50, 50.95, { y: 620, size: 180, lines: ['NASE ZU.'], key: { 'ZU.': C.mint } }],
@@ -697,7 +717,7 @@ const T = [
   [63.2, 66.45, { y: 735, size: 120, lines: ['= 2× BELOHNUNG.'], key: { '2×': C.gold } }],
   [64.8, 66.5, { small: 'Lieber ohne? Geht auch.', y: 1535, a: 0.8 }],
   [67.05, 74.45, { y: 700, size: 88, lines: ['DIE WAND RUFT.'], col: C.gold }],
-  [69.6, 74.45, { small: 'Freiwillig · Abbruch jederzeit · Chip & Fisch ab 16', y: 1045, size: 31, a: 0.7 }],
+  [69.6, 74.45, { small: 'Freiwillig · Abbruch jederzeit · Chip ab 18 · Fisch ab 16', y: 1045, size: 31, a: 0.7 }],
   [71.2, 72.65, { y: 1150, size: 96, lines: ['UND? WELCHE?'], key: { 'WELCHE?': C.gold } }],
   [72.75, 74.45, { y: 1150, size: 96, lines: ['B. HATTEST DU’S?'], key: { 'B.': C.gold }, stag: 2 }]
 ];

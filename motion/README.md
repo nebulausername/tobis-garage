@@ -34,9 +34,9 @@ node motion/render.mjs --datum "SA 9.1. · 14 UHR" --out wand-9-1.mp4
 |---|---|
 | 0–9 | Hook: „Augen auf die Münze … Merk dir die Box. Welche ist es? Auflösung gibt's am Ende.“ |
 | 9–16 | Die Wand: „Jeden Samstag ist Drehtag. Vier Challenges – und du kannst mitmachen.“ |
-| 16–25 | 1/4 Die richtige Box |
+| 16–25 | 1/4 Die richtige Box: errate die Box mit dem 15-€-Gutschein |
 | 25–40 | 2/4 Pokerface-Duell: einer isst einen Bonbon (sauer oder normal), der andere muss es erraten |
-| 40–47 | 3/4 Der scharfe Chip |
+| 40–47 | 3/4 Der scharfe Chip: 2.000.000 Scoville, nur ab 18 |
 | 47–54 | 4/4 Der Stinkefisch |
 | 54–61 | Wen wir suchen |
 | 61–67 | Gesicht zeigen = doppelte Belohnung |
