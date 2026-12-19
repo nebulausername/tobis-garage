@@ -543,7 +543,7 @@ function pmClick(c) {
   const meTo = (id) => { goPage('ich'); setTimeout(() => { const t = $('#' + id); if (t) { t.scrollIntoView({ block: 'start', behavior: RM() ? 'auto' : 'smooth' }); t.classList.remove('me-hl'); void t.offsetWidth; t.classList.add('me-hl'); } }, RM() ? 60 : 520); };
   const then = (fn) => closeDlg(d, fn);
   if (k === 'fav') then(openFav); else if (k === 'bell') then(openInbox); else if (k === 'faq') then(() => openFaq(''));
-  else if (k === 'card' || k === 'stamps') meTo('hCard'); else if (k === 'coins') meTo('meWallet');
+  else if (k === 'card') then(() => CScan.show()); else if (k === 'stamps') meTo('hCard'); else if (k === 'coins') meTo('meWallet');
   else if (k === 'wand') goPage('wand'); else if (k === 'ich') goPage('ich');
   else if (k === 'reg' || k === 'login') then(() => openAuth(k, () => Pager.go(4)));
   else if (k === 'out') then(() => { if (REAL) clubLogout(); else { S.session = null; commit('user'); renderHdrAv(); gateOpen(); toast('Abgemeldet. Bis bald im Club!', 'logout'); } });

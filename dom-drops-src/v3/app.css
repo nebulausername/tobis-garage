@@ -3038,3 +3038,27 @@ svg[data-ic] .ic-d { transform-box: fill-box; transform-origin: center; }
 @media (prefers-reduced-motion: reduce) { .cp-card, .cp-glow, .cp-fr i, .cp-how li { animation: none; } }
 .cp-who .av { width: 46px; height: 46px; font-size: 1.25rem; }
 .cp-how li { align-content: start; }
+
+/* CP2 · Großansicht, Kopieren, Live-Buchung */
+.cp-qr { border: 0; font: inherit; cursor: zoom-in; transition: width .35s var(--ease), padding .35s var(--ease); }
+.cp-qr:focus-visible { outline: 3px solid var(--yellow); outline-offset: 12px; }
+.cp-zh { position: absolute; left: 50%; bottom: -11px; translate: -50% 0; padding: 3px 10px; border-radius: var(--r-pill); background: var(--yellow); color: var(--ink); font-size: .64rem; font-weight: 900; letter-spacing: .04em; white-space: nowrap; box-shadow: 0 0 0 2px var(--ink); }
+.cp-no { border: 0; background: none; color: inherit; font: inherit; cursor: copy; padding: 4px 10px; border-radius: 12px; }
+.cp-no:active { background: rgba(255, 248, 236, .1); }
+.cp-got { display: grid; width: 100%; }
+.cp-got:empty { display: none; }
+.cp-got p { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; justify-content: center; margin: 0; padding: 10px 12px; border-radius: 16px; background: var(--mint); color: var(--ink); font-weight: 700; font-size: .9rem; animation: cpGot .6s cubic-bezier(.34, 1.8, .64, 1) both; }
+.cp-got svg { width: 20px; height: 20px; }
+@keyframes cpGot { from { scale: .6; opacity: 0; } }
+.cp-how li { padding: 9px 6px; align-content: center; }
+/* Großansicht: Weiß, QR maximal, Rest weg */
+.cp.max .cp-card { background: #fff; color: var(--ink); box-shadow: 0 0 0 3px var(--ink); }
+.cp.max .cp-glow, .cp.max .cp-who, .cp.max ~ *, .cp.max .cp-how, .cp.max .cp-st, .cp.max .cp-rw, .cp.max .cp-hint { display: none; }
+.cp.max .cp-qr { width: min(86vw, 400px); padding: 10px; cursor: zoom-out; }
+.cp.max .cp-no:active { background: rgba(0, 0, 0, .06); }
+.cp.max .cp-fr i { border-color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .cp-got p { animation: none; } .cp-qr { transition: none; } }
+.cp.max .cp-card { padding: 22px 14px 16px; scroll-margin-top: 90px; }
+.cp.max .cp-qr { width: min(80vw, 380px); }
+.cp.max .cp-fr { inset: -6px; }
+.cscan .sh-body { padding-top: 8px; }

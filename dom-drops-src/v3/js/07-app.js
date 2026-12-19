@@ -373,7 +373,8 @@ function wireSync() {
     if (e.key !== KEY || !e.newValue) return;
     let n; try { n = JSON.parse(e.newValue); } catch (er) { return; }
     const page = S.ui.page; S = validate(n); S.ui.page = page; dirty(); invalidateCust(); gridSig = '';
-    renderHeader(); renderGrid(); renderClub(); renderMe(); renderWand(); renderChallenges(); renderSticker(); if (MX.made) renderMix(); if (Biz.isOpen()) Biz.render();
+    syncIn = true;
+    try { renderHeader(); renderGrid(); renderClub(); renderMe(); renderWand(); renderChallenges(); renderSticker(); if (MX.made) renderMix(); if (Biz.isOpen()) Biz.render(); CScan.sync(); } finally { syncIn = false; }
   });
 }
 
