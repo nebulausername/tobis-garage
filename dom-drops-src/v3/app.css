@@ -74,6 +74,28 @@ dialog.sheet::backdrop { opacity: var(--bd, 1); }
 .nav-it[aria-current="page"] { color: var(--cream); }
 .nav-it[aria-current="page"] svg { transform: translateY(-1px) scale(1.08); stroke-width: 2.3; }
 .nav-it:active svg { transform: scale(.88); }
+/* Nav-Icons · Duoton: ruhig angedeutete Flächen, im aktiven Reiter Akzent + Gold und eine kurze Geste pro Icon */
+.nav-it :is(.ic-f, .ic-f2, .ic-g) { fill: currentColor; fill-opacity: .14; transition: fill var(--d-ind) var(--ease), fill-opacity var(--d-ind) var(--ease), stroke var(--d-ind) var(--ease); }
+.nav-it[aria-current="page"] .ic-f { fill: var(--acc); fill-opacity: 1; }
+.nav-it[aria-current="page"] :is(.ic-f2, .ic-g) { fill: var(--yellow); fill-opacity: 1; }
+.nav-it[aria-current="page"] .ic-g { stroke: var(--yellow); }
+.nav-it svg :is(.ic-nd, .ic-g, .ic-it, .ic-fl, .ic-fl2) { transform-box: view-box; }
+.nav-it .ic-nd { transform-origin: 11.4px 12.6px; }
+.nav-it[aria-current="page"] .ic-nd { animation: icNeedle .8s var(--ease-x) both; }
+.nav-it .ic-g { transform-origin: 20.6px 3.5px; }
+.nav-it .ic-me { transform-origin: 19.2px 3.85px; }
+.nav-it[aria-current="page"] .ic-g { animation: icTw .9s var(--spring) .15s both; }
+.nav-it[aria-current="page"] .ic-it { animation: icDrop .5s var(--spring) both; }
+.nav-it[aria-current="page"] .ic-it2 { animation-delay: 90ms; }
+.nav-it .ic-fl, .nav-it .ic-fl2 { transform-origin: 12px 22px; }
+.nav-it[aria-current="page"] .ic-fl { animation: icFlick .7s var(--ease) both; }
+.nav-it[aria-current="page"] .ic-fl2 { animation: icFlick .7s var(--ease) 80ms both reverse; }
+@keyframes icNeedle { 0% { rotate: -120deg; } 55% { rotate: 22deg; } 78% { rotate: -8deg; } 100% { rotate: 0deg; } }
+@keyframes icTw { 0% { scale: 0; rotate: -90deg; } 100% { scale: 1; rotate: 0deg; } }
+@keyframes icDrop { 0% { translate: 0 -3.5px; opacity: 0; } 100% { translate: 0 0; opacity: 1; } }
+@keyframes icFlick { 0% { scale: .82 .7; } 45% { scale: 1.06 1.1; } 100% { scale: 1 1; } }
+html:is(.rm, .q-rm) .nav-it svg * { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .nav-it svg * { animation: none !important; } }
 .nav-mix { align-content: end; padding-bottom: 7px; }
 .mixbtn { position: absolute; left: 50%; top: -20px; width: 60px; height: 60px; margin-left: -30px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 34% 28%, #FF8BB0 0, #FF4F7E 34%, var(--cherry) 70%); box-shadow: 0 10px 18px -6px rgba(217, 30, 58, .7), 0 0 0 5px var(--nav-bg), inset 0 2px 2px rgba(255, 255, 255, .55), inset 0 -4px 8px rgba(120, 0, 30, .45); transition: transform var(--d-btn) var(--ease-x); }
 .mixbtn svg { width: 40px; height: 40px; transition: transform 520ms var(--ease-x); }
@@ -217,6 +239,12 @@ html:is(.rm, .q-rm) .hs-ring .on { animation: none; }
 .cat i { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--c, var(--cream-2)); }
 .cat i svg { width: 22px; height: 22px; }
 .cat[aria-pressed="true"] { background: var(--ink); color: var(--cream); border-color: var(--ink); transform: translateY(-1px); }
+.cat i { transition: box-shadow var(--d-btn) var(--ease); }
+.cat[aria-pressed="true"] i { box-shadow: 0 0 0 2px var(--ink), 0 0 0 3.5px rgba(255, 248, 236, .55); animation: catPop 320ms var(--spring) both; }
+@media (hover: hover) { .cat:hover i svg { animation: catWig .45s var(--ease) both; } }
+@keyframes catWig { 30% { rotate: -9deg; } 65% { rotate: 6deg; } 100% { rotate: 0deg; } }
+html:is(.rm, .q-rm) .cat i, html:is(.rm, .q-rm) .cat i svg { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .cat i, .cat i svg { animation: none !important; } }
 .cat:active { transform: scale(.94); }
 .shop-meta { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 12px 0 10px; font-size: .84rem; font-weight: 700; color: var(--muted); }
 .shop-meta select { min-height: 44px; border: 0; background: transparent; font-weight: 800; color: var(--ink); padding-right: 4px; }

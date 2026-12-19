@@ -13,6 +13,11 @@ Alte Links `/DOM-DROPS-3` und `/DOM-DROPS-2` leiten auf `/` weiter.
 - Startseite `/`: Profil → „Mit Konto anmelden“ → **Demo-Kunde** oder **Demo-Admin** (öffnet den Händlerbereich).
 - `/vape-am-dom`: Personen-Symbol → **Demo-Kunde** oder **Demo-Admin**; auf `/admin` zusätzlich „Als Demo-Admin anmelden“. Im Demo-Modus läuft alles über einen lokalen Ersatz im Browser (`vad-demo-v1`), die echte Supabase-Datenbank wird nicht angefragt. Ein gelbes Schild „Demo · …“ zeigt den Modus und beendet ihn.
 
+**Icons 2.0 (Entdecken & Sortiment):**
+- Neue Nav-Icon-Familie: Kompass mit Nadel (Entdecken), Ladenregal (Sortiment), Flamme (Challenges) und Person (Ich). Im aktiven Reiter füllen sie sich in Akzent und Gold und machen eine kurze Geste. Bei reduzierter Bewegung gibt es keine Animation.
+- Neue Kategorie-Sticker für Chips, „Stöbern“ und Suche: Bonbon, Dose, Chipstüte, wehende Flaggen, Zitronenscheibe, Chili mit Flamme und NEU-Badge. Vape bleibt schlicht.
+- Plan für die nächsten Stufen: `dom-drops-src/MASTERPLAN-ENTDECKEN-SORTIMENT.md`
+
 **Neu in v3.7 (Startseite):**
 - Profilbild oben rechts: antippen öffnet das Profil (bzw. die Anmeldung). Im Profil Foto hochladen (wird lokal auf 320 px zugeschnitten) oder Sticker wählen.
 - Kunden-Dashboard: Hero mit Stempel-Ring, Stufen (Starter → Stammgast → Legende), Schnellaktionen und **Smart-Picks**. Die Empfehlungen werden lokal aus Favoriten und Bestellungen berechnet, ohne Server und ohne KI-Dienst. Vapes bleiben aus den Empfehlungen heraus.
