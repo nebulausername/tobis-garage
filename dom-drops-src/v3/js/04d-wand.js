@@ -31,16 +31,21 @@ const WK_CH = [
   { id: 'fuenfkampf', n: 'Sömmerdaer Fünfkampf', e: '🏆', c: '#F2B500', st: 6, prize: '', x: 'Goldene Karte + dein Mix im Regal', ein: 1000, ew: 'alle 5 Stationen', age: 16, food: 'Kombination aus Sauer-, Schärfe- und Ekel-Stufen (siehe dort)', badge: 'gold', un: [[['stamps', 20]], [['spend', 15000]], [['inv', 2]]], k: 'Königsdisziplin · 5 Stationen am Stück',
     d: 'Die Königsdisziplin: fünf Stationen hintereinander – Sniper, Sauer, Gedächtnis, Turm und eine Überraschung. Nur für echte Krieger.', r: ['5 Stationen, 15 Minuten', 'Mindestens 4 Stationen geschafft = gewonnen', 'Termin nur nach Absprache mit dem Laden'] }
 ];
-/* Fair-Deal: Nur wer verliert, zahlt den Einsatz. Wer gewinnt, zahlt nichts und wählt 3-€-Gutschein oder 1 Stempel.
+/* Fair-Deal: Nur wer verliert, zahlt den Einsatz. Wer gewinnt, zahlt nichts und wählt den Gewinn der Challenge oder 1 Stempel.
    Einsätze sind Demo-Werte, der Laden legt sie fest. */
-const WK_WIN = '3-€-Gutschein oder 1 Stempel', WK_GS = 300, WK_STV = 50; // Kosten je Sieg-Gutschein / Stempel (Annahme: Stempel ≈ 1/6 Gratis-Snack)
-WK_CH.forEach((c) => { c.prize = WK_WIN + (c.x ? ' + ' + c.x : ''); });
+/* §58 Jede Challenge hat ihren eigenen Gewinn – je höher die Stufe, desto mehr. [Wert in Cent, Text]. Nie Vapes/Nikotin, nie Alkohol oder Energy. */
+const WK_PZ = { sniper: [300, 'Snack nach Wahl (bis 3 €)'], blind: [400, '3 Limos nach Wahl (bis 4 €)'], sauer: [500, 'Sauer-Tüte XL (Wert 5 €)'], bohnen: [500, 'Süßigkeiten-Box (Wert 5 €)'],
+  surstroemming: [800, '8-€-Gutschein'], dosenturm: [700, '6 Softdrinks nach Wahl (bis 7 €)'], gedaechtnis: [1000, '10-€-Gutschein'], schaerfe: [1000, 'Schärfe-Box (Wert 10 €)'], preis: [1500, '15-€-Gutschein'], fuenfkampf: [2500, '25-€-Gutschein'] };
+const WK_STV = 50; // Kosten je Stempel-Alternative (Annahme: Stempel ≈ 1/6 Gratis-Snack)
+WK_CH.forEach((c) => { const p = WK_PZ[c.id] || [300, '3-€-Gutschein']; c.w = p[0]; c.wt = p[1]; c.prize = c.wt + ' oder 1 Stempel' + (c.x ? ' + ' + c.x : ''); });
+const WK_WMIN = Math.min(...WK_CH.map((c) => c.w)), WK_WMAX = Math.max(...WK_CH.map((c) => c.w)), WK_WIN = 'den Gewinn der Challenge (' + wkEuS(WK_WMIN) + ' bis ' + wkEuS(WK_WMAX) + ') oder 1 Stempel';
+function wkEuS(c) { return c % 100 ? eur(c) : c / 100 + ' €'; }
 const wkBudget = () => S.settings.chBudget || 0;
 function wkBud(mk = kkMonth()) {
   const L = S.wk.bud.filter((x) => kkMonth(x.t) === mk), cost = L.filter((x) => x.c > 0).reduce((a, x) => a + x.c, 0), inc = L.filter((x) => x.c < 0).reduce((a, x) => a - x.c, 0);
   return { cost, inc, left: Math.max(0, wkBudget() - cost), wins: L.filter((x) => x.k === 'win').length, losses: L.filter((x) => x.k === 'lost').length, total: wkBudget() };
 }
-const WK_AVG = Math.round(WK_CH.reduce((a, c) => a + c.ein, 0) / WK_CH.length) + WK_GS;
+const WK_AVG = Math.round(WK_CH.reduce((a, c) => a + c.ein + c.w, 0) / WK_CH.length);
 const wkFree = () => Math.floor(wkBud().left / WK_AVG); // ≈ Freikämpfe (Sieg mit Gutschein) im Topf
 const wkTopfOk = (c) => wkBud().left >= c.ein + WK_STV;
 /* 20 weitere – „Demnächst“: ab 1 Stempel mit Name und Motiv sichtbar, vorher nur „?“ (keine Namen im DOM) */
@@ -128,15 +133,15 @@ function wkResult(id, won, recVal, who, o = {}) {
   let pz = null;
   if (won) {
     wkAdd(WK_STUFE[ch.st][1], 'Gewonnen · ' + ch.n, 'win', ref);
-    pz = o.pz === 'st' || wkBud().left < ch.ein + WK_GS ? 'st' : 'gs';
-    if (pz === 'gs') S.kk.rw.unshift({ id: kkCode(), r: 'ch3', t: Date.now(), st: 'open', title: '3-€-Gutschein · ' + ch.n });
+    pz = o.pz === 'st' || wkBud().left < ch.ein + ch.w ? 'st' : 'gs';
+    if (pz === 'gs') S.kk.rw.unshift({ id: kkCode(), r: 'ch3', t: Date.now(), st: 'open', title: ch.wt + ' · ' + ch.n, val: ch.w });
     else { const c = custRef(S.me); if (c) { const b = c.stamps; c.stamps = Math.min(S.settings.stampsReq, c.stamps + 1); S.pending = (S.pending || 0) + 1; if (b < S.settings.stampsReq && c.stamps >= S.settings.stampsReq) issueVoucher(c.id, 'ch-' + ref); } }
-    S.wk.bud.push({ t: Date.now(), c: ch.ein + (pz === 'gs' ? WK_GS : WK_STV), k: 'win', pz, ref });
+    S.wk.bud.push({ t: Date.now(), c: ch.ein + (pz === 'gs' ? ch.w : WK_STV), k: 'win', pz, ref });
   } else S.wk.bud.push({ t: Date.now(), c: -ch.ein, k: 'lost', ref });
   if (o.film && r.film) wkAdd(WK_RUHM.film, 'Gefilmt · ' + ch.n, 'film', ref);
   let rec = false;
   if (ch.rec && Number.isFinite(recVal) && recVal > 0) { const cur = wkRecord(ch); const better = ch.id === 'preis' ? recVal < cur.v : recVal > cur.v; if (better) { S.wk.rec[id] = { v: recVal, me: true, t: Date.now() }; wkAdd(WK_RUHM.rec, 'Neuer Rekord · ' + ch.n, 'rec', ref); rec = true; } }
-  addLog('Challenge ' + ch.n + ': ' + (won ? 'gewonnen · ' + (pz === 'gs' ? '3-€-Gutschein' : '+1 Stempel') + ', Einsatz geschenkt' : 'nicht geschafft · Einsatz ' + eur(ch.ein) + ' kassiert') + (rec ? ' · neuer Rekord' : '') + (o.film && r.film ? ' · gefilmt' : ''), who);
+  addLog('Challenge ' + ch.n + ': ' + (won ? 'gewonnen · ' + (pz === 'gs' ? ch.wt : '+1 Stempel') + ', Einsatz geschenkt' : 'nicht geschafft · Einsatz ' + eur(ch.ein) + ' kassiert') + (rec ? ' · neuer Rekord' : '') + (o.film && r.film ? ' · gefilmt' : ''), who);
   return { ok: true, rec, pz };
 }
 /* Rekorde: Demo-Startwerte je Challenge, eigener Rekord überschreibt */
@@ -296,7 +301,7 @@ function wkCard(c, st, i) {
     <button type="button" class="wk-chq" data-chhelp="${c.id}" aria-label="Was muss ich tun? ${esc(c.n)} erklärt">?</button>${s === 'won' ? '<span class="wk-won" aria-hidden="true">Besiegt</span>' : ''}
     <div class="wk-cht"><span class="wk-e" aria-hidden="true">${c.e}</span><span><span class="wk-st">Stufe ${c.st} · ${S6[0]}${c.age ? ' · ab ' + c.age : ''}</span><h3>${esc(c.n)}</h3><span class="wk-k">${esc(c.k)}</span>${wkPips(c.st)}</span></div>
     <p>${esc(c.d)}</p>
-    <div class="wk-prize">${ICON.gift}<b>${esc(c.prize)}</b><small>+${S6[1]} Punkte bei Sieg</small></div>
+    <div class="wk-prize t${Math.min(4, Math.ceil(c.w / 400))}">${ICON.gift}<span class="wk-pz"><small>Dein Gewinn</small><b>${esc(c.wt)}</b><small>oder 1 Stempel${c.x ? ' · + ' + esc(c.x) : ''} · +${S6[1]} Punkte</small></span><em class="wk-pv">${wkEuS(c.w)}</em></div>
     <p class="wk-ein">${ICON.euro}<span>Einsatz <b>${eur(c.ein)}</b> · zahlst du nur, wenn du verlierst</span></p>
     ${rec ? `<p class="wk-rc">${ICON.trophy}<span>Rekord <b>${rec.v} ${esc(c.rec)}</b> · ${esc(rec.who)}${rec.me ? ' (du)' : ''}</span></p>` : ''}${s === 'won' || s === 'req' ? '' : s === 'gesperrt' ? wk3w(u) : wkVia(u)}
     <button type="button" class="btn btn-sm ${s === 'frei' || s === 'lost' ? 'btn-y' : s === 'won' ? 'btn-k' : 'btn-g'}" data-chopen="${c.id}">${s === 'gesperrt' ? ICON.lock : s === 'won' ? ICON.trophy : ICON.flame}${lab}</button></article>`;
@@ -333,7 +338,7 @@ function renderChallenges() {
 function wkDeal() {
   const b = wkBud(), n = wkFree(), mon = KK_MON[+kkMonth().slice(5) - 1], f = b.total ? b.left / b.total : 0, mn = Math.min(...WK_CH.map((c) => c.ein));
   return `<section class="wk-deal" aria-labelledby="wkDlH"><div class="wk-dlh"><span class="wk-dli" aria-hidden="true">${ICON.shield}</span><span><small>Fair-Deal</small><h3 id="wkDlH">Nur wer verliert, zahlt.</h3></span></div>
-    <ul class="wk-dl"><li class="w">${ICON.trophy}<span><b>Gewonnen?</b> Kostet dich nichts – plus <b>3-€-Gutschein</b> oder <b>1 Stempel</b>, du wählst.</span></li><li class="l">${ICON.euro}<span><b>Nicht geschafft?</b> Nur den Einsatz, ab ${eur(mn)}. +${WK_RUHM.try} Punkte gibt’s trotzdem.</span></li></ul>
+    <ul class="wk-dl"><li class="w">${ICON.trophy}<span><b>Gewonnen?</b> Kostet dich nichts – plus <b>Gewinn bis ${wkEuS(WK_WMAX)}</b> oder <b>1 Stempel</b>, du wählst. Je härter, desto mehr.</span></li><li class="l">${ICON.euro}<span><b>Nicht geschafft?</b> Nur den Einsatz, ab ${eur(mn)}. +${WK_RUHM.try} Punkte gibt’s trotzdem.</span></li></ul>
     <div class="wk-topf${n ? '' : ' leer'}"><span><b>${n ? 'Noch ca. ' + n + ' Freikämpfe' : 'Topf leer'}</b><small>${n ? 'im Challenge-Topf ' + mon + ' · wer zuerst kommt …' : 'Ab dem 1. füllt sich der Topf neu'}</small></span><i style="--f:${f.toFixed(3)}" aria-hidden="true"></i></div></section>`;
 }
 /* Challenge-Sheet (Details, „?“-Erklärung, Allergie-Check, Anfrage) – nutzt den Bestätigungsdialog */
@@ -346,7 +351,7 @@ async function wkOpen(id, help) {
     ${Object.keys(WK_REQ).filter((k) => c.un.some((p) => p.some((x) => x[0] === k))).map((k) => `<p class="wk-exp"><b>${esc(WK_REQ[k](1)[0].replace(/^[\d.,]+\s*(€\s*)?/, ''))}:</b> ${esc(WK_REQ[k](1)[1])}</p>`).join('')}
     ${c.food ? `<h3 class="wk-h">Allergie-Hinweis</h3><p class="wk-allerg">${ICON.alert}${esc(c.food)}</p>` : ''}
     ${rec ? `<p class="wk-exp"><b>Rekord:</b> ${rec.v} ${esc(c.rec)} · ${esc(rec.who)}</p>` : ''}
-    <h3 class="wk-h">Fair-Deal: nur wer verliert, zahlt</h3><ul class="wk-dl"><li class="w">${ICON.trophy}<span><b>Gewonnen:</b> Du zahlst nichts. Dazu wählst du einen <b>3-€-Gutschein</b> oder <b>1 Stempel</b>${c.x ? ' – plus ' + esc(c.x) : ''}. +${WK_STUFE[c.st][1]} Punkte.</span></li><li class="l">${ICON.euro}<span><b>Nicht geschafft:</b> Du zahlst den Einsatz von <b>${eur(c.ein)}</b> (${esc(c.ew)}) und bekommst trotzdem +${WK_RUHM.try} Punkte.</span></li><li>${ICON.camera}<span><b>Video:</b> Gefilmt wird nur vom Personal mit dem Laden-Handy – und nur, wenn du zustimmst.</span></li></ul>
+    <h3 class="wk-h">Fair-Deal: nur wer verliert, zahlt</h3><ul class="wk-dl"><li class="w">${ICON.trophy}<span><b>Gewonnen:</b> Du zahlst nichts. Dazu wählst du <b>${esc(c.wt)}</b> oder <b>1 Stempel</b>${c.x ? ' – plus ' + esc(c.x) : ''}. +${WK_STUFE[c.st][1]} Punkte.</span></li><li class="l">${ICON.euro}<span><b>Nicht geschafft:</b> Du zahlst den Einsatz von <b>${eur(c.ein)}</b> (${esc(c.ew)}) und bekommst trotzdem +${WK_RUHM.try} Punkte.</span></li><li>${ICON.camera}<span><b>Video:</b> Gefilmt wird nur vom Personal mit dem Laden-Handy – und nur, wenn du zustimmst.</span></li></ul>
     ${wkTopfOk(c) ? '' : `<p class="wk-allerg">${ICON.info}Der Challenge-Topf für ${KK_MON[+kkMonth().slice(5) - 1]} ist leer. Ab dem 1. kannst du wieder anfragen.</p>`}
     <p class="kk-note">Einsätze und Gutscheine sind Demo-Werte – der Laden legt sie fest. Demo · auf diesem Gerät.</p></div>`;
   const acts = help || s === 'gesperrt' || s === 'won' || (s !== 'req' && !wkTopfOk(c)) ? [{ k: 'n', label: 'Verstanden', cls: 'btn-k' }] : s === 'req' ? [{ k: 'x', label: 'Anfrage zurückziehen', cls: 'btn-g' }, { k: 'n', label: 'Schließen', cls: 'btn-k' }] : [{ k: 'y', label: 'Antreten anfragen', cls: 'btn-p' }, { k: 'n', label: 'Später', cls: 'btn-g' }];

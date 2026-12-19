@@ -1466,3 +1466,10 @@ Gefunden per Trace (4× CPU-Drosselung): Die App wurde hinter der geschlossenen 
 - „Was wäre wenn?“ in der eigenen Karte: Einkauf/Sieg/Rekord/Einladung dazurechnen → neuer Platz, wen man überholt, was danach fehlt. Klar als Vorschau markiert, ändert nichts.
 - Wow: Platz zählt beim ersten Besuch pro Sitzung hoch, Podest-Avatare fallen ein, Lichtstrahlen + Glanz auf Platz 1, Tab-Wechsel mit Einblendung. Alles mit „Weniger Bewegung“ aus.
 - Geprüft: 360×640, 390×844, 1440×900 ohne Überlauf, axe 0 (Seite vor/nach Beitritt, beide Profile), keine Konsolenfehler; selfTest 152/152, joined, latechk, hwk, jump ok.
+
+## §58 FAQ 2.0 + eigene Challenge-Gewinne
+- Gewinne je Challenge, steigend mit der Stufe (`WK_PZ`): Snack bis 3 € · 3 Limos bis 4 € · Sauer-Tüte XL 5 € · Süßigkeiten-Box 5 € · 6 Softdrinks bis 7 € · 8-€-Gutschein · 10-€-Gutschein · Schärfe-Box 10 € · 15-€-Gutschein · 25-€-Gutschein. Alternative immer 1 Stempel. Keine Vapes, kein Alkohol/Energy.
+- Topf rechnet mit dem echten Gewinnwert (`c.w`), Theke zeigt den Gewinn im Knopf, Gutschein-Titel = Gewinn. Standard-Topf 150 € → 250 €/Monat (im Händlerbereich änderbar).
+- Karten: Gewinn-Box mit Wert-Badge, Farbe nach Höhe, Glanz ab 10 €.
+- FAQ: Antworten auf 1–2 Sätze gekürzt, neue Frage „Was kann ich gewinnen?“, Kachel-Reihe „Am häufigsten gefragt“, Themen-Filter (Alle/Kategorie), Treffer-Zähler, nur eine Frage gleichzeitig offen, Plus→×.
+- Geprüft: 360/390/1440 ohne Überlauf, axe 0 (FAQ, gefiltert, Challenges), keine Konsolenfehler; selfTest 153/153 (neu: Gewinne steigen mit Stufe), biz, flow, latechk, axonb ok.

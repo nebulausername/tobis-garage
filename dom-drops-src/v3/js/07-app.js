@@ -411,7 +411,7 @@ function selfTest() {
     ok('Ligen: Grenzen 0/300/800/1500/3000', [0, 299, 300, 799, 800, 1500, 2999, 3000].map((r) => wkLiga(r).l[0]).join() === 'rookie,rookie,kaempfer,kaempfer,krieger,held,held,legende');
     ok('10 Live-Challenges, alle verschieden, Stufen 1–6 aufsteigend', WK_CH.length === 10 && new Set(WK_CH.map((c) => c.n)).size === 10 && WK_CH.every((c, i) => !i || c.st >= WK_CH[i - 1].st) && WK_CH[0].st === 1 && WK_CH[9].st === 6);
     ok('20 Challenges „Demnächst“, alle verschieden', WK_SOON.length === 20 && new Set(WK_SOON.map((x) => x[0])).size === 20 && WK_SOON.every((x) => !WK_CH.some((c) => c.n === x[0])));
-    ok('Surströmming: ab 1 Stempel, Fair-Deal-Preis, 16+', (() => { const c = WK_CH.find((x) => x.id === 'surstroemming'); return c.un.length === 3 && c.un[0][0].join() === 'stamps,1' && /^3-€-Gutschein oder 1 Stempel/.test(c.prize) && c.ein === 500 && c.age === 16 && !!c.food; })());
+    ok('Surströmming: ab 1 Stempel, Fair-Deal-Preis, 16+', (() => { const c = WK_CH.find((x) => x.id === 'surstroemming'); return c.un.length === 3 && c.un[0][0].join() === 'stamps,1' && /^8-€-Gutschein oder 1 Stempel/.test(c.prize) && c.w === 800 && c.ein === 500 && c.age === 16 && !!c.food; })());
     ok('Keine Vapes in Challenges oder Preisen', WK_CH.every((c) => !/vape|liquid|nikotin/i.test(c.n + c.d + c.prize + c.food)));
     ok('Kein Extrem-Chili, kein Wetttrinken', WK_CH.every((c) => !/one chip|wetttrinken|energy/i.test(c.d)) && /verboten/.test(WK_CH.find((c) => c.id === 'schaerfe').r.join()));
     const ST = (o) => Object.assign({ stamps: 0, cards: 0, inv: 0, spend: 0, liga: 0, buys: 0 }, o), C = (id) => WK_CH.find((c) => c.id === id);
@@ -427,7 +427,8 @@ function selfTest() {
     ok('Ergebnis nicht doppelt eintragbar', !wkResult('sniper', true, 9).ok);
     wkRequest('blind'); const r2 = wkRuhm(); wkResult('blind', false);
     ok('Nicht geschafft: trotzdem +20 Punkte, erneut anfragbar', wkRuhm() - r2 === 20 && wkState(C('blind'), wkStats()) === 'lost' && wkRequest('blind'));
-    ok('Fair-Deal: Sieg → 3-€-Gutschein, Topf trägt Einsatz + 3 €', S.kk.rw.some((v) => v.r === 'ch3' && /Kronkorken-Sniper/.test(v.title)) && wkBud().cost === C('sniper').ein + WK_GS);
+    ok('Fair-Deal: Sieg → eigener Gewinn, Topf trägt Einsatz + Gewinnwert', S.kk.rw.some((v) => v.r === 'ch3' && /^Snack nach Wahl.*Kronkorken-Sniper/.test(v.title)) && wkBud().cost === C('sniper').ein + C('sniper').w);
+    ok('Gewinne: jede Challenge eigener Preis, steigt mit Stufe', new Set(WK_CH.map((c) => c.wt)).size === WK_CH.length && WK_CH.every((c) => WK_CH.every((d) => c.st >= d.st || c.w <= d.w)));
     ok('Fair-Deal: Niederlage → Einsatz als Einnahme', wkBud().inc === C('blind').ein && wkBud().losses === 1);
     { const me0 = S.cust.find((c) => c.id === S.me), s0 = me0.stamps; S.wk.ch.sauer = { st: 'req', n: 1, t: 0, film: false }; wkResult('sauer', true, NaN, 'Test', { pz: 'st', film: true });
       ok('Fair-Deal: Sieg mit Stempel, Filmen ohne Einwilligung bringt nichts', me0.stamps === Math.min(S.settings.stampsReq, s0 + 1) && !S.wk.led.some((e) => e.k === 'film')); }
