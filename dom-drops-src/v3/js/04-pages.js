@@ -506,7 +506,48 @@ function setAv(a) { const u = user(); if (u) u.avatar = a; else S.ui.avatar = a;
 function renderHdrAv() {
   const b = $('#hdrAv'); if (!b) return; const u = user();
   b.innerHTML = u ? avHTML('av-sm') : ICON.user; b.classList.toggle('in', !!u);
-  b.setAttribute('aria-label', u ? 'Mein Bereich – ' + meName() : 'Anmelden');
+  if (u) { try { b.style.setProperty('--lc', wkLiga().l[3]); } catch (e) { /* Liga noch nicht geladen */ } }
+  b.setAttribute('aria-label', u ? 'Profil-Menü – ' + meName() : 'Anmelden oder Konto erstellen');
+  if ($('#dlgPm') && $('#dlgPm').open) renderPm();
+}
+/* PM · Profil-Menü (Avatar oben rechts): Karte, Stände, Schnellzugriffe – Gäste sehen Vorteile + Anmeldung */
+function renderPm() {
+  const box = $('#pmBody'); if (!box) return; const u = user(), un = (S.inbox || []).filter((x) => !x.read).length, nf = favList().length;
+  const row = (k, ic, t, s, n) => `<li><button type="button" class="pm-r" data-pm="${k}"><i>${ICON[ic]}</i><span><b>${t}</b>${s ? `<small>${s}</small>` : ''}</span>${n ? `<em>${n}</em>` : ''}${ICON.chevR}</button></li>`;
+  const rows = row('fav', 'heart', 'Favoriten', nf ? nf + (nf === 1 ? ' Like' : ' Likes') : 'Noch nichts geliked', '')
+    + row('bell', 'bell', 'Mitteilungen', un ? 'Ungelesenes wartet in der Glocke' : 'Alles gelesen', un ? un + ' neu' : '');
+  const x = '<button class="x pm-x" type="button" data-close aria-label="Schließen" data-i="x"></button>';
+  if (!u) {
+    box.innerHTML = `<div class="pm-top">${x}<span class="pm-av pm-guest" aria-hidden="true">${ICON.user}</span><div class="pm-id"><small>Noch nicht dabei</small><h2 id="pmTitle">Werde Teil vom Club</h2></div></div>
+      <ul class="pm-ben"><li><b>+50</b><span>Willkommens-Coins direkt aufs Konto</span></li><li><b>${IC_STAMP}</b><span>Stempel ab ${eur(S.settings.stampMin)} Einkauf · ${S.settings.stampsReq} = Gratis-Snack</span></li><li><b>${ICON.trophy}</b><span>Challenges meistern und auf die Wand kommen</span></li></ul>
+      <div class="pm-auth"><button type="button" class="btn btn-p" data-pm="reg">Kostenlos Konto erstellen</button><button type="button" class="btn btn-k" data-pm="login">Ich habe schon ein Konto</button></div>
+      <ul class="pm-l">${rows}${row('faq', 'help', 'Hilfe & FAQ', 'So funktioniert der Club', '')}</ul>`;
+    icons(box); return;
+  }
+  const m = me(), L = wkLiga(), bal = kkBal(), req = S.settings.stampsReq, f = Math.min(1, m.stamps / req), h = new Date().getHours();
+  box.innerHTML = `<div class="pm-top">${x}<button type="button" class="pm-av" data-av-edit aria-label="Profilbild ändern" style="--lc:${L.l[3]}">${avHTML('av-xl')}<i aria-hidden="true">${ICON.camera}</i></button>
+      <div class="pm-id"><small>${h < 11 ? 'Guten Morgen' : h < 18 ? 'Hallo' : 'Guten Abend'}</small><h2 id="pmTitle">${esc(meName())}</h2>${wkLgPill(L.l)}</div></div>
+    <button type="button" class="pm-card" data-pm="card"><span class="pm-cg" aria-hidden="true"></span><span class="pm-ck">Club-Karte</span><b>${esc(m.no || '')}</b><small>An der Theke zeigen – Stempel &amp; Coins</small><i aria-hidden="true">${ICON.qr}</i></button>
+    <div class="pm-st">
+      <button type="button" data-pm="stamps"><span class="pm-ring" style="--f:${f}"><b>${m.stamps}<small>/${req}</small></b></span><span>Stempel</span></button>
+      <button type="button" data-pm="coins">${capSVG('ic-cur')}<b>${num(bal)}</b><span>Coins</span></button>
+      <button type="button" data-pm="wand">${IC_RUHM}<b>${num(L.r)}</b><span>Punkte</span></button>
+    </div>
+    <ul class="pm-l">${rows}${row('ich', 'user', 'Mein Bereich', 'Wallet, Einkäufe, Abzeichen', '')}${row('faq', 'help', 'Hilfe & FAQ', '', '')}</ul>
+    <button type="button" class="pm-out" data-pm="out">${ICON.logout}Abmelden${u.email ? ` <small>${esc(u.email)}</small>` : ''}</button>`;
+  icons(box);
+}
+function openPm() { renderPm(); const d = $('#dlgPm'); if (d.open) return; const o = $$('dialog[open]').find((x) => x.id !== 'dlgBiz'); if (o) closeDlg(o, () => openDlg(d)); else openDlg(d); }
+function pmClick(c) {
+  const b = c('[data-pm]'); if (!b) return false; const k = b.dataset.pm, d = $('#dlgPm');
+  const meTo = (id) => { goPage('ich'); setTimeout(() => { const t = $('#' + id); if (t) { t.scrollIntoView({ block: 'start', behavior: RM() ? 'auto' : 'smooth' }); t.classList.remove('me-hl'); void t.offsetWidth; t.classList.add('me-hl'); } }, RM() ? 60 : 520); };
+  const then = (fn) => closeDlg(d, fn);
+  if (k === 'fav') then(openFav); else if (k === 'bell') then(openInbox); else if (k === 'faq') then(() => openFaq(''));
+  else if (k === 'card' || k === 'stamps') meTo('hCard'); else if (k === 'coins') meTo('meWallet');
+  else if (k === 'wand') goPage('wand'); else if (k === 'ich') goPage('ich');
+  else if (k === 'reg' || k === 'login') then(() => openAuth(k, () => Pager.go(4)));
+  else if (k === 'out') then(() => { if (REAL) clubLogout(); else { S.session = null; commit('user'); renderHdrAv(); toast('Abgemeldet – das Demo-Profil bleibt erhalten.', 'logout'); } });
+  return true;
 }
 function renderAvSheet() {
   const box = $('#avBody'); if (!box) return; const a = avData();

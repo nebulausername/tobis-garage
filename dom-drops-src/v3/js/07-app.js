@@ -196,7 +196,8 @@ function wireClicks() {
     if ((b = c('[data-faq]'))) { if (b.closest('#dlgInbox')) closeDlg($('#dlgInbox')); openFaq(b.dataset.faq); return; }
     if (c('[data-ib-how]')) { closeDlg($('#dlgInbox')); openHow(); return; }
     if ((b = c('[data-ib-go]'))) { closeDlg($('#dlgInbox')); Pager.go(+b.dataset.ibGo); return; }
-    if (c('#hdrAv')) { if (user()) { $$('dialog[open]').forEach((d) => closeDlg(d)); Pager.go(4); } else openAuth('login', () => Pager.go(4)); return; }
+    if (c('#hdrAv')) { buzz(6); openPm(); return; }
+    if (c('#dlgPm') && pmClick(c)) return;
     if (c('[data-av-edit]')) { renderAvSheet(); openDlg($('#dlgAv')); return; }
     if ((b = c('[data-avp]'))) { const i = +b.dataset.avp; setAv(i < 0 ? null : { t: 'p', i }); return; }
     if (c('#meLogin')) { openAuth('login', () => Pager.go(4)); return; }
