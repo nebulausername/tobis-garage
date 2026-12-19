@@ -300,7 +300,9 @@ const Pager = (() => {
     head: (d) => `translate3d(${(d * 34).toFixed(1)}px,0,0)`,
     stage: (d, a) => `translate3d(${(d * -48).toFixed(1)}px,0,0) scale(${(1 - .07 * a).toFixed(3)})`,
     card: (d) => `perspective(900px) translate3d(${(d * 26).toFixed(1)}px,0,0) rotateY(${(d * 26).toFixed(2)}deg) scale(${(1 - .12 * Math.max(0, -d)).toFixed(3)})`,
-    lift: (d, a) => `translate3d(0,${(a * 26).toFixed(1)}px,0)`
+    lift: (d, a) => `translate3d(0,${(a * 26).toFixed(1)}px,0)`,
+    /* Laden-Kulisse bleibt beim Wischen zurück: Tiefe zwischen Bühne und Inhalt */
+    laden: (d) => `translate3d(${(d * -110).toFixed(1)}px,0,0)`
   };
   function measure() {
     /* Perf: hinter der Club-Tür ist die App unsichtbar (content-visibility) – Messen würde ihr Layout erzwingen; gateClose misst nach */
