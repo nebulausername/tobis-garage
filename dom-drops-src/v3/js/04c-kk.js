@@ -43,6 +43,9 @@ function kkTier() {
   const nx = KK_TIERS[i + 1]; return { t: KK_TIERS[i], nx, y, f: nx ? (y - KK_TIERS[i][2]) / (nx[2] - KK_TIERS[i][2]) : 1 };
 }
 const kkNext = () => KK_REW.find((r) => r.p > kkBal()) || null;
+const kkGoal = () => KK_REW.find((r) => r.id === S.ui.kkGoal) || null;
+/* Serie: Wochen in Folge mit mindestens einem Einkauf (die laufende Woche darf noch offen sein) */
+function kkStreak() { const ws = new Set(kkMine().map((o) => +kkWeek(kkDoneT(o)).slice(1))); let w = +kkWeek().slice(1), n = 0; if (!ws.has(w)) w--; while (ws.has(w)) { n++; w--; } return n; }
 function kkCode() { let c; do { c = 'KK-' + String(1000 + Math.floor(Math.random() * 9000)); } while (S.kk.rw.some((v) => v.id === c)); return c; }
 
 /* Gutschrift für einen an der Theke gebuchten Einkauf (aus complete() in 01-core) */
@@ -91,7 +94,7 @@ function kkCheck(quiet) {
   Object.keys(S.kk.draws).filter((k) => k < kkMonth() && !S.kk.draws[k].res).forEach((k) => kkReveal(k));
   if (!got.length) return false;
   const sum = got.reduce((a, g) => a + g[1], 0); S.kk.pop = (S.kk.pop || 0) + sum; save();
-  if (!quiet) toast('+' + sum + ' Coins · Mission ' + got.map((g) => '„' + g[0] + '“').join(', '), 'star');
+  if (!quiet) { toast('+' + sum + ' Coins · Mission ' + got.map((g) => '„' + g[0] + '“').join(', '), 'star'); buzz([12, 40, 18]); setTimeout(() => { const r = $('.kk-mring') || $('#meKk'); if (r && r.getClientRects().length) sparks(r, 8); }, 120); }
   return true;
 }
 
@@ -195,18 +198,19 @@ function kkAvHTML(r) {
 function renderKK() {
   const B = $('#kkBody'); if (!B || !S.kk) return;
   const bal = kkBal(), nx = kkNext(), T = kkTier(), mk = kkMonth(), me = kkMyRow(mk), tab = ['rew', 'mis', 'log', 'top'].includes(S.ui.kkTab) ? S.ui.kkTab : 'rew';
+  const gl = kkGoal(), tg = gl && gl.p > bal ? gl : nx;
   const prevR = nx ? (KK_REW.filter((r) => r.p <= bal).slice(-1)[0] || { p: 0 }).p : 0, ringF = nx ? (bal - prevR) / (nx.p - prevR) : 1;
   const C = 2 * Math.PI * 54;
   const C2 = 2 * Math.PI * 21;
   const hero = `<div class="kk-wh"><span class="kk-wring"><svg viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="21" fill="none" stroke="var(--line)" stroke-width="4"/><circle class="kk-wr" cx="25" cy="25" r="21" fill="none" stroke="var(--yellow)" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(C2 * clamp(ringF, 0, 1)).toFixed(1)} ${C2.toFixed(1)}" transform="rotate(-90 25 25)"/></svg>${capSVG()}</span>
-    <span class="kk-wb"><b class="d" id="kkBal" data-v="0">0</b><small>Coins · ${nx ? `noch <b>${nx.p - bal}</b> bis „${esc(nx.t)}“` : 'alle Prämien frei'}</small></span>
+    <span class="kk-wb"><b class="d" id="kkBal" data-v="0">0</b><small>Coins · ${tg ? `noch <b>${tg.p - bal}</b> bis ${tg === gl ? 'zu deinem Ziel ' : ''}„${esc(tg.t)}“` : 'alle Prämien frei'}</small></span>
     <span class="kk-tp" style="--tc:${T.t[3]}" title="${T.nx ? esc(T.nx[2] - T.y + ' bis ' + T.nx[1] + ' · ' + KK_TIER_PERK[T.nx[0]]) : ''}">${ICON.crown}${T.t[1]}</span></div>`;
   const tabs = [['rew', 'Prämien', 'gift'], ['mis', 'Missionen', 'sparkle'], ['log', 'Verlauf', 'clock'], ['top', 'Ziehung', 'trophy']];
   const seg = `<div class="kk-seg kk-wseg" role="tablist" aria-label="Wallet-Bereiche">${tabs.map(([k, l, ic]) => `<button type="button" role="tab" aria-selected="${tab === k}" data-kktab="${k}">${ICON[ic]}<span>${l}</span></button>`).join('')}</div>`;
   let body = '';
   if (tab === 'rew') {
     const open = S.kk.rw.filter((v) => v.st === 'open');
-    body = `<div class="kk-rew">${KK_REW.map((r, i) => { const ok = bal >= r.p; return `<article class="kk-r${ok ? ' ok' : ''}" style="--i:${i}"><i>${ICON[r.ic]}</i><b>${esc(r.t)}</b><small>${esc(r.s)}</small><div class="kk-rbw"><div class="kk-rb"><i style="width:${Math.min(100, bal / r.p * 100).toFixed(0)}%"></i></div><small>${ok ? 'bereit' : 'noch ' + (r.p - bal)}</small></div><button type="button" class="btn btn-sm ${ok ? 'btn-y' : 'btn-g'}" data-kkr="${r.id}" ${ok ? '' : 'aria-disabled="true"'}>${capSVG('mini-cap')}${r.p}${ok ? ' · Einlösen' : '<span class="sr"> Coins, noch ' + (r.p - bal) + ' fehlen</span>'}</button></article>`; }).join('')}</div>
+    body = `<div class="kk-rew">${KK_REW.slice().sort((a, b) => (b === gl) - (a === gl)).map((r, i) => { const ok = bal >= r.p, pin = r === gl; return `<article class="kk-r${ok ? ' ok' : ''}${pin ? ' is-goal' : ''}" style="--i:${i}"><button type="button" class="kk-pin" data-kkpin="${r.id}" aria-pressed="${pin}" aria-label="${esc(r.t)} ${pin ? 'nicht mehr als Ziel' : 'als Ziel anheften'}">${ICON.pin}</button>${pin ? '<span class="kk-gtag">Dein Ziel</span>' : ''}<i>${ICON[r.ic]}</i><b>${esc(r.t)}</b><small>${esc(r.s)}</small><div class="kk-rbw"><div class="kk-rb"><i style="width:${Math.min(100, bal / r.p * 100).toFixed(0)}%"></i></div><small>${ok ? 'bereit' : 'noch ' + (r.p - bal)}</small></div><button type="button" class="btn btn-sm ${ok ? 'btn-y' : 'btn-g'}" data-kkr="${r.id}" ${ok ? '' : 'aria-disabled="true"'}>${capSVG('mini-cap')}${r.p}${ok ? ' · Einlösen' : '<span class="sr"> Coins, noch ' + (r.p - bal) + ' fehlen</span>'}</button></article>`; }).join('')}</div>
       ${open.length ? `<section class="card kk-codes"><h2>Deine Codes <small>an der Kasse zeigen</small></h2>${open.map((v) => `<div class="kk-code"><code>${esc(v.id)}</code><span><b>${esc(v.title)}</b><small>${new Date(v.t).toLocaleDateString('de-DE')}${v.r === 'ch3' ? ' · Challenge-Sieg' : v.r === 'win' || v.r === 'top' ? ' · Gewinn' : ''}</small></span>${v.r === 'win' || v.r === 'top' || v.r === 'ch3' ? '' : `<button type="button" class="btn btn-sm btn-g" data-kkback="${esc(v.id)}">Zurückgeben</button>`}</div>`).join('')}<p class="kk-note">Demo · auf diesem Gerät: Codes werden nur hier gespeichert und an der Theke von Hand verrechnet.</p></section>` : ''}`;
   } else if (tab === 'mis') {
     const D = kkMine();
@@ -228,11 +232,16 @@ function renderKK() {
     void podium; void list; void mine;
     if (!d) kkDrawEnsure(mk).then(() => { if (S.ui.kkTab === 'top' && $('#kkHash')) $('#kkHash').textContent = S.kk.draws[mk].hash || 'nicht verfügbar'; });
   } else {
-    const L = S.kk.led.slice().sort((a, b) => b.t - a.t).slice(0, 40);
-    body = `<section class="card kk-log"><h2>Verlauf <small>${S.kk.led.length} Buchungen</small></h2>${L.length ? L.map((e) => `<div class="kk-le"><i class="${e.p < 0 ? 'neg' : ''}">${ICON[e.k === 'order' ? 'bag' : e.k === 'mission' ? 'sparkle' : e.k === 'redeem' ? 'gift' : e.k === 'refund' ? 'refresh' : 'star']}</i><span><b>${esc(e.why)}</b><small>${new Date(e.t).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</small></span><em class="${e.p < 0 ? 'neg' : ''}">${e.p > 0 ? '+' : ''}${e.p}</em></div>`).join('') : '<p class="kk-note">Noch keine Buchungen.</p>'}</section>`;
+    const LF = [['all', 'Alle'], ['order', 'Einkauf'], ['mission', 'Mission'], ['redeem', 'Eingelöst']], lf = LF.some((x) => x[0] === S.ui.kkLf) ? S.ui.kkLf : 'all';
+    const L = S.kk.led.filter((e) => lf === 'all' || e.k === lf || (lf === 'redeem' && e.k === 'refund')).sort((a, b) => b.t - a.t).slice(0, 40), G = [];
+    L.forEach((e) => { const m = kkMonth(e.t); if (!G.length || G[G.length - 1].m !== m) G.push({ m, es: [] }); G[G.length - 1].es.push(e); });
+    const sum = (es) => { const p = es.filter((e) => e.p > 0).reduce((a, e) => a + e.p, 0), n = es.filter((e) => e.p < 0).reduce((a, e) => a + e.p, 0); return (p ? '<em>+' + p + '</em>' : '') + (n ? '<em class="neg">' + n + '</em>' : ''); };
+    const row = (e) => `<div class="kk-le"><i class="${e.p < 0 ? 'neg' : ''}">${ICON[e.k === 'order' ? 'bag' : e.k === 'mission' ? 'sparkle' : e.k === 'redeem' ? 'gift' : e.k === 'refund' ? 'refresh' : 'star']}</i><span><b>${esc(e.why)}</b><small>${new Date(e.t).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</small></span><em class="${e.p < 0 ? 'neg' : ''}">${e.p > 0 ? '+' : ''}${e.p}</em></div>`;
+    body = `<section class="card kk-log"><h2>Verlauf <small>${S.kk.led.length} Buchungen</small></h2><div class="kk-lf" role="group" aria-label="Verlauf filtern">${LF.map(([k, l]) => `<button type="button" data-kklf="${k}" aria-pressed="${lf === k}">${l}</button>`).join('')}</div>${G.length ? G.map((g) => `<h3 class="kk-lm"><span>${kkMonthName(g.m)}</span><span class="kk-ls">${sum(g.es)}</span></h3>${g.es.map(row).join('')}`).join('') : '<p class="kk-note">Hier gibt es noch keine Buchungen.</p>'}</section>`;
   }
   const how = `<details class="kk-how kk-whow me-more"><summary>So funktioniert’s${ICON.chevD}</summary><div><span>${ICON.bag}<b>Im Laden kaufen</b><small>1 € = ${KK_PER_EURO} Coins, gebucht an der Theke</small></span><span>${ICON.sparkle}<b>Missionen</b><small>Extra-Coins für kleine Aufgaben</small></span><span>${ICON.gift}<b>Einlösen</b><small>Code an der Kasse zeigen</small></span></div><p class="kk-note">Vape-Artikel und Pfand bringen keine Coins. Demo: Coins werden nur auf diesem Gerät gespeichert.</p></details>`;
   B.innerHTML = hero + seg + `<div class="kk-panel" role="tabpanel">${body}</div>` + how;
+  const mr = $('.kk-mring circle:nth-child(2)', B); if (mr && !RM()) { const to = mr.getAttribute('stroke-dasharray'); mr.setAttribute('stroke-dasharray', '0 ' + to.split(' ')[1]); requestAnimationFrame(() => requestAnimationFrame(() => mr.setAttribute('stroke-dasharray', to))); }
   void C;
   countUp($('#kkBal'), bal);
 }
@@ -348,6 +357,8 @@ function kkClick(e) {
   const c = (s) => e.target.closest(s); let b;
   if ((b = c('[data-kktab]'))) { S.ui.kkTab = b.dataset.kktab; save(); renderKK(); if (e.detail === 0) { const n = $(`[data-kktab="${S.ui.kkTab}"]`); if (n) n.focus({ preventScroll: true }); } return true; }
   if ((b = c('[data-kkr]'))) { kkRedeem(b.dataset.kkr); return true; }
+  if ((b = c('[data-kkpin]'))) { const id = b.dataset.kkpin, on = S.ui.kkGoal !== id; S.ui.kkGoal = on ? id : null; save(); if ($('#meBody')) renderMe(); else renderKK(); const n = $(`[data-kkpin="${id}"]`); if (n) n.focus({ preventScroll: true }); announce(on ? 'Als Ziel angeheftet' : 'Ziel gelöst'); if (on) buzz(10); return true; }
+  if ((b = c('[data-kklf]'))) { S.ui.kkLf = b.dataset.kklf; save(); renderKK(); const n = $(`[data-kklf="${S.ui.kkLf}"]`); if (n) n.focus({ preventScroll: true }); return true; }
   if ((b = c('[data-kkback]'))) { kkBack(b.dataset.kkback); return true; }
   if (c('[data-kkout]')) { S.kk.opt = false; commit('club'); toast('Du bist aus der Bestenliste ausgetreten.', 'info'); return true; }
   if (c('[data-kkfree]')) { S.kk.free[kkMonth()] = true; commit('club'); toast('Gratis-Los für ' + KK_MON[+kkMonth().slice(5) - 1] + ' gesichert', 'check'); return true; }

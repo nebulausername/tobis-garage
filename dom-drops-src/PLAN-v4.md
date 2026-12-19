@@ -1501,12 +1501,19 @@ Gefunden per Trace (4× CPU-Drosselung): Die App wurde hinter der geschlossenen 
 | D1 | Zentrierung/Überlauf an der Wurzel (App-Raster) | erledigt |
 | D2 | Missionen 2.0: Ring „x von 5“, „Noch +N Coins drin“, Reset-Hinweis (Montag / 1. des Monats), offene zuerst nach Fortschritt, „fast geschafft“-Rahmen, Zähler „a/b“, Direkt-Knopf | erledigt |
 | D3 | Challenges 2.0: kompakte Karten (Beschreibung 2-zeilig, Einsatz + Rekord als Chips), klebende Filterleiste mit Stufen-Chip zum Entfernen, Gesamt-Fortschrittsbalken | erledigt |
-| D4 | Ich-Kopf als „Heute“-Karte: Streak (Tage in Folge mit Einkauf), nächste Prämie, nächste Mutprobe in einer Zeile | offen |
-| D5 | Prämien: „Am nächsten dran“ zuerst, Spar-Ziel anheften (Pin) | offen |
-| D6 | Verlauf: Monatsgruppen + Summen (Coins/Punkte), Filter Einkauf/Mission/Challenge | offen |
-| D7 | Mikro-Feiern: Missions-Abschluss mit Ring-Füllung + Toast, Haptik nur bei Erfolg | offen |
+| D4 | „Heute auf einen Blick“ im Jetzt-dran-Kasten: Serie (Wochen in Folge mit Einkauf), Ziel/nächste Prämie mit Balken, bereite Mutproben | erledigt (§61) |
+| D5 | Prämien: Ziel anheften (Pin), angeheftetes zuerst, Wallet-Kopf zählt bis zum Ziel | erledigt (§61) |
+| D6 | Verlauf: Filter (Alle/Einkauf/Mission/Eingelöst), Monatsgruppen mit Summe | erledigt (§61) |
+| D7 | Missions-Ring füllt sich beim Öffnen; bei Abschluss Funken + kurze Haptik (nur wenn eingeschaltet, nie bei reduzierter Bewegung) | erledigt (§61) |
 | D8 | Abnahme: axe, Überlauf 320–1440 bei 100–150 % Schrift, Selbsttest, Flows | je Runde |
 
 ### Gemessen (Runde 1)
 - Challenges-Seite 390 px: Höhe 7070 → 6563 px; Filterleiste klebt (oben 62–66 px beim Scrollen).
 - axe 0 (Challenges + Missionen) bei 320/360/390/1440; Überlauf 0; Selbsttest 154/154; unl/biz/flow/latechk/joined/hwk ohne Fehler.
+
+## §61 Kunden-Dashboard D4–D7 (bewusst ruhig)
+- D4 `meToday()`: drei kleine Kacheln unter „Jetzt dran“ – keine neue Karte. Serie = `kkStreak()` (laufende Woche darf offen sein).
+- D5 `S.ui.kkGoal` + `data-kkpin`; Klasse `is-goal` (nicht `.pin` – die Klasse ist schon von der Karten-Nadel belegt).
+- D6 `S.ui.kkLf` + `data-kklf`; Monatsüberschrift mit +/− Summe.
+- D7 Ring-Animation über `stroke-dasharray`, Funken via `sparks()`, `buzz()` respektiert Haptik-Einstellung und reduzierte Bewegung.
+- Gemessen: axe 0 (Prämien, Verlauf, Missionen, Challenges) bei 320/360/390/1440; Überlauf 0; Selbsttest 154/154; Flows ohne Fehler.

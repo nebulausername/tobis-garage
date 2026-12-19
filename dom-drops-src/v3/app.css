@@ -2781,3 +2781,34 @@ html.rm :is(.faq-tp, .faq-q[open] .faq-a, .faq-q.hl) { animation: none; }
 .wk-fx { display: inline-flex; align-items: center; gap: 4px; flex: none; min-height: 40px; padding: 0 10px; border-radius: var(--r-pill); background: var(--yellow); color: var(--ink); font-size: .74rem; font-weight: 800; }
 .wk-fx svg { width: 13px; height: 13px; }
 @media (prefers-reduced-motion: reduce) { .wk-chpb i { transition: none; } }
+
+/* §61 · D4 Heute auf einen Blick */
+.me-today { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.mt-t { position: relative; display: grid; justify-items: start; align-content: start; gap: 1px; min-width: 0; min-height: 64px; padding: 9px 10px; border-radius: 16px; text-align: left; color: var(--cream); background: rgba(255, 248, 236, .07); border: 1px solid rgba(255, 248, 236, .12); transition: background var(--d-micro), transform var(--d-micro); }
+.mt-t:active { transform: scale(.97); }
+@media (hover: hover) { .mt-t:hover { background: rgba(255, 248, 236, .12); } }
+.mt-t > i { display: grid; color: var(--yellow); margin-bottom: 3px; }
+.mt-t > i svg { width: 16px; height: 16px; }
+.mt-t.on > i { color: var(--cherry); }
+.mt-t b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9rem; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.mt-t small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .68rem; font-weight: 700; opacity: .65; }
+.mt-bar { display: block; width: 100%; height: 3px; margin-top: 5px; border-radius: 99px; background: rgba(255, 248, 236, .14); overflow: hidden; }
+.mt-bar i { display: block; height: 100%; border-radius: inherit; background: var(--yellow); }
+
+/* §61 · D5 Ziel anheften */
+.kk-r { position: relative; }
+.kk-pin { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: var(--muted); background: rgba(255, 255, 255, .6); transition: color var(--d-micro), background var(--d-micro), transform var(--d-micro); }
+.kk-pin svg { width: 16px; height: 16px; }
+.kk-pin:active { transform: scale(.9); }
+.kk-pin[aria-pressed="true"] { color: var(--ink); background: var(--yellow); }
+.kk-r.is-goal { box-shadow: 0 0 0 2px var(--yellow), 0 12px 24px -18px rgba(255, 180, 0, .8); }
+.kk-gtag { justify-self: start; padding: 2px 8px; border-radius: var(--r-pill); background: var(--ink); color: var(--yellow); font-size: .64rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+
+/* §61 · D6 Verlauf: Filter + Monate */
+.kk-lf { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 4px 0 6px; padding-bottom: 2px; }
+.kk-lf button { flex: none; min-height: 36px; padding: 0 12px; border-radius: var(--r-pill); font-size: .76rem; font-weight: 800; color: var(--ink); background: var(--cream-2); border: 1px solid var(--line); }
+.kk-lf button[aria-pressed="true"] { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+.kk-lm { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 14px 0 2px; font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.kk-ls { display: inline-flex; gap: 8px; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.kk-ls em { font-style: normal; color: var(--c-ok-t); }
+.kk-ls em.neg { color: var(--cherry); }
