@@ -66,7 +66,7 @@ const Scan = (() => {
     if (!live() && !demoT) return;
     const hit = list.find((x) => CODE.test(String(x).trim()));
     if (hit) return got(hit);
-    if (list.length && !hintT) { tip(/^SD HERE/.test(list[0]) ? 'Das ist der Theke-Code zum Selbst-Einchecken für Kunden' : 'Kein Code von Sömmerda Drinks'); hintT = setTimeout(() => { hintT = 0; if (live()) tip('QR-Code in den Rahmen halten'); }, 2200); }
+    if (list.length && !hintT) { tip(/^SD HERE/.test(list[0]) ? 'Alter Theken-Code – bitte den Club-Pass vom Handy scannen' : 'Kein Code von Sömmerda Drinks'); hintT = setTimeout(() => { hintT = 0; if (live()) tip('QR-Code in den Rahmen halten'); }, 2200); }
   }
   /* Treffer: Rahmen rastet grün ein, kurz danach das Ergebnis */
   function got(raw) {

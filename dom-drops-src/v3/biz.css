@@ -794,10 +794,6 @@ html.biz-on #app { content-visibility: hidden; }
 }
 
 /* Theke: QR zum Selbst-Einchecken der Kundschaft */
-.thk-qr { display: flex; gap: 14px; align-items: center; margin: 0 0 14px; padding: 12px 16px 12px 12px; border-radius: 18px; background: #fff; color: var(--ink); max-width: 520px; }
-.thk-qr svg { flex: none; width: clamp(150px, 22vw, 220px); height: auto; }
-.thk-qr b { display: block; font-size: 1.2rem; }
-.thk-qr small { display: block; font-size: .86rem; color: var(--muted); }
 
 /* ==========================================================================
    THEKE · Einkauf buchen, Challenge-Anfragen, Gutscheine (Händler)
@@ -887,3 +883,11 @@ html.biz-on #app { content-visibility: hidden; }
 .tk-film svg { width: 14px; height: 14px; }
 .tk-fl { display: flex; gap: 8px; align-items: center; font-size: .82rem; }
 .tk-res { flex-wrap: wrap; }
+
+/* Wand-Bildschirm: Anleitung statt Theken-QR */
+.thk-how { display: grid; gap: 10px; padding: 16px 18px; border-radius: 22px; background: var(--yellow); color: #1C1622; }
+.thk-how > small { font-size: .78rem; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
+.thk-how ol { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.thk-how li { display: flex; gap: 12px; align-items: center; font-size: clamp(1rem, .8rem + .6vw, 1.25rem); font-weight: 600; line-height: 1.25; }
+.thk-how li i { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #1C1622; color: var(--yellow); font-style: normal; font-weight: 900; }
+.thk-how p { margin: 0; font-size: .8rem; opacity: .7; }

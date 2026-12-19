@@ -343,7 +343,7 @@ const Biz = (() => {
     if ((m = u.match(/^SD CLUB ([A-Z0-9 ]+)$/))) { m[1] = m[1].replace(/ /g, ''); const c = custs().find((x) => String(x.no).toUpperCase().replace(/\s/g, '') === m[1]); return c ? { ok: true, k: 'club', c, msg: '✓ Club-Karte Nr. ' + c.no + ' · ' + c.name } : { ok: false, msg: 'Keine Club-Karte mit der Nummer ' + m[1] + '.' }; }
     if ((m = u.match(/^SD RW (\S+)$/)) || (m = u.match(/^(RW-[A-Z0-9]+)$/))) { const v = S.vouchers.find((x) => x.id.toUpperCase() === m[1]); return !v ? { ok: false, msg: 'Gutschein ' + m[1] + ' nicht gefunden.' } : v.status !== 'available' ? { ok: false, warn: true, msg: 'Gutschein ' + v.id + ' wurde bereits eingelöst.' } : { ok: true, k: 'rw', v, msg: '✓ Gutschein von ' + cName(v.cust) + ' ist gültig.' }; }
     if ((m = u.match(/EK-? ?(\d{3,6})/))) { const o = S.orders.find((x) => x.code === 'EK-' + m[1]); return o ? { ok: true, k: 'buy', o, msg: 'Einkauf ' + o.code + ' · ' + o.name + ' · ' + eur(o.totals.total) } : { ok: false, msg: 'Kein Einkauf EK-' + m[1] + '.' }; }
-    if (/^SD HERE/.test(u)) return { ok: false, msg: 'Das ist der Theke-Code zum Selbst-Einchecken für Kunden.' };
+    if (/^SD HERE/.test(u)) return { ok: false, msg: 'Alter Theken-Code – bitte den Club-Pass vom Handy des Kunden scannen.' };
     if (/^SD DEMO|^SD-? ?\d/.test(u)) return { ok: false, warn: true, msg: 'Abholcodes gibt es nicht mehr. Bitte die Club-Karte aus der App zeigen lassen.' };
     return { ok: false, msg: s ? 'Kein Code von Sömmerda Drinks.' : 'Bitte einen Code eingeben.' };
   }
@@ -791,7 +791,7 @@ const Biz = (() => {
     renderNotifs(); n.hidden = false; requestAnimationFrame(() => n.classList.add('in')); $('#bzBell').setAttribute('aria-expanded', 'true');
     const f = n.querySelector('button'); if (f) f.focus({ preventScroll: true });
   }
-  const NK = [['all', 'Alle'], ['un', 'Ungelesen'], ['order', 'Theke'], ['here', 'An der Theke'], ['low', 'Lager'], ['fc', 'Prognose']];
+  const NK = [['all', 'Alle'], ['un', 'Ungelesen'], ['order', 'Theke'], ['low', 'Lager'], ['fc', 'Prognose']];
   const nk = (x) => x.k || (/^Kunde (ist da|an der Theke)/.test(x.txt) ? 'here' : x.ic === 'alert' ? 'low' : /EK-\d|Challenge-Anfrage/.test(x.txt) ? 'order' : 'other');
   const nIn = (x, f) => f === 'all' || (f === 'un' ? !x.read : nk(x) === f);
   function renderNotifs() {

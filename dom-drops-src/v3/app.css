@@ -1495,42 +1495,8 @@ html:is(.rm, .q-rm) .mini-bag { animation: none; }
 /* W6 · Fokus nie verdeckt (WCAG 2.4.11): Tab-Sprünge halten Abstand zur unteren Navigation und zur Mini-Tüte */
 .page { scroll-padding-bottom: calc(var(--bnav) + var(--safe-b) + 88px); scroll-padding-top: 12px; }
 
-/* ---------- Selbst-Scan an der Theke (Kunde) ---------- */
-.cscan .sh-body { display: grid; gap: 12px; padding: 0 20px calc(20px + var(--safe-b)); }
-.sc-lead { font-size: var(--fs-14); color: var(--ink-2); }
-.sc-v { position: relative; width: min(100%, 340px); aspect-ratio: 1; justify-self: center; border-radius: 22px; overflow: hidden; background: var(--ink); display: grid; place-items: center; }
-.sc-v video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.sc-f { position: absolute; inset: 14%; pointer-events: none; }
-.sc-f i { position: absolute; width: 22%; height: 22%; border: 4px solid rgba(255, 255, 255, .9); transition: border-color var(--d-btn) var(--ease), transform var(--d-btn) var(--ease); }
-.sc-f i:nth-child(1) { left: 0; top: 0; border-right: 0; border-bottom: 0; border-radius: 14px 0 0 0; }
-.sc-f i:nth-child(2) { right: 0; top: 0; border-left: 0; border-bottom: 0; border-radius: 0 14px 0 0; }
-.sc-f i:nth-child(3) { left: 0; bottom: 0; border-right: 0; border-top: 0; border-radius: 0 0 0 14px; }
-.sc-f i:nth-child(4) { right: 0; bottom: 0; border-left: 0; border-top: 0; border-radius: 0 0 14px 0; }
-.sc-v.got .sc-f i { border-color: var(--mint); transform: scale(.94); }
-.sc-st { position: relative; z-index: 1; padding: 16px; text-align: center; color: var(--cream); }
-.sc-v.live .sc-st { display: none; }
-.sc-no { display: flex; gap: 8px; align-items: center; font-size: var(--fs-14); }
-.sc-no svg { flex: none; width: 20px; height: 20px; }
-.sc-wait { display: flex; gap: 8px; align-items: center; font-weight: 700; }
-.sc-wait i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin .8s linear infinite; }
-.sc-tip { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 2; padding: 8px 12px; border-radius: var(--r-pill); background: rgba(0, 0, 0, .62); color: #fff; font-size: var(--fs-12); font-weight: 700; text-align: center; opacity: 0; transition: opacity var(--d-btn) var(--ease); }
-.sc-tip.on { opacity: 1; }
-.sc-torch { position: absolute; top: 10px; right: 10px; z-index: 2; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: rgba(0, 0, 0, .5); color: #fff; }
-.sc-torch.on { background: var(--yellow); color: var(--ink); }
-.sc-torch svg { width: 20px; height: 20px; }
-.sc-dq { position: absolute; inset: 18%; z-index: 1; display: grid; place-items: center; align-content: center; gap: 6px; padding: 10px; border-radius: 14px; background: #fff; color: var(--ink); font-weight: 700; animation: scHold 1.4s var(--ease) both; }
-.sc-dq svg { width: 100%; height: auto; }
-@keyframes scHold { from { opacity: 0; transform: translateY(30%) rotate(-6deg) scale(.86); } to { opacity: 1; transform: none; } }
+/* ---------- Club-Pass (Kunde) → Block CP weiter unten ---------- */
 .sc-alt { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
-.sc-fine { font-size: var(--fs-12); color: var(--muted); text-align: center; }
-.sc-m.bad { padding: 10px 12px; border-radius: var(--r-s); background: var(--pink-2); font-size: var(--fs-14); font-weight: 600; }
-.sc-res { display: grid; gap: 10px; justify-items: center; text-align: center; }
-.sc-ok { display: flex; gap: 8px; align-items: center; font-size: var(--fs-18); }
-.sc-ok svg { width: 26px; height: 26px; padding: 4px; border-radius: 50%; background: var(--mint); color: var(--mint-d); }
-.sc-qr { width: min(72vw, 260px); padding: 14px; border-radius: 18px; background: #fff; box-shadow: 0 0 0 1.5px var(--line); }
-.sc-qr svg { display: block; width: 100%; height: auto; }
-.sc-code { font: 800 2rem/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .06em; }
-.sc-res.rd .sc-qr { box-shadow: 0 0 0 3px var(--mint-d); }
 html:is(.rm, .q-rm) .sc-dq, html:is(.rm, .q-rm) .sc-wait i { animation: none; }
 
 /* ==========================================================================
@@ -1746,8 +1712,6 @@ html:is(.rm, .q-rm) .sc-dq, html:is(.rm, .q-rm) .sc-wait i { animation: none; }
 .rw-foot-n, .fav-n { display: flex; gap: 6px; align-items: center; justify-content: center; margin: 0; font-size: .76rem; line-height: 1.35; color: var(--muted); }
 .fav-n { justify-content: flex-start; align-items: flex-start; }
 .rw-foot-n svg, .fav-n svg { width: 15px; height: 15px; flex: none; }
-.sc-rw { display: flex; gap: 8px; align-items: center; padding: 10px 12px; border-radius: 12px; font-size: .86rem; font-weight: 700; background: var(--yellow); color: var(--ink); }
-.sc-rw svg { width: 18px; height: 18px; flex: none; }
 .vc-club { box-shadow: 0 0 0 2px var(--yellow), var(--sh-card); }
 
 /* Anmeldung: drei Schritte */
@@ -3024,15 +2988,53 @@ svg[data-ic] .ic-d { transform-box: fill-box; transform-origin: center; }
   svg[data-ic], svg[data-ic] > *, .ic-pop svg[data-ic], .ic-pop svg[data-ic] > * { animation: none !important; }
 }
 
-/* QR · „Jetzt deinen QR-Code zeigen“ */
-.sc-show { padding-top: 4px; }
-.sc-show .sc-lead { margin: 0; color: var(--ink-2, inherit); font-weight: 600; }
-.sc-show .sc-qr { width: min(78vw, 290px); padding: 16px; box-shadow: 0 0 0 3px var(--ink), 0 18px 30px -16px rgba(0, 0, 0, .45); animation: scShow .45s cubic-bezier(.34, 1.56, .64, 1) both; }
-.sc-show .sc-who { margin: -4px 0 0; font-weight: 800; opacity: .7; }
-.sc-show .sc-hint { display: flex; gap: 8px; align-items: flex-start; margin: 0; font-size: .82rem; text-align: left; opacity: .75; }
-.sc-show .sc-hint svg { flex: none; width: 18px; height: 18px; }
-.sc-show .btn { justify-self: stretch; }
-@keyframes scShow { from { scale: .85; opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .sc-show .sc-qr { animation: none; } }
 .me-scan > span { min-width: 0; white-space: normal; }
 .me-scan b { font-size: clamp(1.12rem, 5.2vw, 1.6rem); line-height: 1.02; }
+
+/* ==========================================================================
+   CP · Club-Pass („Jetzt deinen QR-Code zeigen“)
+   ========================================================================== */
+.cscan .sh-body { padding: 0 18px calc(18px + var(--safe-b)); }
+.cp { display: grid; gap: 14px; }
+.cp-card { position: relative; isolation: isolate; overflow: hidden; display: grid; gap: 14px; justify-items: center; padding: 16px 16px 18px; border-radius: 28px; background: var(--ink); color: var(--cream); box-shadow: 0 6px 0 rgba(0, 0, 0, .25), 0 26px 40px -22px rgba(0, 0, 0, .6); animation: cpIn .5s cubic-bezier(.34, 1.4, .64, 1) both; }
+.cp-glow { position: absolute; inset: -40% -20% auto; height: 120%; z-index: -1; background: radial-gradient(closest-side, color-mix(in srgb, var(--lc, var(--yellow)) 55%, transparent), transparent 70%); opacity: .55; animation: cpGlow 6s ease-in-out infinite alternate; }
+.cp-who { display: flex; align-items: center; gap: 10px; width: 100%; }
+.cp-who .av { flex: none; box-shadow: 0 0 0 2.5px var(--lc, var(--yellow)); }
+.cp-who > span:not(.cp-brand) { display: grid; gap: 4px; min-width: 0; }
+.cp-who b { font-family: var(--f-d); font-weight: 400; font-size: 1.35rem; line-height: 1; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cp-who .lg-pill, .cp-who [class*="pill"] { justify-self: start; }
+.cp-brand { margin-left: auto; align-self: start; display: inline-flex; gap: 5px; align-items: center; padding: 5px 9px; border-radius: var(--r-pill); background: rgba(255, 248, 236, .12); color: var(--yellow); font-size: .68rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+.cp-brand svg { width: 14px; height: 14px; }
+.cp-qr { position: relative; width: min(70vw, 270px); padding: 16px; border-radius: 22px; background: #fff; color: var(--ink); }
+.cp-qr > svg { display: block; width: 100%; height: auto; }
+.cp-fr { position: absolute; inset: -9px; pointer-events: none; }
+.cp-fr i { position: absolute; width: 26px; height: 26px; border: 4px solid var(--yellow); animation: cpBr 2.4s ease-in-out infinite; }
+.cp-fr i:nth-child(1) { left: 0; top: 0; border-right: 0; border-bottom: 0; border-radius: 14px 0 0 0; }
+.cp-fr i:nth-child(2) { right: 0; top: 0; border-left: 0; border-bottom: 0; border-radius: 0 14px 0 0; --dx: -1; }
+.cp-fr i:nth-child(3) { left: 0; bottom: 0; border-right: 0; border-top: 0; border-radius: 0 0 0 14px; --dy: -1; }
+.cp-fr i:nth-child(4) { right: 0; bottom: 0; border-left: 0; border-top: 0; border-radius: 0 0 14px 0; --dx: -1; --dy: -1; }
+.cp-no { display: grid; justify-items: center; gap: 2px; margin: 0; }
+.cp-no small { font-size: .68rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; opacity: .6; }
+.cp-no b { font: 800 clamp(1.7rem, 8.4vw, 2.2rem)/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .08em; }
+.cp-how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.cp-how li { display: grid; gap: 6px; justify-items: center; padding: 10px 6px; border-radius: 16px; background: var(--white, #fff); box-shadow: 0 0 0 1.5px var(--line); font-size: .74rem; font-weight: 700; line-height: 1.25; text-align: center; animation: cpIn .45s cubic-bezier(.34, 1.4, .64, 1) both; }
+.cp-how li:nth-child(2) { animation-delay: .06s; } .cp-how li:nth-child(3) { animation-delay: .12s; }
+.cp-how i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--yellow); color: var(--ink); font-style: normal; font-weight: 900; font-size: .8rem; box-shadow: 0 0 0 2px var(--ink); }
+.cp-st { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 8px; }
+.cp-st > span { display: grid; gap: 3px; justify-items: center; align-content: center; padding: 10px 6px; border-radius: 16px; background: var(--white, #fff); box-shadow: 0 0 0 1.5px var(--line); text-align: center; }
+.cp-st > span > svg, .cp-st > span > img { width: 26px; height: 26px; }
+.cp-st b { font-size: 1.15rem; font-weight: 900; line-height: 1; }
+.cp-st small { font-size: .7rem; font-weight: 700; color: var(--muted); line-height: 1.2; }
+.cp-ring { width: 46px; height: 46px; }
+.cp-rw { display: flex; gap: 10px; align-items: flex-start; margin: 0; padding: 12px 14px; border-radius: 16px; background: var(--yellow); color: var(--ink); font-size: .84rem; box-shadow: 0 0 0 2px var(--ink); }
+.cp-rw svg { flex: none; width: 22px; height: 22px; }
+.cp-hint { display: flex; gap: 8px; align-items: flex-start; margin: 0; font-size: .8rem; color: var(--muted); }
+.cp-hint svg { flex: none; width: 17px; height: 17px; margin-top: 1px; }
+.cp-done { width: 100%; }
+@keyframes cpIn { from { opacity: 0; translate: 0 14px; scale: .96; } }
+@keyframes cpGlow { to { translate: 12% 8%; scale: 1.15; } }
+@keyframes cpBr { 0%, 100% { translate: 0 0; } 50% { translate: calc(var(--dx, 1) * 4px) calc(var(--dy, 1) * 4px); } }
+@media (max-width: 359px) { .cp-how li { font-size: .68rem; } .cp-brand { display: none; } .cp-st b { font-size: 1rem; } }
+@media (prefers-reduced-motion: reduce) { .cp-card, .cp-glow, .cp-fr i, .cp-how li { animation: none; } }
+.cp-who .av { width: 46px; height: 46px; font-size: 1.25rem; }
+.cp-how li { align-content: start; }
