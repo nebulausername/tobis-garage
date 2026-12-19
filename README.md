@@ -18,6 +18,7 @@ Alte Links `/DOM-DROPS-3` und `/DOM-DROPS-2` leiten auf `/` weiter.
 - Neue Kategorie-Sticker für Chips, „Stöbern“ und Suche: Bonbon, Dose, Chipstüte, wehende Flaggen, Zitronenscheibe, Chili mit Flamme und NEU-Badge. Vape bleibt schlicht.
 - Verfügbarkeit in Grün: Produktkarten zeigen „Im Laden verfügbar“ mit pulsierendem Punkt (gelb bei „Nur noch N da“, grau bei „Gerade weg“). Stöbern-Kacheln haben eine Anzahl-Pille, „● verfügbar“ und eine Kachel „Alle“.
 - Bewegung: Stöbern-Kacheln springen gestaffelt auf mit Glanzstreif und hüpfendem Sticker. Die Chips zeigen ihre Anzahl, einen Verlauf am Rand und rücken in die Mitte. Produktbilder wippen beim Einblenden.
+- Laden-Kulisse auf Entdecken: Hinter der Seite steht der Laden in mehreren Tiefenebenen (Rückwand, Regale voller Ware, schwingende Lampen, Theke). Beim Scrollen laufen sie unterschiedlich schnell, die Kamera fährt hinein, und am Ende fährt die Theke hoch. Bei „Weniger Bewegung“ steht alles still. Video: `dom-drops-src/abnahme/icons2/laden-kulisse-scroll.mp4`
 - Plan für die nächsten Stufen: `dom-drops-src/MASTERPLAN-ENTDECKEN-SORTIMENT.md`
 
 **Neu in v3.7 (Startseite):**

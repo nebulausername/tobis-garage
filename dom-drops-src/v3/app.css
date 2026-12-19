@@ -2860,3 +2860,29 @@ html.rm :is(.faq-tp, .faq-q[open] .faq-a, .faq-q.hl) { animation: none; }
 
 html:is(.rm, .q-rm) :is(.pc-av i, .s-av i)::after, html:is(.rm, .q-rm) .hm-cats .s-cat, html:is(.rm, .q-rm) .hm-cats .s-cat::before, html:is(.rm, .q-rm) .hm-cats .s-cat i svg, html:is(.rm, .q-rm) .cat::after, html:is(.rm, .q-rm) .grid .pc .pc-art > * { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { :is(.pc-av i, .s-av i)::after, .hm-cats .s-cat, .hm-cats .s-cat::before, .hm-cats .s-cat i svg, .cat::after, .grid .pc .pc-art > * { animation: none !important; } }
+
+/* ==========================================================================
+   Laden-Kulisse (Entdecken) · Ebenen siehe v3/js/04e-laden.js
+   ========================================================================== */
+#pg-entdecken > .pg { position: relative; z-index: 1; }
+.ld { position: sticky; top: 0; z-index: 0; height: var(--ldh, 100vh); margin-bottom: calc(-1 * var(--ldh, 100vh)); overflow: hidden; pointer-events: none; opacity: 0; transition: opacity 900ms var(--ease); contain: strict; }
+.ld.in { opacity: 1; }
+.ld-in { position: absolute; inset: 0; will-change: transform; }
+.ld-l { position: absolute; left: 0; right: 0; top: 0; will-change: transform; }
+.ld-back { height: 115%; top: -5%; background: linear-gradient(180deg, var(--pink-2) 0, #FFEBDD 45%, #FBD9BC 100%); }
+.ld-glow { position: absolute; inset: 0; background: radial-gradient(40% 22% at 18% 8%, rgba(255, 240, 170, .75), transparent 70%), radial-gradient(40% 22% at 84% 12%, rgba(255, 240, 170, .6), transparent 70%), radial-gradient(70% 40% at 50% 60%, rgba(255, 150, 190, .35), transparent 70%); }
+.ld-shelf { top: 7%; left: -4%; right: -4%; background-repeat: repeat; background-size: 390px 420px; background-position: 50% 0; transform-origin: 50% 0; opacity: .95; }
+.ld-veil { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255, 246, 240, .78) 0, rgba(255, 246, 240, .5) 45%, rgba(255, 246, 240, .3) 100%); }
+.ld-lamps { height: 400px; }
+.ld-lamp { position: absolute; top: 0; width: 58px; margin-left: -29px; padding-top: var(--len); transform-origin: 50% 0; animation: ldSwing 5.5s ease-in-out var(--d) infinite alternate; }
+.ld-lamp::before { content: ''; position: absolute; top: 0; left: 50%; width: 2px; height: var(--len); margin-left: -1px; background: var(--ink); opacity: .7; }
+.ld-lamp svg { display: block; width: 100%; filter: drop-shadow(0 6px 6px rgba(34, 14, 24, .18)); }
+.ld-lamp i { position: absolute; left: 50%; top: calc(var(--len) + 38px); width: 190px; height: 240px; margin-left: -95px; background: radial-gradient(50% 70% at 50% 0, rgba(255, 238, 160, .55), transparent 72%); clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%); }
+.ld-front { top: auto; bottom: 0; height: 190px; transform: translate3d(0, 105%, 0); }
+.ld-front svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 -10px 18px rgba(34, 14, 24, .18)); }
+@keyframes ldSwing { from { rotate: -3.5deg; } to { rotate: 3.5deg; } }
+html:is(.rm, .q-rm) .ld *, html:is(.rm, .q-rm) .ld { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .ld, .ld * { animation: none !important; transition: none !important; } }
+/* Lichthof hinter der Headline: das Regal bleibt sichtbar, der Titel ruhig lesbar */
+#pg-entdecken .rv-h { position: relative; }
+#pg-entdecken .rv-h::before { content: ''; position: absolute; z-index: -1; inset: -18px -24px -10px; background: radial-gradient(60% 58% at 42% 50%, rgba(255, 246, 240, .92), rgba(255, 246, 240, .6) 60%, transparent 100%); pointer-events: none; }

@@ -117,6 +117,25 @@ Alle Bewegungen laufen nur über `transform` und `opacity` und sind bei „Wenig
 
 ## 3 · Entdecken: Schaufenster (Stufe 2)
 
+### 3.0 Laden-Kulisse (**umgesetzt**, `v3/js/04e-laden.js`)
+
+Hinter Entdecken steht jetzt der Laden als 3D-Bühne aus Ebenen. Beim Scrollen läuft jede Ebene anders schnell, so entsteht echte Tiefe:
+
+| Ebene | Inhalt | Bewegung beim Scrollen |
+|---|---|---|
+| Rückwand | warmer Verlauf mit zwei Lichtflecken | 0,04 × (fast fest) |
+| Regale | wiederholte Kachel mit 2 Böden: Dosen, Chipstüten, Bonbongläser, Flaschen (fester Zufall, immer gleich) | 0,3 ×, dazu fährt die Kamera bis +10 % hinein |
+| Schleier | Creme-Verlauf für Lesbarkeit, Lichthof hinter der Headline | fest |
+| Hängelampen | 3 rote Pendellampen mit Lichtkegel, schwingen sanft | 0,75 × |
+| Theke | Theke mit Bonbonglas und Kasse, „Theke · hier gibt’s Stempel“ | fährt in den letzten 30 % der Seite von unten herein |
+
+- **Wischen:** Beim Seitenwechsel bleibt die Kulisse 110 px zurück (Pager-Parallax `laden`). Der Laden wirkt dadurch wie ein Raum hinter der Seite.
+- **Maus und Stift:** Die Zeigerposition kippt die Ebenen gegeneinander (−6 bis −34 px), weich nachgezogen.
+- **Technik:** Eine `position: sticky`-Bühne in der Seite, nur `transform` mit `will-change` und eine rAF-Schleife, die nur bei Scrollen oder Zeigerbewegung läuft. Aufbau erst im Leerlauf nach dem ersten Bild, deshalb kein Einfluss auf LCP.
+- **Gemessen** (Headless-Chromium, 390 × 844, 3 s durchscrollen; kein echtes Handy): Median und p95 bei 16,7 ms je Bild, kein Bild über 34 ms. Bei „Weniger Bewegung“ steht alles still.
+- **Gewicht:** +3,0 KB gzip.
+- **Verworfen:** Leuchtschilder in der mittleren Ebene. Sie schimmerten durch die halbtransparenten Karten und wirkten unruhig.
+
 ### 3.1 Hero: ein Hauptweg
 - **„Jetzt entdecken“ bleibt der einzige volle Knopf.** „Eigenen Mix“ wird zum Text-Link mit Swirl-Icon unter dem Knopf.
 - „Wisch mich“ erscheint nur beim **ersten Besuch** (heute bei jedem Besuch ohne Wischen), danach nie wieder.
@@ -198,7 +217,7 @@ Ohne Vapes, mit dem Schild „Beispieldaten“, solange es Demo ist.
 | Erstes Produkt auf Entdecken | Karte 6 | Karte 1 bis 2 (über dem Falz bei 844 px) |
 | Sortiment: erstes Produkt | 453 px | ≤ 300 px |
 | Sortiment: Kategorien ohne Wischen sichtbar | 3,5 von 10 | Hinweis plus Auto-Scroll (**erledigt**), Abschnitte bei „Alle“ |
-| Zusatzgewicht | +3,8 KB gzip (Stufe 1 und 1b) | gesamt ≤ +8 KB gzip |
+| Zusatzgewicht | +6,8 KB gzip (Stufe 1, 1b und 2a) | gesamt ≤ +8 KB gzip |
 | LCP, TBT, CLS | Grundlinie PLAN-v4 §37 | nicht schlechter |
 
 ---
@@ -208,6 +227,7 @@ Ohne Vapes, mit dem Schild „Beispieldaten“, solange es Demo ist.
 | Stufe | Inhalt | Status |
 |---|---|---|
 | **1 · Icons** | Nav-Duoton-Familie mit Gesten, 9 Kategorie-Sticker, Chip-Pop | **umgesetzt** |
+| **2a · Laden-Kulisse** | 3D-Ebenen hinter Entdecken, Kamerafahrt, Theke am Ende, Zeiger-Tiefe | **umgesetzt** |
 | **1b · Verfügbar & Wow** | Grüne Live-Verfügbarkeit, Stöbern 2.0 mit Auftritt, Chips mit Anzahl, Rand-Verlauf und Auto-Mitte | **umgesetzt** |
 | **2 · Schaufenster** | Hero mit einem Hauptweg, neue Kartenfolge, „Heute im Laden“, Arena-Karte, Stöbern-Raster, Schnee-Maske | offen |
 | **3 · Regal** | Schrumpfkopf, Chip-Hinweis, Sortier-Segment, Regal-Abschnitte mit Scroll-Spy, Karte 2.0, leere Zustände | offen |
