@@ -129,6 +129,19 @@ Hinter Entdecken steht jetzt der Laden als 3D-Bühne aus Ebenen. Beim Scrollen l
 | Hängelampen | 3 rote Pendellampen mit Lichtkegel, schwingen sanft | 0,75 × |
 | Theke | Theke mit Bonbonglas und Kasse, „Theke · hier gibt’s Stempel“ | fährt in den letzten 30 % der Seite von unten herein |
 
+**Ausbau 2b (Experten-Feinschliff, umgesetzt):**
+
+| Baustein | Wirkung | Technik |
+|---|---|---|
+| Hintere Regalreihe | echte Tiefenschärfe: kleiner (74 %), unscharf, im Dunst, läuft mit 0,14 × | Unschärfe ist **ins SVG eingebacken** (`feGaussianBlur`) und wird einmal gerastert, kein CSS-Filter beim Scrollen |
+| Kamera mit Trägheit | die Kulisse folgt dem Scrollen weich, maximal 60 px je Bild | kritisch gedämpft, Faktor 0,2; die Schleife stoppt, sobald sie eingeholt hat |
+| Tempo-Kippen | bei schnellem Scrollen kippen die Regale bis ±7° in die Tiefe und federn zurück | `rotateX` auf einer Hülle in Bildschirmgröße (Drehpunkt Bildmitte), `perspective: 1100px` |
+| Auftritt | beim ersten Aufbau fährt die Kamera 1,4 s in den Laden (Zoom −14 %, 46 px) | Ease-out (4. Potenz), entfällt bei „Weniger Bewegung“ |
+| Licht | schwebende Staubteilchen in den drei Lichtkegeln, warme Vignette am Rand | 12 Punkte, nur `transform` und `opacity` |
+| Handy-Neigung | auf Android kippen die Ebenen mit dem Handy (wie die Maus am Computer) | `deviceorientation`, Ausgangslage = erste Messung; iOS bleibt ohne, weil dort eine Erlaubnis-Abfrage nötig wäre |
+
+Gemessen wie oben (kein echtes Handy): Median 16,7 ms, p95 16,8 ms, kein Bild über 34 ms.
+
 - **Wischen:** Beim Seitenwechsel bleibt die Kulisse 110 px zurück (Pager-Parallax `laden`). Der Laden wirkt dadurch wie ein Raum hinter der Seite.
 - **Maus und Stift:** Die Zeigerposition kippt die Ebenen gegeneinander (−6 bis −34 px), weich nachgezogen.
 - **Technik:** Eine `position: sticky`-Bühne in der Seite, nur `transform` mit `will-change` und eine rAF-Schleife, die nur bei Scrollen oder Zeigerbewegung läuft. Aufbau erst im Leerlauf nach dem ersten Bild, deshalb kein Einfluss auf LCP.
@@ -228,6 +241,7 @@ Ohne Vapes, mit dem Schild „Beispieldaten“, solange es Demo ist.
 |---|---|---|
 | **1 · Icons** | Nav-Duoton-Familie mit Gesten, 9 Kategorie-Sticker, Chip-Pop | **umgesetzt** |
 | **2a · Laden-Kulisse** | 3D-Ebenen hinter Entdecken, Kamerafahrt, Theke am Ende, Zeiger-Tiefe | **umgesetzt** |
+| **2b · Kulisse Feinschliff** | hintere Regalreihe mit Unschärfe, Kamera-Trägheit, Tempo-Kippen, Auftritt, Staub im Licht, Handy-Neigung | **umgesetzt** |
 | **1b · Verfügbar & Wow** | Grüne Live-Verfügbarkeit, Stöbern 2.0 mit Auftritt, Chips mit Anzahl, Rand-Verlauf und Auto-Mitte | **umgesetzt** |
 | **2 · Schaufenster** | Hero mit einem Hauptweg, neue Kartenfolge, „Heute im Laden“, Arena-Karte, Stöbern-Raster, Schnee-Maske | offen |
 | **3 · Regal** | Schrumpfkopf, Chip-Hinweis, Sortier-Segment, Regal-Abschnitte mit Scroll-Spy, Karte 2.0, leere Zustände | offen |

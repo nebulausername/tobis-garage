@@ -2867,12 +2867,14 @@ html:is(.rm, .q-rm) :is(.pc-av i, .s-av i)::after, html:is(.rm, .q-rm) .hm-cats 
 #pg-entdecken > .pg { position: relative; z-index: 1; }
 .ld { position: sticky; top: 0; z-index: 0; height: var(--ldh, 100vh); margin-bottom: calc(-1 * var(--ldh, 100vh)); overflow: hidden; pointer-events: none; opacity: 0; transition: opacity 900ms var(--ease); contain: strict; }
 .ld.in { opacity: 1; }
-.ld-in { position: absolute; inset: 0; will-change: transform; }
+.ld-in { position: absolute; inset: 0; will-change: transform; perspective: 1100px; perspective-origin: 50% 45%; }
 .ld-l { position: absolute; left: 0; right: 0; top: 0; will-change: transform; }
 .ld-back { height: 115%; top: -5%; background: linear-gradient(180deg, var(--pink-2) 0, #FFEBDD 45%, #FBD9BC 100%); }
 .ld-glow { position: absolute; inset: 0; background: radial-gradient(40% 22% at 18% 8%, rgba(255, 240, 170, .75), transparent 70%), radial-gradient(40% 22% at 84% 12%, rgba(255, 240, 170, .6), transparent 70%), radial-gradient(70% 40% at 50% 60%, rgba(255, 150, 190, .35), transparent 70%); }
+.ld-tl { position: absolute; inset: 0; transform-origin: 50% 50%; will-change: transform; }
+.ld-far { top: -20%; left: -40%; right: -40%; background-repeat: repeat; background-size: 390px 420px; background-position: 50% 60px; transform-origin: 50% 0; opacity: .9; }
 .ld-shelf { top: 7%; left: -4%; right: -4%; background-repeat: repeat; background-size: 390px 420px; background-position: 50% 0; transform-origin: 50% 0; opacity: .95; }
-.ld-veil { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255, 246, 240, .78) 0, rgba(255, 246, 240, .5) 45%, rgba(255, 246, 240, .3) 100%); }
+.ld-veil { position: absolute; inset: 0; background: radial-gradient(130% 85% at 50% 38%, transparent 55%, rgba(120, 36, 62, .16) 100%), linear-gradient(180deg, rgba(255, 246, 240, .78) 0, rgba(255, 246, 240, .5) 45%, rgba(255, 246, 240, .3) 100%); }
 .ld-lamps { height: 400px; }
 .ld-lamp { position: absolute; top: 0; width: 58px; margin-left: -29px; padding-top: var(--len); transform-origin: 50% 0; animation: ldSwing 5.5s ease-in-out var(--d) infinite alternate; }
 .ld-lamp::before { content: ''; position: absolute; top: 0; left: 50%; width: 2px; height: var(--len); margin-left: -1px; background: var(--ink); opacity: .7; }
@@ -2886,3 +2888,6 @@ html:is(.rm, .q-rm) .ld *, html:is(.rm, .q-rm) .ld { animation: none !important;
 /* Lichthof hinter der Headline: das Regal bleibt sichtbar, der Titel ruhig lesbar */
 #pg-entdecken .rv-h { position: relative; }
 #pg-entdecken .rv-h::before { content: ''; position: absolute; z-index: -1; inset: -18px -24px -10px; background: radial-gradient(60% 58% at 42% 50%, rgba(255, 246, 240, .92), rgba(255, 246, 240, .6) 60%, transparent 100%); pointer-events: none; }
+.ld-mote { position: absolute; left: 50%; top: calc(var(--len) + 60px); width: 0; height: 0; }
+.ld-mote b { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #FFF6C8; box-shadow: 0 0 6px 1px rgba(255, 236, 150, .9); opacity: 0; animation: ldMote var(--ms) linear var(--md) infinite; }
+@keyframes ldMote { 0% { transform: translate3d(var(--mx), 150px, 0); opacity: 0; } 20% { opacity: .9; } 80% { opacity: .7; } 100% { transform: translate3d(calc(var(--mx) * -.6), 10px, 0); opacity: 0; } }
