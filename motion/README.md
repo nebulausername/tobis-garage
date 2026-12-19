@@ -1,12 +1,14 @@
 # Die Wand ruft · Motion Graphic
 
-Hochformat 1080×1920 · 30 fps · 44 Sek. · Ende läuft nahtlos in den Anfang.
+Hochformat 1080×1920 · 30 fps · 75 Sek. · mit Sprecher · Ende läuft nahtlos in den Anfang.
 Fertiges Video: `out/die-wand-ruft.mp4`
 
 | Datei | Inhalt |
 |---|---|
 | `wand.html` | Die komplette Animation. Jedes Bild wird nur aus der Frame-Nummer gezeichnet. Im Browser öffnen = Vorschau mit Zeitleiste. |
-| `audio.py` | Musik (120 BPM) und alle Soundeffekte, frame-genau, synthetisch erzeugt. Ergibt `out/wand-audio.wav`. |
+| `timeline.js` | Die Zeitleiste: wo der Sprecher welchen Satz sagt und wie langsam die Szenen dazu laufen. |
+| `vo/` | Sprecheraufnahmen (ElevenLabs, Stimme „Chris – Podcast“). |
+| `audio.py` | Sprecher + Musik (120 BPM) + Soundeffekte, Musik wird unter der Stimme leiser. Ergibt `out/wand-audio.wav`. |
 | `render.mjs` | Rendert Bild für Bild und baut mit ffmpeg das MP4 (H.264, AAC, −14 LUFS). |
 
 ## Neu erzeugen
@@ -26,16 +28,16 @@ node motion/render.mjs --datum "SA 9.1. · 14 UHR" --out wand-9-1.mp4
 **Einzelbilder prüfen:** `node motion/render.mjs --frames 0,450,1080` legt JPGs in `out/test/` ab.
 **Vorschau mit Sperrzonen** (Insta-/TikTok-Bedienelemente): `wand.html?safe=1`, an Stelle springen mit `wand.html?f=450`.
 
-## Ablauf (Frames)
+## Ablauf (Sekunden)
 
-| Frames | Szene |
+| Zeit | Szene · Sprecher |
 |---|---|
-| 0–111 | Hook: Münze in Box A, 8× mischen, landet auf **B** |
-| 112–179 | Rückflug zur Wand · „Samstag ist Drehtag. 4 Challenges.“ |
-| 180–359 | 1/4 Die richtige Box |
-| 360–599 | 2/4 Pokerface-Duell (Augenzucken auf Frame 510–511) |
-| 600–779 | 3/4 Der schärfste Chip |
-| 780–959 | 4/4 Der stinkendste Fisch |
-| 960–1079 | Wen wir suchen |
-| 1080–1199 | Drop: Gesicht zeigen = 2× Belohnung |
-| 1200–1319 | Aufruf + Auflösung (B), Boxen springen raus, Schleife |
+| 0–9 | Hook: „Augen auf die Münze … Merk dir die Box. Welche ist es? Auflösung gibt's am Ende.“ |
+| 9–16 | Die Wand: „Jeden Samstag ist Drehtag. Vier Challenges – und du kannst mitmachen.“ |
+| 16–25 | 1/4 Die richtige Box |
+| 25–40 | 2/4 Pokerface-Duell: einer isst einen Bonbon (sauer oder normal), der andere muss es erraten |
+| 40–47 | 3/4 Der scharfe Chip |
+| 47–54 | 4/4 Der Stinkefisch |
+| 54–61 | Wen wir suchen |
+| 61–67 | Gesicht zeigen = doppelte Belohnung |
+| 67–75 | Aufruf + Auflösung: Box B |

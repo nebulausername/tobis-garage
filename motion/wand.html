@@ -21,8 +21,9 @@ body.render canvas{height:auto;width:1080px;border-radius:0;box-shadow:none}
 </head>
 <body>
 <canvas id="c" width="1080" height="1920"></canvas>
-<div class="ui"><button id="pp" type="button">Pause</button><button id="snd" type="button">Ton an</button><input id="sc" type="range" min="0" max="1319" value="0" aria-label="Zeit"><span id="fn">0</span></div>
+<div class="ui"><button id="pp" type="button">Pause</button><button id="snd" type="button">Ton an</button><input id="sc" type="range" min="0" max="2249" value="0" aria-label="Zeit"><span id="fn">0</span></div>
 <audio id="au" src="out/wand-audio.wav" preload="auto"></audio>
+<script src="timeline.js"></script>
 <script>
 'use strict';
 /* ============================================================================
@@ -32,6 +33,9 @@ body.render canvas{height:auto;width:1080px;border-radius:0;box-shadow:none}
    Zeiten = Masterplan, ein Schlag = 15 Frames (120 BPM).
    ========================================================================== */
 const W = 1080, H = 1920, N = 1320, FPS = 30, TAU = Math.PI * 2;
+/* N = Länge der Szenen-Uhr (alte Frames). TOTAL = Länge des fertigen Videos. om() rechnet Video-Frame → Szenen-Frame. */
+const TOTAL = Math.round(window.TL.dur * FPS), TM = window.TL.tmap;
+function om(g) { const s = g / FPS; for (let i = 0; i < TM.length - 1; i++) { const [a, fa] = TM[i], [b, fb] = TM[i + 1]; if (s < b) return fa + ((fb - fa) * (s - a)) / (b - a); } return TM[TM.length - 1][1]; }
 const cv = document.getElementById('c');
 let x = cv.getContext('2d');
 const Q = new URLSearchParams(location.search);
@@ -373,9 +377,6 @@ function sHook(f) {
   });
   if (f >= 15 && f < 34) { const p = clamp((f - 15) / 18), cxp = lerp(540, HX[0], E.io(p)), cyp = lerp(380, HY - HS * 0.7, p) - Math.sin(p * Math.PI) * 260; coin(cxp, cyp, 62, { spin: f * 0.5, glow: 1 }); }
   x.restore();
-  ktext(f, { at: 16, out: 44, y: 540, size: 150, lines: ['MERK DIR', 'DIE BOX.'], key: { 'BOX.': C.gold } });
-  ktext(f, { at: 104, y: 600, size: 230, lines: ['WELCHE?'], key: { 'WELCHE?': C.gold } });
-  small(f, 111, 999, 'Auflösung am Ende', 720, { a: 0.75 });
 }
 
 /* --- 2 · DREHTAG (112–179): Rückflug zur Wand, 4 Fächer leuchten, Flug ins Box-Fach --- */
@@ -384,17 +385,15 @@ function sWall(f) {
   if (f < 124) sc = tw(f, 112, 124, 1.7, 1, E.whip);
   else if (f < 170) { sc = tw(f, 124, 170, 1, 1.05, E.lin); cy = tw(f, 124, 170, 960, 930, E.lin); }
   else { const p = E.whip(clamp((f - 170) / 9)); sc = lerp(1.05, 6.5, p); cx = lerp(540, SLOTS[0].x, p); cy = lerp(930, SLOTS[0].y, p); }
-  const litAt = [120, 135, 150, 165], lit = litAt.map((a) => (f >= a ? 1 : 0));
+  const litAt = [138, 144, 150, 156], lit = litAt.map((a) => (f >= a ? 1 : 0));
   x.save(); cam(sc, cx, cy); wall(f, { lit, litAt }); x.restore();
-  { const g = x.createLinearGradient(0, 0, 0, 820); g.addColorStop(0, 'rgba(18,8,12,.92)'); g.addColorStop(0.7, 'rgba(18,8,12,.75)'); g.addColorStop(1, 'rgba(18,8,12,0)'); x.save(); x.globalAlpha = tw(f, 118, 124, 0, 1) * (1 - tw(f, 166, 172, 0, 1)); x.fillStyle = g; x.fillRect(0, 0, W, 820); x.restore(); }
+  { const g = x.createLinearGradient(0, 0, 0, 820); g.addColorStop(0, 'rgba(18,8,12,.92)'); g.addColorStop(0.7, 'rgba(18,8,12,.75)'); g.addColorStop(1, 'rgba(18,8,12,0)'); x.save(); x.globalAlpha = tw(f, 118, 124, 0, 1) * (1 - tw(f, 172, 178, 0, 1)); x.fillStyle = g; x.fillRect(0, 0, W, 820); x.restore(); }
   if (f < 128) { /* Hook-Bild schrumpft ins Box-Fach */
     const L = layer(() => sHook(Math.min(f, 111))), p = E.whip(clamp((f - 112) / 11)), s = lerp(1, 0.42, p), tx = lerp(540, SLOTS[0].x, p), ty = lerp(960, SLOTS[0].y + 40, p);
     x.save(); x.globalAlpha = 1 - clamp((f - 121) / 7); x.beginPath(); const rw = lerp(W, SW, p), rh = lerp(H, SH, p); x.roundRect(lerp(0, SLOTS[0].x - SW / 2, p), lerp(0, SLOTS[0].y - SH / 2, p), rw, rh, lerp(0, 34, p)); x.clip();
     x.translate(tx, ty); x.scale(s, s); x.drawImage(L, -540, -960); x.restore();
   }
   if (f >= 172) { x.save(); x.globalAlpha = clamp((f - 172) / 7); x.fillStyle = '#2A1F4D'; x.fillRect(0, 0, W, H); x.restore(); }
-  ktext(f, { at: 121, out: 146, y: 430, size: 132, lines: ['SAMSTAG IST', 'DREHTAG.'], key: { 'DREHTAG.': C.gold } });
-  ktext(f, { at: 150, out: 168, y: 470, size: 150, lines: ['4 CHALLENGES.'], key: { '4': C.gold } });
 }
 
 /* --- 3 · CHALLENGE 1/4 · DIE RICHTIGE BOX (180–359) --- */
@@ -442,10 +441,6 @@ function sBox(f) {
     x.restore();
   }
   pill(f, 180, 340, 'CHALLENGE 1/4', 318, C.lila, C.ink);
-  ktext(f, { at: 186, out: 232, y: 510, size: 140, lines: ['DIE RICHTIGE', 'BOX'], key: { BOX: C.gold } });
-  ktext(f, { at: 240, out: 266, y: 510, size: 140, lines: ['3 BOXEN.', '1 GEWINN.'], key: { 'GEWINN.': C.gold } });
-  ktext(f, { at: 270, out: 312, y: 510, size: 140, lines: ['ENTSCHEIDE', 'DICH.'], key: { 'DICH.': C.gold } });
-  ktext(f, { at: 330, out: 344, y: 610, size: 200, lines: ['AUTSCH.'], key: { 'AUTSCH.': C.gold } });
 }
 
 /* --- 4 · CHALLENGE 2/4 · DAS POKERFACE-DUELL (360–599) --- */
@@ -503,12 +498,6 @@ function sDuel(f) {
   x.restore();
   if (f >= 525 && f < 541) { const s = punch(f, 525) * (1 - tw(f, 537, 541, 0, 1, E.exit)); bubble(800, 860, 360, 150, 'SAUER!', 800, 1000, s); }
   pill(f, 360, 590, 'CHALLENGE 2/4', 318, C.yel, C.ink);
-  ktext(f, { at: 366, out: 398, y: 510, size: 140, lines: ['DAS POKERFACE-', 'DUELL'], key: { DUELL: C.yel } });
-  ktext(f, { at: 405, out: 423, y: 600, size: 170, lines: ['SAUER?'], key: { 'SAUER?': C.yel } });
-  ktext(f, { at: 425, out: 447, y: 600, size: 170, lines: ['ODER NICHT?'], key: { 'NICHT?': C.yel } });
-  ktext(f, { at: 452, out: 500, y: 600, size: 170, lines: ['ERKENNE ES.'], key: { 'ES.': C.yel } });
-  ktext(f, { at: 541, out: 582, y: 630, size: 210, lines: ['ERWISCHT.'], key: { 'ERWISCHT.': C.yel } });
-  small(f, 570, 590, 'Bring deinen Gegner mit.', 1440);
 }
 
 /* --- 5 · CHALLENGE 3/4 · DER SCHÄRFSTE CHIP (600–779) --- */
@@ -543,11 +532,6 @@ function sChip(f) {
   x.restore();
   if (f >= 666 && f < 728) { const v = Math.max(0, Math.ceil(lerp(60, 0, clamp((f - 666) / 54)))), a = 1 - clamp((f - 722) / 6), s = f >= 720 ? punch(f, 720) : 1 + (Math.ceil((f - 666) / 0.9) % 1); x.save(); x.globalAlpha = a; x.translate(540, 920); x.scale(s, s); x.font = '230px Anton'; x.textAlign = 'center'; x.fillStyle = 'rgba(0,0,0,.35)'; x.fillText(String(v), 6, 14); x.fillStyle = v <= 10 ? C.gold : C.paper; x.fillText(String(v), 0, 0); x.restore(); }
   pill(f, 600, 770, 'CHALLENGE 3/4', 318, C.orange, C.ink);
-  ktext(f, { at: 606, out: 628, y: 510, size: 140, lines: ['DER SCHÄRFSTE', 'CHIP'], key: { CHIP: C.gold } });
-  ktext(f, { at: 630, out: 655, y: 610, size: 170, lines: ['3 STUFEN.'], key: { '3': C.gold } });
-  ktext(f, { at: 662, out: 700, y: 510, size: 115, lines: ['60 SEK.', 'KEIN WASSER.'], key: { 'WASSER.': C.gold } });
-  ktext(f, { at: 722, out: 760, y: 620, size: 200, lines: ['GESCHAFFT.'], key: { 'GESCHAFFT.': C.gold } });
-  small(f, 742, 774, 'Milch steht bereit · ab 16', 1460);
 }
 
 /* --- 6 · CHALLENGE 4/4 · DER STINKENDSTE FISCH (780–959) --- */
@@ -585,11 +569,6 @@ function sFish(f) {
     x.restore();
   }
   pill(f, 780, 950, 'CHALLENGE 4/4', 318, C.mint, C.ink);
-  ktext(f, { at: 786, out: 808, y: 510, size: 130, lines: ['DER STINKENDSTE', 'FISCH'], key: { FISCH: C.mint } });
-  ktext(f, { at: 810, out: 823, y: 620, size: 180, lines: ['DER WELT.'], key: { 'WELT.': C.mint } });
-  ktext(f, { at: 842, out: 880, y: 510, size: 115, lines: ['60 SEK.', 'DURCHHALTEN.'], key: { 'DURCHHALTEN.': C.mint } });
-  ktext(f, { at: 915, out: 944, y: 620, size: 210, lines: ['LEGENDE.'], key: { 'LEGENDE.': C.mint } });
-  small(f, 935, 956, 'Eimer steht bereit · ab 16', 1560 - 100);
   confetti(f, 945, 540, 260, 70, [C.lila, C.yel, C.orange, C.mint, C.gold], 640);
 }
 
@@ -618,8 +597,6 @@ function sCast(f) {
   });
   else { const p = E.snap(clamp((f - 1050) / 12)); order.forEach((t0, i) => { const k = i < 2 ? i - 2 : i - 1, ang = k * 0.22; card(i, 540 + Math.sin(ang) * 820 * p, 1110 + (1 - Math.cos(ang)) * 700 * p + 90 * (1 - p), lerp(0.9, 0.36, p), ang * p, f); });
     const s = punch(f, 1052); x.save(); x.translate(540, 1110); x.scale(0.36 * s, 0.36 * s); x.setLineDash([40, 28]); x.lineWidth = 22; x.strokeStyle = C.gold; rr(-300, -370, 600, 740, 44); x.fillStyle = 'rgba(255,255,255,.12)'; x.fill(); x.stroke(); x.setLineDash([]); x.fillStyle = C.gold; x.font = '420px Anton'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('?', 0, 20); x.restore(); }
-  ktext(f, { at: 960, out: 973, y: 900, size: 175, lines: ['WIR SUCHEN', 'DICH:'], key: { 'DICH:': C.gold } });
-  ktext(f, { at: 1052, y: 640, size: 190, lines: ['…UND DU.'], key: { 'DU.': C.gold } });
   if (f >= 1072) { x.save(); x.globalAlpha = E.inq(clamp((f - 1072) / 8)); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.restore(); }
 }
 
@@ -634,14 +611,11 @@ function sReward(f) {
   const bs = kf(f, [[1080, 2.2, E.out], [1086, 0.9], [1090, 1.05], [1094, 1]]);
   arm(560, 1120, 780, 820, { col: C.mia, band: C.red, bs, bandGlow: 30 + 20 * Math.sin(f * 0.4), mode: 'fist' });
   face(420, 1000, 175, { col: C.mia, mouth: 6, eyes: 'happy', browL: -8, browR: -8 });
-  if (f >= 1090 && f < 1110) { const t = f - 1090; camIcon(860, 640, 150, 1 - clamp((t - 12) / 8)); if (t < 6) blob(860, 640, 60 + t * 60, '#FFFFFF', 0.9 * (1 - t / 6)); }
+  if (f >= 1096 && f < 1116) { const t = f - 1096; camIcon(860, 640, 150, 1 - clamp((t - 12) / 8)); if (t < 6) blob(860, 640, 60 + t * 60, '#FFFFFF', 0.9 * (1 - t / 6)); }
   /* Münze teilt sich */
   if (f >= 1104) { const s = punch(f, 1104), d = tw(f, 1110, 1120, 0, 175, E.snap); coin(540 - d, 1370, 112 * s, { spin: f * 0.06, glow: 1 }); if (d > 0) coin(540 + d, 1370, 112, { spin: -f * 0.06, glow: 1 }); }
   if (f >= 1112) { const s = punch(f, 1112); x.save(); x.translate(540, 1395); x.rotate(-0.12); x.scale(s, s); x.font = '230px Anton'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 18; x.strokeStyle = C.ink; x.strokeText('×2', 0, 0); x.fillStyle = C.gold; x.fillText('×2', 0, 0); x.restore(); }
   x.restore();
-  ktext(f, { at: 1090, out: 1176, y: 430, size: 150, lines: ['GESICHT', 'ZEIGEN'] });
-  ktext(f, { at: 1110, out: 1176, y: 735, size: 120, lines: ['= 2× BELOHNUNG.'], key: { '2×': C.gold } });
-  small(f, 1160, 1178, 'Lieber ohne? Geht auch.', 1535, { a: 0.8 });
   if (f >= 1080 && f < 1086) { x.save(); x.globalAlpha = 1 - (f - 1080) / 6; x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.restore(); }
 }
 function sReward2Wall(f) {
@@ -662,12 +636,10 @@ function sCTA(f) {
   x.save(); x.translate(500, 595); x.scale(s2, s2); x.font = '178px Anton'; x.textAlign = 'center'; x.fillStyle = 'rgba(0,0,0,.4)'; x.fillText('DRINKS', 5, 12); x.fillStyle = C.red; x.fillText('DRINKS', 0, 0); x.restore();
   if (f >= 1206) coin(830, 540, 62 * punch(f, 1206), { spin: (f - 1206) * 0.12, glow: 0.8 });
   x.restore();
-  ktext(f, { at: 1203, out: 1300, y: 700, size: 88, lines: ['DIE WAND RUFT.'], col: C.gold });
   /* Datum */
   if (f >= 1215) { const s = punch(f, 1215) * ea; x.save(); x.translate(540, 795 + ey); x.scale(s, s); x.font = '66px Anton'; const w = x.measureText(DATUM).width + 80; rr(-w / 2, -54, w, 108, 26); x.fillStyle = '#24121A'; x.fill(); x.lineWidth = 5; x.setLineDash([14, 10]); x.strokeStyle = C.gold; x.stroke(); x.setLineDash([]); x.fillStyle = C.paper; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(DATUM, 0, 4); x.restore(); }
   /* Button */
   if (f >= 1230) { const s = punch(f, 1230) * (1 + 0.04 * Math.max(0, Math.sin(((f - 1230) / 30) * TAU))) * ea; x.save(); x.translate(540, 930 + ey); x.scale(s, s); x.shadowColor = 'rgba(227,38,47,.75)'; x.shadowBlur = 50; rr(-400, -66, 800, 132, 66); x.fillStyle = C.red; x.fill(); x.shadowBlur = 0; x.fillStyle = 'rgba(255,255,255,.18)'; rr(-388, -58, 776, 50, 40); x.fill(); x.font = '64px Anton'; x.fillStyle = C.paper; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('PLATZ SICHERN · LINK IN BIO', 0, 4); x.restore(); }
-  small(f, 1240, 1300, 'Freiwillig · Abbruch jederzeit · Chip & Fisch ab 16', 1045, { size: 31, a: 0.7 });
   /* Die Boxen vom Anfang: Auflösung */
   if (f >= 1255) {
     const drop = f < 1263 ? -900 * (1 - ((f - 1255) / 8) ** 2) : 0, sy0 = kf(f, [[1263, 0.8, E.out], [1266, 1.07], [1269, 0.98], [1272, 1]]);
@@ -684,15 +656,65 @@ function sCTA(f) {
     if (f >= 1279 && f < 1298) { x.save(); x.globalAlpha = 1 - (f - 1279) / 19; for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU, d = (f - 1279) * 18; x.fillStyle = C.gold; x.beginPath(); x.arc(540 + Math.cos(a) * d, CY3 - 300 + Math.sin(a) * d, 8, 0, TAU); x.fill(); } x.restore(); }
     x.restore();
   }
-  ktext(f, { at: 1255, out: 1276, y: 1150, size: 96, lines: ['UND? WELCHE?'], key: { 'WELCHE?': C.gold } });
-  ktext(f, { at: 1280, out: 1300, y: 1150, size: 96, lines: ['B. HATTEST DU’S?'], key: { 'B.': C.gold }, stag: 2 });
 }
 
 /* ============================ Bild zusammensetzen ============================ */
-function draw(f) {
-  f = ((f % N) + N) % N;
+/* Text-Spur in Video-Sekunden, Wort für Wort passend zum Sprecher */
+const T = [
+  [0.95, 2.85, { y: 540, size: 150, lines: ['AUGEN AUF', 'DIE MÜNZE.'], key: { 'MÜNZE.': C.gold } }],
+  [2.95, 4.95, { y: 540, size: 150, lines: ['MERK DIR', 'DIE BOX.'], key: { 'BOX.': C.gold } }],
+  [5.5, 8.7, { y: 600, size: 230, lines: ['WELCHE?'], key: { 'WELCHE?': C.gold } }],
+  [7.6, 8.7, { small: 'Auflösung am Ende', y: 720, a: 0.75 }],
+  [9.05, 11.2, { y: 430, size: 120, lines: ['DIE WAND VON', 'SÖMMERDA DRINKS.'], key: { 'DRINKS.': C.gold } }],
+  [11.35, 13.15, { y: 430, size: 130, lines: ['JEDEN SAMSTAG', 'IST DREHTAG.'], key: { 'DREHTAG.': C.gold } }],
+  [13.2, 14.3, { y: 470, size: 150, lines: ['4 CHALLENGES.'], key: { '4': C.gold } }],
+  [14.4, 15.6, { y: 430, size: 132, lines: ['UND DU', 'MACHST MIT.'], key: { DU: C.gold } }],
+  [16.55, 18.4, { y: 510, size: 140, lines: ['DIE RICHTIGE', 'BOX'], key: { BOX: C.gold } }],
+  [18.5, 20.55, { y: 510, size: 140, lines: ['3 BOXEN.', '1 GEWINNT.'], key: { 'GEWINNT.': C.gold } }],
+  [20.95, 22.55, { y: 560, size: 160, lines: ['DU WÄHLST.'], key: { 'WÄHLST.': C.gold } }],
+  [22.7, 24.5, { y: 530, size: 120, lines: ['…ODER EBEN NICHT.'], key: { 'NICHT.': C.gold } }],
+  [25, 27.95, { y: 510, size: 140, lines: ['DAS POKERFACE-', 'DUELL'], key: { DUELL: C.yel } }],
+  [28.1, 31.3, { y: 540, size: 120, lines: ['EINER ISST:', 'SAUER ODER NORMAL?'], key: { SAUER: C.yel } }],
+  [31.4, 33.4, { y: 540, size: 140, lines: ['KEINE MIENE', 'VERZIEHEN!'], key: { 'VERZIEHEN!': C.yel } }],
+  [33.5, 36.4, { y: 540, size: 140, lines: ['DER ANDERE RÄT:', 'SAUER?'], key: { 'SAUER?': C.yel } }],
+  [36.95, 37.9, { y: 600, size: 180, lines: ['DAS AUGE!'], key: { 'AUGE!': C.yel } }],
+  [38, 39.8, { y: 630, size: 210, lines: ['ERWISCHT.'], key: { 'ERWISCHT.': C.yel } }],
+  [38.9, 39.9, { small: 'Bring deinen Gegner mit.', y: 1440 }],
+  [40.15, 42.35, { y: 510, size: 140, lines: ['DER SCHARFE', 'CHIP'], key: { CHIP: C.gold } }],
+  [42.6, 44.2, { y: 510, size: 115, lines: ['60 SEK.', 'DURCHHALTEN.'], key: { 'DURCHHALTEN.': C.gold } }],
+  [44.3, 45.9, { y: 620, size: 200, lines: ['GESCHAFFT.'], key: { 'GESCHAFFT.': C.gold } }],
+  [44.3, 46.2, { small: 'Milch steht bereit · ab 16', y: 1460 }],
+  [46.7, 48.9, { y: 510, size: 130, lines: ['DER', 'STINKEFISCH'], key: { STINKEFISCH: C.mint } }],
+  [49, 49.95, { y: 620, size: 180, lines: ['DOSE AUF.'], key: { 'AUF.': C.mint } }],
+  [50, 50.95, { y: 620, size: 180, lines: ['NASE ZU.'], key: { 'ZU.': C.mint } }],
+  [51.55, 52.5, { y: 620, size: 170, lines: ['DURCHHALTEN!'], key: { 'DURCHHALTEN!': C.mint } }],
+  [52.6, 53.5, { y: 620, size: 210, lines: ['LEGENDE.'], key: { 'LEGENDE.': C.mint } }],
+  [52.6, 53.5, { small: 'Eimer steht bereit · ab 16', y: 1460 }],
+  [53.65, 54.7, { y: 900, size: 175, lines: ['WEN SUCHEN', 'WIR?'], key: { 'WIR?': C.gold } }],
+  [59.75, 60.75, { y: 640, size: 190, lines: ['…UND DICH.'], key: { 'DICH.': C.gold } }],
+  [61, 62.05, { y: 430, size: 150, lines: ['JETZT DAS', 'BESTE:'], key: { 'BESTE:': C.gold } }],
+  [62.1, 66.45, { y: 430, size: 150, lines: ['GESICHT', 'ZEIGEN'] }],
+  [63.2, 66.45, { y: 735, size: 120, lines: ['= 2× BELOHNUNG.'], key: { '2×': C.gold } }],
+  [64.8, 66.5, { small: 'Lieber ohne? Geht auch.', y: 1535, a: 0.8 }],
+  [67.05, 74.45, { y: 700, size: 88, lines: ['DIE WAND RUFT.'], col: C.gold }],
+  [69.6, 74.45, { small: 'Freiwillig · Abbruch jederzeit · Chip & Fisch ab 16', y: 1045, size: 31, a: 0.7 }],
+  [71.2, 72.65, { y: 1150, size: 96, lines: ['UND? WELCHE?'], key: { 'WELCHE?': C.gold } }],
+  [72.75, 74.45, { y: 1150, size: 96, lines: ['B. HATTEST DU’S?'], key: { 'B.': C.gold }, stag: 2 }]
+];
+function texts(g) {
+  for (const [a, b, o] of T) {
+    const at = Math.round(a * FPS), out = Math.round(b * FPS);
+    if (o.small) small(g, at, out, o.small, o.y, o); else ktext(g, Object.assign({}, o, { at, out }));
+  }
+}
+
+function draw(g) {
+  g = ((g % TOTAL) + TOTAL) % TOTAL;
+  const f = Math.min(om(g), N - 0.001);
   x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.filter = 'none'; x.letterSpacing = '0px';
   x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
+  /* ruhige Kamera-Drift über das ganze Video, damit langsame Stellen leben */
+  const ds = 1.022 + 0.008 * Math.sin((g / 150) * TAU); x.translate(W / 2 + 6 * Math.sin((g / 210) * TAU), H / 2 + 8 * Math.sin((g / 170) * TAU + 1)); x.scale(ds, ds); x.translate(-W / 2, -H / 2);
   if (f < 112) sHook(f);
   else if (f < 180) sWall(f);
   else if (f < 360) sBox(f);
@@ -704,14 +726,15 @@ function draw(f) {
   else if (f < 1200) sReward2Wall(f);
   else sCTA(f);
   x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.filter = 'none';
-  progress(f);
-  vignette(0.42); grain(f);
+  progress(f); texts(g);
+  vignette(0.42); grain(g);
   if ((f >= 825 && f < 838) || (f >= 1080 && f < 1087)) chroma(Math.round(3 + 4 * (1 - ((f >= 1080 ? f - 1080 : f - 825) / 13))));
   if (SAFE) { x.save(); x.fillStyle = 'rgba(0,200,255,.18)'; x.fillRect(0, 0, W, 220); x.fillRect(0, H - 380, W, 380); x.fillRect(W - 140, 0, 140, H); x.restore(); }
 }
 
 /* ============================ Vorschau / Render ============================ */
 const ready = Promise.all([document.fonts.load('100px Anton'), document.fonts.load('800 40px Brico'), document.fonts.load('700 34px Brico')]).then(() => document.fonts.ready);
+window.TOTAL = TOTAL;
 window.drawFrame = (f) => { draw(f); return cv.toDataURL('image/jpeg', 0.94); };
 window.ready = ready;
 if (Q.has('render')) document.body.classList.add('render');
@@ -722,7 +745,7 @@ else ready.then(() => {
   pp.onclick = () => { play = !play; pp.textContent = play ? 'Pause' : 'Play'; t0 = performance.now(); f0 = +sc.value; if (withSound) { if (play) { au.currentTime = f0 / FPS; au.play(); } else au.pause(); } };
   snd.onclick = () => { withSound = !withSound; snd.textContent = withSound ? 'Ton aus' : 'Ton an'; if (withSound && play) { au.currentTime = +sc.value / FPS; au.play().catch(() => {}); } else au.pause(); };
   sc.oninput = () => { f0 = +sc.value; t0 = performance.now(); draw(f0); fn.textContent = f0 + ' · ' + (f0 / FPS).toFixed(2) + ' s'; if (withSound) au.currentTime = f0 / FPS; };
-  const loop = (now) => { if (play) { const f = Math.floor(f0 + ((now - t0) / 1000) * FPS) % N; if (withSound && f < 2 && au.currentTime > 2) { au.currentTime = 0; au.play(); } draw(f); sc.value = f; fn.textContent = f + ' · ' + (f / FPS).toFixed(2) + ' s'; } requestAnimationFrame(loop); };
+  const loop = (now) => { if (play) { const f = Math.floor(f0 + ((now - t0) / 1000) * FPS) % TOTAL; if (withSound && f < 2 && au.currentTime > 2) { au.currentTime = 0; au.play(); } draw(f); sc.value = f; fn.textContent = f + ' · ' + (f / FPS).toFixed(2) + ' s'; } requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
 });
 </script>

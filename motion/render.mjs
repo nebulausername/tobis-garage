@@ -29,7 +29,7 @@ if (frames) {
   for (const f of list) writeFileSync(path.join(D, `out/test/f${String(f).padStart(4, '0')}.jpg`), await grab(f));
   console.log('Test-Bilder:', list.length);
 } else {
-  const N = 1320, wav = path.join(D, 'out/wand-audio.wav'), hasA = existsSync(wav);
+  const N = await page.evaluate(() => window.TOTAL), wav = path.join(D, 'out/wand-audio.wav'), hasA = existsSync(wav);
   const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', '30', '-c:v', 'mjpeg', '-i', '-',
     ...(hasA ? ['-i', wav] : []), '-c:v', 'libx264', '-preset', 'slow', '-crf', '20', '-maxrate', '14M', '-bufsize', '28M', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-movflags', '+faststart',
     ...(hasA ? ['-c:a', 'aac', '-b:a', '320k', '-af', 'loudnorm=I=-14:TP=-1:LRA=11', '-shortest'] : []), path.join(D, 'out', outName)], { stdio: ['pipe', 'inherit', 'inherit'] });

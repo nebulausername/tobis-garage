@@ -1,9 +1,13 @@
-"""Ton für „Die Wand ruft“: Musik (120 BPM) + Soundeffekte, alles synthetisch und frame-genau.
-python3 motion/audio.py  →  motion/out/wand-audio.wav  (44 s, 48 kHz, Stereo)
-Ein Schlag = 0,5 s = 15 Frames. Zeiten der Effekte in Frames (30 fps), passend zu wand.html."""
-import numpy as np, wave, os
+"""Ton für „Die Wand ruft“: Sprecher (vo/vo-full.mp3) + Musik (120 BPM) + Soundeffekte, frame-genau.
+python3 motion/audio.py  →  motion/out/wand-audio.wav  (48 kHz, Stereo)
+Effekt-Zeiten stehen in Szenen-Frames (wie in wand.html) und werden über timeline.js auf die Video-Zeit umgerechnet."""
+import numpy as np, wave, os, json, subprocess
 
-SR, DUR, FPS = 48000, 44.0, 30
+HERE = os.path.dirname(os.path.abspath(__file__))
+TL = json.loads(open(os.path.join(HERE, 'timeline.js'), encoding='utf-8').read().split('/*JSON*/')[1])
+SR, DUR, FPS = 48000, TL['dur'], 30
+_TS = np.array([k[0] for k in TL['tmap']]); _TO = np.array([k[1] for k in TL['tmap']], float)
+def inv(frame): return float(np.interp(frame, _TO, _TS))   # Szenen-Frame → Video-Sekunde
 N = int(SR * DUR)
 rng = np.random.default_rng(7)
 mus = np.zeros((N, 2)); sfx = np.zeros((N, 2))
@@ -30,7 +34,7 @@ def put(buf, x, at_s, g=1.0, pan=0.0):
     if i < 0: x = x[-i:]; i = 0
     x = x[: N - i]; l, r = np.cos((pan + 1) * np.pi / 4), np.sin((pan + 1) * np.pi / 4)
     buf[i:i + len(x), 0] += x * g * l * 1.414; buf[i:i + len(x), 1] += x * g * r * 1.414
-F = lambda f: f / FPS
+F = inv
 def S(name, frame, g=1.0, pan=0.0, **k): put(sfx, SND[name](**k) if k else SND[name](), F(frame), g, pan)
 
 # ---------------- Instrumente ----------------
@@ -112,18 +116,19 @@ SND = dict(whoosh=whoosh, hit=hit, pling=pling, klack=klack, tick=tick, plop=plo
 BEAT = 0.5
 ROOTS = [55.0, 43.65, 65.41, 49.0]                    # A – F – C – G, je ein Takt (2 s)
 CH = {55.0: (220, 261.6, 329.6), 43.65: (174.6, 220, 261.6), 65.41: (261.6, 329.6, 392), 49.0: (196, 246.9, 293.7)}
+B = {k: inv(v) for k, v in dict(intro=120, heart0=450, heart1=525, groove=600, full=960, cast=1065, pre=1080, drop=1200).items()}
 def section(s):
-    if s < 4: return 'intro'
-    if 15 <= s < 17.5: return 'heart'
-    if s < 20: return 'groove'
-    if s < 32: return 'full'
-    if s < 35.5: return 'cast'
-    if s < 36: return 'pre'
-    if s < 40: return 'drop'
+    if s < B['intro']: return 'intro'
+    if B['heart0'] <= s < B['heart1']: return 'heart'
+    if s < B['groove']: return 'groove'
+    if s < B['full']: return 'full'
+    if s < B['cast']: return 'cast'
+    if s < B['pre']: return 'pre'
+    if s < B['drop']: return 'drop'
     return 'outro'
 for b in range(int(DUR / BEAT)):
     s = b * BEAT; sec = section(s); bar = int(s // 2); root = ROOTS[bar % 4]; beat_in_bar = b % 4
-    if 3.4 <= s < 3.7: continue                       # 8 Frames Stille vor „WELCHE?“
+    if inv(100) <= s < inv(104): continue            # kurze Stille vor „WELCHE?“
     if sec == 'intro':
         put(mus, sub(41, 0.3), s, 0.9); put(mus, hat(0.03, 120), s + 0.25, 0.25, 0.3)
     if sec == 'heart': continue
@@ -136,15 +141,15 @@ for b in range(int(DUR / BEAT)):
         if sec in ('full', 'drop', 'cast') and beat_in_bar in (0, 2): put(mus, stab(CH[root]), s + 0.25, 0.8 if sec == 'drop' else 0.55, 0.15)
         if sec == 'drop': put(mus, sub(root, 0.48), s, 0.9)
     if sec == 'pre': put(mus, hat(0.03, 120), s, 0.3); put(mus, hat(0.03, 120), s + 0.25, 0.3)
-put(mus, crash(), 36.0, 0.9)
-put(mus, riser(1.0), 35.0, 0.9)
+put(mus, crash(), inv(1080), 0.9)
+put(mus, riser(inv(1080) - inv(1045)), inv(1045), 0.9)
 
 # ---------------- Effekte (Frame-Zeiten aus dem Masterplan) ----------------
 S('whoosh', 0, 0.6, up=False)
 S('hit', 8, 1.0); S('klack', 13, 0.7, -0.4); S('pling', 30, 0.8, -0.4); S('klack', 32, 0.8, -0.4)
 for k, (st, d) in enumerate(zip([45, 57, 67, 75, 82, 88, 93, 97], [12, 10, 8, 7, 6, 5, 4, 4])): S('whoosh', st, 0.45 + k * 0.05, (-0.5, 0.5)[k % 2], d=d / FPS + 0.08, lo=300 + k * 80, hi=3000 + k * 500)
 S('thump', 102, 1.0); S('hit', 110, 0.7); S('whoosh', 112, 0.6, d=0.35)
-for k, fr in enumerate((120, 135, 150, 165)): S('klack', fr, 0.7, (-0.4, 0.4, -0.4, 0.4)[k]); S('thump', fr, 0.5)
+for k, fr in enumerate((138, 144, 150, 156)): S('klack', fr, 0.7, (-0.4, 0.4, -0.4, 0.4)[k]); S('thump', fr, 0.5)
 S('whoosh', 170, 0.7, d=0.3, lo=500, hi=6000)
 S('stamp', 180, 0.8)
 for k in range(3): S('plop', 210 + k * 4, 0.6, (-0.5, 0, 0.5)[k])
@@ -157,7 +162,8 @@ S('stamp', 360, 0.8); S('yay', 366, 0.45, notes=(110, 164.8, 220, 277), dt=0.03)
 S('hit', 390, 0.9); S('crinkle', 405, 0.6, -0.4); S('crinkle', 418, 0.6, -0.4)
 for fr in (424, 431, 438): S('whoosh', fr, 0.35, -0.3, d=0.2, lo=800, hi=5000)
 S('gulp', 450, 0.8, -0.3)
-for k in range(4): S('heartbeat', 452 + k * 22, 1.0)
+t = inv(452)
+while t < inv(522): put(sfx, heartbeat(), t, 0.6); t += 0.85     # Herzschlag über die ganze Rate-Phase
 S('tick', 510, 0.25, -0.3)
 S('buzzer', 525, 0.55, 0.4); S('squeak', 540, 0.7, -0.4); S('hit', 540, 0.5); S('yay', 543, 0.5, 0.4)
 S('crunch', 588, 0.7, 0.4); S('whoosh', 592, 0.6, d=0.25, lo=500, hi=6000)
@@ -168,7 +174,7 @@ S('crunch', 666, 0.9)
 for k, fr in enumerate(range(668, 720, 4)): S('beep', fr, 0.45, 0, fr=900 + k * 40)
 S('whistle', 688, 0.55, d=1.05); S('gong', 720, 0.7); S('yay', 722, 0.45); S('slide', 724, 0.6, 0.5)
 S('rumble', 760, 0.7, d=0.7)
-S('stamp', 780, 0.6); put(sfx, flies(5.6), F(780), 0.6, 0.2)
+S('stamp', 780, 0.6); put(sfx, flies(inv(948) - inv(780)), F(780), 0.3, 0.2)
 for k, fr in enumerate((810, 817, 824)): S('creak', fr, 0.6 + k * 0.15)
 S('hiss', 825, 0.8); S('boom', 825, 0.9)
 for fr in range(860, 912, 6): S('tick', fr, 0.45)
@@ -177,20 +183,37 @@ S('fanfare', 945, 0.5)
 for fr in (948, 951, 955): S('plop', fr, 0.3, rng.uniform(-0.6, 0.6), f0=1400, f1=900)
 S('hit', 960, 0.7); S('megaphone', 975, 0.6); S('scream', 990, 0.5); S('stone', 1005, 0.9); S('clap', 1020, 1.0); S('cluck', 1035, 0.7)
 S('whoosh', 1050, 0.45, d=0.35); S('hit', 1052, 0.5)
-S('hit', 1080, 1.1); S('boom', 1080, 0.6); S('shutter', 1090, 0.8, 0.5)
+S('hit', 1080, 1.1); S('boom', 1080, 0.6); S('shutter', 1096, 0.8, 0.5)
 S('pling', 1104, 0.6); S('pling', 1110, 0.5, -0.4, f0=1760); S('pling', 1112, 0.5, 0.4, f0=2349); S('thump', 1112, 0.8)
 for k in range(26): S('pling', 1125 + k * 2 + int(rng.integers(0, 2)), 0.12 + 0.06 * rng.random(), rng.uniform(-0.8, 0.8), f0=float(rng.choice([1568, 1760, 2093, 2349, 2637])))
 S('whoosh', 1180, 0.6, d=0.35, up=False)
 S('hit', 1200, 0.7); S('klack', 1215, 0.6); S('klack', 1230, 0.6)
-put(sfx, riser(0.9), F(1235), 0.45); S('whoosh', 1255, 0.6, up=False)
-S('hit', 1263, 0.9); S('plop', 1267, 0.6, -0.5); put(sfx, flies(0.8), F(1267), 1.2, -0.5); S('plop', 1273, 0.6, 0.5)
+put(sfx, riser(inv(1255) - inv(1238)), F(1238), 0.35); S('whoosh', 1255, 0.6, up=False)
+S('hit', 1263, 0.9); S('plop', 1267, 0.6, -0.5); put(sfx, flies(inv(1290) - inv(1267)), F(1267), 1.0, -0.5); S('plop', 1273, 0.6, 0.5)
 S('tusch', 1279, 0.9); S('pling', 1279, 0.6, 0, f0=2093)
 S('klack', 1298, 0.7); S('whoosh', 1306, 0.7, d=0.45)
 
 # ---------------- Mischung: Musik weicht den Effekten (Ducking), Stille-Stellen ----------------
-env = np.abs(sfx).sum(1); k = int(0.03 * SR); env = np.convolve(env, np.ones(k) / k, 'same')
-duck = 10 ** (-4 / 20 * np.clip(env / 0.25, 0, 1))
-out = mus * duck[:, None] * 0.75 + sfx
+# ---------------- Sprecher: Sätze an ihre Stelle, leicht entrauscht/komprimiert ----------------
+def load(name):
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(HERE, 'vo', name), '-af',
+                          'highpass=f=75,acompressor=threshold=-20dB:ratio=3:attack=5:release=90:makeup=2,equalizer=f=3200:t=q:w=1.2:g=2',
+                          '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
+    x = np.frombuffer(raw, np.float32).astype(float); return x / (np.sqrt(np.mean(x[np.abs(x) > 0.02] ** 2)) + 1e-9) * 0.12   # gleiche Lautheit je Datei
+SRC = {n: load(n) for n in sorted({v[3] for v in TL['vo']})}
+vo = np.zeros(N)
+for a, b, at, name in TL['vo']:
+    seg = SRC[name][int(a * SR): int(b * SR)].copy(); fl = int(0.012 * SR)
+    seg[:fl] *= np.linspace(0, 1, fl); seg[-fl:] *= np.linspace(1, 0, fl)
+    i = int(at * SR); seg = seg[: max(0, N - i)]; vo[i: i + len(seg)] += seg
+
+# ---------------- Mischung: Musik weicht Sprecher und Effekten (Ducking) ----------------
+def envl(sig, ms): k = int(ms / 1000 * SR); return np.convolve(np.abs(sig), np.ones(k) / k, 'same')
+ev = envl(vo, 60)                                                         # Hüllkurve Sprecher
+vk = np.clip(ev / 0.06, 0, 1); vk = np.convolve(vk, np.ones(int(0.25 * SR)) / int(0.25 * SR), 'same')  # weich ein/aus
+env = envl(sfx.sum(1), 30)
+duck = 10 ** ((-4 * np.clip(env / 0.25, 0, 1) - 14 * vk) / 20)
+out = mus * duck[:, None] * 0.28 + sfx * (10 ** (-5 * vk / 20))[:, None] * 0.75 + vo[:, None] * 1.0
 out = out / (np.abs(out).max() + 1e-9) * 0.89
 os.makedirs(os.path.join(os.path.dirname(__file__), 'out'), exist_ok=True)
 p = os.path.join(os.path.dirname(__file__), 'out', 'wand-audio.wav')
