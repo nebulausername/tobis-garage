@@ -314,8 +314,8 @@ function railNav(el) {
 function tileTilt() {
   let raf = 0, cur = null, tx = 0, ty = 0;
   const off = () => RM() || document.documentElement.classList.contains('q-rm');
-  const set = (t, x, y) => { cur = t; tx = x; ty = y; if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (!cur) return; cur.style.setProperty('--tx', tx.toFixed(3)); cur.style.setProperty('--ty', ty.toFixed(3)); cur.classList.add('tl'); }); };
-  const rel = (t) => { if (!t) return; t.classList.remove('tl'); t.style.setProperty('--tx', 0); t.style.setProperty('--ty', 0); if (cur === t) cur = null; };
+  const set = (t, x, y) => { cur = t; tx = x; ty = y; if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (!cur) return; cur.style.setProperty('--tx', tx.toFixed(3)); cur.style.setProperty('--ty', ty.toFixed(3)); cur.classList.add('tl', 'tb'); }); };
+  const rel = (t) => { if (!t) return; t.classList.remove('tl'); t.style.setProperty('--tx', 0); t.style.setProperty('--ty', 0); if (cur === t) cur = null; clearTimeout(t._tb); t._tb = setTimeout(() => { if (!t.classList.contains('tl')) t.classList.remove('tb'); }, 460); };
   const at = (e) => { const t = e.target.closest && e.target.closest('#homeMore .hm-p'); if (!t || off()) return null; const r = t.getBoundingClientRect(); return [t, clamp((e.clientX - r.left) / r.width * 2 - 1, -1, 1), clamp((e.clientY - r.top) / r.height * 2 - 1, -1, 1)]; };
   document.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return; const a = at(e); if (!a) { if (cur) rel(cur); return; } if (cur && cur !== a[0]) rel(cur); set(...a); }, { passive: true });
   document.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'touch') return; const a = at(e); if (a) set(...a); }, { passive: true });

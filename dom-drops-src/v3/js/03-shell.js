@@ -140,8 +140,12 @@ function announce(msg) { const l = $('#live'); l.textContent = ''; setTimeout(()
 const anyOpen = () => $$('dialog').some((d) => d.open);
 let lastFocus = null;
 function openDlg(d) {
-  if (!d || d.open) return; lateCss(); lastFocus = document.activeElement;
+  if (!d || d.open) return;
+  /* PERF: Dialog-Stile liegen in den späten Styles – sind sie noch unterwegs (sehr früher erster Tipp), erst laden, dann öffnen: kein ungestyltes Aufblitzen */
+  if (!lateReady()) { lateCss(); lateLoad().then(() => openDlg(d)); return; }
+  lateCss(); lastFocus = document.activeElement;
   d.classList.remove('closing'); d.showModal();
+  if (!d.classList.contains('rwfx')) setTimeout(() => AnimGate.hold(anyOpen()), 260);
   const b = d.querySelector('.sh-body, .srch-body'); if (b) b.scrollTop = 0;
 }
 function closeDlg(d, cb) {
@@ -382,8 +386,11 @@ const Pager = (() => {
       L.push(() => { if (cur !== i || Math.abs(k - pos) < 1) return; if (warm.has(k)) { p.classList.remove('off'); setT(k, `translate3d(${k > pos ? W + 2 : -W - 2}px,0,0)`); } else { p.classList.add('off'); setT(k, ''); } });
     });
     pages.forEach((p, k) => { const on = k === i; if (p.inert === on) L.push(() => { if (cur === i) p.inert = !on; }); });
-    L.push(() => { if (cur === i) document.documentElement.style.setProperty('--acc', ACC[i]); });
-    pages.forEach((p, k) => { const on = k === i; if (p.classList.contains('idle') === on) L.push(() => { if (cur === i) p.classList.toggle('idle', !on); }); });
+    /* PERF: --acc nicht mehr am Wurzelelement (vererbt sich → Stil-Neuberechnung aller ~7.700 Elemente bei jedem Seitenwechsel).
+       Jede Seite trägt ihre Farbe fest (init), Kopf/Navigation setzt apply(); hier nur noch der Such-Dialog */
+    L.push(() => { if (cur === i) { const sd = $('#dlgSearch'); if (sd) sd.style.setProperty('--acc', ACC[i]); } });
+    /* PERF: kein .idle mehr – ruhende Seiten liegen neben dem Bildschirm, ihre Abschnitte pausiert AnimGate (.aoff) einzeln.
+       Das Umschalten einer ganzen Seite kostete je Wechsel zwei Stil-Neuberechnungen über 1.000–2.500 Elemente */
     /* erster Start: Nachbarn erst nach dem Laden vorbereiten (kein Extra-Task im Start, P5.1) */
     after(L, booted ? 40 : 1600); booted = true;
   }
@@ -391,7 +398,7 @@ const Pager = (() => {
     const changed = i !== cur || !pages[i].hasAttribute('data-cur');
     state = ST.IDLE; raf = 0; cur = i; pos = i; vel = 0; target = i; apply(true);
     /* sofort nötig: die neue Seite ist bedienbar, Screenreader sehen nur sie */
-    const P = pages[i]; if (P.inert) P.inert = false; P.classList.remove('idle');
+    const P = pages[i]; if (P.inert) P.inert = false;
     pages.forEach((p, k) => { const on = k === i; p.toggleAttribute('data-cur', on); if (on) p.removeAttribute('aria-hidden'); else p.setAttribute('aria-hidden', 'true'); });
     $$('.nav-it').forEach((a, k) => { if (k === i) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     $('#pgPrev').disabled = i === 0; $('#pgNext').disabled = i === N() - 1;
@@ -484,6 +491,7 @@ const Pager = (() => {
   }
   function init() {
     vp = $('#vp'); ind = $('#navInd'); hdr = $('.hdr'); nav = $('#nav'); pages = $$('.page', vp); pxOn = pages.map(() => false);
+    pages.forEach((p, k) => p.style.setProperty('--acc', ACC[k]));
     shade = document.createElement('i'); shade.className = 'vp-shade'; shade.setAttribute('aria-hidden', 'true'); vp.appendChild(shade);
     vp.addEventListener('pointerdown', down, { passive: true });
     addEventListener('pointermove', move, { passive: true });

@@ -46,18 +46,22 @@ function renderSticker() { $('#sceneSticker').innerHTML = stickerSVG(); }
 /* Parallax: Finger/Maus (und Neigung, wo erlaubt) bewegt die Ebenen unterschiedlich stark → Tiefe.
    Aus bei „Weniger Bewegung“ und auf schwachen Geräten (FX-Stufe ≠ high); Szene pausiert außerhalb des Sichtbereichs. */
 function sceneParallax() {
-  const sc = $('#scene'), pg = $('#pg-entdecken'), home = $('.home', pg); let tx = 0, ty = 0, cx = 0, cy = 0, run = false, vis = true;
+  const sc = $('#scene'), pg = $('#pg-entdecken'), home = $('.home', pg); let tx = 0, ty = 0, cx = 0, cy = 0, run = false, vis = true, ease = .08;
   const live = () => vis && !RM() && FX.tier() === 'high';
-  const loop = () => { cx += (tx - cx) * .08; cy += (ty - cy) * .08; sc.style.setProperty('--px', cx.toFixed(3)); sc.style.setProperty('--py', cy.toFixed(3)); if (Math.abs(tx - cx) + Math.abs(ty - cy) > .002) requestAnimationFrame(loop); else run = false; };
+  const loop = () => { cx += (tx - cx) * ease; cy += (ty - cy) * ease; sc.style.setProperty('--px', cx.toFixed(3)); sc.style.setProperty('--py', cy.toFixed(3)); if (Math.abs(tx - cx) + Math.abs(ty - cy) > .002) requestAnimationFrame(loop); else run = false; };
   const set = (x, y) => { if (!live()) { x = 0; y = 0; if (!cx && !cy) return; } tx = x; ty = y; if (!run) { run = true; requestAnimationFrame(loop); } };
   pg.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return; const r = sc.getBoundingClientRect(); set(clamp((e.clientX - r.left - r.width / 2) / r.width, -.8, .8), clamp((e.clientY - r.top - r.height / 2) / r.height, -.8, .8)); }, { passive: true });
   pg.addEventListener('pointerleave', () => set(0, 0));
   /* Finger: Ebenen folgen beim Berühren der Szene, federn beim Loslassen zurück */
   sc.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') return; const r = sc.getBoundingClientRect(); set(clamp((e.clientX - r.left - r.width / 2) / r.width, -.8, .8), clamp((e.clientY - r.top - r.height / 2) / r.height, -.8, .8)); }, { passive: true });
-  ['pointerup', 'pointercancel'].forEach((t) => sc.addEventListener(t, (e) => { if (e.pointerType !== 'mouse') set(0, 0); }, { passive: true }));
+  /* PERF: pointercancel = der Browser scrollt jetzt. Die Ebenen federn dann in ~10 statt ~90 Bildern zurück –
+     sonst rechnet der Hauptthread während des ganzen Scrollens Stile und Ebenen der Szene neu */
+  sc.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') ease = .08; }, { passive: true });
+  ['pointerup', 'pointercancel'].forEach((t) => sc.addEventListener(t, (e) => { if (e.pointerType !== 'mouse') { ease = t === 'pointercancel' ? .4 : .08; set(0, 0); } }, { passive: true }));
   /* Neigung: Android liefert sie ohne Rückfrage; iOS fragt einmal, wenn man die Szene antippt */
   let tilt = false;
-  const onTilt = (e) => { if (e.gamma == null || Pager.cur() !== 0) return; set(clamp(e.gamma / 30, -.8, .8), clamp((e.beta - 40) / 30, -.8, .8)); };
+  /* PERF: Sensorrauschen (< 1°) ignorieren, sonst läuft die Schleife auf Android ohne Pause */
+  const onTilt = (e) => { if (e.gamma == null || Pager.cur() !== 0 || !vis) return; const x = clamp(e.gamma / 30, -.8, .8), y = clamp((e.beta - 40) / 30, -.8, .8); if (Math.abs(x - tx) < .03 && Math.abs(y - ty) < .03) return; ease = .08; set(x, y); };
   const tiltOn = () => { if (tilt) return; tilt = true; addEventListener('deviceorientation', onTilt, { passive: true }); };
   if (window.DeviceOrientationEvent && mq('(pointer: coarse)')) {
     if (typeof DeviceOrientationEvent.requestPermission === 'function') sc.addEventListener('click', () => { if (!tilt && live()) DeviceOrientationEvent.requestPermission().then((r) => { if (r === 'granted') tiltOn(); }).catch(() => {}); });
@@ -485,13 +489,18 @@ function stampWhenVisible() {
 }
 function tiltCard() {
   const c = $('#mcard');
-  const move = (e) => { if (RM() || e.pointerType !== 'mouse') return; const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; c.classList.add('tilting'); c.style.setProperty('--ry', ((x - .5) * 16).toFixed(2) + 'deg'); c.style.setProperty('--rx', ((.5 - y) * 12).toFixed(2) + 'deg'); c.style.setProperty('--gx', (x * 100).toFixed(1) + '%'); c.style.setProperty('--gy', (y * 100).toFixed(1) + '%'); };
-  const reset = () => { c.classList.remove('tilting'); c.style.setProperty('--rx', '0deg'); c.style.setProperty('--ry', '0deg'); };
+  /* PERF: Maße nur zu Beginn der Bewegung lesen (getBoundingClientRect in jedem pointermove erzwang Layout),
+     Stil höchstens einmal pro Bild schreiben */
+  let rc = null, q = 0, pend = null;
+  const flush = () => { q = 0; if (!pend) return; c.classList.add('tilting'); for (const k in pend) c.style.setProperty(k, pend[k]); pend = null; };
+  const put = (o) => { pend = o; if (!q) q = requestAnimationFrame(flush); };
+  const move = (e) => { if (RM() || e.pointerType !== 'mouse') return; const r = rc || (rc = c.getBoundingClientRect()), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; put({ '--ry': ((x - .5) * 16).toFixed(2) + 'deg', '--rx': ((.5 - y) * 12).toFixed(2) + 'deg', '--gx': (x * 100).toFixed(1) + '%', '--gy': (y * 100).toFixed(1) + '%' }); };
+  const reset = () => { rc = null; pend = null; if (!c.classList.contains('tilting') && !c.style.getPropertyValue('--rx')) return; c.classList.remove('tilting'); c.style.setProperty('--rx', '0deg'); c.style.setProperty('--ry', '0deg'); };
   c.addEventListener('pointermove', move); c.addEventListener('pointerleave', reset);
   /* Touch: sanftes Kippen beim Halten, Tippen dreht die Karte */
   let t0 = null;
-  c.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') return; t0 = { x: e.clientX, y: e.clientY }; });
-  c.addEventListener('pointermove', (e) => { if (!t0 || e.pointerType === 'mouse' || RM()) return; const r = c.getBoundingClientRect(); c.classList.add('tilting'); c.style.setProperty('--ry', clamp((e.clientX - t0.x) / r.width * 30, -14, 14).toFixed(2) + 'deg'); c.style.setProperty('--rx', clamp((t0.y - e.clientY) / r.height * 24, -10, 10).toFixed(2) + 'deg'); c.style.setProperty('--gx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%'); });
+  c.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') return; t0 = { x: e.clientX, y: e.clientY }; rc = c.getBoundingClientRect(); });
+  c.addEventListener('pointermove', (e) => { if (!t0 || e.pointerType === 'mouse' || RM()) return; const r = rc || (rc = c.getBoundingClientRect()); put({ '--ry': clamp((e.clientX - t0.x) / r.width * 30, -14, 14).toFixed(2) + 'deg', '--rx': clamp((t0.y - e.clientY) / r.height * 24, -10, 10).toFixed(2) + 'deg', '--gx': ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%' }); });
   const end = () => { t0 = null; reset(); };
   c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
   /* Wischt der Finger zur Nachbarseite, gibt die Karte die Geste ab */
@@ -769,13 +778,13 @@ const PC_F = [['n', 'Original', 'none'], ['l', 'Leuchtend', 'saturate(1.45) cont
 const pcFilter = (k) => (PC_F.find((f) => f[0] === k) || PC_F[0])[2];
 function pcHTML() {
   const P = PE.crop;
-  return `<div class="pc"><div class="pc-head"><b>Zuschneiden</b><small>Ziehen zum Verschieben · zwei Finger oder Regler zum Zoomen</small></div>
-    <div class="pc-stage" id="pcStage" aria-label="Bildausschnitt – ziehen zum Verschieben"><img id="pcImg" src="${P.src}" alt="" draggable="false"><span class="pc-mask" aria-hidden="true"></span><span class="pc-grid" aria-hidden="true"></span></div>
-    <div class="pc-tools"><button type="button" class="pc-ib" data-pcrot aria-label="Um 90 Grad drehen">${ICON.repeat}</button>
-      <label class="pc-zoom"><span aria-hidden="true">−</span><input type="range" id="pcZ" min="1" max="4" step="0.01" value="${P.z}" aria-label="Zoom"><span aria-hidden="true">+</span></label>
-      <button type="button" class="pc-ib" data-pcreset aria-label="Ausschnitt zurücksetzen">${ICON.x}</button></div>
-    <div class="pc-flt" role="radiogroup" aria-label="Filter">${PC_F.map(([k, n, f]) => `<button type="button" role="radio" data-pcf="${k}" aria-checked="${P.f === k}"><span style="background-image:url(${P.src});filter:${f}"></span><small>${n}</small></button>`).join('')}</div>
-    <div class="pc-act"><button type="button" class="btn btn-g" data-pccancel>Abbrechen</button><button type="button" class="btn btn-p" data-pcok>${ICON.check}Übernehmen</button></div></div>`;
+  return `<div class="crp"><div class="crp-head"><b>Zuschneiden</b><small>Ziehen zum Verschieben · zwei Finger oder Regler zum Zoomen</small></div>
+    <div class="crp-stage" id="pcStage" aria-label="Bildausschnitt – ziehen zum Verschieben"><img id="pcImg" src="${P.src}" alt="" draggable="false"><span class="crp-mask" aria-hidden="true"></span><span class="crp-grid" aria-hidden="true"></span></div>
+    <div class="crp-tools"><button type="button" class="crp-ib" data-pcrot aria-label="Um 90 Grad drehen">${ICON.repeat}</button>
+      <label class="crp-zoom"><span aria-hidden="true">−</span><input type="range" id="pcZ" min="1" max="4" step="0.01" value="${P.z}" aria-label="Zoom"><span aria-hidden="true">+</span></label>
+      <button type="button" class="crp-ib" data-pcreset aria-label="Ausschnitt zurücksetzen">${ICON.x}</button></div>
+    <div class="crp-flt" role="radiogroup" aria-label="Filter">${PC_F.map(([k, n, f]) => `<button type="button" role="radio" data-pcf="${k}" aria-checked="${P.f === k}"><span style="background-image:url(${P.src});filter:${f}"></span><small>${n}</small></button>`).join('')}</div>
+    <div class="crp-act"><button type="button" class="btn btn-g" data-pccancel>Abbrechen</button><button type="button" class="btn btn-p" data-pcok>${ICON.check}Übernehmen</button></div></div>`;
 }
 /* Geometrie: Bild deckt die quadratische Bühne (cover), z = Zusatz-Zoom, x/y = Versatz in Bühnen-Anteilen */
 function pcGeo() {

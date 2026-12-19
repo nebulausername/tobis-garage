@@ -617,6 +617,47 @@ function selfTest() {
 }
 
 /* ==========================================================================
+   PERF · Animations-Sperre (AnimGate)
+   Endlos-Animationen laufen nur, wo man sie sieht (ersetzt .page.idle). Jeder Abschnitt einer Seite (Kinder von .pg, #homeMore, #wandBody, #chBody,
+   #meBody, #meCardZ; bei hohen Behältern deren Kinder) wird beobachtet. Außerhalb des Bildes bekommt er .aoff
+   (animation-play-state: paused, auch ::before/::after). Liegt ein Dialog darüber, ruhen auch die sichtbaren Abschnitte
+   und die Kopfzeile (hold). Neu gezeichnete Abschnitte meldet ein MutationObserver an.
+   ========================================================================== */
+const AnimGate = (() => {
+  /* Behälter, deren Kinder einzeln beobachtet werden. Die Behälter selbst bekommen nie .aoff: ein Klassenwechsel dort
+     hieße Stil-Neuberechnung für bis zu 2.500 Elemente – genau das, was die Sperre vermeiden soll */
+  const ROOTS = '#homeMore, #wandBody, #chBody, #meBody, #meCardZ';
+  const DEEPC = ':is(.wk-panel, .wk-chs, .me-grid, .wk-ach, .wk-soonbox)';
+  const DEEP = ':scope > ' + DEEPC + ' > *';
+  /* Blätter außerhalb dieser Behälter; das Produktraster (#grid, ≈ 2.300 Elemente, keine Endlos-Animationen) bleibt außen vor */
+  const FIX = '#hdr, #gate, .page > :not(.pg), .page > .pg > :not(' + ROOTS + ', #grid), .home';
+  const skip = (e) => e.matches(DEEPC);
+  let io = null, mo = null, held = false, q = 0;
+  const vis = new Set();
+  const set = (el, off) => { if (el.classList.contains('aoff') !== off) el.classList.toggle('aoff', off); };
+  function scan() {
+    q = 0; if (!io) return;
+    $$(FIX).forEach((e) => io.observe(e));
+    $$(ROOTS).forEach((r) => { for (const e of r.children) if (!skip(e)) io.observe(e); r.querySelectorAll(DEEP).forEach((e) => io.observe(e)); });
+    for (const e of [...vis]) if (!e.isConnected) vis.delete(e);
+  }
+  const later = () => { if (!q) q = setTimeout(scan, 120); };
+  function init() {
+    if (!('IntersectionObserver' in window) || io) return;
+    io = new IntersectionObserver((es) => { for (const x of es) { const e = x.target; if (x.isIntersecting) vis.add(e); else vis.delete(e); set(e, held || !x.isIntersecting); } }, { rootMargin: '80px 0px' });
+    mo = new MutationObserver(later);
+    $$(ROOTS).forEach((r) => mo.observe(r, { childList: true, subtree: true }));
+    $$('.page > .pg').forEach((r) => mo.observe(r, { childList: true }));
+    /* close steigt nicht auf – in der Capture-Phase erreicht es auch später erzeugte Dialoge (Tour) */
+    document.addEventListener('close', () => { if (!anyOpen()) hold(false); }, true);
+    scan();
+  }
+  /* Dialog offen: alles Sichtbare ruht (unter dem Weichzeichner des Hintergrunds kostet jede Bewegung doppelt) */
+  function hold(on) { if (held === on) return; held = on; for (const e of vis) if (e.isConnected) set(e, on); }
+  return { init, scan: later, hold };
+})();
+
+/* ==========================================================================
    START
    ========================================================================== */
 function init() {
@@ -632,7 +673,7 @@ function init() {
   setInterval(renderHeroLive, 30000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) renderHeroLive(); });
   wireDialogs(); wireToast(); Reward.wire(); wireBus(); wireClicks(); wireSync(); wireVis();
-  Pager.init();
+  Pager.init(); AnimGate.init();
   /* Start: nur sichtbare Seite ±1 sofort zeichnen, Rest im Leerlauf – kürzerer erster Long Task */
   const p0 = pageIdx((location.hash || '').slice(1)), c0 = p0 >= 0 ? p0 : 0, near = (i) => Math.abs(i - c0) <= 1;
   if (c0 !== 0) lateCss(); else ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((t) => addEventListener(t, lateCss, { once: true, capture: true, passive: true }));
@@ -665,6 +706,9 @@ function init() {
      und die fertig gebaute Seite gelayoutet ist, wird sie gezeigt → kein Sprung von Logo, Icons, Headline und Szene im ersten Frame. */
   Promise.race([document.fonts ? document.fonts.ready : 0, new Promise((r) => setTimeout(r, 400))]).then(() => requestAnimationFrame(() => requestAnimationFrame(() => { $('#app').classList.add('ready'); (window.__splAfter || ((f) => f()))(() => { Hint.init(); heroSheen(); }); if (window.__sdReady) window.__sdReady(); })));
   if (document.readyState === 'complete') ric(PWA.reg); else addEventListener('load', () => ric(PWA.reg), { once: true });
+  /* PERF: späte Styles + Lernseite im Leerlauf vorladen (2 s nach dem Start) – der erste Wechsel zu Wand/Challenges/Ich und der erste Dialog
+     warten dann nicht mehr aufs Netz. Bei „Datensparen“ bleibt es beim Laden auf die erste Eingabe hin. */
+  if (!(navigator.connection && navigator.connection.saveData)) setTimeout(() => ric(() => lateLoad()), 2000);
   XMAS.init();
   setTimeout(() => FX.probe(), 1400);
   setTimeout(() => Reward.checkDue(), 1800);
