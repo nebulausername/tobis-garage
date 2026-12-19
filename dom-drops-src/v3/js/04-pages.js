@@ -502,7 +502,11 @@ function avHTML(cls = '') {
   if (a && a.t === 'p') { const p = AVP[a.i] || AVP[0]; return `<span class="av ${cls}${fc}" style="${fs}background:linear-gradient(135deg,${p[1]},${p[2]})"><span class="av-e">${p[0]}</span></span>`; }
   return `<span class="av av-n ${cls}${fc}"${fs ? ` style="${fs}"` : ''}>${n}</span>`;
 }
-function setAv(a) { const u = user(); if (u) u.avatar = a; else S.ui.avatar = a; commit('user'); renderHdrAv(); renderAvSheet(); }
+function setAv(a) {
+  const u = user(); if (u) u.avatar = a; else S.ui.avatar = a; PE.pop = true; commit('user'); renderHdrAv(); renderAvSheet(); PE.pop = false;
+  const h = $('#hdrAv'); if (h && !RM()) { h.classList.remove('pop'); void h.offsetWidth; h.classList.add('pop'); }
+  const p = $('#avBody .pe-av'); if (p && !RM()) sparks(p, 10); buzz([12, 30, 12]);
+}
 function renderHdrAv() {
   const b = $('#hdrAv'); if (!b) return; const u = user();
   b.innerHTML = u ? avHTML('av-sm') : ICON.user; b.classList.toggle('in', !!u);
@@ -550,13 +554,14 @@ function pmClick(c) {
   return true;
 }
 /* PE · Profil bearbeiten: Live-Vorschau oben, Reiter Bild · Rahmen · Name */
-const PE = { tab: 'bild' };
+const PE = { tab: 'bild', pop: false, crop: null };
 function renderAvSheet() {
   const box = $('#avBody'); if (!box) return; const a = avData(), u = user(), m = me(), L = S.wk ? wkLiga() : null, nick = (S.kk && S.kk.nick) || '';
   const fr = avFrame(), tab = (k, ic, t) => `<button type="button" role="tab" class="pe-tab" data-petab="${k}" aria-selected="${PE.tab === k}">${ICON[ic]}<span>${t}</span></button>`;
   const hero = `<div class="pe-hero"${L ? ` style="--lc:${L.l[3]}"` : ''}><span class="pe-glow" aria-hidden="true"></span>
-      <div class="pe-av">${avHTML('av-xl')}<label class="pe-cam" aria-label="Foto aufnehmen oder wählen">${ICON.camera}<input type="file" id="avFile" accept="image/*" hidden></label></div>
+      <div class="pe-av${PE.pop ? ' pop' : ''}">${avHTML('av-xl')}<label class="pe-cam" aria-label="Foto aufnehmen oder wählen">${ICON.camera}<input type="file" id="avFile" accept="image/*" hidden></label></div>
       <div class="pe-who"><small>${nick && S.kk.opt ? 'An der Wand als' : 'Dein Profil'}</small><b>${esc(nick && S.kk.opt ? nick : meName())}</b>${L ? wkLgPill(L.l) : ''}<span class="pe-no">${ICON.card}Club ${esc(m.no || '')}${fr ? ' · ' + esc(fr.n) : ''}</span></div></div>`;
+  if (PE.crop) { box.innerHTML = pcHTML(); pcWire(); [box, box.closest('.sheet-in'), box.closest('dialog')].forEach((n) => { if (n) n.scrollTop = 0; }); return; }
   let body = '';
   if (PE.tab === 'bild') body = `<div class="pe-acts"><label class="pe-act pe-photo">${ICON.camera}<span><b>Foto</b><small>Kamera oder Galerie</small></span><input type="file" id="avFile2" accept="image/*" hidden></label>
       <button type="button" class="pe-act" data-avp="-1" aria-pressed="${!a}"><span class="pe-ini">${esc((meName()[0] || 'D').toUpperCase())}</span><span><b>Initiale</b><small>schlicht &amp; klar</small></span></button></div>
@@ -576,6 +581,11 @@ function renderAvSheet() {
 function peClick(c) {
   let b;
   if ((b = c('[data-petab]'))) { PE.tab = b.dataset.petab; renderAvSheet(); buzz(6); return true; }
+  if ((b = c('[data-pcf]'))) { PE.crop.f = b.dataset.pcf; $$('[data-pcf]').forEach((x) => x.setAttribute('aria-checked', String(x === b))); pcApply(); buzz(6); return true; }
+  if (c('[data-pcrot]')) { PE.crop.r = (PE.crop.r + 90) % 360; PE.crop.x = PE.crop.y = 0; pcApply(); buzz(6); return true; }
+  if (c('[data-pcreset]')) { Object.assign(PE.crop, { z: 1, x: 0, y: 0 }); pcApply(); return true; }
+  if (c('[data-pccancel]')) { PE.crop = null; renderAvSheet(); return true; }
+  if (c('[data-pcok]')) { pcSave(); return true; }
   if (c('[data-pewand]')) { if (!S.kk.nick) { PE.tab = 'name'; renderAvSheet(); toast('Wähl zuerst einen Krieger-Namen.', 'info'); const i = $('#peNickIn'); if (i) i.focus(); return true; } S.kk.opt = !S.kk.opt; commit('club'); renderAvSheet(); toast(S.kk.opt ? 'Du stehst wieder an der Wand.' : 'Du bist an der Wand ausgeblendet.', S.kk.opt ? 'trophy' : 'check'); return true; }
   return false;
 }
@@ -592,9 +602,11 @@ function avFromFile(f) {
   if (f.size > 15e6) { toast('Das Foto ist zu groß. Wähl eins unter 15 MB.', 'info'); return; }
   const r = new FileReader();
   r.onload = () => { const img = new Image(); img.onload = () => {
-    const S2 = 320, c = document.createElement('canvas'); c.width = c.height = S2; const x = c.getContext('2d'), m = Math.min(img.width, img.height);
-    x.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, S2, S2);
-    setAv({ t: 'img', src: c.toDataURL('image/jpeg', .84) }); toast('Profilbild gespeichert', 'check');
+    /* Große Fotos vorab verkleinern (Speicher, flüssiges Ziehen), dann Zuschneiden öffnen */
+    const k = Math.min(1, 1600 / Math.max(img.width, img.height)), w = Math.round(img.width * k), h = Math.round(img.height * k);
+    const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h);
+    PE.crop = { src: c.toDataURL('image/jpeg', .9), w, h, z: 1, x: 0, y: 0, r: 0, f: 'n' }; PE.tab = 'bild';
+    const d = $('#dlgAv'); if (d && !d.open) openDlg(d); renderAvSheet();
   }; img.onerror = () => toast('Dieses Bild lässt sich nicht öffnen. Nimm ein JPG-, PNG- oder WebP-Foto.', 'info'); img.src = r.result; };
   r.readAsDataURL(f);
 }
@@ -696,4 +708,63 @@ function meJumpInit() {
   /* nach einem Tipp bleibt der gewählte Bereich markiert, bis das sanfte Scrollen fertig ist */
   nav.addEventListener('click', (e) => { const b = e.target.closest('[data-me-to]'); if (b) { lockK = b.dataset.meTo; lockT = performance.now() + 1200; spy(); } });
   pg.addEventListener('scroll', () => { if (!rq) rq = requestAnimationFrame(spy); }, { passive: true });
+}
+
+/* ==========================================================================
+   PC · Foto zuschneiden: Kreis-Maske, Ziehen, Zoomen (Regler, Pinch, Mausrad),
+   Drehen, Filter. Ergebnis 384×384 JPEG – bleibt nur auf diesem Gerät.
+   ========================================================================== */
+const PC_F = [['n', 'Original', 'none'], ['l', 'Leuchtend', 'saturate(1.45) contrast(1.08)'], ['c', 'Candy', 'saturate(1.6) hue-rotate(-14deg) brightness(1.05)'], ['w', 'Warm', 'sepia(.28) saturate(1.3) hue-rotate(-8deg)'], ['s', 'S/W', 'grayscale(1) contrast(1.15)']];
+const pcFilter = (k) => (PC_F.find((f) => f[0] === k) || PC_F[0])[2];
+function pcHTML() {
+  const P = PE.crop;
+  return `<div class="pc"><div class="pc-head"><b>Zuschneiden</b><small>Ziehen zum Verschieben · zwei Finger oder Regler zum Zoomen</small></div>
+    <div class="pc-stage" id="pcStage" aria-label="Bildausschnitt – ziehen zum Verschieben"><img id="pcImg" src="${P.src}" alt="" draggable="false"><span class="pc-mask" aria-hidden="true"></span><span class="pc-grid" aria-hidden="true"></span></div>
+    <div class="pc-tools"><button type="button" class="pc-ib" data-pcrot aria-label="Um 90 Grad drehen">${ICON.repeat}</button>
+      <label class="pc-zoom"><span aria-hidden="true">−</span><input type="range" id="pcZ" min="1" max="4" step="0.01" value="${P.z}" aria-label="Zoom"><span aria-hidden="true">+</span></label>
+      <button type="button" class="pc-ib" data-pcreset aria-label="Ausschnitt zurücksetzen">${ICON.x}</button></div>
+    <div class="pc-flt" role="radiogroup" aria-label="Filter">${PC_F.map(([k, n, f]) => `<button type="button" role="radio" data-pcf="${k}" aria-checked="${P.f === k}"><span style="background-image:url(${P.src});filter:${f}"></span><small>${n}</small></button>`).join('')}</div>
+    <div class="pc-act"><button type="button" class="btn btn-g" data-pccancel>Abbrechen</button><button type="button" class="btn btn-p" data-pcok>${ICON.check}Übernehmen</button></div></div>`;
+}
+/* Geometrie: Bild deckt die quadratische Bühne (cover), z = Zusatz-Zoom, x/y = Versatz in Bühnen-Anteilen */
+function pcGeo() {
+  const P = PE.crop, st = $('#pcStage'), Sz = st ? st.clientWidth : 300, rot = P.r % 180 !== 0;
+  const w = rot ? P.h : P.w, h = rot ? P.w : P.h, s = (Sz / Math.min(w, h)) * P.z;
+  const mx = Math.max(0, (w * s - Sz) / 2) / Sz, my = Math.max(0, (h * s - Sz) / 2) / Sz;
+  P.x = Math.max(-mx, Math.min(mx, P.x)); P.y = Math.max(-my, Math.min(my, P.y));
+  return { Sz, s, w, h };
+}
+function pcApply() {
+  const P = PE.crop, im = $('#pcImg'); if (!P || !im) return; const g = pcGeo();
+  im.style.width = P.w * g.s + 'px'; im.style.height = P.h * g.s + 'px';
+  im.style.transform = `translate(-50%, -50%) translate(${P.x * g.Sz}px, ${P.y * g.Sz}px) rotate(${P.r}deg)`;
+  im.style.filter = pcFilter(P.f); const z = $('#pcZ'); if (z && +z.value !== P.z) z.value = P.z;
+}
+function pcWire() {
+  const st = $('#pcStage'), P = PE.crop; if (!st) return; const im = $('#pcImg');
+  if (im.complete) pcApply(); else im.onload = pcApply;
+  const pts = new Map(); let base = null;
+  const dist = () => { const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+  st.addEventListener('pointerdown', (e) => { st.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); st.classList.add('drag'); base = pts.size === 2 ? { d: dist(), z: P.z } : null; });
+  st.addEventListener('pointermove', (e) => {
+    const o = pts.get(e.pointerId); if (!o) return; const Sz = st.clientWidth;
+    if (pts.size === 1) { P.x += (e.clientX - o.x) / Sz; P.y += (e.clientY - o.y) / Sz; }
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 2 && base) P.z = Math.max(1, Math.min(4, base.z * dist() / base.d));
+    pcApply();
+  });
+  const up = (e) => { pts.delete(e.pointerId); base = null; if (!pts.size) st.classList.remove('drag'); };
+  st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
+  st.addEventListener('wheel', (e) => { e.preventDefault(); P.z = Math.max(1, Math.min(4, P.z * (e.deltaY < 0 ? 1.08 : 1 / 1.08))); pcApply(); }, { passive: false });
+  st.addEventListener('dblclick', () => { Object.assign(P, { z: P.z > 1.4 ? 1 : 2, x: 0, y: 0 }); pcApply(); });
+  const z = $('#pcZ'); if (z) z.addEventListener('input', () => { P.z = +z.value; pcApply(); });
+}
+function pcSave() {
+  const P = PE.crop, g = pcGeo(), O = 384, img = $('#pcImg'); if (!img) return;
+  const c = document.createElement('canvas'); c.width = c.height = O; const x = c.getContext('2d'), k = O / g.Sz;
+  x.fillStyle = '#fff'; x.fillRect(0, 0, O, O);
+  try { x.filter = pcFilter(P.f); } catch (e) { /* ältere Browser: ohne Filter */ }
+  x.translate(O / 2 + P.x * O, O / 2 + P.y * O); x.rotate(P.r * Math.PI / 180); x.scale(g.s * k, g.s * k);
+  x.drawImage(img, -P.w / 2, -P.h / 2, P.w, P.h);
+  PE.crop = null; setAv({ t: 'img', src: c.toDataURL('image/jpeg', .86) }); toast('Profilbild gespeichert', 'check');
 }

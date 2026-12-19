@@ -3062,3 +3062,60 @@ svg[data-ic] .ic-d { transform-box: fill-box; transform-origin: center; }
 .cp.max .cp-qr { width: min(80vw, 380px); }
 .cp.max .cp-fr { inset: -6px; }
 .cscan .sh-body { padding-top: 8px; }
+
+/* ==========================================================================
+   AV · Profilbild: Pop beim Wechsel, Rahmen-Glühen, schwebende Sticker,
+   Initiale mit Verlauf, Zuschneiden (PC)
+   ========================================================================== */
+.av-n { background: radial-gradient(circle at 30% 22%, color-mix(in srgb, var(--lc, var(--cherry)) 75%, var(--ink)) 0, var(--ink) 72%); }
+.av-xl .av-e, .av-lg .av-e { display: inline-block; animation: avBob 3.4s ease-in-out infinite; }
+.pe-av.pop .av, #hdrAv.pop .av { animation: avPop .7s cubic-bezier(.34, 1.7, .5, 1) both; }
+.pe-av:has(> .av-fr), .pm-av:has(> .av-fr), .cp-who:has(> .av-fr) { animation: frGlow 2.8s ease-in-out infinite alternate; }
+.pe-st .avs-p { transition: scale .2s var(--ease); }
+.pe-st .avs-p:active { scale: .9; }
+.pe-st .avs-p[aria-checked="true"] { box-shadow: 0 0 0 3px var(--cream), 0 0 0 6px var(--ink); }
+.pe-st .avs-p[aria-checked="true"] > span { display: inline-block; animation: stJump .6s cubic-bezier(.34, 1.8, .5, 1) both; }
+.avs-f[aria-checked="true"] i { animation: frSel .55s cubic-bezier(.34, 1.8, .5, 1) both; }
+@keyframes avBob { 0%, 100% { translate: 0 0; rotate: 0deg; } 50% { translate: 0 -3px; rotate: -5deg; } }
+@keyframes avPop { 0% { scale: .4; rotate: -20deg; opacity: .3; } 55% { scale: 1.14; rotate: 6deg; opacity: 1; } 80% { scale: .96; rotate: -2deg; } 100% { scale: 1; rotate: 0deg; } }
+@keyframes frGlow { from { filter: drop-shadow(0 0 0 transparent); } to { filter: drop-shadow(0 0 10px color-mix(in srgb, var(--lc, var(--yellow)) 70%, transparent)); } }
+@keyframes stJump { 0% { scale: 1; } 40% { scale: 1.35; translate: 0 -6px; rotate: -10deg; } 100% { scale: 1; translate: 0 0; rotate: 0deg; } }
+@keyframes frSel { 0% { scale: .7; } 60% { scale: 1.15; } 100% { scale: 1; } }
+
+/* Zuschneiden */
+.pc { display: grid; gap: 14px; animation: cpIn .4s cubic-bezier(.34, 1.4, .64, 1) both; }
+.pc-head { display: grid; gap: 2px; }
+.pc-head b { font-family: var(--f-d); font-weight: 400; font-size: 1.5rem; text-transform: uppercase; line-height: 1; }
+.pc-head small { color: var(--muted); font-size: .8rem; }
+.pc-stage { position: relative; width: min(100%, 340px); aspect-ratio: 1; justify-self: center; overflow: hidden; border-radius: 24px; background: var(--ink); touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.pc-stage.drag { cursor: grabbing; }
+.pc-stage img { position: absolute; left: 50%; top: 50%; max-width: none; transform-origin: center; pointer-events: none; transition: filter .25s; }
+.pc-mask { position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 999px rgba(20, 8, 14, .62); outline: 3px solid var(--yellow); outline-offset: -3px; pointer-events: none; }
+.pc-grid { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; opacity: 0; transition: opacity .2s; background: linear-gradient(90deg, transparent calc(33.33% - .5px), rgba(255, 255, 255, .45) calc(33.33% - .5px) calc(33.33% + .5px), transparent calc(33.33% + .5px) calc(66.66% - .5px), rgba(255, 255, 255, .45) calc(66.66% - .5px) calc(66.66% + .5px), transparent calc(66.66% + .5px)), linear-gradient(0deg, transparent calc(33.33% - .5px), rgba(255, 255, 255, .45) calc(33.33% - .5px) calc(33.33% + .5px), transparent calc(33.33% + .5px) calc(66.66% - .5px), rgba(255, 255, 255, .45) calc(66.66% - .5px) calc(66.66% + .5px), transparent calc(66.66% + .5px)); }
+.pc-stage.drag .pc-grid { opacity: 1; }
+.pc-tools { display: flex; align-items: center; gap: 10px; }
+.pc-ib { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--white, #fff); color: var(--ink); box-shadow: 0 0 0 1.5px var(--line); }
+.pc-ib svg { width: 20px; height: 20px; }
+.pc-ib:active { scale: .9; }
+.pc-zoom { flex: 1; display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 1.2rem; }
+.pc-zoom input { flex: 1; accent-color: var(--cherry); height: 28px; }
+.pc-flt { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 6px; scrollbar-width: none; }
+.pc-flt::-webkit-scrollbar { display: none; }
+.pc-flt button { flex: none; display: grid; gap: 4px; justify-items: center; border: 0; background: none; padding: 0; font: inherit; color: var(--ink); }
+.pc-flt span { width: 56px; height: 56px; border-radius: 50%; background-size: cover; background-position: center; box-shadow: 0 0 0 2px var(--line); transition: box-shadow .2s, scale .2s; }
+.pc-flt small { font-size: .7rem; font-weight: 700; }
+.pc-flt [aria-checked="true"] span { box-shadow: 0 0 0 3px var(--cream), 0 0 0 5.5px var(--cherry); scale: 1.06; }
+.pc-flt [aria-checked="true"] small { color: var(--cherry); font-weight: 900; }
+.pc-act { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; position: sticky; bottom: 0; padding-top: 4px; background: linear-gradient(transparent, var(--cream) 30%); }
+.pc-act .btn { justify-content: center; }
+@media (prefers-reduced-motion: reduce) {
+  .av-xl .av-e, .av-lg .av-e, .pe-av.pop .av, #hdrAv.pop .av, .pe-av:has(> .av-fr), .pm-av:has(> .av-fr), .cp-who:has(> .av-fr), .pe-st .avs-p[aria-checked="true"] > span, .avs-f[aria-checked="true"] i, .pc { animation: none; }
+}
+.pc { grid-template-columns: minmax(0, 1fr); }
+.pc > * { min-width: 0; }
+.pc-stage { width: min(100%, 340px); }
+.pc-act { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
+.pc-act .btn { min-width: 0; padding-inline: 12px; }
+.pc { padding-top: 10px; }
+.pc-head b { line-height: 1.1; }
+.pc-flt { padding: 6px 6px 6px; margin-inline: -2px; }
