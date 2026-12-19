@@ -66,11 +66,38 @@ const WK_BADGE_HOW = {
   crew: [() => 'Lade 3 Freunde ein, die zum ersten Mal im Laden einkaufen und deinen Club-Code nennen.', (st) => [st.inv, 3]],
   aka: [() => 'Beantworte im Quiz der Erklärseite alle 3 Fragen richtig.', null, null, 'quiz']
 };
+/* §63 · Medaillen: Sechseck in 4 Seltenheiten (Gewöhnlich · Selten · Episch · Legendär), Glyphe in der Mitte */
+const WK_RAR = { first: 0, aka: 0, card: 1, crew: 1, r1: 1, og: 2, rec: 2, helm: 2, flamme: 2, r2: 2, gold: 3 };
+const WK_RN = [['b', 'Gewöhnlich'], ['s', 'Selten'], ['e', 'Episch'], ['l', 'Legendär']];
+function wkMedal(k, on, cls = '') {
+  const r = WK_RAR[k] || 0, B = WK_BADGES[k] || ['?'];
+  return `<span class="md md-${WK_RN[r][0]} ${on ? 'on' : 'off'} ${cls}" aria-hidden="true"><svg viewBox="0 0 64 64"><path class="md-f" d="M32 2.5l25.5 14.7v29.6L32 61.5 6.5 46.8V17.2z"/><path class="md-r" d="M32 8.5l20.3 11.7v23.6L32 55.5 11.7 43.8V20.2z"/><path class="md-h" d="M32 8.5l20.3 11.7v8L32 17 11.7 28.2v-8z"/></svg><span class="md-g">${B[0]}</span>${on ? '' : `<span class="vit-lock">${ICON.lock}</span>`}</span>`;
+}
+const wkBadgePr = (k, bd = wkBadges(), st = wkStats()) => { if (bd.includes(k)) return 1; const H = WK_BADGE_HOW[k], p = H && H[1] ? H[1](st) : null; return p ? Math.min(.99, p[0] / p[1]) : 0; };
+/* Erfolge auf der Wand: Kopf mit x/11 + Seltenheiten, „Als Nächstes“, Raster (erhalten zuerst, dann nach Fortschritt) */
+/* Neues Abzeichen seit dem letzten Wand-Besuch → einmal feiern (nur wenn die Wand gerade sichtbar ist) */
+function wkBadgeCheck() {
+  if (!S.wk) return;
+  const bdNow = wkBadges(); if (!Array.isArray(S.wk.bs)) { S.wk.bs = bdNow; save(); } else if (Pager.cur() === 2) { const nw = bdNow.filter((k) => !S.wk.bs.includes(k)); S.wk.bs = bdNow; save(); if (nw.length) setTimeout(() => { const k = nw[0], el = $(`.wk-am[data-vit="${k}"]`); if (el) el.classList.add('fresh'); toast('Abzeichen „' + WK_BADGES[k][1] + '“ freigeschaltet' + (nw.length > 1 ? ' (+' + (nw.length - 1) + ' weitere)' : ''), 'trophy', null, { big: WK_BADGES[k][0], kick: 'Neuer Erfolg · ' + WK_RN[WK_RAR[k] || 0][1], gold: (WK_RAR[k] || 0) >= 2 }); if (!RM() && el) sparks(el, 10); buzz([15, 50, 25]); }, 500); }
+}
+function wkAchHTML() {
+  const bd = wkBadges(), st = wkStats(), ks = Object.keys(WK_BADGES), n = ks.length, P = {};
+  ks.forEach((k) => { P[k] = wkBadgePr(k, bd, st); });
+  const ord = ks.slice().sort((a, b) => (P[b] === 1) - (P[a] === 1) || (P[a] === 1 ? WK_RAR[b] - WK_RAR[a] : P[b] - P[a]) || WK_RAR[a] - WK_RAR[b]);
+  const nx = ord.find((k) => P[k] < 1), cnt = [0, 1, 2, 3].map((r) => bd.filter((k) => (WK_RAR[k] || 0) === r).length);
+  const H = nx && WK_BADGE_HOW[nx], pr = nx && H[1] ? H[1](st) : null;
+  const next = nx ? `<button type="button" class="wk-anx" data-vit="${nx}">${wkMedal(nx, false, 'md-lg')}<span><small>Als Nächstes · ${WK_RN[WK_RAR[nx] || 0][1]}</small><b>${esc(WK_BADGES[nx][1])}</b><small class="wk-anh">${esc(H[0]())}</small>${pr ? `<span class="wk-anp"><span class="wk-anb"><i style="width:${Math.max(4, P[nx] * 100).toFixed(0)}%"></i></span><em>${Math.min(pr[0], pr[1])}/${pr[1]}</em></span>` : ''}</span>${ICON.chevR}</button>` : `<p class="wk-anx all">${ICON.crown}<b>Alle Abzeichen gesammelt – Legende!</b></p>`;
+  return `<section class="wk-ach" aria-labelledby="wkAchH"><div class="wk-ach-h"><h3 id="wkAchH">${ICON.medal}Erfolge</h3><b class="wk-ach-n">${bd.length}<small>/${n}</small></b></div>
+    <div class="wk-ach-bar" role="progressbar" aria-label="Abzeichen gesammelt" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${bd.length}"><i style="width:${Math.max(2, bd.length / n * 100).toFixed(0)}%"></i></div>
+    <p class="wk-ach-r">${WK_RN.map((r, i) => `<span class="r-${r[0]}"><i aria-hidden="true"></i>${cnt[i]} ${r[1]}</span>`).join('')}</p>
+    ${next}<div class="wk-ach-g">${ord.map((k, i) => { const on = P[k] === 1, r = WK_RAR[k] || 0; return `<button type="button" class="wk-am${on ? ' on' : ''}" style="--i:${Math.min(i, 10)}" data-vit="${k}" aria-label="${esc(WK_BADGES[k][1])}, ${WK_RN[r][1]} – ${on ? 'erhalten' : 'noch nicht erhalten'}">${wkMedal(k, on)}<b>${esc(WK_BADGES[k][1])}</b><small class="r-${WK_RN[r][0]}">${WK_RN[r][1]}</small>${!on && P[k] > 0 ? `<span class="wk-amp" aria-hidden="true"><i style="width:${(P[k] * 100).toFixed(0)}%"></i></span>` : ''}</button>`; }).join('')}</div>
+    <p class="kk-note">Tipp auf ein Abzeichen: so bekommst du es. Demo · auf diesem Gerät.</p></section>`;
+}
 async function wkBadgeInfo(k) {
   const B = WK_BADGES[k], H = WK_BADGE_HOW[k]; if (!B || !H) return;
   const on = wkBadges().includes(k), st = wkStats(), pr = !on && H[1] ? H[1](st) : null, ch = H[2] && WK_CH.find((c) => c.id === H[2]);
   const f = pr ? Math.min(1, pr[0] / pr[1]) : 0;
-  const html = `<div class="vit-dlg ${on ? 'on' : 'off'}"><span class="vit-big" aria-hidden="true">${B[0]}${on ? '' : `<span class="vit-lock">${ICON.lock}</span>`}</span>
+  const html = `<div class="vit-dlg ${on ? 'on' : 'off'}"><span class="vit-big md-w" aria-hidden="true">${wkMedal(k, on, 'md-xl')}</span><p class="md-rl r-${WK_RN[WK_RAR[k] || 0][0]}">${WK_RN[WK_RAR[k] || 0][1]}</p>
     <p class="vit-st">${on ? ICON.check + 'Erhalten – steht in deiner Vitrine' : ICON.lock + 'Noch nicht erhalten'}</p>
     <p class="vit-how"><b>${on ? 'So hast du es geschafft:' : 'So bekommst du es:'}</b> ${esc(H[0]())}</p>
     ${pr ? `<div class="vit-pr"><span><b>${Math.min(pr[0], pr[1])} von ${pr[1]}</b><small>${pr[1] - Math.min(pr[0], pr[1])} fehlen noch</small></span><i style="--f:${f.toFixed(3)}" aria-hidden="true"></i></div>` : ''}</div>`;
@@ -271,7 +298,8 @@ function renderWand() {
   const T = wkTurnier();
   const tc = T.findIndex((x) => !x.ok), cur = T[tc < 0 ? T.length - 1 : tc];
   const tour = `<button type="button" class="me-tour1 wk-tour1" data-go="challenges"><span class="me-td" aria-hidden="true">${T.map((x, i) => `<i class="${x.ok ? 'ok' : i === tc ? 'cur' : ''}"></i>`).join('')}</span><span><b>${ICON.sword}Turnierweg · ${esc(cur.n)}</b><small>${cur.secret ? 'Die Krieger-Kiste · Inhalt geheim' : cur.h + ' von ' + cur.z + ' · ' + esc(cur.s)}</small></span>${ICON.chevR}</button>`;
-  B.innerHTML = head + seg + `<div class="kk-panel wk-panel" role="tabpanel" data-t="${tab}">${wkInfo(tab, sn, left)}${body}</div>` + tour + how;
+  B.innerHTML = head + seg + `<div class="kk-panel wk-panel" role="tabpanel" data-t="${tab}">${wkInfo(tab, sn, left)}${body}</div>` + tour + wkAchHTML() + how;
+  wkBadgeCheck();
   const ni = $('#kkNick', B); if (ni) ni.oninput = () => { const p = $('#wkJpN', B); if (p) p.textContent = ni.value.trim() || 'Dein Krieger-Name'; };
   countUp($('#wkR'), wkRuhm());
   wkSimP = 0;
