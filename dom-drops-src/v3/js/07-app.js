@@ -411,7 +411,7 @@ function selfTest() {
     ok('Ligen: Grenzen 0/300/800/1500/3000', [0, 299, 300, 799, 800, 1500, 2999, 3000].map((r) => wkLiga(r).l[0]).join() === 'rookie,rookie,kaempfer,kaempfer,krieger,held,held,legende');
     ok('10 Live-Challenges, alle verschieden, Stufen 1–6 aufsteigend', WK_CH.length === 10 && new Set(WK_CH.map((c) => c.n)).size === 10 && WK_CH.every((c, i) => !i || c.st >= WK_CH[i - 1].st) && WK_CH[0].st === 1 && WK_CH[9].st === 6);
     ok('20 Challenges „Demnächst“, alle verschieden', WK_SOON.length === 20 && new Set(WK_SOON.map((x) => x[0])).size === 20 && WK_SOON.every((x) => !WK_CH.some((c) => c.n === x[0])));
-    ok('Surströmming: ab 1 Stempel, Fair-Deal-Preis, 16+', (() => { const c = WK_CH.find((x) => x.id === 'surstroemming'); return c.un.length === 3 && c.un[0][0].join() === 'stamps,1' && /^8-€-Gutschein oder 1 Stempel/.test(c.prize) && c.w === 800 && c.ein === 500 && c.age === 16 && !!c.food; })());
+    ok('Surströmming: ab 1 Stempel, Fair-Deal-Preis, 16+', (() => { const c = WK_CH.find((x) => x.id === 'surstroemming'); return c.un.length === 3 && c.un[0][0].join() === 'stamps,1' && /^8-€-Gutschein oder 1 Stempel/.test(c.prize) && c.w === 800 && c.ein === 300 && c.age === 16 && !!c.food; })());
     ok('Keine Vapes in Challenges oder Preisen', WK_CH.every((c) => !/vape|liquid|nikotin/i.test(c.n + c.d + c.prize + c.food)));
     ok('Kein Extrem-Chili, kein Wetttrinken', WK_CH.every((c) => !/one chip|wetttrinken|energy/i.test(c.d)) && /verboten/.test(WK_CH.find((c) => c.id === 'schaerfe').r.join()));
     const ST = (o) => Object.assign({ stamps: 0, cards: 0, inv: 0, spend: 0, liga: 0, buys: 0 }, o), C = (id) => WK_CH.find((c) => c.id === id);
@@ -419,9 +419,10 @@ function selfTest() {
     ok('Freischaltung ODER: Sauer-Hölle mit 2 Einladungen statt 2 Stempeln, 1 reicht nicht', wkUnlock(C('sauer'), ST({ inv: 2 })).ok && !wkUnlock(C('sauer'), ST({ inv: 1 })).ok && !wkUnlock(C('sauer'), ST({ stamps: 1 })).ok);
     ok('Abzeichen Krieger-Akademie nur nach bestandenem Quiz', !!WK_BADGES.aka && (() => { const o = S.wk.aka; S.wk.aka = 0; const a1 = wkBadges().includes('aka'); S.wk.aka = 1; const a2 = wkBadges().includes('aka'); S.wk.aka = o; return !a1 && a2; })());
     ok('3 Wege je Challenge: Stempel, Einkaufswert, 2 Einladungen', WK_CH.every((c) => c.un.length === 3 && c.un.map((p) => p[0][0]).join() === 'stamps,spend,inv' && c.un[2][0][1] === 2 && c.k));
-    ok('Freischaltung Betrag: Preis ist heiß ab 75 € Einkaufswert', !wkUnlock(C('preis'), ST({ spend: 7499 })).ok && wkUnlock(C('preis'), ST({ spend: 7500 })).ok);
+    ok('Freischaltung Betrag: Preis ist heiß ab 35 € Einkaufswert', !wkUnlock(C('preis'), ST({ spend: 3499 })).ok && wkUnlock(C('preis'), ST({ spend: 3500 })).ok);
+    ok('Schaffbar: höchstens 8 Stempel, 50 € Einkauf, 5 € Einsatz', WK_CH.every((c) => c.un[0][0][1] <= 8 && c.un[1][0][1] <= 5000 && c.ein <= 500));
     S.wk.ch = {}; S.wk.bud = []; S.cust.find((c) => c.id === 'c-darius').stamps = 2;
-    ok('Anfrage nur wenn frei, nicht doppelt', wkRequest('sniper') && !wkRequest('sniper') && !wkRequest('fuenfkampf'));
+    ok('Anfrage nur wenn frei, nicht doppelt', wkRequest('sniper') && !wkRequest('sniper') && (() => { const c = C('fuenfkampf'), u0 = c.un; c.un = [[['stamps', 99]], [['spend', 999999]], [['inv', 99]]]; const r = !wkRequest('fuenfkampf'); c.un = u0; return r; })());
     const r1 = wkRuhm(); wkResult('sniper', true, 5);
     ok('Sieg: +20 Antreten, +100 Stufe 1, Rekord +150', wkRuhm() - r1 === 270 && S.wk.ch.sniper.st === 'won' && wkRecord(C('sniper')).me, wkRuhm() - r1);
     ok('Ergebnis nicht doppelt eintragbar', !wkResult('sniper', true, 9).ok);

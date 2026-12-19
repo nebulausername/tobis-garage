@@ -1473,3 +1473,8 @@ Gefunden per Trace (4× CPU-Drosselung): Die App wurde hinter der geschlossenen 
 - Karten: Gewinn-Box mit Wert-Badge, Farbe nach Höhe, Glanz ab 10 €.
 - FAQ: Antworten auf 1–2 Sätze gekürzt, neue Frage „Was kann ich gewinnen?“, Kachel-Reihe „Am häufigsten gefragt“, Themen-Filter (Alle/Kategorie), Treffer-Zähler, nur eine Frage gleichzeitig offen, Plus→×.
 - Geprüft: 360/390/1440 ohne Überlauf, axe 0 (FAQ, gefiltert, Challenges), keine Konsolenfehler; selfTest 153/153 (neu: Gewinne steigen mit Stufe), biz, flow, latechk, axonb ok.
+
+## §59 Challenges schaffbarer
+- Freischaltung (Stempel · oder Einkauf · oder 2 Einladungen) und Einsatz gesenkt:
+  Sniper 1 · 5 € · Einsatz 1 € | Blind 1 · 5 € · 1,50 € | Sauer 2 · 8 € · 2 € | Bohnen 2 · 10 € · 2 € | Surströmming 1 · 10 € · 3 € | Dosen-Turm 3 · 15 € · 1,50 € | Gedächtnis 4 · 20 € · 1,50 € | Schärfe 5 · 25 € · 3 € | Preis 6 · 35 € · 2 € | Fünfkampf 8 · 50 € · 5 € (vorher bis 20 Stempel / 150 € / 10 €).
+- Selbsttest prüft: höchstens 8 Stempel, 50 € Einkauf, 5 € Einsatz. Demo-Profil Darius: 7 von 10 Challenges frei (gemessen).
