@@ -82,7 +82,7 @@ function wireBus() {
     if (h.classList.contains('glow')) { let g = h.querySelector(':scope > .gl-s'); if (!g) { g = document.createElement('i'); g.className = 'gl-s'; g.setAttribute('aria-hidden', 'true'); h.prepend(g); } g.appendChild(sp); } else { h.classList.add('rpl-host'); h.appendChild(sp); } setTimeout(() => sp.remove(), 560);
   }, { passive: true });
   document.addEventListener('change', (e) => { if (e.target.id === 'avFile') { avFromFile(e.target.files[0]); e.target.value = ''; } });
-  on('page', () => { flushSoon(); if (Pager.cur() > 0 && !S.ui.hintSeen) { S.ui.hintSeen = true; save(); Hint.compact(); } setTimeout(stampWhenVisible, 80); });
+  on('page', () => { flushSoon(); if (Pager.cur() > 0 && !S.ui.hintSeen) { S.ui.hintSeen = true; save(); Hint.compact(); } setTimeout(stampWhenVisible, 80); if (Pager.cur() === 2) setTimeout(wkBadgeCheck, 350); });
 }
 
 /* ---------- Altersfreigabe (Selbstauskunft) – echte Prüfung erfolgt an der Theke ---------- */
@@ -331,7 +331,7 @@ async function runScenario(k) {
       const ch = WK_CH.find((c) => c.id === 'surstroemming'); delete S.wk.ch[ch.id];
       if (!wkUnlock(ch).ok) { custRef(S.me).stamps = Math.max(1, me().stamps); invalidateCust(); }
       goPage('challenges'); await wait(700); wkRequest(ch.id); await wait(900);
-      Biz.open(); Biz.go('theke'); await wait(1200); wkResult(ch.id, true, 0, 'Präsentation'); commit('club'); Biz.render(); Biz.toast('Sieg eingetragen · Fischkopf-Helm für Darius', 'trophy'); await wait(1400);
+      Biz.open(); Biz.go('theke'); await wait(1200); wkResult(ch.id, true, 0, 'Präsentation'); commit('club'); Biz.render(); Biz.toast('Sieg eingetragen · Abzeichen „Eiserne Nase“ für Darius', 'trophy'); await wait(1400);
       Biz.close(); await wait(450); goPage('wand');
     }
     if (k === '6') { Biz.open(); Biz.wall(); }
@@ -417,7 +417,7 @@ function selfTest() {
     const ST = (o) => Object.assign({ stamps: 0, cards: 0, inv: 0, spend: 0, liga: 0, buys: 0 }, o), C = (id) => WK_CH.find((c) => c.id === id);
     ok('Freischaltung: 0 Stempel → Sniper gesperrt, 1 Stempel → frei', !wkUnlock(C('sniper'), ST()).ok && wkUnlock(C('sniper'), ST({ stamps: 1 })).ok);
     ok('Freischaltung ODER: Sauer-Hölle mit 2 Einladungen statt 2 Stempeln, 1 reicht nicht', wkUnlock(C('sauer'), ST({ inv: 2 })).ok && !wkUnlock(C('sauer'), ST({ inv: 1 })).ok && !wkUnlock(C('sauer'), ST({ stamps: 1 })).ok);
-    ok('Abzeichen Krieger-Akademie nur nach bestandenem Quiz', !!WK_BADGES.aka && (() => { const o = S.wk.aka; S.wk.aka = 0; const a1 = wkBadges().includes('aka'); S.wk.aka = 1; const a2 = wkBadges().includes('aka'); S.wk.aka = o; return !a1 && a2; })());
+    ok('Abzeichen Akademie-Absolvent nur nach bestandenem Quiz', !!WK_BADGES.aka && (() => { const o = S.wk.aka; S.wk.aka = 0; const a1 = wkBadges().includes('aka'); S.wk.aka = 1; const a2 = wkBadges().includes('aka'); S.wk.aka = o; return !a1 && a2; })());
     ok('3 Wege je Challenge: Stempel, Einkaufswert, 2 Einladungen', WK_CH.every((c) => c.un.length === 3 && c.un.map((p) => p[0][0]).join() === 'stamps,spend,inv' && c.un[2][0][1] === 2 && c.k));
     ok('Freischaltung Betrag: Preis ist heiß ab 35 € Einkaufswert', !wkUnlock(C('preis'), ST({ spend: 3499 })).ok && wkUnlock(C('preis'), ST({ spend: 3500 })).ok);
     ok('Schaffbar: höchstens 8 Stempel, 50 € Einkauf, 5 € Einsatz', WK_CH.every((c) => c.un[0][0][1] <= 8 && c.un[1][0][1] <= 5000 && c.ein <= 500));

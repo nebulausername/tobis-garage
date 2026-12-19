@@ -54,7 +54,7 @@ function renderHow() {
         <li>Vapes zählen nie: keine Stempel, keine Coins, keine Punkte, keine Challenge, kein Preis.</li></ul></section>
     <section class="how-sec how-c how-quiz" id="how-quiz" aria-labelledby="howH-quiz"><div class="how-ch"><span class="how-ci" aria-hidden="true">${ICON.help}<em>7</em></span><span><small>Kapitel 7</small><h3 id="howH-quiz">Teste dich</h3></span></div>
       ${HOW_Q.map(([q, A], i) => `<fieldset class="how-q"><legend>${i + 1}. ${q}</legend><div>${A.map((a, j) => `<button type="button" data-quiz="${i}:${j}">${a}</button>`).join('')}</div><p class="how-qr" aria-live="polite"></p></fieldset>`).join('')}
-      <p class="how-qs" id="howQs" aria-live="polite">${S.wk.aka ? '🎓 Abzeichen „Krieger-Akademie“ hast du schon.' : 'Alle 3 richtig = Abzeichen „Krieger-Akademie“ 🎓'}</p></section>
+      <p class="how-qs" id="howQs" aria-live="polite">${S.wk.aka ? '🎓 Abzeichen „' + WK_BADGES.aka[1] + '“ hast du schon.' : 'Alle 3 richtig = Abzeichen „' + WK_BADGES.aka[1] + '“ 🎓'}</p></section>
     <p class="how-f">Demo · auf diesem Gerät. Regeln und Preise sind ein Entwurf für den Laden.</p>`;
   let raf = 0; B.onscroll = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; howSpy(B); }); };
 }
@@ -80,7 +80,7 @@ function howQuiz(b) {
   const n = $$('#howBody .how-q.done').length, q = $('#howQs');
   if (n < HOW_Q.length) { q.textContent = n + ' von 3 richtig'; return; }
   q.textContent = 'Alle 3 richtig – du bist bereit für die Wand! 🎓';
-  if (!S.wk.aka) { S.wk.aka = Date.now(); commit('club'); toast('Abzeichen freigeschaltet: Krieger-Akademie 🎓', 'trophy'); announce('Abzeichen Krieger-Akademie freigeschaltet'); if (!RM()) { sparks(q, 12); buzz(25); } }
+  if (!S.wk.aka) { S.wk.aka = Date.now(); commit('club'); toast('Abzeichen freigeschaltet: ' + WK_BADGES.aka[1] + ' 🎓', 'trophy'); announce('Abzeichen ' + WK_BADGES.aka[1] + ' freigeschaltet'); if (!RM()) { sparks(q, 12); buzz(25); } }
 }
 function howOpen(ch) {
   renderHow();
@@ -112,7 +112,7 @@ function faqData() {
     ['punkte', 'punkte', 'Wofür gibt es Punkte?', `<ul><li>Einkauf <b>+${WK_RUHM.buy}</b></li><li>Volle Karte <b>+${WK_RUHM.card}</b></li><li>Challenge antreten <b>+${WK_RUHM.try}</b>, Sieg <b>+${WK_STUFE[1][1]} bis +${WK_STUFE[6][1]}</b></li><li>Rekord <b>+${WK_RUHM.rec}</b> · Einladung <b>+${WK_RUHM.inv}</b> · gefilmt <b>+${WK_RUHM.film}</b></li></ul>`],
     ['punkte', 'wand', 'Was ist die Wand?', 'Die Bestenliste des Ladens – nach Saison und Woche. Mehr Punkte = höherer Platz. Tipp auf einen Krieger für sein Profil.'],
     ['punkte', 'saison', 'Was passiert am Saisonende?', 'Die Tabelle startet neu. <b>Liga und Abzeichen bleiben.</b>'],
-    ['punkte', 'abzeichen', 'Wie bekomme ich Abzeichen?', '<b>„Ich“ → Vitrine</b>, gesperrtes Abzeichen antippen – dort steht, was noch fehlt.'],
+    ['punkte', 'abzeichen', 'Wie bekomme ich Abzeichen?', '<b>Wand → Erfolge</b> oder <b>„Ich“ → Vitrine</b>: aufs <b>?</b> am Abzeichen tippen – dort steht, wie du es freischaltest und was noch fehlt.'],
     ['ch', 'challenge', 'Was sind Challenges?', 'Mutproben im Laden, Stufe 1 bis 6. Das Personal nimmt sie ab. Jede hat einen <b>eigenen Gewinn</b> und einen Rekord.'],
     ['ch', 'gewinn', 'Was kann ich gewinnen?', `Je härter, desto mehr – du wählst den Gewinn oder 1 Stempel:<ul>${WK_CH.map((c) => `<li>${c.e} ${esc(c.n)}: <b>${esc(c.wt)}</b></li>`).join('')}</ul>`],
     ['ch', 'fair', 'Was kostet eine Challenge?', `<b>Nur wer verliert, zahlt</b> den Einsatz (${eur(lo)}–${eur(hi)}). Gewinnst du, zahlst du nichts und bekommst den Gewinn.`],

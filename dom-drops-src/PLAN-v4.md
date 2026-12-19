@@ -1501,12 +1501,44 @@ Gefunden per Trace (4× CPU-Drosselung): Die App wurde hinter der geschlossenen 
 | D1 | Zentrierung/Überlauf an der Wurzel (App-Raster) | erledigt |
 | D2 | Missionen 2.0: Ring „x von 5“, „Noch +N Coins drin“, Reset-Hinweis (Montag / 1. des Monats), offene zuerst nach Fortschritt, „fast geschafft“-Rahmen, Zähler „a/b“, Direkt-Knopf | erledigt |
 | D3 | Challenges 2.0: kompakte Karten (Beschreibung 2-zeilig, Einsatz + Rekord als Chips), klebende Filterleiste mit Stufen-Chip zum Entfernen, Gesamt-Fortschrittsbalken | erledigt |
-| D4 | Ich-Kopf als „Heute“-Karte: Streak (Tage in Folge mit Einkauf), nächste Prämie, nächste Mutprobe in einer Zeile | offen |
-| D5 | Prämien: „Am nächsten dran“ zuerst, Spar-Ziel anheften (Pin) | offen |
-| D6 | Verlauf: Monatsgruppen + Summen (Coins/Punkte), Filter Einkauf/Mission/Challenge | offen |
-| D7 | Mikro-Feiern: Missions-Abschluss mit Ring-Füllung + Toast, Haptik nur bei Erfolg | offen |
+| D4 | „Heute auf einen Blick“ im Jetzt-dran-Kasten: Serie (Wochen in Folge mit Einkauf), Ziel/nächste Prämie mit Balken, bereite Mutproben | erledigt (§61) |
+| D5 | Prämien: Ziel anheften (Pin), angeheftetes zuerst, Wallet-Kopf zählt bis zum Ziel | erledigt (§61) |
+| D6 | Verlauf: Filter (Alle/Einkauf/Mission/Eingelöst), Monatsgruppen mit Summe | erledigt (§61) |
+| D7 | Missions-Ring füllt sich beim Öffnen; bei Abschluss Funken + kurze Haptik (nur wenn eingeschaltet, nie bei reduzierter Bewegung) | erledigt (§61) |
 | D8 | Abnahme: axe, Überlauf 320–1440 bei 100–150 % Schrift, Selbsttest, Flows | je Runde |
 
 ### Gemessen (Runde 1)
 - Challenges-Seite 390 px: Höhe 7070 → 6563 px; Filterleiste klebt (oben 62–66 px beim Scrollen).
 - axe 0 (Challenges + Missionen) bei 320/360/390/1440; Überlauf 0; Selbsttest 154/154; unl/biz/flow/latechk/joined/hwk ohne Fehler.
+
+## §61 Kunden-Dashboard D4–D7 (bewusst ruhig)
+- D4 `meToday()`: drei kleine Kacheln unter „Jetzt dran“ – keine neue Karte. Serie = `kkStreak()` (laufende Woche darf offen sein).
+- D5 `S.ui.kkGoal` + `data-kkpin`; Klasse `is-goal` (nicht `.pin` – die Klasse ist schon von der Karten-Nadel belegt).
+- D6 `S.ui.kkLf` + `data-kklf`; Monatsüberschrift mit +/− Summe.
+- D7 Ring-Animation über `stroke-dasharray`, Funken via `sparks()`, `buzz()` respektiert Haptik-Einstellung und reduzierte Bewegung.
+- Gemessen: axe 0 (Prämien, Verlauf, Missionen, Challenges) bei 320/360/390/1440; Überlauf 0; Selbsttest 154/154; Flows ohne Fehler.
+
+## §62 Wallet-Coin im Ring
+- Fehler: `.kk-wring svg { position: absolute }` traf auch die Coin (ebenfalls ein SVG) → Coin klebte oben links im Ring. Jetzt nur `.kk-rs` (Ring) absolut, Coin in eigenem `.kk-coin` mittig.
+- Ring 56 → 64 px, Gold-Verlauf mit leichtem Glow; Halo dahinter wird kräftiger, je näher die nächste Prämie.
+- Animation: Coin dreht sich beim Erscheinen ein (rotateY), schwebt danach ganz leicht, Glanz-Streifen alle 5 s; Antippen = Dreh + 8 Funken + kurze Haptik. Alles aus bei reduzierter Bewegung.
+
+## §63 Wand: Erfolge & Medaillen
+- `wkMedal(k, on)`: Sechseck-Medaille (SVG) in 4 Seltenheiten – Gewöhnlich (Bronze), Selten (Silber), Episch (Lila), Legendär (Gold mit drehendem Schein). Glanz-Streifen auf erhaltenen, gesperrte leicht entsättigt mit Schloss.
+- Seltenheit `WK_RAR`: Erster Stempel/Akademie gewöhnlich · Volle Karte/Crew/Runde 1 selten · OG/Rekord/Fischkopf/Flammen/Runde 2 episch · Goldene Karte legendär.
+- Wand-Bereich „Erfolge“: x/11 + Balken, Zähler je Seltenheit, „Als Nächstes“ (größter Fortschritt, mit a/b), Raster (erhalten zuerst, dann nach Fortschritt; Medaillen drehen sich gestaffelt ein). Tippen → bestehender Erklär-Dialog, jetzt mit großer Medaille + Seltenheit.
+- `wkBadgeCheck()`: neues Abzeichen seit dem letzten Wand-Besuch → Toast „Neuer Erfolg“, Medaille hüpft, Funken (läuft auch beim Seitenwechsel auf die Wand, weil die Wand vorab gezeichnet wird).
+- Ich-Vitrine nutzt dieselben Medaillen. Reduzierte Bewegung: alle Medaillen-Animationen aus.
+- Gemessen: axe 0 (Wand, Ich) bei 320/390/1440; Überlauf 0; Selbsttest 154/154; flow/biz/latechk/joined/hwk/jump ohne Fehler.
+
+## §64 „?“ an jedem Abzeichen + jeder Liga
+- Jede Abzeichen-Kachel (Wand-Erfolge + Ich-Vitrine) trägt eine gelbe „?“-Marke; gesperrte zeigen zusätzlich einen Kurz-Hinweis (`WK_BADGE_TIP`, z. B. „6 Stempel sammeln“, „3 Freunde einladen“). Antippen → Dialog „So schaltest du es frei“ mit Fortschritt.
+- Dialog-Ausgänge je Abzeichen: Challenge öffnen · Quiz · „Club-Karte zeigen“ (Erster Stempel, Volle Karte, OG) · „Zu meiner Crew“ (Crew-Anführer).
+- Liga-Pfad: jede der 5 Ligen ist ein Knopf mit „?“ → `wkLigaInfo(i)`: ab wie vielen Punkten, eigener Stand mit Balken, drei Wege zu Punkten, Knopf „Punkte holen: Challenges“.
+- Gemessen: 11 + 5 „?“-Marken; axe 0 (Wand, Liga-Dialog, Ich) bei 320/390/1440; Überlauf 0; Selbsttest 154/154; flow/biz/joined ohne Fehler.
+
+## §65 Abzeichen-Namen: was man geleistet hat statt was man bekommt
+Erster Stempel → Frischling · Volle Karte → Stempel-Meister · Fischkopf-Helm → Eiserne Nase · Flammen-Rahmen → Feuerzunge · Goldene Karte → Fünfkampf-Champion · Rekordhalter → Rekordbrecher · Sömmerda-OG bleibt · Turnier Runde 1/2 → Turnier-Aufsteiger / Turnier-Veteran · Crew-Anführer → Crew-Boss · Krieger-Akademie → Akademie-Absolvent.
+- Belohnungen (Fischkopf-/Flammen-Rahmen, Goldene Karte) bleiben als Gewinn genannt, stehen jetzt im Freischalt-Text.
+- Erklärseite/Quiz lesen den Namen aus `WK_BADGES.aka[1]`; FAQ verweist auf „Wand → Erfolge“ und das „?“.
+- Gemessen: Selbsttest 154/154; axe 0 (Wand, Liga-Dialog, Ich) bei 320/390/1440; Überlauf 0.
