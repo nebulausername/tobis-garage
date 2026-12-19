@@ -1460,3 +1460,9 @@ Gefunden per Trace (4× CPU-Drosselung): Die App wurde hinter der geschlossenen 
 - Tour: Fortschritt in 5 Segmenten, große Schrittnummer im Hintergrund, Farbschein pro Schritt, persönlicher Gruß („Hey Name!“ / „Name, du bist startklar!“), Weiter-Knopf mit Pfeil, leichtes Haptik-Feedback.
 - Coins-Schritt: Dose antippbar (Wackeln + Münzregen). Wand-Schritt: eigener Buchstabe klettert, Chip „Mutprobe der Woche“ (aus `wkWeekCh`). Schluss: Startpaket (Coins · Karte aktiv · Liga Starter) springt herein, darunter Weg zu Hilfe & Support.
 - Geprüft: 360×640, 390×844, 1440×900 – kein Scrollen/Überlauf, axe 0 in allen 5 Schritten, keine Konsolenfehler; onb demo/real, selfTest 152/152, flow, latechk, axonb ok.
+
+## §57 Wand 2.0 – interaktiv
+- Jede Zeile und jedes Podest ist antippbar → Krieger-Profil (Sheet `#dlgWkp`): Platz, Liga, Punkte, Rekorde, „Du gegen X“-Balken mit Abstand + Schätzung, Platz-Verlauf der letzten 7 Tage (aus demselben `wkBoard`-Modell berechnet), Lieblings-Challenge (öffnet die Challenge). Nicht beigetreten → „An die Wand“.
+- „Was wäre wenn?“ in der eigenen Karte: Einkauf/Sieg/Rekord/Einladung dazurechnen → neuer Platz, wen man überholt, was danach fehlt. Klar als Vorschau markiert, ändert nichts.
+- Wow: Platz zählt beim ersten Besuch pro Sitzung hoch, Podest-Avatare fallen ein, Lichtstrahlen + Glanz auf Platz 1, Tab-Wechsel mit Einblendung. Alles mit „Weniger Bewegung“ aus.
+- Geprüft: 360×640, 390×844, 1440×900 ohne Überlauf, axe 0 (Seite vor/nach Beitritt, beide Profile), keine Konsolenfehler; selfTest 152/152, joined, latechk, hwk, jump ok.
