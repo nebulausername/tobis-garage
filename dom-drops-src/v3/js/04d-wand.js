@@ -18,7 +18,7 @@ const WK_CH = [
     d: 'Fünf saure Bonbons, Stufe für Stufe saurer. Keine Grimasse bis zum Ende der Stufe – oder du bist raus.', r: ['5 Stufen, je 30 Sekunden lutschen', 'Wasser steht bereit, Ausspucken erlaubt (dann ist die Runde vorbei)', 'Alle 5 Stufen = gewonnen'] },
   { id: 'bohnen', n: 'Ekel-Bohnen-Roulette', e: '🫘', c: '#FFBDD5', st: 2, prize: '', x: '', ein: 200, ew: '5 Bohnen', age: 0, food: 'Gelee-Bohnen (Zucker, Gelatine, Aromen); einige Sorten schmecken absichtlich eklig', un: [[['stamps', 2]], [['spend', 1000]], [['inv', 2]]], k: 'Mutprobe · 5 Bohnen, manche eklig',
     d: 'Zehn gleich aussehende Bohnen – die Hälfte schmeckt nach Popel, Seife oder Stinkesocke. Fünf Runden, kein Zurück.', r: ['5 Bohnen ziehen, jede kauen', 'Ausspucken = Runde verloren', 'Mindestens 4 Runden durchhalten = gewonnen'] },
-  { id: 'surstroemming', n: 'Der stinkendste Fisch der Welt', e: '🐟', c: '#BDF5D0', st: 3, prize: '', x: 'Fischkopf-Helm-Abzeichen', ein: 300, ew: 'Surströmming-Portion', age: 16, food: 'Surströmming: fermentierter Ostseehering (Fisch, Salz); auf Knäckebrot (Weizen, Roggen)', badge: 'helm', un: [[['stamps', 1]], [['spend', 1000]], [['inv', 2]]], k: 'Surströmming · 1 Bissen, 60 Sekunden',
+  { id: 'surstroemming', n: 'Der stinkendste Fisch der Welt', e: '🐟', c: '#BDF5D0', st: 3, prize: '', x: 'Abzeichen „Eiserne Nase“', ein: 300, ew: 'Surströmming-Portion', age: 16, food: 'Surströmming: fermentierter Ostseehering (Fisch, Salz); auf Knäckebrot (Weizen, Roggen)', badge: 'helm', un: [[['stamps', 1]], [['spend', 1000]], [['inv', 2]]], k: 'Surströmming · 1 Bissen, 60 Sekunden',
     d: 'Surströmming aus Schweden gilt als stinkendstes Essen der Welt. Ein Bissen auf Knäckebrot, 60 Sekunden drinbehalten – dann gehört der Helm dir.', r: ['Die Dose öffnet nur das Personal, draußen an der frischen Luft', '1 Bissen auf Knäckebrot, 60 Sekunden im Mund behalten und schlucken', 'Wasser und Eimer stehen bereit – Aufgeben ist keine Schande (+20 Punkte fürs Antreten)'] },
   { id: 'dosenturm', n: 'Dosen-Turm', e: '🥫', c: '#FFB59E', st: 3, prize: '', x: '', ein: 150, ew: 'Startgeld', age: 0, food: '', rec: 'Dosen', un: [[['stamps', 3]], [['spend', 1500]], [['inv', 2]]], k: 'Geschick · 15 Dosen in 60 Sekunden',
     d: 'Stapel in 60 Sekunden einen Turm aus leeren Dosen. Steht er 5 Sekunden mit mindestens 15 Dosen, hast du gewonnen.', r: ['60 Sekunden Zeit, nur leere Dosen', 'Der Turm muss 5 Sekunden stehen', 'Ab 15 Dosen gewonnen · Rekord: höchster Turm'] },
@@ -51,16 +51,16 @@ const wkTopfOk = (c) => wkBud().left >= c.ein + WK_STV;
 /* 20 weitere – „Demnächst“: ab 1 Stempel mit Name und Motiv sichtbar, vorher nur „?“ (keine Namen im DOM) */
 const WK_SOON = [['Salmiak-Pokerface', '🖤'], ['Stinkfrucht-Bonbon', '🍈'], ['Blind-Griff', '🫳'], ['Knister-Ohr', '👂'], ['Snack-Weltreise', '🌍'], ['Gurkenwasser-Shot', '🥒'], ['Bitter-Probe', '🍵'], ['Lebertran-Löffel', '🥄'], ['Wasabi-Erbsen-Countdown', '🟢'], ['Lakritz-Schnecke', '🌀'],
   ['Kronkorken-Turm', '🗼'], ['Dosen-Bowling', '🎳'], ['Gummibär-Detektiv', '🐻'], ['Zungenbrecher-Krieger', '👅'], ['Snack-ABC', '🔤'], ['Mix-Battle', '⚔️'], ['Kronkorken-Reflex', '⚡'], ['Brause-Zunge', '🫧'], ['Krieger-Duo', '🤝'], ['Die unbeschriftete Dose', '❔']];
-const WK_BADGES = { first: ['🔰', 'Erster Stempel'], card: ['🃏', 'Volle Karte'], helm: ['🐟', 'Fischkopf-Helm'], flamme: ['🔥', 'Flammen-Rahmen'], gold: ['👑', 'Goldene Karte'], rec: ['📏', 'Rekordhalter'], og: ['🏛️', 'Sömmerda-OG'], r1: ['⚔️', 'Turnier Runde 1'], r2: ['🛡️', 'Turnier Runde 2'], crew: ['🤝', 'Crew-Anführer'], aka: ['🎓', 'Krieger-Akademie'] };
+const WK_BADGES = { first: ['🔰', 'Frischling'], card: ['🃏', 'Stempel-Meister'], helm: ['🐟', 'Eiserne Nase'], flamme: ['🔥', 'Feuerzunge'], gold: ['👑', 'Fünfkampf-Champion'], rec: ['📏', 'Rekordbrecher'], og: ['🏛️', 'Sömmerda-OG'], r1: ['⚔️', 'Turnier-Aufsteiger'], r2: ['🛡️', 'Turnier-Veteran'], crew: ['🤝', 'Crew-Boss'], aka: ['🎓', 'Akademie-Absolvent'] };
 /* So bekommst du jedes Abzeichen: Text, Fortschritt [hast, brauchst], Challenge zum Öffnen, Ziel in der Erklärseite */
 const WK_BADGE_HOW = {
   first: [() => 'Sammle deinen ersten Stempel: ein Einkauf ab ' + eur(S.settings.stampMin) + ' an der Theke, Club-Karte zeigen.', (st) => [st.stamps, 1]],
   card: [() => 'Fülle eine ganze Stempelkarte – ' + S.settings.stampsReq + ' Stempel, höchstens einer pro Tag.', (st) => [st.stamps, S.settings.stampsReq]],
-  helm: [() => 'Besiege „Der stinkendste Fisch der Welt“ (Stufe 3, ab 16).', null, 'surstroemming'],
-  flamme: [() => 'Besiege die „Schärfe-Leiter“ (Stufe 4, ab 18).', null, 'schaerfe'],
-  gold: [() => 'Besiege den „Sömmerdaer Fünfkampf“ – die Königsklasse (Stufe 6).', null, 'fuenfkampf'],
+  helm: [() => 'Besiege „Der stinkendste Fisch der Welt“ (Stufe 3, ab 16). Dazu gibt’s den Fischkopf-Rahmen fürs Profilbild.', null, 'surstroemming'],
+  flamme: [() => 'Besiege die „Schärfe-Leiter“ (Stufe 4, ab 18). Dazu gibt’s den Flammen-Rahmen fürs Profilbild.', null, 'schaerfe'],
+  gold: [() => 'Besiege den „Sömmerdaer Fünfkampf“ – die Königsklasse (Stufe 6). Dazu gibt’s die Goldene Karte.', null, 'fuenfkampf'],
   rec: [() => 'Stell einen neuen Rekord auf, zum Beispiel beim Kronkorken-Sniper oder beim Dosen-Turm.', null, 'sniper'],
-  og: [() => 'Kauf 10-mal im Laden ein und zeig dabei deine Club-Karte.', (st) => [st.buys, 10]],
+  og: [() => 'Kauf 10-mal im Laden ein und zeig dabei deine Club-Karte – dann gehörst du zum Stamm.', (st) => [st.buys, 10]],
   r1: [() => 'Gewinne 3 Challenges aus Stufe 1 bis 3 – das ist Turnier-Runde 1.', () => [wkWins(1, 3), 3]],
   r2: [() => 'Schaffe zuerst Runde 1, dann gewinne 2 Challenges aus Stufe 3 bis 5.', () => [wkWins(3, 5), 2]],
   crew: [() => 'Lade 3 Freunde ein, die zum ersten Mal im Laden einkaufen und deinen Club-Code nennen.', (st) => [st.inv, 3]],

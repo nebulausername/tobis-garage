@@ -1536,3 +1536,9 @@ Gefunden per Trace (4× CPU-Drosselung): Die App wurde hinter der geschlossenen 
 - Dialog-Ausgänge je Abzeichen: Challenge öffnen · Quiz · „Club-Karte zeigen“ (Erster Stempel, Volle Karte, OG) · „Zu meiner Crew“ (Crew-Anführer).
 - Liga-Pfad: jede der 5 Ligen ist ein Knopf mit „?“ → `wkLigaInfo(i)`: ab wie vielen Punkten, eigener Stand mit Balken, drei Wege zu Punkten, Knopf „Punkte holen: Challenges“.
 - Gemessen: 11 + 5 „?“-Marken; axe 0 (Wand, Liga-Dialog, Ich) bei 320/390/1440; Überlauf 0; Selbsttest 154/154; flow/biz/joined ohne Fehler.
+
+## §65 Abzeichen-Namen: was man geleistet hat statt was man bekommt
+Erster Stempel → Frischling · Volle Karte → Stempel-Meister · Fischkopf-Helm → Eiserne Nase · Flammen-Rahmen → Feuerzunge · Goldene Karte → Fünfkampf-Champion · Rekordhalter → Rekordbrecher · Sömmerda-OG bleibt · Turnier Runde 1/2 → Turnier-Aufsteiger / Turnier-Veteran · Crew-Anführer → Crew-Boss · Krieger-Akademie → Akademie-Absolvent.
+- Belohnungen (Fischkopf-/Flammen-Rahmen, Goldene Karte) bleiben als Gewinn genannt, stehen jetzt im Freischalt-Text.
+- Erklärseite/Quiz lesen den Namen aus `WK_BADGES.aka[1]`; FAQ verweist auf „Wand → Erfolge“ und das „?“.
+- Gemessen: Selbsttest 154/154; axe 0 (Wand, Liga-Dialog, Ich) bei 320/390/1440; Überlauf 0.
