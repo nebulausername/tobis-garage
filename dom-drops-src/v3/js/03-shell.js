@@ -3,14 +3,77 @@
    ========================================================================== */
 /* Einheitliches Toast-System · optionale Aktion (z. B. „Rückgängig“) */
 let tT = 0, tAct = null;
-function toast(msg, ic = 'check', action) {
+/* Belohnungen, Punkte und Erfolge bekommen die auffällige Glow-Meldung – normale Hinweise bleiben schlicht */
+const TOAST_HOT = new Set(['gift', 'trophy', 'flame', 'sparkle', 'star', 'crown', 'medal']);
+/* o.big: große Marke statt Icon (z. B. „#1“), o.kick: kleine Überzeile (z. B. „Aufgestiegen“), o.gold: Gold-Variante */
+function toast(msg, ic = 'check', action, o = {}) {
   const t = $('#toast'); if (!t) return;
-  t.innerHTML = (ICON[ic] || '') + '<span>' + esc(msg) + '</span>' + (action ? '<button type="button" class="t-act">' + esc(action.label) + '</button>' : '');
+  const hot = TOAST_HOT.has(ic) || !!o.big;
+  const badge = o.big ? '<span class="t-ic t-big" aria-hidden="true"><b>' + esc(o.big) + '</b></span>' : '<span class="t-ic" aria-hidden="true">' + (ICON[ic] || '') + '</span>';
+  t.innerHTML = (hot ? badge : (ICON[ic] || '')) + '<span class="t-tx">' + (o.kick ? '<small class="t-k">' + esc(o.kick) + '</small>' : '') + esc(msg) + '</span>' + (action ? '<button type="button" class="t-act">' + esc(action.label) + '</button>' : '');
+  t.classList.toggle('gold', !!o.gold);
   tAct = action ? action.fn : null;
   t.classList.toggle('has-act', !!action);
+  if (hot && !o.noInbox) inboxAdd(msg, ic, o);
+  if (hot) { t.dataset.ic = ic; if (t.classList.contains('hot')) { t.classList.remove('hot'); void t.offsetWidth; } t.classList.add('hot'); buzz(10); if (!RM()) setTimeout(() => sparks(t, 8), 180); } else { t.classList.remove('hot'); delete t.dataset.ic; }
   if (t.classList.contains('on') && !RM()) t.animate([{ transform: 'translate(-50%,0) scale(.96)' }, { transform: 'translate(-50%,0) scale(1)' }], { duration: 180, easing: 'cubic-bezier(.22,1,.36,1)' });
-  topToast(t); t.classList.add('on'); clearTimeout(tT); tT = setTimeout(hideToast, action ? 5200 : 2600);
+  topToast(t); t.classList.add('on'); clearTimeout(tT); tT = setTimeout(hideToast, action ? 5600 : o.big ? 4600 : hot ? 3800 : 2600);
 }
+/* Kunden-Postfach (Glocke oben): Willkommen + alle Glow-Meldungen zum Nachlesen. Demo · auf diesem Gerät */
+function inboxAdd(txt, ic, o = {}) {
+  if (!Array.isArray(S.inbox)) return; const h = S.inbox[0];
+  if (h && h.txt === txt && Date.now() - h.t < 60000) return;
+  S.inbox.unshift({ id: 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), t: Date.now(), ic, txt, big: o.big || '', kick: o.kick || '', read: false });
+  if (S.inbox.length > 60) S.inbox.length = 60;
+  save(); renderBell(true);
+}
+function renderBell(ring) {
+  const b = $('#btnBell'), n = $('#bellN'); if (!b || !n) return;
+  const un = (S.inbox || []).filter((x) => !x.read).length;
+  n.hidden = !un; n.textContent = un > 9 ? '9+' : String(un);
+  b.setAttribute('aria-label', 'Benachrichtigungen' + (un ? ', ' + un + ' neu' : ''));
+  b.classList.toggle('has', !!un);
+  renderMeInbox();
+  if (ring && !RM()) { b.classList.remove('ring'); void b.offsetWidth; b.classList.add('ring'); }
+}
+function inboxAgo(t) { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'gerade eben' : m < 60 ? 'vor ' + m + ' Min.' : m < 1440 ? 'vor ' + Math.round(m / 60) + ' Std.' : 'vor ' + Math.round(m / 1440) + (Math.round(m / 1440) === 1 ? ' Tag' : ' Tagen'); }
+function renderInbox() {
+  const box = $('#ibBody'); if (!box) return; const L = S.inbox || [];
+  const welcome = (x) => `<li class="ib-w${x.read ? '' : ' new'}"><div class="ib-wg" aria-hidden="true"></div><span class="ib-wk">${x.read ? 'Willkommen' : 'Neu · Willkommen'}</span>
+    <h3>Willkommen bei Sömmerda Drinks${user() ? ', ' + esc(first(meName())) : ''}! 👋</h3>
+    <p>Schön, dass du da bist. Hier landen ab jetzt deine Stempel, Prämien, Punkte und Aufstiege – damit du nichts verpasst.</p>
+    <ul class="ib-steps"><li><b>1</b>Einkaufen ab ${eur(S.settings.stampMin)} = 1 Stempel</li><li><b>2</b>6 Stempel = Gratis-Snack</li><li><b>3</b>Challenges meistern, auf die Wand kommen</li></ul>
+    <div class="ib-wa"><button type="button" class="btn btn-y" data-ib-how>So funktioniert’s</button><button type="button" class="btn btn-k" data-ib-go="2">Zur Wand</button></div>
+    <button type="button" class="ib-faq" data-faq="">${ICON.help}Fragen? Zur FAQ &amp; Support</button>
+    <small class="ib-t">${inboxAgo(x.t)}</small></li>`;
+  const item = (x) => `<li class="ib-i${x.read ? '' : ' new'}" data-ic="${esc(x.ic || '')}"><span class="ib-ic" aria-hidden="true">${x.big ? '<b>' + esc(x.big) + '</b>' : ICON[x.ic] || ICON.bell}</span>
+    <span class="ib-tx">${x.kick ? '<small class="ib-k">' + esc(x.kick) + '</small>' : ''}<span>${esc(x.txt)}</span><small class="ib-t">${x.read ? '' : '<em>Neu</em> · '}${inboxAgo(x.t)}</small></span></li>`;
+  box.innerHTML = (L.length ? `<ul class="ib-l">${L.map((x) => (x.k === 'welcome' ? welcome(x) : item(x))).join('')}</ul>` : '<p class="ib-empty">Noch keine Benachrichtigungen.</p>') + '<p class="ib-demo">Demo · auf diesem Gerät gespeichert</p>';
+}
+function renderMeInbox() {
+  const box = $('#meIb'); if (!box) return; const L = (S.inbox || []).slice(0, 3), un = (S.inbox || []).filter((x) => !x.read).length;
+  const it = (x) => x.k === 'welcome' ? `<li class="ib-i${x.read ? '' : ' new'}" data-ic="gift"><span class="ib-ic" aria-hidden="true">${ICON.gift}</span><span class="ib-tx"><small class="ib-k">Willkommen</small><span>Willkommen bei Sömmerda Drinks! So funktioniert der Club.</span><small class="ib-t">${x.read ? '' : '<em>Neu</em> · '}${inboxAgo(x.t)}</small></span></li>`
+    : `<li class="ib-i${x.read ? '' : ' new'}" data-ic="${esc(x.ic || '')}"><span class="ib-ic" aria-hidden="true">${x.big ? '<b>' + esc(x.big) + '</b>' : ICON[x.ic] || ICON.bell}</span><span class="ib-tx">${x.kick ? '<small class="ib-k">' + esc(x.kick) + '</small>' : ''}<span>${esc(x.txt)}</span><small class="ib-t">${x.read ? '' : '<em>Neu</em> · '}${inboxAgo(x.t)}</small></span></li>`;
+  box.innerHTML = (un ? `<p class="me-ibn">${un} neu</p>` : '') + (L.length ? `<ul class="ib-l">${L.map(it).join('')}</ul>` : '<p class="ib-empty">Noch keine Benachrichtigungen.</p>');
+}
+/* „Uns kontaktieren“: E-Mail (mit Club-Nummer vorausgefüllt), Adresse kopieren, im Laden fragen, FAQ */
+async function openContact() {
+  const st = S.settings, u = user(), no = u ? me().no : '';
+  const body = 'Hallo ' + st.name + '-Team,\n\n[Deine Frage]\n\n' + (no ? 'Meine Club-Nummer: ' + no + '\n' : '');
+  const href = 'mailto:' + st.supportMail + '?subject=' + encodeURIComponent('Frage zu ' + st.name) + '&body=' + encodeURIComponent(body);
+  const demo = /\.example$/.test(st.supportMail);
+  const html = `<div class="ct"><div class="ct-hero"><span class="ct-ic" aria-hidden="true">${ICON.mail}</span><div><b>Wir sind für dich da</b><small>Schreib uns – je genauer, desto schneller können wir helfen.</small></div></div>
+    <ul class="ct-l">
+      <li><span class="ct-li" aria-hidden="true">${ICON.mail}</span><span><b>Per E-Mail</b><small class="ct-m">${esc(st.supportMail)}</small>${no ? `<small>Deine Club-Nummer ${esc(no)} steht schon in der Mail.</small>` : ''}</span></li>
+      <li><span class="ct-li" aria-hidden="true">${ICON.store}</span><span><b>Direkt im Laden</b><small>An der Theke · ${esc(st.address)}</small><small>Zeiten vorläufig: ${esc(st.hours)}</small></span></li>
+      <li><span class="ct-li" aria-hidden="true">${ICON.help}</span><span><b>Schnelle Antworten</b><small>Die häufigsten Fragen stehen in der FAQ.</small></span></li>
+    </ul>${demo ? '<p class="ct-demo">Demo-Adresse · der Laden trägt die echte in den Einstellungen ein.</p>' : ''}</div>`;
+  const k = await confirmDlg({ title: 'Uns kontaktieren', html, actions: [{ k: 'mail', label: 'E-Mail schreiben', cls: 'btn-y' }, { k: 'copy', label: 'E-Mail-Adresse kopieren', cls: 'btn-k' }, { k: 'faq', label: 'Zur FAQ', cls: 'btn-k' }, { k: 'x', label: 'Schließen', cls: 'btn-g' }] });
+  if (k === 'mail') location.href = href;
+  else if (k === 'copy') { try { await navigator.clipboard.writeText(st.supportMail); toast('E-Mail-Adresse kopiert', 'check'); } catch (e) { toast('Kopieren ging nicht – Adresse: ' + st.supportMail, 'info'); } }
+  else if (k === 'faq') openFaq('');
+}
+function openInbox() { renderInbox(); openDlg($('#dlgInbox')); (S.inbox || []).forEach((x) => (x.read = true)); save(); renderBell(); }
 /* Toast in der Top-Layer-Ebene halten – auch über offenen Sheets/Dialogen sichtbar und bedienbar */
 function topToast(t) {
   const ds = [...document.querySelectorAll('dialog[open]')].filter((d) => d.matches(':modal')), host = ds.length ? ds[ds.length - 1] : document.body;
@@ -101,10 +164,10 @@ function confirmDlg({ title, html, actions }) {
   return new Promise((res) => {
     const d = $('#dlgCfm'); $('#cfmTitle').textContent = title; $('#cfmBody').innerHTML = html;
     $('#cfmFoot').innerHTML = '<div style="display:grid;gap:8px">' + actions.map((a) => `<button class="btn ${a.cls || ''} btn-wide" type="button" data-cf="${a.k}">${esc(a.label)}</button>`).join('') + '</div>';
-    let done = false;
-    const fin = (k) => { if (done) return; done = true; res(k); };
-    $('#cfmFoot').onclick = (e) => { const b = e.target.closest('[data-cf]'); if (b) { fin(b.dataset.cf); closeDlg(d); } };
-    d.addEventListener('close', () => fin(null), { once: true });
+    /* Antwort erst nach dem Schließen liefern – sonst schließt die Ausblende-Animation einen direkt folgenden zweiten Dialog gleich wieder */
+    let pick = null;
+    $('#cfmFoot').onclick = (e) => { const b = e.target.closest('[data-cf]'); if (b) { pick = b.dataset.cf; closeDlg(d); } };
+    d.addEventListener('close', () => res(pick), { once: true });
     openDlg(d);
   });
 }
@@ -197,6 +260,8 @@ const Pager = (() => {
     lift: (d, a) => `translate3d(0,${(a * 26).toFixed(1)}px,0)`
   };
   function measure() {
+    /* Perf: hinter der Club-Tür ist die App unsichtbar (content-visibility) – Messen würde ihr Layout erzwingen; gateClose misst nach */
+    if (document.documentElement.classList.contains('gated')) return;
     W = vp.clientWidth || innerWidth;
     const nr = nav.getBoundingClientRect(), its = $$('.nav-it', nav);
     centers = its.map((el) => { const r = el.getBoundingClientRect(); return r.left - nr.left + r.width / 2; });
@@ -454,11 +519,17 @@ const PTR = (() => {
 function parseHash() { const h = location.hash.replace('#', ''); if (h === 'admin') return 'admin'; const i = pageIdx(h); return i; }
 function initRouter() {
   const h = parseHash();
-  const start = typeof h === 'number' && h > -1 ? h : (h === 'admin' ? clamp(int(S.ui.page), 0, 4) : 0);
+  /* §47: #so-gehts merken, bevor der Pager die Adresse auf die Seite umschreibt (vorher öffnete der Direktlink nichts) */
+  const wantHow = location.hash === '#so-gehts';
+  const start = typeof h === 'number' && h > -1 ? h : (h === 'admin' || wantHow ? clamp(int(S.ui.page), 0, 4) : 0);
   Pager.go(start, { instant: true, push: false });
   if (h === 'admin') openBiz(true);
-  if (location.hash === '#so-gehts') setTimeout(openHow, 0);
+  if (wantHow) setTimeout(openHow, 0);
+  /* §47: „So funktioniert's“ hat einen eigenen Verlaufseintrag – Zurück schließt nur die Erklärseite und bleibt auf der Seite darunter */
+  /* §48: die FAQ nutzt denselben Verlaufseintrag – beim Schließen wieder zurück, sonst blieb #so-gehts in der Adresse stehen */
+  ['#dlgHow', '#dlgFaq'].forEach((id) => { const d = $(id); if (d) d.addEventListener('close', () => { if (history.state && history.state.how) history.back(); }); });
   addEventListener('popstate', () => {
+    if (location.hash === '#so-gehts') { if (!$('#dlgHow').open) openHow(); return; }
     const r = parseHash();
     if (r === 'admin') { if (!$('#dlgBiz').open) openBiz(true); return; }
     if ($('#dlgBiz').open) Biz.close(true);
@@ -558,7 +629,7 @@ function renderSearch() {
     body = `<div class="s-sec"><h3>${res.length} Treffer <button type="button" data-sall="${esc(q)}">Alle im Sortiment zeigen</button></h3>
       <div class="s-res" role="listbox" id="sList" aria-label="Suchergebnisse">
         <div class="s-top" role="option" id="sr0" data-sopen="${tp.id}" aria-selected="false"><span class="s-top-art" style="background:${tp.color}">${ART.product(tp, { plain: true })}</span>
-          <span class="s-top-t"><small>Bester Treffer · ${esc(tp.country)}</small><b>${hiName(tp.name, o.toks)}</b><span>${esc(tp.flavor || '')}</span><em>${eur(tp.priceInCents)}${out ? ' · ausverkauft' : ` · +${Math.floor(tp.priceInCents * KK_PER_EURO / 100)} Kronkorken beim Kauf im Laden`}</em></span>
+          <span class="s-top-t"><small>Bester Treffer · ${esc(tp.country)}</small><b>${hiName(tp.name, o.toks)}</b><span>${esc(tp.flavor || '')}</span><em>${eur(tp.priceInCents)}${out ? ' · ausverkauft' : ` · +${Math.floor(tp.priceInCents * KK_PER_EURO / 100)} Coins beim Kauf im Laden`}</em></span>
           <button class="mini-b s-add" type="button" data-add="${tp.id}" aria-label="${esc(tp.name)} merken"${out ? ' disabled' : ''}>${ICON.plus}</button></div>
         ${shown.slice(1, 15).map((x, i) => resRow(x.p, o.toks, i + 1)).join('')}</div></div>`;
   }
@@ -595,3 +666,19 @@ function voiceSearch() {
   try { r.start(); } catch (x) { r.onend(); }
 }
 function scheduleSearch() { cancelAnimationFrame(SR.raf); SR.raf = requestAnimationFrame(renderSearch); }
+
+/* §47 Liquid-Tropfen: Antippen eines Buttons lässt einen weichen, organischen Tropfen vom Finger aus auslaufen.
+   Nur transform/opacity, eigener Clip-Rahmen (Glow-Effekte außerhalb bleiben unberührt), aus bei „Weniger Bewegung“. */
+function liquidPress() {
+  document.addEventListener('pointerdown', (e) => {
+    if (RM() || e.button > 0) return;
+    const b = e.target.closest && e.target.closest('.btn, .bbtn, .mrow2, .gt-go, .gt-a');
+    if (!b || b.disabled) return;
+    const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2.2;
+    let w = b.querySelector(':scope > .liq-w');
+    if (!w) { w = document.createElement('span'); w.className = 'liq-w'; w.setAttribute('aria-hidden', 'true'); b.appendChild(w); }
+    const s = document.createElement('i');
+    s.style.cssText = `width:${d}px;height:${d}px;left:${(e.clientX - r.left - d / 2).toFixed(0)}px;top:${(e.clientY - r.top - d / 2).toFixed(0)}px`;
+    w.appendChild(s); setTimeout(() => s.remove(), 720);
+  }, { passive: true, capture: true });
+}

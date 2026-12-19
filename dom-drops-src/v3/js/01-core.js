@@ -88,6 +88,7 @@ const ICON = {
   shield: I('<path d="M12 3l8 3v6c0 4.6-3.4 8.2-8 9-4.6-.8-8-4.4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>'),
   sword: I('<path d="M14.5 3H21v6.5L10 20.5 3.5 14z"/><path d="M6 15.5l-3 3 2.5 2.5 3-3M13 8l3 3"/>'),
   help: I('<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.8M12 17.2v.3"/>'),
+  mail: I('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7.5l8.5 6 8.5-6"/>'),
   medal: I('<circle cx="12" cy="15" r="5"/><path d="M8.5 11.5L6 3h4l2 5 2-5h4l-2.5 8.5M12 13v4"/>'),
   camera: I('<path d="M4 8h3.2l1.8-2.6h6l1.8 2.6H20v11H4z"/><circle cx="12" cy="13.2" r="3.6"/>'),
   list: I('<path d="M9 6h11M9 12h11M9 18h11M4 6h.5M4 12h.5M4 18h.5"/>'),
@@ -132,7 +133,7 @@ function stickerSVG() {
   return `<svg viewBox="0 0 120 120" role="img" aria-label="Wand der Krieger: Traust du dich?"><path d="${d}Z" fill="#FFDC45" stroke="#220E18" stroke-width="2.4" stroke-linejoin="round"/>
     <text x="60" y="47" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="11" fill="#D91E3A" letter-spacing=".8">WAND DER</text>
     <text x="60" y="68" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="21" fill="#220E18">KRIEGER</text>
-    <text x="60" y="84" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="9" fill="#220E18">TRAUST DU DICH?</text></svg>`;
+    <text x="60" y="84" text-anchor="middle" font-family="Bricolage,sans-serif" font-weight="800" font-size="9" fill="#220E18">TRAUST DU DICH?</text></svg>`;
 }
 
 /* ==========================================================================
@@ -159,7 +160,7 @@ const base = (id) => ALLP.find((p) => p.id === id);
 const SEED_STOCK = { 'melon-soda': 24, 'honey-butter-chips': 6, 'korean-strawberry-soda': 9, 'wasabi-crunch': 7, 'sour-apple-cubes': 8 };
 const SKU_C = { candy: 'CA', drinks: 'DR', snacks: 'SN', vape: 'VP' };
 function defaultSettings() {
-  return { name: 'Sömmerda Drinks', address: 'Sömmerda · genaue Adresse folgt', hours: 'Mo–Sa 12–20 Uhr', open: 720, close: 1200, stampMin: 1000, stampsReq: 6, rewardMax: 300, goalRev: 50000, goalPick: 28 };
+  return { name: 'Sömmerda Drinks', address: 'Sömmerda · genaue Adresse folgt', hours: 'Mo–Sa 12–20 Uhr', open: 720, close: 1200, stampMin: 1000, stampsReq: 6, rewardMax: 300, goalRev: 50000, goalPick: 28, chBudget: 15000, supportMail: 'hallo@soemmerda-drinks.example' };
 }
 /* Uhrzeit "17:30" für heute in Europe/Berlin (Demo-Zeitstempel) */
 let BERLIN_F = null;
@@ -213,7 +214,7 @@ function defaults() {
   return {
     v: VERSION, settings: set, prod: {}, custom: [], favs: ['melon-soda', 'peach-rings'],
     orders: seedBuys(), cust: NAMED.map((c) => Object.assign({ rewards: 0, log: [] }, c, { favs: c.favs.slice() })), cadj: {},
-    me: 'c-darius', mixes: [], searchHist: [], log: [], notifs: [{ id: 'n0', t: Date.now() - 21 * 60000, ic: 'receipt', txt: 'Einkauf an der Theke · EK-4831', sub: 'Max · +1 Stempel', read: false }],
+    me: 'c-darius', mixes: [], searchHist: [], log: [], notifs: [{ id: 'n0', t: Date.now() - 21 * 60000, ic: 'receipt', txt: 'Einkauf an der Theke · EK-4831', sub: 'Max · +1 Stempel', read: false }], inbox: [{ id: 'welcome', k: 'welcome', t: Date.now(), ic: 'gift', txt: 'Willkommen bei Sömmerda Drinks!', read: false }],
     seq: 5841, users: [], session: null, promos: [], votes: {}, pending: 0, demo: null, plog: {}, mute: {}, wb: {},
     vouchers: [{ id: 'RW-SEED-MIA', cust: 'c-mia', src: 'seed', at: Date.now() - 86400000 * 3, status: 'available', item: null, order: null, celebrated: true }],
     ui: { hintSeen: false, page: 0, rm: false, notify: true, haptic: false, adult: false }
@@ -228,12 +229,12 @@ function validate(s) {
   /* WK1: Abholrabatt, Schwelle und Vorbereitungszeit gibt es nicht mehr */
   ['pct', 'threshold', 'prep'].forEach((k) => delete st[k]); delete o.cart; delete o.reward;
   st.stampMin = clamp(int(st.stampMin, 1000), 0, 100000);
-  st.stampsReq = clamp(int(st.stampsReq, 6), 2, 12); st.rewardMax = clamp(int(st.rewardMax, 300), 0, 5000);
+  st.stampsReq = clamp(int(st.stampsReq, 6), 2, 12); st.rewardMax = clamp(int(st.rewardMax, 300), 0, 5000); st.chBudget = clamp(int(st.chBudget, 15000), 0, 500000); if (typeof st.supportMail !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(st.supportMail)) st.supportMail = 'hallo@soemmerda-drinks.example';
   st.goalRev = clamp(int(st.goalRev, 50000), 1000, 1000000); st.goalPick = clamp(int(st.goalPick, 28), 1, 500);
   st.open = clamp(int(st.open, 720), 0, 1410); st.close = clamp(int(st.close, 1200), st.open + 30, 1439);
   ['prod', 'cadj', 'votes', 'ui', 'plog', 'mute', 'wb'].forEach((k) => { if (!o[k] || typeof o[k] !== 'object' || Array.isArray(o[k])) o[k] = d[k]; });
   o.ui = Object.assign({}, d.ui, o.ui);
-  ['custom', 'favs', 'orders', 'cust', 'mixes', 'searchHist', 'log', 'notifs', 'users', 'vouchers', 'promos'].forEach((k) => { if (!Array.isArray(o[k])) o[k] = d[k]; });
+  ['custom', 'favs', 'orders', 'cust', 'mixes', 'searchHist', 'log', 'notifs', 'inbox', 'users', 'vouchers', 'promos'].forEach((k) => { if (!Array.isArray(o[k])) o[k] = d[k]; });
   /* WK1-Migration: nur abgeschlossene Einkäufe bleiben; offene Abholungen aus alten Ständen entfallen (nie bezahlt) */
   o.orders = o.orders.filter((x) => x && x.id && Array.isArray(x.lines) && x.status === 'done' && x.totals);
   o.orders.forEach((x) => { ['pickup', 'msgs', 'here', 'snap', 'reward', 'voucher', 'noshow'].forEach((k) => delete x[k]); });
@@ -255,7 +256,7 @@ function validate(s) {
   return o;
 }
 const okImg = (v) => typeof v === 'string' && v.length < 400000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v);
-/* Kronkorken-Konto anlegen bzw. prüfen. Erstbefüllung: Willkommensbonus + Einkäufe aus den (Demo-)Belegen */
+/* Coin-Konto anlegen bzw. prüfen. Erstbefüllung: Willkommensbonus + Einkäufe aus den (Demo-)Belegen */
 function kkInit(s) {
   const k = s.kk && typeof s.kk === 'object' && !Array.isArray(s.kk) ? s.kk : {};
   s.kk = { led: Array.isArray(k.led) ? k.led.filter((e) => e && Number.isFinite(e.p) && Number.isFinite(e.t)) : [], opt: !!k.opt, nick: typeof k.nick === 'string' ? k.nick.slice(0, 16) : '',
@@ -265,17 +266,18 @@ function kkInit(s) {
     const mine = (s.orders || []).filter((o) => o.cust === s.me && o.status === 'done');
     const t0 = Math.min(Date.now() - 86400000 * 40, ...mine.map((o) => o.createdAt || Date.now()));
     s.kk.led.push({ id: 'k-welcome', t: t0, p: 50, why: 'Willkommensbonus', k: 'bonus', ref: null });
-    mine.forEach((o) => { const p = Math.max(0, Math.floor((o.totals ? o.totals.eligible : 0) / 10)); if (p > 0) s.kk.led.push({ id: 'k-' + o.id, t: o.createdAt || Date.now(), p, why: 'Einkauf ' + o.code, k: 'order', ref: o.id }); });
+    mine.forEach((o) => { const p = Math.max(0, Math.floor((o.totals ? o.totals.eligible : 0) * 5 / 100)); /* = KK_PER_EURO; läuft vor 04c, daher als Zahl */ if (p > 0) s.kk.led.push({ id: 'k-' + o.id, t: o.createdAt || Date.now(), p, why: 'Einkauf ' + o.code, k: 'order', ref: o.id }); });
     s.kk.init = true;
   }
 }
-/* Wand der Krieger: Ruhm-Konto anlegen bzw. prüfen (Logik in 04d-wand.js) */
+/* Wand der Krieger: Punkte-Konto anlegen bzw. prüfen (Logik in 04d-wand.js) */
 function wkInit(s) {
   const k = s.wk && typeof s.wk === 'object' && !Array.isArray(s.wk) ? s.wk : {};
   s.wk = { led: Array.isArray(k.led) ? k.led.filter((e) => e && Number.isFinite(e.p) && Number.isFinite(e.t)) : [], ch: k.ch && typeof k.ch === 'object' ? k.ch : {}, bell: k.bell && typeof k.bell === 'object' ? k.bell : {},
-    inv: Array.isArray(k.inv) ? k.inv.filter((x) => x && typeof x.n === 'string') : [], rec: k.rec && typeof k.rec === 'object' ? k.rec : {}, tab: typeof k.tab === 'string' ? k.tab : 'saison', init: !!k.init, seen: Number.isFinite(k.seen) ? k.seen : 0 };
+    inv: Array.isArray(k.inv) ? k.inv.filter((x) => x && typeof x.n === 'string') : [], rec: k.rec && typeof k.rec === 'object' ? k.rec : {}, tab: typeof k.tab === 'string' ? k.tab : 'saison', init: !!k.init, seen: Number.isFinite(k.seen) ? k.seen : 0, aka: !!k.aka,
+    bud: Array.isArray(k.bud) ? k.bud.filter((x) => x && Number.isFinite(x.c) && Number.isFinite(x.t)).slice(-400) : [] };
   if (!s.wk.init) {
-    /* Startstand aus den vorhandenen (Demo-)Einkäufen: je Tag mit Stempel +10 Ruhm, volle Karten +50 */
+    /* Startstand aus den vorhandenen (Demo-)Einkäufen: je Tag mit Stempel +10 Punkte, volle Karten +50 */
     const mine = (s.orders || []).filter((o) => o.cust === s.me && o.status === 'done' && o.totals && o.totals.eligible > 0), days = new Set();
     mine.forEach((o) => { const d = berlin(new Date(o.createdAt)).date; if (days.has(d)) return; days.add(d); s.wk.led.push({ id: 'w-' + o.id, t: o.createdAt, p: 10, why: 'Einkauf ' + o.code, k: 'buy', ref: o.id }); });
     s.wk.init = true;
@@ -334,7 +336,7 @@ function lowList() { return products().filter((p) => isLow(p)); }
 
 /* ==========================================================================
    PREISE · ausschließlich Cent-Integer · kein Rabatt mehr (Abholrabatt entfernt)
-   ex = ausgeschlossene Positionen (Vape 18+): zählen zum Preis, aber nie zu Stempel, Kronkorken oder Ruhm
+   ex = ausgeschlossene Positionen (Vape 18+): zählen zum Preis, aber nie zu Stempel, Coins oder Punkte
    ========================================================================== */
 function price(lines) {
   let sub = 0, dep = 0, items = 0, ex = 0;
@@ -387,7 +389,7 @@ function notify(txt, sub, ic = 'receipt', k, id) { S.notifs.unshift({ id: id || 
 /* ==========================================================================
    EINKÄUFE AN DER THEKE · ersetzt das Abholsystem
    Der Händler bucht einen Einkauf (Betrag oder Positionen) für ein Club-Mitglied.
-   Daraus folgen Stempel (max. 1 pro Tag, ab Mindestwert), Kronkorken und später Ruhm.
+   Daraus folgen Stempel (max. 1 pro Tag, ab Mindestwert), Coins und später Punkte.
    Vape-/Pfand-Anteil (ex) zählt nie.
    ========================================================================== */
 const order = (id) => S.orders.find((o) => o.id === id || o.code === id);
@@ -412,7 +414,7 @@ function bookBuy({ custId, amount, ex = 0, lines, name, src = 'theke', who }) {
 function checkLow(ids) {
   ids.forEach((id) => { const p = prod(id); if (p && isLow(p)) notify('Mindestbestand erreicht · ' + p.name, 'Bestand: ' + Math.max(0, p.stock) + ' · Mindestbestand ' + p.min, 'alert'); });
 }
-/* Einkauf verbuchen: Bestand abbuchen (bei Positionen), Stempel (max. 1 pro Tag), Kronkorken */
+/* Einkauf verbuchen: Bestand abbuchen (bei Positionen), Stempel (max. 1 pro Tag), Coins */
 function complete(o) {
   if (o.completed) return false;
   o.completed = true;

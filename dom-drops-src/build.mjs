@@ -7,9 +7,9 @@ const D = new URL('.', import.meta.url).pathname;
 const r = (p) => readFileSync(D + p, 'utf8');
 const b64 = (p) => readFileSync(p).toString('base64');
 const anton = b64(D + 'fonts/anton-sub2-nh.woff2');
-const inter = b64(D + 'fonts/inter-sub3.woff2');
-const fonts = `@font-face{font-family:'Anton';src:url(data:font/woff2;base64,${anton}) format('woff2');font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:'Inter';src:url(data:font/woff2;base64,${inter}) format('woff2');font-weight:400 800;font-style:normal;font-display:swap}`;
+const inter = b64(D + 'fonts/bricolage-sub.woff2');
+const fonts = `@font-face{font-family:'Anton';src:url(data:font/woff2;base64,${anton}) format('woff2');font-weight:400;font-style:normal;font-display:block}
+@font-face{font-family:'Bricolage';src:url(data:font/woff2;base64,${inter}) format('woff2');font-weight:400 800;font-style:normal;font-display:block}`;
 /* W0 · Händlerbereich (nur für den Laden) als eigene Datei /biz.js, lädt erst bei Bedarf (v3/js/05c-bizload.js) */
 const BIZ_FILES = ['06-biz.js', '06e-biztouch.js', '06f-bizx.js', '06g-scan.js'];
 const v3files = readdirSync(D + 'v3/js').filter((f) => f.endsWith('.js')).sort();
@@ -37,7 +37,21 @@ const terserOpt = { compress: { passes: 2 }, mangle: !process.env.NOMANGLE, form
 const bizPlaceholderCss = '%%BIZCSS%%';
 const bizBundle0 = `(() => {\n'use strict';\nconst __K = self.__SD;\nconst { ${bizFix.join(', ')} } = __K;\n{ const st = document.createElement('style'); st.id = 'bizCss'; st.textContent = ${JSON.stringify(bizPlaceholderCss)}; document.body.append(st); }\n${stripJs(bizSrc)}\n__K.Biz = Biz; __K.BizX = BizX; __K.Scan = Scan;\n})();`;
 new Function(bizBundle0);
-const js0 = (bizSrcUrl) => pre + '\n;(() => {\n\'use strict\';\n' + `const BIZ_SRC = ${JSON.stringify(bizSrcUrl)};\nconst SCAN_SRC = ${JSON.stringify(SCAN_URL)};\nconst bizScope = () => ({ ${bizLive.map((n) => `get ${n}() { return ${n}; }`).concat(bizFix).join(', ')} });\n` + snow + '\n' + v3js + '\n})();';
+/* Lernseite (v3/how.js) wandert in /late.js: gleiche Schnittstellen-Prüfung wie beim Händlerteil */
+const howSrc0 = r('v3/how.js'), SH = scope(howSrc0);
+const howNeed = [...new Set(SH.through.map((x) => x.identifier.name))].filter((n) => SC.decl.has(n)).sort();
+const howWrites = SH.through.filter((x) => x.isWrite() && SC.decl.has(x.identifier.name)).map((x) => x.identifier.name);
+if (howWrites.length) throw new Error('Lernseite schreibt Kern-Variablen: ' + [...new Set(howWrites)].join(', '));
+const howCore = [...new Set(SC.through.map((x) => x.identifier.name))].filter((n) => SH.decl.has(n));
+if (howCore.length) throw new Error('Kern greift direkt auf die Lernseite zu (über HowX gehen): ' + howCore.join(', '));
+for (const n of ['howOpen', 'howTo', 'howQuiz']) if (!SH.decl.has(n)) throw new Error('Lernseite exportiert ' + n + ' nicht');
+const howLive = howNeed.filter((n) => SC.reassigned.has(n)), howFix = howNeed.filter((n) => !SC.reassigned.has(n));
+let howSrc = howSrc0;
+for (const x of SH.through.filter((x) => howLive.includes(x.identifier.name)).sort((a, b) => b.identifier.range[0] - a.identifier.range[0])) howSrc = howSrc.slice(0, x.identifier.range[0]) + '__K.' + x.identifier.name + howSrc.slice(x.identifier.range[1]);
+const howBundle0 = `(() => {\n'use strict';\nif (!self.__SDH) return;\nconst __K = self.__SDH();\nconst { ${howFix.join(', ')} } = __K;\n${stripJs(howSrc)}\nself.__SDH_X = { open: howOpen, to: howTo, quiz: howQuiz, faq: faqOpen };\n})();`;
+new Function(howBundle0);
+const howScopeSrc = `const howScope = () => ({ ${howLive.map((n) => `get ${n}() { return ${n}; }`).concat(howFix).join(', ')} });\n`;
+const js0 = (bizSrcUrl) => pre + '\n;(() => {\n\'use strict\';\n' + `const BIZ_SRC = ${JSON.stringify(bizSrcUrl)};\nconst SCAN_SRC = ${JSON.stringify(SCAN_URL)};\nconst bizScope = () => ({ ${bizLive.map((n) => `get ${n}() { return ${n}; }`).concat(bizFix).join(', ')} });\n` + howScopeSrc + snow + '\n' + v3js + '\nself.__SDH = howScope;\n})();';
 /* Worker für den Winterzauber-Schnee (OffscreenCanvas) – gleiche Engine wie der Fallback in der App */
 const worker = `/* Sömmerda Drinks · Schnee-Worker (generiert von dom-drops-src/build.mjs aus v3/snow-engine.js) */
 'use strict';
@@ -105,7 +119,7 @@ const cssAll = minCss(cssMain), bizCss = minCss(cssBiz);
    Kronkorken, „So funktioniert’s“, Avatar, Anmeldung, Produktdetail, Feier-Effekte), stehen in einem eigenen <style media="not all">.
    Der Browser parst sie, gleicht sie aber beim ersten Bild nicht ab. lateCss() in der App schaltet sie vor dem ersten Zeichnen
    einer dieser Seiten, beim ersten Antippen/Tastendruck oder im Leerlauf ein. Eine Regel wandert nur, wenn ALLE ihre Selektoren spät sind. */
-const LATE = /^(?:\.(?:wk|kk|me|how|avs|rwfx|auth|pd|vit|mw|ch)-|\.(?:p-kk|p-club|p-me|vit|how|wk-ch)(?![\w-])|#(?:dlgHow|dlgAv|dlgAuth|pg-punkte|pg-club|pg-profil|wandBody|kkBody|chBody|meBody)(?![\w-]))/;
+const LATE = /^(?:\.(?:wk|kk|me|how|avs|rwfx|auth|pd|vit|mw|ch|ib|faq|tour|tv|ex)-|\.(?:p-kk|p-club|p-me|vit|how|wk-ch|tour)(?![\w-])|#(?:dlgTour)(?![\w-])|#(?:dlgFaq|dlgInbox|dlgHow|dlgAv|dlgAuth|pg-punkte|pg-club|pg-profil|wandBody|kkBody|chBody|meBody)(?![\w-]))/;
 const LATE_KEEP = /\.kk-n(?![\w-])|\.kk-fly|\.nav-cap|\.me-av(?![\w-])/;
 function splitLate(src) {
   const crit = [], late = []; let i = 0;
@@ -125,7 +139,9 @@ function splitLate(src) {
 const { crit: css, late: cssLate } = splitLate(cssAll);
 /* LCP: die späten Styles stehen nicht im Dokument (≈ 46 KB weniger HTML vor dem ersten Bild), sondern in /late.js?v=<Prüfsumme>.
    CSP erlaubt nur Inline-Stile, deshalb schreibt das Skript den Text in den leeren <style id="cssLate">. */
-const lateFile = 'document.getElementById("cssLate").textContent=' + JSON.stringify(cssLate) + ';\n';
+const howOut = (await (await import('terser')).minify(howBundle0, { compress: { passes: 2 }, mangle: !process.env.NOMANGLE, format: { comments: false } })).code;
+new Function(howOut);
+const lateFile = 'document.getElementById("cssLate").textContent=' + JSON.stringify(cssLate) + ';\n' + howOut + '\n';
 const LATE_URL = '/late.js?v=' + createHash('sha256').update(lateFile).digest('hex').slice(0, 10);
 console.log('CSS kritisch', (css.length / 1024).toFixed(1) + ' KB · spät', (cssLate.length / 1024).toFixed(1) + ' KB');
 /* /biz.js: Händlerteil + biz.css, verkleinert; Name mit Inhalts-Prüfsumme, damit nie eine alte Fassung zur neuen Seite passt */

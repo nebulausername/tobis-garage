@@ -1,0 +1,172 @@
+/* ==========================================================================
+   CLUB-KONTO · echte Konten über Supabase (EU/Frankfurt) + Club-Tür
+   - Ohne Konto: Club-Tür (Registrieren/Anmelden), nur Standort, FAQ und Kontakt erreichbar.
+   - Konto, Name und Club-Nummer liegen auf dem Server (Tabelle sd_members, Zeilenrechte: nur eigene Daten).
+   - Stempel, Coins und Punkte laufen in dieser Version weiter auf diesem Gerät (je Konto getrennt gespeichert).
+   - Vorführmodus nur über /?demo (zurück mit /?demo=0): alter Ablauf ohne Server.
+   ========================================================================== */
+const DEMO_MODE = (() => { try { const q = new URLSearchParams(location.search); if (q.has('demo')) localStorage.setItem('sd.demo', q.get('demo') === '0' ? '0' : '1'); return localStorage.getItem('sd.demo') === '1'; } catch (e) { return false; } })();
+const REAL = !DEMO_MODE;
+const SB_URL = 'https://ausqirgaghwsnupfoeuv.supabase.co';
+/* öffentlicher Anon-Schlüssel – darf im Frontend stehen, Rechte regelt die Datenbank */
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF1c3FpcmdhZ2h3c251cGZvZXV2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNTU5OTQsImV4cCI6MjExMjczMTk5NH0.jZYdZWiQqlUX9PZUEKopVz-nfYQJIhYAg3gVYpCmOaM';
+const SB = (() => {
+  const SK = 'sd.auth'; let sess = Store.get(SK);
+  const DE = [[/invalid login credentials/i, 'E-Mail oder Passwort stimmt nicht.'], [/already registered|already been registered|already exists/i, 'Für diese E-Mail gibt es schon ein Konto. Melde dich einfach an.'],
+    [/password should be at least|weak password|password.*characters/i, 'Das Passwort ist zu schwach – mindestens 8 Zeichen.'], [/unable to validate email|invalid.*email|email.*invalid/i, 'Bitte eine gültige E-Mail-Adresse eingeben.'],
+    [/rate limit|too many/i, 'Zu viele Versuche. Bitte kurz warten.'], [/signups not allowed|signup.*disabled/i, 'Registrierung ist gerade geschlossen. Frag an der Theke nach.'],
+    [/Failed to fetch|NetworkError|Load failed|network/i, 'Keine Verbindung. Prüf dein Internet und versuch es nochmal.']];
+  const nice = (m) => { for (const [re, t] of DE) if (re.test(m)) return t; return 'Das hat nicht geklappt. Bitte versuch es nochmal.'; };
+  const save = (s) => { sess = s; if (s) Store.set(SK, s); else Store.del(SK); };
+  async function raw(path, opt = {}) {
+    const h = { apikey: SB_KEY, 'Content-Type': 'application/json' };
+    h.Authorization = 'Bearer ' + (opt.anon ? SB_KEY : (await token()) || SB_KEY);
+    /* §50: mobiles Netz wackelt – Zeitlimit 15 s und bis zu 2 Wiederholungen bei Netzfehlern, danach klare Diagnose */
+    let res, tries = 0;
+    for (;;) {
+      const ac = typeof AbortController === 'function' ? new AbortController() : null, to = ac ? setTimeout(() => ac.abort(), 15000) : 0;
+      try { res = await fetch(SB_URL + path, { method: opt.method || 'GET', headers: h, body: opt.body === undefined ? undefined : JSON.stringify(opt.body), signal: ac ? ac.signal : undefined }); clearTimeout(to); break; }
+      catch (e) {
+        clearTimeout(to);
+        if (tries < 2 && navigator.onLine !== false) { tries++; await new Promise((r) => setTimeout(r, tries === 1 ? 700 : 1800)); continue; }
+        const er = new Error(navigator.onLine === false ? 'Du bist offline. Verbinde dich mit WLAN oder mobilen Daten und tipp nochmal.' : 'Der Club-Server ist gerade nicht erreichbar. Tipp nochmal – hilft das nicht: mobile Daten statt WLAN probieren oder Werbeblocker / „Privates DNS“ kurz ausschalten.');
+        er.net = true; throw er;
+      }
+    }
+    const txt = await res.text(); let data = null; try { data = txt ? JSON.parse(txt) : null; } catch (e) { data = txt; }
+    if (!res.ok) { const er = new Error(nice(String((data && (data.msg || data.message || data.error_description || data.error_code || data.error)) || res.statusText))); er.status = res.status; er.retried = tries > 0; throw er; }
+    return data;
+  }
+  const keep = (d) => { if (d && d.access_token) save({ access_token: d.access_token, refresh_token: d.refresh_token, expires_at: d.expires_at || Math.floor(Date.now() / 1000) + (d.expires_in || 3600), user: { id: d.user.id, email: d.user.email, name: (d.user.user_metadata || {}).full_name || '' } }); return d; };
+  /* Erneuern: bei Netzfehler Sitzung behalten (offline nutzbar), bei abgelehntem Token abmelden */
+  async function refresh() {
+    if (!sess || !sess.refresh_token) return false;
+    try { keep(await raw('/auth/v1/token?grant_type=refresh_token', { method: 'POST', anon: true, body: { refresh_token: sess.refresh_token } })); return true; }
+    catch (e) { if (!e.net) save(null); return !!e.net; }
+  }
+  async function token() { if (!sess) return null; if (sess.expires_at * 1000 - Date.now() < 60000) await refresh(); return sess ? sess.access_token : null; }
+  return {
+    get on() { return !!(sess && sess.access_token && sess.user); },
+    get user() { return sess ? sess.user : null; },
+    async signUp(email, password, data) { const d = await raw('/auth/v1/signup', { method: 'POST', anon: true, body: { email, password, data } }); if (!d || !d.access_token) throw new Error('Fast geschafft – bitte bestätige deine E-Mail und melde dich dann an.'); return keep(d); },
+    async signIn(email, password) { return keep(await raw('/auth/v1/token?grant_type=password', { method: 'POST', anon: true, body: { email, password } })); },
+    async signOut(local) { if (!local) { try { await raw('/auth/v1/logout', { method: 'POST' }); } catch (e) { /* lokal trotzdem abmelden */ } } save(null); },
+    rpc: (fn, body = {}) => raw('/rest/v1/rpc/' + fn, { method: 'POST', body }),
+    refresh
+  };
+})();
+const sbSid = (uid) => 'sb-' + uid;
+const fmtCard = (c) => { const d = String(c || '').replace(/\D/g, ''); return d.length === 8 ? d.slice(0, 4) + ' ' + d.slice(4) : d; };
+const isSbSession = () => !!(SB.on && S.session === sbSid(SB.user.id));
+
+/* Konto auf diesem Gerät einrichten: eigener Club-Stand je Konto (Wechsel speichert den alten Stand) */
+function clubAdopt(uid, name, email, card) {
+  const sid = sbSid(uid), nm = String(name || 'Krieger').slice(0, 60);
+  if (S.session !== sid) {
+    const prev = typeof S.session === 'string' && S.session.startsWith('sb-') ? S.session.slice(3) : '';
+    if (prev) Store.set('sd.u.' + prev, S);
+    const snap = Store.get('sd.u.' + uid);
+    const ui = Object.assign({}, S.ui, { page: 0 });
+    let s = snap ? validate(snap) : null;
+    if (!s || !s.cust.some((c) => c.id === s.me)) {
+      s = defaults(); const cid = 'c-' + uid.replace(/-/g, '').slice(0, 10);
+      s.cust.push({ id: cid, name: first(nm), no: fmtCard(card) || '—', stamps: 0, joined: 0, favs: [], rewards: 0, log: [] });
+      s.me = cid; s.kk = null; s.wk = null; kkInit(s); wkInit(s);
+    }
+    s.users = [{ id: sid, name: nm, email, sb: true }]; s.session = sid; s.ui = ui;
+    S = s; dirty(); invalidateCust(); gridSig = '';
+  } else {
+    const u = user(); if (u) { u.name = nm; u.email = email; }
+  }
+  const m = me(); if (card && m) m.no = fmtCard(card);
+  save();
+}
+async function clubSync() {
+  if (!SB.on) return null;
+  const m = await SB.rpc('sd_me');
+  if (m && m.member) clubAdopt(SB.user.id, m.name || SB.user.name, m.email || SB.user.email, m.card);
+  return m;
+}
+function clubAfterLogin() { renderAll(); renderHdrAv(); renderBell(); gateClose(); }
+async function clubLogout() {
+  const uid = SB.on ? SB.user.id : ''; await SB.signOut();
+  if (uid) Store.set('sd.u.' + uid, S);
+  S.session = null; save(); renderHdrAv(); renderMe();
+  $$('dialog[open]').forEach((d) => d.id !== 'dlgBiz' && closeDlg(d));
+  gateOpen(); toast('Abgemeldet. Bis bald im Club!', 'logout');
+}
+async function clubDelete() {
+  if (SB.user && SB.user.email === PROBE.mail) { toast('Das Probe-Mitglied ist ein gemeinsames Test-Konto und kann nicht gelöscht werden. Melde dich einfach ab.', 'info'); return; }
+  const k = await confirmDlg({ title: 'Konto wirklich löschen?', html: '<p>Dein Club-Konto mit Name, E-Mail und Club-Nummer wird auf dem Server gelöscht. Stempel, Coins und Punkte auf diesem Gerät verschwinden ebenfalls. Das kann man nicht rückgängig machen.</p>', actions: [{ k: 'y', label: 'Konto endgültig löschen', cls: 'btn-p' }, { k: 'n', label: 'Abbrechen', cls: 'btn-k' }] });
+  if (k !== 'y') return;
+  try {
+    const r = await SB.rpc('sd_delete_account');
+    if (!r || !r.deleted) { toast('Löschen ging nicht – bitte kontaktiere uns.', 'alert'); return; }
+    const uid = SB.user.id, dm = SB.user.email; await SB.signOut(true); Store.del('sd.u.' + uid); const dv = Store.get('sd.dev'); if (dv && dv.mail === dm) Store.del('sd.dev');
+    S = Object.assign(defaults(), { ui: Object.assign({}, S.ui, { page: 0 }) }); kkInit(S); wkInit(S); dirty(); invalidateCust(); save();
+    renderAll(); gateOpen(); toast('Dein Konto wurde gelöscht.', 'check');
+  } catch (e) { toast(e.message, 'alert'); }
+}
+
+/* ---------- Club-Tür ---------- */
+let gateOn = false;
+function gateHTML() {
+  const st = S.settings;
+  const perk = (ic, t, s) => `<li class="gt-c"><span class="gt-ci" aria-hidden="true">${ICON[ic] || ''}</span><b>${t}</b><small>${s}</small></li>`;
+  return `<div class="gt-bg" aria-hidden="true"><i class="gt-o1"></i><i class="gt-o2"></i><i class="gt-o3"></i><span class="gt-door gt-dl"></span><span class="gt-door gt-dr"></span><span class="gt-beam"></span></div>
+    <div class="gt-in">
+      <div class="gt-logo" aria-hidden="true">${wordmark({ fg: '#FFF8EC', acc: '#FFDC45' })}</div>
+      <p class="gt-kick"><i aria-hidden="true"></i>Nur für Mitglieder</p>
+      <h1 class="gt-h" id="gateH">Hinter dieser Tür <em>wartet dein Club.</em></h1>
+      <div class="gt-card" aria-hidden="true">${cardPreview('Dein Name', '•••• ••••', 0, 'Deine Club-Karte · gratis')}<span class="gt-lock">${ICON.lock}<span>Mit Konto freischalten</span></span></div>
+      <p class="gt-p">Stempel sammeln, Gratis-Snacks holen und auf die Wand der Krieger kommen – rein nur mit Konto.</p>
+      <div class="gt-a">
+        <button type="button" class="btn btn-y gt-go" data-gate="reg"><span>Jetzt Mitglied werden</span>${ICON.arrow || ''}</button>
+        <button type="button" class="btn gt-in2" data-gate="login">Ich bin schon Mitglied · Anmelden</button>
+      </div>
+      <ul class="gt-cards" aria-label="Das wartet im Club">${perk('card', st.stampsReq + ' Stempel', '= Gratis-Snack')}${perk('trophy', 'Wand', 'der Krieger')}${perk('flame', 'Challenges', '3-€-Gutschein')}</ul>
+      <p class="gt-trust"><span>${ICON.check}kostenlos</span><span>${ICON.check}in 30 Sekunden</span><span>${ICON.check}ohne App-Download</span></p>
+      <nav class="gt-f" aria-label="Infos ohne Konto"><button type="button" data-open-loc>Standort &amp; Zeiten</button><button type="button" data-faq="">FAQ</button><button type="button" data-contact>Kontakt</button></nav>
+    </div>`;
+}
+/* Vorschau-Karte: drei Stempel klopfen nacheinander auf die Karte */
+function gateStamps(g) {
+  const st = $$('.gt-card .st', g).slice(0, 3); if (!st.length) return;
+  if (RM()) { st.forEach((x) => x.classList.add('on')); const pr = $('.gt-card .f-prog', g); if (pr) pr.textContent = st.length + '/' + S.settings.stampsReq; return; }
+  const pr = $('.gt-card .f-prog', g), req = S.settings.stampsReq;
+  st.forEach((x, i) => setTimeout(() => { if (g.hidden) return; x.classList.add('on', 'press'); if (pr) pr.textContent = (i + 1) + '/' + req; }, 700 + i * 420));
+}
+function gateOpen() {
+  if (!REAL) return;
+  let g = $('#gate');
+  if (!g) { g = document.createElement('section'); g.id = 'gate'; g.className = 'gate'; g.setAttribute('aria-labelledby', 'gateH'); document.body.appendChild(g); }
+  g.innerHTML = gateHTML(); g.classList.remove('open', 'gone'); g.hidden = false; gateOn = true;
+  document.documentElement.classList.add('gated');
+  ['#app', '#nav', '#hdr', '#vp'].forEach((s) => { const el = $(s); if (el) el.inert = true; });
+  const show = () => { g.classList.remove('gt-wait'); gateStamps(g); const b = $('.gt-go', g); if (b && !g.hidden && !matchMedia('(pointer: coarse)').matches) b.focus({ preventScroll: true }); };
+  // Inhalt erst zeigen, wenn Anton und Bricolage dekodiert sind: sonst bricht die Überschrift mit der Ersatzschrift anders um und springt (CLS)
+  const F = document.fonts;
+  if (F && F.status !== 'loaded' && F.load) {
+    g.classList.add('gt-wait');
+    Promise.race([Promise.all([F.load('1em Anton'), F.load('1em Bricolage'), F.load('800 1em Bricolage')]), new Promise((r) => setTimeout(r, 1200))]).then(show, show);
+  } else show();
+}
+function gateClose() {
+  const g = $('#gate'); document.documentElement.classList.remove('gated');
+  Pager.measure();
+  ['#app', '#nav', '#hdr', '#vp'].forEach((s) => { const el = $(s); if (el) el.inert = false; });
+  gateOn = false; if (!g) return;
+  if (RM()) { g.hidden = true; return; }
+  g.classList.add('open'); setTimeout(() => { g.classList.add('gone'); g.hidden = true; }, 1100);
+}
+/* Start: Tür zeigen, wenn kein echtes Konto angemeldet ist; Sitzung im Hintergrund prüfen */
+function gateBoot() {
+  if (!REAL) return;
+  document.documentElement.classList.add('real');
+  if (!isSbSession()) {
+    if (S.session) { S.session = null; save(); }
+    if (SB.on) { clubSync().then(() => { if (isSbSession()) clubAfterLogin(); }).catch(() => {}); }
+    gateOpen(); return;
+  }
+  SB.refresh().then((ok) => { if (!ok && !SB.on) { S.session = null; save(); gateOpen(); } else clubSync().then(() => { renderHdrAv(); if (Pager.cur() === 4) renderMe(); }).catch(() => {}); });
+}

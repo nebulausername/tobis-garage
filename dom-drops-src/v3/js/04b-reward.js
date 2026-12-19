@@ -120,7 +120,7 @@ const Reward = (() => {
         <h2 class="rwfx-h" id="rwH">${req} von ${req}!</h2>
         <p class="rwfx-p">Dein Gratis-Snack ist bereit.<small>Voll gestempelt. Jetzt wird’s süß.</small></p>
         ${voucherHTML()}
-        <div class="rwfx-act"><button class="btn btn-y btn-wide" type="button" data-rw-pick>Gratis-Snack auswählen</button><button class="btn btn-g-l btn-wide" type="button" data-rw-later>Später einlösen</button></div>
+        <div class="rwfx-act"><button class="btn btn-y btn-wide" type="button" data-rw-pick>${ICON.gift}Jetzt einlösen</button><button class="btn btn-g-l btn-wide" type="button" data-rw-later>Code später eingeben</button></div>
       </div>`;
   }
   /* Position des letzten Stempelfelds relativ zur Karte */
@@ -232,11 +232,54 @@ const Reward = (() => {
     if (!wishReward(pick)) { toast('Diese Prämie ist gerade vergriffen. Wähl eine andere.', 'info'); renderPicker(); return; }
     renderPicker(); toast(p.name + ' ist dein Wunsch · zeig den Code an der Theke.', 'gift');
   }
+  /* „Code später eingeben“: der Gutschein fliegt mit Leuchtspur in seinen Wartebereich im Wallet */
+  function later() {
+    const src = $('#rwVoucher'), r = src && src.getBoundingClientRect();
+    skip();
+    const fx = r && r.width && !RM() && FX.tier() !== 'reduced' && Pager.cur() === 4;
+    let fly = null, dots = [];
+    if (fx) {
+      fly = document.createElement('div'); fly.className = 'rw-fly'; fly.setAttribute('aria-hidden', 'true'); fly.innerHTML = src.outerHTML.replace(' id="rwVoucher"', '');
+      Object.assign(fly.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' }); document.body.appendChild(fly);
+      dots = [0, 1, 2, 3, 4].map((i) => { const o = document.createElement('i'); o.className = 'rw-dot'; o.style.left = (r.left + r.width / 2 - 6) + 'px'; o.style.top = (r.top + r.height / 2 - 6) + 'px'; o.style.opacity = '0'; document.body.appendChild(o); return o; });
+    }
+    closeDlg(d(), () => {
+      anims.forEach((a) => a.cancel()); anims = []; renderClub();
+      const t = $('#rwWait');
+      if (!fx || !t) { if (fly) fly.remove(); dots.forEach((o) => o.remove()); land(t); return; }
+      const P = $('#pg-profil'); if (P) { const pr = P.getBoundingClientRect(), tr0 = t.getBoundingClientRect(); P.scrollTop += tr0.top - (pr.top + pr.height * .42 - tr0.height / 2); }
+      requestAnimationFrame(() => {
+        const tr = t.getBoundingClientRect(), dx = tr.left + tr.width / 2 - (r.left + r.width / 2), dy = tr.top + tr.height / 2 - (r.top + r.height / 2), sc = Math.min(1.1, tr.width / r.width);
+        const path = (k) => [
+          { transform: 'none', opacity: k ? 0 : 1, offset: 0 },
+          { transform: 'translate3d(0,-16px,0) scale(1.05) rotate(-3deg)', opacity: 1, offset: .16 },
+          { transform: `translate3d(${(dx * .5).toFixed(1)}px,${(dy * .5 - 110).toFixed(1)}px,0) scale(${((1 + sc) / 2).toFixed(3)}) rotate(5deg)`, opacity: 1, offset: .55 },
+          { transform: `translate3d(${dx.toFixed(1)}px,${dy.toFixed(1)}px,0) scale(${sc.toFixed(3)})`, opacity: k ? 0 : 1, offset: .92 },
+          { transform: `translate3d(${dx.toFixed(1)}px,${dy.toFixed(1)}px,0) scale(${sc.toFixed(3)})`, opacity: 0, offset: 1 }];
+        t.classList.add('incoming');
+        dots.forEach((o, i) => o.animate(path(1), { duration: 980, delay: 50 + i * 45, easing: 'cubic-bezier(.55,0,.25,1)', fill: 'forwards' }).onfinish = () => o.remove());
+        fly.animate(path(0), { duration: 980, easing: 'cubic-bezier(.55,0,.25,1)', fill: 'forwards' }).onfinish = () => { fly.remove(); land(t); };
+      });
+    });
+  }
+  function land(t) {
+    if (!t) { toast('Dein Gratis-Snack wartet unter „Ich“ auf dich.', 'gift'); return; }
+    t.classList.remove('incoming'); t.classList.add('land'); if (!RM()) sparks(t, 10); buzz(12);
+    announce('Dein Gratis-Snack wartet unter deiner Stempelkarte. Jetzt einlösen oder Code zeigen.');
+    setTimeout(() => t.classList.remove('land'), 1400);
+    const b = $('#reward [data-rw-open]'); if (b) b.focus({ preventScroll: true });
+  }
+  /* Nur den Code zeigen (für die Theke) */
+  async function showCode() {
+    const v = openVoucher(); if (!v) { toast('Noch keine Prämie freigeschaltet.', 'info'); return; }
+    const k = await confirmDlg({ title: 'Dein Gutschein-Code', html: `<div class="rw-code rw-code-big">${QR.svg('SD RW ' + v.id, 'Gutschein-Code ' + v.id)}<span><small>An der Theke zeigen</small><b>${esc(v.id)}</b><em>Gratis-Snack bis ${eur(S.settings.rewardMax)}${v.wish && prod(v.wish) ? ' · Wunsch: ' + esc(prod(v.wish).name) : ''}</em></span></div><p class="kk-note">Das Personal scannt den Code oder tippt ihn ein. Demo · auf diesem Gerät.</p>`, actions: [{ k: 'y', label: 'Snack aussuchen', cls: 'btn-y' }, { k: 'n', label: 'Fertig', cls: 'btn-k' }] });
+    if (k === 'y') openPicker();
+  }
   function wire() {
     const dlg = d();
     dlg.addEventListener('click', (e) => {
       if (e.target.closest('#rwSkip')) { if (running) skip(); else close(); return; }
-      if (e.target.closest('[data-rw-later]')) { close(); toast('Deine Prämie wartet unter „Ich“ auf dich.', 'gift'); return; }
+      if (e.target.closest('[data-rw-later]')) { later(); return; }
       if (e.target.closest('[data-rw-pick]')) { skip(); closeDlg(dlg, () => { anims.forEach((a) => a.cancel()); anims = []; renderClub(); openPicker(); }); return; }
       if (running && !e.target.closest('button')) skip();
     });
@@ -252,5 +295,5 @@ const Reward = (() => {
     });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') { Confetti.stop(); if (running) skip(); } });
   }
-  return { play, skip, close, checkDue, openPicker, wire, running: () => running, isOpen: () => d().open };
+  return { play, skip, close, checkDue, openPicker, showCode, wire, running: () => running, isOpen: () => d().open };
 })();

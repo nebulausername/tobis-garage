@@ -12,7 +12,11 @@ function keepFocus(root, fn) {
 /* Lazy: Seiten außerhalb der Sichtweite (aktuelle ±1) werden erst im Leerlauf oder beim Hinwechseln neu gezeichnet.
    So kostet ein Plus-Klick im Shop keine Club-/Profil-Neuaufbauten. */
 const LZ = { dirty: new Set(), idle: 0 };
-const ric = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 900 }) : (f) => setTimeout(f, 300);
+/* §47: Hintergrundarbeit wartet, solange gescrollt wird (vorher 50–100-ms-Aufgaben mitten im Gleiten) */
+let scrollT = 0; addEventListener('scroll', () => { scrollT = performance.now(); }, { capture: true, passive: true });
+addEventListener('touchmove', () => { scrollT = performance.now(); }, { capture: true, passive: true });
+const ric0 = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 900 }) : (f) => setTimeout(f, 300);
+const ric = (f) => ric0(function run(dl) { if (performance.now() - scrollT < 220) { setTimeout(() => ric0(run), 240); return; } f(dl); });
 function lazy(i, fn) {
   return () => {
     const c = Pager.cur(), t = Pager.target ? Pager.target() : c;
@@ -44,7 +48,7 @@ const renderMeK = lazy(4, renderMeK0);
 const renderClubK = renderMeK;
 const renderChK = lazy(3, renderChK0);
 const renderWandK = lazy(2, renderWandK0);
-/* Kronkorken: Missionen prüfen, Navigation, Seite und Startseiten-Kacheln aktualisieren */
+/* Coins: Missionen prüfen, Navigation, Seite und Startseiten-Kacheln aktualisieren */
 /* W2 · Hauptlicht: Glanzstreifen läuft einmal ≈ 650 ms nach dem Einfallen der Überschrift (nicht bei „Weniger Bewegung“) */
 function heroSheen() { setTimeout(() => { const g = $('#pg-entdecken .glow.l3'); if (!g || RM() || document.documentElement.classList.contains('q-rm')) return; if (!$(':scope > .gl-s', g)) g.insertAdjacentHTML('afterbegin', '<i class="gl-s" aria-hidden="true"></i>'); g.classList.add('sh'); setTimeout(() => g.classList.remove('sh'), 1000); }, 650); }
 function kkSync() { kkCheck(); renderKKNav(); renderMeK(); renderWandK(); renderHomeMore(); }
@@ -83,7 +87,7 @@ function wireBus() {
 
 /* ---------- Altersfreigabe (Selbstauskunft) – echte Prüfung erfolgt an der Theke ---------- */
 async function ageGate(btn, then) {
-  const k = await confirmDlg({ title: 'Nur ab 18 Jahren', html: `<p>Im Bereich <b>Vape</b> findest du nikotinhaltige Produkte und Zubehör. Bitte bestätige, dass du mindestens 18 Jahre alt bist.</p><p class="cfm-small">Verkauf nur im Laden nach Ausweiskontrolle. Ohne gültigen Ausweis keine Herausgabe. Vape-Produkte sind von Club-Stempeln, Kronkorken, Ruhm, Challenges und dem Mix Studio ausgeschlossen.</p>`, actions: [{ k: 'y', label: 'Ich bin 18 oder älter', cls: 'btn-k' }, { k: 'n', label: 'Zurück', cls: 'btn-g' }] });
+  const k = await confirmDlg({ title: 'Nur ab 18 Jahren', html: `<p>Im Bereich <b>Vape</b> findest du nikotinhaltige Produkte und Zubehör. Bitte bestätige, dass du mindestens 18 Jahre alt bist.</p><p class="cfm-small">Verkauf nur im Laden nach Ausweiskontrolle. Ohne gültigen Ausweis keine Herausgabe. Vape-Produkte sind von Club-Stempeln, Coins, Punkte, Challenges und dem Mix Studio ausgeschlossen.</p>`, actions: [{ k: 'y', label: 'Ich bin 18 oder älter', cls: 'btn-k' }, { k: 'n', label: 'Zurück', cls: 'btn-g' }] });
   if (k !== 'y') return;
   S.ui.adult = true; save();
   if (then) { then(); return; }
@@ -99,7 +103,7 @@ const Hint = (() => {
   function idlePeek(ms) {
     clearTimeout(t2); if (S.ui.hintSeen || peeks >= 3) return;
     t2 = setTimeout(() => { const hp = $('.page.p-home'); /* H4: nur oben auf der Startseite – nicht mitten im Lesen/Scrollen (sonst Ruckler beim ersten Malen der Shop-Seite) */
-      if (Pager.cur() === 0 && !S.ui.hintSeen && (!hp || hp.scrollTop < 40) && Pager.peek()) { peeks++; const h = el(); if (h) { h.classList.remove('demo'); void h.offsetWidth; h.classList.add('demo'); } } idlePeek(7000); }, ms);
+      if (!document.documentElement.classList.contains('gated') && Pager.cur() === 0 && !S.ui.hintSeen && (!hp || hp.scrollTop < 40) && Pager.peek()) { peeks++; const h = el(); if (h) { h.classList.remove('demo'); void h.offsetWidth; h.classList.add('demo'); } } idlePeek(7000); }, ms);
   }
   function init() {
     const h = el(); if (!h) return;
@@ -168,6 +172,9 @@ function wireClicks() {
     if ((b = c('[data-mdel]'))) { S.mixes.splice(int(b.dataset.mdel), 1); commit('mixes'); renderSaved(); renderMeK(); return; }
     /* Club & Profil */
     if (c('[data-rw-open]')) { Reward.openPicker(); return; }
+    if (c('[data-rw-code]')) { Reward.showCode(); return; }
+    if ((b = c('[data-vit]'))) { wkBadgeInfo(b.dataset.vit); return; }
+    if ((b = c('[data-vit-all]'))) { S.ui.vitAll = !S.ui.vitAll; const g = $('#vitG'); if (g) g.classList.toggle('all', S.ui.vitAll); b.setAttribute('aria-expanded', String(S.ui.vitAll)); $('span', b).textContent = S.ui.vitAll ? 'Weniger zeigen' : 'Alle ' + Object.keys(WK_BADGES).length + ' Abzeichen ansehen'; if (S.ui.vitAll) { const n = $('#vitG .vit-b:nth-child(7)'); if (n) n.focus({ preventScroll: true }); } return; }
     if ((b = c('[data-hcat]'))) { F.q = ''; F.cat = b.dataset.hcat; renderCats(); gridSig = ''; renderGrid(true); Pager.go(1); return; }
     if ((b = c('[data-vote]'))) { S.votes[POLL.id] = S.votes[POLL.id] === b.dataset.vote ? undefined : b.dataset.vote; commit('vote'); renderVote(); const n = $(`[data-vote="${b.dataset.vote}"]`); if (n) n.focus({ preventScroll: true }); return; }
     if ((b = c('[data-rail]'))) { const r = b.closest('.hm-sec').querySelector('.hm-rail'); if (r) r.scrollBy({ left: +b.dataset.rail * Math.max(160, r.clientWidth * .8), behavior: RM() ? 'auto' : 'smooth' }); return; }
@@ -176,10 +183,21 @@ function wireClicks() {
     if (c('[data-cscan]')) { if (!user()) { toast('Erst die Club-Karte holen – kostenlos anmelden.', 'info'); openAuth('login', () => CScan.open()); return; } CScan.open(); return; }
     if (c('[data-open-loc]')) { renderLoc(); openDlg($('#dlgLoc')); return; }
     if ((b = c('[data-uset]'))) { const k = b.dataset.uset; S.ui[k] = !S.ui[k]; save(); b.setAttribute('aria-checked', String(S.ui[k])); if (k === 'rm') document.documentElement.classList.toggle('rm', S.ui.rm); if (k === 'haptic' && S.ui.haptic && navigator.vibrate) navigator.vibrate(12); return; }
+    if (c('[data-contact]')) { openContact(); return; }
+    if ((b = c('[data-pf-clear]'))) { pfClear(b.dataset.pfClear); return; }
+    if (c('[data-tour]')) { tourOpen(); return; }
+    if (c('[data-ex-off]')) { S.ui.exOff = 1; save(); renderMe(); return; }
+    if (c('#btnBell') || c('[data-ib-open]')) { openInbox(); return; }
+    if ((b = c('[data-faq]'))) { if (b.closest('#dlgInbox')) closeDlg($('#dlgInbox')); openFaq(b.dataset.faq); return; }
+    if (c('[data-ib-how]')) { closeDlg($('#dlgInbox')); openHow(); return; }
+    if ((b = c('[data-ib-go]'))) { closeDlg($('#dlgInbox')); Pager.go(+b.dataset.ibGo); return; }
     if (c('#hdrAv')) { if (user()) { $$('dialog[open]').forEach((d) => closeDlg(d)); Pager.go(4); } else openAuth('login', () => Pager.go(4)); return; }
     if (c('[data-av-edit]')) { renderAvSheet(); openDlg($('#dlgAv')); return; }
     if ((b = c('[data-avp]'))) { const i = +b.dataset.avp; setAv(i < 0 ? null : { t: 'p', i }); return; }
     if (c('#meLogin')) { openAuth('login', () => Pager.go(4)); return; }
+    if (c('#meLogout') && REAL) { clubLogout(); return; }
+    if (c('#meDel')) { clubDelete(); return; }
+    if ((b = c('[data-gate]'))) { openAuth(b.dataset.gate, () => Pager.go(4)); return; }
     if (c('#meLogout')) { S.session = null; commit('user'); toast('Abgemeldet – das Demo-Profil bleibt erhalten.', 'logout'); return; }
     /* Suche */
     if ((b = c('[data-sq]'))) { $('#sq').value = b.dataset.sq; renderSearch(); $('#sq').focus({ preventScroll: true }); return; }
@@ -232,11 +250,11 @@ function applySearch(q) {
    PRÄSENTATIONSMODUS · reproduzierbare Szenarien
    ========================================================================== */
 const SC = [
-  ['1', 'Einkauf an der Theke buchen', 'Club-Karte scannen, Betrag eintippen – Stempel, Kronkorken und Ruhm landen sofort beim Kunden.'],
+  ['1', 'Einkauf an der Theke buchen', 'Club-Karte scannen, Betrag eintippen – Stempel, Coins und Punkte landen sofort beim Kunden.'],
   ['2', 'Sechsten Stempel erleben', 'Darius steht auf 5/6. Ein Einkauf an der Theke – dann startet die Feier unter „Ich“.'],
   ['3', 'Gratis-Snack einlösen', 'Kunde wählt seinen Wunsch und zeigt den Code – der Laden löst an der Theke ein.'],
   ['4', 'Produktpreis live ändern', 'Neuer Preis ist sofort im Sortiment sichtbar.'],
-  ['5', 'Challenge: Der stinkendste Fisch', 'Darius fragt Surströmming an, der Laden trägt den Sieg ein – Ruhm, Abzeichen, Wand.'],
+  ['5', 'Challenge: Der stinkendste Fisch', 'Darius fragt Surströmming an, der Laden trägt den Sieg ein – Punkte, Abzeichen, Wand.'],
   ['6', 'Wand-Bildschirm', 'Die Bestenliste groß für den Fernseher im Laden – mit Theken-QR zum Scannen.']
 ];
 const SC_ALIAS = { A: '1', B: '2', C: '5', D: '4', E: '6' };
@@ -322,7 +340,7 @@ async function runScenario(k) {
   scBusy = false;
 }
 async function askReset() {
-  const k = await confirmDlg({ title: 'Demo zurücksetzen?', html: '<p>Einkäufe, Bestand, Stempel, Ruhm, Challenges, Preise, Einstellungen und Mixe gehen auf den Ausgangszustand. Angelegte Demo-Konten bleiben erhalten.</p>', actions: [{ k: 'y', label: 'Zurücksetzen', cls: 'btn-p' }, { k: 'n', label: 'Abbrechen', cls: 'btn-g' }] });
+  const k = await confirmDlg({ title: 'Demo zurücksetzen?', html: '<p>Einkäufe, Bestand, Stempel, Punkte, Challenges, Preise, Einstellungen und Mixe gehen auf den Ausgangszustand. Angelegte Demo-Konten bleiben erhalten.</p>', actions: [{ k: 'y', label: 'Zurücksetzen', cls: 'btn-p' }, { k: 'n', label: 'Abbrechen', cls: 'btn-g' }] });
   if (k === 'y') resetDemo();
 }
 function resetDemo() {
@@ -358,7 +376,7 @@ function selfTest() {
   try {
     S = validate(JSON.parse(JSON.stringify(defaults()))); dirty(); invalidateCust();
     const t = price([{ qty: 5, price: 300, dep: 25 }]); ok('Preis: Pfand addiert, kein Rabatt mehr', t.total === 1625 && t.dep === 125 && t.eligible === 1500 && !('discount' in t));
-    ok('Preis: Vape zählt zum Preis, nie zu Stempel/Kronkorken', (() => { const x = price([{ qty: 1, price: 1000, dep: 0 }, { qty: 1, price: 1999, dep: 0, ex: true }]); return x.total === 2999 && x.eligible === 1000; })());
+    ok('Preis: Vape zählt zum Preis, nie zu Stempel/Coins', (() => { const x = price([{ qty: 1, price: 1000, dep: 0 }, { qty: 1, price: 1999, dep: 0, ex: true }]); return x.total === 2999 && x.eligible === 1000; })());
     ok('Seed: EK-4831 = Einkauf von Max, abgeschlossen', order('EK-4831') && order('EK-4831').status === 'done' && order('EK-4831').cust === 'c-max');
     ok('Abholsystem entfernt: keine offenen Bestellungen, keine Tüte', S.orders.every((o) => o.status === 'done') && !('cart' in S) && !('reward' in S) && !$('#dlgCart'));
     ok('Verfügbar = Bestand (keine Reservierung)', avail('melon-soda') === prod('melon-soda').stock);
@@ -382,7 +400,7 @@ function selfTest() {
     const r0 = wkRuhm(), b5 = bookBuy({ custId: 'c-darius', lines: [{ id: 'chili-crunch', qty: 2 }, { id: 'melon-soda', qty: 2 }] });
     const vs = () => S.vouchers.filter((v) => v.cust === 'c-darius');
     ok('5→6: genau ein Gutschein', b5.stamped && vs().length === 1 && vs()[0].status === 'available' && dz.stamps === 6, vs().length);
-    ok('Ruhm: Einkauf +10, volle Karte +50 (einmalig)', wkRuhm() - r0 === 60 && (wkOnBuy(b5.order), wkOnCard(vs()[0]), wkRuhm() - r0 === 60), wkRuhm() - r0);
+    ok('Punkte: Einkauf +10, volle Karte +50 (einmalig)', wkRuhm() - r0 === 60 && (wkOnBuy(b5.order), wkOnCard(vs()[0]), wkRuhm() - r0 === 60), wkRuhm() - r0);
     complete(b5.order); ok('Doppeltes Verbuchen: kein zweiter Gutschein', vs().length === 1);
     ok('Feier fällig, bis gespeichert', celebrationDue() && (celebrationDue().celebrated = true, !celebrationDue()));
     ok('Wunsch-Snack am Gutschein (keine Reservierung)', wishReward('peach-rings') && vs()[0].wish === 'peach-rings' && avail('peach-rings') === prod('peach-rings').stock);
@@ -393,26 +411,37 @@ function selfTest() {
     ok('Ligen: Grenzen 0/300/800/1500/3000', [0, 299, 300, 799, 800, 1500, 2999, 3000].map((r) => wkLiga(r).l[0]).join() === 'rookie,rookie,kaempfer,kaempfer,krieger,held,held,legende');
     ok('10 Live-Challenges, alle verschieden, Stufen 1–6 aufsteigend', WK_CH.length === 10 && new Set(WK_CH.map((c) => c.n)).size === 10 && WK_CH.every((c, i) => !i || c.st >= WK_CH[i - 1].st) && WK_CH[0].st === 1 && WK_CH[9].st === 6);
     ok('20 Challenges „Demnächst“, alle verschieden', WK_SOON.length === 20 && new Set(WK_SOON.map((x) => x[0])).size === 20 && WK_SOON.every((x) => !WK_CH.some((c) => c.n === x[0])));
-    ok('Surströmming: ab 1 Stempel, 10-€-Gutschein, 16+', (() => { const c = WK_CH.find((x) => x.id === 'surstroemming'); return c.un.length === 1 && c.un[0][0].join() === 'stamps,1' && /10-€/.test(c.prize) && c.age === 16 && !!c.food; })());
+    ok('Surströmming: ab 1 Stempel, Fair-Deal-Preis, 16+', (() => { const c = WK_CH.find((x) => x.id === 'surstroemming'); return c.un.length === 3 && c.un[0][0].join() === 'stamps,1' && /^3-€-Gutschein oder 1 Stempel/.test(c.prize) && c.ein === 500 && c.age === 16 && !!c.food; })());
     ok('Keine Vapes in Challenges oder Preisen', WK_CH.every((c) => !/vape|liquid|nikotin/i.test(c.n + c.d + c.prize + c.food)));
     ok('Kein Extrem-Chili, kein Wetttrinken', WK_CH.every((c) => !/one chip|wetttrinken|energy/i.test(c.d)) && /verboten/.test(WK_CH.find((c) => c.id === 'schaerfe').r.join()));
     const ST = (o) => Object.assign({ stamps: 0, cards: 0, inv: 0, spend: 0, liga: 0, buys: 0 }, o), C = (id) => WK_CH.find((c) => c.id === id);
     ok('Freischaltung: 0 Stempel → Sniper gesperrt, 1 Stempel → frei', !wkUnlock(C('sniper'), ST()).ok && wkUnlock(C('sniper'), ST({ stamps: 1 })).ok);
-    ok('Freischaltung ODER: Sauer-Hölle mit 1 Einladung statt 2 Stempeln', wkUnlock(C('sauer'), ST({ inv: 1 })).ok && !wkUnlock(C('sauer'), ST({ stamps: 1 })).ok);
-    ok('Freischaltung UND: Schärfe-Leiter braucht Karte UND Liga Kämpfer', !wkUnlock(C('schaerfe'), ST({ cards: 1 })).ok && wkUnlock(C('schaerfe'), ST({ cards: 1, liga: 1 })).ok && wkUnlock(C('schaerfe'), ST({ inv: 2 })).ok);
-    ok('Freischaltung Betrag: Preis ist heiß ab 50 € Einkaufswert', !wkUnlock(C('preis'), ST({ spend: 4999 })).ok && wkUnlock(C('preis'), ST({ spend: 5000 })).ok);
-    S.wk.ch = {}; S.cust.find((c) => c.id === 'c-darius').stamps = 2;
+    ok('Freischaltung ODER: Sauer-Hölle mit 2 Einladungen statt 2 Stempeln, 1 reicht nicht', wkUnlock(C('sauer'), ST({ inv: 2 })).ok && !wkUnlock(C('sauer'), ST({ inv: 1 })).ok && !wkUnlock(C('sauer'), ST({ stamps: 1 })).ok);
+    ok('Abzeichen Krieger-Akademie nur nach bestandenem Quiz', !!WK_BADGES.aka && (() => { const o = S.wk.aka; S.wk.aka = 0; const a1 = wkBadges().includes('aka'); S.wk.aka = 1; const a2 = wkBadges().includes('aka'); S.wk.aka = o; return !a1 && a2; })());
+    ok('3 Wege je Challenge: Stempel, Einkaufswert, 2 Einladungen', WK_CH.every((c) => c.un.length === 3 && c.un.map((p) => p[0][0]).join() === 'stamps,spend,inv' && c.un[2][0][1] === 2 && c.k));
+    ok('Freischaltung Betrag: Preis ist heiß ab 75 € Einkaufswert', !wkUnlock(C('preis'), ST({ spend: 7499 })).ok && wkUnlock(C('preis'), ST({ spend: 7500 })).ok);
+    S.wk.ch = {}; S.wk.bud = []; S.cust.find((c) => c.id === 'c-darius').stamps = 2;
     ok('Anfrage nur wenn frei, nicht doppelt', wkRequest('sniper') && !wkRequest('sniper') && !wkRequest('fuenfkampf'));
     const r1 = wkRuhm(); wkResult('sniper', true, 5);
     ok('Sieg: +20 Antreten, +100 Stufe 1, Rekord +150', wkRuhm() - r1 === 270 && S.wk.ch.sniper.st === 'won' && wkRecord(C('sniper')).me, wkRuhm() - r1);
     ok('Ergebnis nicht doppelt eintragbar', !wkResult('sniper', true, 9).ok);
     wkRequest('blind'); const r2 = wkRuhm(); wkResult('blind', false);
-    ok('Nicht geschafft: trotzdem +20 Ruhm, erneut anfragbar', wkRuhm() - r2 === 20 && wkState(C('blind'), wkStats()) === 'lost' && wkRequest('blind'));
+    ok('Nicht geschafft: trotzdem +20 Punkte, erneut anfragbar', wkRuhm() - r2 === 20 && wkState(C('blind'), wkStats()) === 'lost' && wkRequest('blind'));
+    ok('Fair-Deal: Sieg → 3-€-Gutschein, Topf trägt Einsatz + 3 €', S.kk.rw.some((v) => v.r === 'ch3' && /Kronkorken-Sniper/.test(v.title)) && wkBud().cost === C('sniper').ein + WK_GS);
+    ok('Fair-Deal: Niederlage → Einsatz als Einnahme', wkBud().inc === C('blind').ein && wkBud().losses === 1);
+    { const me0 = S.cust.find((c) => c.id === S.me), s0 = me0.stamps; S.wk.ch.sauer = { st: 'req', n: 1, t: 0, film: false }; wkResult('sauer', true, NaN, 'Test', { pz: 'st', film: true });
+      ok('Fair-Deal: Sieg mit Stempel, Filmen ohne Einwilligung bringt nichts', me0.stamps === Math.min(S.settings.stampsReq, s0 + 1) && !S.wk.led.some((e) => e.k === 'film')); }
+    { S.wk.ch.bohnen = { st: 'req', n: 1, t: 0, film: true }; const f0 = wkRuhm(); wkResult('bohnen', false, NaN, 'Test', { film: true });
+      ok('Gefilmt mit Einwilligung: +25 Punkte', wkRuhm() - f0 === WK_RUHM.try + WK_RUHM.film); }
+    { const b0 = S.settings.chBudget; S.settings.chBudget = wkBud().cost; delete S.wk.ch.blind;
+      ok('Topf leer: keine neue Anfrage', !wkRequest('blind') && wkFree() === 0); S.settings.chBudget = b0; }
+    ok('Topf zu knapp für Gutschein: Sieg wird Stempel', (() => { const b0 = S.settings.chBudget; S.settings.chBudget = wkBud().cost + C('blind').ein + WK_STV; const ok1 = wkRequest('blind'); const r = wkResult('blind', true, NaN, 'Test', { pz: 'gs' }); S.settings.chBudget = b0; return ok1 && r.pz === 'st'; })());
+    S.wk.ch = { sniper: S.wk.ch.sniper, blind: { st: 'lost', n: 1, t: 0 } };
     ok('Turnier: Runde 1 erst ab 3 Siegen aus Stufe 1–3', !wkTurnier()[0].ok && (['blind', 'sauer'].forEach((id) => { S.wk.ch[id] = { st: 'won', n: 1, t: 0 }; }), wkTurnier()[0].ok));
     S.kk.opt = false; ok('Wand: ohne Zustimmung nicht in der Bestenliste', !wkBoard().some((r) => r.me));
     S.kk.opt = true; S.kk.nick = 'Test'; ok('Wand: mit Spitznamen sichtbar, sortiert', (() => { const b = wkBoard(); return b.some((r) => r.me && r.n === 'Test') && b.every((r, i) => !i || b[i - 1].p >= r.p); })());
     const iv = wkRuhm(); [1, 2, 3, 4, 5, 6].forEach((i) => wkInvite('Freund ' + i));
-    ok('Einladungen: höchstens 5 pro Monat bringen Ruhm', wkRuhm() - iv === 300 && wkStats().inv === 6);
+    ok('Einladungen: höchstens 5 pro Monat bringen Punkte', wkRuhm() - iv === 300 && wkStats().inv === 6);
     S.wk.ch = {}; S.cust.find((c) => c.id === 'c-darius').stamps = 0; S.orders = S.orders.filter((o) => o.cust !== 'c-darius'); S.vouchers = S.vouchers.filter((v) => v.cust !== 'c-darius'); S.wk.inv = [];
     renderChallenges(); const chb = $('#chBody').textContent;
     ok('Geheime Challenges: ohne Stempel keine Namen im DOM', WK_SOON.every((x) => !chb.includes(x[0])) && $$('#chBody .wk-soon.q').length === 20);
@@ -427,10 +456,10 @@ function selfTest() {
     MOODS.forEach((m) => { Object.assign(MX, { mood: m.id, fl: m.fl.slice(), budget: m.budget, lines: [] }); buildMix(); ok('Stimmung ' + m.label + ' im Budget', mixLines().length > 0 && mixTot().total <= m.budget); });
     Object.assign(MX, { mood: 'welt', fl: ['surprise'], budget: 2500, lines: [] }); buildMix(); ok('Weltreise: ≥ 4 Länder', new Set(mixLines().map((l) => prod(l.id).country)).size >= 4);
     MX.mood = ''; ok('Kein Vape im Mix-Pool', mixPool(new Set()).every((p) => !p.adult) && promoLive().every((p) => !p.adult));
-    /* Kronkorken */
-    ok('Kronkorken: 10 pro € Warenwert', kkPts({ totals: price([{ qty: 1, price: 2000, dep: 25 }]) }) === 200);
-    ok('Kronkorken: Vape und Pfand bringen 0', kkPts({ totals: price([{ qty: 2, price: 1999, dep: 0, ex: true }, { qty: 1, price: 0, dep: 25 }]) }) === 0);
-    ok('Kronkorken: Willkommensbonus genau einmal', S.kk.led.filter((e) => e.id === 'k-welcome').length === 1 && (kkInit(S), S.kk.led.filter((e) => e.id === 'k-welcome').length === 1));
+    /* Coins */
+    ok('Coins: 5 pro € Warenwert', kkPts({ totals: price([{ qty: 1, price: 2000, dep: 25 }]) }) === 100);
+    ok('Coins: Vape und Pfand bringen 0', kkPts({ totals: price([{ qty: 2, price: 1999, dep: 0, ex: true }, { qty: 1, price: 0, dep: 25 }]) }) === 0);
+    ok('Coins: Willkommensbonus genau einmal', S.kk.led.filter((e) => e.id === 'k-welcome').length === 1 && (kkInit(S), S.kk.led.filter((e) => e.id === 'k-welcome').length === 1));
     ok('Ziehung deterministisch (gleicher Zufallswert → gleicher Gewinn)', kkPick('a1b2c3d4ff', ['A', 'B', 'C', 'D']) === kkPick('a1b2c3d4ff', ['A', 'B', 'C', 'D']));
     /* Phase 4: Prognose per Backtest, Abwanderung und Auffälligkeiten mit festen Beispielen, Befehlszeile mit 31 Sätzen */
     const BT = products().filter((p) => !p.adult).map((p) => backtest(p.id)).filter(Boolean), avg = (k) => BT.reduce((a, x) => a + x[k], 0) / BT.length;
@@ -487,7 +516,7 @@ function selfTest() {
     ok('Höchstens 5 Lose pro Person', kkLose({ me: false, p: 9999 }, kkMonth()) === 5 && kkLose({ me: false, p: 0 }, kkMonth()) === 1);
     ok('Ohne Einwilligung nicht in der Bestenliste', (S.kk.opt = false, !kkBoard().some((r) => r.me)));
     { const b0 = kkBal(), o = bookBuy({ custId: S.me, lines: [{ id: 'melon-soda', qty: 6 }] }).order;
-      ok('Einkauf schreibt Kronkorken gut (einmalig)', kkBal() - b0 === kkPts(o) && kkPts(o) > 0 && (kkOrder(o), kkBal() - b0 === kkPts(o)), kkBal() - b0); }
+      ok('Einkauf schreibt Coins gut (einmalig)', kkBal() - b0 === kkPts(o) && kkPts(o) > 0 && (kkOrder(o), kkBal() - b0 === kkPts(o)), kkBal() - b0); }
     ok('Produktfoto: nur echte Bild-data-URLs', okImg('data:image/jpeg;base64,AAAA') && !okImg('javascript:alert(1)') && !okImg('data:image/svg+xml;base64,AAAA') && ART.product({ img: 'data:image/png;base64,AAAA' }).startsWith('<img') && validate(Object.assign(JSON.parse(JSON.stringify(S)), { prod: { x: { img: 'x" onerror="alert(1)' } } })).prod.x.img === undefined);
     const k = kpis(range('30')), near = (v, g, tol) => Math.abs(v - g) / g <= tol;
     ok('KPI Umsatz ≈ 13.450 € (ohne Abholrabatt)', near(k.revenue, 1345000, .06), eur(k.revenue)); ok('KPI Einkäufe ≈ 684', near(k.orders, 684, .06), k.orders);
@@ -524,10 +553,10 @@ function selfTest() {
       ok('Tagesabschluss: CSV-Zeilen ergeben dieselbe Summe', csv.charCodeAt(0) === 0xFEFF && i > 0 && sum(ab, (x) => cents(x[5])) === r.rev && ab.length === r.done, ab.length + ' Zeilen'); }
     /* Startseiten-Karten (H3): Reihenfolge nach Nutzen; keine Vapes in irgendeiner Karte */
     { const R = (x) => homeOrder(x).join(' '), T = ' mix kk how loc';
-      ok('Karten: neu ohne alles → Wand, Stöbern, Stempel', R({ rw: 'prog' }) === 'wand cats rw rail' + T);
-      ok('Karten: Prämie bereit ganz oben', R({ rw: 'ready' }) === 'rw wand cats rail' + T);
-      ok('Karten: Aktionen und Saison vor Kategorien', R({ rw: 'prog', promo: true, xmas: true }) === 'wand promo xmas cats rw rail' + T);
-      ok('Karten: alles aktiv → volle Reihenfolge', R({ rw: 'near', promo: true, xmas: true, pwa: true }) === 'rw wand promo xmas cats rail pwa' + T);
+      ok('Karten: neu ohne alles → Mutprobe, Wand, Stöbern, Stempel', R({ rw: 'prog' }) === 'wk wand cats rw rail' + T);
+      ok('Karten: Prämie bereit ganz oben', R({ rw: 'ready' }) === 'rw wk wand cats rail' + T);
+      ok('Karten: Aktionen und Saison vor Kategorien', R({ rw: 'prog', promo: true, xmas: true }) === 'wk wand promo xmas cats rw rail' + T);
+      ok('Karten: alles aktiv → volle Reihenfolge', R({ rw: 'near', promo: true, xmas: true, pwa: true }) === 'rw wk wand promo xmas cats rail pwa' + T);
       const hm = $('#homeMore'), ids = hm ? [...hm.querySelectorAll('[data-open]')].map((b) => b.dataset.open) : [];
       ok('Karten: keine Vapes in Startseiten-Karten (' + ids.length + ' Produkte geprüft)', !!hm && ids.length > 0 && ids.every((id) => { const p = prod(id); return p && !p.adult && p.category !== 'vape'; })); }
     /* Hero-Status (H2): Statuszeile aus Öffnungszeiten und Ruhetag (Di 15.12., So 20.12., Sa 19.12.2026) */
@@ -562,9 +591,14 @@ function selfTest() {
    START
    ========================================================================== */
 function init() {
+  liquidPress();
   document.documentElement.classList.toggle('rm', !!S.ui.rm);
   icons();
-  $('#logoMark').innerHTML = wordmark(); renderHdrAv(); kkCheck(true); renderKKNav();
+  $('#logoMark').innerHTML = wordmark(); gateBoot(); renderHdrAv(); renderBell(); kkCheck(true);
+  /* Perf: hinter der geschlossenen Club-Tür sieht niemand die App – Startseite und Wand-Knopf zeichnet erst renderAll() beim Öffnen
+     (alle Wege zu gateClose rufen vorher renderAll) */
+  const gatedBoot = document.documentElement.classList.contains('gated');
+  if (!gatedBoot) renderKKNav();
   /* Statuszeile (Öffnungszeit) regelmäßig nachführen */
   setInterval(renderHeroLive, 30000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) renderHeroLive(); });
@@ -574,7 +608,9 @@ function init() {
   const p0 = pageIdx((location.hash || '').slice(1)), c0 = p0 >= 0 ? p0 : 0, near = (i) => Math.abs(i - c0) <= 1;
   if (c0 !== 0) lateCss(); else ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((t) => addEventListener(t, lateCss, { once: true, capture: true, passive: true }));
   FX.decide(); /* Stufe aus Kernen/Speicher/Datensparen sofort – die Bildraten-Messung kann sie danach noch senken */
-  renderHome(); renderHomeMore(); renderHeader(); tiltCard(); sceneParallax(); tileTilt();
+  /* §53 · TBT: der untere Teil der Startseite (Aktionen, Neu & beliebt, Wand-Karte …) liegt unter dem ersten Bildschirm –
+     eigener Task direkt danach; #app ist bis „ready“ (Schriften + 2 Frames) ohnehin unsichtbar, also kein Nachrutschen */
+  if (!gatedBoot) { renderHome(); setTimeout(() => { if (!$('#homeMore').firstElementChild) renderHomeMore(); }, 0); } renderHeader(); tiltCard(); sceneParallax(); tileTilt();
   /* Shop-Raster + Mix: beim Start auf Entdecken erst nach dem ersten Frame (eigener Task) */
   LZF[1] = () => { renderCats(); renderGrid(); renderMixCtl(); renderMix(); };
   /* TBT: Sortiment (≈ 2.400 Elemente) beim Start auf Entdecken erst beim Aufwärmen (erste Eingabe) oder beim Wechsel */
@@ -605,6 +641,6 @@ function init() {
   setTimeout(() => Reward.checkDue(), 1800);
   if (!Store.ok()) setTimeout(() => toast('Speicher nicht verfügbar – die Demo läuft nur in diesem Tab.', 'info'), 900);
   save();
-  window.DD = { dayReport, reportCSV, ai: { forecast, backtest, parseCmd, churnScore, churnOf, anomaly, revenueCheck, matchProd }, get S() { return S; }, price, products, prod, avail, lowList, bookBuy, redeemVoucher, wk: { ruhm: wkRuhm, liga: wkLiga, stats: wkStats, board: wkBoard, request: wkRequest, result: wkResult, CH: WK_CH, SOON: WK_SOON }, go: (i, o) => Pager.go(i, o), page: () => Pager.cur(), pos: () => Pager.pos(), busy: () => Pager.busy(), selfTest, kpis: (p, c) => kpis(range(p, c)), codeInfo: (c) => Biz.codeInfo(c), reset: resetDemo, scenario: runScenario, get biz() { if (!BizX) { loadBiz().catch(() => {}); return undefined; } return Biz; }, loadBiz: () => loadBiz().then(() => true), version: VERSION, storage: () => Store.ok(), reward: Reward, quality: () => FX.tier(), rewardState, vouchers: () => S.vouchers.slice(), endDemo, lazyDirty: () => [...LZ.dirty], xmas: XMAS, kkBal: () => kkBal(), hero: { status: (d, s) => shopStatus(d, s), render: () => renderHeroLive(), more: () => { dirty(); renderHomeMore(); } } };
+  window.DD = { toast, dayReport, reportCSV, ai: { forecast, backtest, parseCmd, churnScore, churnOf, anomaly, revenueCheck, matchProd }, get S() { return S; }, price, products, prod, avail, lowList, bookBuy, redeemVoucher, wk: { ruhm: wkRuhm, liga: wkLiga, stats: wkStats, board: wkBoard, request: wkRequest, result: wkResult, CH: WK_CH, SOON: WK_SOON }, go: (i, o) => Pager.go(i, o), page: () => Pager.cur(), pos: () => Pager.pos(), busy: () => Pager.busy(), selfTest, kpis: (p, c) => kpis(range(p, c)), codeInfo: (c) => Biz.codeInfo(c), reset: resetDemo, scenario: runScenario, get biz() { if (!BizX) { loadBiz().catch(() => {}); return undefined; } return Biz; }, loadBiz: () => loadBiz().then(() => true), version: VERSION, storage: () => Store.ok(), reward: Reward, quality: () => FX.tier(), rewardState, vouchers: () => S.vouchers.slice(), endDemo, lazyDirty: () => [...LZ.dirty], xmas: XMAS, kkBal: () => kkBal(), hero: { status: (d, s) => shopStatus(d, s), render: () => renderHeroLive(), more: () => { dirty(); renderHomeMore(); } } };
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

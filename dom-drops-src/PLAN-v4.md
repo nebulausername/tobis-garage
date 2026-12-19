@@ -1114,3 +1114,355 @@ Lighthouse mobil, 7 abwechselnde Läufe, Median:
   - Der Wand-Bildschirm im Laden (Händler) übernimmt nur die neuen Wappen; sein Layout ist unverändert.
   - Der mittlere Navigationsknopf zeigt weiter das Kronkorken-Guthaben.
 - **Abgelehnt:** Ein Glow für Vapes wurde nicht umgesetzt. Hervorhebung wäre Werbung für E-Zigaretten (TabakerzG). Vapes bleiben im Sortiment, ohne Hervorhebung.
+
+## 39 · Challenges 2.0 und Wand-Feinschliff (CH)
+
+**Challenges-Seite**
+- **Spotlight „Deine nächste Mutprobe“:** zeigt die beste nächste Challenge. Reihenfolge: frei → Revanche → angefragt → am weitesten freigeschaltet. Ring zeigt den Freischalt-Fortschritt, ein Knopf führt direkt ins Detail.
+- **Mut-Leiter:** 6 Stufen als Treppe mit „besiegt/gesamt“. Antippen filtert nach Stufe, nochmal antippen hebt den Filter auf.
+- **Filter:** Alle / Bereit / Gesperrt / Besiegt, jeweils mit Anzahl. Bei leerer Auswahl gibt es den Knopf „Alle zeigen“. Die Auswahl bleibt auf diesem Gerät gespeichert.
+- **Karten:**
+  - Mut-Balken (Stufe 1–6) und Rekordzeile.
+  - Gewonnene Karten tragen den Stempel „Besiegt“.
+  - Gesperrte Karten zeigen statt der großen Freischalt-Blöcke eine Zeile: Fortschritt in %, was noch fehlt, und wie viele andere Wege es gibt. Alle Wege stehen weiter im Detail-Dialog („Was fehlt?“).
+- Der Fair-Play-Hinweis steht jetzt unter den geheimen Challenges, Spotlight und Filter stehen oben.
+
+**Wand**
+- Liga-Pfad mit allen 5 Wappen und markierter aktueller Liga.
+- Duell-Balken zum Platz davor.
+- Turnierweg als eine Zeile, die zu den Challenges führt.
+
+**Aufgeräumt:** 22 tote CSS-Regeln entfernt (alter Turnierweg, kk-ring, kk-tb, me-adm, mw-cap und Selektor-Reste).
+
+**Gemessen** (Chromium, Playwright, lokaler Server)
+- selfTest 145/145.
+- flow, biz, early, mix, latechk ohne Fehler.
+- Filter-Test: alle 10 · gesperrt 5 · gesperrt+Stufe 5 = 1 · Besiegt+Stufe 5 leer · Reset 10 · Fokus bleibt auf dem Filterknopf.
+- axe 0 Verstöße: qa/a11y (7 Zustände, 2 Breiten), ax2, ax3 und das neue ax4 (Challenges mit Filtern, Wand als Gast).
+- Seitenhöhen bei 390 px: Challenges 5467 px (vorher 5439 px, jetzt mit Spotlight und Leiter), Wand als Gast 2121 px.
+- Größen: index.html 523,4 KB / 183,2 KB gzip (vorher 181,7 KB); late.js 12,3 KB gzip (Ziel 12 KB, um 0,3 KB überschritten).
+- Lighthouse mobil, je 7 Läufe abwechselnd, Median:
+
+  | | Score | LCP | TBT | FCP | SI | CLS |
+  |---|---|---|---|---|---|---|
+  | Grundlinie bc36bd9 | 76 | 4502 ms | 342 ms | 1523 ms | 1637 | 0 |
+  | CH | 75 | 4502 ms | 364 ms | 1484 ms | 1581 | 0 |
+
+  Die Messmaschine lief in diesem Durchgang langsamer als in Runde T (Grundlinie damals Score 78).
+
+## 40 · Wand, Krieger-Name, 3 Wege und Lernseite (V2)
+
+**Wand**
+- Tabs mit Icons: Saison, Woche, Rekorde, Neu, Crew. Unter jedem Tab steht eine Erklärzeile mit „?“.
+  - Bei der Woche zeigt sie den Neustart am Montag, bei der Saison die Resttage.
+- Im Arena-Kopf gibt es den Knopf „? Was ist das?“; er öffnet die Lernseite beim Kapitel „Die Wand“.
+- Krieger-Name:
+  - Neues Formular mit Live-Vorschau (Avatar, Name, Wappen).
+  - Ein Würfel schlägt Namen vor, die mit dem Vornamen einen Stabreim bilden (z. B. „Donner Darius“), dazu 3 Vorschlags-Chips.
+  - Der Name steht im Arena-Kopf und lässt sich dort ändern.
+- Mehr Bewegung: Tab-Inhalt gleitet ein, das aktive Tab-Icon springt kurz auf, auf dem Podest von Platz 1 läuft ein Glanz.
+
+**Challenges**
+- Jede Challenge hat genau 3 Wege, einer reicht: Stempel, bereits bezahlter Einkaufswert oder 2 verifizierte Einladungen.
+- Schwellen:
+
+  | Challenge | Stempel | Einkauf |
+  |---|---|---|
+  | Sniper | 1 | 10 € |
+  | Blind | 1 | 10 € |
+  | Sauer | 2 | 15 € |
+  | Bohnen | 3 | 20 € |
+  | Fisch | 1 | 10 € |
+  | Turm | 5 | 30 € |
+  | Gedächtnis | 8 | 40 € |
+  | Schärfe | 10 | 50 € |
+  | Preis | 12 | 75 € |
+  | Fünfkampf | 20 | 150 € |
+
+  Der Einladungs-Weg verlangt überall 2 verifizierte Einladungen. Das gilt auch für Stufe 6, so wie gewünscht.
+- Jede Karte zeigt die 3 Wege mit Fortschritt und Häkchen.
+- Verständlichere Titel:
+  - Kurz-Titel je Challenge, z. B. „Zielwurf · 5 Kronkorken in den Eimer“.
+  - Stufen heißen jetzt Aufwärmen, Mutig, Hart, Krass, Extrem und Königsklasse.
+  - Abschnittstitel haben „?“-Knöpfe.
+
+**Lernseite „So funktioniert’s“ (#so-gehts)**
+- Hohe Vollbild-Seite mit klebender Kapitel-Leiste: Start, Wand, Ruhm & Ligen, Saison & Woche, Challenges, Karte & Stempel, Fair Play, Teste dich.
+- Jedes Kapitel hat ein Icon, „Kurz gesagt“, Beispiele und eine „Merke“-Box.
+- Das Challenge-Kapitel zeigt die 3 Wege mit dem eigenen Stand und eine Tabelle aller Schwellen.
+- Ein Mini-Quiz mit 3 Fragen gibt sofort Rückmeldung.
+- Jedes „?“ springt direkt ins passende Kapitel.
+
+**Fehler behoben**
+- Funken (`.spark`) waren außerhalb der Stempelkarte ohne Größe und wurden riesig. Sie haben jetzt überall eine feste Größe.
+
+**Gemessen**
+- selfTest 145/145. Die Tests sind auf die 3 Wege umgestellt; Sauer-Hölle braucht jetzt 2 Einladungen, 1 reicht nicht.
+- flow, biz, early, mix, latechk und der Filter-Test laufen ohne Fehler.
+- undef: nur die bekannte Liste.
+- axe 0 Verstöße: qa/a11y, ax2, ax3, ax4 und das neue ax5 (Namensformular, Umbenennen, Woche, Crew, Lernseite, Quiz), jeweils bei 390 und 1440 px.
+- Größen: index.html 533,5 KB / 186,9 KB gzip (vorher 183,2 KB); late.js 14,1 KB gzip (Ziel 12 KB überschritten).
+- Seitenhöhen bei 390 px: Challenges 6650 px (vorher 5467 px, wegen der 3-Wege-Leiste auf jeder Karte), Wand 2457 px.
+- Lighthouse mobil, 7 Läufe abwechselnd, Median:
+
+  | | Score | LCP | TBT |
+  |---|---|---|---|
+  | Grundlinie | 70 | 4502 ms | 554 ms |
+  | V2 | 71 | 4577 ms | 496 ms |
+
+  Die Maschine war in diesem Durchgang deutlich langsamer als in den Runden davor (TBT der Grundlinie vorher 342 ms). Die Werte taugen nur zum Vergleich innerhalb dieser Runde.
+
+## 41 · Feinschliff V3
+
+**Was neu ist**
+- Freie Challenge-Karten zeigen statt der 3-Wege-Leiste nur eine Zeile: „Freigeschaltet über Stempel und Einkauf“. Gesperrte Karten behalten die Leiste.
+- Spotlight:
+  - Bei gesperrten Challenges steht der schnellste Weg, z. B. „Am schnellsten: noch 1 Stempel“.
+  - Bei freien Challenges pulsiert ein Ring und über den Knopf läuft ein Glanz.
+- Wand: Unter dem Abstand zum Vordermann steht die Prognose „≈ 1 Challenge-Sieg oder 12 Einkaufstage“. Sie ist aus den Ruhm-Konstanten berechnet: Sieg in Stufe 1 plus Antreten = 120, Einkauf = 10 pro Tag.
+- Lernseite:
+  - Ein Lesefortschritts-Balken sitzt unter der Kapitel-Leiste.
+  - Die Kapitel-Leiste markiert beim Scrollen das aktuelle Kapitel und schiebt es ins Bild.
+  - Wer das Quiz komplett richtig beantwortet, bekommt das Abzeichen „Krieger-Akademie“ 🎓 in der Vitrine, aber keinen Ruhm.
+
+**Fehler behoben:** Der Knopf im gesperrten Spotlight war dunkel auf dunkel.
+
+**Gemessen**
+- selfTest 146/146; neuer Test: das Abzeichen gibt es nur mit bestandenem Quiz.
+- flow, biz, early, mix, latechk und der Filter-Test ohne Fehler; undef nur die bekannte Liste.
+- axe 0 Verstöße: qa/a11y, ax2 bis ax5 und das neue ax6 (gesperrtes Spotlight, fertiges Quiz).
+- Quiz-Test: Abzeichen gesetzt, Fortschritt scaleX 0,999, aktives Kapitel „quiz“, Abzeichen in der Vitrine sichtbar.
+- Challenges 6269 px bei 390 px (vorher 6650 px).
+- index.html 187,6 KB gzip, late.js 14,3 KB gzip.
+- Lighthouse mobil, 7 Läufe abwechselnd, Median:
+
+  | | Score | LCP | TBT |
+  |---|---|---|---|
+  | Grundlinie | 73 | 4501 ms | 441 ms |
+  | V3 | 71 | 4577 ms | 497 ms |
+
+## 42. Verständliche Währungen (Coins, Punkte, Starter)
+
+- Kronkorken (Guthaben zum Einlösen) heißen jetzt **Coins**, mit neuem Münz-Icon (gold, geriffelter Rand, Stern).
+- Ruhm (Rangpunkte der Wand) heißt jetzt **Punkte**.
+- Die erste Liga „Rookie“ heißt jetzt **Starter**. Gespeicherte Spielstände bleiben gültig, die interne Kennung ist unverändert.
+- Namen echter Gegenstände bleiben, z. B. „Kronkorken-Sniper“ (dort wird mit echten Kronkorken geworfen).
+- Performance: Die Lernseite „So funktioniert's“ liegt jetzt in /late.js und lädt erst beim Öffnen. index.html sinkt von 187,6 auf 184,2 KB gzip.
+
+**Gemessen**
+- selfTest 146/146; flow, biz, early, mix, latechk, Filter-Test, Lernseiten-Test und Quiz-Test ohne Fehler; undef nur die bekannte Liste.
+- axe 0 Verstöße (qa/a11y, ax2 bis ax6).
+
+## 43. Feinschliff: Animation, UI, Leerlauf-Performance
+
+- Nav-Mitte „Wand“: statt der Münze mit Coins-Stand jetzt ein goldenes Wappen mit Stern. Das Abzeichen zeigt deine Punkte. Steigen die Punkte, hüpft das Wappen, das Abzeichen pulsiert und „+N“ mit Flamme fliegt hoch. Coins zeigen beim Einkauf weiter „+N“ mit Münze.
+- Prämien, die noch nicht erreichbar sind, zeigen den Abstand: „300 · noch 13“.
+- Spotlight: „bereit“ bzw. „Revanche“ ist jetzt ein Etikett und bricht nicht mehr allein in eine Zeile.
+- Leerlauf-Performance: drei Endlos-Pulse liefen über `box-shadow` und zwangen den Browser zu 60 Stil-Neuberechnungen pro Sekunde. Sie laufen jetzt über `transform` und `opacity`. Die schwebende Krone auf dem Podium lief über zwei Animationen auf demselben Element; sie schwebt jetzt über das innere SVG.
+
+**Gemessen (Chromium, 390 px, 3 s Ruhezustand nach dem Laden)**
+
+| Seite | Stil-Neuberechnungen vorher | nachher | Rechenzeit vorher | nachher |
+|---|---|---|---|---|
+| Wand | 180 | 0 | 0,535 s | 0,007 s |
+| Challenges | 180 | 0 | 0,549 s | 0,102 s |
+| Ich | 180 | 0 | 0,681 s | 0,088 s |
+
+- selfTest 146/146; err, flow, biz, early, mix, latechk, Filter-Test, v2s und v4t ohne Fehler; undef nur die bekannte Liste; axe 0 Verstöße (qa/a11y, ax2 bis ax6).
+- index.html 526,9 KB, 184,6 KB gzip.
+- Lighthouse mobil, 7 Läufe abwechselnd, Median: Grundlinie Score 74, LCP 4502 ms, TBT 402 ms; aktuell Score 71, LCP 4502 ms, TBT 506 ms. Der Leerlauf-Gewinn zeigt sich hier nicht, weil Lighthouse nur die Startseite lädt.
+
+## 44. Fair-Deal: Nur wer verliert, zahlt · Challenge-Topf · Filmen nur durch Personal
+
+**Prämien knapper**
+- Coins: 5 statt 10 pro Euro.
+- Prämien: Gratis-Snack 250 statt 150, Gratis-Drink 400 statt 300, Mystery-Tüte 1000 statt 600, 5 € auf den Mix 1200 statt 1000.
+- Zusammen mit der Stempelkarte gehen damit rund 10 % des Ladenpreises zurück (vorher gut 20 %).
+- Bereits gebuchte Coins bleiben.
+
+**Challenges: Nur wer verliert, zahlt**
+- Jede Challenge hat einen Einsatz (Demo-Werte 1,50 € bis 10 €, der Laden legt sie fest).
+- Gewonnen: Der Einsatz ist geschenkt. Dazu gibt es einen 3-€-Gutschein (Code im Wallet unter „Deine Codes“) oder 1 Stempel. Abzeichen wie Fischkopf-Helm, Flammen-Rahmen und Goldene Karte bleiben.
+- Nicht geschafft: Der Einsatz wird kassiert, +20 Punkte gibt es trotzdem.
+- Die alten Preise (Gutscheine von 10 € bis 100 €, Sour-Box, Mystery-Tüte, 30 Coins) sind entfernt.
+- Kundensicht:
+  - Banner „Fair-Deal · Nur wer verliert, zahlt.“ auf der Challenges-Seite.
+  - Einsatz auf jeder Karte und im Spotlight.
+  - Abschnitt „Fair-Deal“ in der Detailansicht und in der Erklärseite.
+
+**Challenge-Topf (Budget-Limit)**
+- Monatsbudget: Standard 150 €, unter Einstellungen → Club änderbar (0–5.000 €).
+- Kosten je Sieg: Einsatz plus 3 € (Gutschein) bzw. plus 0,50 € (Stempel, Annahme: 1/6 Gratis-Snack). Einsätze aus Niederlagen werden als Einnahmen gezeigt.
+- Kundschaft sieht „Noch ca. N Freikämpfe im Challenge-Topf“ mit Balken.
+- Reicht der Topf nicht für einen Gutschein, wird der Sieg zum Stempel.
+- Ist der Topf leer, nimmt die App keine neuen Anfragen an („Ab dem 1. füllt sich der Topf neu“).
+- Theke: Topf-Karte mit Restbudget, Kosten, Einnahmen und Bilanz. Ergebnis-Knöpfe: „Gewonnen · 3-€-Gutschein“, „Gewonnen · +1 Stempel“, „Verloren · X € kassieren“.
+
+**Filmen nur durch Personal**
+- Nach der Anfrage fragt die App: „Darf das Personal dich filmen?“
+  - Nur mit dem Laden-Handy, nie von anderen Gästen.
+  - Freiwillig.
+  - Unter 16 nur mit Einverständnis der Eltern.
+  - Widerruf an der Theke jederzeit.
+- Die Theke zeigt „Filmen erlaubt – nur Laden-Handy“ oder „Nicht filmen“. Nur mit Einwilligung gibt es das Häkchen „Wurde vom Personal gefilmt“, das +25 Punkte bringt.
+
+**Fehler behoben**
+- Ein zweiter Bestätigungsdialog direkt nach dem ersten wurde sofort wieder geschlossen. Das betraf auch den Sicherheits-Check (Alter und Allergien) vor Ess-Challenges. Die Antwort kommt jetzt erst nach dem Schließen.
+- „Krieger-Akademie“ ging beim Neuladen verloren, weil die Normalisierung das Feld nicht übernahm.
+- In der Detailansicht stand „0,01 € Einkaufswert:“ statt „Einkaufswert:“.
+- Gewonnene Gutscheine haben keinen „Zurückgeben“-Knopf mehr.
+
+**Gemessen**
+- selfTest 152/152. Neu: Gutschein, Stempel, Einsatz, Filmen nur mit Einwilligung, leerer Topf blockt Anfragen, knapper Topf macht aus dem Gutschein einen Stempel.
+- err, flow, biz, early, mix, latechk, Filter-Test, v2s, v4t und der Ablauf-Test deal2 ohne Fehler; undef nur die bekannte Liste.
+- deal2: Anfrage mit Film-Einwilligung, an der Theke „Gewonnen · 3-€-Gutschein“ mit Häkchen „gefilmt“. Ergebnis: Code „3-€-Gutschein · Kronkorken-Sniper“, +25 Punkte, Topf 150,00 € → 145,50 €.
+- axe 0 Verstöße: qa/a11y, ax2 bis ax6 und das neue ax7 (Banner, Detailansicht, Film-Dialog, Theke mit Anfrage; 390 und 1440 px). Ein Kontrastfehler im Topf-Betrag wurde dabei behoben.
+- index.html 532,1 KB, 186,7 KB gzip.
+- Lighthouse mobil, 7 Läufe abwechselnd, Median:
+
+  | | Score | LCP | TBT |
+  |---|---|---|---|
+  | Grundlinie | 74 | 4502 ms | 417 ms |
+  | Aktuell | 71 | 4576 ms | 498 ms |
+
+## §45 Kunden-Dashboard: Prämien-Flug, Vitrine, Glow-Meldungen, Glocke
+
+- **Prämie bei 6 Stempeln:** Feier mit „Jetzt einlösen“ oder „Code später eingeben“. „Später“ lässt den Gutschein im Bogen mit Glow zur Warte-Stelle unter der Stempelkarte fliegen (`#rwWait`). Dort stehen „Jetzt einlösen“ und „Code zeigen“ (großer QR + Code).
+- **Vitrine:** Zuerst 6 Abzeichen (verdiente vorn), „Alle ansehen“ klappt den Rest auf. Ein Tipp auf ein gesperrtes Abzeichen sagt, was dafür nötig ist (mit Fortschritt und Sprung zur Challenge/zum Quiz).
+- **Glow-Meldungen:** Belohnung, Punkte und Aufstieg zeigen eine große Karte oben am Bildschirm mit Verlaufsrand, pulsierendem Schein, Icon-Pop und Glanz. „Aufgestiegen“ zeigt groß den Platz (#1 … #n), Platz 1–3 in Gold mit Dreh. Schlichte Hinweise bleiben klein. Bei reduzierter Bewegung gibt es keine Animation.
+- **Glocke oben neben dem Profil:** Postfach mit Willkommens-Karte für alle (die 3 Schritte, „So funktioniert’s“, „Zur Wand“). Jede Glow-Meldung landet dort zum Nachlesen. Zähler und Klingel-Animation zeigen neue Meldungen. Demo · auf diesem Gerät.
+- **Gemessen:** selfTest 152/152; Flows err/flow/biz/early/mix/latechk/chf/v2s/v4t/deal2/rw ohne Fehler; axe 0 Verstöße (ax2–ax8, Postfach 390/1440); kein horizontaler Überlauf im Kopf bei 360/390/1440 px.
+
+### §45b Konto: Benachrichtigungen, FAQ & Support, Kontakt
+
+- **Ich-Seite:** Karte „Benachrichtigungen“ (letzte 3 Meldungen, Zähler „N neu“, „Alle ansehen“ öffnet das Postfach) und Karte „Hilfe & Support – Fragen? Wir helfen dir.“ mit 3 Schnellfragen, „FAQ öffnen“ und „Uns kontaktieren“.
+- **FAQ (lädt mit /late.js):** 34 Fragen in 8 Kategorien (Start & Konto, Stempel & Snack, Coins & Prämien, Punkte & Wand, Challenges, Laden & Einkauf, Jugendschutz, Daten & Demo). Suche, Kategorie-Chips und Sprung zu einer Frage. Werte (Stempel-Schwelle, Prämien, Coins/€, Punkte, Einsatz-Spanne) kommen live aus den Einstellungen und Konstanten. Öffnungszeiten werden als vorläufig gekennzeichnet.
+- **Uns kontaktieren:** Dialog mit E-Mail (Betreff und Club-Nummer vorausgefüllt), „E-Mail-Adresse kopieren“, „Direkt im Laden“ und „Zur FAQ“. Die Adresse steht in der Theke unter Einstellungen → „Support-E-Mail“ (mit Prüfung). Voreingestellt ist eine `.example`-Demo-Adresse, die als Demo gekennzeichnet ist – es wird keine echte Adresse erfunden.
+- **Gemessen:** selfTest 152/152; Flows ohne Fehler; axe 0 Verstöße (ax2–ax8, Postfach, Ich-Karten, FAQ, Kontakt bei 390/1440 px); Suche „vape“ findet genau 1 Frage; Einstellungen lehnen „kaputt“ ab und speichern eine gültige Adresse. Lighthouse (Median aus 7): Grundlinie 73 / LCP 4502 ms / TBT 443 ms – aktuell 73 / 4727 ms / 420 ms. index.html 554,7 KB (193,4 KB gzip).
+
+## §46 Schrift & Club-Tür-Feinschliff
+
+- **Neue Textschrift:** Bricolage Grotesque (OFL) ersetzt Inter. Sie hat mehr Charakter und passt zur Anton-Headline.
+  - Aus der variablen Fassung auf Text-Optik (opsz 16) und Breite 100 festgelegt. Gewicht bleibt variabel (400–800).
+  - Auf dieselben 182 Zeichen wie vorher reduziert. Datei `fonts/bricolage-sub.woff2`, 30,6 KB (Inter: 23,2 KB).
+- **Typografie:**
+  - Überschriften mit `text-wrap: balance`, Absätze mit `pretty`.
+  - Feinere Laufweite: Text −0,006 em, Anton +0,012 em, Kicker 0,14 em.
+  - Kerning an.
+  - In der schmalen Bestenliste (≤ 380 px) etwas enger gesetzt, damit Namen wie „Brause Bande“ ganz zu sehen sind.
+- **Tür ohne Springen:**
+  - Lighthouse fand CLS 0,079. Ursache: Die Überschrift brach mit der Ersatzschrift anders um.
+  - Jetzt erscheint der Tür-Inhalt erst, wenn beide Schriften dekodiert sind (höchstens 1,2 s). Ergebnis: CLS 0.
+  - Schriften laufen jetzt mit `font-display: block`.
+- **FAQ und Erklärseite je nach Modus:**
+  - Im echten Modus steht dort: Konto echt auf dem Server (EU), Stempel, Coins und Punkte noch auf dem Gerät, „Konto löschen“.
+  - Neue Frage „Passwort vergessen?“.
+  - Die Demo behält ihre Texte.
+- **Logout nach dem Löschen:** Nach dem Löschen wird nur noch lokal abgemeldet. Vorher gab es einen 403, weil das Konto schon weg war.
+- **Gemessen:**
+  - selfTest 152/152.
+  - Flows ohne Fehler.
+  - axe 0 Verstöße (ax2–ax8, Tür, Postfach, FAQ, Kontakt).
+  - Kein horizontaler Überlauf auf allen Seiten bei 360 und 390 px.
+  - Lighthouse, Median aus 7 Läufen (echter Modus = Tür):
+    - Score 68, LCP 5026 ms, TBT 536 ms, CLS 0.
+    - Grundlinie bc36: 73 / 4503 ms / 423 ms / 0.
+    - Stand ef03ba6: 73 / 4727 ms.
+  - index.html 581,5 KB (205,9 KB gzip).
+
+## §47 Scrollen, Typo, Liquid, „So funktioniert’s“
+
+- **Scrollen war verbuggt:**
+  - Produktkarten und Startseiten-Kacheln hatten `content-visibility: auto` mit geschätzter Höhe. Deshalb änderte sich die Seitenlänge mitten im Gleiten: im Sortiment 10-mal, auf der Startseite 4-mal. Der Inhalt sprang.
+  - Entfernt. Jetzt bleibt die Seitenlänge konstant (je 1 Wert).
+  - Hintergrundarbeit (`ric`) wartet, solange gescrollt wird.
+- **Gemessen (Pixel 7, CPU 4× gedrosselt, je 4 Touch-Würfe, echte Touch-Events):**
+
+  | Seite | Lange Tasks beim Scrollen | Frames über 50 ms |
+  |---|---|---|
+  | Startseite | 2 → 0 | 4 → 1 |
+  | Sortiment | 5 → 0 | 7 → 0 |
+  | Andere Seiten | 0 | 0 |
+
+- **Buchstabenabstände:**
+  - Fließtext 0 statt −0,006 em.
+  - Anton-Headlines etwas luftiger: Hero 0,012 em, Seitentitel 0,014 em, `.d` 0,02 em, Tür 0,012 em.
+  - Kleine Texte +0,004 em, fette Buttons −0,004 em.
+  - Kein Überlauf bei 320, 360 und 390 px.
+  - „Wisch mich“ rutschte auf schmalen Handys unter den Untertitel. Jetzt hat es 14 px Abstand.
+- **Liquid-Tropfen:** Beim Antippen von Buttons läuft vom Finger aus ein organisch geformter Lichttropfen aus. Er nutzt nur transform und opacity, hat einen eigenen Clip-Rahmen und ist aus bei „Weniger Bewegung“.
+- **„So funktioniert’s“:**
+  - Zurück bei geöffneter Erklärseite schloss sie und sprang zusätzlich auf eine andere Seite (Ich → Entdecken). Jetzt hat die Erklärseite einen eigenen Verlaufseintrag (`#so-gehts`): Zurück schließt nur sie, Vor öffnet sie wieder.
+  - Der Direktlink `#so-gehts` öffnete nichts, weil der Pager die Adresse vorher umschrieb. Behoben.
+- **Geprüft:**
+  - selfTest 152/152.
+  - Flows ohne Fehler.
+  - axe 0 Verstöße (ax2, ax3, ax5, ax8, Tür).
+  - Echter Konto-Durchlauf gegen Supabase bestanden.
+- **Masterplan** für Beispieldaten, Erfolgsmoment mit Konfetti und Onboarding: `PLAN-ONBOARDING.md`.
+
+## §48 Vorausgefüllte Anmeldung, SMS-Vorschau, Erfolgsmoment, Tour, Club-Karte überall gleich
+- **Vorausgefüllt:** Registrierung bekommt Beispieldaten (Name, `…@example.com`, Testnummer `+49 151 0000 …`, Passwort). Anmeldung bekommt das Konto dieses Geräts, sonst das öffentliche Probe-Mitglied (echt) bzw. das Demo-Konto. Hinweis „Beispieldaten eingetragen“ mit „Felder leeren“. Im echten Modus bleibt die Einwilligung (Alter/Speicherung) ein bewusster Haken.
+- **Probe-Mitglied** `probe@soemmerda-drinks.example`: gemeinsames, öffentliches Test-Konto. Legt sich beim ersten Login selbst an, kann nicht gelöscht werden.
+- **SMS-Schritt = Vorschau:** Supabase-Phone-Auth und Twilio sind nicht eingerichtet, es wird keine SMS verschickt. Der Schritt ist so beschriftet, der Code trägt sich selbst ein. Beim Login erst Passwort prüfen, dann SMS (falsches Passwort → sofort Fehlermeldung).
+- **Erfolgsmoment:** dieselbe Club-Karte wie unter „Ich“ (`cardFront`), Club-Nummer mit Zähl-Animation, Chips „+50 Willkommens-Coins“ und Stempelstand. Die 50 Coins sind echt gebucht (Ledger `k-welcome`, je Konto auf diesem Gerät).
+- **Tour (5 Schritte):** startet automatisch nach Registrierung **und** Login, einmal je Konto und Gerät (`S.tour`), jederzeit überspringbar, unter „Ich“ wieder aufrufbar. Letzter Schritt: FAQ, Support per E-Mail, im Laden. Ab 760 px als zentriertes Panel.
+- **Club-Tür:** Vorschau der Dashboard-Karte, drei Stempel klopfen drauf (3/6), Hauptbutton direkt darunter, Vorteile als 3 kompakte Kacheln.
+- **Registrierung:** Formular steht oben, darüber eine Live-Vorschau der eigenen Karte (Name und Initiale ändern sich beim Tippen). Die 3 Schritte stehen unter dem Formular.
+- **Fehler behoben:** FAQ ließ `#so-gehts` in der Adresse stehen. Deko-Kugel lag über der Überschrift. Ü-Punkte stießen an die Zeile darüber. Kartenrückseite sagte im echten Modus „Demo-Karte · nur lokal“.
+- **Vorschau-Beispiele** unter „Ich“, solange 0 Stempel und keine Einkäufe; ausblendbar.
+
+## §49 Performance: hinter der Club-Tür nichts rendern
+Gefunden per Trace (4× CPU-Drosselung): Die App wurde hinter der geschlossenen Tür komplett gerendert, gemessen und animiert. LCP-Element war ein Wort der verdeckten Startseite.
+- `html.gated #app { content-visibility: hidden }`: kein Layout und Malen der App, solange die Tür zu ist.
+- `Pager.measure()` misst nicht hinter der Tür (erzwang ~116 ms Layout); `gateClose` misst nach.
+- Wisch-Hinweis (Peek) pausiert hinter der Tür (erzwang ~186 ms Layout nach 4,5 s).
+- Startseite und Wand-Knopf werden beim Start hinter der Tür nicht gezeichnet; alle Wege zu `gateClose` rufen vorher `renderAll()`.
+- Tür-Hintergrund: `filter: blur(60px)` auf drei animierten 60-vmax-Kugeln entfernt (Radialverlauf ist schon weich).
+- Messskript (`perf.js`, Median 5 Läufe, Pixel-Viewport, 4× CPU): Blockierzeit 668 → 173 ms, LCP 1372 → 672 ms, längste Aufgabe 397 → 152 ms. `init` 253 → 92 ms.
+- Lighthouse (7 Läufe im Wechsel, Median, Club-Tür-Startseite): Performance 67 → 81, LCP 5103 → 4502 ms, TBT 522 → 235 ms, Speed Index 1872 → 1670 ms, CLS 0 → 0. SEO 63 bleibt absichtlich (`noindex` für die Demo).
+
+## §50 Registrierung bei schlechtem Netz + Erfolgsmoment mit mehr Wow
+- Anlass: Handy-Screenshot „Keine Verbindung“ beim Anlegen. Geprüft: Supabase gesund, CORS ok, CSP erlaubt den Host, kein Konto angelegt → die Anfrage kam nie an (Netz-Aussetzer oder Blocker am Gerät; nicht sicher feststellbar). Nachbau mit exakter CSP lokal: funktioniert.
+- `SB.raw`: 15 s Zeitlimit, bei Netzfehler 2 Wiederholungen (0,7 s / 1,8 s), danach klare Meldung (offline vs. Server nicht erreichbar, mit Tipps: mobile Daten, Werbeblocker / Privates DNS).
+- Wiederholtes Tippen: SMS-Schritt wird übersprungen, wenn dieselbe Nummer vor < 10 min bestätigt wurde; ist das Konto nach einer Wiederholung schon da, wird angemeldet statt Fehler.
+- Test `net.js` (Abbruch per Route): alle Versuche weg → Meldung nach 3 Versuchen (5,0 s); erneut tippen → ohne SMS, 1 Anfrage, ok; nur 1. Versuch weg → automatisch ok mit 2 Versuchen.
+- Erfolgsmoment: drehender Strahlenkranz, 12 Coins fliegen von der Karte in den Chip und zählen auf +50 (nur neu), Karte kippt mit Finger/Maus, Auto-Weiter sichtbar als Balken im Knopf (neu 9 s, Login 5,2 s; Berührung hält an), kompakt bis 640 px Höhe (gemessen: kein Scrollen bei 360×640).
+
+## §51 Ich-Dashboard: Überlauf + Onboarding-Ende zeigt die Hilfe
+- Bug (Screenshot): „Ich“ rechts abgeschnitten. Ursache: `.me-grid` und ihre Spalten nutzten `1fr`/auto ohne `minmax(0, …)` → breitester Inhalt drückt über den Rand (gemessen +1 px bei 412 px, +27 px bei 130 % Schrift, +90 px bei 320 px). Fix: `minmax(0, 1fr)` + `min-width: 0`. Danach 0 px Überlauf auf allen 5 Seiten bei 320/100 %, 360/115 %, 412/100 %, 412/130 %.
+- Onboarding Schritt 5: Weg „Ich → Hilfe & Support“ als Pfad, Knopf „Zeig mir wo“ → springt zu „Ich“, Hilfe-Karte leuchtet, gelbe Sprechblase erklärt, Nav-„Ich“ hüpft; „Alles klar“ oder 12 s schließt. Überspringen zeigt einen Hinweis mit „Zeigen“.
+
+## §52 Kunden-Dashboard + Bestenliste
+- „Ich“: klebende Schnellnavigation (Karte · Wallet · Erfolge · Einkäufe · Hilfe), markiert beim Scrollen den aktuellen Bereich (auch im zweispaltigen Desktop-Layout), passt ohne Querscrollen bei 320/360/390 px.
+- Prämien-Kacheln: „noch X“ steht jetzt am Fortschrittsbalken statt umbrechend im Knopf (Knopf zeigt nur den Preis; Screenreader hört „noch X fehlen“).
+- Bestenliste: Liga als lesbarer Text mit kleinem Wappen unter dem Namen (das Krieger-Wappen allein las sich wie ein rotes X), Punktebalken je Zeile im Verhältnis zu Platz 1, „Hier wärst du“-Zeile (gestrichelt, eigener Platz mit den eigenen Punkten, Knopf „Rein“ → Namensfeld), solange man noch nicht an der Wand steht; danach die eigene Zeile mit Liga + Abstand zum nächsten Platz.
+- Geprüft: axe 0 auf „Ich“ und Wand (390/1440, auch nach dem Einstieg), 0 px Überlauf auf allen Seiten, Selbsttest 152/152, flow/biz/latechk/onb/axonb/axgate/ax2/ax3 grün.
+
+## §53 Start direkt in die App: unterer Teil der Startseite als eigener Task
+- Profil (4× CPU, Demo-Start): `init` 308 ms in einem Task, davon `renderHomeMore` ~62 ms JS plus dessen Layout.
+- `renderHomeMore` läuft jetzt per `setTimeout(0)` direkt nach `init` (unter dem ersten Bildschirm; `#app` ist bis „ready“ unsichtbar → kein Nachrutschen). Direktlinks (#sortiment, #ich, #so-gehts) geprüft: Startseite danach vollständig (10 Abschnitte).
+- `perf.js` (Median 7, 412 px, 4× CPU, gleicher Rechner, vorher per Stash gebaut): Demo-Start längste Aufgabe 298 → 189 ms, Blockierzeit 392 → 376 ms. Club-Tür-Start unverändert (Pfad nicht betroffen).
+
+## §54 Startseite: Mutprobe der Woche
+- Neue Karte direkt unter dem Hero: jede Woche (Mo–So) eine andere der 10 Challenges im Rampenlicht – Emoji im Glühfeld, Stufe/Alter, Name, Kurzbeschreibung, +Punkte bei Sieg, Rekord + Halter, Status (Bereit / Noch gesperrt / Besiegt / Revanche), „Noch X Tage“, Fair-Play-Satz.
+- „Antreten“ springt zu Challenges und öffnet die Challenge (gesperrt: direkt die Erklärung, wie man sie freischaltet). „Alle 10“ → Challenges-Seite.
+- Geprüft: axe 0 auf der Karte (360/390/1440), Seiten ohne Überlauf, Klick öffnet „Sauer-Hölle“ auf #challenges; Selbsttest-Reihenfolge der Startkarten angepasst.
+
+## §55 Pitch-Seite für den Chef (`/pitch`)
+- Eigenständige Seite `pitch.html` (Quelle `dom-drops-src/pitch/pitch.src.html`, Build `node dom-drops-src/pitch/build-pitch.mjs` → übernimmt die Schriften aus `index.html`, kopiert Screens nach `/pitch-img/`).
+- Inhalt: Hero + Live-Demo-Link (`/?demo`), Probleme, 6 Funktionen, Screenshot-Karussell, 6 Gründe, Rechner mit Reglern (ausdrücklich Rechenbeispiel, keine Prognose; Hosting/Personal nicht eingerechnet), „Ehrlich gesagt“ (läuft schon / fehlt vor Start), 4-Wochen-Testlauf, Spickzettel mit Einwänden.
+- Keine Vapes, keine erfundenen Adressen/Öffnungszeiten; Fußzeile „Demo-Prototyp · Beispieldaten · kein offizieller Auftritt“.
+- Geprüft (CSP-Server): 390 / 1440 px ohne Überlauf, Schriften geladen, keine Konsolen-/CSP-Fehler, axe 0 Verstöße, Rechner 300 Mitglieder → 825 €/Monat.
+
+## §56 Pitch entfernt · Onboarding 2.0
+- §55 zurückgenommen: `pitch.html`, `pitch-img/`, `dom-drops-src/pitch/` gelöscht (Wunsch des Nutzers).
+- Tour: Fortschritt in 5 Segmenten, große Schrittnummer im Hintergrund, Farbschein pro Schritt, persönlicher Gruß („Hey Name!“ / „Name, du bist startklar!“), Weiter-Knopf mit Pfeil, leichtes Haptik-Feedback.
+- Coins-Schritt: Dose antippbar (Wackeln + Münzregen). Wand-Schritt: eigener Buchstabe klettert, Chip „Mutprobe der Woche“ (aus `wkWeekCh`). Schluss: Startpaket (Coins · Karte aktiv · Liga Starter) springt herein, darunter Weg zu Hilfe & Support.
+- Geprüft: 360×640, 390×844, 1440×900 – kein Scrollen/Überlauf, axe 0 in allen 5 Schritten, keine Konsolenfehler; onb demo/real, selfTest 152/152, flow, latechk, axonb ok.
+
+## §57 Wand 2.0 – interaktiv
+- Jede Zeile und jedes Podest ist antippbar → Krieger-Profil (Sheet `#dlgWkp`): Platz, Liga, Punkte, Rekorde, „Du gegen X“-Balken mit Abstand + Schätzung, Platz-Verlauf der letzten 7 Tage (aus demselben `wkBoard`-Modell berechnet), Lieblings-Challenge (öffnet die Challenge). Nicht beigetreten → „An die Wand“.
+- „Was wäre wenn?“ in der eigenen Karte: Einkauf/Sieg/Rekord/Einladung dazurechnen → neuer Platz, wen man überholt, was danach fehlt. Klar als Vorschau markiert, ändert nichts.
+- Wow: Platz zählt beim ersten Besuch pro Sitzung hoch, Podest-Avatare fallen ein, Lichtstrahlen + Glanz auf Platz 1, Tab-Wechsel mit Einblendung. Alles mit „Weniger Bewegung“ aus.
+- Geprüft: 360×640, 390×844, 1440×900 ohne Überlauf, axe 0 (Seite vor/nach Beitritt, beide Profile), keine Konsolenfehler; selfTest 152/152, joined, latechk, hwk, jump ok.
