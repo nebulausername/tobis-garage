@@ -125,27 +125,34 @@ function celeTilt(c) {
 
 /* ---------- Onboarding: 5 Schritte, jederzeit überspringbar ---------- */
 const TOUR = [
-  ['card', 'Deine Club-Karte', 'Das ist deine Karte. Zeig sie an der Theke – dann gibt’s Stempel und Coins.', 'Tipp auf die Karte'],
-  ['stamp', '6 Stempel = Gratis-Snack', 'Ab Mindesteinkauf gibt’s 1 Stempel. Volle Karte? Snack aufs Haus.', 'Tipp die Felder'],
-  ['coin', 'Coins & Prämien', 'Jeder Einkauf bringt Coins. Tausch sie unter „Ich“ gegen Prämien.', 'Schau zu'],
-  ['wall', 'Wand & Challenges', 'Sammle Punkte, steig in den Ligen auf und hol dir deinen Platz an der Wand.', 'Schau zu'],
-  ['done', 'Du bist startklar!', 'Fragen oder ein Anliegen? Du findest alles jederzeit unter „Ich“ → Hilfe & Support: FAQ, Support per E-Mail oder direkt im Laden.', '']
+  ['card', 'Deine Club-Karte', 'Zeig sie an der Theke – dann gibt’s Stempel und Coins. Hinten ist dein Club-Code.', 'Tipp auf die Karte'],
+  ['stamp', '6 Stempel = Gratis-Snack', 'Ab Mindesteinkauf gibt’s 1 Stempel. Volle Karte? Snack aufs Haus.', 'Füll die Karte voll'],
+  ['coin', 'Coins & Prämien', 'Jeder Einkauf bringt Coins. Tausch sie unter „Ich“ gegen Prämien.', 'Tipp auf die Dose'],
+  ['wall', 'Wand & Mutproben', 'Nimm Mutproben an, sammle Punkte, steig in den Ligen auf – und hol dir deinen Platz an der Wand.', 'Dein Weg nach oben'],
+  ['done', 'Du bist startklar!', 'Fragen oder ein Anliegen? Alles findest du jederzeit unter „Ich“ → Hilfe & Support.', '']
 ];
+const TOUR_C = ['var(--pink)', 'var(--yellow)', 'var(--yellow)', 'var(--cherry)', 'var(--mint)'];
 let tourI = 0;
 function tourArt(k) {
   const m = me(), no = (m && m.no) || '0000 0000';
   if (k === 'card') return m ? `<button type="button" class="tv-card" data-tv-flip aria-label="Karte umdrehen – hinten ist dein Club-Code"><span class="mcard mc-pv"><span class="face front">${cardFront(m)}</span><span class="face back">${cardBack(m)}</span></span></button>` : '';
   if (k === 'stamp') return `<div class="tv-st" role="group" aria-label="Stempelkarte zum Ausprobieren">${Array.from({ length: 6 }, (_, i) => `<button type="button" data-tv-st="${i}" aria-label="Stempel ${i + 1}" aria-pressed="false"><span>${IC_STAMP}</span></button>`).join('')}<div class="tv-snack" aria-hidden="true">🍿</div></div>`;
-  if (k === 'coin') return `<div class="tv-coin" aria-hidden="true">${Array.from({ length: 7 }, (_, i) => `<i style="--i:${i};--x:${(i * 37) % 100 - 50}px"></i>`).join('')}<div class="tv-can"><b id="tvCnt">0</b><small>Coins</small></div></div>`;
-  if (k === 'wall') return `<div class="tv-wall" aria-hidden="true">${['Starter', 'Bronze', 'Silber', 'Gold', 'Legende'].map((l, i) => `<span style="--i:${i}">${l}</span>`).join('')}<i class="tv-me"></i></div>`;
-  return `<p class="tv-path" aria-hidden="true"><span>${ICON.user}Ich</span><em>${ICON.chevR}</em><span class="on">${ICON.help}Hilfe &amp; Support</span></p><div class="tv-end"><button type="button" class="tv-t" data-tv-go="faq"><i>${ICON.help || ''}</i><b>FAQ lesen</b><small>Alle Antworten</small></button><button type="button" class="tv-t" data-tv-go="mail"><i>${ICON.mail || ''}</i><b>Support</b><small>Per E-Mail</small></button><button type="button" class="tv-t" data-tv-go="loc"><i>${ICON.store || ''}</i><b>Im Laden</b><small>Frag uns direkt</small></button></div>`;
+  if (k === 'coin') return `<div class="tv-coin">${Array.from({ length: 7 }, (_, i) => `<i aria-hidden="true" style="--i:${i};--x:${(i * 37) % 100 - 50}px"></i>`).join('')}<button type="button" class="tv-can" data-tv-can aria-label="Coin-Dose schütteln"><b id="tvCnt">0</b><small>Coins</small></button></div>`;
+  if (k === 'wall') { const w = typeof wkWeekCh === 'function' ? wkWeekCh().c : null;
+    return `<div class="tv-wall2" aria-hidden="true"><div class="tv-wall">${['Starter', 'Bronze', 'Silber', 'Gold', 'Legende'].map((l, i) => `<span style="--i:${i}">${l}</span>`).join('')}<i class="tv-me">${esc((meName() || 'D')[0].toUpperCase())}</i></div>${w ? `<span class="tv-wk"><i>${w.e}</i><span><small>Mutprobe der Woche</small><b>${esc(w.n)}</b></span></span>` : ''}</div>`; }
+  const bal = kkBal();
+  return `<div class="tv-loot" role="list" aria-label="Dein Startpaket"><span role="listitem" style="--i:0"><i class="cc-coin" aria-hidden="true"></i><b>${bal || 50}</b><small>Coins</small></span><span role="listitem" style="--i:1"><i aria-hidden="true">${ICON.check}</i><b>Aktiv</b><small>Club-Karte</small></span><span role="listitem" style="--i:2"><i aria-hidden="true">${ICON.shield}</i><b>Starter</b><small>Deine Liga</small></span></div><p class="tv-path" aria-hidden="true"><span>${ICON.user}Ich</span><em>${ICON.chevR}</em><span class="on">${ICON.help}Hilfe &amp; Support</span></p><div class="tv-end"><button type="button" class="tv-t" data-tv-go="faq"><i>${ICON.help || ''}</i><b>FAQ lesen</b><small>Alle Antworten</small></button><button type="button" class="tv-t" data-tv-go="mail"><i>${ICON.mail || ''}</i><b>Support</b><small>Per E-Mail</small></button><button type="button" class="tv-t" data-tv-go="loc"><i>${ICON.store || ''}</i><b>Im Laden</b><small>Frag uns direkt</small></button></div>`;
 }
 function tourRender(dir) {
-  const d = $('#dlgTour'), s = TOUR[tourI], last = tourI === TOUR.length - 1;
-  $('.tour-bar i', d).style.transform = `scaleX(${((tourI + 1) / TOUR.length).toFixed(3)})`;
+  const d = $('#dlgTour'), s = TOUR[tourI], last = tourI === TOUR.length - 1, nm = esc(meName() || '');
+  $$('.tour-bar i', d).forEach((x, i) => { x.classList.toggle('on', i < tourI); x.classList.toggle('cur', i === tourI); });
   $('.tour-n', d).textContent = `Schritt ${tourI + 1} von ${TOUR.length}`;
+  d.style.setProperty('--ta', TOUR_C[tourI]); d.dataset.step = s[0];
+  const big = $('.tour-big', d); if (big) { big.textContent = '0' + (tourI + 1); big.classList.remove('in'); void big.offsetWidth; big.classList.add('in'); }
+  const h = tourI === 0 && nm ? `Hey ${nm}! <span>Deine Club-Karte</span>` : last && nm ? `${nm}, du bist <span>startklar!</span>` : s[1];
   const b = $('.tour-body', d);
-  b.innerHTML = `<div class="tour-st ${dir > 0 ? 'fw' : dir < 0 ? 'bw' : ''}"><div class="tour-art t-${s[0]}">${tourArt(s[0])}</div>${s[3] ? `<span class="tour-hint">${s[3]}</span>` : ''}<h2 class="tour-h" id="tourH">${s[1]}</h2><p class="tour-p">${s[2]}</p></div>`;
+  b.innerHTML = `<div class="tour-st ${dir > 0 ? 'fw' : dir < 0 ? 'bw' : ''}"><div class="tour-art t-${s[0]}">${tourArt(s[0])}</div>${s[3] ? `<span class="tour-hint">${s[3]}</span>` : ''}<h2 class="tour-h" id="tourH">${h}</h2><p class="tour-p">${s[2]}</p></div>`;
+  if (dir) buzz(6);
   $('[data-tour-prev]', d).hidden = tourI === 0;
   $('[data-tour-next] span', d).textContent = last ? 'Zeig mir wo' : 'Weiter';
   $('[data-tour-skip]', d).hidden = last;
@@ -154,14 +161,20 @@ function tourRender(dir) {
   if (last && !RM()) { const cv = $('#tourFx'); if (cv) setTimeout(() => confetti(cv), 250); }
 }
 function tvStamp(btn, on) { btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', on ? 'true' : 'false'); const all = $$('[data-tv-st]'); if (all.every((x) => x.classList.contains('on'))) { btn.closest('.tv-st').classList.add('full'); buzz(14); } }
+function tvBurst(cn) {
+  const a = cn.getBoundingClientRect(), x0 = a.left + a.width / 2, y0 = a.top + 10, box = document.createElement('div'); box.className = 'cc-burst'; box.setAttribute('aria-hidden', 'true');
+  box.innerHTML = Array.from({ length: 10 }, (_, i) => { const ang = Math.PI + (i / 9) * Math.PI, r = 60 + (i % 3) * 30; return `<i style="left:${x0}px;top:${y0}px;--sx:${Math.round(Math.cos(ang) * r)}px;--sy:${Math.round(Math.sin(ang) * r * 1.3)}px;--dx:0px;--dy:0px;--d:${i * 35}ms"></i>`; }).join('');
+  (cn.closest('dialog') || document.body).appendChild(box); setTimeout(() => box.remove(), 1800);
+}
 function tourOpen() { lateCss(); lateLoad().then(tourOpen0); }
 function tourOpen0() {
   let d = $('#dlgTour');
   if (!d) {
     document.body.insertAdjacentHTML('beforeend', `<dialog class="tour" id="dlgTour" aria-labelledby="tourH"><canvas id="tourFx" aria-hidden="true"></canvas>
-      <div class="tour-top"><div class="tour-bar" aria-hidden="true"><i></i></div><span class="tour-n" aria-live="polite"></span><button type="button" class="tour-skip" data-tour-skip>Überspringen</button></div>
+      <span class="tour-big" aria-hidden="true"></span><div class="tour-glow" aria-hidden="true"></div>
+      <div class="tour-top"><div class="tour-bar" aria-hidden="true">${TOUR.map(() => '<i></i>').join('')}</div><span class="tour-n" aria-live="polite"></span><button type="button" class="tour-skip" data-tour-skip>Überspringen</button></div>
       <div class="tour-body"></div>
-      <div class="tour-nav"><button type="button" class="btn btn-g" data-tour-prev>Zurück</button><button type="button" class="btn btn-p" data-tour-next><span>Weiter</span></button></div></dialog>`);
+      <div class="tour-nav"><button type="button" class="btn btn-g" data-tour-prev>Zurück</button><button type="button" class="btn btn-p" data-tour-next><span>Weiter</span>${ICON.arrow}</button></div></dialog>`);
     d = $('#dlgTour');
     d.addEventListener('close', () => { S.tour = 1; save(); });
     d.addEventListener('click', (e) => {
@@ -171,6 +184,7 @@ function tourOpen0() {
       if (t.closest('[data-tour-prev]')) { if (tourI > 0) { tourI--; tourRender(-1); } return; }
       const f = t.closest('[data-tv-flip]'); if (f) { f.classList.toggle('flip'); return; }
       const st = t.closest('[data-tv-st]'); if (st) { tvStamp(st, !st.classList.contains('on')); return; }
+      const cn = t.closest('[data-tv-can]'); if (cn) { cn.classList.remove('shk'); void cn.offsetWidth; cn.classList.add('shk'); buzz([6, 40, 6]); if (!RM()) tvBurst(cn); return; }
       const g = t.closest('[data-tv-go]'); if (g) { const k = g.dataset.tvGo; closeDlg(d); setTimeout(() => { if (k === 'faq') openFaq(''); else if (k === 'mail') openContact(); else { renderLoc(); openDlg($('#dlgLoc')); } }, RM() ? 0 : 260); }
     });
     d.addEventListener('keydown', (e) => { if (e.target.closest('input')) return; if (e.key === 'ArrowRight') { e.preventDefault(); $('[data-tour-next]', d).click(); } else if (e.key === 'ArrowLeft' && tourI > 0) { e.preventDefault(); tourI--; tourRender(-1); } });

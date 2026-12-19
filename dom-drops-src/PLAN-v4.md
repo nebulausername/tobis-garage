@@ -1454,3 +1454,9 @@ Gefunden per Trace (4× CPU-Drosselung): Die App wurde hinter der geschlossenen 
 - Inhalt: Hero + Live-Demo-Link (`/?demo`), Probleme, 6 Funktionen, Screenshot-Karussell, 6 Gründe, Rechner mit Reglern (ausdrücklich Rechenbeispiel, keine Prognose; Hosting/Personal nicht eingerechnet), „Ehrlich gesagt“ (läuft schon / fehlt vor Start), 4-Wochen-Testlauf, Spickzettel mit Einwänden.
 - Keine Vapes, keine erfundenen Adressen/Öffnungszeiten; Fußzeile „Demo-Prototyp · Beispieldaten · kein offizieller Auftritt“.
 - Geprüft (CSP-Server): 390 / 1440 px ohne Überlauf, Schriften geladen, keine Konsolen-/CSP-Fehler, axe 0 Verstöße, Rechner 300 Mitglieder → 825 €/Monat.
+
+## §56 Pitch entfernt · Onboarding 2.0
+- §55 zurückgenommen: `pitch.html`, `pitch-img/`, `dom-drops-src/pitch/` gelöscht (Wunsch des Nutzers).
+- Tour: Fortschritt in 5 Segmenten, große Schrittnummer im Hintergrund, Farbschein pro Schritt, persönlicher Gruß („Hey Name!“ / „Name, du bist startklar!“), Weiter-Knopf mit Pfeil, leichtes Haptik-Feedback.
+- Coins-Schritt: Dose antippbar (Wackeln + Münzregen). Wand-Schritt: eigener Buchstabe klettert, Chip „Mutprobe der Woche“ (aus `wkWeekCh`). Schluss: Startpaket (Coins · Karte aktiv · Liga Starter) springt herein, darunter Weg zu Hilfe & Support.
+- Geprüft: 360×640, 390×844, 1440×900 – kein Scrollen/Überlauf, axe 0 in allen 5 Schritten, keine Konsolenfehler; onb demo/real, selfTest 152/152, flow, latechk, axonb ok.
