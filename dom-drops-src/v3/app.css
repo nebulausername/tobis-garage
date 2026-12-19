@@ -2939,6 +2939,11 @@ html:is(.rm, .q-rm) .rt *, html:is(.rm, .q-rm) .rt-rev { animation: none !import
 html:is(.rm, .q-rm) .rt-rev { stroke-dashoffset: 0; }
 @media (prefers-reduced-motion: reduce) { .rt * { animation: none !important; transition: none !important; } .rt-rev { stroke-dashoffset: 0; } }
 .rt-pin { transform-box: fill-box; transform-origin: 50% 100%; }
+.rt-shop { opacity: 0; transition: opacity .5s var(--ease); }
+.rt.arr .rt-shop { opacity: 1; animation: rtShop 2.4s var(--ease) .4s infinite; }
+@keyframes rtShop { 0%, 100% { stroke-opacity: 1; } 50% { stroke-opacity: .35; } }
+html:is(.rm, .q-rm) .rt-shop { opacity: 1; animation: none; }
+@media (prefers-reduced-motion: reduce) { .rt-shop { opacity: 1; } }
 .rt-lbl { transform-box: fill-box; transform-origin: 100% 100%; }
 .rt.arr .rt-lbl { animation: rtLbl .6s var(--spring) both; }
 @keyframes rtLbl { 0% { scale: .7; } 60% { scale: 1.08; } 100% { scale: 1; } }
