@@ -235,6 +235,11 @@ html:is(.rm, .q-rm) .hs-ring .on { animation: none; }
 .tb .dot { position: absolute; top: 9px; right: 9px; width: 9px; height: 9px; border-radius: 50%; background: var(--cherry); box-shadow: 0 0 0 2px var(--white); }
 .cats { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 10px calc(-1 * var(--pad)) 0; padding: 2px var(--pad) 4px; scroll-padding-inline: var(--pad); touch-action: pan-x; overscroll-behavior-x: contain; }
 .cats::-webkit-scrollbar { display: none; }
+/* Verlauf am Rand, solange es seitlich weitergeht */
+.cats { --fl: 0px; --fr: 0px; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--fl), #000 calc(100% - var(--fr)), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 var(--fl), #000 calc(100% - var(--fr)), transparent 100%); }
+.cats.more-l { --fl: 28px; } .cats.more-r { --fr: 44px; }
+.cat-n { min-width: 22px; height: 20px; padding: 0 6px; margin-left: -1px; border-radius: 10px; display: inline-grid; place-items: center; font-size: .7rem; font-weight: 800; background: var(--cream-2, rgba(34, 14, 24, .07)); color: var(--muted); font-variant-numeric: tabular-nums; }
+.cat[aria-pressed="true"] .cat-n { background: rgba(255, 248, 236, .16); color: var(--cream); }
 .cat { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 14px 0 6px; border-radius: var(--r-pill); background: var(--white); border: 1.5px solid var(--line-2); font-weight: 800; font-size: .88rem; transition: background-color var(--d-btn) var(--ease), color var(--d-btn) var(--ease), transform var(--d-btn) var(--ease), border-color var(--d-btn) var(--ease); }
 .cat i { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--c, var(--cream-2)); }
 .cat i svg { width: 22px; height: 22px; }
@@ -1241,6 +1246,15 @@ html:is(.rm, .q-rm) .tk-holo, html:is(.rm, .q-rm) .tk-prog::before { transition:
 .hm-cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
 .hm-cats .s-cat { animation: none; min-height: 92px; }
 .hm-cats .s-cat small { color: rgba(34, 14, 24, .72); }
+/* Stöbern 2.0: großer Sticker, Zahl als Pille, letzte Kachel „Alle ansehen“ */
+.hm-cats .s-cat { position: relative; overflow: hidden; }
+.hm-cats .s-cat i svg { width: 38px; height: 38px; filter: drop-shadow(0 2px 0 rgba(34, 14, 24, .08)); }
+.hm-cats .s-cat::after { content: ''; position: absolute; right: -18px; bottom: -18px; width: 64px; height: 64px; border-radius: 50%; background: rgba(255, 255, 255, .35); pointer-events: none; }
+.s-n { position: absolute; top: 10px; right: 10px; min-width: 26px; height: 22px; padding: 0 7px; border-radius: 11px; display: grid; place-items: center; font-style: normal; font-size: .74rem; font-weight: 800; background: rgba(255, 255, 255, .78); color: var(--ink); box-shadow: inset 0 0 0 1.5px rgba(34, 14, 24, .1); font-variant-numeric: tabular-nums; }
+.s-all { border: 1.5px dashed rgba(34, 14, 24, .22) !important; }
+.s-ar { position: absolute; top: 10px; right: 10px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--cream); }
+.s-ar svg { width: 15px; height: 15px; transition: translate var(--d-btn) var(--ease); }
+@media (hover: hover) { .s-all:hover .s-ar svg { translate: 2px 0; } }
 .hm-again { gap: 8px; } .hm-again .btn { justify-self: start; margin-top: 4px; }
 .hm-arts { display: flex; gap: 8px; } .hm-arts > span { width: 56px; height: 56px; border-radius: var(--r-int); display: grid; place-items: center; } .hm-arts svg { width: 76%; height: 76%; }
 .hm-art { position: relative; }
@@ -2809,3 +2823,40 @@ html.rm :is(.faq-tp, .faq-q[open] .faq-a, .faq-q.hl) { animation: none; }
 .wk-fx { display: inline-flex; align-items: center; gap: 4px; flex: none; min-height: 40px; padding: 0 10px; border-radius: var(--r-pill); background: var(--yellow); color: var(--ink); font-size: .74rem; font-weight: 800; }
 .wk-fx svg { width: 13px; height: 13px; }
 @media (prefers-reduced-motion: reduce) { .wk-chpb i { transition: none; } }
+
+/* ==========================================================================
+   Verfügbarkeit & Wow-Bewegung (Entdecken + Sortiment)
+   Grün = im Laden da (Live-Punkt mit Puls), Gelb = knapp, Grau = gerade weg.
+   Puls und Glanz nur über transform/opacity; „Weniger Bewegung“: alles statisch.
+   ========================================================================== */
+.pc-av, .s-av { display: inline-flex; align-items: center; gap: 6px; font-size: .72rem; font-weight: 800; letter-spacing: .01em; }
+.pc-av { margin-bottom: 2px; color: var(--mint-d); }
+.pc-av i, .s-av i { position: relative; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #22B566; box-shadow: 0 0 0 2px rgba(34, 181, 102, .18); }
+.pc-av i::after, .s-av i::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: #22B566; animation: avPulse 2.2s var(--ease) infinite; }
+.pc-av.av-low { color: #B36A00; } .pc-av.av-low i, .pc-av.av-low i::after { background: #F2A93B; }
+.pc-av.av-low i { box-shadow: 0 0 0 2px rgba(242, 169, 59, .22); } .pc-av.av-low i::after { animation-duration: 1.2s; }
+.pc-av.av-out { color: var(--muted); } .pc-av.av-out i { background: #B9B4BE; box-shadow: none; } .pc-av.av-out i::after { display: none; }
+.hm-cats .s-cat small.s-av { color: var(--mint-d); }
+.s-all small { padding-left: 0; }
+@keyframes avPulse { 0% { transform: scale(1); opacity: .75; } 70%, 100% { transform: scale(3); opacity: 0; } }
+
+/* Stöbern: Kacheln springen gestaffelt auf, ein Glanz läuft drüber, der Sticker hüpft hinterher */
+.hm-cats .s-cat::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .7) 50%, transparent 65%); transform: translateX(-120%); }
+.hm-cats.pop .s-cat { animation: tileIn 560ms var(--spring) both; animation-delay: calc(var(--k, 0) * 55ms); }
+.hm-cats.pop .s-cat::before { animation: tileShine 900ms var(--ease) both; animation-delay: calc(240ms + var(--k, 0) * 55ms); }
+.hm-cats.pop .s-cat i svg { animation: stickHop 640ms var(--spring) both; animation-delay: calc(200ms + var(--k, 0) * 55ms); }
+.hm-cats.pop .s-all { --k: 8; }
+@media (hover: hover) { .hm-cats .s-cat:hover i svg { animation: stickHop 520ms var(--spring) both; } }
+@keyframes tileIn { 0% { opacity: 0; transform: translateY(18px) scale(.86); } 100% { opacity: 1; transform: none; } }
+@keyframes tileShine { to { transform: translateX(120%); } }
+@keyframes stickHop { 0% { transform: translateY(0) rotate(0); } 35% { transform: translateY(-7px) rotate(-8deg) scale(1.12); } 65% { transform: translateY(1px) rotate(4deg) scale(.96); } 100% { transform: none; } }
+
+/* Sortiment: aktiver Chip bekommt einen Glanzstreif, Produktbilder wippen beim Einblenden */
+.cat { position: relative; overflow: hidden; }
+.cat::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, .45) 50%, transparent 70%); transform: translateX(-130%); }
+.cat[aria-pressed="true"]::after { animation: tileShine 700ms var(--ease) 120ms both; }
+.grid.anim .pc .pc-art > * { animation: artBob 700ms var(--spring) both; animation-delay: calc(160ms + var(--i, 0) * 32ms); }
+@keyframes artBob { 0% { transform: translateY(10px) rotate(-4deg) scale(.92); } 60% { transform: translateY(-3px) rotate(2deg) scale(1.02); } 100% { transform: none; } }
+
+html:is(.rm, .q-rm) :is(.pc-av i, .s-av i)::after, html:is(.rm, .q-rm) .hm-cats .s-cat, html:is(.rm, .q-rm) .hm-cats .s-cat::before, html:is(.rm, .q-rm) .hm-cats .s-cat i svg, html:is(.rm, .q-rm) .cat::after, html:is(.rm, .q-rm) .grid .pc .pc-art > * { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { :is(.pc-av i, .s-av i)::after, .hm-cats .s-cat, .hm-cats .s-cat::before, .hm-cats .s-cat i svg, .cat::after, .grid .pc .pc-art > * { animation: none !important; } }

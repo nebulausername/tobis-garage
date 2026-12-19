@@ -101,6 +101,18 @@ Dazu: Der aktive Chip bekommt einen Ring und ein kurzes Aufploppen. Bei Hover (n
 
 **Kosten:** +2,7 KB gzip im `index.html`. Es gibt keine neue Datei und keine neue Anfrage.
 
+### 2.3 Verfügbarkeit & Wow-Bewegung (Stufe 1b, **umgesetzt**)
+
+| Wo | Was |
+|---|---|
+| Produktkarte | Neue Zeile mit Live-Punkt: **grün „Im Laden verfügbar“** (Puls 2,2 s), **gelb „Nur noch N da“** (schnellerer Puls 1,2 s), **grau „Gerade weg“** (ohne Puls). Die alte Marke „Nur noch N“ oben im Bild entfällt, damit es keine Doppelung gibt. |
+| Stöbern-Kacheln | Sticker 38 px, Anzahl als Pille oben rechts, **grünes „● verfügbar“**, neunte Kachel „Alle · ganzes Regal“ mit Pfeil füllt die Lücke. |
+| Stöbern-Auftritt | Beim ersten Sichtbarwerden springen die Kacheln gestaffelt auf (Feder, 55 ms versetzt), ein Glanzstreif läuft drüber und der Sticker hüpft hinterher. Bei Hover hüpft der Sticker erneut. |
+| Kategorie-Chips | Anzahl als Pille im Chip, Verlauf am Rand zeigt „es geht weiter“, der aktive Chip rückt in die Mitte (z. B. nach Tipp auf „Scharf“ in Stöbern) und bekommt einen Glanzstreif. |
+| Produktraster | Produktbilder wippen beim Einblenden gestaffelt ein. |
+
+Alle Bewegungen laufen nur über `transform` und `opacity` und sind bei „Weniger Bewegung“ (`html.rm`, `.q-rm`, `prefers-reduced-motion`) aus. Puls-Punkte sind dekorativ, der Text sagt den Zustand.
+
 ---
 
 ## 3 · Entdecken: Schaufenster (Stufe 2)
@@ -185,8 +197,8 @@ Ohne Vapes, mit dem Schild „Beispieldaten“, solange es Demo ist.
 | Entdecken Seitenhöhe | 3466 px | ≤ 2400 px |
 | Erstes Produkt auf Entdecken | Karte 6 | Karte 1 bis 2 (über dem Falz bei 844 px) |
 | Sortiment: erstes Produkt | 453 px | ≤ 300 px |
-| Sortiment: Kategorien ohne Wischen sichtbar | 3,5 von 10 | Hinweis plus Auto-Scroll, Abschnitte bei „Alle“ |
-| Zusatzgewicht | +2,7 KB gzip (Stufe 1) | gesamt ≤ +8 KB gzip |
+| Sortiment: Kategorien ohne Wischen sichtbar | 3,5 von 10 | Hinweis plus Auto-Scroll (**erledigt**), Abschnitte bei „Alle“ |
+| Zusatzgewicht | +3,8 KB gzip (Stufe 1 und 1b) | gesamt ≤ +8 KB gzip |
 | LCP, TBT, CLS | Grundlinie PLAN-v4 §37 | nicht schlechter |
 
 ---
@@ -196,6 +208,7 @@ Ohne Vapes, mit dem Schild „Beispieldaten“, solange es Demo ist.
 | Stufe | Inhalt | Status |
 |---|---|---|
 | **1 · Icons** | Nav-Duoton-Familie mit Gesten, 9 Kategorie-Sticker, Chip-Pop | **umgesetzt** |
+| **1b · Verfügbar & Wow** | Grüne Live-Verfügbarkeit, Stöbern 2.0 mit Auftritt, Chips mit Anzahl, Rand-Verlauf und Auto-Mitte | **umgesetzt** |
 | **2 · Schaufenster** | Hero mit einem Hauptweg, neue Kartenfolge, „Heute im Laden“, Arena-Karte, Stöbern-Raster, Schnee-Maske | offen |
 | **3 · Regal** | Schrumpfkopf, Chip-Hinweis, Sortier-Segment, Regal-Abschnitte mit Scroll-Spy, Karte 2.0, leere Zustände | offen |
 | **4 · Abnahme** | Fotos bei 320, 390, 768 und 1440 px in `abnahme/`, Selbsttest erweitert, Messwerte aus §6 eingetragen | offen |

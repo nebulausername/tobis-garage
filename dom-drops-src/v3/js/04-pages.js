@@ -172,15 +172,26 @@ function filtered() {
   return F.q && F.sort === 'feat' ? L : L.slice().sort(s);
 }
 function renderCats() {
-  $('#cats').innerHTML = CATS3.map((c) => `<button class="cat" type="button" data-cat="${c.id}" aria-pressed="${F.cat === c.id}" style="--c:${c.bg}"><i>${c.svg}</i>${c.label}</button>`).join('');
+  const el = $('#cats'), all = shopLive(), ad = adultLive();
+  el.innerHTML = CATS3.map((c) => `<button class="cat" type="button" data-cat="${c.id}" aria-pressed="${F.cat === c.id}" style="--c:${c.bg}"><i>${c.svg}</i>${c.label}<small class="cat-n" aria-label="${(c.adult ? ad : all).filter(c.test).length} Produkte">${(c.adult ? ad : all).filter(c.test).length}</small></button>`).join('');
+  /* Chips scrollen seitlich: Verlauf links/rechts zeigt, dass es weitergeht; aktiver Chip rückt in die Mitte */
+  if (!el.dataset.sc) { el.dataset.sc = 1; el.addEventListener('scroll', () => catsEdge(el), { passive: true }); addEventListener('resize', () => catsEdge(el), { passive: true }); }
+  const on = $('[aria-pressed="true"]', el);
+  if (on && on.dataset.cat !== 'all' && el.clientWidth) el.scrollLeft = Math.max(0, on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2);
+  catsEdge(el);
+}
+function catsEdge(el) {
+  const m = el.scrollWidth - el.clientWidth;
+  el.classList.toggle('more-l', el.scrollLeft > 4); el.classList.toggle('more-r', m > 4 && el.scrollLeft < m - 4);
 }
 function card(p, i) {
   const fav = S.favs.includes(p.id), av = avail(p.id), out = av <= 0, nm = esc(p.name);
   return `<article class="pc${fav ? ' inbag' : ''}${out ? ' out' : ''}" data-id="${p.id}" style="--bg:${p.color};--i:${Math.min(i, 14)}">
-    <div class="pc-tags">${p.adult ? '<span class="tag tag-18">18+</span>' : ''}${p.promo ? `<span class="tag tag-sale">−${p.promo.pct} %</span>` : ''}${p.isNew ? '<span class="tag tag-new">Neu</span>' : ''}${out ? '<span class="tag tag-out">Ausverkauft</span>' : av < 5 ? '<span class="tag tag-low">Nur noch ' + av + '</span>' : ''}</div>
+    <div class="pc-tags">${p.adult ? '<span class="tag tag-18">18+</span>' : ''}${p.promo ? `<span class="tag tag-sale">−${p.promo.pct} %</span>` : ''}${p.isNew ? '<span class="tag tag-new">Neu</span>' : ''}${out ? '<span class="tag tag-out">Ausverkauft</span>' : ''}</div>
     <button class="pc-fav" type="button" data-fav="${p.id}" aria-pressed="${fav}" aria-label="${nm} als Favorit merken">${ICON.heart}</button>
     <button class="pc-art" type="button" data-open="${p.id}"><span class="sr">Details zu ${nm}</span>${artDeco(p)}</button>
     <div class="pc-body">
+      <span class="pc-av ${out ? 'av-out' : av < 5 ? 'av-low' : 'av-ok'}"><i aria-hidden="true"></i>${out ? 'Gerade weg' : av < 5 ? 'Nur noch ' + av + ' da' : 'Im Laden verfügbar'}</span>
       <span class="pc-meta">${esc(p.country)} · ${esc(p.weight)}</span>
       <h3 class="pc-name"><button type="button" data-open="${p.id}">${nm}</button></h3>
       <div class="pc-buy">
