@@ -1530,3 +1530,9 @@ Gefunden per Trace (4× CPU-Drosselung): Die App wurde hinter der geschlossenen 
 - `wkBadgeCheck()`: neues Abzeichen seit dem letzten Wand-Besuch → Toast „Neuer Erfolg“, Medaille hüpft, Funken (läuft auch beim Seitenwechsel auf die Wand, weil die Wand vorab gezeichnet wird).
 - Ich-Vitrine nutzt dieselben Medaillen. Reduzierte Bewegung: alle Medaillen-Animationen aus.
 - Gemessen: axe 0 (Wand, Ich) bei 320/390/1440; Überlauf 0; Selbsttest 154/154; flow/biz/latechk/joined/hwk/jump ohne Fehler.
+
+## §64 „?“ an jedem Abzeichen + jeder Liga
+- Jede Abzeichen-Kachel (Wand-Erfolge + Ich-Vitrine) trägt eine gelbe „?“-Marke; gesperrte zeigen zusätzlich einen Kurz-Hinweis (`WK_BADGE_TIP`, z. B. „6 Stempel sammeln“, „3 Freunde einladen“). Antippen → Dialog „So schaltest du es frei“ mit Fortschritt.
+- Dialog-Ausgänge je Abzeichen: Challenge öffnen · Quiz · „Club-Karte zeigen“ (Erster Stempel, Volle Karte, OG) · „Zu meiner Crew“ (Crew-Anführer).
+- Liga-Pfad: jede der 5 Ligen ist ein Knopf mit „?“ → `wkLigaInfo(i)`: ab wie vielen Punkten, eigener Stand mit Balken, drei Wege zu Punkten, Knopf „Punkte holen: Challenges“.
+- Gemessen: 11 + 5 „?“-Marken; axe 0 (Wand, Liga-Dialog, Ich) bei 320/390/1440; Überlauf 0; Selbsttest 154/154; flow/biz/joined ohne Fehler.

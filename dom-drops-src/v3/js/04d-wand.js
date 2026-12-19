@@ -73,6 +73,9 @@ function wkMedal(k, on, cls = '') {
   const r = WK_RAR[k] || 0, B = WK_BADGES[k] || ['?'];
   return `<span class="md md-${WK_RN[r][0]} ${on ? 'on' : 'off'} ${cls}" aria-hidden="true"><svg viewBox="0 0 64 64"><path class="md-f" d="M32 2.5l25.5 14.7v29.6L32 61.5 6.5 46.8V17.2z"/><path class="md-r" d="M32 8.5l20.3 11.7v23.6L32 55.5 11.7 43.8V20.2z"/><path class="md-h" d="M32 8.5l20.3 11.7v8L32 17 11.7 28.2v-8z"/></svg><span class="md-g">${B[0]}</span>${on ? '' : `<span class="vit-lock">${ICON.lock}</span>`}</span>`;
 }
+/* Kurz-Hinweis unter gesperrten Abzeichen (ausführlich im ?-Dialog) */
+const WK_BADGE_TIP = { first: () => '1 Einkauf ab ' + eur(S.settings.stampMin), card: () => S.settings.stampsReq + ' Stempel sammeln', helm: () => 'Fisch-Challenge besiegen', flamme: () => 'Schärfe-Leiter besiegen', gold: () => 'Fünfkampf besiegen', rec: () => 'Einen Rekord brechen', og: () => '10-mal einkaufen', r1: () => '3 Siege · Stufe 1–3', r2: () => '2 Siege · Stufe 3–5', crew: () => '3 Freunde einladen', aka: () => 'Quiz: 3 von 3 richtig' };
+const wkTip = (k) => (WK_BADGE_TIP[k] ? WK_BADGE_TIP[k]() : '');
 const wkBadgePr = (k, bd = wkBadges(), st = wkStats()) => { if (bd.includes(k)) return 1; const H = WK_BADGE_HOW[k], p = H && H[1] ? H[1](st) : null; return p ? Math.min(.99, p[0] / p[1]) : 0; };
 /* Erfolge auf der Wand: Kopf mit x/11 + Seltenheiten, „Als Nächstes“, Raster (erhalten zuerst, dann nach Fortschritt) */
 /* Neues Abzeichen seit dem letzten Wand-Besuch → einmal feiern (nur wenn die Wand gerade sichtbar ist) */
@@ -90,8 +93,8 @@ function wkAchHTML() {
   return `<section class="wk-ach" aria-labelledby="wkAchH"><div class="wk-ach-h"><h3 id="wkAchH">${ICON.medal}Erfolge</h3><b class="wk-ach-n">${bd.length}<small>/${n}</small></b></div>
     <div class="wk-ach-bar" role="progressbar" aria-label="Abzeichen gesammelt" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${bd.length}"><i style="width:${Math.max(2, bd.length / n * 100).toFixed(0)}%"></i></div>
     <p class="wk-ach-r">${WK_RN.map((r, i) => `<span class="r-${r[0]}"><i aria-hidden="true"></i>${cnt[i]} ${r[1]}</span>`).join('')}</p>
-    ${next}<div class="wk-ach-g">${ord.map((k, i) => { const on = P[k] === 1, r = WK_RAR[k] || 0; return `<button type="button" class="wk-am${on ? ' on' : ''}" style="--i:${Math.min(i, 10)}" data-vit="${k}" aria-label="${esc(WK_BADGES[k][1])}, ${WK_RN[r][1]} – ${on ? 'erhalten' : 'noch nicht erhalten'}">${wkMedal(k, on)}<b>${esc(WK_BADGES[k][1])}</b><small class="r-${WK_RN[r][0]}">${WK_RN[r][1]}</small>${!on && P[k] > 0 ? `<span class="wk-amp" aria-hidden="true"><i style="width:${(P[k] * 100).toFixed(0)}%"></i></span>` : ''}</button>`; }).join('')}</div>
-    <p class="kk-note">Tipp auf ein Abzeichen: so bekommst du es. Demo · auf diesem Gerät.</p></section>`;
+    ${next}<div class="wk-ach-g">${ord.map((k, i) => { const on = P[k] === 1, r = WK_RAR[k] || 0; return `<button type="button" class="wk-am${on ? ' on' : ''}" style="--i:${Math.min(i, 10)}" data-vit="${k}" aria-label="${esc(WK_BADGES[k][1])}, ${WK_RN[r][1]} – ${on ? 'erhalten, so hast du es geschafft' : 'noch nicht erhalten: ' + esc(wkTip(k)) + ' – so schaltest du es frei'}"><span class="wk-q2" aria-hidden="true">?</span>${wkMedal(k, on)}<b>${esc(WK_BADGES[k][1])}</b><small class="r-${WK_RN[r][0]}">${WK_RN[r][1]}</small>${on ? '' : `<span class="wk-amt" aria-hidden="true">${esc(wkTip(k))}</span>`}${!on && P[k] > 0 ? `<span class="wk-amp" aria-hidden="true"><i style="width:${(P[k] * 100).toFixed(0)}%"></i></span>` : ''}</button>`; }).join('')}</div>
+    <p class="kk-note wk-qn"><span class="wk-q2 st" aria-hidden="true">?</span>Tipp auf ein Abzeichen: so schaltest du es frei. Demo · auf diesem Gerät.</p></section>`;
 }
 async function wkBadgeInfo(k) {
   const B = WK_BADGES[k], H = WK_BADGE_HOW[k]; if (!B || !H) return;
@@ -101,10 +104,25 @@ async function wkBadgeInfo(k) {
     <p class="vit-st">${on ? ICON.check + 'Erhalten – steht in deiner Vitrine' : ICON.lock + 'Noch nicht erhalten'}</p>
     <p class="vit-how"><b>${on ? 'So hast du es geschafft:' : 'So bekommst du es:'}</b> ${esc(H[0]())}</p>
     ${pr ? `<div class="vit-pr"><span><b>${Math.min(pr[0], pr[1])} von ${pr[1]}</b><small>${pr[1] - Math.min(pr[0], pr[1])} fehlen noch</small></span><i style="--f:${f.toFixed(3)}" aria-hidden="true"></i></div>` : ''}</div>`;
-  const acts = on ? [{ k: 'n', label: 'Stark!', cls: 'btn-k' }] : [...(ch ? [{ k: 'ch', label: 'Zur Challenge: ' + ch.n, cls: 'btn-y' }] : H[3] ? [{ k: 'how', label: 'Zum Quiz', cls: 'btn-y' }] : []), { k: 'n', label: 'Verstanden', cls: 'btn-k' }];
+  const go2 = ['first', 'card', 'og'].includes(k) ? [{ k: 'card', label: 'Club-Karte zeigen', cls: 'btn-y' }] : k === 'crew' ? [{ k: 'crew', label: 'Zu meiner Crew', cls: 'btn-y' }] : [];
+  const acts = on ? [{ k: 'n', label: 'Stark!', cls: 'btn-k' }] : [...(ch ? [{ k: 'ch', label: 'Zur Challenge: ' + ch.n, cls: 'btn-y' }] : H[3] ? [{ k: 'how', label: 'Zum Quiz', cls: 'btn-y' }] : go2), { k: 'n', label: 'Verstanden', cls: 'btn-k' }];
   const a = await confirmDlg({ title: B[1], html, actions: acts });
   if (a === 'ch') { if (Pager.cur() !== 3) Pager.go(3); setTimeout(() => wkOpen(ch.id), 380); }
   if (a === 'how') openHow(H[3]);
+  if (a === 'card') { Pager.go(4); setTimeout(() => { const t = $('#hCard'); if (t) t.scrollIntoView({ block: 'start', behavior: RM() ? 'auto' : 'smooth' }); }, 420); }
+  if (a === 'crew') { S.wk.tab = 'crew'; save(); if (Pager.cur() !== 2) Pager.go(2); renderWand(); setTimeout(() => { const t = $('.wk-seg'); if (t) t.scrollIntoView({ block: 'start', behavior: RM() ? 'auto' : 'smooth' }); }, 380); }
+}
+/* Liga-Pfad: jede Liga antippbar – ab wie vielen Punkten, wie weit du bist, wie du Punkte holst */
+async function wkLigaInfo(i) {
+  const l = WK_LIGEN[i]; if (!l) return; const L = wkLiga(), r = L.r, ok = r >= l[2], cur = L.i === i;
+  const f = l[2] ? Math.min(1, r / l[2]) : 1;
+  const html = `<div class="vit-dlg wk-lgd ${ok ? 'on' : 'off'}" style="--lc:${l[3]}"><span class="wk-lgb" aria-hidden="true">${wkEmblem(i)}</span>`
+    + `<p class="vit-st">${cur ? ICON.check + 'Hier bist du gerade' : ok ? ICON.check + 'Schon erreicht' : ICON.lock + 'Noch nicht erreicht'}</p>`
+    + `<p class="vit-how"><b>So schaltest du sie frei:</b> ${l[2] ? 'Sammle ' + num(l[2]) + ' Punkte in dieser Saison.' : 'Start-Liga – du bist automatisch dabei.'}</p>`
+    + `${l[2] && !ok ? `<div class="vit-pr"><span><b>${num(r)} von ${num(l[2])}</b><small>noch ${num(l[2] - r)} Punkte</small></span><i style="--f:${f.toFixed(3)}" aria-hidden="true"></i></div>` : ''}`
+    + `<ul class="wk-lgw"><li>${ICON.store}<span><b>Einkaufen</b> +${WK_RUHM.buy} pro Tag mit Einkauf</span></li><li>${ICON.flame}<span><b>Challenges</b> Antreten +${WK_RUHM.try}, Sieg +100 bis +400</span></li><li>${ICON.users}<span><b>Crew</b> +${WK_RUHM.inv} je verifizierter Einladung</span></li></ul></div>`;
+  const a = await confirmDlg({ title: 'Liga ' + l[1], html, actions: [...(ok ? [] : [{ k: 'ch', label: 'Punkte holen: Challenges', cls: 'btn-y' }]), { k: 'n', label: 'Verstanden', cls: 'btn-k' }] });
+  if (a === 'ch') Pager.go(3);
 }
 const WK_WARRIORS = ['Sour Queen', 'Chip Chef', 'Mango Max', 'Fizz Fritzi', 'Gummi Gustav', 'Brause Bande', 'Ramune Rudi', 'Peach Paula', 'Cola Kalle', 'Wasabi Willi', 'Bubble Bea', 'Taki Tom', 'Lakritz Lena', 'Sniper Sam', 'Turm Tobi', 'Fisch Finn'];
 
@@ -263,7 +281,7 @@ function renderWand() {
         <span class="wk-ar-rk"><small>${me0 ? 'Dein Platz · Saison ' + (sn + 1) : 'Saison ' + (sn + 1)}</small><b class="d">#${me0 ? me0.rank : '?'}</b>${wkLgPill(L.l)}${me0 && me0.mv ? wkMv(me0.mv) : ''}</span></div>
       ${nm}${gap}${me0 && ab ? wkSimHTML() : ''}
       <div class="wk-stats"><div>${IC_RUHM}<b id="wkR" data-v="0">0</b><small>Punkte gesamt</small></div><div><b>${wkWeekRuhm()}</b><small>diese Woche</small></div><div><b>${WK_CH.filter((c) => (S.wk.ch[c.id] || {}).st === 'won').length}</b><small>Siege</small></div></div>
-      <ol class="wk-lp" aria-label="Liga-Pfad">${WK_LIGEN.map((l, i) => `<li class="${i < L.i ? 'ok' : i === L.i ? 'cur' : ''}"${i === L.i ? ' aria-current="step"' : ''}>${wkEmblem(i)}<small>${l[1]}</small></li>`).join('')}</ol>
+      <ol class="wk-lp" aria-label="Liga-Pfad">${WK_LIGEN.map((l, i) => `<li class="${i < L.i ? 'ok' : i === L.i ? 'cur' : ''}"${i === L.i ? ' aria-current="step"' : ''}><button type="button" data-wklg="${i}" aria-label="Liga ${l[1]}: ${l[2] ? 'ab ' + l[2] + ' Punkte' : 'Start'} – so schaltest du sie frei"><span class="wk-q2" aria-hidden="true">?</span>${wkEmblem(i)}<small>${l[1]}</small></button></li>`).join('')}</ol>
       <div class="wk-sn${left <= 2 ? ' hot' : ''}"><span>${left <= 2 ? 'Letzte Chance auf Aufstieg · ' : ''}Saison ${sn + 1} endet in ${left} ${left === 1 ? 'Tag' : 'Tagen'}</span><span class="wk-snb" aria-hidden="true"><i style="width:${(clamp(1 - (end - Date.now()) / (WK_WEEKS * 7 * 864e5), 0, 1) * 100).toFixed(0)}%"></i></span>
         <small>${L.nx ? `Liga ${esc(L.nx[1])} ab ${num(L.nx[2])} Punkte · noch ${L.nx[2] - L.r}` : 'Höchste Liga – Legende!'}</small></div>
     </section>`;
@@ -436,6 +454,7 @@ function wkClick(e) {
   if ((b = c('[data-me-to]'))) { const t = $('#' + b.dataset.meTo); if (t) { t.scrollIntoView({ block: 'start', behavior: RM() ? 'auto' : 'smooth' }); t.classList.remove('me-hl'); void t.offsetWidth; t.classList.add('me-hl'); } return true; }
   if ((b = c('[data-wkp]'))) { wkProfile(b.dataset.wkp, b.dataset.wkv); return true; }
   if ((b = c('[data-wksim]'))) { wkSimRun(+b.dataset.wksim); if (+b.dataset.wksim && !RM()) { b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); } return true; }
+  if ((b = c('[data-wklg]'))) { wkLigaInfo(+b.dataset.wklg); return true; }
   if ((b = c('[data-wktab]'))) { S.wk.tab = b.dataset.wktab; save(); renderWand(); return true; }
   if ((b = c('[data-chf]')) || (b = c('[data-chst]'))) {
     const k = b.dataset.chf, n = +b.dataset.chst || 0;

@@ -2892,3 +2892,23 @@ html.rm :is(.faq-tp, .faq-q[open] .faq-a, .faq-q.hl) { animation: none; }
 .wk-amp { width: 70%; height: 4px; margin-top: 2px; }
 @media (prefers-reduced-motion: reduce) { .md.on::after, .md-l.on::before, .wk-am .md, .vit-b.on .md, .wk-ach-bar i { animation: none !important; transition: none !important; } }
 html.rm .md.on::after, html.rm .md-l.on::before, html.rm .wk-am .md, html.rm .vit-b.on .md { animation: none !important; }
+
+/* §64 · „?“ an jedem Abzeichen + Liga */
+.wk-q2 { position: absolute; top: 6px; right: 6px; z-index: 3; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; font-size: .7rem; font-weight: 900; line-height: 1; color: var(--ink); background: var(--yellow); box-shadow: 0 2px 6px -2px rgba(0, 0, 0, .45); transition: transform var(--d-btn) var(--ease-x); }
+.wk-q2.st { position: static; display: inline-grid; flex: none; margin-right: 6px; vertical-align: -4px; }
+.wk-am, .vit-b { position: relative; }
+.wk-am:active .wk-q2, .vit-b:active .wk-q2 { transform: scale(1.25); }
+@media (hover: hover) { .wk-am:hover .wk-q2, .vit-b:hover .wk-q2, .wk-lp button:hover .wk-q2 { transform: scale(1.2) rotate(-10deg); } }
+.vit-b .wk-q2 { top: 4px; right: 4px; width: 18px; height: 18px; font-size: .64rem; background: var(--ink); color: var(--yellow); }
+.wk-amt { max-width: 100%; margin-top: 1px; font-size: .62rem; font-weight: 700; line-height: 1.25; color: var(--yellow); opacity: .9; }
+.wk-qn { display: flex; align-items: center; }
+.wk-lp li > button { display: grid; justify-items: center; gap: 3px; position: relative; width: 100%; min-height: 48px; padding: 0; color: inherit; background: none; border: 0; font: inherit; cursor: pointer; }
+.wk-lp li .wk-q2 { top: -6px; right: calc(50% - 26px); width: 15px; height: 15px; font-size: .55rem; }
+.wk-lp li:not(.cur) .wk-q2 { opacity: .85; }
+.wk-lgd .wk-lgb { display: grid; place-items: center; width: 96px; height: 96px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--lc) 35%, transparent), transparent 70%); }
+.wk-lgd .wk-lgb .wk-emb { width: 72px; height: 72px; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .3)); animation: vitPop 640ms var(--ease-x) both; }
+.wk-lgd.off .wk-lgb .wk-emb { filter: grayscale(.7); }
+.wk-lgw { display: grid; gap: 8px; width: 100%; margin: 4px 0 0; padding: 12px; list-style: none; text-align: left; border-radius: 16px; background: var(--cream-2); }
+.wk-lgw li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; align-items: center; font-size: .84rem; }
+.wk-lgw svg { width: 18px; height: 18px; color: var(--cherry); }
+@media (prefers-reduced-motion: reduce) { .wk-q2, .wk-lgd .wk-lgb .wk-emb { transition: none; animation: none; } }
