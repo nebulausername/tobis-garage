@@ -3549,3 +3549,12 @@ html:is(.rm, .q-rm) .rt-shop { opacity: 1; animation: none; }
 .rt-hint svg { flex: none; width: 16px; height: 21px; }
 .rt-hint > span { line-height: 1.35; }
 .rt-hint b { display: inline; font-size: inherit; font-weight: 800; }
+
+/* IC3 · Aktives Tab-Icon: Sticker-Look – Füllung in Tab-Farbe, Schein, Kontur hell */
+.nav-it[aria-current="page"] svg[data-ic] .ic-d { fill: var(--acc); fill-opacity: .95; }
+.nav-it[aria-current="page"] svg[data-ic] { filter: drop-shadow(0 2px 6px color-mix(in srgb, var(--acc) 55%, transparent)); }
+.nav-it svg[data-ic] .ic-d { transition: fill .3s var(--ease), fill-opacity .3s var(--ease); }
+/* Flamme bei Challenges: innere Flamme hell, damit sie aus der Füllung leuchtet */
+.nav-it[aria-current="page"] svg[data-ic="flame"] > path:last-child { fill: var(--yellow); fill-opacity: .9; }
+/* Kopfleisten-Icons: Füllung beim Antippen kurz kräftig */
+.hb:active svg[data-ic] .ic-d, .bagbtn:active svg[data-ic] .ic-d { fill-opacity: .5; }
