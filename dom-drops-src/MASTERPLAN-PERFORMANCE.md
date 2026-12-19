@@ -123,3 +123,24 @@ Gesucht mit Klick-Durchlauf über alle Kundenseiten und Dialoge (360 und 320 px)
 | Layout 320–360 px | Wegekarte, Wand-Arena, Adventskarte, Anmelde-Formular breiter als der Bildschirm; „Uns kontaktieren“ abgeschnitten; Glocken-Kopf überlappt; Filter-Zahlen ragten heraus; „Rekordbreche r“ | Grid-Spalten `minmax(0, 1fr)`, Knöpfe stapeln, Silbentrennung, `€` und `ab 16` mit geschütztem Leerzeichen |
 
 Regel dazu: Jede Karte mit `display: grid` ohne eigene Spalten bekommt `grid-template-columns: minmax(0, 1fr)`. Sonst bestimmt das breiteste Kind (ein Knopf, ein SVG) die Breite und die Karte ragt auf kleinen Handys aus dem Bild.
+
+## 8 · Seitenwechsel (Runde 3)
+
+Messung: 360 × 780, CPU 4× gedrosselt, Tipp auf die Navigation (Touch), 7 Wechsel, Chrome-Trace `PipelineReporter`.
+
+| | vorher | nachher |
+|---|---|---|
+| Bilder mit neuer Seitenposition je Wechsel (von ~54) | ~13 | ~53 |
+| Wer bewegt die Seiten | JavaScript, jedes Bild im Hauptthread | Compositor (Web Animations), Hauptthread frei |
+| Vorbereitung | erst beim Klick | schon beim Fingerdruck (`pointerdown`): Zielseite rendern, Late-CSS, Seite aufwärmen |
+
+Was geändert wurde:
+
+- **Feder als Keyframes:** Die Feder (ω 26, ζ .8) wird beim Start einmal in Bilder zu 1/60 s zerlegt und als `transform`/`opacity`-Animation an Seiten, Parallax-Ebenen, Nav-Anzeiger und Schatten gegeben. Läuft im Compositor und ruckelt nicht, auch wenn der Hauptthread arbeitet. Die alte JS-Feder bleibt als Rückfall ohne Web Animations.
+- **Sprung über mehrere Tabs:** Nur Start- und Zielseite gleiten, als lägen sie nebeneinander. Es wird nichts über drei Seiten gemalt.
+- **Unterbrechen:** Fingerdruck mitten in der Animation liest die echte Position (`waPos`), bricht ab und übernimmt die Geste. Gleicher Tab doppelt getippt startet nichts neu.
+- **Nur die Zielseite wird neu gerendert,** nicht alle veralteten Seiten.
+- **Nav-Leiste:** keine Übergänge mehr auf `color`, `fill`, `stroke-width`, `font-weight` (erzwang Layout in jedem Bild), `background-color`. Icon-Keyframes auf `transform` statt Einzel-`scale`/`rotate` an `<svg>` (die laufen im Hauptthread).
+- `ic-pop` startet per `requestAnimationFrame` neu statt `offsetWidth` (kein erzwungenes Layout im Klick).
+
+Regel: Bewegung beim Wechsel nur über `transform` und `opacity` an HTML-Elementen. Kein `stroke-dashoffset`, `fill`, `font-weight` oder Einzel-`scale` an SVG in Dingen, die beim Wechsel animieren.

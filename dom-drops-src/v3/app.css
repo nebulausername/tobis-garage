@@ -7,7 +7,7 @@
 .app { position: fixed; inset: 0; height: 100vh; height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); background: var(--ink); }
 
 /* ---------- Header ---------- */
-.hdr { position: relative; z-index: 30; padding: var(--safe-t) calc(var(--pad) + var(--safe-r)) 0 calc(var(--pad) + var(--safe-l)); background: color-mix(in srgb, var(--cream) 90%, var(--acc)); transition: background-color var(--d-page) var(--ease); }
+.hdr { position: relative; z-index: 30; padding: var(--safe-t) calc(var(--pad) + var(--safe-r)) 0 calc(var(--pad) + var(--safe-l)); background: color-mix(in srgb, var(--cream) 90%, var(--acc)); }
 .hdr::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--acc) 30%, var(--acc) 70%, transparent); opacity: .55; transition: background var(--d-page) var(--ease); }
 .hdr-in { height: var(--hdr); max-width: var(--max); margin: 0 auto; display: flex; align-items: center; gap: 6px; }
 .logo { display: flex; align-items: center; gap: 10px; min-width: 0; text-decoration: none; margin-right: auto; border-radius: var(--r-s); }
@@ -69,14 +69,14 @@ dialog.sheet::backdrop { opacity: var(--bd, 1); }
 /* ---------- Floating Bottom Navigation ---------- */
 .nav { position: fixed; z-index: 40; left: 50%; bottom: calc(var(--safe-b) + var(--nav-gap)); width: min(93vw, 480px); height: var(--nav-h); transform: translateX(-50%); border-radius: 26px; background: linear-gradient(180deg, #34142A, var(--nav-bg) 60%); box-shadow: 0 18px 40px -16px rgba(20, 4, 12, .75), 0 2px 6px rgba(20, 4, 12, .3), inset 0 1px 0 rgba(255, 236, 244, .14), inset 0 -1px 0 rgba(0, 0, 0, .3); display: grid; grid-template-columns: repeat(5, 1fr); align-items: stretch; padding: 0 6px; color: rgba(255, 248, 236, .62); }
 .nav-ind { position: absolute; z-index: 0; top: 8px; bottom: 8px; left: 0; width: 20%; border-radius: 18px; background: rgba(255, 248, 236, .11); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1); pointer-events: none; will-change: transform; }
-.nav-ind::after { content: ''; position: absolute; left: 50%; bottom: 3px; width: 16px; height: 3px; margin-left: -8px; border-radius: 2px; background: var(--acc); transition: background-color var(--d-page) var(--ease); }
-.nav-it { text-decoration: none; color: inherit; position: relative; z-index: 1; display: grid; justify-items: center; align-content: center; gap: 3px; min-width: 48px; min-height: 48px; font-size: .66rem; font-weight: 700; letter-spacing: .02em; transition: color var(--d-ind) var(--ease); }
-.nav-it svg { width: 24px; height: 24px; transition: transform var(--d-ind) var(--ease-x), stroke-width var(--d-ind) var(--ease); }
+.nav-ind::after { content: ''; position: absolute; left: 50%; bottom: 3px; width: 16px; height: 3px; margin-left: -8px; border-radius: 2px; background: var(--acc); }
+.nav-it { text-decoration: none; color: inherit; position: relative; z-index: 1; display: grid; justify-items: center; align-content: center; gap: 3px; min-width: 48px; min-height: 48px; font-size: .66rem; font-weight: 700; letter-spacing: .02em; }
+.nav-it svg { width: 24px; height: 24px; transition: transform var(--d-ind) var(--ease-x); }
 .nav-it[aria-current="page"] { color: var(--cream); }
 .nav-it[aria-current="page"] svg { transform: translateY(-1px) scale(1.08); stroke-width: 2.3; }
 .nav-it:active svg { transform: scale(.88); }
 /* Nav-Icons · Duoton: ruhig angedeutete Flächen, im aktiven Reiter Akzent + Gold und eine kurze Geste pro Icon */
-.nav-it :is(.ic-f, .ic-f2, .ic-g) { fill: currentColor; fill-opacity: .14; transition: fill var(--d-ind) var(--ease), fill-opacity var(--d-ind) var(--ease), stroke var(--d-ind) var(--ease); }
+.nav-it :is(.ic-f, .ic-f2, .ic-g) { fill: currentColor; fill-opacity: .14; }
 .nav-it[aria-current="page"] .ic-f { fill: var(--acc); fill-opacity: 1; }
 .nav-it[aria-current="page"] :is(.ic-f2, .ic-g) { fill: var(--yellow); fill-opacity: 1; }
 .nav-it[aria-current="page"] .ic-g { stroke: var(--yellow); }
@@ -675,7 +675,6 @@ html.paused *, html.paused *::before, html.paused *::after { animation-play-stat
 /* ---------- Bottom-Nav ---------- */
 .nav-it[aria-current="page"] svg { transform: translateY(-2.5px) scale(1.08); }
 .nav-it[aria-current="page"] { font-weight: 800; }
-.nav-it .nl, .nav-it span { transition: font-weight var(--d-ind) var(--ease); }
 .nav-mix[aria-current="page"] .mixbtn { animation: mixOn 520ms var(--ease-x); background: radial-gradient(circle at 34% 28%, #FFE58A 0, #FFC530 38%, #E59A00 78%); box-shadow: 0 10px 18px -6px rgba(229, 154, 0, .7), 0 0 0 5px var(--nav-bg), inset 0 2px 2px rgba(255, 255, 255, .6), inset 0 -4px 8px rgba(150, 80, 0, .35); }
 @keyframes mixOn { 0% { transform: scale(1); } 40% { transform: translateY(-5px) scale(1.14); } 100% { transform: translateY(-3px) scale(1.06); } }
 
@@ -3039,13 +3038,13 @@ svg[data-ic] .ic-d { transform-box: fill-box; transform-origin: center; }
 
 @keyframes icDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes icFill { from { fill-opacity: 0; scale: .4; } }
-@keyframes icSpin { from { rotate: -270deg; } to { rotate: 0deg; } }
+@keyframes icSpin { from { transform: translateY(-2.5px) scale(1.08) rotate(-270deg); } }
 @keyframes icTile { from { scale: .2; } }
 /* PERF: auf <svg> laufen rotate/scale als Einzel-Eigenschaft im Hauptthread (Stil-Neuberechnung in jedem Bild) – transform läuft im Compositor.
    0 %/100 % fehlen absichtlich: Start und Ende sind der Ruhezustand des aktiven Tab-Icons (translateY + scale 1.08) */
 @keyframes icFlicker { 30% { transform: translateY(-2px) rotate(-3deg) scale(1.037, 1.156); } 60% { transform: translateY(-2px) rotate(2deg) scale(1.123, 1.037); } }
-@keyframes icNod { 0% { translate: 0 0; } 35% { translate: 0 -4px; } 65% { translate: 0 1px; } 100% { translate: 0 0; } }
-@keyframes icPop { 0% { scale: 1; } 35% { scale: .78; } 70% { scale: 1.16; } 100% { scale: 1; } }
+@keyframes icNod { 35% { transform: translateY(-6.5px) scale(1.08); } 65% { transform: translateY(-1.5px) scale(1.08); } }
+@keyframes icPop { 35% { transform: scale(.78); } 70% { transform: scale(1.16); } }
 @keyframes icSwing { 0%, 100% { rotate: 0deg; } 15% { rotate: 22deg; } 32% { rotate: -18deg; } 50% { rotate: 12deg; } 68% { rotate: -7deg; } 84% { rotate: 3deg; } }
 @keyframes icNudge { 0%, 88%, 100% { transform: rotate(0deg); } 91% { transform: rotate(14deg); } 94% { transform: rotate(-11deg); } 97% { transform: rotate(6deg); } }
 @keyframes icBeat { 0%, 100% { scale: 1; } 15% { scale: 1.3; } 30% { scale: .92; } 45% { scale: 1.2; } 65% { scale: 1; } }
@@ -3564,7 +3563,6 @@ html:is(.rm, .q-rm) .rt-shop { opacity: 1; animation: none; }
 /* IC3 · Aktives Tab-Icon: Sticker-Look – Füllung in Tab-Farbe, Schein, Kontur hell */
 .nav-it[aria-current="page"] svg[data-ic] .ic-d { fill: var(--acc); fill-opacity: .95; }
 .nav-it[aria-current="page"] svg[data-ic] { filter: drop-shadow(0 2px 6px color-mix(in srgb, var(--acc) 55%, transparent)); }
-.nav-it svg[data-ic] .ic-d { transition: fill .3s var(--ease), fill-opacity .3s var(--ease); }
 /* Flamme bei Challenges: innere Flamme hell, damit sie aus der Füllung leuchtet */
 .nav-it[aria-current="page"] svg[data-ic="flame"] > path:last-child { fill: var(--yellow); fill-opacity: .9; }
 /* Kopfleisten-Icons: Füllung beim Antippen kurz kräftig */

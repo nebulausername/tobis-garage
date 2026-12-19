@@ -413,10 +413,81 @@ const Pager = (() => {
     settleJobs(i);
   }
   /* Gedämpfte Feder (ζ = 0,8 → Überschwingen ≈ 1,5 %), Startgeschwindigkeit = Wurf in Seiten/s */
+  /* ---------- Feder im Compositor ----------
+     PERF: Die Feder wird vorab in 60-Hz-Schritten berechnet und als Web-Animation (transform/opacity) übergeben.
+     Sie läuft dann im Compositor-Thread und ruckelt nicht mehr, wenn der Hauptthread beschäftigt ist
+     (Navigations-Effekte, Rendern der neuen Seite, Animationen). Gemessen vorher: ~21 statt 54 Bilder in 0,9 s bei 4× CPU-Drosselung.
+     Weite Sprünge (z. B. Wand → Entdecken) gleiten direkt wie zur Nachbarseite – Zwischenseiten werden weder aufgebaut noch gemalt. */
+  const HAS_WA = typeof Element !== 'undefined' && 'animate' in Element.prototype;
+  let wa = null;
+  const FR = 1000 / 60;
+  function springSamples(p0, to, v0) {
+    const w = CFG.omega, z = CFG.zeta, out = [p0]; let p = p0, v = v0;
+    for (let f = 0; f < 150; f++) {
+      let dt = 1 / 60; while (dt > 0) { const h = Math.min(.004, dt); dt -= h; const acc = -w * w * (p - to) - 2 * z * w * v; v += acc * h; p += v * h; }
+      if (Math.abs(p - to) < .0015 && Math.abs(v) < .05) break;
+      out.push(p);
+    }
+    out.push(to); return out;
+  }
+  const pageTf = (d) => { const a = Math.abs(d); if (a < 1e-4) return 'none'; if (a >= 1) return `translate3d(${d > 0 ? W + 2 : -W - 2}px,0,0)`; return `translate3d(${(d * W * (d > 0 ? 1 : CFG.par)).toFixed(1)}px,0,0)`; };
+  const waX = (A, now) => { const k = clamp((now - A.t0) / FR, 0, A.samp.length - 1), i = Math.floor(k), f = k - i; const a = A.samp[i], b = A.samp[Math.min(i + 1, A.samp.length - 1)]; return a + (b - a) * f; };
+  const waPos = () => (wa.jump ? wa.from + (wa.to - wa.from) * waX(wa, performance.now()) : waX(wa, performance.now()));
+  /* laufende Compositor-Feder anhalten: bei normaler Fahrt an der sichtbaren Stelle weitermachen, ein Sprung wird beendet */
+  function waKill() {
+    if (!wa) return;
+    const A = wa; wa = null;
+    if (A.jump) { settle(A.to, A.push, A.viaGesture); } else { pos = waX(A, performance.now()); apply(); }
+    A.anims.forEach((a) => a.cancel());
+  }
+  function waStart(to, vPages, push, viaGesture) {
+    const max = N() - 1, from = cur;
+    const jump = Math.abs(to - pos) > 1.01 && Math.abs(pos - cur) < .01;
+    const dir = Math.sign(to - from) || 1;
+    const p0 = jump ? from : pos;
+    const samp = jump ? springSamples(0, 1, (vPages || 0) / (to - from)) : springSamples(pos, to, vPages || 0);
+    const view = (x) => {
+      if (jump) return { ds: [[from, -dir * x], [to, dir * (1 - x)]], c: from + (to - from) * x, fr: clamp(dir > 0 ? x : 1 - x, 0, 1), st: Math.sin(Math.PI * clamp(x, 0, 1)) };
+      const ds = []; for (let i = Math.max(0, Math.floor(x) - 1); i <= Math.min(max, Math.ceil(x) + 1); i++) ds.push([i, i - x]);
+      const c = clamp(x, 0, max), fr = c - Math.floor(c); return { ds, c, fr, st: Math.sin(Math.PI * fr) };
+    };
+    const V = samp.map(view);
+    /* beteiligte Seiten: alle, die irgendwann sichtbar sind (|d| < 1) */
+    /* Überschwingen der Feder (≈ 1,5 %) zieht die übernächste Seite nicht mit herein – sie bliebe nur als Rand sichtbar, kostete aber Aufbau und Malen */
+    const inv = new Set([to, from]); V.forEach((v) => v.ds.forEach(([i, d]) => { if (Math.abs(d) < .95) inv.add(i); }));
+    const lo = Math.min(p0, to);
+    inv.forEach((i) => {
+      warm.add(i); const p = pages[i];
+      if (p.classList.contains('off')) p.classList.remove('off');
+      setZ(i, i > lo + 1e-4 ? '3' : '1');
+    });
+    const dOf = (v, i) => { const e = v.ds.find((x) => x[0] === i); return e ? e[1] : (i > v.c ? 2 : -2); };
+    const opt = { duration: (samp.length - 1) * FR, easing: 'linear', fill: 'forwards' }, anims = [];
+    inv.forEach((i) => {
+      anims.push(pages[i].animate(V.map((v) => ({ transform: pageTf(dOf(v, i)) })), opt));
+      (px[i] || []).forEach((el) => anims.push(el.animate(V.map((v) => { const d = dOf(v, i), a = Math.abs(d); return { transform: a < 1e-4 || a >= 1 ? 'none' : PX[el.dataset.px](d, a) }; }), opt)));
+    });
+    anims.push(ind.animate(V.map((v) => ({ transform: `translate3d(${indicatorX(v.c).toFixed(1)}px,0,0) scaleX(${(1 + CFG.stretch * v.st).toFixed(3)})` })), opt));
+    anims.push(shade.animate(V.map((v) => ({ opacity: v.c > 0 && v.c < max ? (v.fr * CFG.shade).toFixed(3) : '0' })), opt));
+    const A = wa = { anims, t0: performance.now(), samp, jump, from, to, push, viaGesture };
+    anims[0].finished.then(() => {
+      if (wa !== A) return;
+      wa = null; settle(to, push, viaGesture);
+      /* erst nach dem Schreiben des Endzustands lösen – sonst blitzt ein Frame mit dem Startzustand auf */
+      anims.forEach((a) => a.cancel());
+    }, () => {});
+  }
+  /* Seite schon beim Fingerdruck auf den Tab vorbereiten (Stil, Layout, Malen) – nicht erst nach dem Loslassen */
+  function warmUp(k) {
+    if (state !== ST.IDLE || k === cur || k < 0 || k >= N()) return;
+    warm.add(k); const p = pages[k];
+    if (p.classList.contains('off')) { p.classList.remove('off'); setT(k, `translate3d(${k > cur ? W + 2 : -W - 2}px,0,0)`); }
+  }
   function animateTo(to, vPages, push, viaGesture) {
-    cancelAnimationFrame(raf); raf = 0; target = to;
+    cancelAnimationFrame(raf); raf = 0; waKill(); target = to;
     if (RM() || (Math.abs(to - pos) < .0005 && Math.abs(vPages || 0) < .02)) { settle(to, push, viaGesture); return; }
     state = ST.SETTLING; vel = vPages || 0;
+    if (HAS_WA) { waStart(to, vPages, push, viaGesture); return; }
     /* Seiten auf dem Weg sofort vorbereiten (ein Frame vor der Bewegung statt mitten drin) */
     for (let k = Math.min(cur, to); k <= Math.max(cur, to); k++) warm.add(k);
     let last = performance.now();
@@ -432,8 +503,9 @@ const Pager = (() => {
   function go(i, o = {}) {
     i = clamp(int(i), 0, N() - 1);
     if (g) { g = null; state = ST.IDLE; }
-    if (o.instant) { cancelAnimationFrame(raf); raf = 0; settle(i, o.push !== false); return; }
+    if (o.instant) { cancelAnimationFrame(raf); raf = 0; waKill(); settle(i, o.push !== false); return; }
     if (i === cur && state === ST.IDLE && Math.abs(pos - i) < .001) { settle(i, false); return; }
+    if (wa && wa.to === i) return;
     animateTo(i, o.vel || 0, o.push !== false);
   }
   /* ---------- Gesten ---------- */
@@ -441,6 +513,8 @@ const Pager = (() => {
   function down(e) {
     if (e.pointerType === 'mouse' || !e.isPrimary || anyOpen()) return;
     if (e.clientX < CFG.edge || e.clientX > innerWidth - CFG.edge || blocked(e.target)) return;
+    /* Compositor-Feder übernehmen: normale Fahrt bleibt an der sichtbaren Stelle, ein Sprung wird abgeschlossen */
+    if (wa) { const j = wa.jump; waKill(); if (j) state = ST.IDLE; }
     const wasSettling = state === ST.SETTLING;
     if (wasSettling) { cancelAnimationFrame(raf); raf = 0; }      // laufende Feder übernehmen: sichtbare Position bleibt
     g = { id: e.pointerId, x0: e.clientX, y0: e.clientY, p0: pos, base: wasSettling ? target : cur, interrupted: wasSettling, s: [[e.clientX, e.timeStamp]] };
@@ -529,7 +603,7 @@ const Pager = (() => {
     };
     raf = requestAnimationFrame(step); return true;
   }
-  return { init, go, peek, measure, cur: () => cur, pos: () => pos, target: () => target, page: (i) => pages[i], busy: () => state !== ST.IDLE, state: () => state, dragging: () => state === ST.DRAGGING, moving: () => state !== ST.IDLE && state !== ST.PENDING };
+  return { init, go, peek, measure, warmUp, cur: () => cur, pos: () => (wa ? waPos() : pos), target: () => target, page: (i) => pages[i], busy: () => state !== ST.IDLE, state: () => state, dragging: () => state === ST.DRAGGING, moving: () => state !== ST.IDLE && state !== ST.PENDING };
 })();
 
 /* ---------- Ziehen zum Aktualisieren · Entdecken und Mein Bereich ----------

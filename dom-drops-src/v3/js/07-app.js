@@ -132,7 +132,7 @@ function wireClicks() {
   document.addEventListener('click', (e) => {
     /* IA · Tipp-Animation fürs Icon (neu starten bei jedem Tipp) */
     { const ib = e.target.closest && e.target.closest('.hb, .bagbtn, .pm-r, .pm-card, .pe-tab, .pe-act, .nav-it, .pm-out');
-      if (ib) { ib.classList.remove('ic-pop'); void ib.offsetWidth; ib.classList.add('ic-pop'); clearTimeout(ib._icT); ib._icT = setTimeout(() => ib.classList.remove('ic-pop'), 900); } }
+      if (ib) { ib.classList.remove('ic-pop'); requestAnimationFrame(() => ib.classList.add('ic-pop')); clearTimeout(ib._icT); ib._icT = setTimeout(() => ib.classList.remove('ic-pop'), 900); } }
     const c = (s) => e.target.closest(s); let b;
     if (c('#dlgBiz') && !c('[data-pres]') && !c('[data-reset]')) return;   // eigener Handler
     if ((b = c('#logoTop'))) { e.preventDefault(); goPage('entdecken'); return; }
@@ -692,9 +692,11 @@ function init() {
     if (i >= 2 && !lateReady()) { lateCss(); lateLoad().then(() => Pager.go(i, o)); return; }
     if (i >= 2 && lateBad) lateCss();
     /* nur Seiten zeichnen, die die Animation wirklich zeigt (Weg von cur bis Ziel) – Nachbarn folgen über 'page' */
-    if (LZ.dirty.size) { const c = Pager.cur(); for (let k = Math.min(c, i); k <= Math.max(c, i); k++) if (k !== c && LZ.dirty.delete(k) && LZF[k]) LZF[k](); }
+    if (LZ.dirty.size && i !== Pager.cur() && LZ.dirty.delete(i) && LZF[i]) LZF[i]();
     goRaw(i, o);
   };
+  /* Fingerdruck auf einen Tab: Inhalt zeichnen, späte Styles holen und Seite vorwärmen, solange der Finger noch unten ist */
+  $('#nav').addEventListener('pointerdown', (e) => { const a = e.target.closest('[data-nav]'); if (!a) return; const i = +a.dataset.nav; if (i === Pager.cur() || Pager.busy()) return; if (i >= 2) lateCss(); if (LZ.dirty.delete(i) && LZF[i]) LZF[i](); Pager.warmUp(i); }, { passive: true });
   on('drag', () => { if (LZ.dirty.size) flushLazy(false); });
   PTR.init({ 0: () => { renderHome(); renderHomeMore(); }, 4: renderMeK0 });
   initRouter();
