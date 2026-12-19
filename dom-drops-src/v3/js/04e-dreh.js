@@ -11,22 +11,22 @@
    ========================================================================== */
 const DT_WO = [200, 300, 500]; /* ohne Video: 2 / 3 / 5 € (Schnitt 3 €) */
 const WK_DT = [
-  { id: 'box', wd: 4, n: 'Mystery-Box', e: '📦', c: '#C9B8FF', h: 1020, cap: 3, age: 0, k: 'Blind greifen, Snack erraten',
-    food: 'Snacks aus dem Sortiment – je nach Inhalt Gluten, Milch, Nüsse oder Soja möglich',
-    r: ['Augen zu, Hand in die Box, 20 Sekunden tasten', 'Snack erraten – wie viele du schaffen musst, hängt von deiner Gewinnstufe ab'],
-    lv: [['Leicht', '2 von 3 Snacks erraten'], ['Mittel', '3 von 3 Snacks erraten'], ['Profi', '5 Snacks, alle richtig']], wv: [500, 1000, 1500] },
-  { id: 'chip', wd: 4, n: 'Schärfster Chip', e: '🌶️', c: '#FF8A6B', h: 1020, cap: 3, age: 16, k: 'Scharfe Chips ohne Trinken',
+  { id: 'chip', wd: 4, n: 'Schärfster Chip', e: '🌶️', c: '#FF8A6B', h: 1020, cap: 3, age: 16, k: 'Die Hot-Chip-Leiter – wie weit kommst du?',
     food: 'Scharfe Chips mit Chili (Capsaicin); kann Senf, Sellerie, Soja und Gluten enthalten',
-    r: ['Nur normale Chips aus dem Handel – kein Extrem-Chili', 'Milch steht bereit, Abbruch jederzeit okay'],
-    lv: [['Leicht', 'Stufe 1 + 2, je 60 Sekunden ohne Trinken'], ['Mittel', 'Alle 3 Stufen, je 60 Sekunden'], ['Profi', 'Alle 3 Stufen, je 90 Sekunden']], wv: [500, 1000, 2000] },
-  { id: 'duell', wd: 4, n: 'Lügen-Duell', e: '🍬', c: '#FFF07A', h: 1020, cap: 4, duo: true, age: 0, k: 'Wer hat das saure Bonbon?',
+    r: ['3 Stufen, jede schärfer – nur normale Chips aus dem Handel, kein Extrem-Chili', 'Zwischen den Stufen nichts trinken – Milch steht bereit, Abbruch jederzeit okay'],
+    lv: [['Leicht', 'Stufe 1 + 2, je 60 Sekunden ohne Trinken'], ['Mittel', 'Alle 3 Stufen, je 60 Sekunden'], ['Profi', 'Alle 3 Stufen, je 90 Sekunden']], wv: [300, 500, 1000] },
+  { id: 'duell', wd: 4, n: 'Sauer oder normal?', e: '🍬', c: '#FFF07A', h: 1020, cap: 4, duo: true, age: 0, k: 'Errate, welchen Bonbon dein Gegner gegessen hat',
     food: 'Saure und normale Bonbons (Zucker, Zitronensäure, Farbstoffe)',
-    r: ['Das Personal lost aus, wer das saure Bonbon bekommt', 'Pokerface! Dein Gegner tippt: sauer oder nicht?'],
+    r: ['Das Personal lost verdeckt aus: saurer oder normaler Bonbon', 'Pokerface! Du tippst: sauer oder normal? Dann wird getauscht'],
     lv: [['Leicht', 'Beste aus 3 Runden'], ['Mittel', 'Beste aus 5 Runden'], ['Profi', 'Beste aus 7 Runden']], wv: [500, 1000, 1500] },
-  { id: 'fisch', wd: 4, n: 'Stinkendster Fisch', e: '🐟', c: '#BDF5D0', h: 1020, cap: 2, age: 16, k: 'Surströmming durchhalten',
+  { id: 'fisch', wd: 4, n: 'Stinkendster Fisch der Welt', e: '🐟', c: '#BDF5D0', h: 1020, cap: 2, age: 16, k: 'Surströmming – gilt als stinkendster Fisch der Welt',
     food: 'Surströmming: fermentierter Hering (Fisch, Salz) auf Knäckebrot (Weizen, Roggen)',
     r: ['Die Dose öffnet nur das Personal – draußen an der frischen Luft', 'Eimer und Wasser stehen bereit – Aufgeben ist keine Schande'],
-    lv: [['Leicht', '30 Sekunden durchhalten'], ['Mittel', '60 Sekunden durchhalten'], ['Profi', '90 Sekunden durchhalten']], wv: [1000, 1500, 2500] }
+    lv: [['Leicht', '30 Sekunden durchhalten'], ['Mittel', '60 Sekunden durchhalten'], ['Profi', '90 Sekunden durchhalten']], wv: [1000, 1500, 2500] },
+  { id: 'box', wd: 4, n: 'Die richtige Box', e: '📦', c: '#C9B8FF', h: 1020, cap: 3, age: 0, k: 'Nur eine Box hat den Gutschein – welche nimmst du?',
+    food: '',
+    r: ['Verschlossene Boxen – nur in einer liegt der Gutschein, das Personal mischt vor der Kamera', 'Du darfst die Boxen anheben und schütteln – dann entscheidest du dich'],
+    lv: [['Leicht', '1 aus 3 Boxen'], ['Mittel', '1 aus 4 Boxen'], ['Profi', '1 aus 5 Boxen – um 20 €']], wv: [500, 1000, 2000] }
 ];
 const DT_MAX = 2, DT_WIN = 100, DT_VID = 20, DT_CARDS = 2, DT_STRIKES = 3; /* DT_VID: Vorrang mit Video (wie sd_dreh_auto) */
 const DT_H = 1020, DT_END = 1140, DT_CXL = 990; /* Freitag 17:00–19:00, absagen bis 16:30 (wie sd_dreh_cancel) */
@@ -261,8 +261,9 @@ function dtHTML() {
     : lock ? `<div class="wk-dtgate"><p><b>${ICON.lock}Ab ${DT_CARDS} vollen Stempelkarten bist du dabei</b><span>Du hast ${cards} von ${DT_CARDS}. Jeder Einkauf ab ${eur(S.settings.stampMin)} bringt einen Stempel.</span></p><span class="wk-dtgb" style="--p:${Math.round(cards / DT_CARDS * 100)}%" aria-hidden="true"><i></i></span>${live ? '' : '<button type="button" class="btn btn-sm btn-y" data-dtdemo2>Demo: mit 2 Karten ansehen</button>'}</div>` : '';
   const strike = sk && !blk ? `<p class="wk-dtstrike" role="status">${ICON.alert}<span><b>${sk} von ${DT_STRIKES} Absagen</b> – bei ${DT_STRIKES} bist du dauerhaft gesperrt. Kannst du nicht, sag bis 16:30 Uhr ab.</span></p>` : '';
   const go = !blk && up.length < DT_MAX ? `<button type="button" class="btn btn-y wk-dtgo" data-dtb="">${lock ? ICON.lock : ICON.sparkle}<span><b>${lock ? 'So kommst du rein' : 'Jetzt mitmachen'}</b><small>${lock ? 'Ab ' + DT_CARDS + ' vollen Stempelkarten' : '3 Challenges wählen → Freitag wählen → fertig'}</small></span></button>` : '';
-  return `<section class="wk-dt" aria-labelledby="wkDtH"><div class="wk-dth"><span class="wk-dtic" aria-hidden="true">${ICON.camera}</span><span><small>Drehtag · jeden Freitag 17–19 Uhr</small><h3 id="wkDtH">Spiel um bis zu ${dtE(maxV)}</h3></span><button type="button" class="wk-q" data-dthelp aria-label="Wie funktionieren Drehtage?">?</button></div>
+  return `<section class="wk-dt" aria-labelledby="wkDtH"><div class="wk-dth"><span class="wk-dtic" aria-hidden="true">${ICON.camera}</span><span><small>Probemonat · jeden Freitag 17–19 Uhr</small><h3 id="wkDtH">Spiel um bis zu ${dtE(maxV)}</h3></span><button type="button" class="wk-q" data-dthelp aria-label="Wie funktionieren Drehtage?">?</button></div>
     ${info}
+    <p class="wk-dtprobe"><span aria-hidden="true">🧪</span><span><b>Probemonat: diese 4 Challenges, Teilnahme gratis.</b> Danach kommen neue dazu – die beliebtesten bleiben. Was dir am meisten Spaß macht, bestimmst du mit.</span></p>
     <div class="wk-dtt"><p><span aria-hidden="true">🙌</span><span><b>Gerade wollen sehr viele mitmachen!</b> Darum vergeben wir die Plätze nach Treue: Wer öfter bei uns einkauft und Stempel sammelt, kommt zuerst dran. Du wählst 3 Challenges nach Priorität – eine davon teilen wir dir zu.</span></p>
       <button type="button" class="wk-dtts" data-dttreue aria-label="Deine Treue: ${tr.score} Punkte. So wird sie berechnet"><small>Deine Treue</small><b>${tr.score}</b><i aria-hidden="true">?</i></button></div>
     ${gate}${strike}${mine}${go}${frs}<ol class="wk-dtl">${WK_DT.map(card).join('')}</ol>
@@ -285,7 +286,7 @@ function dtPickHTML(sel, again) {
     <ul class="wk-dtpl wk-dtpc4">${WK_DT.map((F) => { const k = sel.indexOf(F.id);
       return `<li><button type="button" data-dtp="${F.id}" aria-pressed="${k > -1}" class="${k > -1 ? 'on' : ''}" style="--c:${F.c}"><span class="wk-dtpn" aria-hidden="true">${k > -1 ? DT_NUM[k] : ''}</span><span class="wk-dtpe" aria-hidden="true">${F.e}</span><b>${esc(F.n)}</b><small>${esc(F.k)}${F.age ? ' · ab ' + F.age : ''}</small><em>bis ${dtE(F.wv[2])}</em></button></li>`; }).join('')}</ul>
     <p class="wk-dtpc" aria-live="polite">${sel.length}/3 gewählt</p>
-    <details class="wk-dtdet"><summary>Gewinnstufen &amp; Allergie-Hinweise</summary>${WK_DT.map((F) => `<h4>${F.e} ${esc(F.n)}</h4>${dtLvTable(F)}<p class="wk-allerg">${ICON.alert}${esc(F.food)}</p>`).join('')}</details></div>`;
+    <details class="wk-dtdet"><summary>Gewinnstufen &amp; Allergie-Hinweise</summary>${WK_DT.map((F) => `<h4>${F.e} ${esc(F.n)}</h4>${dtLvTable(F)}${F.food ? `<p class="wk-allerg">${ICON.alert}${esc(F.food)}</p>` : ''}`).join('')}</details></div>`;
 }
 function dtPickClick(e) {
   const b = e.target.closest('[data-dtp]'), w = b && b.closest('.wk-dtpick'); if (!w) return false;
@@ -341,8 +342,8 @@ function dtForm(p, again) {
       <span class="wk-dtloss" aria-live="polite">Du verpasst bis zu <b>${dtE(hi - DT_WO[2])}</b> mehr, ${WK_RUHM.film} Punkte und ${DT_VID} Vorrang – wer mit Video anfragt, zieht bei der Platzvergabe an dir vorbei.</span></label></fieldset>
     <fieldset class="wk-dtf wk-dtlvs"><legend>Deine Gewinnstufe – je schwerer, desto mehr</legend><div class="wk-dtlvg">${[0, 1, 2].map(tier).join('')}</div><p class="wk-dtlvn">Der genaue Wert hängt davon ab, welche deiner 3 Challenges wir dir zuteilen.</p></fieldset>
     <p class="kk-note">Gefilmt wird nur vom Personal mit dem Laden-Handy. Unter 16 sind nur deine Hände im Bild – und nur mit Okay deiner Eltern. Du kannst jederzeit an der Theke widerrufen, dann wird nichts gepostet.</p>
-    ${duo ? `<label class="wk-dtmit"><span>Gegner fürs Lügen-Duell mitbringen? (optional)</span><input class="inp" id="dtMit" maxlength="24" autocomplete="off" placeholder="Spitzname, z. B. Sour Queen"><small>Allein? Kein Problem – wir losen dir jemanden zu.</small></label>` : ''}
-    <p><b>Mit „Anfrage senden“ bestätigst du:</b></p><ul>${age ? `<li>Ich bin mindestens <b>${age} Jahre</b> alt (Ausweis wird im Laden geprüft).</li>` : ''}<li>Ich habe <b>keine Allergie oder Unverträglichkeit</b> gegen: ${Fs.map((F) => esc(F.food)).join(' · ')}.</li><li>Ich darf jederzeit abbrechen – Mitmachen zählt trotzdem.</li><li>Kann ich nicht, sage ich <b>spätestens 30 Min. vorher (16:30 Uhr)</b> in der App ab. Nach <b>3 Absagen</b> (oder Nicht-Erscheinen) bin ich dauerhaft gesperrt.</li></ul></div>`;
+    ${duo ? `<label class="wk-dtmit"><span>Gegner fürs Bonbon-Duell mitbringen? (optional)</span><input class="inp" id="dtMit" maxlength="24" autocomplete="off" placeholder="Spitzname, z. B. Sour Queen"><small>Allein? Kein Problem – wir losen dir jemanden zu.</small></label>` : ''}
+    <p><b>Mit „Anfrage senden“ bestätigst du:</b></p><ul>${age ? `<li>Ich bin mindestens <b>${age} Jahre</b> alt (Ausweis wird im Laden geprüft).</li>` : ''}${Fs.some((F) => F.food) ? `<li>Ich habe <b>keine Allergie oder Unverträglichkeit</b> gegen: ${Fs.filter((F) => F.food).map((F) => esc(F.food)).join(' · ')}.</li>` : ''}<li>Ich darf jederzeit abbrechen – Mitmachen zählt trotzdem.</li><li>Kann ich nicht, sage ich <b>spätestens 30 Min. vorher (16:30 Uhr)</b> in der App ab. Nach <b>3 Absagen</b> (oder Nicht-Erscheinen) bin ich dauerhaft gesperrt.</li></ul></div>`;
 }
 /* Juice bei der Video-Wahl: Mit Video = Preis-Sprung + Funken, Ohne = großer Preis zerbröselt; Stufe = Wert hüpft */
 document.addEventListener('change', (e) => {

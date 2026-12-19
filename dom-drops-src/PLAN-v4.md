@@ -1611,3 +1611,14 @@ Freiwillig, Abbruch jederzeit, Mitmachen zählt trotzdem · kein Extrem-Chili, k
 | Absagen | Vor der Zusage: jederzeit, zählt nicht. Nach der Zusage: nur bis **16:30 Uhr** am Freitag (Server prüft), zählt als Absage. Nicht gekommen zählt auch. |
 | Sperre | **3 Absagen/Nicht-Erscheinen = dauerhaft gesperrt** (Tabelle `sd_dreh_block`, je Konto). Ehrlich: Wer sein Konto löscht und neu anlegt, ist nicht mehr gesperrt – das lässt sich nur an der Theke (Gesicht/Karte) erkennen. |
 | Server | `sd_dreh_request(p_day, p_prios, …)`, `sd_dreh_repick(p_id, p_prios, p_day)`, `sd_dreh_cancel`, `sd_dreh_mine` (inkl. strikes, blocked, fridays), `sd_dreh_slots()`, Admin: `sd_dreh_admin`, `sd_dreh_set(p_id, p_status, p_fmt, p_filmed, p_call)`, `sd_dreh_auto(p_day)`. |
+
+## §69 Probemonat Drehtag · 4 Challenges · Teilnahme gratis
+
+| Challenge | Inhalt | Gutschein mit Video (Leicht/Mittel/Profi) |
+|---|---|---|
+| 🌶️ Schärfster Chip | Hot-Chip-Leiter mit normalen Handels-Chips, 16+ – **kein** „schärfster Chip der Welt“ (Extrem-Chips: Behördenwarnungen, Krankenhausfälle bei Jugendlichen) | 3 / 5 / 10 € |
+| 🍬 Sauer oder normal? | Errate, welchen Bonbon der Gegner gegessen hat | 5 / 10 / 15 € |
+| 🐟 Stinkendster Fisch der Welt | Surströmming durchhalten, 16+ | 10 / 15 / 25 € |
+| 📦 Die richtige Box | 1 aus 3/4/5 Boxen, nur eine hat den Gutschein | 5 / 10 / 20 € |
+
+Ohne Video je 2 / 3 / 5 €. **Teilnahme gratis** im Probemonat. Begründung: Box und Bonbon sind (überwiegend) Zufall – Einsatz + Zufall + Gewinn = Glücksspiel (GlüStV) und ohne Erlaubnis verboten. Gebühren später höchstens für Ausdauer-Challenges (Chip, Fisch) und vorher rechtlich prüfen lassen. Ab Monat 2: neue Challenges, die beliebtesten bleiben (Maß: Anfragen je Challenge, Aufrufe der Videos).
