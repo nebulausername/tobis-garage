@@ -531,11 +531,13 @@ function meNow() {
 /* D4 · Heute auf einen Blick: Serie · Ziel · bereite Mutproben (je ein Sprungziel, ruhig gehalten) */
 function meToday() {
   const sk = kkStreak(), bal = kkBal(), g = kkGoal(), tg = g && g.p > bal ? g : kkNext(), st = wkStats(), rdy = WK_CH.filter((c) => { const s = wkState(c, st); return s === 'frei' || s === 'lost'; }).length;
-  const pc = tg ? Math.min(100, Math.round(bal / tg.p * 100)) : 100;
+  const pc = tg ? Math.min(100, Math.round(bal / tg.p * 100)) : 100, dn = dtNext();
+  if (dn) setTimeout(dtRemind, 0);
   return `<div class="me-today" role="group" aria-label="Heute auf einen Blick">`
     + `<button type="button" class="mt-t${sk ? ' on' : ''}" data-me-to="hCard"><i aria-hidden="true">${ICON.flame}</i><b>${sk ? sk + (sk === 1 ? ' Woche' : ' Wochen') : 'Serie'}</b><small>${sk ? 'in Folge' : 'Diese Woche starten'}</small></button>`
     + `<button type="button" class="mt-t" data-me-to="meWallet"><i aria-hidden="true">${ICON.gift}</i><b>${tg ? 'noch ' + (tg.p - bal) : 'Alles frei'}</b><small>${tg ? (tg === g ? 'Ziel: ' : '') + esc(tg.t) : 'Prämien einlösbar'}</small><span class="mt-bar" aria-hidden="true"><i style="width:${pc}%"></i></span></button>`
-    + `<button type="button" class="mt-t" data-go="challenges"><i aria-hidden="true">${ICON.trophy}</i><b>${rdy} bereit</b><small>Mutproben</small></button></div>`;
+    + (dn ? `<button type="button" class="mt-t on" data-go="challenges"><i aria-hidden="true">${ICON.cal}</i><b>${DT_WD[dn.F.wd]} ${dtHm(dn.F.h)}</b><small>${dn.F.e} ${esc(dn.F.n)}</small></button></div>`
+      : `<button type="button" class="mt-t" data-go="challenges"><i aria-hidden="true">${ICON.trophy}</i><b>${rdy} bereit</b><small>Mutproben</small></button></div>`);
 }
 function renderMeTop() {
   const L = wkLiga(), m = me(), h = new Date().getHours(), hi = h < 11 ? 'Guten Morgen' : h < 18 ? 'Hallo' : 'Guten Abend', bal = kkBal(), hiEl = $('#meHi'), ch = $('#meChips');

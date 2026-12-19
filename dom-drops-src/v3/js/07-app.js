@@ -135,6 +135,7 @@ function wireClicks() {
     if ((b = c('#logoTop'))) { e.preventDefault(); goPage('entdecken'); return; }
     if (kkClick(e)) return;
     if (wkClick(e)) return;
+    if (dtClick(e)) return;
     if (c('[data-me-join]')) { openAuth('reg', () => Pager.go(4)); return; }
     if ((b = c('[data-kktab-go]'))) S.ui.kkTab = b.dataset.kktabGo;
     if ((b = c('[data-go]'))) { goPage(b.dataset.go); return; }
@@ -451,6 +452,23 @@ function selfTest() {
     ok('Ab 1 Stempel: 20 Namen mit „Demnächst“', WK_SOON.every((x) => $('#chBody').textContent.includes(x[0])) && $$('#chBody .wk-dm').length === 20);
     ok('Jetzt-Karte: Gast → ehrlich „Demo-Profil“, Konto anlegen', (() => { const s0 = S.session; S.session = null; const a = meNow(); S.session = s0; return a.k === 'join' && /Demo-Profil/.test(a.t); })());
     ok('Wand: Gestern-Stand ergibt ▲▼ ohne Lücken', (() => { const r = wkMoves(wkBoard('saison')); return r.every((x) => Number.isInteger(x.mv)) && r.reduce((a, x) => a + x.mv, 0) === 0 || !!S.kk.opt; })());
+    /* §66 Drehtage */
+    ok('Drehtage: 4 Formate Mo–Do, ohne Vapes, Extrem-Chili, Alkohol oder Energy', WK_DT.length === 4 && WK_DT.map((F) => F.wd).join() === '0,1,2,3' && WK_DT.every((F) => !/vape|nikotin|liquid|one chip|alkohol|\bbier|energy/i.test(F.n + F.k + F.r.join() + F.pz.map((p) => p[1]).join()) && F.pz[1][0] > F.pz[0][0]) && /kein Extrem-Chili/.test(dtF('chip').r.join()));
+    { const tm0 = S.wk.tm.slice(), n0 = S.notifs.slice(), w = dtWeek(1), R = (f) => dtReserve(f, dtAdd(w, dtF(f).wd), { film: 'haende' });
+      S.wk.tm = [];
+      ok('Drehtage: falscher Tag, Vergangenheit und Feiertag werden abgelehnt', !dtReserve('box', dtAdd(w, 1)).ok && !dtReserve('box', dtAdd(dtMon(berlin().date), -7)).ok && !dtReserve('box', '2027-01-01').ok);
+      const ids = WK_DT.filter((F) => dtSlot(F, dtAdd(w, F.wd)).st === 'frei').map((F) => F.id);
+      const r1 = ids[0] && R(ids[0]), r2 = ids[1] && R(ids[1]), r3 = ids[2] && R(ids[2]);
+      ok('Drehtage: Platz sichern, doppelt nicht möglich, höchstens 2 gleichzeitig', ids.length < 3 || (r1.ok && r2.ok && !r3.ok && !R(ids[0]).ok && dtSlot(dtF(ids[0]), r1.b.d).st === 'mine' && dtSlot(dtF(ids[0]), r1.b.d).taken <= dtF(ids[0]).cap), ids.join());
+      if (r1 && r1.ok) {
+        const p0 = wkRuhm(), rw0 = S.kk.rw.length, bud0 = wkBud().cost, F1 = dtF(r1.b.f), pk = wkBud().left >= F1.pz[1][0];
+        dtTheke(r1.b.id, 'film'); dtTheke(r1.b.id, 'won'); dtTheke(r1.b.id, 'won');
+        ok('Drehtage: Theke · gefilmt + gewonnen = Punkte einmalig, höherer Preis aus dem Topf', wkRuhm() - p0 === WK_RUHM.film + WK_RUHM.try + DT_WIN && S.kk.rw.length - rw0 === (pk ? 1 : 0) && wkBud().cost - bud0 === (pk ? F1.pz[1][0] : 0), [wkRuhm() - p0, S.kk.rw.length - rw0, wkBud().cost - bud0, pk, F1.id].join());
+        ok('Drehtage: Absagen gibt den Platz frei', r2 && r2.ok ? dtCancel(r2.b.id) && !dtMine(r2.b.f, r2.b.d) : true);
+        S.kk.rw = S.kk.rw.slice(S.kk.rw.length - rw0); S.wk.bud = S.wk.bud.filter((x) => !String(x.ref || '').startsWith('dt:')); S.wk.led = S.wk.led.filter((e) => !String(e.ref || '').startsWith('dt:'));
+      }
+      renderChallenges(); ok('Drehtage: Bereich mit 4 Terminen und Wochenwahl', $$('#chBody .wk-dts').length === 4 && $$('#chBody [data-dtw]').length === 2);
+      S.wk.tm = tm0; S.notifs = n0; renderChallenges(); }
     ok('Liga-Wappen: 5 verschiedene Formen', new Set(WK_LIGEN.map((l, i) => wkEmblem(i))).size === 5);
     MX.fl = ['sour']; MX.budget = 1000; MX.lines = []; buildMix(); ok('Mix bleibt im Budget (10 €)', mixLines().length > 0 && mixTot().total <= 1000, eur(mixTot().total));
     MX.fl = ['surprise']; MX.budget = 3000; MX.lines = []; buildMix(); ok('Mix bleibt im Budget (30 €)', mixTot().total <= 3000, eur(mixTot().total));

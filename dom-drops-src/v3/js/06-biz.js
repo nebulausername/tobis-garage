@@ -276,6 +276,7 @@ const Biz = (() => {
             : '<p class="nx-empty">Keine offenen Anfragen. Kundschaft fragt in der App unter „Challenges“ an.</p>'}
           <p class="tk-note">${ICON.shield}Fair Play: Alter und Allergien vor dem Antreten prüfen. Niemand muss etwas essen oder trinken, Abbrechen ist jederzeit okay.</p></section>
       </div>
+      ${dtThekeHTML()}
       <div class="bgrid two">
         <section class="bcard tk-rw"><h3>Gutscheine einlösen <small>${Vs.length} offen</small></h3>
           ${Vs.length ? Vs.slice(0, 8).map((v) => { const P = RO.slice().sort((a, b) => (b.id === v.wish) - (a.id === v.wish)); return `<div class="tk-v"><span class="tk-vn"><b>${esc(cName(v.cust))}</b><small>${esc(v.id)}${v.wish && prod(v.wish) ? ' · Wunsch: ' + esc(prod(v.wish).name) : ''}</small></span><label class="sr" for="rd-${esc(v.id)}">Snack für ${esc(cName(v.cust))}</label><select class="b-inp" id="rd-${esc(v.id)}" data-rdsel="${esc(v.id)}">${P.map((p) => `<option value="${p.id}"${p.id === v.wish ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}<option value="">Ohne Auswahl</option></select><button class="bbtn ok" type="button" data-rdv="${esc(v.id)}">Einlösen</button></div>`; }).join('') : '<p class="nx-empty">Keine offenen Gutscheine. Eine volle Stempelkarte erzeugt einen.</p>'}
@@ -835,6 +836,7 @@ const Biz = (() => {
       if ((b = c('[data-nx]'))) { const k = b.dataset.nx; if (k === 'low') { V.page = 'products'; V.pf = 'low'; closeDrawer(); render(); body().scrollTop = 0; return; } closeDrawer(); go('orders'); return; }
       if (c('[data-bz-low]')) { V.page = 'products'; V.pf = 'low'; closeDrawer(); render(); body().scrollTop = 0; return; }
       if (c('[data-bz-undo]')) { const f = bzAct; bzAct = null; $('#bzToast').classList.remove('on'); if (f) f(); return; }
+      if ((b = c('[data-dtk]'))) { const [id, a] = b.dataset.dtk.split('|'), snap = JSON.stringify(S), m = dtTheke(id, a); if (!m) return render(); invalidateCust(); commit('club', 'user'); render(); bzToast('Drehtag · ' + m, a === 'won' ? 'trophy' : 'check', undoAct(snap, 'Eintrag')); return; }
       if ((b = c('[data-wkres]'))) { const [id, w, pz] = b.dataset.wkres.split('|'); return wkRes(id, w === '1', pz); }
       if ((b = c('[data-rdv]'))) return rdv(b.dataset.rdv);
       if ((b = c('[data-tk-for]'))) { V.tk = b.dataset.tkFor; closeDrawer(); go('orders'); setTimeout(() => { const i = $('#bzBuy [name=amt]'); if (i) i.focus({ preventScroll: true }); }, 60); return; }

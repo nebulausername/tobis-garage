@@ -1542,3 +1542,36 @@ Erster Stempel → Frischling · Volle Karte → Stempel-Meister · Fischkopf-He
 - Belohnungen (Fischkopf-/Flammen-Rahmen, Goldene Karte) bleiben als Gewinn genannt, stehen jetzt im Freischalt-Text.
 - Erklärseite/Quiz lesen den Namen aus `WK_BADGES.aka[1]`; FAQ verweist auf „Wand → Erfolge“ und das „?“.
 - Gemessen: Selbsttest 154/154; axe 0 (Wand, Liga-Dialog, Ich) bei 320/390/1440; Überlauf 0.
+
+## §66 Drehtage: Termin-Plätze + „Jetzt anfragen“ (Masterplan)
+
+### Ziel
+Jede Woche gibt es 4 feste Drehs. Plätze sind sichtbar knapp, die Anmeldung dauert unter 20 Sekunden, und niemand bucht und kommt dann nicht. Daraus entstehen 4 Clips pro Woche, aus denen 7 Posts werden (Plan siehe Chat: Januar 2027).
+
+### Was jetzt gebaut ist (Phase 1 · Demo auf diesem Gerät)
+| Teil | Umsetzung |
+|---|---|
+| Formate | `WK_DT` (`04e-dreh.js`): Mo 📦 Mystery-Box · Di 🌶️ Schärfster Chip (ab 16, nur normale Chips, kein Extrem-Chili) · Mi 🍬 Lügen-Duell (4 Plätze = 2 Duelle) · Do 🐟 Stinkendster Fisch (ab 16, 2 Plätze). Je 16:00 Uhr, ca. 30 Minuten. Zeiten, Plätze und Preise sind Demo-Werte. |
+| Challenges-Seite | Bereich „Sichere dir deinen Platz“ direkt unter „Deine nächste Mutprobe“: Wochenwahl (diese/nächste Woche, springt nach Donnerstag automatisch weiter), 4 Termine mit Platz-Punkten, „Nur noch 1 Platz!“ pulsiert, eigene Termine darunter. |
+| Status je Platz | frei → „Platz sichern“ · eigener → „Dein Platz“ · ausgebucht → „Warteliste“ · vorbei · Feiertag (Neujahr, 1. Mai, 3. Oktober, 24.–26. und 31. Dezember: „kein Dreh“). |
+| Jetzt anfragen | Zwei Schritte: ① Ablauf, Belohnung, Allergie-Hinweis → ② Video-Wahl (mit Gesicht / nur Hände / ohne, vorausgewählt: ohne), beim Lügen-Duell optional der Spitzname des Gegners, Bestätigung von Alter, Allergie und Abbruchrecht → großer Toast „Platz gesichert“, Funken, Haptik, Fokus bleibt auf dem Platz. Ohne Anmeldung öffnet sich der Login und es geht danach weiter. |
+| Fair | Höchstens 2 Termine gleichzeitig, ein Platz pro Format und Tag; Absagen mit „Rückgängig“, damit die Warteliste nachrücken kann. |
+| Belohnung | Mitmachen +20 Punkte · Sieg +100 Punkte + Preis · mit Video +25 Punkte und die höhere Preisstufe (z. B. Snack bis 3 € → Snack-Tüte bis 5 €). Preise kommen aus dem Challenge-Topf des Monats; ist er leer, gibt es nur Punkte. |
+| Erinnerung | Am Vortag und am Tag selbst eine Nachricht in der Glocke, sobald die App offen ist (einmal je Termin). Dazu eine Kalender-Datei (.ics) mit Alarm 2 Stunden vorher – funktioniert ohne Server. |
+| Ich-Seite | Hat man einen Termin, zeigt die dritte Kachel „Mo 16:00 · 📦 Mystery-Box“ statt „N bereit“. |
+| Theke | Karte „Drehplan“: nächste 7 Tage mit Belegung (andere Namen = Beispieldaten), dazu eigene Buchungen der letzten 14 Tage, die noch nicht eingetragen sind. Knöpfe: Gefilmt (+25, nur mit Zustimmung) · Gewonnen · Mitgemacht · Nicht gekommen · bei Warteliste „Nachrücken lassen“ (Kunde bekommt eine Nachricht). Jede Eintragung lässt sich rückgängig machen; doppelt eintragen geht nicht. |
+
+### Ehrlich: was noch fehlt (Phase 2 · braucht echten Server)
+- Plätze sind nur auf diesem Gerät gespeichert. Damit alle Kunden dieselben Plätze sehen, braucht es eine Tabelle `drehtermine` in Supabase (Buchung, Warteliste, Status) mit Zeilen-Rechten: Kunde sieht nur eigene Daten, die Belegung nur als Zahl.
+- E-Mail-Bestätigung und -Erinnerung: braucht einen Versanddienst und eine Absender-Domain. Danach drei Mails (Bestätigung, Vortag, „dein Clip ist online“) und ein Newsletter nur mit eigener Zustimmung (Double-Opt-in, Abmelde-Link). Bis dahin: Glocke + Kalender-Datei.
+- Push-Benachrichtigung aufs Handy (Web Push), wenn jemand von der Warteliste nachrückt.
+- Der Laden stellt Zeiten, Plätze, Preise und freie Tage selbst ein (Einstellungen → Drehtage), auch bewegliche Feiertage wie Ostern.
+
+### Phase 3 · Wachstum
+- Clip des Monats: Abstimmung in der App, Gewinner-Clip auf der Highlight-Wand.
+- „Bring einen Gegner mit“: Wer beim Lügen-Duell einen neuen Kunden mitbringt, bekommt die Einladungs-Punkte (+60) automatisch, wenn der Gegner bei der Theke eingetragen wird.
+- Zähler „Wie hast du uns gefunden?“ bei der Anmeldung (Instagram, TikTok, Poster, Freunde) – so sieht der Chef, was die Clips bringen.
+- Auswertung für den Chef: belegte Plätze, Nicht-gekommen-Quote, Kosten aus dem Topf je Clip.
+
+### Regeln (gelten in jeder Phase)
+Freiwillig, Abbruch jederzeit, Mitmachen zählt trotzdem · kein Extrem-Chili, kein Wetttrinken · Allergie-Check vor jedem Ess-Format · gefilmt wird nur vom Personal mit dem Laden-Handy · unter 16 nur Hände und nur mit Okay der Eltern · Widerruf jederzeit · Preise nie Vapes, Alkohol oder Energy-Drinks.
