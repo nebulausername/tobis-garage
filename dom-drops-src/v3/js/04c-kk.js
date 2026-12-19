@@ -67,6 +67,22 @@ const KK_MIS = [
 const kkMisKey = (m) => m.id + ':' + (m.per === 'once' ? 'x' : m.per === 'week' ? kkWeek() : kkMonth());
 function kkMisBonus(p) { return kkTier().t[0] === 'bronze' ? p : Math.round(p * 1.1); }
 
+/* Missionen 2.0: Kopf mit Ring + offene Coins + Reset, offene zuerst (nach Fortschritt), je Mission ein Direkt-Knopf */
+const KK_MGO = { first: ['data-me-to="hCard"', 'Karte zeigen'], avatar: ['data-av-edit', 'Bild wählen'], favs: ['data-go="sortiment"', 'Zum Sortiment'], new: ['data-me-to="hCard"', 'Karte zeigen'], three: ['data-me-to="hCard"', 'Karte zeigen'] };
+function kkMisHTML(D) {
+  const MN = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+  const L = KK_MIS.map((m, i) => { const [a, b] = m.g(D), done = !!S.kk.miss[kkMisKey(m)]; return { m, i, a: Math.min(a, b), b, done, pc: Math.min(1, a / b) }; })
+    .sort((x, y) => x.done - y.done || y.pc - x.pc || x.i - y.i);
+  const n = L.length, dn = L.filter((x) => x.done).length, open = L.filter((x) => !x.done).reduce((s, x) => s + kkMisBonus(x.m.p), 0);
+  const R = 2 * Math.PI * 22, nm = MN[(+kkMonth().slice(5, 7)) % 12];
+  const head = `<div class="kk-mh"><span class="kk-mring" role="img" aria-label="${dn} von ${n} Missionen geschafft"><svg viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="22" fill="none" stroke="currentColor" stroke-opacity=".14" stroke-width="6"/><circle cx="27" cy="27" r="22" fill="none" stroke="url(#kkMg)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(R * dn / n).toFixed(1)} ${R.toFixed(1)}" transform="rotate(-90 27 27)"/><defs><linearGradient id="kkMg" x1="0" x2="1"><stop offset="0" stop-color="#FFDC45"/><stop offset="1" stop-color="#EE2652"/></linearGradient></defs></svg><b aria-hidden="true">${dn}<small>/${n}</small></b></span>`
+    + `<span class="kk-mht"><b>${dn === n ? 'Alles geschafft!' : dn + ' von ' + n + ' geschafft'}</b><small>${open ? `Noch <em>+${open} Coins</em> für dich drin` : 'Neue Missionen kommen mit der nächsten Woche'}</small><small class="kk-mrs">${ICON.clock}Wöchentliche neu ab Montag · monatliche ab 1. ${nm}</small></span></div>`;
+  const per = (m) => (m.per === 'week' ? 'pro Woche' : m.per === 'month' ? 'pro Monat' : 'einmalig');
+  const row = (x, k) => { const m = x.m, go = KK_MGO[m.id];
+    return `<article class="kk-m${x.done ? ' done' : x.pc >= .5 ? ' near' : ''}" style="--i:${k}"><i aria-hidden="true">${x.done ? ICON.check : ICON[m.ic]}</i><span><b>${esc(m.t)}</b><small>${esc(m.s)}</small>${x.done ? '' : `<span class="kk-mp"><span class="kk-mb" role="progressbar" aria-label="Fortschritt ${esc(m.t)}" aria-valuemin="0" aria-valuemax="${x.b}" aria-valuenow="${x.a}"><i style="width:${Math.max(4, x.pc * 100).toFixed(0)}%"></i></span><small>${x.a}/${x.b}</small></span>`}</span>`
+      + `<em>${x.done ? 'erledigt' : '+' + kkMisBonus(m.p)}<small>${per(m)}</small></em>${!x.done && go ? `<button type="button" class="btn btn-sm btn-g kk-mgo" ${go[0]}>${esc(go[1])}${ICON.chevR}</button>` : ''}</article>`; };
+  return head + `<div class="kk-mis">${L.map(row).join('')}</div><p class="kk-note">Missionen werden automatisch gutgeschrieben. Vape-Artikel zählen bei keiner Mission.</p>`;
+}
 /* Prüft Missionen und fällige Ziehungen; schreibt nur, wenn sich etwas ändert */
 function kkCheck(quiet) {
   if (!S.kk) return false;
@@ -194,8 +210,7 @@ function renderKK() {
       ${open.length ? `<section class="card kk-codes"><h2>Deine Codes <small>an der Kasse zeigen</small></h2>${open.map((v) => `<div class="kk-code"><code>${esc(v.id)}</code><span><b>${esc(v.title)}</b><small>${new Date(v.t).toLocaleDateString('de-DE')}${v.r === 'ch3' ? ' · Challenge-Sieg' : v.r === 'win' || v.r === 'top' ? ' · Gewinn' : ''}</small></span>${v.r === 'win' || v.r === 'top' || v.r === 'ch3' ? '' : `<button type="button" class="btn btn-sm btn-g" data-kkback="${esc(v.id)}">Zurückgeben</button>`}</div>`).join('')}<p class="kk-note">Demo · auf diesem Gerät: Codes werden nur hier gespeichert und an der Theke von Hand verrechnet.</p></section>` : ''}`;
   } else if (tab === 'mis') {
     const D = kkMine();
-    body = `<div class="kk-mis">${KK_MIS.map((m, i) => { const [a, b] = m.g(D), done = !!S.kk.miss[kkMisKey(m)]; return `<article class="kk-m${done ? ' done' : ''}" style="--i:${i}"><i>${done ? ICON.check : ICON[m.ic]}</i><span><b>${esc(m.t)}</b><small>${esc(m.s)}</small><span class="kk-mb"><i style="width:${(a / b * 100).toFixed(0)}%"></i></span></span><em>${done ? 'erledigt' : '+' + kkMisBonus(m.p)}<small>${m.per === 'week' ? 'pro Woche' : m.per === 'month' ? 'pro Monat' : 'einmalig'}</small></em></article>`; }).join('')}</div>
-      <p class="kk-note">Missionen werden automatisch gutgeschrieben. Vape-Artikel zählen bei keiner Mission.</p>`;
+    body = kkMisHTML(D);
   } else if (tab === 'top') {
     const rows = kkBoard(mk), top3 = rows.slice(0, 3), d = S.kk.draws[mk], res = d && d.res;
     const podium = `<div class="kk-pod">${[top3[1], top3[0], top3[2]].map((r, i) => r ? `<div class="kk-p p${[2, 1, 3][i]}${r.me ? ' me' : ''}">${[2, 1, 3][i] === 1 ? `<span class="kk-crown">${ICON.crown}</span>` : ''}${kkAvHTML(r)}<b>${esc(r.n)}</b><small>${r.p}</small><span class="kk-step">${[2, 1, 3][i]}</span></div>` : '').join('')}</div>`;

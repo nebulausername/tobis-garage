@@ -1478,3 +1478,35 @@ Gefunden per Trace (4× CPU-Drosselung): Die App wurde hinter der geschlossenen 
 - Freischaltung (Stempel · oder Einkauf · oder 2 Einladungen) und Einsatz gesenkt:
   Sniper 1 · 5 € · Einsatz 1 € | Blind 1 · 5 € · 1,50 € | Sauer 2 · 8 € · 2 € | Bohnen 2 · 10 € · 2 € | Surströmming 1 · 10 € · 3 € | Dosen-Turm 3 · 15 € · 1,50 € | Gedächtnis 4 · 20 € · 1,50 € | Schärfe 5 · 25 € · 3 € | Preis 6 · 35 € · 2 € | Fünfkampf 8 · 50 € · 5 € (vorher bis 20 Stempel / 150 € / 10 €).
 - Selbsttest prüft: höchstens 8 Stempel, 50 € Einkauf, 5 € Einsatz. Demo-Profil Darius: 7 von 10 Challenges frei (gemessen).
+
+## §60 Kunden-Dashboard · Experten-Plan + Runde 1 (Zentrierung, Missionen 2.0, Challenges 2.0)
+
+### Ursache des abgeschnittenen Wallets (behoben)
+- `.app` war ein Grid ohne Spaltenbreite → die Spalte wuchs auf die Mindestbreite des Inhalts.
+  Bei schmalen Handys / großer Systemschrift (z. B. 320 px + 130 %) wurde jede Seite 322–348 px breit und rechts abgeschnitten.
+- Fix: `.app { grid-template-columns: minmax(0, 1fr) }`, `.pg { overflow-x: clip }`, Wallet-Tabs `minmax(0, 1fr)` + Ellipsis,
+  Prämien-/Info-Raster `minmax(min(150px, 100%), 1fr)`, Scan-Knopf darf umbrechen.
+- Gemessen: Seitenbreite = Viewport bei 320/100 %, 320/130 %, 340/115 %, 360/150 %, 412/100 %.
+
+### Leitbild (Experten-Niveau)
+1. **Eine Frage pro Bildschirm:** „Was kann ich jetzt tun?“ → oben immer genau eine nächste Aktion (Jetzt dran / nächste Mutprobe).
+2. **Fortschritt sichtbar, nie versteckt:** Ringe/Balken + Zahl („2/3“), immer mit Textalternative.
+3. **Jede Karte hat einen Ausgang:** Mission → Direkt-Knopf (Karte zeigen, Bild wählen, Zum Sortiment).
+4. **Kürzer statt mehr:** Beschreibungen 2-zeilig, Details im Sheet; Filter klebt mit.
+5. **Ehrlich:** Demo-Kennzeichnung bleibt; keine erfundenen Serverfunktionen; Vapes zählen nirgends.
+
+### Phasen
+| Phase | Inhalt | Status |
+|---|---|---|
+| D1 | Zentrierung/Überlauf an der Wurzel (App-Raster) | erledigt |
+| D2 | Missionen 2.0: Ring „x von 5“, „Noch +N Coins drin“, Reset-Hinweis (Montag / 1. des Monats), offene zuerst nach Fortschritt, „fast geschafft“-Rahmen, Zähler „a/b“, Direkt-Knopf | erledigt |
+| D3 | Challenges 2.0: kompakte Karten (Beschreibung 2-zeilig, Einsatz + Rekord als Chips), klebende Filterleiste mit Stufen-Chip zum Entfernen, Gesamt-Fortschrittsbalken | erledigt |
+| D4 | Ich-Kopf als „Heute“-Karte: Streak (Tage in Folge mit Einkauf), nächste Prämie, nächste Mutprobe in einer Zeile | offen |
+| D5 | Prämien: „Am nächsten dran“ zuerst, Spar-Ziel anheften (Pin) | offen |
+| D6 | Verlauf: Monatsgruppen + Summen (Coins/Punkte), Filter Einkauf/Mission/Challenge | offen |
+| D7 | Mikro-Feiern: Missions-Abschluss mit Ring-Füllung + Toast, Haptik nur bei Erfolg | offen |
+| D8 | Abnahme: axe, Überlauf 320–1440 bei 100–150 % Schrift, Selbsttest, Flows | je Runde |
+
+### Gemessen (Runde 1)
+- Challenges-Seite 390 px: Höhe 7070 → 6563 px; Filterleiste klebt (oben 62–66 px beim Scrollen).
+- axe 0 (Challenges + Missionen) bei 320/360/390/1440; Überlauf 0; Selbsttest 154/154; unl/biz/flow/latechk/joined/hwk ohne Fehler.

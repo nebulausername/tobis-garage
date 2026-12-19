@@ -300,10 +300,9 @@ function wkCard(c, st, i) {
   return `<article class="wk-ch s-${s}" style="--c:${c.c};--i:${Math.min(i, 9)}">
     <button type="button" class="wk-chq" data-chhelp="${c.id}" aria-label="Was muss ich tun? ${esc(c.n)} erklärt">?</button>${s === 'won' ? '<span class="wk-won" aria-hidden="true">Besiegt</span>' : ''}
     <div class="wk-cht"><span class="wk-e" aria-hidden="true">${c.e}</span><span><span class="wk-st">Stufe ${c.st} · ${S6[0]}${c.age ? ' · ab ' + c.age : ''}</span><h3>${esc(c.n)}</h3><span class="wk-k">${esc(c.k)}</span>${wkPips(c.st)}</span></div>
-    <p>${esc(c.d)}</p>
+    <p class="wk-d">${esc(c.d)}</p>
     <div class="wk-prize t${Math.min(4, Math.ceil(c.w / 400))}">${ICON.gift}<span class="wk-pz"><small>Dein Gewinn</small><b>${esc(c.wt)}</b><small>oder 1 Stempel${c.x ? ' · + ' + esc(c.x) : ''} · +${S6[1]} Punkte</small></span><em class="wk-pv">${wkEuS(c.w)}</em></div>
-    <p class="wk-ein">${ICON.euro}<span>Einsatz <b>${eur(c.ein)}</b> · zahlst du nur, wenn du verlierst</span></p>
-    ${rec ? `<p class="wk-rc">${ICON.trophy}<span>Rekord <b>${rec.v} ${esc(c.rec)}</b> · ${esc(rec.who)}${rec.me ? ' (du)' : ''}</span></p>` : ''}${s === 'won' || s === 'req' ? '' : s === 'gesperrt' ? wk3w(u) : wkVia(u)}
+    <div class="wk-facts"><p class="wk-ein">${ICON.euro}<span>Einsatz <b>${eur(c.ein)}</b><small>nur bei Niederlage</small></span></p>${rec ? `<p class="wk-rc">${ICON.trophy}<span>Rekord <b>${rec.v} ${esc(c.rec)}</b><small>${esc(rec.who)}${rec.me ? ' (du)' : ''}</small></span></p>` : ''}</div>${s === 'gesperrt' ? wk3w(u) : ''}
     <button type="button" class="btn btn-sm ${s === 'frei' || s === 'lost' ? 'btn-y' : s === 'won' ? 'btn-k' : 'btn-g'}" data-chopen="${c.id}">${s === 'gesperrt' ? ICON.lock : s === 'won' ? ICON.trophy : ICON.flame}${lab}</button></article>`;
 }
 /* Spotlight: die beste nächste Mutprobe (frei → Revanche → angefragt → am weitesten freigeschaltet) */
@@ -328,8 +327,8 @@ function renderChallenges() {
   const soon = seen
     ? WK_SOON.map(([n, e], i) => `<div class="wk-soon" style="--i:${i % 10}"><span class="wk-e" aria-hidden="true">${e}</span><b>${esc(n)}</b><span class="wk-dm">Demnächst</span><button type="button" class="wk-bell" data-chbell="${i}" aria-pressed="${!!S.wk.bell[i]}" aria-label="${esc(n)}: Benachrichtige mich">${ICON.bell}</button></div>`).join('')
     : Array.from({ length: WK_SOON.length }, (_, i) => `<div class="wk-soon q" style="--i:${i % 10}" aria-hidden="true"><span class="wk-e">?</span></div>`).join('');
-  B.innerHTML = wkSpot(L) + wkDeal() + `<section class="wk-chnav" aria-labelledby="wkChH"><div class="wk-chh"><h3 id="wkChH">Alle Challenges nach Stufe</h3><small>${won} von ${WK_CH.length} besiegt</small>${wkQ('ch', 'Wie funktionieren Challenges?')}</div>${lad}${fil}</section>`
-    + `<div class="wk-chs" aria-live="polite">${live}</div>
+  B.innerHTML = wkSpot(L) + wkDeal() + `<section class="wk-chnav" aria-labelledby="wkChH"><div class="wk-chh"><h3 id="wkChH">Alle Challenges nach Stufe</h3><small>${won} von ${WK_CH.length} besiegt</small>${wkQ('ch', 'Wie funktionieren Challenges?')}</div><div class="wk-chpb" role="progressbar" aria-label="Challenges besiegt" aria-valuemin="0" aria-valuemax="${WK_CH.length}" aria-valuenow="${won}"><i style="width:${Math.max(2, won / WK_CH.length * 100).toFixed(0)}%"></i></div>${lad}</section>`
+    + `<div class="wk-fbar">${fil}${sf ? `<button type="button" class="wk-fx" data-chst="${sf}" aria-label="Stufenfilter ${sf} entfernen">Stufe ${sf} ${ICON.x}</button>` : ''}</div><div class="wk-chs" aria-live="polite">${live}</div>
     <section class="wk-soonbox"><h3>20 geheime Challenges ${wkQ('geheim', 'Was sind geheime Challenges?')}<small>${seen ? 'Demnächst · tipp die Glocke, wenn du dabei sein willst' : 'Sammle deinen ersten Stempel, um sie zu sehen'}</small></h3>${seen ? '' : `<p class="kk-note">${ICON.lock} Erst ab 1 Stempel sichtbar. Stempel gibt’s beim Einkauf im Laden – zeig dazu deine Club-Karte unter „Ich“.</p>`}<div class="wk-soons">${soon}</div></section>
     <section class="wk-chhead"><p>${ICON.shield}<span><b>Fair-Play-Versprechen:</b> Alles freiwillig, Abbruch jederzeit, kein Extrem-Chili, kein Wetttrinken. Vor jeder Ess-Challenge gibt’s einen Allergie-Check.</span></p><button type="button" class="btn btn-sm btn-k" data-howgo="fair">${ICON.help}Fair Play erklärt</button></section>
     <p class="demo-tag">${ICON.info}Demo · auf diesem Gerät: Termine, Preise und Ablauf legt der Laden fest. Gutscheine sind Demo-Werte.</p>`;
@@ -413,7 +412,7 @@ function wkClick(e) {
   if ((b = c('[data-chf]')) || (b = c('[data-chst]'))) {
     const k = b.dataset.chf, n = +b.dataset.chst || 0;
     if (k) { S.wk.chf = k; if (k === 'alle') S.wk.chs = 0; } else S.wk.chs = S.wk.chs === n ? 0 : n;
-    save(); renderChallenges(); const sel = k ? `[data-chf="${k}"]` : `[data-chst="${n}"]`, nb = $('#chBody .wk-chnav ' + sel); if (nb) nb.focus({ preventScroll: true });
+    save(); renderChallenges(); const sel = k ? `[data-chf="${k}"]` : `[data-chst="${n}"]`, nb = $('#chBody .wk-fbar ' + sel) || $('#chBody .wk-chnav ' + sel); if (nb) nb.focus({ preventScroll: true });
     announce($$('#chBody .wk-ch').length + ' Challenges angezeigt'); return true;
   }
   if ((b = c('[data-chhelp]'))) { wkOpen(b.dataset.chhelp, true); return true; }
