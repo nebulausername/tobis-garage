@@ -66,7 +66,7 @@ function wireBus() {
   on('settings', bizR);
   on('club', () => { renderMeK(); renderChK(); setTimeout(() => Reward.checkDue(), 140); });
   on('club', bizR);
-  on('user', () => { renderMeK(); renderChK(); renderHdrAv(); });
+  on('user', () => { renderMeK(); renderChK(); renderHdrAv(); if (user() && gateOn) gateClose(); });
   ['orders', 'club', 'user', 'favs'].forEach((ev) => on(ev, kkSync));
   ['settings', 'club', 'user', 'orders'].forEach((ev) => on(ev, renderHeroLive));
   ['products', 'stock', 'settings'].forEach((ev) => on(ev, renderHomeMore));
@@ -81,7 +81,7 @@ function wireBus() {
     /* W1: Glow-Knöpfe nicht abschneiden (Halo liegt außen) – Welle läuft in der Glanz-Ebene */
     if (h.classList.contains('glow')) { let g = h.querySelector(':scope > .gl-s'); if (!g) { g = document.createElement('i'); g.className = 'gl-s'; g.setAttribute('aria-hidden', 'true'); h.prepend(g); } g.appendChild(sp); } else { h.classList.add('rpl-host'); h.appendChild(sp); } setTimeout(() => sp.remove(), 560);
   }, { passive: true });
-  document.addEventListener('change', (e) => { if (e.target.id === 'avFile') { avFromFile(e.target.files[0]); e.target.value = ''; } });
+  document.addEventListener('change', (e) => { if (e.target.id === 'avFile' || e.target.id === 'avFile2') { avFromFile(e.target.files[0]); e.target.value = ''; } });
   on('page', () => { flushSoon(); if (Pager.cur() > 0 && !S.ui.hintSeen) { S.ui.hintSeen = true; save(); Hint.compact(); } setTimeout(stampWhenVisible, 80); });
 }
 
@@ -198,13 +198,14 @@ function wireClicks() {
     if ((b = c('[data-ib-go]'))) { closeDlg($('#dlgInbox')); Pager.go(+b.dataset.ibGo); return; }
     if (c('#hdrAv')) { buzz(6); openPm(); return; }
     if (c('#dlgPm') && pmClick(c)) return;
-    if (c('[data-av-edit]')) { renderAvSheet(); openDlg($('#dlgAv')); return; }
+    if (c('[data-av-edit]')) { PE.tab = 'bild'; renderAvSheet(); openDlg($('#dlgAv')); return; }
+    if (c('#dlgAv') && peClick(c)) return;
     if ((b = c('[data-avp]'))) { const i = +b.dataset.avp; setAv(i < 0 ? null : { t: 'p', i }); return; }
     if (c('#meLogin')) { openAuth('login', () => Pager.go(4)); return; }
     if (c('#meLogout') && REAL) { clubLogout(); return; }
     if (c('#meDel')) { clubDelete(); return; }
     if ((b = c('[data-gate]'))) { openAuth(b.dataset.gate, () => Pager.go(4)); return; }
-    if (c('#meLogout')) { S.session = null; commit('user'); toast('Abgemeldet – das Demo-Profil bleibt erhalten.', 'logout'); return; }
+    if (c('#meLogout')) { S.session = null; commit('user'); renderHdrAv(); $$('dialog[open]').forEach((d) => d.id !== 'dlgBiz' && closeDlg(d)); gateOpen(); toast('Abgemeldet. Bis bald im Club!', 'logout'); return; }
     /* Suche */
     if ((b = c('[data-sq]'))) { $('#sq').value = b.dataset.sq; renderSearch(); $('#sq').focus({ preventScroll: true }); return; }
     if (c('[data-sclear]')) { S.searchHist = []; save(); renderSearch(); $('#sq').focus({ preventScroll: true }); return; }
@@ -237,6 +238,7 @@ function wireClicks() {
   document.addEventListener('submit', (e) => {
     const f = e.target; if (f.closest('#dlgBiz')) return;
     if (kkSubmit(e)) return;
+    if (peSubmit(e)) return;
     e.preventDefault();
     if (f.id === 'formLogin') doLogin(e); else if (f.id === 'formReg') doReg(e);
   });
@@ -577,6 +579,7 @@ function selfTest() {
       ok('Karten: Prämie bereit ganz oben', R({ rw: 'ready' }) === 'rw wk wand cats rail' + T);
       ok('Karten: Aktionen und Saison vor Kategorien', R({ rw: 'prog', promo: true, xmas: true }) === 'wk wand promo xmas cats rw rail' + T);
       ok('Karten: alles aktiv → volle Reihenfolge', R({ rw: 'near', promo: true, xmas: true, pwa: true }) === 'rw wk wand promo xmas cats rail pwa' + T);
+      if ($('#homeMore') && !$('#homeMore [data-open]')) { try { dirty(); renderHomeMore(); } catch (e) { /* Startseite noch nicht bereit */ } }
       const hm = $('#homeMore'), ids = hm ? [...hm.querySelectorAll('[data-open]')].map((b) => b.dataset.open) : [];
       ok('Karten: keine Vapes in Startseiten-Karten (' + ids.length + ' Produkte geprüft)', !!hm && ids.length > 0 && ids.every((id) => { const p = prod(id); return p && !p.adult && p.category !== 'vape'; })); }
     /* Hero-Status (H2): Statuszeile aus Öffnungszeiten und Ruhetag (Di 15.12., So 20.12., Sa 19.12.2026) */

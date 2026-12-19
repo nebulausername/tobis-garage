@@ -533,11 +533,11 @@ function renderPm() {
       <button type="button" data-pm="coins">${capSVG('ic-cur')}<b>${num(bal)}</b><span>Coins</span></button>
       <button type="button" data-pm="wand">${IC_RUHM}<b>${num(L.r)}</b><span>Punkte</span></button>
     </div>
-    <ul class="pm-l">${rows}${row('ich', 'user', 'Mein Bereich', 'Wallet, Einkäufe, Abzeichen', '')}${row('faq', 'help', 'Hilfe & FAQ', '', '')}</ul>
+    <ul class="pm-l"><li><button type="button" class="pm-r pm-edit" data-av-edit><i>${ICON.edit}</i><span><b>Profil bearbeiten</b><small>Bild, Rahmen, Krieger-Name</small></span>${ICON.chevR}</button></li>${rows}${row('ich', 'user', 'Mein Bereich', 'Wallet, Einkäufe, Abzeichen', '')}${row('faq', 'help', 'Hilfe & FAQ', '', '')}</ul>
     <button type="button" class="pm-out" data-pm="out">${ICON.logout}Abmelden${u.email ? ` <small>${esc(u.email)}</small>` : ''}</button>`;
   icons(box);
 }
-function openPm() { renderPm(); const d = $('#dlgPm'); if (d.open) return; const o = $$('dialog[open]').find((x) => x.id !== 'dlgBiz'); if (o) closeDlg(o, () => openDlg(d)); else openDlg(d); }
+function openPm() { if (!user()) { gateOpen(); return; } renderPm(); const d = $('#dlgPm'); if (d.open) return; const o = $$('dialog[open]').find((x) => x.id !== 'dlgBiz'); if (o) closeDlg(o, () => openDlg(d)); else openDlg(d); }
 function pmClick(c) {
   const b = c('[data-pm]'); if (!b) return false; const k = b.dataset.pm, d = $('#dlgPm');
   const meTo = (id) => { goPage('ich'); setTimeout(() => { const t = $('#' + id); if (t) { t.scrollIntoView({ block: 'start', behavior: RM() ? 'auto' : 'smooth' }); t.classList.remove('me-hl'); void t.offsetWidth; t.classList.add('me-hl'); } }, RM() ? 60 : 520); };
@@ -546,18 +546,46 @@ function pmClick(c) {
   else if (k === 'card' || k === 'stamps') meTo('hCard'); else if (k === 'coins') meTo('meWallet');
   else if (k === 'wand') goPage('wand'); else if (k === 'ich') goPage('ich');
   else if (k === 'reg' || k === 'login') then(() => openAuth(k, () => Pager.go(4)));
-  else if (k === 'out') then(() => { if (REAL) clubLogout(); else { S.session = null; commit('user'); renderHdrAv(); toast('Abgemeldet – das Demo-Profil bleibt erhalten.', 'logout'); } });
+  else if (k === 'out') then(() => { if (REAL) clubLogout(); else { S.session = null; commit('user'); renderHdrAv(); gateOpen(); toast('Abgemeldet. Bis bald im Club!', 'logout'); } });
   return true;
 }
+/* PE · Profil bearbeiten: Live-Vorschau oben, Reiter Bild · Rahmen · Name */
+const PE = { tab: 'bild' };
 function renderAvSheet() {
-  const box = $('#avBody'); if (!box) return; const a = avData();
-  box.innerHTML = `<div class="avs-top">${avHTML('av-xl')}<div><b>${esc(meName())}</b><small>Tippe auf ein Motiv oder lade ein Foto hoch.</small></div></div>
-    <label class="btn btn-p btn-wide avs-up">${ICON.camera}Foto aufnehmen oder wählen<input type="file" id="avFile" accept="image/*" hidden></label>
-    <div class="avs-grid" role="radiogroup" aria-label="Sticker">${AVP.map((p, i) => `<button type="button" class="avs-p" role="radio" aria-checked="${!!(a && a.t === 'p' && a.i === i)}" data-avp="${i}" style="background:linear-gradient(135deg,${p[1]},${p[2]})" aria-label="Sticker ${i + 1}"><span>${p[0]}</span></button>`).join('')}</div>
-    <h3 class="avs-h">${ICON.shield}Krieger-Rahmen</h3>
-    <div class="avs-fr" role="radiogroup" aria-label="Rahmen"><button type="button" class="avs-f" role="radio" data-avfr="" aria-checked="${!avFrame()}"><i style="--fr:transparent"></i><span>Ohne</span></button>${avFrames().map((f) => `<button type="button" class="avs-f${f.ok ? '' : ' lock'}" role="radio" data-avfr="${f.id}" aria-checked="${!!(avFrame() && avFrame().id === f.id)}"${f.ok ? '' : ' aria-disabled="true"'}><i style="--fr:${f.c}"></i><span>${esc(f.n)}</span>${f.ok ? '' : `<small>${ICON.lock}${esc(f.how)}</small>`}</button>`).join('')}</div>
-    <button class="btn btn-wide" type="button" data-avp="-1" aria-pressed="${!a}">Initiale „${esc((meName()[0] || 'D').toUpperCase())}“ verwenden</button>
-    <p class="avs-note">${ICON.lock}Dein Bild bleibt nur in diesem Browser. Es wird nirgends hochgeladen.</p>`;
+  const box = $('#avBody'); if (!box) return; const a = avData(), u = user(), m = me(), L = S.wk ? wkLiga() : null, nick = (S.kk && S.kk.nick) || '';
+  const fr = avFrame(), tab = (k, ic, t) => `<button type="button" role="tab" class="pe-tab" data-petab="${k}" aria-selected="${PE.tab === k}">${ICON[ic]}<span>${t}</span></button>`;
+  const hero = `<div class="pe-hero"${L ? ` style="--lc:${L.l[3]}"` : ''}><span class="pe-glow" aria-hidden="true"></span>
+      <div class="pe-av">${avHTML('av-xl')}<label class="pe-cam" aria-label="Foto aufnehmen oder wählen">${ICON.camera}<input type="file" id="avFile" accept="image/*" hidden></label></div>
+      <div class="pe-who"><small>${nick && S.kk.opt ? 'An der Wand als' : 'Dein Profil'}</small><b>${esc(nick && S.kk.opt ? nick : meName())}</b>${L ? wkLgPill(L.l) : ''}<span class="pe-no">${ICON.card}Club ${esc(m.no || '')}${fr ? ' · ' + esc(fr.n) : ''}</span></div></div>`;
+  let body = '';
+  if (PE.tab === 'bild') body = `<div class="pe-acts"><label class="pe-act pe-photo">${ICON.camera}<span><b>Foto</b><small>Kamera oder Galerie</small></span><input type="file" id="avFile2" accept="image/*" hidden></label>
+      <button type="button" class="pe-act" data-avp="-1" aria-pressed="${!a}"><span class="pe-ini">${esc((meName()[0] || 'D').toUpperCase())}</span><span><b>Initiale</b><small>schlicht &amp; klar</small></span></button></div>
+    <h3 class="avs-h">${ICON.sparkle}Sticker</h3>
+    <div class="avs-grid pe-st" role="radiogroup" aria-label="Sticker">${AVP.map((p, i) => `<button type="button" class="avs-p" role="radio" aria-checked="${!!(a && a.t === 'p' && a.i === i)}" data-avp="${i}" style="background:linear-gradient(135deg,${p[1]},${p[2]});--i:${i}" aria-label="Sticker ${i + 1}"><span>${p[0]}</span><i aria-hidden="true">${ICON.check}</i></button>`).join('')}</div>`;
+  else if (PE.tab === 'rahmen') body = `<p class="pe-hint">${ICON.shield}<span>Rahmen schaltest du mit Challenges und Abzeichen frei.</span></p>
+    <div class="avs-fr" role="radiogroup" aria-label="Rahmen"><button type="button" class="avs-f" role="radio" data-avfr="" aria-checked="${!fr}"><i style="--fr:transparent"></i><span>Ohne</span></button>${avFrames().map((f) => `<button type="button" class="avs-f${f.ok ? '' : ' lock'}" role="radio" data-avfr="${f.id}" aria-checked="${!!(fr && fr.id === f.id)}"${f.ok ? '' : ' aria-disabled="true"'}><i style="--fr:${f.c}">${f.ok ? '' : ICON.lock}</i><span>${esc(f.n)}</span>${f.ok ? '' : `<small>${esc(f.how)}</small>`}</button>`).join('')}</div>`;
+  else body = `<form class="pe-nick" id="peNick"><label for="peNickIn"><b>Krieger-Name</b><small>So stehst du an der Wand. Dein echter Name wird nie gezeigt.</small></label>
+      <div class="pe-nrow"><input id="peNickIn" maxlength="16" autocomplete="nickname" placeholder="z. B. Sour Hunter" value="${esc(nick)}"><button class="btn btn-p" type="submit">${ICON.check}<span>Speichern</span></button></div></form>
+    <button type="button" class="pe-tgl" role="switch" data-pewand aria-checked="${!!(S.kk && S.kk.opt)}"><span><b>An der Wand zeigen</b><small>Bestenliste &amp; Monats-Verlosung</small></span><i aria-hidden="true"></i></button>
+    <h3 class="avs-h">${ICON.lock}Konto</h3>
+    <dl class="pe-acc"><div><dt>Name</dt><dd>${esc(u ? u.name : meName())}</dd></div>${u && u.email ? `<div><dt>E-Mail</dt><dd>${esc(u.email)}</dd></div>` : ''}<div><dt>Club-Nummer</dt><dd>${esc(m.no || '')}</dd></div></dl>
+    <p class="pe-hint">${ICON.info}<span>Name oder E-Mail ändern? Sag uns im Laden Bescheid oder schreib uns über <button type="button" class="link" data-contact>Kontakt</button>.</span></p>`;
+  box.innerHTML = hero + `<div class="pe-tabs" role="tablist" aria-label="Profil bearbeiten">${tab('bild', 'camera', 'Bild')}${tab('rahmen', 'shield', 'Rahmen')}${tab('name', 'edit', 'Name')}</div><div class="pe-body" role="tabpanel">${body}</div>`
+    + `<p class="avs-note">${ICON.lock}Dein Bild bleibt nur auf diesem Gerät. Es wird nirgends hochgeladen.</p>`;
+}
+function peClick(c) {
+  let b;
+  if ((b = c('[data-petab]'))) { PE.tab = b.dataset.petab; renderAvSheet(); buzz(6); return true; }
+  if (c('[data-pewand]')) { if (!S.kk.nick) { PE.tab = 'name'; renderAvSheet(); toast('Wähl zuerst einen Krieger-Namen.', 'info'); const i = $('#peNickIn'); if (i) i.focus(); return true; } S.kk.opt = !S.kk.opt; commit('club'); renderAvSheet(); toast(S.kk.opt ? 'Du stehst wieder an der Wand.' : 'Du bist an der Wand ausgeblendet.', S.kk.opt ? 'trophy' : 'check'); return true; }
+  return false;
+}
+function peSubmit(e) {
+  if (e.target.id !== 'peNick') return false; e.preventDefault();
+  const v = String($('#peNickIn').value || '').replace(/[^\p{L}\p{N} ._-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16);
+  if (v.length < 2) { toast('Mindestens 2 Zeichen für den Krieger-Namen.', 'info'); return true; }
+  if (v.toLowerCase() !== String(S.kk.nick || '').toLowerCase() && KK_NICKS.some((n) => n.toLowerCase() === v.toLowerCase())) { toast('Der Name ist schon vergeben. Probier einen anderen.', 'info'); return true; }
+  const was = S.kk.opt; S.kk.nick = v; S.kk.opt = true; if (S.wk) S.wk.ren = false; commit('club'); renderAvSheet(); renderHdrAv();
+  toast(was ? 'Neuer Krieger-Name: ' + v : 'Willkommen an der Wand, ' + v + '!', 'trophy'); return true;
 }
 function avFromFile(f) {
   if (!f || !/^image\//.test(f.type)) { toast('Wähl ein Foto (JPG, PNG oder WebP).', 'info'); return; }

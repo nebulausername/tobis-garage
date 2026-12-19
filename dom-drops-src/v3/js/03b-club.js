@@ -137,7 +137,6 @@ function gateStamps(g) {
   st.forEach((x, i) => setTimeout(() => { if (g.hidden) return; x.classList.add('on', 'press'); if (pr) pr.textContent = (i + 1) + '/' + req; }, 700 + i * 420));
 }
 function gateOpen() {
-  if (!REAL) return;
   let g = $('#gate');
   if (!g) { g = document.createElement('section'); g.id = 'gate'; g.className = 'gate'; g.setAttribute('aria-labelledby', 'gateH'); document.body.appendChild(g); }
   g.innerHTML = gateHTML(); g.classList.remove('open', 'gone'); g.hidden = false; gateOn = true;
@@ -160,8 +159,9 @@ function gateClose() {
   g.classList.add('open'); setTimeout(() => { g.classList.add('gone'); g.hidden = true; }, 1100);
 }
 /* Start: Tür zeigen, wenn kein echtes Konto angemeldet ist; Sitzung im Hintergrund prüfen */
+/* Nur registrierte Kund:innen: ohne Konto bleibt die Club-Tür zu – echt (Server) wie im Vorführmodus (Gerätekonto) */
 function gateBoot() {
-  if (!REAL) return;
+  if (!REAL) { if (!user()) gateOpen(); return; }
   document.documentElement.classList.add('real');
   if (!isSbSession()) {
     if (S.session) { S.session = null; save(); }

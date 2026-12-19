@@ -173,7 +173,9 @@ async function doLogin(e) {
     renderAll(); renderHdrAv(); renderBell(); gateClose(); celebrate('login', b, null, first(user().name)); return;
   }
   busyBtn(b, true);
-  const u = S.users.find((x) => x.email === mail), ok = u && (await hash(pw, u.salt)) === u.hash;
+  let u = S.users.find((x) => x.email === mail);
+  if (!u && mail === DEMO_U.mail && pw === DEMO_U.pw) { const salt = 'demo'; u = { id: 'u-demo', name: DEMO_U.name, email: DEMO_U.mail, phone: '', salt, hash: await hash(DEMO_U.pw, salt), createdAt: Date.now() - 400 * DAY }; S.users.push(u); }
+  const ok = u && (await hash(pw, u.salt)) === u.hash;
   await new Promise((r) => setTimeout(r, 350)); busyBtn(b, false);
   if (!ok) return fail(err, b, 'E-Mail oder Passwort stimmt nicht. Noch kein Konto? Registriere dich in 30 Sekunden.', $('#liPw'));
   if (!(await smsStep(smsTel()))) return;

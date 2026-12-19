@@ -74,3 +74,9 @@ Selbsttest: 162/162 grün.
 
 Die App rechnet aktuell **5 Coins pro Euro** (`KK_PER_EURO = 5`), das Werbevideo sagt **10 Coins pro Euro**.
 Eins von beiden muss angepasst werden.
+
+## Update: Icons, Profil bearbeiten, nur registrierte Kunden
+
+- **Icons:** 19 Kern-Icons (Suche, Herz, Profil, Glocke, Navigation, Karte, QR, Kamera, Geschenk, Pokal, Schloss, Schild, Mail, Zahnrad …) im Duotone-Stil: Kontur plus zarte Füllfläche.
+- **Profil bearbeiten:** Live-Vorschau oben, Tabs Bild / Rahmen / Name. Foto, Initiale oder Sticker; Rahmen mit Freischalt-Hinweis; Krieger-Name und „An der Wand zeigen“ direkt speicherbar; Konto-Daten (Name, E-Mail, Club-Nummer) nur lesbar.
+- **Nur registrierte Kunden:** Die Club-Tür (Gate) steht immer vor der App, auch im Demo-Modus. Abmelden führt zurück zur Tür. Das Profil-Menü öffnet ohne Login direkt die Tür.
