@@ -19,7 +19,7 @@ Alte Links `/DOM-DROPS-3` und `/DOM-DROPS-2` leiten auf `/` weiter.
 - Verfügbarkeit in Grün: Produktkarten zeigen „Im Laden verfügbar“ mit pulsierendem Punkt (gelb bei „Nur noch N da“, grau bei „Gerade weg“). Stöbern-Kacheln haben eine Anzahl-Pille, „● verfügbar“ und eine Kachel „Alle“.
 - Bewegung: Stöbern-Kacheln springen gestaffelt auf mit Glanzstreif und hüpfendem Sticker. Die Chips zeigen ihre Anzahl, einen Verlauf am Rand und rücken in die Mitte. Produktbilder wippen beim Einblenden.
 - Laden-Kulisse auf Entdecken: Hinter der Seite steht der Laden in mehreren Tiefenebenen (Rückwand, Regale voller Ware, schwingende Lampen, Theke). Beim Scrollen laufen sie unterschiedlich schnell, die Kamera fährt hinein, und am Ende fährt die Theke hoch. Bei „Weniger Bewegung“ steht alles still. Video: `dom-drops-src/abnahme/icons2/laden-kulisse-scroll.mp4`
-- Route zum Laden (ganz unten auf Entdecken): Adresse **Lange Straße 64, 99610 Sömmerda**, Ecke Mühlstraße, genau gegenüber vom Eiscafé Venezia. Animierte Karte nach echter Lage, die Route zeichnet sich und das gewählte Verkehrsmittel fährt sie ab. „Route starten in Google Maps“ öffnet die Navigation, vorher geht nichts an Google.
+- Route zum Laden (ganz unten auf Entdecken): Adresse **Lange Straße 64, 99610 Sömmerda**, Ecke Mühlstraße. Animierte Karte nach echter Lage, die Route zeichnet sich und das gewählte Verkehrsmittel fährt sie ab. „Route starten in Google Maps“ öffnet die Navigation, vorher geht nichts an Google.
 - Plan für die nächsten Stufen: `dom-drops-src/MASTERPLAN-ENTDECKEN-SORTIMENT.md`
 
 **Neu in v3.7 (Startseite):**

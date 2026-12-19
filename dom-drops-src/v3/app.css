@@ -2943,9 +2943,6 @@ html:is(.rm, .q-rm) .rt-rev { stroke-dashoffset: 0; }
 .rt.arr .rt-lbl { animation: rtLbl .6s var(--spring) both; }
 @keyframes rtLbl { 0% { scale: .7; } 60% { scale: 1.08; } 100% { scale: 1; } }
 .rt-hint { display: flex; align-items: center; gap: 8px; margin-top: 6px; padding: 8px 12px; border-radius: 14px; background: #FFF1C9; font-size: .82rem; font-weight: 600; }
-.rt-hint svg { flex: none; width: 18px; height: 22px; }
+.rt-hint svg { flex: none; width: 16px; height: 21px; }
 .rt-hint > span { line-height: 1.35; }
 .rt-hint b { display: inline; font-size: inherit; font-weight: 800; }
-.rt-vz { transform-box: fill-box; transform-origin: center; }
-.rt.arr .rt-vz { animation: rtVz .8s var(--spring) .15s both; }
-@keyframes rtVz { 0% { scale: 1; } 40% { scale: 1.25; rotate: -10deg; } 100% { scale: 1; rotate: 0deg; } }
