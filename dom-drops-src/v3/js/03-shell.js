@@ -625,20 +625,20 @@ function renderSearch() {
     const dym = didYouMean(q);
     body = `<div class="s-none">${ICON.search}<b>Nichts gefunden für „${esc(q)}“</b>${dym ? `<p>Meintest du <button type="button" class="link" data-sq="${esc(dym)}">„${esc(dym)}“</button>?</p>` : '<p>Probier ein anderes Wort oder einen der Vorschläge.</p>'}<div class="s-chips">${POPULAR.slice(0, 5).map((x) => sChip(x, ICON.sparkle)).join('')}</div></div>`;
   } else {
-    const t = shown[0], tp = t.p, out = avail(tp.id) <= 0;
+    const t = shown[0], tp = t.p;
     body = `<div class="s-sec"><h3>${res.length} Treffer <button type="button" data-sall="${esc(q)}">Alle im Sortiment zeigen</button></h3>
       <div class="s-res" role="listbox" id="sList" aria-label="Suchergebnisse">
         <div class="s-top" role="option" id="sr0" data-sopen="${tp.id}" aria-selected="false"><span class="s-top-art" style="background:${tp.color}">${ART.product(tp, { plain: true })}</span>
-          <span class="s-top-t"><small>Bester Treffer · ${esc(tp.country)}</small><b>${hiName(tp.name, o.toks)}</b><span>${esc(tp.flavor || '')}</span><em>${eur(tp.priceInCents)}${out ? ' · ausverkauft' : ` · +${Math.floor(tp.priceInCents * KK_PER_EURO / 100)} Coins beim Kauf im Laden`}</em></span>
-          <button class="mini-b s-add" type="button" data-add="${tp.id}" aria-label="${esc(tp.name)} merken"${out ? ' disabled' : ''}>${ICON.plus}</button></div>
+          <span class="s-top-t"><small>Bester Treffer · ${esc(tp.country)}</small><b>${hiName(tp.name, o.toks)}</b><span>${esc(tp.flavor || '')}</span><em>${eur(tp.priceInCents)} · +${Math.floor(tp.priceInCents * KK_PER_EURO / 100)} Coins beim Kauf im Laden</em></span>
+          <button class="mini-b s-add" type="button" data-add="${tp.id}" aria-label="${esc(tp.name)} merken">${ICON.plus}</button></div>
         ${shown.slice(1, 15).map((x, i) => resRow(x.p, o.toks, i + 1)).join('')}</div></div>`;
   }
   box.innerHTML = chips + fac + body;
   $('#sqLive').textContent = res.length ? res.length + ' Treffer' : 'Keine Treffer';
 }
 function resRow(p, toks = [], i = 0) {
-  const out = avail(p.id) <= 0, q = S.favs.includes(p.id), av = avail(p.id);
-  return `<div class="li s-row" role="option" id="sr${i}" data-sopen="${p.id}" aria-selected="false" style="--i:${i}"><span class="li-art" style="background:${p.color}">${ART.product(p, { plain: true })}</span><span class="li-t"><b>${hiName(p.name, toks)}</b><small>${esc(p.country)} · ${eur(p.priceInCents)}${out ? ' · ausverkauft' : av <= 3 ? ' · nur noch ' + av : ''}</small></span><span class="li-act">${q ? `<span class="s-inbag">♥</span>` : ''}<button class="mini-b" type="button" data-add="${p.id}" aria-label="${esc(p.name)} merken" style="background:var(--ink);color:var(--cream)"${out ? ' disabled' : ''}>${ICON.plus}</button></span></div>`;
+  const q = S.favs.includes(p.id);
+  return `<div class="li s-row" role="option" id="sr${i}" data-sopen="${p.id}" aria-selected="false" style="--i:${i}"><span class="li-art" style="background:${p.color}">${ART.product(p, { plain: true })}</span><span class="li-t"><b>${hiName(p.name, toks)}</b><small>${esc(p.country)} · ${eur(p.priceInCents)}</small></span><span class="li-act">${q ? `<span class="s-inbag">♥</span>` : ''}<button class="mini-b" type="button" data-add="${p.id}" aria-label="${esc(p.name)} merken" style="background:var(--ink);color:var(--cream)">${ICON.plus}</button></span></div>`;
 }
 /* Tastatur: Pfeile wählen einen Treffer, Enter öffnet ihn, sonst Shop mit der Suche */
 function searchKey(e) {

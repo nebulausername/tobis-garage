@@ -56,7 +56,7 @@ function kkSync() { kkCheck(); renderKKNav(); renderMeK(); renderWandK(); render
 /* ---------- Abos auf den Event-Bus ---------- */
 function wireBus() {
   const bizR = () => { if (Biz.isOpen()) Biz.render(); };
-  on('favs', () => { renderHeader(); syncCards(); if ($('#dlgFav').open) renderFav(); if ($('#dlgSearch').open) renderSearch(); renderMeK(); });
+  on('favs', () => { renderHeader(); syncCards(); pdBuySync(); if ($('#dlgShop').open) renderShop(); if ($('#dlgFav').open) renderFav(); if ($('#dlgSearch').open) renderSearch(); renderMeK(); });
   on('orders', () => { renderGrid(); renderMeK(); renderChK(); });
   on('orders', bizR);
   on('stock', () => { dirty(); renderGrid(); if (MX.made) renderMix(); });
@@ -147,7 +147,16 @@ function wireClicks() {
     if ((b = c('[data-open]'))) { const id = b.dataset.open; if (c('#dlgFav')) { closeDlg($('#dlgFav'), () => openProduct(id)); return; } openProduct(id, b); return; }
     if ((b = c('[data-rel]'))) { openProduct(b.dataset.rel); return; }
     /* „+“ in Suche/Startseite = merken (Tüte und Checkout gibt es nicht mehr) */
-    if ((b = c('[data-add]'))) { const id = b.dataset.add, p = prod(id); if (!p) return; if (!S.favs.includes(id)) { toggleFav(id); fly(b, p); } toast(p.name + ' ist auf deiner Merkliste', 'heart', { label: 'Ansehen', fn: () => { renderFav(); openDlg($('#dlgFav')); } }); return; }
+    if ((b = c('[data-add]'))) { const id = b.dataset.add, p = prod(id); if (!p) return; const n = addFav(id, 1); fly(b, p); toast(n > 1 ? n + '× ' + p.name + ' auf deiner Merkliste' : p.name + ' ist auf deiner Merkliste', 'heart', { label: 'Ansehen', fn: () => { renderFav(); openDlg($('#dlgFav')); } }); return; }
+    /* ML1 · Menge auf der Merkliste und im Produktdetail (nur merken, nichts bestellen) */
+    if ((b = c('[data-fq]'))) { const [id, d] = b.dataset.fq.split('|'), p = prod(id), n = setFavQty(id, favQty(id) + int(d)); if (!n && p) toast(p.name + ' von der Merkliste genommen', 'trash', { label: 'Zurück', fn: () => setFavQty(id, 1) }); buzz(8); return; }
+    if ((b = c('[data-pdq]'))) { const p = prod(PD.id); if (!p) return; const d = int(b.dataset.pdq); if (S.favs.includes(p.id)) { const n = setFavQty(p.id, favQty(p.id) + d); if (!n) toast(p.name + ' von der Merkliste genommen', 'trash'); } else { PD.qty = Math.min(FAV_MAX, Math.max(1, PD.qty + d)); pdBuySync(); } buzz(8); return; }
+    if ((b = c('[data-pdfav]'))) { const id = b.dataset.pdfav, p = prod(id); if (!p) return; if (S.favs.includes(id)) { toggleFav(id); PD.qty = 1; pdBuySync(); toast(p.name + ' von der Merkliste genommen', 'heart'); return; } setFavQty(id, PD.qty); if (!RM()) sparks(b, 3); toast(PD.qty + '× ' + p.name + ' gemerkt', 'heart', { label: 'Merkliste', fn: () => { closeDlg($('#dlgProd'), () => { renderFav(); openDlg($('#dlgFav')); }); } }); return; }
+    if (c('[data-favshop]')) { openShop(); return; }
+    if (c('[data-favshare]')) { shareFav(); return; }
+    if (c('[data-favclear]')) { const snap = S.favs.map((id) => [id, favQty(id)]); S.favs.slice().forEach(favDrop); commit('favs'); toast('Merkliste geleert', 'trash', { label: 'Zurück', fn: () => { snap.forEach(([id, n]) => setFavQty(id, n)); } }); return; }
+    if ((b = c('[data-fchk]'))) { const id = b.dataset.fchk; S.favChk = S.favChk.includes(id) ? S.favChk.filter((x) => x !== id) : S.favChk.concat(id); commit('favs'); buzz(12); if (S.favChk.length && S.favChk.length === favLines().length) buzz([18, 60, 28]); return; }
+    if (c('[data-favbought]')) { const done = S.favChk.slice(); done.forEach(favDrop); commit('favs'); toast(done.length + (done.length === 1 ? ' Artikel' : ' Artikel') + ' von der Liste genommen. Viel Spaß damit!', 'check'); if (!favLines().length) { closeDlg($('#dlgShop')); wake(false); } return; }
     if ((b = c('[data-fav]'))) { const added = toggleFav(b.dataset.fav); const p = prod(b.dataset.fav); $$(`[data-fav="${b.dataset.fav}"]`).forEach((x) => x.setAttribute('aria-pressed', String(added))); if (added && !RM()) { b.classList.remove('fav-pop'); void b.offsetWidth; b.classList.add('fav-pop'); sparks(b, 3); } toast(added ? p.name + ' gemerkt' : p.name + ' aus Favoriten entfernt', 'heart'); return; }
     if ((b = c('[data-cat]'))) { if (F.cat === b.dataset.cat) return; F.cat = b.dataset.cat; $$('[data-cat]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); b.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: RM() ? 'auto' : 'smooth' }); renderGrid(true); return; }
     if ((b = c('#btnSearch, #shopSearch'))) { openSearch(b); return; }
@@ -167,7 +176,7 @@ function wireClicks() {
     if (c('#mxAgain')) { buildMix(); renderMix(); return; }
     if (c('#mxShare')) { shareMix(); return; }
     if (c('#mxSave')) { if (S.mixes.length >= 8) S.mixes.pop(); S.mixes.unshift({ name: MX.name, sub: MX.sub, budget: MX.budget, fl: MX.fl.slice(), mood: MX.mood, lines: MX.lines.map((l) => ({ id: l.id, qty: l.qty })), at: Date.now() }); commit('mixes'); renderSaved(); toast('Mix gespeichert · „' + MX.name + '“', 'save'); return; }
-    if (c('#mxTake')) { const L = mixLines(); if (!L.length) return; L.forEach((l) => { if (!S.favs.includes(l.id)) toggleFav(l.id); }); toast(MX.name + ' ist auf deiner Merkliste – zeig sie im Laden.', 'heart'); bump(); return; }
+    if (c('#mxTake')) { const L = mixLines(); if (!L.length) return; L.forEach((l) => { if (favQty(l.id) < l.qty) setFavQty(l.id, l.qty); }); toast(MX.name + ' ist auf deiner Merkliste – zeig sie im Laden.', 'heart'); bump(); return; }
     if ((b = c('[data-mload]'))) { const m = S.mixes[int(b.dataset.mload)]; if (!m) return; Object.assign(MX, { budget: m.budget, fl: m.fl || MX.fl, mood: m.mood || '', lines: m.lines.filter((l) => prod(l.id)).map((l) => ({ id: l.id, qty: l.qty, lock: false })), made: true, name: m.name, sub: m.sub || '' }); renderMixCtl(); renderMix(); toast('„' + m.name + '“ geladen', 'save'); return; }
     if ((b = c('[data-mdel]'))) { S.mixes.splice(int(b.dataset.mdel), 1); commit('mixes'); renderSaved(); renderMeK(); return; }
     /* Club & Profil */
@@ -379,6 +388,20 @@ function selfTest() {
     ok('Preis: Vape zählt zum Preis, nie zu Stempel/Coins', (() => { const x = price([{ qty: 1, price: 1000, dep: 0 }, { qty: 1, price: 1999, dep: 0, ex: true }]); return x.total === 2999 && x.eligible === 1000; })());
     ok('Seed: EK-4831 = Einkauf von Max, abgeschlossen', order('EK-4831') && order('EK-4831').status === 'done' && order('EK-4831').cust === 'c-max');
     ok('Abholsystem entfernt: keine offenen Bestellungen, keine Tüte', S.orders.every((o) => o.status === 'done') && !('cart' in S) && !('reward' in S) && !$('#dlgCart'));
+    /* ML · Merkliste mit Menge: nur merken, keine Bestellung, kein Bestand */
+    { S.favs = []; S.favQ = {}; S.favChk = [];
+      ok('Merkliste: Menge setzen', setFavQty('melon-soda', 3) === 3 && favQty('melon-soda') === 3 && S.favs.includes('melon-soda'));
+      ok('Merkliste: + erhöht die Menge', addFav('melon-soda', 1) === 4);
+      ok('Merkliste: höchstens 20 Stück', setFavQty('melon-soda', 99) === FAV_MAX && FAV_MAX === 20);
+      ok('Merkliste: Menge 0 nimmt den Artikel weg', setFavQty('melon-soda', 0) === 0 && !S.favs.includes('melon-soda') && !S.favQ['melon-soda']);
+      setFavQty('melon-soda', 2); toggleFav('peach-rings'); const mp = prod('melon-soda'), pp = prod('peach-rings'), t = favSum();
+      ok('Merkliste: Summe = Menge × Preis + Pfand', t.total === mp.priceInCents * 2 + mp.depositInCents * 2 + pp.priceInCents + pp.depositInCents && t.items === 3);
+      ok('Merkliste: Coins aus dem Warenwert ohne Pfand', t.coins === Math.floor((mp.priceInCents * 2 + pp.priceInCents) * KK_PER_EURO / 100));
+      const st0 = mp.stock; setFavQty('melon-soda', 20);
+      ok('Merkliste bucht keinen Bestand ab und reserviert nichts', prod('melon-soda').stock === st0 && !S.orders.some((o) => o.status !== 'done'));
+      S.favChk = ['peach-rings']; toggleFav('peach-rings');
+      ok('Merkliste: Entfernen löscht Menge und Haken', !S.favChk.includes('peach-rings') && favQty('peach-rings') === 0);
+      ok('Kunden-Karte zeigt keinen Bestand', !/Nur noch|Ausverkauft|verfügbar/.test(card(prod('melon-soda'), 0))); }
     ok('Verfügbar = Bestand (keine Reservierung)', avail('melon-soda') === prod('melon-soda').stock);
     ok('Migration: alte offene Abholung fällt weg, reservierter Gutschein wird frei', (() => { const x = validate(Object.assign(defaults(), { cart: [{ id: 'melon-soda', qty: 2 }], reward: 'peach-rings', orders: [{ id: 'SD-1', code: 'SD-1', lines: [], status: 'ready', totals: {} }, order('EK-4830')], vouchers: [{ id: 'RW-1', cust: 'c-mia', status: 'reserved', order: 'SD-1' }] })); return x.orders.length === 1 && x.vouchers[0].status === 'available' && !('cart' in x) && !('reward' in x); })());
     const s0 = prod('peach-rings').stock, st0 = S.cust.find((c) => c.id === 'c-max').stamps;

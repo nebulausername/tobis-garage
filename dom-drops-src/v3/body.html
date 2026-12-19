@@ -66,7 +66,7 @@
         </div>
         <div class="shop-meta"><span id="count" aria-live="polite"></span><label><span class="sr">Sortierung</span><select id="fSort"><option value="feat">Empfohlen</option><option value="new">Neu zuerst</option><option value="asc">Preis aufsteigend</option><option value="desc">Preis absteigend</option></select></label></div>
         <div class="grid" id="grid"></div>
-        <p class="demo-tag" style="margin-top:16px"><i data-i="info"></i>Sortiment, Preise und Bestand sind Beispieldaten</p>
+        <p class="demo-tag" style="margin-top:16px"><i data-i="info"></i>Sortiment und Preise sind Beispieldaten</p>
       </div>
     </section>
 
@@ -136,8 +136,13 @@
 <!-- Favoriten -->
 <dialog class="sheet" id="dlgFav" aria-labelledby="favTitle"><div class="sheet-in">
   <div class="grab" data-grab aria-hidden="true"></div>
-  <div class="sh-head" data-grab><h2 id="favTitle">Deine Merkliste</h2><button class="x" type="button" data-close aria-label="Schließen" data-i="x"></button></div>
+  <div class="sh-head" data-grab><h2 id="favTitle">Deine Merkliste<small id="favSub" class="fl-sub">Nur zum Merken – bestellt wird hier nichts</small></h2><button class="x" type="button" data-close aria-label="Schließen" data-i="x"></button></div>
   <div class="sh-body" id="favBody"></div><div class="sh-foot" id="favFoot"></div>
+</div></dialog>
+<dialog class="sheet tall shopm" id="dlgShop" aria-labelledby="shopTitle"><div class="sheet-in">
+  <div class="grab" data-grab aria-hidden="true"></div>
+  <div class="sh-head" data-grab><h2 id="shopTitle">Im Laden<small class="fl-sub">Tipp an, was im Korb liegt</small></h2><button class="x" type="button" data-close aria-label="Schließen" data-i="x"></button></div>
+  <div class="sh-body" id="shopBody"></div><div class="sh-foot" id="shopFoot"></div>
 </div></dialog>
 
 <dialog class="sheet ib" id="dlgInbox" aria-labelledby="ibTitle"><div class="sheet-in">
