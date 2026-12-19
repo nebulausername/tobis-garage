@@ -14,7 +14,7 @@ function checkIn() {
   return true;
 }
 const CScan = (() => {
-  let core = null, demoT = 0, hit = false, hintT = 0, wired = false;
+  let core = null, demoT = 0, hit = false, hintT = 0, wired = false, wl = null;
   const dlg = () => $('#dlgScan'), isOpen = () => !!dlg() && dlg().open;
   const camOK = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && window.isSecureContext !== false;
   const live = () => !!(core && core.live());
@@ -36,9 +36,27 @@ const CScan = (() => {
   }
   function open() {
     if (!wired) wire();
-    hit = false; view(); openDlg(dlg());
+    hit = false; $('#scTitle').textContent = 'QR-Code an der Theke scannen'; view(); openDlg(dlg());
     if (camOK()) getCore().then((c) => { if (isOpen()) c.prewarm(); }, () => {});   // Kern + Worker laden, während man noch liest
     const b = dlg().querySelector('[data-sc-cam], [data-sc-demo]'); if (b) b.focus({ preventScroll: true });
+  }
+  /* „JETZT DEINEN QR-CODE ZEIGEN“: direkt der große Club-Code, die Theke scannt ihn ab (keine Kamera nötig) */
+  function show() {
+    if (!wired) wire();
+    stop(); hit = true; const m = me(), v = openVoucher();
+    $('#scTitle').textContent = 'Dein Club-Code';
+    $('#scBody').innerHTML = `<div class="sc-res sc-show">
+      <p class="sc-lead">Halte dein Handy an der Theke hin – wir scannen deinen Code, dann gibt’s Stempel, Coins und Punkte.</p>
+      <div class="sc-qr">${QR.svg('SD CLUB ' + m.no, 'Club-Code ' + m.no)}</div>
+      <p class="sc-code" aria-label="Club-Code ${esc(m.no.split('').join(' '))}">${esc(m.no)}</p>
+      <p class="sc-who">${esc(meName())}</p>
+      ${v ? `<p class="sc-rw">${ICON.gift}Dein Gratis-Snack wartet – sag Bescheid oder zeig den Gutschein-Code.</p>` : ''}
+      <p class="sc-hint">${ICON.info}<span>Klappt der Scan nicht? Nenn einfach deine Club-Nummer.</span></p>
+      <button class="btn btn-y" type="button" data-close>Fertig</button></div>`;
+    openDlg(dlg()); buzz(10);
+    /* Bildschirm bleibt an, solange der Code gezeigt wird */
+    try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then((l) => { wl = l; }, () => {}); } catch (e) { /* egal */ }
+    const b = dlg().querySelector('[data-close].btn'); if (b) b.focus({ preventScroll: true });
   }
   function stop() { clearTimeout(demoT); demoT = 0; clearTimeout(hintT); hintT = 0; if (core) core.stop(); const v = $('#scVw'); if (v) v.classList.remove('live'); const tb = $('[data-sc-torch]'); if (tb) tb.hidden = true; }
   function fail(e) {
@@ -94,7 +112,7 @@ const CScan = (() => {
   }
   function wire() {
     wired = true; const d = dlg();
-    d.addEventListener('close', () => { stop(); if (core) { core.dispose(); core = null; } });
+    d.addEventListener('close', () => { stop(); if (core) { core.dispose(); core = null; } if (wl) { wl.release().catch(() => {}); wl = null; } });
     d.addEventListener('click', (e) => {
       const c = (s) => e.target.closest(s);
       if (c('[data-sc-cam]')) camStart();
@@ -105,5 +123,5 @@ const CScan = (() => {
     /* App im Hintergrund: Kamera aus, beim Zurückkommen neu startbar */
     document.addEventListener('visibilitychange', () => { if (document.hidden && isOpen() && live()) { stop(); const st = $('#scSt'); if (st) st.innerHTML = `<button class="btn btn-p" type="button" data-sc-cam>${ICON.camera}Kamera starten</button>`; } });
   }
-  return { open, isOpen };
+  return { open, show, isOpen };
 })();

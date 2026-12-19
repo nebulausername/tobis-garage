@@ -3023,3 +3023,16 @@ svg[data-ic] .ic-d { transform-box: fill-box; transform-origin: center; }
 @media (prefers-reduced-motion: reduce) {
   svg[data-ic], svg[data-ic] > *, .ic-pop svg[data-ic], .ic-pop svg[data-ic] > * { animation: none !important; }
 }
+
+/* QR · „Jetzt deinen QR-Code zeigen“ */
+.sc-show { padding-top: 4px; }
+.sc-show .sc-lead { margin: 0; color: var(--ink-2, inherit); font-weight: 600; }
+.sc-show .sc-qr { width: min(78vw, 290px); padding: 16px; box-shadow: 0 0 0 3px var(--ink), 0 18px 30px -16px rgba(0, 0, 0, .45); animation: scShow .45s cubic-bezier(.34, 1.56, .64, 1) both; }
+.sc-show .sc-who { margin: -4px 0 0; font-weight: 800; opacity: .7; }
+.sc-show .sc-hint { display: flex; gap: 8px; align-items: flex-start; margin: 0; font-size: .82rem; text-align: left; opacity: .75; }
+.sc-show .sc-hint svg { flex: none; width: 18px; height: 18px; }
+.sc-show .btn { justify-self: stretch; }
+@keyframes scShow { from { scale: .85; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .sc-show .sc-qr { animation: none; } }
+.me-scan > span { min-width: 0; white-space: normal; }
+.me-scan b { font-size: clamp(1.12rem, 5.2vw, 1.6rem); line-height: 1.02; }

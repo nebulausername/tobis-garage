@@ -127,7 +127,7 @@ const BizX = (() => {
           <div class="wl-card"><small>Saison ${sn + 1}</small><b>noch ${days} Tag${days === 1 ? '' : 'e'}</b><span>Punkte gibt es für Einkäufe, volle Stempelkarten, Challenges und Rekorde.</span></div>
           <div class="wl-card"><small>Rekorde</small>${recs.map(({ c, r }) => `<p><span>${c.e} ${esc(c.n)}</span><b>${esc(String(r.v))}</b><em>${esc(r.who)}</em></p>`).join('')}</div>
           ${R.length ? `<div class="wl-card hot"><small>Tritt gerade an</small>${R.map((c) => `<p><span>${c.e} ${esc(c.n)}</span><em>${esc(kkMeName())}</em></p>`).join('')}</div>` : ''}
-          <div class="thk-qr">${QR.svg(HERE_QR, 'QR-Code: An der Theke einchecken')}<span><b>Schon da?</b><small>In der App unter „Ich“ → „QR-Code jetzt scannen“. Auf der Wand erscheinst du nur mit Spitznamen und Zustimmung.</small></span></div>
+          <div class="thk-qr">${QR.svg(HERE_QR, 'QR-Code: An der Theke einchecken')}<span><b>Schon da?</b><small>In der App unter „Ich“ → „Jetzt deinen QR-Code zeigen“. Auf der Wand erscheinst du nur mit Spitznamen und Zustimmung.</small></span></div>
         </aside></div>
       <p class="thk-f">Demo · auf diesem Gerät · Mitspielende außer dir sind Beispiel-Krieger · Esc beendet</p>`;
     if (foc) { const b = el.querySelector('[data-thk-v="' + foc + '"]'); if (b) b.focus({ preventScroll: true }); }
