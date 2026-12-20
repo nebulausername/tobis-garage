@@ -13,7 +13,7 @@ const fine = () => mq('(hover: hover) and (pointer: fine)');
 const EUR_F = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }), NUM_F = new Intl.NumberFormat('de-DE');
 const eur = (c) => EUR_F.format(c / 100);
 /* Prämie der vollen Stempelkarte als Gutschein (Wert = S.settings.rewardMax, Standard 2 €) */
-const rwG = () => { const v = S.settings.rewardMax; return (v % 100 ? (v / 100).toFixed(2).replace('.', ',') : v / 100) + '-€-Gutschein'; };
+const rwG = () => { const v = S.settings.rewardMax; return (v % 100 ? (v / 100).toFixed(2).replace('.', ',') : v / 100) + '\u2011€\u2011Gutschein'; }; /* geschützte Bindestriche: kein Umbruch in „2-€-Gutschein“ */
 const num = (n) => NUM_F.format(Math.round(n));
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const first = (n) => String(n || '').trim().split(/\s+/)[0] || '';

@@ -37,18 +37,39 @@ function renderBell(ring) {
   if (ring && !RM()) { b.classList.remove('ring'); void b.offsetWidth; b.classList.add('ring'); }
 }
 function inboxAgo(t) { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'gerade eben' : m < 60 ? 'vor ' + m + ' Min.' : m < 1440 ? 'vor ' + Math.round(m / 60) + ' Std.' : 'vor ' + Math.round(m / 1440) + (Math.round(m / 1440) === 1 ? ' Tag' : ' Tagen'); }
+/* Postfach 2.0: Gruppen (Neu · Heute · Diese Woche · Früher), Filter nach Bereich, jede Meldung führt zur passenden Seite */
+const IB_CAT = { trophy: 'ch', flame: 'ch', cal: 'ch', camera: 'ch', sword: 'ch', bell: 'ch', star: 'pkt', crown: 'pkt', medal: 'pkt', up: 'pkt' };
+const IB_F = [['alle', 'Alle'], ['club', 'Club'], ['ch', 'Challenges'], ['pkt', 'Punkte']];
+const IB_GO = { club: [4, 'Ich'], ch: [3, 'Challenges'], pkt: [2, 'Wand'] };
+let ibF = 'alle';
+const ibCat = (x) => (x.k === 'welcome' ? 'club' : IB_CAT[x.ic] || 'club');
+function ibGrp(x) {
+  if (!x.read) return 'Neu';
+  const d = (t) => new Date(t).toDateString(), age = (Date.now() - x.t) / 864e5;
+  return d(x.t) === d(Date.now()) ? 'Heute' : age < 7 ? 'Diese Woche' : 'Früher';
+}
 function renderInbox() {
-  const box = $('#ibBody'); if (!box) return; const L = S.inbox || [];
-  const welcome = (x) => `<li class="ib-w${x.read ? '' : ' new'}"><div class="ib-wg" aria-hidden="true"></div><span class="ib-wk">${x.read ? 'Willkommen' : 'Neu · Willkommen'}</span>
+  const box = $('#ibBody'); if (!box) return; const A = S.inbox || [];
+  const un = A.filter((x) => !x.read).length, cnt = (k) => (k === 'alle' ? A : A.filter((x) => ibCat(x) === k)).length;
+  if (ibF !== 'alle' && !cnt(ibF)) ibF = 'alle';
+  const L = ibF === 'alle' ? A : A.filter((x) => ibCat(x) === ibF);
+  const sub = $('#ibSub'); if (sub) sub.textContent = un ? un + (un === 1 ? ' neue Meldung' : ' neue Meldungen') : A.length ? 'Alles gelesen' : 'Noch leer';
+  const welcome = (x) => x.read ? `<li class="ib-i ib-wc" data-ic="gift"><button type="button" class="ib-b" data-ib-how><span class="ib-ic" aria-hidden="true">${ICON.gift}</span><span class="ib-tx"><small class="ib-k">Willkommen</small><span>So funktioniert der Club – Stempel, ${rwG()}, Challenges</span><small class="ib-t">${inboxAgo(x.t)}</small></span><span class="ib-go" aria-hidden="true">${ICON.chevR}</span></button></li>`
+    : `<li class="ib-w new"><div class="ib-wg" aria-hidden="true"></div><span class="ib-wk">Neu · Willkommen</span>
     <h3>Willkommen bei Sömmerda Drinks${user() ? ', ' + esc(first(meName())) : ''}! 👋</h3>
     <p>Schön, dass du da bist. Hier landen ab jetzt deine Stempel, Prämien, Punkte und Aufstiege – damit du nichts verpasst.</p>
     <ul class="ib-steps"><li><b>1</b>Einkaufen ab ${eur(S.settings.stampMin)} = 1 Stempel</li><li><b>2</b>${S.settings.stampsReq} Stempel = ${rwG()}</li><li><b>3</b>Challenges meistern, auf die Wand kommen</li></ul>
     <div class="ib-wa"><button type="button" class="btn btn-y" data-ib-how>So funktioniert’s</button><button type="button" class="btn btn-k" data-ib-go="2">Zur Wand</button></div>
     <button type="button" class="ib-faq" data-faq="">${ICON.help}Fragen? Zur FAQ &amp; Support</button>
     <small class="ib-t">${inboxAgo(x.t)}</small></li>`;
-  const item = (x) => `<li class="ib-i${x.read ? '' : ' new'}" data-ic="${esc(x.ic || '')}"><span class="ib-ic" aria-hidden="true">${x.big ? '<b>' + esc(x.big) + '</b>' : ICON[x.ic] || ICON.bell}</span>
-    <span class="ib-tx">${x.kick ? '<small class="ib-k">' + esc(x.kick) + '</small>' : ''}<span>${esc(x.txt)}</span><small class="ib-t">${x.read ? '' : '<em>Neu</em> · '}${inboxAgo(x.t)}</small></span></li>`;
-  box.innerHTML = (L.length ? `<ul class="ib-l">${L.map((x) => (x.k === 'welcome' ? welcome(x) : item(x))).join('')}</ul>` : '<p class="ib-empty">Noch keine Benachrichtigungen.</p>') + '<p class="ib-demo">Demo · auf diesem Gerät gespeichert</p>';
+  const item = (x) => { const c = ibCat(x), g = IB_GO[c]; return `<li class="ib-i${x.read ? '' : ' new'}" data-ic="${esc(x.ic || '')}" data-ibc="${c}"><button type="button" class="ib-b" data-ib-go="${g[0]}"><span class="ib-ic" aria-hidden="true">${x.big ? '<b>' + esc(x.big) + '</b>' : ICON[x.ic] || ICON.bell}</span>
+    <span class="ib-tx">${x.kick ? '<small class="ib-k">' + esc(x.kick) + '</small>' : ''}<span>${esc(x.txt)}</span><small class="ib-t">${x.read ? '' : '<em>Neu</em> · '}${inboxAgo(x.t)} · <span class="ib-to">${g[1]}</span></small></span><span class="ib-go" aria-hidden="true">${ICON.chevR}</span></button></li>`; };
+  const fs = IB_F.filter(([k]) => k === 'alle' || cnt(k));
+  const fil = fs.length > 2 ? `<div class="ib-f" role="group" aria-label="Meldungen filtern">${fs.map(([k, l]) => `<button type="button" data-ibf="${k}" aria-pressed="${ibF === k}">${l}<b>${cnt(k)}</b></button>`).join('')}</div>` : '';
+  let html = '', last = '';
+  L.forEach((x) => { const g = ibGrp(x); if (g !== last) { html += (last ? '</ul>' : '') + `<h3 class="ib-g">${g}</h3><ul class="ib-l">`; last = g; } html += x.k === 'welcome' ? welcome(x) : item(x); });
+  if (last) html += '</ul>';
+  box.innerHTML = fil + (L.length ? html : `<div class="ib-empty"><span class="ib-ei" aria-hidden="true">${ICON.bell}</span><b>Alles ruhig hier</b><small>Sobald du Stempel, Prämien oder Punkte bekommst, liest du es hier nach.</small></div>`) + '<p class="ib-demo">Demo · auf diesem Gerät gespeichert</p>';
 }
 function renderMeInbox() {
   const box = $('#meIb'); if (!box) return; const L = (S.inbox || []).slice(0, 3), un = (S.inbox || []).filter((x) => !x.read).length;

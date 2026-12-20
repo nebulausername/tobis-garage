@@ -1634,3 +1634,10 @@ Ohne Video je 2 / 3 / 5 €. **Teilnahme gratis** im Probemonat. Begründung: Bo
 - Teilnahme gratis (`ein`/`dir` = 0, `WK_FREE`): Box und Bonbon sind Zufall, mit Einsatz wäre es Glücksspiel. Frei ab 1 Stempel, 5 € Einkauf oder 2 Einladungen. Alle Preistexte (Karte, Sheet, Fair-Deal, Startseite, Theke, Lernseite/FAQ) zeigen im Gratis-Modus „gratis“; das Gebühren-System bleibt im Code für später.
 - Gratis-Ergebnisse buchen `k: 'free'` statt `vid` (kein Gratis-Video verbraucht). Abzeichen „Probemonat-Champion“ (gold) = alle 4 besiegt. Stufen-Leiter und Pips zeigen 4 statt 6 Stufen.
 - Nebenbei behoben: Prognose meldete bei Bestand 0 „reicht 1 Tag“, wenn heute als Ruhetag zählt – jetzt immer 0.
+
+## §70 Glocke & Postfach 2.0
+- Glocke: ruhiger Kirsch-Ton statt Gelb-Glow, Zähler-Badge, Ring-Welle nur bei neuer Meldung (aus bei „weniger Bewegung“).
+- Postfach: Kopf mit „N neue Meldungen“, Filter Alle · Club · Challenges · Punkte (nur wenn > 1 Bereich), Gruppen Neu · Heute · Diese Woche · Früher, jede Meldung ist ein Knopf zur passenden Seite (Ich · Challenges · Wand). Gelesene Willkommens-Karte wird kompakt. Leer-Zustand mit Erklärung.
+- Desktop (≥ 900 px): Seitenleiste rechts (440 px) statt Vollbreite. Attribut `data-ibc` (nicht `data-cat`, das gehört dem Sortiment-Filter).
+- „2-€-Gutschein“ mit geschützten Bindestrichen (kein Umbruch).
+- Gesamtplan bis produktionsreif: `MASTERPLAN-PRODUKTION.md`.

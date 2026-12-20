@@ -190,6 +190,7 @@ function wireClicks() {
     if (c('[data-ex-off]')) { S.ui.exOff = 1; save(); renderMe(); return; }
     if (c('#btnBell') || c('[data-ib-open]')) { openInbox(); return; }
     if ((b = c('[data-faq]'))) { if (b.closest('#dlgInbox')) closeDlg($('#dlgInbox')); openFaq(b.dataset.faq); return; }
+    if ((b = c('[data-ibf]'))) { ibF = b.dataset.ibf; renderInbox(); const f = $('#ibBody [data-ibf="' + ibF + '"]'); if (f) f.focus(); return; }
     if (c('[data-ib-how]')) { closeDlg($('#dlgInbox')); openHow(); return; }
     if ((b = c('[data-ib-go]'))) { closeDlg($('#dlgInbox')); Pager.go(+b.dataset.ibGo); return; }
     if (c('#hdrAv')) { if (user()) { $$('dialog[open]').forEach((d) => closeDlg(d)); Pager.go(4); } else openAuth('login', () => Pager.go(4)); return; }
