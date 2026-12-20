@@ -277,18 +277,19 @@ function wkSeasonScene(sn, demo) {
       <p class="kk-note">Die Saison-Tabelle startet neu, deine Liga bleibt. ${demo ? 'Demo-Vorschau · ' : ''}Demo · auf diesem Gerät.</p></div>`, actions: [{ k: 'y', label: 'Auf in Saison ' + (sn + 2), cls: 'btn-p' }] });
 }
 /* §71 Wand neu: zuerst „Spiel um bis zu 25 €“ (Freitags-Challenges), dann in 3 Schritten, was die Wand ist, dann Platz und Bestenliste */
-function wkPlayHTML() {
+function wkPlayHTML(home) {
   const mx = Math.max(...WK_DT.map((F) => F.wv[2])), lock = dtLocked(), blk = dtBlocked(), n = Math.min(dtStamps(), DT_STAMPS), up = dtUp();
   const L = WK_DT.slice().sort((a, b) => b.wv[2] - a.wv[2]);
   const st = blk ? `${ICON.lock}<span><b>Für Freitags-Challenges gesperrt.</b> Zu oft abgesagt oder nicht gekommen.</span>`
     : lock ? `${ICON.lock}<span><b>Noch ${DT_STAMPS - n} Stempel, dann bist du dabei.</b> Ein Einkauf ab ${eur(S.settings.stampMin)} reicht – Club-Karte zeigen.</span>`
     : up.length ? `${ICON.check}<span><b>Du bist angemeldet:</b> Fr ${dtDay(up[0].d)} · ${esc(DT_ST[up[0].st][0])}.</span>`
     : `${ICON.check}<span><b>Du bist dabei!</b> Wähl 3 Challenges und einen Freitag – fertig.</span>`;
-  return `<section class="wk-play${lock || blk ? ' lock' : ''}" aria-labelledby="wkPlH">
-    <div class="wk-plh"><span><small>${ICON.cal}Jeden Freitag · 17–19 Uhr im Laden</small><h3 id="wkPlH">4 Challenges. Dein Gutschein.</h3></span><span class="wk-plv" aria-hidden="true"><small>bis</small><b>${mx / 100}</b><i>€</i></span></div>
+  const hid = home ? 'hmPlH' : 'wkPlH', H = home ? 'h2' : 'h3';
+  return `<section class="wk-play${home ? ' hm-play' : ''}${lock || blk ? ' lock' : ''}" aria-labelledby="${hid}">
+    <div class="wk-plh"><span><small>${ICON.cal}Jeden Freitag · 17–19 Uhr im Laden</small><${H} id="${hid}">${home ? 'Spiel um bis zu ' + mx / 100 + '\u00a0€' : '4 Challenges. Dein Gutschein.'}</${H}></span><span class="wk-plv" aria-hidden="true"><small>bis</small><b>${mx / 100}</b><i>€</i></span></div>
     <ul class="wk-plc" aria-label="Die 4 Challenges und ihr höchster Gewinn">${L.map((F, i) => `<li style="--c:${F.c};--i:${i}"><span class="wk-ple" aria-hidden="true">${F.e}</span><b>${esc(F.n)}</b><em>bis ${dtE(F.wv[2])}</em></li>`).join('')}</ul>
     <p class="wk-pls">${st}</p>
-    <div class="wk-plb"><button type="button" class="btn btn-y wk-plgo" data-wkplay>${lock || blk ? ICON.info + 'So kommst du rein' : ICON.flame + (up.length ? 'Meine Anmeldung' : 'Jetzt mitspielen')}</button><span>Mitmachen gratis · +${WK_RUHM.try} Punkte, egal wie’s ausgeht</span></div>
+    <div class="wk-plb"><button type="button" class="btn btn-y wk-plgo" data-wkplay>${lock || blk ? ICON.info + 'So kommst du rein' : ICON.flame + (up.length ? 'Meine Anmeldung' : 'Jetzt mitspielen')}</button>${home ? `<button type="button" class="btn btn-k wk-plw" data-go="wand">${ICON.sword}Zur Wand</button>` : ''}<span>Mitmachen gratis · +${WK_RUHM.try} Punkte, egal wie’s ausgeht</span></div>
     <p class="wk-plf">Gutschein bis ${dtE(mx)} mit Video, ohne Video bis ${dtE(DT_WO[2])}. Nicht für Vapes, Alkohol oder Energy-Drinks. Demo-Werte · der Laden legt sie fest.</p></section>`;
 }
 function wkStepsHTML(open) {
@@ -460,10 +461,6 @@ async function wkOpen(id, help) {
   if (wkRequest(id, fk === 'y')) { const r = S.wk.ch[id]; toast('Angefragt! Der Laden meldet sich mit einem Termin · ' + (r.vid ? 'mit Video gratis' : r.pay ? eur(r.pay) + ' an der Theke' : 'Teilnahme gratis') + '. Demo · auf diesem Gerät.', 'trophy'); }
 }
 /* Startseite: Karte „Wand der Krieger“ */
-function wandHomeCard() {
-  const L = wkLiga(), st = wkStats(), next = WK_CH.find((c) => wkState(c, st) === 'frei') || WK_CH.find((c) => wkState(c, st) === 'gesperrt');
-  return `<button type="button" class="hm-card hm-wand" data-go="wand"><span class="eb">${ICON.sword}Wand der Sömmerdaer Krieger</span><b>${wkLiga().r} Punkte · ${L.l[1]}</b><small>${next ? (wkState(next, st) === 'frei' ? 'Bereit für: ' : 'Als Nächstes: ') + esc(next.n) + ' ' + next.e : 'Alle Challenges gemeistert!'}</small><span class="hm-go">Zur Wand ${ICON.arrow}</span></button>`;
-}
 /* §54 · Startseite: „Mutprobe der Woche“ – jede Woche eine andere Challenge im Rampenlicht (Montag bis Sonntag) */
 function wkWeekCh() {
   const d = new Date(), wk = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5 + 3) / 7);

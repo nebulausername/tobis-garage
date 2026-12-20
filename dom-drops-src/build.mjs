@@ -120,7 +120,7 @@ const cssAll = minCss(cssMain), bizCss = minCss(cssBiz);
    Der Browser parst sie, gleicht sie aber beim ersten Bild nicht ab. lateCss() in der App schaltet sie vor dem ersten Zeichnen
    einer dieser Seiten, beim ersten Antippen/Tastendruck oder im Leerlauf ein. Eine Regel wandert nur, wenn ALLE ihre Selektoren spät sind. */
 const LATE = /^(?:\.(?:wk|kk|me|how|avs|rwfx|auth|pd|vit|mw|ch|ib|faq|tour|tv|ex)-|\.(?:p-kk|p-club|p-me|vit|how|wk-ch|tour)(?![\w-])|#(?:dlgTour)(?![\w-])|#(?:dlgFaq|dlgInbox|dlgHow|dlgAv|dlgAuth|pg-punkte|pg-club|pg-profil|wandBody|kkBody|chBody|meBody)(?![\w-]))/;
-const LATE_KEEP = /\.kk-n(?![\w-])|\.kk-fly|\.nav-cap|\.me-av(?![\w-])/;
+const LATE_KEEP = /\.wk-pl|\.kk-n(?![\w-])|\.kk-fly|\.nav-cap|\.me-av(?![\w-])/;
 function splitLate(src) {
   const crit = [], late = []; let i = 0;
   const block = (from) => { let d = 0, q = ''; for (let k = from; k < src.length; k++) { const ch = src[k]; if (q) { if (ch === '\\') k++; else if (ch === q) q = ''; continue; } if (ch === '"' || ch === "'") q = ch; else if (ch === '{') d++; else if (ch === '}') { d--; if (!d) return k; } } throw new Error('CSS: Klammer fehlt'); };

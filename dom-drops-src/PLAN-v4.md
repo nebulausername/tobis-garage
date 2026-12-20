@@ -1647,3 +1647,9 @@ Ohne Video je 2 / 3 / 5 €. **Teilnahme gratis** im Probemonat. Begründung: Bo
 - Kleingedruckt ehrlich: bis 25 € nur mit Video, ohne Video bis 5 €; nicht für Vapes, Alkohol oder Energy-Drinks; Demo-Werte.
 - Darunter „Was ist die Wand?“ in 3 Schritten (Punkte holen · Liga aufsteigen · Oben stehen); für Neue aufgeklappt, für Mitglieder zugeklappt. Ersetzt den „Was ist das?“-Knopf und das alte Klapp-Element unten.
 - Danach wie bisher: dein Platz, Bestenliste, Turnierweg, Erfolge.
+
+## §72 Startseite & Ich: „Spiel um bis zu 25 €“ überall vorn (Dez. 2026)
+- Startseite: neue erste Karte `hm-play` (gleicher Baustein wie auf der Wand, `wkPlayHTML(true)`), Reihenfolge `play · promo · xmas · cats · rw · rail · wk · …`; die kleine Wand-Karte entfällt.
+- `build.mjs`: `.wk-pl…`-Regeln bleiben im sofort geladenen CSS (sonst wäre die Karte auf der Startseite bis zum Nachladen ungestylt).
+- Texte: Stempelkarte „bis zum 2-€-Gutschein“, Club-Tür „Challenges bis 25 € Gutschein“, Kopf-Unterzeile mit Freitags-Challenges.
+- Ich: Merge-Marker in `app.css` entfernt (Heute-Kacheln wieder 3 Spalten), 3. Kachel führt zu den Freitags-Challenges.

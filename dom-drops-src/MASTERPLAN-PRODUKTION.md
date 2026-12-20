@@ -78,6 +78,28 @@ Leitlinie: **Jeder Bildschirm hat eine Hauptaktion, eine Belohnung und einen kla
 - [ ] Bewegung: 1 Kurve, 3 Dauern (Mikro 120 ms, Sheet 320 ms, Belohnung 900 ms); alles mit `prefers-reduced-motion`.
 - [ ] Saison-Dekor (Lichterkette/Schnee) über einen Schalter, nicht fest im Code.
 
+### 2.5 Startseite & Kunden-Dashboard („Ich“)
+**Heute erledigt**
+- [x] Startseite: erste Karte ist jetzt „Spiel um bis zu 25 €“ (Freitags-Challenges, 4 Challenges mit Höchstgewinn, eigener Status, „Jetzt mitspielen“ + „Zur Wand“). Unterzeile im Kopf: „… und jeden Freitag Challenges um bis zu 25 €“. Die Mutprobe der Woche rückt nach „Neu & beliebt“.
+- [x] Veraltete Texte korrigiert: Stempelkarte auf der Startseite sagte noch „Gratis-Snack“ (jetzt 2-€-Gutschein); die Club-Tür für Nicht-Mitglieder sagte „Challenges 3-€-Gutschein“ (jetzt „bis 25 € Gutschein“).
+- [x] Ich: Die drei „Heute“-Kacheln waren auf eine 48 px schmale Spalte gequetscht („1…“, „n…“). Ursache: ein übrig gebliebener Merge-Marker `=======` in `app.css` machte die Regel ungültig. Entfernt; die 3. Kachel zeigt jetzt „bis 25 € · Freitag 17–19“.
+
+**Startseite – als Nächstes**
+- [ ] Kurz statt lang: heute ≈ 4.570 px auf 390 px Breite (≈ 5,4 Bildschirme) bis zum Seitenende. Ziel: Laden-Karte nach ≤ 3,5 Bildschirmen. Stöbern + „Neu & beliebt“ zu einem Abschnitt, Coins + Wand-Top-3 in eine Zeile.
+- [ ] Kopf für Mitglieder persönlich: großer Stempel-Ring, nächste Belohnung und Freitags-Anmeldung in einem Blick statt „Dein Mix. Dein Drink.“.
+- [ ] Streifen „Heute im Laden“: geöffnet/geschlossen, freie Freitags-Plätze, Neuheiten – sobald die Daten vom Server kommen.
+- [ ] Echte Momente: Clip vom letzten Freitag und „Gewinner der Woche“ (nur mit Einwilligung, nur Spitznamen).
+
+**Kunden-Dashboard – als Nächstes**
+- [ ] Ein Kopf statt drei Blöcke: Club-Karte, 3 Zahlen und „Jetzt dran“ zu einer Karte zusammenfassen.
+- [ ] Reiter-Leiste von 5 auf 4 (Karte · Wallet · Erfolge · Einkäufe); Hilfe ins Kopf-Menü.
+- [ ] Wallet: offene Gutscheine ganz oben mit Ablaufdatum; Coins-Prämien als Leiste zum Wischen.
+- [ ] Freitags-Anmeldung als eigene Karte mit Countdown („noch 2 Tage · 17 Uhr“) und Absage-Knopf direkt dort.
+- [ ] Einkäufe: Monatssumme, Stempel und Coins je Einkauf, „so viel hast du zurückbekommen“.
+- [ ] Ich-Seite rendert heute ≈ 4.050 px auf einmal; Abschnitte unterhalb des Bildschirms erst beim Hinscrollen aufbauen.
+
+**Abnahme 2.5:** 5 Kund:innen finden ihren Gutschein-Code in ≤ 2 Taps und die Freitags-Anmeldung in ≤ 1 Tap von der Startseite.
+
 ### 2.4 Zustände & Texte
 - [ ] Jede Liste hat Leer-, Lade-, Fehler- und Offline-Zustand mit einer Aktion.
 - [ ] Einheitliche Sprache: „Gutschein“, „Stempel“, „Punkte“, „Coins“ – ein Glossar, keine Synonyme.
