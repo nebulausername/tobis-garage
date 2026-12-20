@@ -276,6 +276,30 @@ function wkSeasonScene(sn, demo) {
       <p class="wk-se-l">Liga <b>${esc(L.l[1])}</b> · ${num(m ? m.p : 0)} Punkte in der Saison · ${WK_CH.filter((c) => (S.wk.ch[c.id] || {}).st === 'won').length} Siege</p>
       <p class="kk-note">Die Saison-Tabelle startet neu, deine Liga bleibt. ${demo ? 'Demo-Vorschau · ' : ''}Demo · auf diesem Gerät.</p></div>`, actions: [{ k: 'y', label: 'Auf in Saison ' + (sn + 2), cls: 'btn-p' }] });
 }
+/* §71 Wand neu: zuerst „Spiel um bis zu 25 €“ (Freitags-Challenges), dann in 3 Schritten, was die Wand ist, dann Platz und Bestenliste */
+function wkPlayHTML() {
+  const mx = Math.max(...WK_DT.map((F) => F.wv[2])), lock = dtLocked(), blk = dtBlocked(), n = Math.min(dtStamps(), DT_STAMPS), up = dtUp();
+  const L = WK_DT.slice().sort((a, b) => b.wv[2] - a.wv[2]);
+  const st = blk ? `${ICON.lock}<span><b>Für Freitags-Challenges gesperrt.</b> Zu oft abgesagt oder nicht gekommen.</span>`
+    : lock ? `${ICON.lock}<span><b>Noch ${DT_STAMPS - n} Stempel, dann bist du dabei.</b> Ein Einkauf ab ${eur(S.settings.stampMin)} reicht – Club-Karte zeigen.</span>`
+    : up.length ? `${ICON.check}<span><b>Du bist angemeldet:</b> Fr ${dtDay(up[0].d)} · ${esc(DT_ST[up[0].st][0])}.</span>`
+    : `${ICON.check}<span><b>Du bist dabei!</b> Wähl 3 Challenges und einen Freitag – fertig.</span>`;
+  return `<section class="wk-play${lock || blk ? ' lock' : ''}" aria-labelledby="wkPlH">
+    <div class="wk-plh"><span><small>${ICON.cal}Jeden Freitag · 17–19 Uhr im Laden</small><h3 id="wkPlH">4 Challenges. Dein Gutschein.</h3></span><span class="wk-plv" aria-hidden="true"><small>bis</small><b>${mx / 100}</b><i>€</i></span></div>
+    <ul class="wk-plc" aria-label="Die 4 Challenges und ihr höchster Gewinn">${L.map((F, i) => `<li style="--c:${F.c};--i:${i}"><span class="wk-ple" aria-hidden="true">${F.e}</span><b>${esc(F.n)}</b><em>bis ${dtE(F.wv[2])}</em></li>`).join('')}</ul>
+    <p class="wk-pls">${st}</p>
+    <div class="wk-plb"><button type="button" class="btn btn-y wk-plgo" data-wkplay>${lock || blk ? ICON.info + 'So kommst du rein' : ICON.flame + (up.length ? 'Meine Anmeldung' : 'Jetzt mitspielen')}</button><span>Mitmachen gratis · +${WK_RUHM.try} Punkte, egal wie’s ausgeht</span></div>
+    <p class="wk-plf">Gutschein bis ${dtE(mx)} mit Video, ohne Video bis ${dtE(DT_WO[2])}. Nicht für Vapes, Alkohol oder Energy-Drinks. Demo-Werte · der Laden legt sie fest.</p></section>`;
+}
+function wkStepsHTML(open) {
+  const S3 = [[IC_RUHM, 'Punkte holen', `Einkauf +${WK_RUHM.buy} pro Tag · Challenge +${WK_RUHM.try} bis +${WK_STUFE[6][1]} · Freund einladen +${WK_RUHM.inv}`],
+    [ICON.shield, 'Liga aufsteigen', WK_LIGEN.map((l) => l[1]).join(' → ') + '. Deine Liga behältst du.'],
+    [ICON.crown, 'Oben stehen', `Alle ${WK_WEEKS} Wochen eine neue Saison. Die Top 10 laufen im Laden auf dem Wand-Bildschirm.`]];
+  return `<details class="wk-3s"${open ? ' open' : ''}><summary><span class="wk-3q" aria-hidden="true">?</span><span><b>Was ist die Wand?</b><small>Die Bestenliste von Sömmerda – in 3 Schritten erklärt</small></span>${ICON.chevD}</summary>
+    <ol>${S3.map((x, i) => `<li style="--i:${i}"><span class="wk-3i" aria-hidden="true">${x[0]}<em>${i + 1}</em></span><span><b>${x[1]}</b><small>${x[2]}</small></span></li>`).join('')}</ol>
+    <div class="wk-how-b"><button type="button" class="btn btn-sm btn-k" data-howgo="wand">${ICON.help}Alles erklärt</button><button type="button" class="btn btn-sm btn-g" data-wkscene>${ICON.play}Saisonende ansehen (Demo)</button></div>
+    <p class="kk-note">Vapes und Pfand zählen nie. Niemand muss etwas essen – Antreten zählt schon. Nur Spitznamen, Austreten jederzeit.</p></details>`;
+}
 function renderWand() {
   const B = $('#wandBody'); if (!B || !S.wk) return;
   const tab = S.wk.tab || 'saison', L = wkLiga(), sn = wkSeason(), end = wkSeasonEnd(sn), st = wkStats(), C = 2 * Math.PI * 52;
@@ -288,7 +312,7 @@ function renderWand() {
   const gap = me0 ? (ab ? `<p class="wk-ar-gap">${wkAv(ab, 'av-xs')}<span>Noch <b>${ab.p - me0.p + 1} Punkte</b> bis <b>#${ab.rank} ${esc(ab.n)}</b>${(() => { const g = ab.p - me0.p + 1, w = Math.ceil(g / (WK_STUFE[1][1] + WK_RUHM.try)), d = Math.ceil(g / WK_RUHM.buy); return `<small class="wk-eta">≈ ${w} Challenge-${w === 1 ? 'Sieg' : 'Siege'} oder ${d} ${d === 1 ? 'Einkaufstag' : 'Einkaufstage'}</small>`; })()}<span class="wk-duel" aria-hidden="true"><i style="width:${clamp(me0.p / Math.max(1, ab.p) * 100, 4, 100).toFixed(0)}%"></i></span></span></p>` : `<p class="wk-ar-gap lead">${ICON.crown}<span><b>Du führst die Wand an!</b> Halte Platz 1 bis zum Saisonende.</span></p>`)
     : wkJoinForm(false, L);
   const nm = me0 ? (S.wk.ren ? wkJoinForm(true, L) : `<button type="button" class="wk-nm" data-wkname><small>Dein Krieger-Name</small><b>${esc(kkMeName())}</b>${ICON.edit}<span class="sr">ändern</span></button>`) : '';
-  const head = `<section class="wk-arena${up ? ' up' : ''}" style="--lc:${L.l[3]}" aria-label="Dein Platz an der Wand"><button type="button" class="wk-what" data-howgo="wand"><i aria-hidden="true">?</i>Was ist das?</button>
+  const head = `<section class="wk-arena${up ? ' up' : ''}" style="--lc:${L.l[3]}" aria-label="Dein Platz an der Wand">
       <div class="wk-ar-me"><span class="wk-avr"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,248,236,.14)" stroke-width="7"/><circle class="wk-ring" cx="60" cy="60" r="52" fill="none" stroke="${L.l[3]}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(C * L.f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 60 60)"/></svg>${avHTML('av-lg')}${wkEmblem(L.i, 'wk-ar-emb')}</span>
         <span class="wk-ar-rk"><small>${me0 ? 'Dein Platz · Saison ' + (sn + 1) : 'Saison ' + (sn + 1)}</small><b class="d">#${me0 ? me0.rank : '?'}</b>${wkLgPill(L.l)}${me0 && me0.mv ? wkMv(me0.mv) : ''}</span></div>
       ${nm}${gap}${me0 && ab ? wkSimHTML() : ''}
@@ -323,12 +347,10 @@ function renderWand() {
     const out = me0 ? `<p class="kk-note wk-out">Du bist mit Spitznamen „${esc(kkMeName())}“ dabei. <button type="button" class="link" data-kkout>Austreten</button></p>` : '';
     body = `<div class="kk-top">${rows.length ? strip + pod + list : '<p class="kk-note">Noch niemand in dieser Ansicht.</p>'}<p class="kk-note wk-demo">Tipp auf einen Krieger für sein Profil · Demodaten · nur Spitznamen${tab === 'saison' ? ' · ▲▼ = Plätze seit gestern' : ''}</p>${out}</div>`;
   }
-  const how = `<details class="wk-more"><summary>${ICON.help}<span>So kommst du an die Wand</span>${ICON.chevD}</summary><div class="kk-how wk-how"><div><span>${ICON.store}<b>Einkaufen</b><small>+${WK_RUHM.buy} Punkte pro Tag mit Einkauf · volle Karte +${WK_RUHM.card}</small></span><span>${ICON.flame}<b>Challenges</b><small>Antreten +${WK_RUHM.try} · Sieg +100 bis +400 · Rekord +${WK_RUHM.rec}</small></span><span>${ICON.users}<b>Crew</b><small>Verifizierte Einladung +${WK_RUHM.inv}</small></span></div>
-      <div class="wk-how-b"><button type="button" class="btn btn-sm btn-k" data-howgo="wand">${ICON.help}Alles erklärt</button><button type="button" class="btn btn-sm btn-g" data-wkscene>${ICON.play}Saisonende ansehen (Demo)</button></div><p class="kk-note">Vapes und Pfand zählen nie. Fair-Play: Niemand muss etwas essen – Antreten zählt schon.</p></div></details>`;
   const T = wkTurnier();
   const tc = T.findIndex((x) => !x.ok), cur = T[tc < 0 ? T.length - 1 : tc];
   const tour = `<button type="button" class="me-tour1 wk-tour1" data-go="challenges"><span class="me-td" aria-hidden="true">${T.map((x, i) => `<i class="${x.ok ? 'ok' : i === tc ? 'cur' : ''}"></i>`).join('')}</span><span><b>${ICON.sword}Turnierweg · ${esc(cur.n)}</b><small>${cur.secret ? 'Die Krieger-Kiste · Inhalt geheim' : cur.h + ' von ' + cur.z + ' · ' + esc(cur.s)}</small></span>${ICON.chevR}</button>`;
-  B.innerHTML = head + seg + `<div class="kk-panel wk-panel" role="tabpanel" data-t="${tab}">${wkInfo(tab, sn, left)}${body}</div>` + tour + wkAchHTML() + how;
+  B.innerHTML = wkPlayHTML() + wkStepsHTML(!me0) + head + seg + `<div class="kk-panel wk-panel" role="tabpanel" data-t="${tab}">${wkInfo(tab, sn, left)}${body}</div>` + tour + wkAchHTML();
   wkBadgeCheck();
   const ni = $('#kkNick', B); if (ni) ni.oninput = () => { const p = $('#wkJpN', B); if (p) p.textContent = ni.value.trim() || 'Dein Krieger-Name'; };
   countUp($('#wkR'), wkRuhm());
@@ -464,6 +486,7 @@ function wkClick(e) {
   const c = (s) => e.target.closest(s); let b;
   if ((b = c('[data-avfr]'))) { const f = avFrames().find((x) => x.id === b.dataset.avfr); if (b.dataset.avfr && !(f && f.ok)) { toast('Noch gesperrt: ' + (f ? f.how : ''), 'lock'); return true; } S.ui.avfr = b.dataset.avfr; commit('user'); renderHdrAv(); renderAvSheet(); return true; }
   if (c('[data-wkscene]')) { wkSeasonScene(wkSeason(), true); return true; }
+  if (c('[data-wkplay]')) { if (Pager.cur() !== 3) Pager.go(3); setTimeout(() => { const t = $('#chBody .wk-dt'); if (t) { t.scrollIntoView({ block: 'start', behavior: RM() ? 'auto' : 'smooth' }); const g = $('.wk-dtgo', t) || $('[data-dtb]', t); if (g) g.focus({ preventScroll: true }); } }, 420); return true; }
   if ((b = c('[data-howgo]'))) { openHow(b.dataset.howgo); return true; }
   if ((b = c('[data-howto]'))) { if (HowX) HowX.to(b.dataset.howto); return true; }
   if ((b = c('[data-quiz]'))) { if (HowX) HowX.quiz(b); return true; }

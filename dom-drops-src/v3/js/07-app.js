@@ -502,6 +502,7 @@ function selfTest() {
         S.kk.rw = S.kk.rw.slice(S.kk.rw.length - rw0); S.wk.bud = S.wk.bud.filter((x) => !String(x.ref || '').startsWith('dt:')); S.wk.led = S.wk.led.filter((e) => !String(e.ref || '').startsWith('dt:'));
       }
       S.wk.tm = []; S.wk.dtb = false; renderChallenges(); ok('Drehtage: Seite zeigt Freitag 17–19 Uhr, 3 Freitage, 4 Challenges, Treue und „Jetzt mitmachen“', $$('#chBody .wk-dts').length === 4 && $$('#chBody .wk-dtfr li').length === 3 && /17–19 Uhr/.test($('#chBody .wk-dtinfo').textContent) && /10–25 Min/.test($('#chBody .wk-dtinfo').textContent) && !!$('#chBody [data-dttreue]') && !!$('#chBody .wk-dtgo') && /3 Challenges nach Priorität/.test($('#chBody .wk-dtt').textContent));
+      renderWand(); { const W0 = $('#wandBody'), f = W0 && W0.firstElementChild; ok('Wand: zuerst „Spiel um bis zu 25 €“ mit 4 Challenges, dann „Was ist die Wand?“ in 3 Schritten', !!f && f.classList.contains('wk-play') && /bis 25 €/.test(f.textContent) && $$('.wk-plc li', f).length === 4 && !!f.nextElementSibling && f.nextElementSibling.matches('details.wk-3s') && $$('li', f.nextElementSibling).length === 3 && !!$('[data-wkplay]', f) && !$('.wk-more', W0)); }
       S.wk.tm = tm0; S.notifs = n0; S.inbox = i0; S.wk.dt2 = d20; S.wk.dtb = b0; renderChallenges(); }
     ok('Liga-Wappen: 5 verschiedene Formen', new Set(WK_LIGEN.map((l, i) => wkEmblem(i))).size === 5);
     MX.fl = ['sour']; MX.budget = 1000; MX.lines = []; buildMix(); ok('Mix bleibt im Budget (10 €)', mixLines().length > 0 && mixTot().total <= 1000, eur(mixTot().total));

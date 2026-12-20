@@ -1641,3 +1641,9 @@ Ohne Video je 2 / 3 / 5 €. **Teilnahme gratis** im Probemonat. Begründung: Bo
 - Desktop (≥ 900 px): Seitenleiste rechts (440 px) statt Vollbreite. Attribut `data-ibc` (nicht `data-cat`, das gehört dem Sortiment-Filter).
 - „2-€-Gutschein“ mit geschützten Bindestrichen (kein Umbruch).
 - Gesamtplan bis produktionsreif: `MASTERPLAN-PRODUKTION.md`.
+
+## §71 Wand neu: „Spiel um bis zu 25 €“ zuerst (Dez. 2026)
+- Seitentitel jetzt „Spiel um bis zu 25 €.“ Ganz oben die Karte zu den Freitags-Challenges: Gutschein-Siegel „bis 25 €“, die 4 Challenges mit ihrem Höchstgewinn (Fisch 25 €, Box 20 €, Bonbon 15 €, Chip 10 €), Status (Noch x Stempel / Du bist dabei / angemeldet / gesperrt) und ein großer Knopf, der auf der Challenges-Seite direkt zu den Freitags-Challenges springt.
+- Kleingedruckt ehrlich: bis 25 € nur mit Video, ohne Video bis 5 €; nicht für Vapes, Alkohol oder Energy-Drinks; Demo-Werte.
+- Darunter „Was ist die Wand?“ in 3 Schritten (Punkte holen · Liga aufsteigen · Oben stehen); für Neue aufgeklappt, für Mitglieder zugeklappt. Ersetzt den „Was ist das?“-Knopf und das alte Klapp-Element unten.
+- Danach wie bisher: dein Platz, Bestenliste, Turnierweg, Erfolge.
