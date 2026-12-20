@@ -101,7 +101,7 @@ Leitlinie: **Jeder Bildschirm hat eine Hauptaktion, eine Belohnung und einen kla
 **Abnahme 2.5:** 5 Kund:innen finden ihren Gutschein-Code in ≤ 2 Taps und die Freitags-Anmeldung in ≤ 1 Tap von der Startseite.
 
 ### 2.6 Profitabilität & Verständnis (§73, erledigt)
-- [x] Einfach-Modus: Coins standardmäßig aus → eine Treue-Währung (Stempel) + Freitags-Challenges. Auszahlung sinkt grob von ~10 % auf ~3–4 % vom Club-Umsatz zzgl. Challenge-Topf (gedeckelt).
+- [x] Einfach-Modus als Schalter (seit §74 sind Coins wieder standardmäßig an) → eine Treue-Währung (Stempel) + Freitags-Challenges. Auszahlung sinkt grob von ~10 % auf ~3–4 % vom Club-Umsatz zzgl. Challenge-Topf (gedeckelt).
 - [x] Inhaber-Karte „Rechnet sich der Club?“ mit Quote, Ampel, Break-even und Wiederkehr; Marge in den Einstellungen.
 - [ ] Echte Zahlen 4–8 Wochen messen (Wiederkehr, Bon-Höhe Mitglieder vs. Laufkundschaft). Erst dann ist eine Bewertung „10/10“ belegbar.
 - [ ] Danach entscheiden: Wand/Punkte durch „Snack-Pass – Weltreise“ ersetzen (Länder-Stempel statt Punkte).

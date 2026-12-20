@@ -1663,3 +1663,8 @@ Ohne Video je 2 / 3 / 5 €. **Teilnahme gratis** im Probemonat. Begründung: Bo
 - Inhaber · Übersicht: neue Karte **„Rechnet sich der Club?“** (`roiPanel`): Club-Umsatz → Rohertrag (Marge), Kosten zum Einkaufspreis (eingelöste Stempel-Gutscheine, anteiliger Challenge-Topf, ggf. Coins ≈ 6 %), Quote vom Rohertrag mit Ampel (≤ 15 % gut, ≤ 25 % okay), Break-even-Satz („lohnt sich, wenn Mitglieder mindestens X % mehr kaufen“) und Wiederkehr der Club-Kund:innen. Zeigt, was Coins zusätzlich kosten würden. Demodaten sind als solche markiert.
 - Einstellungen: „Rohmarge im Schnitt (%)“ und Schalter „Coins-Programm“ mit Kosten-Hinweis.
 - Fehler behoben, bevor er live ging: `renderKK` überdeckte `me()` mit einer späteren `const me` (TDZ) – Einfach-Wallet jetzt in eigener Funktion; Selbsttest prüft das.
+
+## §74 Punktesystem wieder an (Dez. 2026)
+- Auf Wunsch des Inhabers: Coins (Punktesystem) sind wieder standardmäßig **an**, alles wie vor §73. Einmalige Umstellung `settings.cv = 2` schaltet sie auch auf Geräten wieder ein, die §73 schon gespeichert hatten; wer sie danach bewusst ausschaltet, behält „aus“.
+- Der Einfach-Modus bleibt als Schalter in den Einstellungen; die Karte „Rechnet sich der Club?“ bleibt.
+- Besprochene, aber **nicht** gebaute Ideen (Boarding-Pass, Comeback-Kette, VIP/Diamant-Pässe, Söm-Coins 1 €=1 Coin) sind verworfen bzw. offen.
