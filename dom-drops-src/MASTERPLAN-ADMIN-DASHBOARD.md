@@ -228,3 +228,32 @@ Das Dashboard rechnet live mit („SMS-Kosten / Monat“).
 - **Regeln:** SMS-Ruhezeit, Werbe-Limit pro Monat, Absendername (geprüft), Inhaber-E-Mail und -Handy (geprüft).
 - **Warteschlange:** „Test in Warteschlange“ zeigt, was rausgehen würde. Jeder Eintrag steht dort als „nicht versendet“.
 - Gespeichert wird in `S.settings.msg` auf diesem Gerät. Versendet wird nichts.
+
+## 10 · Umgesetzt: Stufe 1.5 (Nachrichten-Zentrale v2)
+
+- **Profile auf einen Klick:**
+  - „Sparsam“: nur App, keine Werbung, 0 €.
+  - „Empfohlen“: die Standardwerte.
+  - „Volle Reichweite“: Service über alle Kanäle, Werbung nie per SMS.
+  - Die Hinweis-Meldung zeigt, wie sich die SMS-Kosten ändern, mit „Rückgängig“.
+- **Text-Check** live beim Tippen.
+  - Sperrt den Test (rot) bei:
+    - Vape-Begriffen (harte Regel),
+    - unbekannten Platzhaltern,
+    - leerem Text.
+  - Hinweise (gelb) bei:
+    - fehlendem {name},
+    - mehr als 1 SMS-Teil,
+    - fehlendem Ladennamen in der SMS,
+    - fehlendem Betreff.
+- **SMS-Budget** (5/10/20/50 €) mit Balken: grün, ab 80 % gelb, ab 100 % rot mit dem Hinweis „dann nur Team-Alarme per SMS“.
+- **Vorschau „So fragt die App die Kundschaft“:**
+  - Service-Kanäle sind an.
+  - Werbung bleibt aus, bis man selbst zustimmt (Double-Opt-in).
+  - Unter 16 keine Werbe-SMS, nie Vapes.
+- **Neue Auslöser passend zum 2-€-Club:**
+  - Willkommen im Club,
+  - Drehtag-Erinnerung (3 Std. vorher),
+  - Geburtstag (Werbung, nur mit Einwilligung).
+  - Die Texte nennen den {wert}-Gutschein statt Gratis-Snack und erwähnen keine Challenge-Gebühr mehr.
+- **Self-Test** +3: SMS-Zähler (GSM/Unicode/€) und Text-Check.

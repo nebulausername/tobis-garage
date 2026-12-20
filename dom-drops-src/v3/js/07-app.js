@@ -560,6 +560,13 @@ function selfTest() {
     ok('Coins: 5 pro € Warenwert', kkPts({ totals: price([{ qty: 1, price: 2000, dep: 25 }]) }) === 100);
     ok('Coins: Vape und Pfand bringen 0', kkPts({ totals: price([{ qty: 2, price: 1999, dep: 0, ex: true }, { qty: 1, price: 0, dep: 25 }]) }) === 0);
     ok('Coins: Willkommensbonus genau einmal', S.kk.led.filter((e) => e.id === 'k-welcome').length === 1 && (kkInit(S), S.kk.led.filter((e) => e.id === 'k-welcome').length === 1));
+    const BM = typeof Biz !== 'undefined' && Biz.msg;
+    if (BM) {
+      const sg = BM.smsSeg, bad = (k, t) => BM.lint(k, t, 'Betreff').some((x) => x[0] === 'bad');
+      ok('SMS-Zähler: 160 GSM-Zeichen = 1 Teil, 161 = 2, € zählt doppelt', sg('a'.repeat(160)).parts === 1 && sg('a'.repeat(161)).parts === 2 && sg('€').n === 2);
+      ok('SMS-Zähler: Emoji schaltet auf 70 Zeichen', sg('🎂' + 'a'.repeat(60)).uni && sg('🎂' + 'a'.repeat(69)).parts === 2);
+      ok('Text-Check: Vapes und unbekannte Platzhalter sperren den Test', bad('winback', 'Neue Vapes da, {name}!') && bad('winback', 'Hi {kunde}') && !bad('winback', 'Hi {name}, Sömmerda Drinks'));
+    }
     ok('Ziehung deterministisch (gleicher Zufallswert → gleicher Gewinn)', kkPick('a1b2c3d4ff', ['A', 'B', 'C', 'D']) === kkPick('a1b2c3d4ff', ['A', 'B', 'C', 'D']));
     /* Phase 4: Prognose per Backtest, Abwanderung und Auffälligkeiten mit festen Beispielen, Befehlszeile mit 31 Sätzen */
     const BT = products().filter((p) => !p.adult).map((p) => backtest(p.id)).filter(Boolean), avg = (k) => BT.reduce((a, x) => a + x[k], 0) / BT.length;

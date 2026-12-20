@@ -978,6 +978,6 @@ const Biz = (() => {
     let wasWide = wide();
     addEventListener('resize', () => { if (!isOpen()) return; if (wide() !== wasWide) { wasWide = wide(); render(); } }, { passive: true });
   }
-  return { open, close, render, wire, go, isOpen, drawer, closeDrawer, drawerOpen, toast: bzToast, codeInfo, book: buySubmit, wall: () => BizX.thk(true), V, U: { marg, eurIn, parseEur, undoAct, pct } };
+  return { get msg() { return BizMsg; }, open, close, render, wire, go, isOpen, drawer, closeDrawer, drawerOpen, toast: bzToast, codeInfo, book: buySubmit, wall: () => BizX.thk(true), V, U: { marg, eurIn, parseEur, undoAct, pct } };
 })();
 const products$ = () => products();
