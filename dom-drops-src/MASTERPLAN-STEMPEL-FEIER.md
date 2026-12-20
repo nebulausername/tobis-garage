@@ -59,7 +59,7 @@ Klickbare Vorschau: **`/vorschau-stempel`** (Datei `vorschau-stempel.html`). Sie
 | **Basis** | < 10 € | Kirsche | Creme | kleiner Funkenkranz (24 Teilchen) | nur Coins: Stempel gibt es erst ab `stampMin` (10 €). Die Feier sagt ehrlich „diesmal fehlten nur 5,50 €“, ein kleiner Anreiz | 4 s |
 | **10er · Kirsch-Kick** | ab 10 € | Kirsche/Pink | Creme mit Pink-Glow | 1 Kanone aus der Mitte, 90 Teilchen | Stempel-Stoß + Tinte spritzt, Coins zählen hoch | 5 s |
 | **20er · Lila-Welle** | ab 20 € | Lila | dunkles Violett, Lichtstrahlen drehen sich | 2 Seitenkanonen, 160 Teilchen, Sterne | Coins regnen in den Zähler, Bildschirm ruckt leicht | 6 s |
-| **40er · Gold-Jackpot** | ab 40 € | Gold | fast schwarz, Scheinwerfer schwenkt | 3 Wellen: Kanonen, Goldregen von oben, Sternen-Ring, 260 Teilchen | Schriftzug „JACKPOT“ schlägt ein, Goldring-Schockwelle, Ziffern rollen wie ein Spielautomat, Vibrations-Muster | 7,5 s |
+| **40er · Gold-Krone** | ab 40 € | Gold | fast schwarz, Scheinwerfer schwenkt | 3 Wellen: Kanonen, Funkel-Regen von oben, Sternen-Ring, 260 Teilchen | Krone landet auf der Karte, Goldglanz zieht darüber, Goldring-Schockwelle, Coins zählen hoch, Vibrations-Muster | 7,5 s |
 
 Dramaturgie (alle Stufen gleich aufgebaut, nur größer):
 1. **0–300 ms Auftakt:** Bühne blendet ein, Karte fliegt von unten ins Bild (Feder).
@@ -73,7 +73,7 @@ Dramaturgie (alle Stufen gleich aufgebaut, nur größer):
 ### 2.4 · Texte
 - Kirsch-Kick: „Zack, {n}! Stempel drauf.“
 - Lila-Welle: „Starker Einkauf, {n}! +{c} Coins.“
-- Gold-Jackpot: „JACKPOT, {n}!“ + „Danke für deinen großen Einkauf.“
+- Gold-Krone: „Danke für deinen großen Einkauf, {n}!“
 - Basis: „Danke, {n}! +{c} Coins.“ + „Stempel gibt’s ab 10 € – diesmal fehlten nur {x} €.“
 - Mit Stempel unter den Stufen-Texten weiter die Sprüche aus `Scan.MSG` (Nachrichten-Beutel bleibt, damit sich nichts wiederholt).
 
@@ -106,7 +106,7 @@ Sobald der Einkauf ankommt (Sync oder beim nächsten Öffnen):
 | 1 | `fxTiers`-Einstellung, `fxTier()`, Stufe in Einkauf und `pending` speichern | klein |
 | 2 | Betrag-Sheet im Scanner (Tastenfeld, Schnellwahl, Stufen-Leiste, Vorschau, Rückgängig) | mittel |
 | 3 | `confetti()` mit Formen, Wellen und Startpunkten | klein |
-| 4 | Theken-Feier in 4 Stufen (Bühne, Strahlen, Scheinwerfer, Jackpot-Schriftzug, Coin-Zähler) | mittel |
+| 4 | Theken-Feier in 4 Stufen (Bühne, Strahlen, Scheinwerfer, Gold-Krone, Coin-Zähler) | mittel |
 | 5 | Handy: Kapsel-Hinweis, Stufen-Feier, fliegende Coins, Postfach-Abzeichen | mittel |
 | 6 | Tests: Buchen 4,99 / 10 / 19,99 / 20 / 40 / 120 €, Kein-Stempel-Fall, 6/6, Rückgängig, weniger Bewegung, 320 px, Tablet quer | klein |
 | 7 | Messen (Trace wie §8), Masterplan Performance ergänzen | klein |
@@ -125,7 +125,7 @@ Sobald der Einkauf ankommt (Sync oder beim nächsten Öffnen):
 **Theke (Admin → Scanner):**
 - Kunden-QR scannen → Betrags-Panel öffnet sich (Kassen-Tastatur: Ziffern, `00`, Löschen; am Tablet auch per Tastatur, Enter = Buchen, Esc = zurück).
 - Feld „davon ausgenommen“ (z. B. Pfand/Tabak) wird abgezogen; Stufenleiste 10 / 20 / 40 € zeigt live die Stufe, Stempel-Status und Coins.
-- „Buchen“ → Feier nach Stufe: Basis · Kirsch-Kick · Lila-Welle · Gold-Jackpot (volle Karte immer Gold), Konfetti-Kanonen, Coins-Zähler, Vibration, optional Ton.
+- „Buchen“ → Feier nach Stufe: Basis · Kirsch-Kick · Lila-Welle · Gold-Krone (volle Karte immer Gold), Konfetti-Kanonen, Coins-Zähler, Vibration, optional Ton.
 - „Rückgängig“ direkt in der Feier (6 s), danach „Nächster Code“ zurück zum Scanner.
 
 **Kunden-Handy:**

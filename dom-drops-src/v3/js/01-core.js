@@ -418,8 +418,8 @@ function notify(txt, sub, ic = 'receipt', k, id) { S.notifs.unshift({ id: id || 
    Vape-/Pfand-Anteil (ex) zählt nie.
    ========================================================================== */
 const order = (id) => S.orders.find((o) => o.id === id || o.code === id);
-/* Feier-Stufe eines Einkaufs nach dem Warenwert, der zählt (ohne Vape/Pfand): 0 Basis · 1 Kirsch-Kick · 2 Lila-Welle · 3 Gold-Jackpot */
-const FX_TIER = ['Basis', 'Kirsch-Kick', 'Lila-Welle', 'Gold-Jackpot'];
+/* Feier-Stufe eines Einkaufs nach dem Warenwert, der zählt (ohne Vape/Pfand): 0 Basis · 1 Kirsch-Kick · 2 Lila-Welle · 3 Gold-Krone */
+const FX_TIER = ['Basis', 'Kirsch-Kick', 'Lila-Welle', 'Gold-Krone'];
 const fxTier = (cents) => { const t = S.settings.fxTiers || [1000, 2000, 4000]; return cents >= t[2] ? 3 : cents >= t[1] ? 2 : cents >= t[0] ? 1 : 0; };
 const buys = () => S.orders;
 function newCode() { let c; do { S.seq += 1; c = 'EK-' + S.seq; } while (S.orders.some((o) => o.code === c)); return c; }

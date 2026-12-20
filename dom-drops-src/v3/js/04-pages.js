@@ -496,9 +496,10 @@ function arrivalCheck() {
   if (anyOpen() || Pager.busy() || document.visibilityState !== 'visible' || Reward.running() || Reward.isOpen()) return;
   arrBusy = true; S.ui.arr = null; if (S.kk) S.kk.pop = 0; save();
   const t = clamp(int(a.tier, 0), 0, 3), ic = a.full ? ICON.gift : t === 3 ? ICON.crown : a.stamp ? ICON.star : ICON.check;
-  const head = a.full ? 'Karte voll! Gratis-Snack' : (a.stamp ? '+1 Stempel · ' : 'Einkauf gebucht · ') + eur(a.cents), sub = (t ? FX_TIER[t] + ' · ' : '') + '+' + a.coins + ' Coins';
+  const head = a.full ? 'Karte voll! Gratis-Snack' : (a.stamp ? '+1 Stempel · ' + Math.min(S.settings.stampsReq, int(me().stamps, 0)) + '/' + S.settings.stampsReq : 'Einkauf gebucht · ' + eur(a.cents)), sub = (t ? FX_TIER[t] + ' · ' : '') + '+' + a.coins + ' Coins';
+  const q = S.settings.stampsReq, k = Math.min(q, int(me().stamps, 0)), dots = a.stamp || a.full ? `<span class="arr-dots" aria-hidden="true">${Array.from({ length: q }, (_, i) => `<i class="${i < k - 1 ? 'on' : i === k - 1 ? 'on new' : ''}"></i>`).join('')}</span>` : '';
   const el = document.createElement('button'); el.type = 'button'; el.className = 'arr t' + t;
-  el.innerHTML = `<span class="arr-ic" aria-hidden="true">${ic}</span><span class="arr-tx"><b>${esc(head)}</b><small>${esc(sub)}</small></span>${ICON.chevR}`;
+  el.innerHTML = `<span class="arr-ic" aria-hidden="true">${ic}</span><span class="arr-tx"><b>${esc(head)}</b><small>${esc(sub)}</small>${dots}</span>${ICON.chevR}`;
   el.setAttribute('aria-label', head + ', ' + sub + '. Club öffnen');
   const cv = document.createElement('canvas'); cv.className = 'arr-fx'; cv.setAttribute('aria-hidden', 'true');
   document.body.append(cv, el); announce(head + '. ' + sub + '.');

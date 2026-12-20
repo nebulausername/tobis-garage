@@ -431,7 +431,7 @@ function selfTest() {
     ok('5→6: genau ein Gutschein', b5.stamped && vs().length === 1 && vs()[0].status === 'available' && dz.stamps === 6, vs().length);
     ok('Punkte: Einkauf +10, volle Karte +50 (einmalig)', wkRuhm() - r0 === 60 && (wkOnBuy(b5.order), wkOnCard(vs()[0]), wkRuhm() - r0 === 60), wkRuhm() - r0);
     complete(b5.order); ok('Doppeltes Verbuchen: kein zweiter Gutschein', vs().length === 1);
-    ok('Feier-Stufen nach Warenwert 10/20/40 €', fxTier(999) === 0 && fxTier(1000) === 1 && fxTier(1999) === 1 && fxTier(2000) === 2 && fxTier(4000) === 3 && FX_TIER[3] === 'Gold-Jackpot');
+    ok('Feier-Stufen nach Warenwert 10/20/40 €', fxTier(999) === 0 && fxTier(1000) === 1 && fxTier(1999) === 1 && fxTier(2000) === 2 && fxTier(4000) === 3 && FX_TIER[3] === 'Gold-Krone');
     ok('Feier fällig, bis gespeichert', celebrationDue() && (celebrationDue().celebrated = true, !celebrationDue()));
     ok('Wunsch-Snack am Gutschein (keine Reservierung)', wishReward('peach-rings') && vs()[0].wish === 'peach-rings' && avail('peach-rings') === prod('peach-rings').stock);
     const pr0 = prod('peach-rings').stock, rd = redeemVoucher(vs()[0].id, 'peach-rings');

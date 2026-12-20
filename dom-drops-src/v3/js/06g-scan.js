@@ -102,7 +102,7 @@ const Scan = (() => {
     A = { cid, amt: 0, ex: 0, f: 'amt', tier: 0 };
     const q = S.settings.stampsReq, k = Math.min(q, cr ? cr.stamps : 0), T = S.settings.fxTiers;
     b.insertAdjacentHTML('beforeend', `<div class="sa" id="bzSa" role="group" aria-labelledby="bzSaN">
-      <div class="sa-h"><span class="sa-av" aria-hidden="true">${esc((first(c.name) || '?')[0].toUpperCase())}</span><span class="sa-n"><b id="bzSaN">${esc(c.name)}</b><small>Nr. ${esc(c.no)} · ${k}/${q} Stempel${cid === S.me ? ' · ' + kkBal() + ' Coins' : ''}</small></span><span class="sa-dots" aria-hidden="true">${Array.from({ length: q }, (_, i) => `<i${i < k ? ' class="on"' : ''}></i>`).join('')}</span><button class="bz-ib" type="button" data-sa-x aria-label="Zurück zum Scanner">${ICON.x}</button></div>
+      <div class="sa-h"><span class="sa-av" aria-hidden="true">${esc((first(c.name) || '?')[0].toUpperCase())}</span><span class="sa-n"><b id="bzSaN">${esc(c.name)}</b><small>Nr. ${esc(c.no)}<span class="sa-st"> · ${k}/${q} Stempel</span>${cid === S.me ? ' · ' + kkBal() + ' Coins' : ''}</small></span><span class="sa-dots" aria-hidden="true">${Array.from({ length: q }, (_, i) => `<i${i < k ? ' class="on"' : ''}></i>`).join('')}</span><button class="bz-ib" type="button" data-sa-x aria-label="Zurück zum Scanner">${ICON.x}</button></div>
       <div class="sa-v"><button type="button" class="sa-f on" data-sa-f="amt" aria-pressed="true"><small>Betrag</small><b><span id="bzSaA">0,00</span>\u00a0€</b></button><button type="button" class="sa-f sa-fx" data-sa-f="ex" aria-pressed="false"><small>davon Vape/Pfand</small><b><span id="bzSaE">0,00</span>\u00a0€</b></button></div>
       <div class="sa-bar" aria-hidden="true"><span class="sa-trk"><i></i><b></b></span>${T.map((t) => `<em style="left:${(pos(t) * 100).toFixed(1)}%" data-m="${t}">${eurS(t)}</em>`).join('')}</div>
       <p class="sa-pv" id="bzSaPv" aria-live="polite"></p>
@@ -135,7 +135,7 @@ const Scan = (() => {
   function saKey(k) {
     if (!A) return; let v = A[A.f];
     if (k === 'del') v = Math.floor(v / 10); else { const t = String(v || '') + k; if (t.replace(/^0+/, '').length > 5) return; v = parseInt(t, 10) || 0; }
-    A[A.f] = Math.min(99999, v); saDraw(true); saBump();
+    A[A.f] = Math.min(99999, v); saDraw(true); saBump(); hap([5]);   /* kurzer Tastenklick fürs Gefühl einer echten Kasse */
   }
   function saField(f) {
     if (!A) return; A.f = f;
@@ -184,7 +184,7 @@ const Scan = (() => {
   ];
   const FULL = [
     'Karte voll, {n}! Dein Gratis-Snack wartet auf dich.',
-    'Jackpot, {n}! Alle {q} Stempel geschafft – Prämie freigeschaltet.',
+    'Alle {q} Stempel, {n}! Prämie freigeschaltet – stark gesammelt.',
     'Geschafft, {n}! Beim nächsten Mal gibt’s was gratis.',
     'Volle Karte, volle Freude, {n}! Bis ganz bald.'
   ];
@@ -203,7 +203,7 @@ const Scan = (() => {
   const TOOL = '<svg class="stp-tool" viewBox="0 0 120 130" aria-hidden="true"><defs><linearGradient id="stpH" x1="0" x2="1"><stop offset="0" stop-color="#4b23c9"/><stop offset=".5" stop-color="#7a54ff"/><stop offset="1" stop-color="#3a1aa3"/></linearGradient><linearGradient id="stpB" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ff4d6a"/><stop offset="1" stop-color="#b3122d"/></linearGradient></defs><ellipse cx="60" cy="22" rx="22" ry="18" fill="url(#stpH)"/><ellipse cx="54" cy="16" rx="7" ry="4" fill="#fff" opacity=".35"/><path d="M50 36h20l5 42H45z" fill="url(#stpH)"/><rect x="18" y="76" width="84" height="26" rx="8" fill="url(#stpB)"/><rect x="24" y="100" width="72" height="12" rx="3" fill="#2a0b14"/><rect x="26" y="80" width="40" height="5" rx="2.5" fill="#fff" opacity=".3"/></svg>';
   let fxT = 0, fxRet = null, fxUndo = null, fxUT = 0;
   const fxEl = () => $('#bzStamp'), fxOn = () => { const e = fxEl(); return !!e && !e.hidden; };
-  /* Feier-Stufen: 0 Basis · 1 Kirsch-Kick (ab 10 €) · 2 Lila-Welle (ab 20 €) · 3 Gold-Jackpot (ab 40 €, volle Karte immer) */
+  /* Feier-Stufen: 0 Basis · 1 Kirsch-Kick (ab 10 €) · 2 Lila-Welle (ab 20 €) · 3 Gold-Krone (ab 40 €, volle Karte immer) */
   const TXT = [null, (n) => 'Zack, ' + n + '! Stempel drauf.', (n) => 'Starker Einkauf, ' + n + '!', (n) => 'Danke für deinen großen Einkauf, ' + n + '!'];
   const DUR = [6000, 7000, 8000, 9500], VIB = [[12], [10, 40, 26], [10, 40, 26, 60, 30], [14, 30, 14, 30, 60, 90, 120]];
   /* Ton (Einstellung, Standard aus): kurzer Klang je Stufe, ohne Audiodateien */
@@ -225,7 +225,7 @@ const Scan = (() => {
     const q = S.settings.stampsReq, k = Math.min(q, c.stamps), st = r.stamped === undefined ? !!o.stamp : !!r.stamped, full = st && k >= q, n = first(o.name) || 'du';
     const v = o.totals.eligible, tier = full ? 3 : fxTier(v), coins = kkPts(o), min = S.settings.stampMin, dur = DUR[tier];
     const fill = (t) => t.replace(/\{n\}/g, n).replace(/\{k\}/g, k).replace(/\{q\}/g, q).replace(/\{r\}/g, q - k);
-    const txt = full ? fill(pick(true)) : tier ? TXT[tier](n) : st ? fill(pick(false)) : 'Danke, ' + n + '! +' + coins + ' Coins.';
+    const txt = full ? fill(pick(true)) : tier ? TXT[tier](n) : st ? fill(pick(false)) : 'Danke, ' + n + '!';   /* Coins stehen gleich darunter – nicht doppelt */
     const sub = full ? 'Prämie freigeschaltet – einlösbar beim nächsten Besuch an der Theke.' : st ? 'Noch ' + (q - k) + ' Stempel bis zum Gratis-Snack.' : v < min ? 'Stempel gibt’s ab ' + eur(min) + ' – diesmal fehlten nur ' + eur(min - v) + '.' : 'Heute schon gestempelt – die Coins gibt’s trotzdem.';
     const kick = full ? ICON.gift + 'Karte voll' : tier ? (tier === 3 ? ICON.crown : tier === 2 ? ICON.flash : ICON.star) + FX_TIER[tier] : st ? ICON.star + 'Stempel ' + k + ' von ' + q : ICON.check + 'Coins gebucht';
     const nw = st ? k - 1 : -1;
@@ -234,8 +234,7 @@ const Scan = (() => {
     host.classList.remove('t0', 't1', 't2', 't3'); host.classList.add('t' + tier);
     host.innerHTML = `<i class="stp-rays" aria-hidden="true"></i><i class="stp-spot" aria-hidden="true"></i><canvas class="stp-fx" id="bzStFx" aria-hidden="true"></canvas><div class="stp-b${full ? ' full' : ''}" role="dialog" aria-modal="true" aria-labelledby="bzStH" aria-describedby="bzStP">
       <p class="stp-kick">${kick}</p>
-      ${tier === 3 && !full ? `<p class="stp-jp" aria-hidden="true">${'JACKPOT'.split('').map((ch, i) => `<span style="--i:${i}">${ch}</span>`).join('')}</p>` : ''}
-      <div class="stp-card"><div class="stp-top"><b>Sömmerda Drinks · Club</b><span>${esc(o.name)}</span></div><div class="stp-g" style="--n:${q}">${slots}</div><i class="stp-shock" aria-hidden="true"></i></div>
+      <div class="stp-card"><div class="stp-top"><b>Sömmerda Drinks · Club</b><span>${esc(o.name)}</span></div><div class="stp-g" style="--n:${q}">${slots}</div><i class="stp-shock" aria-hidden="true"></i>${tier === 3 ? `<i class="stp-crown" aria-hidden="true">${ICON.crown}</i><i class="stp-sheen" aria-hidden="true"></i>` : ''}</div>
       <h2 id="bzStH">${esc(txt)}</h2>
       <span class="stp-coins">${capSVG('stp-cap')}+<b>${RM() ? coins : 0}</b> Coins</span>
       <p class="stp-p" id="bzStP">${sub}</p>

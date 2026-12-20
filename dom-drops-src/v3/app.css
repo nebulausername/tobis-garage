@@ -3608,3 +3608,9 @@ html:is(.rm, .q-rm) .rt-shop { opacity: 1; animation: none; }
 .arr-coin { position: fixed; z-index: calc(var(--z-toast) + 1); width: 22px; height: 22px; margin: -11px 0 0 -11px; pointer-events: none; }
 .arr-coin svg { width: 100%; height: 100%; display: block; }
 @media (prefers-reduced-motion: reduce) { .arr, .arr-ic, .arr-tx { transition: none; } }
+.arr-dots { display: flex; gap: 4px; margin-top: 5px; }
+.arr-dots i { width: 14px; height: 4px; border-radius: 2px; background: rgba(255, 248, 236, .18); }
+.arr-dots i.on { background: var(--tc); }
+.arr-dots i.new { animation: arrDot 900ms cubic-bezier(.34, 1.56, .64, 1) 700ms both; box-shadow: 0 0 10px var(--tc); }
+@keyframes arrDot { from { transform: scaleX(0); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .arr-dots i.new { animation: none; } }

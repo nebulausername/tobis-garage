@@ -171,10 +171,6 @@ canvas.fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-eve
 .hl span { display: inline-block; opacity: 0; transform: translateY(.4em); }
 .cel.on .hl span { animation: wIn .5s var(--ease) forwards; animation-delay: calc(1.35s + var(--i) * 70ms); }
 @keyframes wIn { to { opacity: 1; transform: none; } }
-.jp { display: none; margin: -1cqh 0 -2cqh; font: 400 19cqw/.95 var(--f-d); letter-spacing: .02em; filter: drop-shadow(0 .5cqw 0 #6B4300) drop-shadow(0 2cqw 4cqw rgba(245, 166, 35, .5)); }
-.cel.t3 .jp { display: block; }
-.jp span { display: inline-block; opacity: 0; transform: scale(3) translateY(-10%); background: linear-gradient(180deg, #FFF6C9, var(--gold-l) 35%, var(--gold) 70%, #B97A12); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.cel.on .jp span { animation: slam .46s cubic-bezier(.55, 0, .2, 1.4) forwards; animation-delay: calc(1.15s + var(--i) * 75ms); }
 @keyframes slam { 70% { opacity: 1; transform: scale(.92); } 100% { opacity: 1; transform: none; } }
 .sub { margin: 0; font-size: 3.4cqw; font-weight: 600; opacity: 0; max-width: 40ch; }
 .cel.t2 .sub, .cel.t3 .sub { color: rgba(255, 248, 236, .8); }
@@ -269,7 +265,7 @@ body.rm .rays, body.rm .spot, body.rm .shock { display: none; }
     <button class="chip" type="button" data-run="450" style="--c:var(--cream)"><i></i>Basis · 4,50 €</button>
     <button class="chip" type="button" data-run="1290" style="--c:var(--cherry)"><i></i>Kirsch-Kick · 12,90 €</button>
     <button class="chip" type="button" data-run="2450" style="--c:var(--purple)"><i></i>Lila-Welle · 24,50 €</button>
-    <button class="chip" type="button" data-run="4800" style="--c:var(--gold)"><i></i>Gold-Jackpot · 48,00 €</button>
+    <button class="chip" type="button" data-run="4800" style="--c:var(--gold)"><i></i>Gold-Krone · 48,00 €</button>
     <button class="chip" type="button" data-run="1500" data-full style="--c:var(--mint)"><i></i>Karte voll</button>
     <span class="sep"></span>
     <button class="chip" type="button" id="tgSnd" aria-pressed="false">Ton</button>
@@ -324,7 +320,7 @@ body.rm .rays, body.rm .spot, body.rm .shock { display: none; }
   <div class="note" style="--c:var(--cream)"><h3><i></i>Basis · unter 10 €</h3><p>Coins werden gebucht, kleiner Funkenkranz. Stempel gibt’s erst ab 10 €, also sagt die Feier ehrlich: <b>„diesmal fehlten nur 5,50 €“</b>.</p></div>
   <div class="note" style="--c:var(--cherry)"><h3><i></i>Kirsch-Kick · ab 10 €</h3><p>Tinte spritzt, Schockwelle, <b>eine Konfetti-Kanone</b>, Coins zählen hoch.</p></div>
   <div class="note" style="--c:var(--purple)"><h3><i></i>Lila-Welle · ab 20 €</h3><p>Bühne wird dunkel-lila, <b>Lichtstrahlen drehen sich</b>, zwei Seitenkanonen mit Sternen, leichter Ruck.</p></div>
-  <div class="note" style="--c:var(--gold)"><h3><i></i>Gold-Jackpot · ab 40 €</h3><p>Scheinwerfer schwenkt, <b>JACKPOT</b> schlägt ein, Goldkarte, drei Konfetti-Wellen mit Münzregen.</p></div>
+  <div class="note" style="--c:var(--gold)"><h3><i></i>Gold-Krone · ab 40 €</h3><p>Scheinwerfer schwenkt, die <b>Krone</b> landet auf der Goldkarte, Goldglanz zieht darüber, drei Konfetti-Wellen mit Funkel-Regen.</p></div>
 </section>
 
 <script>
@@ -338,7 +334,7 @@ body.rm .rays, body.rm .spot, body.rm .shock { display: none; }
     { k: 'Basis', min: 0, c: 'var(--cherry)', c2: 'var(--pink)' },
     { k: 'Kirsch-Kick', min: 1000, c: 'var(--cherry)', c2: 'var(--pink)' },
     { k: 'Lila-Welle', min: 2000, c: 'var(--purple)', c2: '#9C7BFF' },
-    { k: 'Gold-Jackpot', min: 4000, c: 'var(--gold)', c2: 'var(--gold-l)' }
+    { k: 'Gold-Krone', min: 4000, c: 'var(--gold)', c2: 'var(--gold-l)' }
   ];
   const tierOf = (c) => (c >= 4000 ? 3 : c >= 2000 ? 2 : c >= 1000 ? 1 : 0);
   const eur = (c) => (c / 100).toFixed(2).replace('.', ',');
@@ -467,7 +463,6 @@ body.rm .rays, body.rm .spot, body.rm .shock { display: none; }
     el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', hl);
     el.innerHTML = `<div class="rays"></div><div class="spot"></div><div class="cel-c">
       <span class="kick">${kick}</span>
-      ${tier === 3 ? `<div class="jp" aria-hidden="true">${'JACKPOT'.split('').map((ch, i) => `<span style="--i:${i}">${ch}</span>`).join('')}</div>` : ''}
       <div class="ccard"><div class="ccard-t"><b>Sömmerda Drinks · Club</b><span>Lena K.</span></div><div class="slots">${slots}</div><i class="shock"></i></div>
       <h2 class="hl">${words(hl)}</h2>
       <span class="coins">${CAP()}+<b>0</b> Coins</span>
@@ -550,7 +545,7 @@ body.rm .rays, body.rm .spot, body.rm .shock { display: none; }
     if (tier === 0) wave(() => { for (let i = 0; i < N; i++) { const a = (i / N) * 6.28; mk(cx, cy, a, 3 + Math.random() * 3, ['dot', 'star']); } });
     if (tier >= 1) wave(() => { const n = tier === 1 ? N : Math.round(N * .4); for (let i = 0; i < n; i++) mk(cx, cy, -Math.PI / 2 + (Math.random() - .5) * 2.3, 7 + Math.random() * 11, ['rect', 'rect', 'ribbon', 'dot']); });
     if (tier >= 2) wave(() => { const n = Math.round(N * .35); for (let i = 0; i < n; i++) { const L = i % 2 === 0; mk(L ? 0 : W, H * .85, L ? -Math.PI / 2 + .55 + (Math.random() - .5) * .5 : -Math.PI / 2 - .55 + (Math.random() - .5) * .5, 12 + Math.random() * 9, ['rect', 'star', 'ribbon']); } }, 180);
-    if (tier === 3) wave(() => { const n = Math.round(N * .3); for (let i = 0; i < n; i++) { const p = mk(Math.random() * W, -20 - Math.random() * H * .4, Math.PI / 2, 1 + Math.random() * 2, ['coin', 'coin', 'star', 'rect']); } }, 520);
+    if (tier === 3) wave(() => { const n = Math.round(N * .3); for (let i = 0; i < n; i++) { const p = mk(Math.random() * W, -20 - Math.random() * H * .4, Math.PI / 2, 1 + Math.random() * 2, ['star', 'star', 'rect', 'rect']); } }, 520);
     const t0 = performance.now(); let alive = true;
     (function f(now) {
       const k = now - t0; ctx.clearRect(0, 0, W, H); let any = false;
