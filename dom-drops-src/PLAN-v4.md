@@ -1653,3 +1653,13 @@ Ohne Video je 2 / 3 / 5 €. **Teilnahme gratis** im Probemonat. Begründung: Bo
 - `build.mjs`: `.wk-pl…`-Regeln bleiben im sofort geladenen CSS (sonst wäre die Karte auf der Startseite bis zum Nachladen ungestylt).
 - Texte: Stempelkarte „bis zum 2-€-Gutschein“, Club-Tür „Challenges bis 25 € Gutschein“, Kopf-Unterzeile mit Freitags-Challenges.
 - Ich: Merge-Marker in `app.css` entfernt (Heute-Kacheln wieder 3 Spalten), 3. Kachel führt zu den Freitags-Challenges.
+
+## §73 Einfach-Modus & „Rechnet sich der Club?“ (Dez. 2026)
+- Ziel: verständlicher und profitabler. Neue Einstellung `coins` (Standard **aus**) und `margin` (Rohmarge im Schnitt, Standard 35 %, 5–80).
+- Coins aus = eine Treue-Währung: **Stempel** (6 Stempel = 2-€-Gutschein) plus **Freitags-Challenges bis 25 €**. Punkte bleiben nur für die Wand.
+  - Kein Coin-Gutschrift beim Einkauf (`kkOrder` → 0), keine Coin-Plaketten auf Produkten, kein Coin-Chip im Ich-Kopf.
+  - Ich-Wallet zeigt `kkSimpleHTML()`: Stempel-Ring „Noch N Stempel bis zum 2-€-Gutschein“ + Knopf „Freitags: Spiel um bis zu 25 €“.
+  - Rundgang: Coin-Schritt wird durch „Freitags um bis zu 25 €“ ersetzt; Willkommens-Meldung, Feier-Chip, Adventskalender (gibt Punkte), FAQ (Coins-Kategorie ausgeblendet), Texte über `CLUB_GETS()`.
+- Inhaber · Übersicht: neue Karte **„Rechnet sich der Club?“** (`roiPanel`): Club-Umsatz → Rohertrag (Marge), Kosten zum Einkaufspreis (eingelöste Stempel-Gutscheine, anteiliger Challenge-Topf, ggf. Coins ≈ 6 %), Quote vom Rohertrag mit Ampel (≤ 15 % gut, ≤ 25 % okay), Break-even-Satz („lohnt sich, wenn Mitglieder mindestens X % mehr kaufen“) und Wiederkehr der Club-Kund:innen. Zeigt, was Coins zusätzlich kosten würden. Demodaten sind als solche markiert.
+- Einstellungen: „Rohmarge im Schnitt (%)“ und Schalter „Coins-Programm“ mit Kosten-Hinweis.
+- Fehler behoben, bevor er live ging: `renderKK` überdeckte `me()` mit einer späteren `const me` (TDZ) – Einfach-Wallet jetzt in eigener Funktion; Selbsttest prüft das.

@@ -26,7 +26,7 @@ function renderHeroLive() {
   const tod = heroTod(), stp = stampPill();
   const sig = [s.st, s.txt, sub, tod, stp].join('|'); if (sig === heroSig) return; heroSig = sig;
   $('#scene').dataset.tod = tod; const sb = $('#homeStp'); sb.innerHTML = stp; sb.hidden = !stp; mainLight();
-  el.dataset.st = s.st; $('#homeStatT').textContent = s.txt; $('#homeStatP').textContent = 'Stempel & Coins an der Theke';
+  el.dataset.st = s.st; $('#homeStatT').textContent = s.txt; $('#homeStatP').textContent = COINS() ? 'Stempel & Coins an der Theke' : 'Stempel an der Theke';
   const p = $('#homeSub'); p.textContent = sub; p.classList.toggle('hi', !!u);
 }
 /* W2 · Tageszeit-Stimmung aus der echten Ladenuhr (Berlin) und den Öffnungszeiten: tags hell, ab 17 Uhr warm, nach Ladenschluss und am Ruhetag kühl */
@@ -196,7 +196,7 @@ function card(p, i) {
       <h3 class="pc-name"><button type="button" data-open="${p.id}">${nm}</button></h3>
       <div class="pc-buy">
         <span class="pc-price"><b>${eur(p.priceInCents)}${p.promo ? `<s>${eur(p.list)}</s>` : ''}</b><small>${p.depositInCents ? '+ ' + eur(p.depositInCents) + ' Pfand' : p.adult ? esc(p.nic || 'Zubehör') : esc(CATL[p.category] || '')}</small></span>
-        ${p.adult ? '<span class="pc-kk pc-kk0">im Laden · 18+</span>' : `<span class="pc-kk" title="Coins beim Kauf im Laden">${capSVG()}+${Math.floor(p.priceInCents * KK_PER_EURO / 100)}</span>`}
+        ${p.adult ? '<span class="pc-kk pc-kk0">im Laden · 18+</span>' : COINS() ? `<span class="pc-kk" title="Coins beim Kauf im Laden">${capSVG()}+${Math.floor(p.priceInCents * KK_PER_EURO / 100)}</span>` : ''}
       </div>
     </div></article>`;
 }
@@ -245,13 +245,13 @@ function pdHTML(p) {
     <div class="pd-sw"><div class="pd-stage${isCan ? ' spin' : ''}" style="--bg:${p.color}" ${isCan ? 'tabindex="0" role="slider" aria-label="Dose drehen" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0"' : ''}>${ART.product(p)}${isCan ? '<span class="pd-hint">' + ICON.rotate + 'Zum Drehen wischen</span>' : ''}</div><button class="pd-fav" type="button" data-fav="${p.id}" aria-pressed="${S.favs.includes(p.id)}" aria-label="${esc(p.name)} als Favorit merken">${ICON.heart}</button></div>
     <div class="pd-info">
       <h2 id="pdTitle">${esc(p.name)}</h2>
-      <div class="pd-meta"><span>Herkunft: ${esc(p.country)}</span><span>${esc(p.flavor || '')}</span><span>Inhalt: ${esc(p.weight)}</span>${p.isNew ? '<span>Neu</span>' : ''}${p.adult ? '' : `<span class="pd-kk" title="${KK_PER_EURO} Coins pro Euro Warenwert beim Kauf im Laden, ohne Pfand">${capSVG()}≈ +${Math.floor(p.priceInCents * KK_PER_EURO / 100)} Coins</span>`}</div>
+      <div class="pd-meta"><span>Herkunft: ${esc(p.country)}</span><span>${esc(p.flavor || '')}</span><span>Inhalt: ${esc(p.weight)}</span>${p.isNew ? '<span>Neu</span>' : ''}${p.adult || !COINS() ? '' : `<span class="pd-kk" title="${KK_PER_EURO} Coins pro Euro Warenwert beim Kauf im Laden, ohne Pfand">${capSVG()}≈ +${Math.floor(p.priceInCents * KK_PER_EURO / 100)} Coins</span>`}</div>
       <p class="pd-desc">${esc(p.description || '')}</p>
-      ${p.adult ? `<div class="pd-adult">${hasNic(p) ? `<p class="nic-warn">${esc(NIC_WARN)}</p>` : ''}<p><b>Nur ab 18.</b> Verkauf nur im Laden nach Ausweiskontrolle. Keine Stempel, keine Coins, keine Punkte.${p.nic ? ' Nikotingehalt: ' + esc(p.nic) + '.' : ''}</p></div>` : ''}
+      ${p.adult ? `<div class="pd-adult">${hasNic(p) ? `<p class="nic-warn">${esc(NIC_WARN)}</p>` : ''}<p><b>Nur ab 18.</b> Verkauf nur im Laden nach Ausweiskontrolle. Keine Stempel${COINS() ? ', keine Coins' : ''}, keine Punkte.${p.nic ? ' Nikotingehalt: ' + esc(p.nic) + '.' : ''}</p></div>` : ''}
       <div class="pd-price"><b>${eur(p.priceInCents)}</b>${p.promo ? `<s>${eur(p.list)}</s><small class="pd-sale">Aktion −${p.promo.pct} % bis ${new Date(p.promo.to + 'T12:00:00Z').toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', timeZone: 'UTC' })}</small>` : ''}${p.depositInCents ? '<small>zzgl. ' + eur(p.depositInCents) + ' Pfand</small>' : ''}<small>${av <= 0 ? 'Ausverkauft' : av < 5 ? 'Nur noch ' + av + ' verfügbar' : 'Im Laden verfügbar'}</small></div>
       <div class="pd-buy">
         <button class="btn btn-p" type="button" data-fav="${p.id}" aria-pressed="${S.favs.includes(p.id)}">${ICON.heart}<span>${S.favs.includes(p.id) ? 'Auf deiner Merkliste' : 'Merken für den Ladenbesuch'}</span></button>
-        <p class="pd-howbuy">${ICON.store}<span>Gekauft wird im Laden. Zeig an der Theke deine Club-Karte – dann gibt’s ${p.adult ? 'den Kauf nach Ausweiskontrolle (ohne Punkte)' : 'Stempel, Coins und Punkte'}.</span></p>
+        <p class="pd-howbuy">${ICON.store}<span>Gekauft wird im Laden. Zeig an der Theke deine Club-Karte – dann gibt’s ${p.adult ? 'den Kauf nach Ausweiskontrolle (ohne Punkte)' : CLUB_GETS() + ''}.</span></p>
       </div>
       <span class="demo-tag">${ICON.info}Beispieldaten · Preis und Bestand sind Demo-Werte</span>
       <div class="pd-rel"><h3>Passt dazu</h3><div class="pd-rel-row">${related(p).map((r) => `<button class="rel" type="button" data-rel="${r.id}" style="--bg:${r.color}">${ART.product(r, { plain: true })}${esc(r.name)}<small>${eur(r.priceInCents)}</small></button>`).join('')}</div></div>
@@ -397,7 +397,7 @@ function renderMix(quiet) {
   res.innerHTML = `<div class="mx-stage"><div class="bv" id="mxBag"></div><div class="mx-title"><small>${esc(MX.sub)}</small><b>${esc(MX.name)}</b><span class="mx-total" id="mxTotal">${eur(t.total)}</span><div class="bbar" aria-hidden="true"><i style="width:${Math.min(100, t.total / MX.budget * 100).toFixed(1)}%"></i></div><small style="letter-spacing:0;text-transform:none;font-size:.78rem">Endbetrag inkl. Pfand · Rest ${eur(left)} von ${eur(MX.budget)}</small></div></div>
     <div class="mx-prof" aria-label="Geschmacksprofil">${pr.fl.map(({ f, v }) => `<div class="mp"><span>${f.label}</span><span class="mp-bar"><i style="--w:${(v * 100).toFixed(0)}%;--fc:${f.c}"></i></span><b>${Math.round(v * 100)}%</b></div>`).join('')}</div>
     <div class="mx-ctr"><small>Herkunft</small>${pr.ctr.map(([c, q]) => `<span>${esc(c)} <b>${q}</b></span>`).join('')}</div>
-    <div class="mx-calc"><div><small>Warenwert</small><b>${eur(t.sub)}</b></div><div><small>Coins</small><b>+${Math.floor(t.eligible * KK_PER_EURO / 100)}</b></div><div><small>Pfand</small><b>${eur(t.dep)}</b></div></div>
+    <div class="mx-calc"><div><small>Warenwert</small><b>${eur(t.sub)}</b></div>${COINS() ? `<div><small>Coins</small><b>+${Math.floor(t.eligible * KK_PER_EURO / 100)}</b></div>` : `<div><small>Stempel</small><b>${t.eligible >= S.settings.stampMin ? '+1' : '–'}</b></div>`}<div><small>Pfand</small><b>${eur(t.dep)}</b></div></div>
     <ul class="mx-list${anim ? ' build' : ''}">${L.map((l, i) => { const p = prod(l.id); return `<li class="mrow${l.lock ? ' lock' : ''}" style="--i:${i}"><span class="ma" style="--bg:${p.color}">${ART.product(p, { plain: true })}</span><span class="mt"><b>${esc(p.name)}</b><small>${eur(p.priceInCents)}${p.depositInCents ? ' + Pfand' : ''} · ${esc(p.country)}${l.lock ? ' · fixiert' : ''}</small></span>
       <span class="mact"><span class="qty" role="group" aria-label="Menge ${esc(p.name)}"><button type="button" data-mx="dec|${i}" aria-label="Weniger ${esc(p.name)}">${ICON.minus}</button><output>${l.qty}</output><button type="button" data-mx="inc|${i}" aria-label="Mehr ${esc(p.name)}">${ICON.plus}</button></span>
       <button class="mini-b" type="button" data-mx="lock|${i}" aria-pressed="${!!l.lock}" aria-label="${esc(p.name)} ${l.lock ? 'lösen' : 'fixieren'}">${l.lock ? ICON.lock : ICON.unlock}</button><button class="mini-b" type="button" data-mx="swap|${i}" aria-label="${esc(p.name)} tauschen">${ICON.swap}</button><button class="mini-b" type="button" data-mx="rm|${i}" aria-label="${esc(p.name)} entfernen">${ICON.trash}</button></span></li>`; }).join('')}</ul>
@@ -539,9 +539,9 @@ function avFromFile(f) {
    Gast mit Demo-Profil: ehrlich als Demo benennen (kein „Hol dir deine Club-Karte“ unter einer Karte mit Namen). */
 function meNow() {
   const st = wkStats(), v = openVoucher(), req = WK_CH.find((c) => (S.wk.ch[c.id] || {}).st === 'req'), bal = kkBal(), rw = KK_REW.filter((r) => bal >= r.p).pop(), left = Math.max(0, S.settings.stampsReq - me().stamps);
-  if (!user()) return { k: 'join', ic: 'user', t: 'Das ist ein Demo-Profil', s: 'Leg ein eigenes Konto an, damit Stempel, Coins und Punkte dir gehören. Demo · auf diesem Gerät.', b: 'Konto anlegen', a: 'data-me-join' };
+  if (!user()) return { k: 'join', ic: 'user', t: 'Das ist ein Demo-Profil', s: 'Leg ein eigenes Konto an, damit ' + CLUB_GETS() + ' dir gehören. Demo · auf diesem Gerät.', b: 'Konto anlegen', a: 'data-me-join' };
   if (v) return { k: 'rw', ic: 'gift', t: 'Dein ' + rwG() + ' wartet', s: 'Zeig den Code an der Theke – gilt für deinen nächsten Einkauf.', b: 'Gutschein ansehen', a: 'data-rw-open' };
-  if (rw) return { k: 'kk', ic: 'gift', t: 'Einlösbar: ' + rw.t, s: 'Für ' + rw.p + ' Coins · du hast ' + bal + '.', b: 'Zur Wallet', a: 'data-me-to="meWallet"' };
+  if (rw && COINS()) return { k: 'kk', ic: 'gift', t: 'Einlösbar: ' + rw.t, s: 'Für ' + rw.p + ' Coins · du hast ' + bal + '.', b: 'Zur Wallet', a: 'data-me-to="meWallet"' };
   if (req) return { k: 'req', ic: 'clock', t: 'Angefragt: ' + req.n + ' ' + req.e, s: 'Der Laden meldet sich mit einem Termin. Bis dahin: üben!', b: 'Details', a: `data-chopen="${req.id}"` };
   if (!st.stamps) return { k: 'stamp', ic: 'store', t: 'Hol dir deinen ersten Stempel', s: 'Zeig deine Club-Karte beim Einkauf ab ' + eur(S.settings.stampMin) + '. Danach gehen die Challenges auf.', b: 'So geht’s', a: 'data-go="so-gehts"' };
   const free = WK_CH.find((c) => wkState(c, st) === 'frei' || wkState(c, st) === 'lost');
@@ -559,7 +559,8 @@ function meToday() {
   if (dn) setTimeout(dtRemind, 0);
   return `<div class="me-today" role="group" aria-label="Heute auf einen Blick">`
     + `<button type="button" class="mt-t${sk ? ' on' : ''}" data-me-to="hCard"><i aria-hidden="true">${ICON.flame}</i><b>${sk ? sk + (sk === 1 ? ' Woche' : ' Wochen') : 'Serie'}</b><small>${sk ? 'in Folge' : 'Diese Woche starten'}</small></button>`
-    + `<button type="button" class="mt-t" data-me-to="meWallet"><i aria-hidden="true">${ICON.gift}</i><b>${tg ? 'noch ' + (tg.p - bal) : 'Alles frei'}</b><small>${tg ? (tg === g ? 'Ziel: ' : '') + esc(tg.t) : 'Prämien einlösbar'}</small><span class="mt-bar" aria-hidden="true"><i style="width:${pc}%"></i></span></button>`
+    + (COINS() ? `<button type="button" class="mt-t" data-me-to="meWallet"><i aria-hidden="true">${ICON.gift}</i><b>${tg ? 'noch ' + (tg.p - bal) : 'Alles frei'}</b><small>${tg ? (tg === g ? 'Ziel: ' : '') + esc(tg.t) : 'Prämien einlösbar'}</small><span class="mt-bar" aria-hidden="true"><i style="width:${pc}%"></i></span></button>`
+      : (() => { const rq = S.settings.stampsReq, have = Math.min(rq, me().stamps), sl = rq - have; return `<button type="button" class="mt-t" data-me-to="meWallet"><i aria-hidden="true">${ICON.gift}</i><b>${sl ? 'noch ' + sl + ' Stempel' : 'Gutschein da'}</b><small>bis ${rwG()}</small><span class="mt-bar" aria-hidden="true"><i style="width:${Math.round(have / rq * 100)}%"></i></span></button>`; })())
     + (dn ? `<button type="button" class="mt-t on" data-go="challenges"><i aria-hidden="true">${ICON.cal}</i><b>Fr ${dtDay(dn.b.d)}</b><small>${dn.b.fa ? dn.F.e + ' ' + esc(dn.F.n) : dn.b.p.map((f) => dtF(f).e).join('')} · ${dn.b.st === 'zugesagt' ? 'zugesagt' : dn.b.st === 'neu_waehlen' ? 'neu wählen' : 'angefragt'}</small></button></div>`
       : `<button type="button" class="mt-t" data-wkplay><i aria-hidden="true">${ICON.cal}</i><b>bis ${Math.max(...WK_DT.map((F) => F.wv[2])) / 100} €</b><small>Freitag 17–19</small></button></div>`);
 }
@@ -567,16 +568,17 @@ function renderMeTop() {
   const L = wkLiga(), m = me(), h = new Date().getHours(), hi = h < 11 ? 'Guten Morgen' : h < 18 ? 'Hallo' : 'Guten Abend', bal = kkBal(), hiEl = $('#meHi'), ch = $('#meChips');
   if (hiEl) hiEl.innerHTML = `<span>${hi},</span><b>${esc(meName())}</b>${wkLgPill(L.l)}`;
   if (ch) ch.innerHTML = `<button type="button" class="me-chip c-st" data-me-to="hCard" style="--i:0">${IC_STAMP}<b>${m.stamps}<small>/${S.settings.stampsReq}</small></b><span>Stempel</span></button>`
-    + `<button type="button" class="me-chip c-kk" data-me-to="meWallet" style="--i:1">${capSVG('ic-cur')}<b id="meKk" data-v="0">0</b><span>Coins</span></button>`
+    + (COINS() ? `<button type="button" class="me-chip c-kk" data-me-to="meWallet" style="--i:1">${capSVG('ic-cur')}<b id="meKk" data-v="0">0</b><span>Coins</span></button>`
+      : `<button type="button" class="me-chip c-kk" data-wkplay style="--i:1">${ICON.gift}<b>${Math.max(...WK_DT.map((F) => F.wv[2])) / 100}\u00a0€</b><span>Freitag</span></button>`)
     + `<button type="button" class="me-chip c-ru" data-go="wand" style="--i:2">${IC_RUHM}<b>${num(L.r)}</b><span>Punkte</span></button>`;
-  countUp($('#meKk'), bal);
+  if (COINS()) countUp($('#meKk'), bal);
 }
 function renderMe() {
   const u = user(), mine = myOrders(), set = S.settings, now = meNow(), T = wkTurnier(), bdg = wkBadges(), vch = vouchersOf(S.me).filter((v) => v.status === 'available');
   const nB = Object.keys(WK_BADGES).length, lock = nB - bdg.length, vord = [...bdg, ...Object.keys(WK_BADGES).filter((k) => !bdg.includes(k))], tc = T.findIndex((x) => !x.ok), cur = T[tc < 0 ? 2 : tc];
   const MON = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
   const ord = (o, i) => { const d = new Date(o.createdAt), th = o.lines.slice(0, 4).map((l) => { const p = prod(l.id) || base(l.id); return p ? `<span>${ART.product(p, { plain: true })}</span>` : ''; }).join(''), more = o.lines.length - 4;
-    return `<li class="me-tl-i" style="--i:${i}"><span class="me-tl-d"><b>${d.getDate()}</b><small>${MON[d.getMonth()]}</small></span><span class="me-tl-m"><span class="me-tl-h"><b>${esc(o.code)}</b><b class="me-tl-s">${eur(o.totals.total)}</b></span>${o.lines.length ? `<span class="ord-th">${th}${more > 0 ? `<em>+${more}</em>` : ''}</span>` : '<span class="ord-amt">Betrag an der Theke</span>'}<span class="me-tl-r">${o.stamp ? `<span>${IC_STAMP}+1 Stempel</span>` : ''}<span>${capSVG('ic-cur')}+${kkPts(o)}</span></span></span></li>`; };
+    return `<li class="me-tl-i" style="--i:${i}"><span class="me-tl-d"><b>${d.getDate()}</b><small>${MON[d.getMonth()]}</small></span><span class="me-tl-m"><span class="me-tl-h"><b>${esc(o.code)}</b><b class="me-tl-s">${eur(o.totals.total)}</b></span>${o.lines.length ? `<span class="ord-th">${th}${more > 0 ? `<em>+${more}</em>` : ''}</span>` : '<span class="ord-amt">Betrag an der Theke</span>'}<span class="me-tl-r">${o.stamp ? `<span>${IC_STAMP}+1 Stempel</span>` : ''}${COINS() ? `<span>${capSVG('ic-cur')}+${kkPts(o)}</span>` : ''}</span></span></li>`; };
   meJumpInit();
   $('#meBody').innerHTML = exPreviewHTML() + `
     <section class="me-now k-${now.k}" aria-labelledby="hNow"><i>${ICON[now.ic]}</i><span><small class="eb">Jetzt dran</small><b id="hNow">${esc(now.t)}</b><small>${esc(now.s)}</small></span><button type="button" class="btn btn-sm btn-y" ${now.a}>${esc(now.b)}${ICON.arrow}</button>${meToday()}</section>
@@ -625,7 +627,7 @@ function renderMe() {
           <button class="mrow2" type="button" data-reset><i>${ICON.refresh}</i><span><b>Demo zurücksetzen</b><small>Alle Beispieldaten neu anlegen</small></span>${ICON.chevR}</button></div>`}</details>
       </div>
     </div>
-    <p class="demo-tag me-foot">${ICON.info}${REAL ? 'Konto und Club-Nummer: echt, auf dem Server (EU) · Stempel, Coins und Punkte: in dieser Version auf diesem Gerät' : 'Demo · auf diesem Gerät · keine echte Anmeldung, kein Server'}</p>`;
+    <p class="demo-tag me-foot">${ICON.info}${REAL ? 'Konto und Club-Nummer: echt, auf dem Server (EU) · ' + CLUB_GETS() + ': in dieser Version auf diesem Gerät' : 'Demo · auf diesem Gerät · keine echte Anmeldung, kein Server'}</p>`;
   renderMeTop(); renderKK(); renderMeInbox();
 }
 

@@ -97,7 +97,7 @@ async function clubLogout() {
 }
 async function clubDelete() {
   if (SB.user && SB.user.email === PROBE.mail) { toast('Das Probe-Mitglied ist ein gemeinsames Test-Konto und kann nicht gelöscht werden. Melde dich einfach ab.', 'info'); return; }
-  const k = await confirmDlg({ title: 'Konto wirklich löschen?', html: '<p>Dein Club-Konto mit Name, E-Mail und Club-Nummer wird auf dem Server gelöscht. Stempel, Coins und Punkte auf diesem Gerät verschwinden ebenfalls. Das kann man nicht rückgängig machen.</p>', actions: [{ k: 'y', label: 'Konto endgültig löschen', cls: 'btn-p' }, { k: 'n', label: 'Abbrechen', cls: 'btn-k' }] });
+  const k = await confirmDlg({ title: 'Konto wirklich löschen?', html: '<p>Dein Club-Konto mit Name, E-Mail und Club-Nummer wird auf dem Server gelöscht. ' + CLUB_GETS() + ' auf diesem Gerät verschwinden ebenfalls. Das kann man nicht rückgängig machen.</p>', actions: [{ k: 'y', label: 'Konto endgültig löschen', cls: 'btn-p' }, { k: 'n', label: 'Abbrechen', cls: 'btn-k' }] });
   if (k !== 'y') return;
   try {
     const r = await SB.rpc('sd_delete_account');

@@ -50,7 +50,7 @@ function kkCode() { let c; do { c = 'KK-' + String(1000 + Math.floor(Math.random
 
 /* Gutschrift für einen an der Theke gebuchten Einkauf (aus complete() in 01-core) */
 function kkOrder(o) {
-  if (!S.kk || S.kk.led.some((e) => e.k === 'order' && e.ref === o.id)) return 0;
+  if (!S.kk || !COINS() || S.kk.led.some((e) => e.k === 'order' && e.ref === o.id)) return 0;
   const p = kkPts(o); if (p > 0) { kkAdd(p, 'Einkauf ' + o.code, 'order', o.id); S.kk.pop = (S.kk.pop || 0) + p; }
   return p;
 }
@@ -195,8 +195,14 @@ function kkAvHTML(r) {
   if (r.me) return avHTML('av-sm');
   const a = AVP[r.av] || AVP[0]; return `<span class="av av-sm" style="background:linear-gradient(135deg,${a[1]},${a[2]})"><span class="av-e">${a[0]}</span></span>`;
 }
+function kkSimpleHTML() {
+  const m = me(), req = S.settings.stampsReq, n = Math.min(m ? m.stamps : 0, req), C3 = 2 * Math.PI * 22;
+  return `<div class="kk-simple"><div class="kks-row"><span class="kks-ring" role="img" aria-label="${n} von ${req} Stempeln"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22"/><circle class="on" cx="26" cy="26" r="22" stroke-dasharray="${(C3 * n / req).toFixed(1)} ${C3.toFixed(1)}" transform="rotate(-90 26 26)"/></svg><b>${n}<small>/${req}</small></b></span><span><b>${n >= req ? 'Karte voll – dein ' + rwG() + ' ist bereit' : 'Noch ' + (req - n) + ' Stempel bis zum ' + rwG()}</b><small>1 Stempel pro Einkauf ab ${eur(S.settings.stampMin)}, höchstens 1 pro Tag. Karte an der Theke zeigen.</small></span></div>
+      <button type="button" class="kks-fri" data-wkplay><span aria-hidden="true">🎯</span><span><b>Freitags: Spiel um bis zu ${Math.max(...WK_DT.map((F) => F.wv[2])) / 100}&nbsp;€</b><small>Challenge im Laden · Mitmachen gratis</small></span>${ICON.chevR}</button></div>`;
+}
 function renderKK() {
   const B = $('#kkBody'); if (!B || !S.kk) return;
+  if (!COINS()) { B.innerHTML = kkSimpleHTML(); return; }
   const bal = kkBal(), nx = kkNext(), T = kkTier(), mk = kkMonth(), me = kkMyRow(mk), tab = ['rew', 'mis', 'log', 'top'].includes(S.ui.kkTab) ? S.ui.kkTab : 'rew';
   const gl = kkGoal(), tg = gl && gl.p > bal ? gl : nx;
   const prevR = nx ? (KK_REW.filter((r) => r.p <= bal).slice(-1)[0] || { p: 0 }).p : 0, ringF = nx ? (bal - prevR) / (nx.p - prevR) : 1;
@@ -275,10 +281,10 @@ function renderHomeMore() {
     rail: () => `<section class="hm-sec"><div class="hm-h"><h2 class="eb">Neu &amp; beliebt</h2><span class="rail-n"><button type="button" class="rail-b glow l1" data-rail="-1" aria-label="Neu &amp; beliebt zurückblättern">${ICON.arrow}</button><button type="button" class="rail-b glow l1" data-rail="1" aria-label="Neu &amp; beliebt weiterblättern">${ICON.arrow}</button></span><button type="button" class="link" data-go="sortiment">Alle ansehen</button></div>
       <div class="hm-rail" data-noswipe>${pool.map((p) => { const n = left(p); return `<button type="button" class="hm-p" data-open="${p.id}"><span class="hm-art" style="background:${p.color}">${artDeco(p, { plain: true })}${n <= 5 ? `<em class="hm-low">noch ${n} da</em>` : ''}</span><b>${esc(p.name)}</b><small>${eur(p.priceInCents)} · +${Math.floor(p.priceInCents * KK_PER_EURO / 100)} ${capSVG('mini-cap')}</small></button>`; }).join('')}</div></section>`,
     mix: () => `<button type="button" class="hm-card hm-mix" data-go="mix"><span class="eb">Mix Studio</span><b>Lass dir einen Mix vorschlagen</b><small>Geschmack und Budget wählen – dann im Laden holen.</small><span class="hm-go">Mix starten ${ICON.arrow}</span></button>`,
-    kk: () => `<div class="hm-grid">
+    kk: () => (!COINS() ? `<button type="button" class="hm-card hm-top" data-go="wand"><span class="eb">${ICON.trophy}Wand · Saison ${wkSeason() + 1}</span><ol>${wb.slice(0, 3).map((r) => `<li${r.me ? ' class="me"' : ''}><span>${r.rank}</span>${esc(r.n)}<em>${r.p}</em></li>`).join('')}</ol><small>${wm ? 'Du: Platz ' + wm.rank : 'Mit Spitznamen mitmachen'} · Punkte</small><span class="hm-go">Zur Wand ${ICON.arrow}</span></button>` : `<div class="hm-grid">
       <button type="button" class="hm-card hm-kk" data-go="ich" data-kktab-go="rew"><span class="hm-cap">${capSVG()}</span><span class="eb">Coins</span><b class="d">${bal.toLocaleString('de-DE')}</b><small>${nx ? 'Noch ' + (nx.p - bal) + ' bis „' + esc(nx.t) + '“' : 'Alle Prämien frei'}</small><span class="hm-go">Prämien ansehen ${ICON.arrow}</span></button>
-      <button type="button" class="hm-card hm-top" data-go="wand"><span class="eb">${ICON.trophy}Wand · Saison ${wkSeason() + 1}</span><ol>${wb.slice(0, 3).map((r) => `<li${r.me ? ' class="me"' : ''}><span>${r.rank}</span>${esc(r.n)}<em>${r.p}</em></li>`).join('')}</ol><small>${wm ? 'Du: Platz ' + wm.rank : 'Mit Spitznamen mitmachen'} · Punkte</small><span class="hm-go">Zur Wand ${ICON.arrow}</span></button></div>`,
-    how: () => `<section class="hm-sec hm-how"><h2 class="eb">So funktioniert die Wand</h2><ol><li><b>1</b><span><strong>Club-Karte holen</strong><small>Kostenlos anmelden, Karte liegt unter „Ich“</small></span></li><li><b>2</b><span><strong>Im Laden kaufen</strong><small>Karte an der Theke zeigen: Stempel, Coins, Punkte</small></span></li><li><b>3</b><span><strong>Challenges meistern</strong><small>Aufsteigen und an die Wand kommen</small></span></li></ol><button type="button" class="btn btn-sm btn-k" data-go="so-gehts">Alles erklärt ${ICON.arrow}</button></section>`,
+      <button type="button" class="hm-card hm-top" data-go="wand"><span class="eb">${ICON.trophy}Wand · Saison ${wkSeason() + 1}</span><ol>${wb.slice(0, 3).map((r) => `<li${r.me ? ' class="me"' : ''}><span>${r.rank}</span>${esc(r.n)}<em>${r.p}</em></li>`).join('')}</ol><small>${wm ? 'Du: Platz ' + wm.rank : 'Mit Spitznamen mitmachen'} · Punkte</small><span class="hm-go">Zur Wand ${ICON.arrow}</span></button></div>`),
+    how: () => `<section class="hm-sec hm-how"><h2 class="eb">So funktioniert die Wand</h2><ol><li><b>1</b><span><strong>Club-Karte holen</strong><small>Kostenlos anmelden, Karte liegt unter „Ich“</small></span></li><li><b>2</b><span><strong>Im Laden kaufen</strong><small>Karte an der Theke zeigen: ${COINS() ? 'Stempel, Coins, Punkte' : 'Stempel und Punkte'}</small></span></li><li><b>3</b><span><strong>Challenges meistern</strong><small>Aufsteigen und an die Wand kommen</small></span></li></ol><button type="button" class="btn btn-sm btn-k" data-go="so-gehts">Alles erklärt ${ICON.arrow}</button></section>`,
     loc: () => routeCard(),
   };
   const order = homeOrder({ rw: v || !stL ? 'ready' : stL === 1 ? 'near' : 'prog', promo: promos.length > 0, xmas: !!xm, pwa: !!pw });

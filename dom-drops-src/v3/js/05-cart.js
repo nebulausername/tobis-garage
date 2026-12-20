@@ -172,7 +172,8 @@ async function doReg(e) {
     if (!isSbSession()) return fail(err, b, 'Konto angelegt, aber das Profil lädt gerade nicht. Melde dich gleich an.', null);
     devRemember(mail, name, exReg && pw === exReg.pw ? pw : '', tel); exReg = null;
     inboxAdd('Deine Club-Nummer: ' + me().no + ' – zeig sie an der Theke.', 'card', { kick: 'Konto erstellt' });
-    inboxAdd('+50 Willkommens-Coins sind auf deinem Konto. Tausch sie unter „Ich“ gegen Prämien.', 'gift', { kick: 'Willkommensbonus' });
+    if (COINS()) inboxAdd('+50 Willkommens-Coins sind auf deinem Konto. Tausch sie unter „Ich“ gegen Prämien.', 'gift', { kick: 'Willkommensbonus' });
+    else inboxAdd('Freitags 17–19 Uhr: Spiel im Laden um Gutscheine bis 25 €. Ab 1 Stempel bist du dabei.', 'trophy', { kick: 'Willkommen' });
     renderAll(); renderHdrAv(); renderBell(); gateClose(); celebrate('reg', b, null, first(name)); return;
   }
   if (S.users.some((u) => u.email === mail)) return fail(err, b, 'Für diese E-Mail gibt es schon ein Konto. Melde dich einfach an.', $('#rgMail'));

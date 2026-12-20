@@ -103,7 +103,7 @@ const XMAS = (() => {
   }
   function calHTML() {
     const s = season();
-    return `<p class="xm-cal-note">Jeden Tag ein Türchen mit Coins und einem Tipp aus dem Sortiment. Verpasste Türchen kannst du nachholen. <b>Demo · Coins werden nur auf diesem Gerät gespeichert.</b></p>
+    return `<p class="xm-cal-note">Jeden Tag ein Türchen mit ${COINS() ? 'Coins' : 'Punkten'} und einem Tipp aus dem Sortiment. Verpasste Türchen kannst du nachholen. <b>Demo · nur auf diesem Gerät gespeichert.</b></p>
       <div class="xm-grid" id="xmGrid">${ORDER.map((n) => door(s.y, n, s)).join('')}</div><div class="xm-rev" id="xmRev" aria-live="polite"></div>`;
   }
   function cal() {
@@ -114,11 +114,11 @@ const XMAS = (() => {
     const s = season(), n = +btn.dataset.adv;
     if (n > s.d) { btn.classList.remove('nope'); void btn.offsetWidth; btn.classList.add('nope'); const k = n - s.d; toast(`Noch ${k} ${k === 1 ? 'Tag' : 'Tage'} · Türchen ${n} öffnet am ${n}. Dezember`, 'info'); return; }
     const p = tip(n), was = opened(s.y, n);
-    if (!was) { kkAdd(pts(n), 'Adventskalender · Tür ' + n, 'bonus', ref(s.y, n)); commit('club'); renderKKNav(); if (typeof renderKK === 'function' && $('#kkBody .kk-panel')) renderKK(); }
+    if (!was) { if (COINS()) kkAdd(pts(n), 'Adventskalender · Tür ' + n, 'bonus', ref(s.y, n)); else wkAdd(pts(n), 'Adventskalender · Tür ' + n, 'xmas', ref(s.y, n)); commit('club'); renderKKNav(); if (typeof renderKK === 'function' && $('#kkBody .kk-panel')) renderKK(); }
     btn.classList.add('open'); btn.classList.remove('today'); btn.querySelector('.xm-in').textContent = '+' + pts(n);
     const r = btn.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, was ? 10 : 34);
     if (!was) buzz([10, 40, 14]);
-    $('#xmRev').innerHTML = `<div class="xm-rv"><span class="xm-rv-k">${capSVG()}<b>+${pts(n)}</b><small>Coins${was ? ' · schon gutgeschrieben' : ''}</small></span>
+    $('#xmRev').innerHTML = `<div class="xm-rv"><span class="xm-rv-k">${COINS() ? capSVG() : IC_RUHM}<b>+${pts(n)}</b><small>${COINS() ? 'Coins' : 'Punkte'}${was ? ' · schon gutgeschrieben' : ''}</small></span>
       <span class="xm-rv-t"><small>Türchen ${n}${n === 24 ? ' · Frohe Weihnachten!' : n === 6 ? ' · Nikolaus' : ''}</small>${p ? `<b>Tipp: ${esc(p.name)}</b><button type="button" class="link" data-open="${p.id}">Ansehen</button>` : ''}</span></div>`;
   }
   function row() { return `<div class="mrow2"><i>${ICON.sparkle}</i><span><b>Winterzauber</b><small>Schneefall, Lichterkette, Adventskranz</small></span><button class="tgl" type="button" role="switch" data-xm-tg aria-checked="${!S.ui.xmOff}" aria-label="Winterzauber"></button></div>`; }

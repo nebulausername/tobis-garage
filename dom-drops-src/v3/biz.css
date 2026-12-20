@@ -926,3 +926,20 @@ html.biz-on #app { content-visibility: hidden; }
 .tk-dtr { grid-template-columns: minmax(0, 1fr) auto; }
 .tk-dtr .tk-dtst { grid-column: 1 / -1; }
 @media (min-width: 700px) { .tk-dtr { grid-template-columns: minmax(0, 1fr) auto auto; } .tk-dtr .tk-dtst { grid-column: auto; max-width: 260px; } }
+/* §73 Rechnet sich der Club? */
+.roi-top { display: grid; gap: 12px; margin-bottom: 12px; }
+@media (min-width: 760px) { .roi-top { grid-template-columns: minmax(0, 220px) minmax(0, 1fr); align-items: center; } }
+.roi-q { display: grid; gap: 4px; justify-items: start; }
+.roi-q b { font-family: var(--f-d); font-weight: 400; font-size: clamp(2rem, 1.6rem + 1.6vw, 2.8rem); line-height: 1; }
+.roi-q small { font-size: .8rem; color: var(--b-mut); }
+.roi-be { display: flex; gap: 10px; margin: 0; font-size: .86rem; line-height: 1.45; }
+.roi-be svg { width: 18px; height: 18px; flex: none; margin-top: 2px; }
+.roi-g { display: grid; gap: 0; border-top: 1px solid var(--b-line); }
+.roi-l { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--b-line); }
+.roi-l > span { display: grid; gap: 2px; min-width: 0; font-weight: 700; font-size: .9rem; }
+.roi-l small { font-weight: 500; font-size: .76rem; color: var(--b-mut); }
+.roi-l b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.roi-l.t { font-weight: 800; }
+.bset-sw { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; align-items: start; }
+.bset-sw input { width: 20px; height: 20px; margin-top: 2px; }
+.bset-sw small { display: block; font-weight: 500; color: var(--b-mut); line-height: 1.4; }

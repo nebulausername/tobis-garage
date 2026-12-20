@@ -3437,3 +3437,27 @@ div.ib-empty small { max-width: 30ch; color: var(--muted); font-size: .86rem; li
 .hm-play .wk-plw { min-height: 54px; color: var(--cream); background: rgba(255, 248, 236, .08); box-shadow: inset 0 0 0 1.5px rgba(255, 248, 236, .32); }
 .hm-play .wk-plw svg { width: 18px; height: 18px; }
 @media (min-width: 720px) { .hm-play .wk-plb { grid-template-columns: minmax(0, 320px) auto 1fr; } .hm-play .wk-plb > span { grid-column: auto; } }
+/* §73 Einfach-Modus: Wallet ohne Coins, Tour-Schritt „Freitags“ */
+.kk-simple { display: grid; gap: 10px; }
+.kks-row { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 14px; align-items: center; padding: 12px; border-radius: 20px; background: rgba(255, 220, 69, .16); }
+.kks-ring { position: relative; display: grid; place-items: center; width: 64px; height: 64px; }
+.kks-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.kks-ring circle { fill: none; stroke: rgba(34, 14, 24, .12); stroke-width: 5; }
+.kks-ring circle.on { stroke: var(--cherry); stroke-linecap: round; }
+.kks-ring b { font-family: var(--f-d); font-weight: 400; font-size: 1.35rem; }
+.kks-ring b small { font-size: .7em; opacity: .6; }
+.kks-row > span:last-child { display: grid; gap: 3px; min-width: 0; }
+.kks-row b { font-size: .98rem; line-height: 1.25; }
+.kks-row small { font-size: .8rem; line-height: 1.4; color: var(--muted); }
+.kks-fri { display: grid; grid-template-columns: 40px minmax(0, 1fr) 20px; gap: 12px; align-items: center; min-height: 60px; padding: 10px 14px; border-radius: 18px; text-align: left; color: var(--cream); background: var(--ink); }
+.kks-fri > span:first-child { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; font-size: 1.3rem; background: rgba(255, 220, 69, .2); }
+.kks-fri > span:nth-child(2) { display: grid; gap: 2px; min-width: 0; }
+.kks-fri b { font-size: .92rem; }
+.kks-fri small { font-size: .76rem; opacity: .8; }
+.kks-fri svg { width: 20px; height: 20px; color: var(--yellow); }
+.tv-fri { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: min(100%, 300px); margin: 0; padding: 0; list-style: none; }
+.tv-fri li { display: grid; justify-items: center; gap: 2px; padding: 10px 6px; border-radius: 16px; background: color-mix(in srgb, var(--c) 30%, rgba(255, 248, 236, .9)); animation: wkIn 420ms var(--ease-x) calc(var(--i) * 90ms) both; }
+.tv-fri span { font-size: 1.6rem; }
+.tv-fri b { font-weight: 900; font-size: .9rem; }
+.tv-fri small { font-size: .7rem; text-align: center; line-height: 1.2; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .tv-fri li { animation: none; } }

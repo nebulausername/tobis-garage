@@ -19,7 +19,7 @@ function renderHow() {
       <ol class="how-steps">
         ${step(1, 'user', 'Club-Karte holen', 'Kostenlos registrieren: Name, E-Mail, Passwort. ' + (REAL ? 'Dein Konto und deine Club-Nummer liegen auf dem Server, du kannst dich auf jedem Gerät anmelden.' : 'In dieser Demo bleibt alles nur in diesem Browser.'))}
         ${step(2, 'qr', 'Im Laden einkaufen', 'An der Theke unter „Ich“ den QR-Code scannen oder deine Club-Karte zeigen. Das Personal bucht deinen Einkauf.')}
-        ${step(3, 'trophy', 'Sammeln und antreten', 'Stempel, Coins und Punkte landen automatisch auf deiner Karte. Damit schaltest du Challenges frei und steigst an der Wand auf.')}
+        ${step(3, 'trophy', 'Sammeln und antreten', CLUB_GETS() + ' landen automatisch auf deiner Karte. Damit schaltest du Challenges frei und steigst an der Wand auf.')}
       </ol>
       <div class="how-cta">${u ? '<button class="btn btn-p" type="button" data-go="ich">Zu meiner Club-Karte</button>' : '<button class="btn btn-p" type="button" data-me-join>Club-Karte kostenlos holen</button>'}<button class="btn btn-g" type="button" data-howto="wand">Weiter lesen</button></div></section>
     ${chap('wand', 1, 'sword', 'Was ist die Wand?', 'Die Wand ist die Bestenliste der Sömmerdaer Krieger. Wer im Laden einkauft und Challenges wagt, sammelt <b>Punkte</b> – und steigt auf.',
@@ -44,14 +44,14 @@ function renderHow() {
       <p>Stufe 1 (Aufwärmen) bis 6 (Königsklasse) zeigen, wie schwer eine Challenge ist – und wie viele Punkte ein Sieg bringt.</p>`,
       'Tipp auf das „?“ an jeder Challenge – dort steht genau, was dir noch fehlt.')}
     <section class="how-sec how-c" id="how-geheim" aria-labelledby="howH-geheim"><h3 id="howH-geheim">${ICON.lock}Geheime Challenges</h3><p>20 weitere Challenges kommen bald. Ab deinem ersten Stempel siehst du Name und Motiv. Mit der Glocke merkst du dir eine – du siehst sie dann hier zuerst.</p></section>
-    ${chap('karte', 5, 'card', 'Club-Karte, Stempel und Coins', 'Deine Club-Karte liegt unter „Ich“. Damit sammelst du drei Dinge.',
-      `<table class="how-t"><tbody>${row('Stempel', '1 pro Einkauf ab ' + eur(st.stampMin) + ' (ohne Pfand und 18+-Artikel), höchstens 1 pro Tag. ' + st.stampsReq + ' Stempel = ' + rwG() + ' (nicht für Vapes, Alkohol oder Energy-Drinks).')}${row('Coins', KK_PER_EURO + ' pro Euro Einkauf (ohne Pfand und Vapes). Einlösen unter „Ich“ → Wallet.')}${row('Punkte', 'Dein Rang an der Wand – siehe Kapitel 2.')}</tbody></table>
-      <ul class="how-l"><li><b>Was gespeichert wird:</b> ${REAL ? 'Name, E-Mail und Club-Nummer in deinem Konto auf dem Server (EU). Stempel, Coins und Punkte liegen in dieser Version noch auf deinem Gerät. Kein Newsletter.' : 'In dieser Demo nur lokal in deinem Browser. Kein Server, keine E-Mail, kein Newsletter.'}</li><li><b>Abmelden oder löschen:</b> Unter „Ich“ → Einstellungen. „Demo zurücksetzen“ entfernt alle Daten auf diesem Gerät.</li></ul>`, '')}
+    ${chap('karte', 5, 'card', COINS() ? 'Club-Karte, Stempel und Coins' : 'Club-Karte und Stempel', 'Deine Club-Karte liegt unter „Ich“. Damit sammelst du ' + (COINS() ? 'drei' : 'zwei') + ' Dinge.',
+      `<table class="how-t"><tbody>${row('Stempel', '1 pro Einkauf ab ' + eur(st.stampMin) + ' (ohne Pfand und 18+-Artikel), höchstens 1 pro Tag. ' + st.stampsReq + ' Stempel = ' + rwG() + ' (nicht für Vapes, Alkohol oder Energy-Drinks).')}${COINS() ? row('Coins', KK_PER_EURO + ' pro Euro Einkauf (ohne Pfand und Vapes). Einlösen unter „Ich“ → Wallet.') : ''}${row('Punkte', 'Dein Rang an der Wand – siehe Kapitel 2.')}</tbody></table>
+      <ul class="how-l"><li><b>Was gespeichert wird:</b> ${REAL ? 'Name, E-Mail und Club-Nummer in deinem Konto auf dem Server (EU). ' + CLUB_GETS() + ' liegen in dieser Version noch auf deinem Gerät. Kein Newsletter.' : 'In dieser Demo nur lokal in deinem Browser. Kein Server, keine E-Mail, kein Newsletter.'}</li><li><b>Abmelden oder löschen:</b> Unter „Ich“ → Einstellungen. „Demo zurücksetzen“ entfernt alle Daten auf diesem Gerät.</li></ul>`, '')}
     <section class="how-sec how-c fair" id="how-fair" aria-labelledby="howH-fair"><div class="how-ch"><span class="how-ci" aria-hidden="true">${ICON.shield}<em>6</em></span><span><small>Kapitel 6</small><h3 id="howH-fair">Fair Play</h3></span></div>
       <ul class="how-l"><li>Niemand muss etwas essen oder trinken. Abbrechen ist jederzeit okay und kostet nichts.</li>
         <li>Allergene und Mindestalter stehen auf jeder Challenge. Das Personal prüft vor dem Start.</li>
         <li>Kein Extrem-Chili, kein Wetttrinken.</li>
-        <li>Vapes zählen nie: keine Stempel, keine Coins, keine Punkte, keine Challenge, kein Preis.</li></ul></section>
+        <li>Vapes zählen nie: keine Stempel, keine Punkte, keine Challenge, kein Preis.</li></ul></section>
     <section class="how-sec how-c how-quiz" id="how-quiz" aria-labelledby="howH-quiz"><div class="how-ch"><span class="how-ci" aria-hidden="true">${ICON.help}<em>7</em></span><span><small>Kapitel 7</small><h3 id="howH-quiz">Teste dich</h3></span></div>
       ${HOW_Q.map(([q, A], i) => `<fieldset class="how-q"><legend>${i + 1}. ${q}</legend><div>${A.map((a, j) => `<button type="button" data-quiz="${i}:${j}">${a}</button>`).join('')}</div><p class="how-qr" aria-live="polite"></p></fieldset>`).join('')}
       <p class="how-qs" id="howQs" aria-live="polite">${S.wk.aka ? '🎓 Abzeichen „' + WK_BADGES.aka[1] + '“ hast du schon.' : 'Alle 3 richtig = Abzeichen „' + WK_BADGES.aka[1] + '“ 🎓'}</p></section>
@@ -88,11 +88,11 @@ function howOpen(ch) {
   if (others.length) { others.forEach((x) => closeDlg(x)); setTimeout(go, RM() ? 0 : 240); } else go();
 }
 /* FAQ · Hilfe & Support: ausführliche Antworten, Suche, Kategorien, Sprung zu einer Frage, E-Mail an den Laden */
-const FAQ_CAT = [['start', 'Start & Konto', 'user'], ['stempel', 'Stempel & Snack', 'card'], ['coins', 'Coins & Prämien', 'gift'], ['punkte', 'Punkte & Wand', 'flame'], ['ch', 'Challenges', 'trophy'], ['laden', 'Laden & Einkauf', 'store'], ['jugend', 'Jugendschutz', 'shield'], ['daten', 'Daten & Demo', 'lock']];
+const FAQ_ALL = [['start', 'Start & Konto', 'user'], ['stempel', 'Stempel & Gutschein', 'card'], ['coins', 'Coins & Prämien', 'gift'], ['punkte', 'Punkte & Wand', 'flame'], ['ch', 'Challenges', 'trophy'], ['laden', 'Laden & Einkauf', 'store'], ['jugend', 'Jugendschutz', 'shield'], ['daten', 'Daten & Demo', 'lock']];
 function faqData() {
   const st = S.settings, lo = WK_EMIN, hi = WK_EMAX;
   return [
-    ['start', 'was', 'Was ist der Club?', `Deine digitale Stempelkarte – plus <b>Coins</b>, <b>Punkte</b> und <b>Challenges</b>. Einkaufen, Karte an der Theke zeigen, sammeln.`],
+    ['start', 'was', 'Was ist der Club?', COINS() ? `Deine digitale Stempelkarte – plus <b>Coins</b>, <b>Punkte</b> und <b>Challenges</b>. Einkaufen, Karte an der Theke zeigen, sammeln.` : `Zwei Dinge: <b>Stempel sammeln</b> (${S.settings.stampsReq} Stempel = ${rwG()}) und <b>freitags spielen</b> (Gutscheine bis 25 €). Karte an der Theke zeigen – fertig.`],
     ['start', 'kosten', 'Kostet das was?', WK_FREE ? '<b>Nein.</b> Nur dein Einkauf kostet. Challenges sind im Probemonat gratis.' : '<b>Nein.</b> Nur dein Einkauf kostet – und bei Challenges eine kleine Grundgebühr. Mit Video sind sie gratis.'],
     ['start', 'anmelden', 'Wie melde ich mich an?', REAL ? '„Jetzt Mitglied werden“ tippen, Name, E-Mail und Passwort eingeben – fertig. Deine Karte liegt dann unter „Ich“.' : 'Oben rechts aufs Profil-Symbol tippen und Name + E-Mail eingeben. Deine Karte liegt dann unter „Ich“. Demo: alles bleibt auf deinem Gerät.'],
     ...(REAL ? [['start', 'passwort', 'Passwort vergessen?', 'Zurücksetzen per E-Mail gibt es noch nicht. Schreib uns über „Uns kontaktieren“ mit deiner Konto-E-Mail.']] : []),
@@ -126,8 +126,8 @@ function faqData() {
     ['laden', 'merkliste', 'Wofür ist die Merkliste?', 'Herz im Sortiment tippen – so findest du Produkte im Laden schnell wieder.'],
     ['laden', 'mix', 'Was ist das Mix Studio?', 'Drinks + Snacks zu deinem Mix kombinieren oder vorschlagen lassen. Gespeichert unter „Ich“.'],
     ['jugend', 'alter', 'Warum die Altersabfrage?', 'Manche Produkte gibt es nur ab 18. An der Theke wird der Ausweis geprüft.'],
-    ['jugend', 'vapes', 'Gibt es für Vapes Stempel oder Punkte?', '<b>Nein, nie.</b> Keine Stempel, Coins oder Punkte – und kein Teil von Challenges oder Prämien.'],
-    ['daten', 'demo', 'Ist das eine echte App?', REAL ? 'Dein Konto ist echt (Server in der EU). Stempel, Coins und Punkte liegen in dieser Version noch auf deinem Gerät.' : '<b>Demo:</b> Alles bleibt auf diesem Gerät – kein Server, keine echte Anmeldung.'],
+    ['jugend', 'vapes', 'Gibt es für Vapes Stempel oder Punkte?', '<b>Nein, nie.</b> Keine Stempel oder Punkte – und kein Teil von Challenges oder Gutscheinen.'],
+    ['daten', 'demo', 'Ist das eine echte App?', REAL ? 'Dein Konto ist echt (Server in der EU). ' + CLUB_GETS() + ' liegen in dieser Version noch auf deinem Gerät.' : '<b>Demo:</b> Alles bleibt auf diesem Gerät – kein Server, keine echte Anmeldung.'],
     ['daten', 'loeschen', 'Wie lösche ich meine Daten?', REAL ? '<b>„Ich“ → „Konto löschen“</b> – Konto und Gerätedaten sind dann weg.' : '<b>„Ich“ → „Einstellungen & Händler“ → „Demo zurücksetzen“.</b>'],
     ['daten', 'mail', 'Wie erreiche ich den Laden?', `Per E-Mail an <b>${esc(st.supportMail)}</b> („Uns kontaktieren“) oder direkt an der Theke.`]
   ];
@@ -135,7 +135,7 @@ function faqData() {
 const FAQ_TOP = ['stempel', 'gutschein', 'gewinn', 'fair'];
 let faqCat = '';
 function renderFaq(q) {
-  const B = $('#faqBody'); if (!B) return; const D = faqData(), st = S.settings, ic = Object.fromEntries(FAQ_CAT.map(([k, , i]) => [k, i]));
+  const B = $('#faqBody'); if (!B) return; const D = faqData().filter((x) => COINS() || (x[0] !== 'coins' && x[1] !== 'coinsvspunkte')), FAQ_CAT = FAQ_ALL.filter(([k]) => COINS() || k !== 'coins'), st = S.settings, ic = Object.fromEntries(FAQ_CAT.map(([k, , i]) => [k, i]));
   faqCat = '';
   const cats = `<button type="button" class="faq-cat" data-faqcat="" aria-pressed="true">Alle</button>` + FAQ_CAT.map(([k, n, i]) => `<button type="button" class="faq-cat" data-faqcat="${k}" aria-pressed="false">${ICON[i] || ''}${n}</button>`).join('');
   const top = FAQ_TOP.map((id) => D.find((x) => x[1] === id)).filter(Boolean).map(([k, id, qq], i) => `<button type="button" class="faq-tp" data-faqgo="${id}" style="--i:${i}"><i aria-hidden="true">${ICON[ic[k]] || IC_STAMP}</i><span>${qq}</span></button>`).join('');
