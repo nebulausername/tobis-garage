@@ -74,10 +74,10 @@ const CScan = (() => {
     const vw = $('#scVw'); if (vw) vw.hidden = true; const alt = dlg().querySelector('.sc-alt'); if (alt) alt.hidden = true; const ld = dlg().querySelector('.sc-lead'); if (ld) ld.hidden = true;
     const told = checkIn(), v = openVoucher();
     r.innerHTML = `<div class="sc-res ok"><p class="sc-ok">${ICON.check}<b>${told ? 'Der Laden weiß, dass du da bist.' : 'Du bist schon angemeldet.'}</b></p>
-      <p>Zeig diesen Club-Code beim Bezahlen – dann gibt’s Stempel, Coins und Punkte:</p>
+      <p>Zeig diesen Club-Code beim Bezahlen – dann gibt’s ${CLUB_GETS()}:</p>
       <div class="sc-qr">${QR.svg('SD CLUB ' + m.no, 'Club-Code ' + m.no)}</div>
       <p class="sc-code" aria-label="Club-Code ${esc(m.no.split('').join(' '))}">${esc(m.no)}</p>
-      ${v ? `<p class="sc-rw">${ICON.gift}Dein Gratis-Snack wartet – sag Bescheid oder zeig den Gutschein-Code.</p>` : ''}
+      ${v ? `<p class="sc-rw">${ICON.gift}Dein ${rwG()} wartet – sag Bescheid oder zeig den Gutschein-Code.</p>` : ''}
       <button class="btn btn-y" type="button" data-close>Fertig</button></div>`;
     const b = r.querySelector('button'); if (b) b.focus({ preventScroll: true });
   }

@@ -12,6 +12,11 @@ const wide = () => mq('(min-width: 1024px)');
 const fine = () => mq('(hover: hover) and (pointer: fine)');
 const EUR_F = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }), NUM_F = new Intl.NumberFormat('de-DE');
 const eur = (c) => EUR_F.format(c / 100);
+/* Prämie der vollen Stempelkarte als Gutschein (Wert = S.settings.rewardMax, Standard 2 €) */
+/* Coins (Punktesystem) sind standardmäßig an; der Inhaber kann sie im Händlerbereich ausschalten (Einfach-Modus, §73/§74). */
+const COINS = () => !!(S.settings && S.settings.coins);
+const CLUB_GETS = () => (COINS() ? 'Stempel, Coins und Punkte' : 'Stempel und Punkte');
+const rwG = () => { const v = S.settings.rewardMax; return (v % 100 ? (v / 100).toFixed(2).replace('.', ',') : v / 100) + '\u2011€\u2011Gutschein'; }; /* geschützte Bindestriche: kein Umbruch in „2-€-Gutschein“ */
 const num = (n) => NUM_F.format(Math.round(n));
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const first = (n) => String(n || '').trim().split(/\s+/)[0] || '';
@@ -165,7 +170,7 @@ const base = (id) => ALLP.find((p) => p.id === id);
 const SEED_STOCK = { 'melon-soda': 24, 'honey-butter-chips': 6, 'korean-strawberry-soda': 9, 'wasabi-crunch': 7, 'sour-apple-cubes': 8 };
 const SKU_C = { candy: 'CA', drinks: 'DR', snacks: 'SN', vape: 'VP' };
 function defaultSettings() {
-  return { name: 'Sömmerda Drinks', address: 'Lange Straße 64, 99610 Sömmerda', hours: 'Mo–Sa 12–20 Uhr', open: 720, close: 1200, stampMin: 1000, stampsReq: 6, rewardMax: 300, goalRev: 50000, goalPick: 28, chBudget: 25000, supportMail: 'hallo@soemmerda-drinks.example' };
+  return { name: 'Sömmerda Drinks', address: 'Lange Straße 64, 99610 Sömmerda', hours: 'Mo–Sa 12–20 Uhr', open: 720, close: 1200, stampMin: 1000, stampsReq: 6, rewardMax: 200, coins: true, margin: 35, goalRev: 50000, goalPick: 28, chBudget: 25000, supportMail: 'hallo@soemmerda-drinks.example' };
 }
 /* Uhrzeit "17:30" für heute in Europe/Berlin (Demo-Zeitstempel) */
 let BERLIN_F = null;
@@ -236,7 +241,8 @@ function validate(s) {
   /* WK1: Abholrabatt, Schwelle und Vorbereitungszeit gibt es nicht mehr */
   ['pct', 'threshold', 'prep'].forEach((k) => delete st[k]); delete o.cart; delete o.reward;
   st.stampMin = clamp(int(st.stampMin, 1000), 0, 100000);
-  st.stampsReq = clamp(int(st.stampsReq, 6), 2, 12); st.rewardMax = clamp(int(st.rewardMax, 300), 0, 5000); st.chBudget = clamp(int(st.chBudget, 25000), 0, 500000); if (typeof st.supportMail !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(st.supportMail)) st.supportMail = 'hallo@soemmerda-drinks.example';
+  st.stampsReq = clamp(int(st.stampsReq, 6), 2, 12); st.rewardMax = clamp(int(st.rewardMax, 200), 0, 5000); if (!st.rw2) { st.rewardMax = 200; st.rw2 = 1; } /* Probemonat: volle Karte = 2-€-Gutschein (einmalig umgestellt) */ st.chBudget = clamp(int(st.chBudget, 25000), 0, 500000); if (typeof st.supportMail !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(st.supportMail)) st.supportMail = 'hallo@soemmerda-drinks.example';
+  if (st.cv !== 2) { st.coins = true; st.cv = 2; } /* §74: Coins wieder standardmäßig an (auch für Geräte, die §73 schon gespeichert hatten) */ st.coins = st.coins !== false; st.margin = clamp(int(st.margin, 35), 5, 80);
   st.goalRev = clamp(int(st.goalRev, 50000), 1000, 1000000); st.goalPick = clamp(int(st.goalPick, 28), 1, 500);
   st.open = clamp(int(st.open, 720), 0, 1410); st.close = clamp(int(st.close, 1200), st.open + 30, 1439);
   ['prod', 'cadj', 'votes', 'ui', 'plog', 'mute', 'wb'].forEach((k) => { if (!o[k] || typeof o[k] !== 'object' || Array.isArray(o[k])) o[k] = d[k]; });
@@ -277,15 +283,20 @@ function kkInit(s) {
     s.kk.init = true;
   }
 }
-/* Drehtage: alte Einträge (Phase 1: film ja/haende/nein, st ok/da/won/no) ins neue Format */
+/* Drehtage v3: p = 3 Challenges nach Priorität, d = Freitag, fa = zugeteilte Challenge. Ältere offene Einträge
+   (Wunschtermine Mo–Do) passen nicht mehr und fallen weg; erledigte bleiben für Treue und Punkte erhalten. */
 function dtMig(x) {
-  const o = Object.assign({}, x);
+  const o = Object.assign({}, x), ids = ['box', 'chip', 'duell', 'fisch'], fin = ['da', 'gewonnen', 'nicht_da', 'abgelehnt', 'abgesagt'];
   if (typeof o.film !== 'boolean') o.film = o.film === 'ja' || o.film === 'haende';
   const m = { ok: o.w ? 'warteliste' : 'zugesagt', won: 'gewonnen', no: 'nicht_da' };
   if (m[o.st]) o.st = m[o.st]; if (!['angefragt', 'zugesagt', 'warteliste', 'neu_waehlen', 'abgelehnt', 'abgesagt', 'da', 'gewonnen', 'nicht_da'].includes(o.st)) o.st = 'angefragt';
-  /* v2: 3 Wunschtermine (p), zugesagter Tag (day), Gewinnstufe + Wert */
-  if (!Array.isArray(o.p)) { o.p = [o.d]; if (['zugesagt', 'da', 'gewonnen', 'nicht_da'].includes(o.st)) o.day = o.d; }
-  if (!Number.isInteger(o.stufe)) o.stufe = 1; if (!Number.isFinite(o.wert)) o.wert = o.film ? 1000 : 300; if (o.day === undefined) o.day = null;
+  const v3 = Array.isArray(o.p) && o.p.length === 3 && o.p.every((f) => ids.includes(f));
+  if (!v3) {
+    if (!fin.includes(o.st) || !ids.includes(o.f)) return null;
+    o.p = [o.f].concat(ids.filter((f) => f !== o.f).slice(0, 2)); o.d = o.day || o.d; o.fa = ['da', 'gewonnen', 'nicht_da'].includes(o.st) ? o.f : null;
+  }
+  if (!Number.isInteger(o.stufe)) o.stufe = 1; if (!Number.isFinite(o.wert)) o.wert = 0; if (o.fa === undefined) o.fa = null;
+  o.day = o.d; o.f = o.fa || o.p[0]; o.strike = !!o.strike; o.called = Number.isFinite(o.called) ? o.called : 0;
   delete o.w; return o;
 }
 /* Wand der Krieger: Punkte-Konto anlegen bzw. prüfen (Logik in 04d-wand.js) */
@@ -294,7 +305,7 @@ function wkInit(s) {
   s.wk = { led: Array.isArray(k.led) ? k.led.filter((e) => e && Number.isFinite(e.p) && Number.isFinite(e.t)) : [], ch: k.ch && typeof k.ch === 'object' ? k.ch : {}, bell: k.bell && typeof k.bell === 'object' ? k.bell : {},
     inv: Array.isArray(k.inv) ? k.inv.filter((x) => x && typeof x.n === 'string') : [], rec: k.rec && typeof k.rec === 'object' ? k.rec : {}, tab: typeof k.tab === 'string' ? k.tab : 'saison', init: !!k.init, seen: Number.isFinite(k.seen) ? k.seen : 0, aka: !!k.aka,
     bud: Array.isArray(k.bud) ? k.bud.filter((x) => x && Number.isFinite(x.c) && Number.isFinite(x.t)).slice(-400) : [],
-    dt2: !!k.dt2, tm: Array.isArray(k.tm) ? k.tm.filter((x) => x && typeof x.id === 'string' && typeof x.f === 'string' && /^\d{4}-\d\d-\d\d$/.test(x.d)).slice(-60).map(dtMig) : [] };
+    dt2: !!k.dt2, dtb: !!k.dtb, tm: Array.isArray(k.tm) ? k.tm.filter((x) => x && typeof x.id === 'string' && typeof x.f === 'string' && /^\d{4}-\d\d-\d\d$/.test(x.d)).slice(-60).map(dtMig).filter(Boolean) : [] };
   if (!s.wk.init) {
     /* Startstand aus den vorhandenen (Demo-)Einkäufen: je Tag mit Stempel +10 Punkte, volle Karten +50 */
     const mine = (s.orders || []).filter((o) => o.cust === s.me && o.status === 'done' && o.totals && o.totals.eligible > 0), days = new Set();
@@ -388,7 +399,8 @@ function rewardState() {
   const m = me(), req = S.settings.stampsReq, v = openVoucher();
   return { full: !!v, voucher: v, stamps: m.stamps, req, opts: rewardOptions().filter((p) => p.active && avail(p.id) > 0) };
 }
-function rewardOptions() { return REWARDS.map(prod).filter((p) => p && p.priceInCents <= S.settings.rewardMax); }
+/* Wunsch-Snacks für den Gutschein: Wertgutschein (rewardMax) wird angerechnet, Rest zahlt der Kunde */
+function rewardOptions() { return REWARDS.map(prod).filter(Boolean); }
 /* Kunde merkt sich seinen Wunsch-Snack am Gutschein (nur Anzeige für die Theke, keine Reservierung) */
 function wishReward(id) { const v = openVoucher(); if (!v || !rewardOptions().some((p) => p.id === id && p.active && avail(id) > 0)) return false; v.wish = id; commit('club'); return true; }
 /* Gutschein an der Theke einlösen (Händler-Demo): Prämie aus dem Regal, Bestand −1, Stempelkarte startet neu */

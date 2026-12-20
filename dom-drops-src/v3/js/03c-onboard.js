@@ -100,9 +100,9 @@ function celeExtras(kind) {
     if (RM()) out.textContent = no.slice(0, 4) + ' ' + no.slice(4);
     else { let k = 0; const t0 = performance.now(); const f = (now) => { k = Math.min(1, (now - t0 - 900) / 900); const s = no.split('').map((d, i) => (k >= (i + 1) / no.length ? d : String(Math.floor(Math.random() * 10)))).join(''); out.textContent = s.slice(0, 4) + ' ' + s.slice(4); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
   }
-  if (chips) chips.innerHTML = (kind === 'reg' ? `<span class="cc-chip y" id="ccCoins"><i class="cc-coin" aria-hidden="true"></i><span>+<b data-v="0">${RM() ? 50 : 0}</b></span>Willkommens-Coins</span>` : `<span class="cc-chip"><i class="cc-coin" aria-hidden="true"></i>${kkBal()} Coins</span>`) + `<span class="cc-chip">${m ? m.stamps : 0}/${S.settings.stampsReq} Stempel</span>`;
+  if (chips) chips.innerHTML = (!COINS() ? `<span class="cc-chip y">🎯 Freitags bis 25 €</span>` : kind === 'reg' ? `<span class="cc-chip y" id="ccCoins"><i class="cc-coin" aria-hidden="true"></i><span>+<b data-v="0">${RM() ? 50 : 0}</b></span>Willkommens-Coins</span>` : `<span class="cc-chip"><i class="cc-coin" aria-hidden="true"></i>${kkBal()} Coins</span>`) + `<span class="cc-chip">${m ? m.stamps : 0}/${S.settings.stampsReq} Stempel</span>`;
   celeTilt(c);
-  if (kind === 'reg' && !RM()) setTimeout(() => coinBurst(c), 2350);
+  if (kind === 'reg' && !RM() && COINS()) setTimeout(() => coinBurst(c), 2350);
 }
 /* §50: 12 Coins fliegen von der Karte in den Chip, dann zählt er auf +50 */
 function coinBurst(c) {
@@ -124,24 +124,28 @@ function celeTilt(c) {
 }
 
 /* ---------- Onboarding: 5 Schritte, jederzeit überspringbar ---------- */
-const TOUR = [
+const TOUR0 = [
   ['card', 'Deine Club-Karte', 'Zeig sie an der Theke – dann gibt’s Stempel und Coins. Hinten ist dein Club-Code.', 'Tipp auf die Karte'],
-  ['stamp', '6 Stempel = Gratis-Snack', 'Ab Mindesteinkauf gibt’s 1 Stempel. Volle Karte? Snack aufs Haus.', 'Füll die Karte voll'],
+  ['stamp', '6 Stempel = 2-€-Gutschein', 'Ab Mindesteinkauf gibt’s 1 Stempel. Volle Karte? 2 € Gutschein für deinen nächsten Einkauf.', 'Füll die Karte voll'],
   ['coin', 'Coins & Prämien', 'Jeder Einkauf bringt Coins. Tausch sie unter „Ich“ gegen Prämien.', 'Tipp auf die Dose'],
   ['wall', 'Wand & Mutproben', 'Nimm Mutproben an, sammle Punkte, steig in den Ligen auf – und hol dir deinen Platz an der Wand.', 'Dein Weg nach oben'],
   ['done', 'Du bist startklar!', 'Fragen oder ein Anliegen? Alles findest du jederzeit unter „Ich“ → Hilfe & Support.', '']
 ];
+/* §73 ohne Coins: Schritt 3 erklärt die Freitags-Challenges statt der Coin-Dose */
+const TOUR_FRI = ['fri', 'Freitags um bis zu 25 €', 'Jeden Freitag 17–19 Uhr: Challenge im Laden, Gutschein gewinnen. Mitmachen gratis, ab 1 Stempel.', 'Ab 1 Stempel dabei'];
+const TOUR = new Proxy(TOUR0, { get: (t, k) => { const v = t[k]; if (Array.isArray(v) && v[0] === 'coin' && !COINS()) return TOUR_FRI; if (Array.isArray(v) && v[0] === 'card' && !COINS()) return [v[0], v[1], v[2].replace('Stempel und Coins', 'Stempel'), v[3]]; return v; } });
 const TOUR_C = ['var(--pink)', 'var(--yellow)', 'var(--yellow)', 'var(--cherry)', 'var(--mint)'];
 let tourI = 0;
 function tourArt(k) {
   const m = me(), no = (m && m.no) || '0000 0000';
   if (k === 'card') return m ? `<button type="button" class="tv-card" data-tv-flip aria-label="Karte umdrehen – hinten ist dein Club-Code"><span class="mcard mc-pv"><span class="face front">${cardFront(m)}</span><span class="face back">${cardBack(m)}</span></span></button>` : '';
   if (k === 'stamp') return `<div class="tv-st" role="group" aria-label="Stempelkarte zum Ausprobieren">${Array.from({ length: 6 }, (_, i) => `<button type="button" data-tv-st="${i}" aria-label="Stempel ${i + 1}" aria-pressed="false"><span>${IC_STAMP}</span></button>`).join('')}<div class="tv-snack" aria-hidden="true">🍿</div></div>`;
+  if (k === 'fri') return `<ul class="tv-fri" aria-label="Die 4 Freitags-Challenges">${WK_DT.slice().sort((a, b) => b.wv[2] - a.wv[2]).map((F, i) => `<li style="--c:${F.c};--i:${i}"><span aria-hidden="true">${F.e}</span><b>bis ${dtE(F.wv[2])}</b><small>${esc(F.n)}</small></li>`).join('')}</ul>`;
   if (k === 'coin') return `<div class="tv-coin">${Array.from({ length: 7 }, (_, i) => `<i aria-hidden="true" style="--i:${i};--x:${(i * 37) % 100 - 50}px"></i>`).join('')}<button type="button" class="tv-can" data-tv-can aria-label="Coin-Dose schütteln"><b id="tvCnt">0</b><small>Coins</small></button></div>`;
   if (k === 'wall') { const w = typeof wkWeekCh === 'function' ? wkWeekCh().c : null;
     return `<div class="tv-wall2" aria-hidden="true"><div class="tv-wall">${['Starter', 'Bronze', 'Silber', 'Gold', 'Legende'].map((l, i) => `<span style="--i:${i}">${l}</span>`).join('')}<i class="tv-me">${esc((meName() || 'D')[0].toUpperCase())}</i></div>${w ? `<span class="tv-wk"><i>${w.e}</i><span><small>Mutprobe der Woche</small><b>${esc(w.n)}</b></span></span>` : ''}</div>`; }
   const bal = kkBal();
-  return `<div class="tv-loot" role="list" aria-label="Dein Startpaket"><span role="listitem" style="--i:0"><i class="cc-coin" aria-hidden="true"></i><b>${bal || 50}</b><small>Coins</small></span><span role="listitem" style="--i:1"><i aria-hidden="true">${ICON.check}</i><b>Aktiv</b><small>Club-Karte</small></span><span role="listitem" style="--i:2"><i aria-hidden="true">${ICON.shield}</i><b>Starter</b><small>Deine Liga</small></span></div><p class="tv-path" aria-hidden="true"><span>${ICON.user}Ich</span><em>${ICON.chevR}</em><span class="on">${ICON.help}Hilfe &amp; Support</span></p><div class="tv-end"><button type="button" class="tv-t" data-tv-go="faq"><i>${ICON.help || ''}</i><b>FAQ lesen</b><small>Alle Antworten</small></button><button type="button" class="tv-t" data-tv-go="mail"><i>${ICON.mail || ''}</i><b>Support</b><small>Per E-Mail</small></button><button type="button" class="tv-t" data-tv-go="loc"><i>${ICON.store || ''}</i><b>Im Laden</b><small>Frag uns direkt</small></button></div>`;
+  return `<div class="tv-loot" role="list" aria-label="Dein Startpaket">${COINS() ? `<span role="listitem" style="--i:0"><i class="cc-coin" aria-hidden="true"></i><b>${bal || 50}</b><small>Coins</small></span>` : `<span role="listitem" style="--i:0"><i aria-hidden="true">${IC_STAMP}</i><b>${me() ? me().stamps : 0}/${S.settings.stampsReq}</b><small>Stempel</small></span>`}<span role="listitem" style="--i:1"><i aria-hidden="true">${ICON.check}</i><b>Aktiv</b><small>Club-Karte</small></span><span role="listitem" style="--i:2"><i aria-hidden="true">${ICON.shield}</i><b>Starter</b><small>Deine Liga</small></span></div><p class="tv-path" aria-hidden="true"><span>${ICON.user}Ich</span><em>${ICON.chevR}</em><span class="on">${ICON.help}Hilfe &amp; Support</span></p><div class="tv-end"><button type="button" class="tv-t" data-tv-go="faq"><i>${ICON.help || ''}</i><b>FAQ lesen</b><small>Alle Antworten</small></button><button type="button" class="tv-t" data-tv-go="mail"><i>${ICON.mail || ''}</i><b>Support</b><small>Per E-Mail</small></button><button type="button" class="tv-t" data-tv-go="loc"><i>${ICON.store || ''}</i><b>Im Laden</b><small>Frag uns direkt</small></button></div>`;
 }
 function tourRender(dir) {
   const d = $('#dlgTour'), s = TOUR[tourI], last = tourI === TOUR.length - 1, nm = esc(meName() || '');
@@ -220,7 +224,7 @@ function tourAuto() { if (!S.tour) setTimeout(tourOpen, RM() ? 0 : 420); }
 function exPreviewHTML() {
   const m = me(); if (!m || m.stamps > 0 || myOrders().length || S.ui.exOff) return '';
   return `<section class="ex-pv" aria-labelledby="hEx"><div class="ex-h"><span class="ex-tag">Beispiel</span><b id="hEx">So sieht dein Club nach ein paar Einkäufen aus</b></div>
-    <div class="ex-row"><span><b>4<small>/6</small></b><small>Stempel</small></span><span><b>180</b><small>Coins</small></span><span><b>#12</b><small>Wand</small></span><span><b>3</b><small>Abzeichen</small></span></div>
+    <div class="ex-row"><span><b>4<small>/6</small></b><small>Stempel</small></span>${COINS() ? '<span><b>180</b><small>Coins</small></span>' : '<span><b>25 €</b><small>Freitag</small></span>'}<span><b>#12</b><small>Wand</small></span><span><b>3</b><small>Abzeichen</small></span></div>
     <p class="ex-f">Deine echten Werte stehen darunter. Das Beispiel verschwindet nach deinem ersten Stempel. <button type="button" data-ex-off>Ausblenden</button></p></section>`;
 }
 
