@@ -100,7 +100,7 @@ function celeExtras(kind) {
     if (RM()) out.textContent = no.slice(0, 4) + ' ' + no.slice(4);
     else { let k = 0; const t0 = performance.now(); const f = (now) => { k = Math.min(1, (now - t0 - 900) / 900); const s = no.split('').map((d, i) => (k >= (i + 1) / no.length ? d : String(Math.floor(Math.random() * 10)))).join(''); out.textContent = s.slice(0, 4) + ' ' + s.slice(4); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
   }
-  if (chips) chips.innerHTML = (!COINS() ? `<span class="cc-chip y">🎯 Freitags bis 25 €</span>` : kind === 'reg' ? `<span class="cc-chip y" id="ccCoins"><i class="cc-coin" aria-hidden="true"></i><span>+<b data-v="0">${RM() ? 50 : 0}</b></span>Willkommens-Coins</span>` : `<span class="cc-chip"><i class="cc-coin" aria-hidden="true"></i>${kkBal()} Coins</span>`) + `<span class="cc-chip">${m ? m.stamps : 0}/${S.settings.stampsReq} Stempel</span>`;
+  if (chips) chips.innerHTML = (!COINS() ? (kind === 'reg' ? `<span class="cc-chip y">🎟 ${S.settings.welc}× ${eTag(S.settings.rewardMax)} Willkommen</span>` : MKT() ? `<span class="cc-chip y">🎯 Freitags bis 25 €</span>` : '') : kind === 'reg' ? `<span class="cc-chip y" id="ccCoins"><i class="cc-coin" aria-hidden="true"></i><span>+<b data-v="0">${RM() ? 50 : 0}</b></span>Willkommens-Coins</span>` : `<span class="cc-chip"><i class="cc-coin" aria-hidden="true"></i>${kkBal()} Coins</span>`) + `<span class="cc-chip">${m ? m.stamps : 0}/${S.settings.stampsReq} Stempel</span>`;
   celeTilt(c);
   if (kind === 'reg' && !RM() && COINS()) setTimeout(() => coinBurst(c), 2350);
 }
@@ -126,20 +126,20 @@ function celeTilt(c) {
 /* ---------- Onboarding: 5 Schritte, jederzeit überspringbar ---------- */
 const TOUR0 = [
   ['card', 'Deine Club-Karte', 'Zeig sie an der Theke – dann gibt’s Stempel und Coins. Hinten ist dein Club-Code.', 'Tipp auf die Karte'],
-  ['stamp', '6 Stempel = 2-€-Gutschein', 'Ab Mindesteinkauf gibt’s 1 Stempel. Volle Karte? 2 € Gutschein für deinen nächsten Einkauf.', 'Füll die Karte voll'],
+  ['stamp', 'Bei uns gibt’s immer 2 €', 'Deine ersten 3 Einkäufe: je 2 € fürs nächste Mal. Danach 1 Stempel pro 10 € – 5 Stempel = 2-€-Gutschein.', 'Füll die Karte voll'],
   ['coin', 'Coins & Prämien', 'Jeder Einkauf bringt Coins. Tausch sie unter „Ich“ gegen Prämien.', 'Tipp auf die Dose'],
   ['wall', 'Wand & Mutproben', 'Nimm Mutproben an, sammle Punkte, steig in den Ligen auf – und hol dir deinen Platz an der Wand.', 'Dein Weg nach oben'],
   ['done', 'Du bist startklar!', 'Fragen oder ein Anliegen? Alles findest du jederzeit unter „Ich“ → Hilfe & Support.', '']
 ];
 /* §73 ohne Coins: Schritt 3 erklärt die Freitags-Challenges statt der Coin-Dose */
 const TOUR_FRI = ['fri', 'Freitags um bis zu 25 €', 'Jeden Freitag 17–19 Uhr: Challenge im Laden, Gutschein gewinnen. Mitmachen gratis, ab 1 Stempel.', 'Ab 1 Stempel dabei'];
-const TOUR = new Proxy(TOUR0, { get: (t, k) => { const v = t[k]; if (Array.isArray(v) && v[0] === 'coin' && !COINS()) return TOUR_FRI; if (Array.isArray(v) && v[0] === 'card' && !COINS()) return [v[0], v[1], v[2].replace('Stempel und Coins', 'Stempel'), v[3]]; return v; } });
+const TOUR = new Proxy(TOUR0, { get: (t, k) => { const v = t[k]; if (Array.isArray(v) && v[0] === 'coin' && !COINS()) return TOUR_FRI; if (Array.isArray(v) && v[0] === 'card' && !COINS()) return [v[0], v[1], v[2].replace('Stempel und Coins', 'Stempel und Gutscheine'), v[3]]; if (Array.isArray(v) && v[0] === 'wall' && !MKT()) return ['wall', 'Comeback & Geburtstag', 'Warst du ' + S.settings.cbDays + ' Tage nicht da, wartet ein 2-€-Comeback-Gutschein. Zum Geburtstag gibt’s auch 2 €.', 'Extra-2-€']; return v; } });
 const TOUR_C = ['var(--pink)', 'var(--yellow)', 'var(--yellow)', 'var(--cherry)', 'var(--mint)'];
 let tourI = 0;
 function tourArt(k) {
   const m = me(), no = (m && m.no) || '0000 0000';
   if (k === 'card') return m ? `<button type="button" class="tv-card" data-tv-flip aria-label="Karte umdrehen – hinten ist dein Club-Code"><span class="mcard mc-pv"><span class="face front">${cardFront(m)}</span><span class="face back">${cardBack(m)}</span></span></button>` : '';
-  if (k === 'stamp') return `<div class="tv-st" role="group" aria-label="Stempelkarte zum Ausprobieren">${Array.from({ length: 6 }, (_, i) => `<button type="button" data-tv-st="${i}" aria-label="Stempel ${i + 1}" aria-pressed="false"><span>${IC_STAMP}</span></button>`).join('')}<div class="tv-snack" aria-hidden="true">🍿</div></div>`;
+  if (k === 'stamp') return `<div class="tv-st" role="group" aria-label="Stempelkarte zum Ausprobieren">${Array.from({ length: S.settings.stampsReq }, (_, i) => `<button type="button" data-tv-st="${i}" aria-label="Stempel ${i + 1}" aria-pressed="false"><span>${IC_STAMP}</span></button>`).join('')}<div class="tv-snack" aria-hidden="true">🍿</div></div>`;
   if (k === 'fri') return `<ul class="tv-fri" aria-label="Die 4 Freitags-Challenges">${WK_DT.slice().sort((a, b) => b.wv[2] - a.wv[2]).map((F, i) => `<li style="--c:${F.c};--i:${i}"><span aria-hidden="true">${F.e}</span><b>bis ${dtE(F.wv[2])}</b><small>${esc(F.n)}</small></li>`).join('')}</ul>`;
   if (k === 'coin') return `<div class="tv-coin">${Array.from({ length: 7 }, (_, i) => `<i aria-hidden="true" style="--i:${i};--x:${(i * 37) % 100 - 50}px"></i>`).join('')}<button type="button" class="tv-can" data-tv-can aria-label="Coin-Dose schütteln"><b id="tvCnt">0</b><small>Coins</small></button></div>`;
   if (k === 'wall') { const w = typeof wkWeekCh === 'function' ? wkWeekCh().c : null;

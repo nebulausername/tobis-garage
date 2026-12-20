@@ -142,15 +142,16 @@ const Scan = (() => {
   const fxEl = () => $('#bzStamp'), fxOn = () => { const e = fxEl(); return !!e && !e.hidden; };
   function fx(o) {
     const c = custRef(o.cust), host = fxEl(); if (!c || !host) return false;
-    const q = S.settings.stampsReq, k = Math.min(q, c.stamps), full = k >= q, n = first(o.name) || 'du';
+    /* §75: mehrere Stempel pro Einkauf; volle Karte → Gutschein, die Karte startet danach neu */
+    const q = S.settings.stampsReq, full = !!o.card, k = full ? q : Math.min(q, c.stamps), add = Math.max(1, o.stamps || 1), n = first(o.name) || 'du';
     const txt = pick(full).replace(/\{n\}/g, n).replace(/\{k\}/g, k).replace(/\{q\}/g, q).replace(/\{r\}/g, q - k);
-    const slots = Array.from({ length: q }, (_, i) => `<span class="stp-s${i < k - 1 ? ' on' : i === k - 1 ? ' new' : ''}">${i < k ? MARK(((i * 37) % 21) - 10) : '<i>' + (i + 1) + '</i>'}${i === k - 1 && !RM() ? TOOL + '<b class="stp-ink"></b>' : ''}</span>`).join('');
+    const slots = Array.from({ length: q }, (_, i) => `<span class="stp-s${i < k - add ? ' on' : i < k - 1 ? ' on fresh' : i === k - 1 ? ' new' : ''}">${i < k ? MARK(((i * 37) % 21) - 10) : '<i>' + (i + 1) + '</i>'}${i === k - 1 && !RM() ? TOOL + '<b class="stp-ink"></b>' : ''}</span>`).join('');
     fxRet = document.activeElement;
     host.innerHTML = `<canvas class="stp-fx" id="bzStFx" aria-hidden="true"></canvas><div class="stp-b${full ? ' full' : ''}" role="dialog" aria-modal="true" aria-labelledby="bzStH" aria-describedby="bzStP">
-      <p class="stp-kick">${full ? ICON.gift + 'Karte voll' : ICON.star + 'Stempel ' + k + ' von ' + q}</p>
+      <p class="stp-kick">${full ? ICON.gift + 'Karte voll' : ICON.star + (add > 1 ? '+' + add + ' Stempel · ' : 'Stempel ') + k + ' von ' + q}</p>
       <div class="stp-card"><div class="stp-top"><b>Sömmerda Drinks · Club</b><span>${esc(o.name)}</span></div><div class="stp-g" style="--n:${q}">${slots}</div></div>
       <h2 id="bzStH">${esc(txt)}</h2>
-      <p class="stp-p" id="bzStP">${full ? 'Prämie freigeschaltet – einlösbar beim nächsten Besuch an der Theke.' : 'Noch ' + (q - k) + (q - k === 1 ? ' Stempel' : ' Stempel') + ' bis zum ' + rwG() + '.'}</p>
+      <p class="stp-p" id="bzStP">${full ? rwG() + ' fürs nächste Mal – einlösbar ab ' + eur(S.settings.vMin) + ', ' + S.settings.vDays + ' Tage gültig.' + (c.stamps ? ' ' + c.stamps + ' Stempel schon auf der neuen Karte.' : '') : 'Noch ' + (q - k) + ' Stempel bis zum ' + rwG() + '.'}${o.welc ? ' 🎟 Plus Willkommens-Gutschein fürs nächste Mal.' : ''}</p>
       <button class="bbtn pri stp-go" type="button" data-stp-x>${isOpen() ? 'Nächsten Code scannen' : 'Weiter'}</button>
       <small class="stp-f">Demo · auf diesem Gerät</small><i class="stp-bar" aria-hidden="true"></i></div>`;
     host.hidden = false; void host.offsetWidth; host.classList.add('on');
@@ -166,10 +167,10 @@ const Scan = (() => {
     if (goNext && isOpen()) next(); else { const r = fxRet; fxRet = null; if (r && r.isConnected) r.focus({ preventScroll: true }); }
   }
   /* Warum kein Stempel? Ehrlich und kurz */
-  const noStamp = (o) => !custRef(o.cust) ? 'Kein Stempel: Einkauf ohne Club-Konto.' : o.totals.eligible < S.settings.stampMin ? 'Kein Stempel: Stempel gibt es ab ' + eur(S.settings.stampMin) + ' Einkaufswert (ohne Pfand und 18+-Artikel).' : 'Kein Stempel: heute schon gestempelt (max. 1 pro Tag).';
+  const noStamp = (o) => !custRef(o.cust) ? 'Kein Stempel: Einkauf ohne Club-Konto.' : 'Kein Stempel: 1 Stempel gibt es pro volle ' + eur(S.settings.stampMin) + ' Einkaufswert (ohne Pfand, Vapes, Alkohol, Energy).' + (o.welc ? ' Willkommens-Gutschein fürs nächste Mal ist trotzdem drin.' : '');
   /* Nach „Einkauf buchen“: Ergebnis im Scanner und Stempel-Feier fürs Tablet zur Kundschaft */
   function handed(o, r) {
-    if (isOpen()) { const res = $('#bzScR'); if (res) res.innerHTML = `<div class="scan-res ok"><p>✓ ${esc(o.code)} gebucht${r.stamped ? ' · Stempel vergeben' : ''}.</p>${r.stamped ? '' : `<small class="scan-ns">${noStamp(o)}</small>`}${nextBtn()}</div>`; }
+    if (isOpen()) { const res = $('#bzScR'); if (res) res.innerHTML = `<div class="scan-res ok"><p>✓ ${esc(o.code)} gebucht${r.stamped ? ' · +' + r.stamped + ' Stempel' : ''}${r.card ? ' · Karte voll' : ''}.</p>${r.stamped ? '' : `<small class="scan-ns">${noStamp(o)}</small>`}${nextBtn()}</div>`; }
     if (r.stamped) fx(o);
   }
 

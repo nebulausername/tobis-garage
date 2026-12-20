@@ -760,6 +760,7 @@ html.biz-on #app { content-visibility: hidden; }
 .stp-m { width: 100%; height: 100%; color: var(--cherry); transform: rotate(var(--r)); mix-blend-mode: multiply; }
 .stp-s.on .stp-m { opacity: .92; }
 .stp-s.new .stp-m { animation: stInk 380ms cubic-bezier(.2,1.5,.4,1) 1000ms both; }
+.stp-s.fresh .stp-m { animation: stInk 380ms cubic-bezier(.2,1.5,.4,1) 700ms both; }
 @keyframes stInk { from { transform: rotate(var(--r)) scale(1.5); opacity: 0; filter: blur(2px); } to { transform: rotate(var(--r)) scale(1); opacity: .95; filter: none; } }
 .stp-ink { position: absolute; inset: -8%; border-radius: 50%; border: 3px solid rgba(217, 30, 58, .55); opacity: 0; animation: stRing 700ms ease-out 1010ms both; pointer-events: none; }
 @keyframes stRing { 0% { transform: scale(.6); opacity: .9; } 100% { transform: scale(2.2); opacity: 0; } }
@@ -943,3 +944,22 @@ html.biz-on #app { content-visibility: hidden; }
 .bset-sw { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; align-items: start; }
 .bset-sw input { width: 20px; height: 20px; margin-top: 2px; }
 .bset-sw small { display: block; font-weight: 500; color: var(--b-mut); line-height: 1.4; }
+/* §75 2-€-Club · Theke, Kundenkarte, Einstellungen, Rechnet-sich-Karte */
+.tk-v.tk-v2 { grid-template-columns: auto minmax(0, 1fr) auto; }
+.tk-vv { display: grid; place-items: center; min-width: 52px; height: 40px; padding: 0 8px; border-radius: 12px; background: rgba(98, 54, 232, .1); color: var(--b-acc); font-weight: 900; font-size: .95rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tk-v2.soon .tk-vv { background: rgba(224, 122, 0, .14); color: var(--b-warn); }
+@media (max-width: 520px) { .tk-v.tk-v2 { grid-template-columns: auto minmax(0, 1fr) auto; } .tk-v2 .tk-vn { grid-column: auto; } }
+.tk-vh { font-weight: 600; color: var(--b-mut); font-size: .72rem; }
+.tk-pv .tk-pay { font-size: 1.05em; color: var(--b-ink); }
+.cd-vs { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+.cd-vs li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 12px; background: rgba(98, 54, 232, .07); font-size: .8rem; }
+.cd-vs b { color: var(--b-acc); font-size: .95rem; white-space: nowrap; }
+.cd-vs code { font-size: .7rem; color: var(--b-mut); overflow: hidden; text-overflow: ellipsis; }
+.c2-rule { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 12px; padding: 10px 12px; border-radius: 14px; background: rgba(98, 54, 232, .08); font-size: .84rem; font-weight: 600; line-height: 1.4; }
+.c2-rule svg { width: 18px; height: 18px; flex: none; color: var(--b-acc); margin-top: 1px; }
+.c2-hint { margin: 10px 0 0; font-size: .76rem; color: var(--b-mut); line-height: 1.45; }
+.roi-k { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+.roi-k > div { display: grid; gap: 2px; padding: 10px 12px; border-radius: 14px; background: rgba(98, 54, 232, .06); min-width: 0; }
+.roi-k b { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.roi-k small { font-size: .72rem; color: var(--b-mut); line-height: 1.3; }
+@media (max-width: 420px) { .roi-k { grid-template-columns: 1fr 1fr; } .roi-k > div:last-child { grid-column: 1 / -1; } }

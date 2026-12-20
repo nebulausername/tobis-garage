@@ -136,6 +136,7 @@ Leitlinie: **Jeder Bildschirm hat eine Hauptaktion, eine Belohnung und einen kla
 
 ## Phase 5 · Wachstum (P2) · laufend
 
+- [ ] 2‑€‑Club (PLAN-v4 §75) serverseitig: Gutscheine, Deckel und Comeback auf dem Server statt nur auf dem Gerät.
 - [ ] Datenschutzfreundliche Statistik (ohne Cookies): Anmeldungen, Stempel/Woche, Einlösequote, Drehtag-Anfragen, Video-Aufrufe.
 - [ ] Inhaber-Cockpit mit echten Zahlen statt Beispieldaten; Wochenbericht per E-Mail.
 - [ ] Einladungen serverseitig prüfen (erste echte Einkäufe), Belohnung erst danach.

@@ -56,7 +56,9 @@ function custs() {
   H.mem.forEach((m) => {
     if (m.named) return;
     const hs = byC[m.id] || []; let st = 0, rw = 0;
-    hs.forEach((o) => { if (o.rw) { st = 0; rw++; } if (o.stamp) st = Math.min(6, st + 1); });
+    /* §75: 1 Stempel pro volle 10 €, volle Karte → Gutschein, Rest läuft weiter */
+    const rq = S.settings.stampsReq, sm = Math.max(100, S.settings.stampMin);
+    hs.forEach((o) => { if (o.stamp) { st += Math.min(rq, Math.max(1, Math.floor((o.sub - (o.ex || 0)) / sm))); if (st >= rq) { st -= rq; rw++; } } });
     const adj = S.cadj[m.id] || {};
     list.push({ id: m.id, name: m.name, no: '4711 ' + String(3000 + Number(m.id.slice(2))).padStart(4, '0'), joined: m.joined, stamps: adj.stamps ?? st, rewards: adj.rewards ?? rw, gen: true, hist: hs, last: adj.last });
   });

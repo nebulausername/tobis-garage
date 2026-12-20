@@ -195,10 +195,13 @@ function kkAvHTML(r) {
   if (r.me) return avHTML('av-sm');
   const a = AVP[r.av] || AVP[0]; return `<span class="av av-sm" style="background:linear-gradient(135deg,${a[1]},${a[2]})"><span class="av-e">${a[0]}</span></span>`;
 }
+/* §75 Einfach-Modus (Coins aus): Wallet erklärt den 2-€-Club in 4 Schritten; Freitags-Spiel nur mit Marketing-Paket */
 function kkSimpleHTML() {
-  const m = me(), req = S.settings.stampsReq, n = Math.min(m ? m.stamps : 0, req), C3 = 2 * Math.PI * 22;
-  return `<div class="kk-simple"><div class="kks-row"><span class="kks-ring" role="img" aria-label="${n} von ${req} Stempeln"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22"/><circle class="on" cx="26" cy="26" r="22" stroke-dasharray="${(C3 * n / req).toFixed(1)} ${C3.toFixed(1)}" transform="rotate(-90 26 26)"/></svg><b>${n}<small>/${req}</small></b></span><span><b>${n >= req ? 'Karte voll – dein ' + rwG() + ' ist bereit' : 'Noch ' + (req - n) + ' Stempel bis zum ' + rwG()}</b><small>1 Stempel pro Einkauf ab ${eur(S.settings.stampMin)}, höchstens 1 pro Tag. Karte an der Theke zeigen.</small></span></div>
-      <button type="button" class="kks-fri" data-wkplay><span aria-hidden="true">🎯</span><span><b>Freitags: Spiel um bis zu ${Math.max(...WK_DT.map((F) => F.wv[2])) / 100}&nbsp;€</b><small>Challenge im Laden · Mitmachen gratis</small></span>${ICON.chevR}</button></div>`;
+  const st = S.settings, m = me(), req = st.stampsReq, n = clamp(m ? m.stamps : 0, 0, req - 1);
+  const steps = [['Karte zeigen', 'bei jedem Einkauf an der Theke'], ['1 Stempel pro ' + eur(st.stampMin), 'höchstens ' + req + ' pro Einkauf · ' + eur(st.stampMin * req) + ' = Karte voll'], [req + ' Stempel = ' + eTag(st.rewardMax), 'ab ' + eur(st.vMin) + ' einlösbar, ' + st.vDays + ' Tage gültig'], ['Extra-2-€', 'Willkommen, Comeback nach ' + st.cbDays + ' Tagen, Geburtstag']];
+  return `<div class="kk-simple"><div class="kks-row"><span class="kks-ring" role="img" aria-label="${n} von ${req} Stempeln"><b>${n}<small>/${req}</small></b></span><span><b>So läuft der 2‑€‑Club</b><small>„Bei uns gibt’s immer 2 €.“ Vapes, Alkohol, Energy-Drinks und Pfand zählen nicht.</small></span></div>
+      <ol class="kks-steps">${steps.map(([a, b], i) => `<li><i>${i + 1}</i><span><b>${a}</b><small>${b}</small></span></li>`).join('')}</ol>
+      ${MKT() ? `<button type="button" class="kks-fri" data-wkplay><span aria-hidden="true">🎯</span><span><b>Freitags: Spiel um bis zu ${Math.max(...WK_DT.map((F) => F.wv[2])) / 100}&nbsp;€</b><small>Challenge im Laden · Mitmachen gratis</small></span>${ICON.chevR}</button>` : ''}</div>`;
 }
 function renderKK() {
   const B = $('#kkBody'); if (!B || !S.kk) return;
@@ -258,7 +261,9 @@ function renderKK() {
    1 Prämie bereit (oder nur noch 1 Stempel) · 2 Wand der Krieger · 3 Aktionen · Saison · 4 Kategorien · Stempel-Fortschritt · 5 Neu & beliebt · App · 6 Mix, Coins, So geht’s, Standort */
 function homeOrder(x) {
   const hot = x.rw === 'ready' || x.rw === 'near';
-  return [hot && 'rw', 'play', x.promo && 'promo', x.xmas && 'xmas', 'cats', !hot && 'rw', 'rail', 'wk', x.pwa && 'pwa', 'mix', 'kk', 'how', 'loc'].filter(Boolean);
+  /* §75: die 2-€-Karte steht immer oben; Challenges/Wand nur mit Marketing-Paket */
+  const mk = MKT();
+  return ['rw', mk && 'play', x.promo && 'promo', x.xmas && 'xmas', 'cats', 'rail', mk && 'wk', x.pwa && 'pwa', 'mix', (mk || COINS()) && 'kk', 'how', 'loc'].filter(Boolean);
 }
 const HM_CATS = ['drinks', 'candy', 'snacks', 'japan', 'usa', 'sour', 'spicy', 'new'];
 function renderHomeMore() {
@@ -272,25 +277,23 @@ function renderHomeMore() {
   const C = {
     play: () => (S.wk ? wkPlayHTML(true) : ''),
     wk: () => (typeof wkWeekCard === 'function' ? wkWeekCard() : ''),
-    rw: () => { const C2 = 2 * Math.PI * 19, f = Math.min(1, m.stamps / req); return v || !stL
-      ? `<button type="button" class="hm-card hm-rw ready glow l1 g-gold" data-gl="1" data-rw-open><span class="hm-ring" aria-hidden="true">${ICON.gift}</span><span><span class="eb">Club · Prämie</span><b>Dein ${rwG()} ist bereit</b><small>Beim nächsten Ladenbesuch</small></span><span class="hm-go">Aussuchen ${ICON.arrow}</span></button>`
-      : `<button type="button" class="hm-card hm-rw" data-go="ich"><span class="hm-ring" role="img" aria-label="${m.stamps} von ${req} Stempeln"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19"/><circle class="on" cx="22" cy="22" r="19" stroke-dasharray="${(C2 * f).toFixed(1)} ${C2.toFixed(1)}"/></svg><b>${m.stamps}<small>/${req}</small></b></span><span><span class="eb">Club · Stempel</span><b>${m.stamps} von ${req} Stempeln</b><small>Noch ${stL} bis zum ${rwG()} · 1 Stempel ab ${eur(S.settings.stampMin)} Einkauf</small></span></button>`; },
+    rw: () => zcHomeHTML(),
     promo: () => `<section class="hm-sec"><div class="hm-h"><h2 class="eb">Aktionen</h2></div><div class="promo-ban" id="promoBan" data-noswipe>${promos.map((p, k) => `<button type="button" data-open="${p.id}">${k ? '' : '<span class="gl-s" aria-hidden="true"></span>'}<i>−${p.promo.pct} %</i><b>${esc(p.name)}</b><small>${eur(p.priceInCents)} statt ${eur(p.list)} · bis ${new Date(p.promo.to + 'T12:00:00Z').toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'UTC' })}</small></button>`).join('')}</div></section>`,
     xmas: () => xm, pwa: () => pw,
     cats: () => `<section class="hm-sec"><div class="hm-h"><h2 class="eb">Stöbern</h2><button type="button" class="link" data-go="sortiment">Alle Produkte</button></div><div class="hm-cats">${HM_CATS.map((id) => CATS3.find((c) => c.id === id)).map((c) => [c, promoLive().filter((p) => c.test(p) && left(p) > 0).length]).filter(([, n]) => n).map(([c, n], k) => `<button type="button" class="s-cat" data-hcat="${c.id}" style="--c:${c.bg};--k:${Math.min(k, 7)}"><i>${c.svg}</i><b>${esc(c.label)}</b><small class="s-av"><i aria-hidden="true"></i><span class="sr">${n} </span>verfügbar</small><em class="s-n" aria-hidden="true">${n}</em></button>`).join('')}<button type="button" class="s-cat s-all" data-go="sortiment" style="--c:#FFF8EC"><i>${CATS3[0].svg}</i><b>Alle</b><small>ganzes Regal</small><span class="s-ar" aria-hidden="true">${ICON.arrow}</span></button></div></section>`,
     rail: () => `<section class="hm-sec"><div class="hm-h"><h2 class="eb">Neu &amp; beliebt</h2><span class="rail-n"><button type="button" class="rail-b glow l1" data-rail="-1" aria-label="Neu &amp; beliebt zurückblättern">${ICON.arrow}</button><button type="button" class="rail-b glow l1" data-rail="1" aria-label="Neu &amp; beliebt weiterblättern">${ICON.arrow}</button></span><button type="button" class="link" data-go="sortiment">Alle ansehen</button></div>
       <div class="hm-rail" data-noswipe>${pool.map((p) => { const n = left(p); return `<button type="button" class="hm-p" data-open="${p.id}"><span class="hm-art" style="background:${p.color}">${artDeco(p, { plain: true })}${n <= 5 ? `<em class="hm-low">noch ${n} da</em>` : ''}</span><b>${esc(p.name)}</b><small>${eur(p.priceInCents)} · +${Math.floor(p.priceInCents * KK_PER_EURO / 100)} ${capSVG('mini-cap')}</small></button>`; }).join('')}</div></section>`,
     mix: () => `<button type="button" class="hm-card hm-mix" data-go="mix"><span class="eb">Mix Studio</span><b>Lass dir einen Mix vorschlagen</b><small>Geschmack und Budget wählen – dann im Laden holen.</small><span class="hm-go">Mix starten ${ICON.arrow}</span></button>`,
-    kk: () => (!COINS() ? `<button type="button" class="hm-card hm-top" data-go="wand"><span class="eb">${ICON.trophy}Wand · Saison ${wkSeason() + 1}</span><ol>${wb.slice(0, 3).map((r) => `<li${r.me ? ' class="me"' : ''}><span>${r.rank}</span>${esc(r.n)}<em>${r.p}</em></li>`).join('')}</ol><small>${wm ? 'Du: Platz ' + wm.rank : 'Mit Spitznamen mitmachen'} · Punkte</small><span class="hm-go">Zur Wand ${ICON.arrow}</span></button>` : `<div class="hm-grid">
+    kk: () => (!MKT() ? `<button type="button" class="hm-card hm-kk" data-go="ich" data-kktab-go="rew"><span class="hm-cap">${capSVG()}</span><span class="eb">Coins</span><b class="d">${bal.toLocaleString('de-DE')}</b><small>${nx ? 'Noch ' + (nx.p - bal) + ' bis „' + esc(nx.t) + '“' : 'Alle Prämien frei'}</small><span class="hm-go">Prämien ansehen ${ICON.arrow}</span></button>` : !COINS() ? `<button type="button" class="hm-card hm-top" data-go="wand"><span class="eb">${ICON.trophy}Wand · Saison ${wkSeason() + 1}</span><ol>${wb.slice(0, 3).map((r) => `<li${r.me ? ' class="me"' : ''}><span>${r.rank}</span>${esc(r.n)}<em>${r.p}</em></li>`).join('')}</ol><small>${wm ? 'Du: Platz ' + wm.rank : 'Mit Spitznamen mitmachen'} · Punkte</small><span class="hm-go">Zur Wand ${ICON.arrow}</span></button>` : `<div class="hm-grid">
       <button type="button" class="hm-card hm-kk" data-go="ich" data-kktab-go="rew"><span class="hm-cap">${capSVG()}</span><span class="eb">Coins</span><b class="d">${bal.toLocaleString('de-DE')}</b><small>${nx ? 'Noch ' + (nx.p - bal) + ' bis „' + esc(nx.t) + '“' : 'Alle Prämien frei'}</small><span class="hm-go">Prämien ansehen ${ICON.arrow}</span></button>
       <button type="button" class="hm-card hm-top" data-go="wand"><span class="eb">${ICON.trophy}Wand · Saison ${wkSeason() + 1}</span><ol>${wb.slice(0, 3).map((r) => `<li${r.me ? ' class="me"' : ''}><span>${r.rank}</span>${esc(r.n)}<em>${r.p}</em></li>`).join('')}</ol><small>${wm ? 'Du: Platz ' + wm.rank : 'Mit Spitznamen mitmachen'} · Punkte</small><span class="hm-go">Zur Wand ${ICON.arrow}</span></button></div>`),
-    how: () => `<section class="hm-sec hm-how"><h2 class="eb">So funktioniert die Wand</h2><ol><li><b>1</b><span><strong>Club-Karte holen</strong><small>Kostenlos anmelden, Karte liegt unter „Ich“</small></span></li><li><b>2</b><span><strong>Im Laden kaufen</strong><small>Karte an der Theke zeigen: ${COINS() ? 'Stempel, Coins, Punkte' : 'Stempel und Punkte'}</small></span></li><li><b>3</b><span><strong>Challenges meistern</strong><small>Aufsteigen und an die Wand kommen</small></span></li></ol><button type="button" class="btn btn-sm btn-k" data-go="so-gehts">Alles erklärt ${ICON.arrow}</button></section>`,
+    how: () => { const st = S.settings; return `<section class="hm-sec hm-how"><h2 class="eb">4 Schritte zum 2‑€‑Club</h2><ol><li><b>1</b><span><strong>Club-Karte holen</strong><small>Kostenlos anmelden, Karte liegt unter „Ich“</small></span></li><li><b>2</b><span><strong>Karte an der Theke zeigen</strong><small>1 Stempel pro ${eur(st.stampMin)} Einkauf</small></span></li><li><b>3</b><span><strong>${st.stampsReq} Stempel = ${eTag(st.rewardMax)}</strong><small>einlösbar ab ${eur(st.vMin)}, ${st.vDays} Tage gültig</small></span></li><li><b>4</b><span><strong>Extra-2-€</strong><small>Willkommen, Comeback, Geburtstag${MKT() ? ' · Freitags Challenges' : ''}</small></span></li></ol><button type="button" class="btn btn-sm btn-k" data-go="so-gehts">Alles erklärt ${ICON.arrow}</button></section>`; },
     loc: () => routeCard(),
   };
   const order = homeOrder({ rw: v || !stL ? 'ready' : stL === 1 ? 'near' : 'prog', promo: promos.length > 0, xmas: !!xm, pwa: !!pw });
   el.dataset.order = order.join(' ');
   el.innerHTML = order.map((k) => C[k]()).join('');
-  hmReveal(el); mainLight(); hmOnce(el); railNav(el); routeWire(el);
+  hmReveal(el); mainLight(); hmOnce(el); railNav(el); routeWire(el); zcArm(el);
 }
 /* W4 · Einmal-Momente beim ersten Sichtbarwerden: Kategorie-Icons hüpfen gestaffelt; Aktionsbanner-Glanz nur 1× je Sitzung. Nie bei „Weniger Bewegung“. */
 let hmOnceIO = null;

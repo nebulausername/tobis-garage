@@ -56,7 +56,7 @@ const WK_BADGES = { first: ['🔰', 'Frischling'], card: ['🃏', 'Stempel-Meist
 /* So bekommst du jedes Abzeichen: Text, Fortschritt [hast, brauchst], Challenge zum Öffnen, Ziel in der Erklärseite */
 const WK_BADGE_HOW = {
   first: [() => 'Sammle deinen ersten Stempel: ein Einkauf ab ' + eur(S.settings.stampMin) + ' an der Theke, Club-Karte zeigen.', (st) => [st.stamps, 1]],
-  card: [() => 'Fülle eine ganze Stempelkarte – ' + S.settings.stampsReq + ' Stempel, höchstens einer pro Tag.', (st) => [st.stamps, S.settings.stampsReq]],
+  card: [() => 'Fülle eine ganze Stempelkarte – ' + S.settings.stampsReq + ' Stempel, 1 pro ' + eur(S.settings.stampMin) + ' Einkauf.', (st) => [st.stamps, S.settings.stampsReq]],
   helm: [() => 'Besiege „Stinkendster Fisch der Welt“ (Stufe 4, ab 16). Dazu gibt’s den Fischkopf-Rahmen fürs Profilbild.', null, 'fisch'],
   flamme: [() => 'Besiege „Schärfster Chip“ – alle 3 Stufen (Stufe 3, ab 16). Dazu gibt’s den Flammen-Rahmen fürs Profilbild.', null, 'chip'],
   gold: [() => 'Besiege alle ' + WK_CH.length + ' Challenges des Probemonats.', () => [WK_CH.filter((c) => (S.wk.ch[c.id] || {}).st === 'won').length, WK_CH.length], 'fisch'],
@@ -141,7 +141,7 @@ function wkStats() {
   const cards = S.vouchers.filter((v) => v.cust === S.me).length;
   return { stamps: Math.max(mine.filter((o) => o.stamp).length, c.stamps + cards * req), cards, inv: S.wk.inv.filter((x) => x.ok).length, spend: mine.reduce((a, o) => a + (o.totals.eligible || 0), 0), liga: wkLiga().i, buys: mine.length };
 }
-const WK_REQ = { stamps: (n) => [n + (n === 1 ? ' Stempel' : ' Stempel'), 'Stempel sammelst du beim Einkauf an der Theke (ab ' + eur(S.settings.stampMin) + ', 1 pro Tag).'],
+const WK_REQ = { stamps: (n) => [n + (n === 1 ? ' Stempel' : ' Stempel'), 'Stempel sammelst du beim Einkauf an der Theke (1 pro ' + eur(S.settings.stampMin) + ', höchstens ' + S.settings.stampsReq + ' pro Einkauf).'],
   cards: (n) => [n + (n === 1 ? ' volle Stempelkarte' : ' volle Stempelkarten'), 'Eine Karte ist voll bei ' + S.settings.stampsReq + ' Stempeln.'],
   inv: (n) => [n + (n === 1 ? ' verifizierte Einladung' : ' verifizierte Einladungen'), 'Verifiziert = deine eingeladene Person hat zum ersten Mal im Laden eingekauft.'],
   spend: (n) => [eur(n) + ' Einkaufswert', 'Summe deiner Einkäufe im Laden – ohne Pfand und ohne Vapes.'],
@@ -192,7 +192,7 @@ function wkResult(id, won, recVal, who, o = {}) {
     wkAdd(WK_STUFE[ch.st][1], 'Gewonnen · ' + ch.n, 'win', ref);
     pz = o.pz === 'st' || wkBud().left < ch.w ? 'st' : 'gs';
     if (pz === 'gs') S.kk.rw.unshift({ id: kkCode(), r: 'ch3', t: Date.now(), st: 'open', title: ch.wt + ' · ' + ch.n, val: ch.w });
-    else { const c = custRef(S.me); if (c) { const b = c.stamps; c.stamps = Math.min(S.settings.stampsReq, c.stamps + 1); S.pending = (S.pending || 0) + 1; if (b < S.settings.stampsReq && c.stamps >= S.settings.stampsReq) issueVoucher(c.id, 'ch-' + ref); } }
+    else { const c = custRef(S.me); if (c) { addStamps(c, 1, 'ch-' + ref); S.pending = (S.pending || 0) + 1; } }
     S.wk.bud.push({ t: Date.now(), c: pz === 'gs' ? ch.w : WK_STV, k: 'win', pz, ref });
   } else S.wk.bud.push({ t: Date.now(), c: 0, k: 'lost', ref });
   if (filmed) wkAdd(WK_RUHM.film, 'Gefilmt · ' + ch.n, 'film', ref);

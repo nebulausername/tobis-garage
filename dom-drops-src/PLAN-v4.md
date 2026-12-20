@@ -1668,3 +1668,16 @@ Ohne Video je 2 / 3 / 5 €. **Teilnahme gratis** im Probemonat. Begründung: Bo
 - Auf Wunsch des Inhabers: Coins (Punktesystem) sind wieder standardmäßig **an**, alles wie vor §73. Einmalige Umstellung `settings.cv = 2` schaltet sie auch auf Geräten wieder ein, die §73 schon gespeichert hatten; wer sie danach bewusst ausschaltet, behält „aus“.
 - Der Einfach-Modus bleibt als Schalter in den Einstellungen; die Karte „Rechnet sich der Club?“ bleibt.
 - Besprochene, aber **nicht** gebaute Ideen (Boarding-Pass, Comeback-Kette, VIP/Diamant-Pässe, Söm-Coins 1 €=1 Coin) sind verworfen bzw. offen.
+
+## §75 2‑€‑Club + Marketing-Paket-Schalter (Dez. 2026)
+- Leitsatz: **„Bei uns gibt’s immer 2 €.“** Neue Regeln (alles unter Händler → Einstellungen → „2‑€‑Club“ änderbar):
+  - **Willkommen:** die ersten 3 Einkäufe bringen je einen 2‑€‑Gutschein fürs nächste Mal (ab 20 € Einkauf: 4 € ab 20 €).
+  - **Danach Stempel:** 1 Stempel pro volle 10 € (ohne Vapes, Alkohol, Energy-Drinks, Pfand), höchstens 5 pro Einkauf, kein Tageslimit. 5 Stempel = 2‑€‑Gutschein ab 10 €; Rest-Stempel wandern auf die neue Karte.
+  - **Comeback** nach 21 Tagen ohne Besuch (7 Tage gültig), **Geburtstag** (optional unter „Ich“ → Einstellungen, nur TT.MM.).
+  - 1 Gutschein pro Einkauf, 14 Tage gültig, Erinnerung 3 Tage vorher (nur im App-Postfach, **keine SMS**). Monatsdeckel 300 € für Aktions-Gutscheine; volle Karten werden immer ausgegeben.
+  - Gewinn je Gutschein = 10 € × 35 % − 2 € = **1,50 €** (Selbsttest prüft ≥ 1,50 €).
+- Kunde: 2‑€‑Münze mit 5 Stempel-Slots (Einflug-Animation, Münze dreht sich bei voller Karte), Willkommens-Tickets 1/3 · 2/3 · 3/3, Gutschein-Tasche mit Restzeit-Ring, Hinweis „noch X € bis zum nächsten Stempel“.
+- Theke: Betrag eingeben → Stempel, Gutschein-Anrechnung mit Mindesteinkauf- und Ablaufprüfung, „Kunde zahlt“, Willkommens-Hinweis.
+- **Marketing-Paket** (Standard: an). Aus = Challenges, Drehtage und Wand verschwinden, Navigation nur Entdecken · Sortiment · Ich. Coins bleiben als Schalter (Standard: aus).
+- Umstellung alter Geräte (`settings.c2 = 1`): Stempel auf höchstens 4 gekappt, offene Gutscheine bleiben gültig.
+- Demo-Hinweis: Daten nur auf diesem Gerät, Postfach nur in der App.

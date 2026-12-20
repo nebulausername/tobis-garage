@@ -77,7 +77,7 @@ const CScan = (() => {
       <p>Zeig diesen Club-Code beim Bezahlen – dann gibt’s ${CLUB_GETS()}:</p>
       <div class="sc-qr">${QR.svg('SD CLUB ' + m.no, 'Club-Code ' + m.no)}</div>
       <p class="sc-code" aria-label="Club-Code ${esc(m.no.split('').join(' '))}">${esc(m.no)}</p>
-      ${v ? `<p class="sc-rw">${ICON.gift}Dein ${rwG()} wartet – sag Bescheid oder zeig den Gutschein-Code.</p>` : ''}
+      ${v ? `<p class="sc-rw">${ICON.gift}Dein ${esc(vName(v))} wartet – sag Bescheid oder zeig den Gutschein-Code.</p>` : ''}
       <button class="btn btn-y" type="button" data-close>Fertig</button></div>`;
     const b = r.querySelector('button'); if (b) b.focus({ preventScroll: true });
   }

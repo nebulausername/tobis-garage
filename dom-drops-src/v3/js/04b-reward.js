@@ -103,7 +103,7 @@ const Reward = (() => {
   const A = (el, kf, o) => { if (!el) return null; const a = el.animate(kf, Object.assign({ fill: 'both', easing: 'cubic-bezier(.22,1,.36,1)' }, o)); anims.push(a); return a; };
   function voucherHTML() {
     const set = S.settings;
-    return `<div class="voucher" id="rwVoucher"><div class="vc-l"><span class="vc-k">Sömmerda Drinks Reward</span><b>${rwG()}</b><small>bei deinem nächsten Ladenbesuch</small></div><div class="vc-r" aria-hidden="true">${SPARK4}<span>6/6</span></div></div>`;
+    return `<div class="voucher" id="rwVoucher"><div class="vc-l"><span class="vc-k">Sömmerda Drinks Reward</span><b>${rwG()}</b><small>ab ${eur(set.vMin)} Einkauf · ${set.vDays} Tage gültig</small></div><div class="vc-r" aria-hidden="true">${SPARK4}<span>${set.stampsReq}/${set.stampsReq}</span></div></div>`;
   }
   function build() {
     const m = me(), req = S.settings.stampsReq;
@@ -118,7 +118,7 @@ const Reward = (() => {
           ${[0, 1, 2, 3].map((i) => `<span class="rwfx-spk s${i}" aria-hidden="true">${SPARK4}</span>`).join('')}
         </div>
         <h2 class="rwfx-h" id="rwH">${req} von ${req}!</h2>
-        <p class="rwfx-p">Dein ${rwG()} ist bereit.<small>Voll gestempelt. Jetzt wird’s süß.</small></p>
+        <p class="rwfx-p">Dein ${rwG()} ist bereit.<small>Voll gestempelt. Gilt beim nächsten Einkauf ab ${eur(S.settings.vMin)}.</small></p>
         ${voucherHTML()}
         <div class="rwfx-act"><button class="btn btn-y btn-wide" type="button" data-rw-pick>${ICON.gift}Jetzt einlösen</button><button class="btn btn-g-l btn-wide" type="button" data-rw-later>Code später eingeben</button></div>
       </div>`;
@@ -267,12 +267,12 @@ const Reward = (() => {
     t.classList.remove('incoming'); t.classList.add('land'); if (!RM()) sparks(t, 10); buzz(12);
     announce('Dein ' + rwG() + ' wartet unter deiner Stempelkarte. Jetzt einlösen oder Code zeigen.');
     setTimeout(() => t.classList.remove('land'), 1400);
-    const b = $('#reward [data-rw-open]'); if (b) b.focus({ preventScroll: true });
+    const b = $('#reward [data-zc-code]'); if (b) b.focus({ preventScroll: true });
   }
   /* Nur den Code zeigen (für die Theke) */
   async function showCode() {
     const v = openVoucher(); if (!v) { toast('Noch keine Prämie freigeschaltet.', 'info'); return; }
-    const k = await confirmDlg({ title: 'Dein Gutschein-Code', html: `<div class="rw-code rw-code-big">${QR.svg('SD RW ' + v.id, 'Gutschein-Code ' + v.id)}<span><small>An der Theke zeigen</small><b>${esc(v.id)}</b><em>${rwG()}${v.wish && prod(v.wish) ? ' · Wunsch: ' + esc(prod(v.wish).name) : ''}</em></span></div><p class="kk-note">Das Personal scannt den Code oder tippt ihn ein. Demo · auf diesem Gerät.</p>`, actions: [{ k: 'y', label: 'Snack aussuchen', cls: 'btn-y' }, { k: 'n', label: 'Fertig', cls: 'btn-k' }] });
+    const k = await confirmDlg({ title: 'Dein Gutschein-Code', html: `<div class="rw-code rw-code-big">${QR.svg('SD RW ' + v.id, 'Gutschein-Code ' + v.id)}<span><small>An der Theke zeigen</small><b>${esc(v.id)}</b><em>${vName(v)} · ab ${eur(vMinOf(v))}${v.wish && prod(v.wish) ? ' · Wunsch: ' + esc(prod(v.wish).name) : ''}</em></span></div><p class="kk-note">Das Personal scannt den Code oder tippt ihn ein. Demo · auf diesem Gerät.</p>`, actions: [{ k: 'y', label: 'Snack aussuchen', cls: 'btn-y' }, { k: 'n', label: 'Fertig', cls: 'btn-k' }] });
     if (k === 'y') openPicker();
   }
   function wire() {

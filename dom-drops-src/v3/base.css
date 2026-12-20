@@ -7,7 +7,7 @@
   /* Farben · Marke und Flächen */
   --cream: #FFF8EC; --cream-2: #FFEFD6; --cherry: #D91E3A; --cherry-d: #A8122A; --pink: #FFBDD5; --pink-2: #FFD9E6; --purple: #6236E8;
   --purple-d: #4520B8; --violet-x: #1B0B33; --yellow: #FFDC45; --mint: #BDF5D0; --mint-d: #1F8F55; --ink: #220E18; --ink-2: #3A1A2A;
-  --white: #FFFFFF; --nav-bg: #2A0F1C; --acc: #D91E3A;
+  --white: #FFFFFF; --nav-bg: #2A0F1C; --acc: #D91E3A; --gold-l: #FFE89A; --gold: #F5B82E; --gold-d: #B9780A; --gold-x: #7A4A00;
   /* Farben · Bedeutung (nutzen statt Markenfarbe direkt) */
   --muted: rgba(34, 14, 24, .66); --line: rgba(34, 14, 24, .12); --line-2: rgba(34, 14, 24, .22); --c-bg: var(--cream); --c-fg: var(--ink);
   --c-on-dark: var(--cream); --c-brand: var(--cherry); --c-accent: var(--purple); --c-hi: var(--yellow); --c-ok: var(--mint-d); --c-ok-t: #177447;

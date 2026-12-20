@@ -174,6 +174,7 @@ function wireClicks() {
     /* Club & Profil */
     if (c('[data-rw-open]')) { Reward.openPicker(); return; }
     if (c('[data-rw-code]')) { Reward.showCode(); return; }
+    if ((b = c('[data-zc-code]'))) { zcCode(b.dataset.zcCode); return; }
     if ((b = c('[data-vit]'))) { wkBadgeInfo(b.dataset.vit); return; }
     if ((b = c('[data-vit-all]'))) { S.ui.vitAll = !S.ui.vitAll; const g = $('#vitG'); if (g) g.classList.toggle('all', S.ui.vitAll); b.setAttribute('aria-expanded', String(S.ui.vitAll)); $('span', b).textContent = S.ui.vitAll ? 'Weniger zeigen' : 'Alle ' + Object.keys(WK_BADGES).length + ' Abzeichen ansehen'; if (S.ui.vitAll) { const n = $('#vitG .vit-b:nth-child(7)'); if (n) n.focus({ preventScroll: true }); } return; }
     if ((b = c('[data-hcat]'))) { F.q = ''; F.cat = b.dataset.hcat; renderCats(); gridSig = ''; renderGrid(true); Pager.go(1); return; }
@@ -227,6 +228,13 @@ function wireClicks() {
   });
   document.addEventListener('change', (e) => {
     if (e.target.id === 'fSort') { F.sort = e.target.value; renderGrid(true); }
+    if (e.target.id === 'meBday') { const v = e.target.value.trim(), m = v.match(/^(\d{1,2})\.(\d{1,2})\.?$/), c = custRef(S.me);
+      if (!c) return;
+      if (!v) { delete c.bday; save(); toast('Geburtstag entfernt.', 'check'); return; }
+      const d = m && +m[1], mo = m && +m[2];
+      if (!m || mo < 1 || mo > 12 || d < 1 || d > new Date(2024, mo, 0).getDate()) { toast('Bitte als TT.MM. eingeben, z. B. 14.03.', 'info'); return; }
+      c.bday = String(mo).padStart(2, '0') + '-' + String(d).padStart(2, '0'); e.target.value = String(d).padStart(2, '0') + '.' + String(mo).padStart(2, '0') + '.';
+      save(); clubTick(); toast('Gespeichert – an deinem Geburtstag wartet ' + eTag(S.settings.rewardMax) + '.', 'gift'); }
     if (e.target.id === 'budRange' && MX.made) { buildMix(); renderMix(); }
   });
   document.addEventListener('keydown', (e) => { if (e.target.id === 'sq') searchKey(e); });
@@ -389,7 +397,7 @@ function selfTest() {
     ok('Einkauf mit Positionen bucht Bestand ab', prod('peach-rings').stock === s0 - 2);
     ok('Einkauf ≥ Mindestwert: genau 1 Stempel', b1.stamped && S.cust.find((c) => c.id === 'c-max').stamps === st0 + 1);
     const b2 = bookBuy({ custId: 'c-max', amount: 2500 });
-    ok('Zweiter Einkauf am selben Tag: kein weiterer Stempel', !b2.stamped && S.cust.find((c) => c.id === 'c-max').stamps === st0 + 1);
+    ok('2-€-Club: zweiter Einkauf am selben Tag zählt, 25 € = 2 Stempel', b2.stamped === 2 && b2.order.stamps === 2, b2.stamped);
     ok('Erneutes Verbuchen ohne Wirkung', !complete(b1.order) && prod('peach-rings').stock === s0 - 2);
     const l0 = S.cust.find((c) => c.id === 'c-leon').stamps; const b3 = bookBuy({ custId: 'c-leon', amount: 999 });
     ok('Kein Stempel unter 10 € Warenwert', !b3.stamped && S.cust.find((c) => c.id === 'c-leon').stamps === l0);
@@ -397,18 +405,55 @@ function selfTest() {
     ok('Vape-Anteil zählt nicht zum Stempel', !b4.stamped && b4.order.totals.eligible === 500);
     let thr = false; try { bookBuy({ custId: 'c-leon', amount: 0 }); } catch (e) { thr = true; } ok('Einkauf ohne Betrag verhindert', thr);
     let thr2 = false; try { bookBuy({ custId: 'niemand', amount: 1500 }); } catch (e) { thr2 = true; } ok('Einkauf ohne Club-Mitglied verhindert', thr2);
-    const dz = custRef('c-darius'); dz.stamps = 5; S.vouchers = S.vouchers.filter((v) => v.cust !== 'c-darius');
+    const dz = custRef('c-darius'); dz.stamps = 4; S.vouchers = S.vouchers.filter((v) => v.cust !== 'c-darius');
     ok('Ohne Gutschein kein Wunsch-Snack', !wishReward('peach-rings'));
     const r0 = wkRuhm(), b5 = bookBuy({ custId: 'c-darius', lines: [{ id: 'chili-crunch', qty: 2 }, { id: 'melon-soda', qty: 2 }] });
     const vs = () => S.vouchers.filter((v) => v.cust === 'c-darius');
-    ok('5→6: genau ein Gutschein', b5.stamped && vs().length === 1 && vs()[0].status === 'available' && dz.stamps === 6, vs().length);
+    ok('4→5: genau ein 2-€-Gutschein (Stempelkarte, ab 10 €, 14 Tage), Karte startet neu', b5.stamped && vs().length === 1 && vs()[0].status === 'available' && vs()[0].kind === 'card' && vs()[0].val === 200 && vs()[0].min === 1000 && Math.round((vs()[0].exp - vs()[0].at) / DAY) === 14 && dz.stamps === b5.stamped - 1, vs().length + '/' + dz.stamps);
     ok('Punkte: Einkauf +10, volle Karte +50 (einmalig)', wkRuhm() - r0 === 60 && (wkOnBuy(b5.order), wkOnCard(vs()[0]), wkRuhm() - r0 === 60), wkRuhm() - r0);
     complete(b5.order); ok('Doppeltes Verbuchen: kein zweiter Gutschein', vs().length === 1);
     ok('Feier fällig, bis gespeichert', celebrationDue() && (celebrationDue().celebrated = true, !celebrationDue()));
     ok('Wunsch-Snack am Gutschein (keine Reservierung)', wishReward('peach-rings') && vs()[0].wish === 'peach-rings' && avail('peach-rings') === prod('peach-rings').stock);
     const pr0 = prod('peach-rings').stock, rd = redeemVoucher(vs()[0].id, 'peach-rings');
-    ok('Einlösen an der Theke: Bestand −1, Karte neu', rd.ok && prod('peach-rings').stock === pr0 - 1 && dz.stamps === 0 && vs()[0].status === 'redeemed');
+    ok('Einlösen an der Theke: Bestand −1, Stempel bleiben', rd.ok && prod('peach-rings').stock === pr0 - 1 && dz.stamps === b5.stamped - 1 && vs()[0].status === 'redeemed');
     ok('Eingelöster Gutschein nicht erneut einlösbar', !redeemVoucher(vs()[0].id, 'peach-rings').ok);
+    /* §75 2-€-Club */
+    { const st = S.settings, lz = custRef('c-leon'), o0 = new Set(S.orders); lz.stamps = 0;
+      const a = bookBuy({ custId: 'c-leon', amount: 5000 }), lv = () => S.vouchers.filter((v) => v.cust === 'c-leon' && v.kind === 'card');
+      ok('2-€-Club: 50 € = 5 Stempel = Karte auf einmal voll', a.stamped === 5 && lv().length === 1 && lz.stamps === 0 && a.card === lv()[0].id, a.stamped + '/' + lz.stamps);
+      const a2 = bookBuy({ custId: 'c-leon', amount: 9900 });
+      ok('2-€-Club: höchstens 5 Stempel pro Einkauf (99 € → 5)', a2.stamped === 5 && lv().length === 2 && lz.stamps === 0, a2.stamped);
+      const a3 = bookBuy({ custId: 'c-leon', amount: 1999 }); ok('2-€-Club: 19,99 € = 1 Stempel (pro volle 10 €)', a3.stamped === 1 && lz.stamps === 1);
+      ok('Stempel-Regel ohne Tageslimit und Vapes zählen nicht', stampsFor(3999) === 3 && bookBuy({ custId: 'c-leon', amount: 3000, ex: 2500 }).stamped === 0);
+      S.cust.push({ id: 'c-zz', name: 'Neu', no: '4711 9999', stamps: 0, rewards: 0, log: [], favs: [] }); invalidateCust();
+      const zv = () => S.vouchers.filter((v) => v.cust === 'c-zz' && v.kind === 'welc');
+      const w1 = bookBuy({ custId: 'c-zz', amount: 500 });
+      ok('Willkommen 1/3: jeder Einkauf → 2 € ab 10 € fürs nächste Mal', w1.welc && zv().length === 1 && zv()[0].val === 200 && zv()[0].min === 1000 && zv()[0].step === 1 && w1.stamped === 0, JSON.stringify(zv()[0] || {}).slice(0, 90));
+      let thM = ''; try { bookBuy({ custId: 'c-zz', amount: 900, vid: zv()[0].id }); } catch (e) { thM = e.message; }
+      ok('Gutschein: unter Mindesteinkauf (9 € < 10 €) abgelehnt', thM === 'min' && vOk(zv()[0]), thM);
+      const w2 = bookBuy({ custId: 'c-zz', amount: 2500, vid: zv()[0].id });
+      ok('Gutschein eingelöst: Kunde zahlt 23 €, Stempel auf bezahlten Betrag (2)', w2.pay === 2300 && zv()[0].status === 'redeemed' && zv()[0].order === w2.order.id && w2.stamped === 2, w2.pay + '/' + w2.stamped);
+      ok('Willkommen 2/3 ab 20 €: 4 € ab 20 €', zv().length === 2 && zv()[1].val === 400 && zv()[1].min === 2000 && zv()[1].step === 2);
+      let thE = ''; zv()[1].exp = Date.now() - 1000; try { bookBuy({ custId: 'c-zz', amount: 3000, vid: zv()[1].id }); } catch (e) { thE = e.message; }
+      ok('Abgelaufener Gutschein nicht einlösbar', thE === 'voucher' && !openVoucher('c-zz'), thE);
+      bookBuy({ custId: 'c-zz', amount: 1200 }); const w4 = bookBuy({ custId: 'c-zz', amount: 1200 });
+      ok('Willkommen nur bei den ersten 3 Besuchen', zv().length === 3 && !w4.welc && zv()[2].step === 3, zv().length);
+      const cap0 = st.cap; st.cap = promoSpent(); S.cust.push({ id: 'c-zy', name: 'Neu2', no: '4711 9998', stamps: 0, rewards: 0, log: [], favs: [] }); invalidateCust();
+      const wc = bookBuy({ custId: 'c-zy', amount: 800 }); ok('Monatsdeckel: keine Aktions-Gutscheine mehr, wenn erreicht', !wc.welc && !S.vouchers.some((v) => v.cust === 'c-zy')); st.cap = cap0;
+      const mo = S.orders.filter((o) => o.cust === S.me), mt = mo.map((o) => o.createdAt); mo.forEach((o) => { o.createdAt = Date.now() - 22 * DAY; });
+      const cb1 = clubTick(), cb2 = clubTick(), cbv = cb1.find((v) => v.kind === 'cb');
+      ok('Comeback nach 21 Tagen: 2 € für 7 Tage, nur einmal', cbv && cbv.val === 200 && vDaysLeft(cbv) === 7 && !cb2.some((v) => v.kind === 'cb'), cb1.map((v) => v.kind).join());
+      mo.forEach((o, i) => { o.createdAt = mt[i]; });
+      const bd0 = me().bday; me().bday = todayISO().slice(5); const bt = clubTick(), bt2 = clubTick();
+      ok('Geburtstag: 2-€-Gutschein, einmal pro Jahr', bt.some((v) => v.kind === 'bday') && !bt2.some((v) => v.kind === 'bday')); me().bday = bd0;
+      const wv = issueVoucher(S.me, 'test-warn', { kind: 'card', days: 2 }), wn = clubTick();
+      ok('Erinnerung 3 Tage vor Ablauf (einmal)', wn.includes(wv) && wv.warned && !clubTick().includes(wv));
+      const mg = validate(Object.assign(defaults(), { settings: { stampsReq: 6, coins: true, cv: 2, rw2: 1 }, cust: [{ id: 'c-darius', name: 'Darius', no: '1', stamps: 6, rewards: 0, log: [], favs: [] }], vouchers: [{ id: 'RW-OLD', cust: 'c-darius', status: 'available' }] }));
+      ok('Migration 2-€-Club: 5 Stempel, Coins aus, Stempel ≤ 4, alter Gutschein gültig', mg.settings.stampsReq === 5 && !mg.settings.coins && mg.settings.mkt && mg.cust[0].stamps === 4 && mg.vouchers.some((v) => v.id === 'RW-OLD' && v.kind === 'card' && v.exp === null && v.val === 200), JSON.stringify(mg.settings).slice(0, 60));
+      const mg2 = validate(Object.assign(defaults(), { settings: Object.assign({}, mg.settings, { coins: true, mkt: false }) }));
+      ok('Migration nur einmal: Inhaber-Schalter bleiben', mg2.settings.coins === true && mg2.settings.mkt === false);
+      ok('Gewinn je eingelöstem Gutschein ≥ 1,50 € (10 € × 35 % − 2 €)', st.vMin * st.margin / 100 - st.rewardMax >= 150);
+      S.cust = S.cust.filter((c) => c.id !== 'c-zz' && c.id !== 'c-zy'); S.orders = S.orders.filter((o) => o0.has(o)); invalidateCust(); }
     /* Wand der Krieger */
     ok('Ligen: Grenzen 0/300/800/1500/3000', [0, 299, 300, 799, 800, 1500, 2999, 3000].map((r) => wkLiga(r).l[0]).join() === 'rookie,rookie,kaempfer,kaempfer,krieger,held,held,legende');
     const C0 = (id) => WK_CH.find((c) => c.id === id);
@@ -615,10 +660,14 @@ function selfTest() {
       ok('Tagesabschluss: CSV-Zeilen ergeben dieselbe Summe', csv.charCodeAt(0) === 0xFEFF && i > 0 && sum(ab, (x) => cents(x[5])) === r.rev && ab.length === r.done, ab.length + ' Zeilen'); }
     /* Startseiten-Karten (H3): Reihenfolge nach Nutzen; keine Vapes in irgendeiner Karte */
     { const R = (x) => homeOrder(x).join(' '), T = ' mix kk how loc';
-      ok('Karten: neu ohne alles → Spiel um 25 €, Stöbern, Stempel, Mutprobe', R({ rw: 'prog' }) === 'play cats rw rail wk' + T);
-      ok('Karten: Prämie bereit ganz oben', R({ rw: 'ready' }) === 'rw play cats rail wk' + T);
-      ok('Karten: Aktionen und Saison vor Kategorien', R({ rw: 'prog', promo: true, xmas: true }) === 'play promo xmas cats rw rail wk' + T);
+      ok('Karten: 2-€-Karte immer oben, dann Spiel um 25 €', R({ rw: 'prog' }) === 'rw play cats rail wk' + T && R({ rw: 'ready' }) === 'rw play cats rail wk' + T);
+      ok('Karten: Aktionen und Saison vor Kategorien', R({ rw: 'prog', promo: true, xmas: true }) === 'rw play promo xmas cats rail wk' + T);
       ok('Karten: alles aktiv → volle Reihenfolge', R({ rw: 'near', promo: true, xmas: true, pwa: true }) === 'rw play promo xmas cats rail wk pwa' + T);
+      { const m0 = S.settings.mkt, c0 = S.settings.coins; S.settings.mkt = false; S.settings.coins = false;
+        ok('Marketing-Paket aus: keine Challenge-/Wand-Karten auf der Startseite', R({ rw: 'prog', promo: true }) === 'rw promo cats rail mix how loc');
+        ok('Marketing-Paket aus: Jetzt-Karte ohne Challenges', !/Challenge|Wand/.test(JSON.stringify(meNow())), meNow().t);
+        S.settings.mkt = m0; S.settings.coins = c0; }
+      { const h = zcHTML(), hh = zcHomeHTML(); ok('2-€-Münze: Stempelplätze = Stempel pro Karte, Text „bis 2 €“', (h.match(/class="zc-s[ "]/g) || []).length === S.settings.stampsReq && /bis 2/.test(h) && /data-zc-coin/.test(hh), h.length); }
       ok('Startseite: „Spiel um bis zu 25 €“ ist die erste Karte, mit Knopf zu den Freitags-Challenges', (() => { const f = $('#homeMore > .hm-play'); return !!f && /Spiel um bis zu 25/.test(f.textContent) && !!$('[data-wkplay]', f) && !/Gratis-Snack/.test($('#homeMore').textContent.replace(/„Gratis-Snack“/g, '')); })());
       const hm = $('#homeMore'), ids = hm ? [...hm.querySelectorAll('[data-open]')].map((b) => b.dataset.open) : [];
       ok('Karten: keine Vapes in Startseiten-Karten (' + ids.length + ' Produkte geprüft)', !!hm && ids.length > 0 && ids.every((id) => { const p = prod(id); return p && !p.adult && p.category !== 'vape'; })); }
@@ -664,6 +713,9 @@ function init() {
   if (!gatedBoot) renderKKNav();
   /* Statuszeile (Öffnungszeit) regelmäßig nachführen */
   setInterval(renderHeroLive, 30000);
+  /* §75 2-€-Club: Comeback, Geburtstag, Ablauf-Erinnerung – beim Start (nach dem ersten Bild) und stündlich, nur App-Postfach */
+  const tick = () => { if (clubTick().length) emit('club'); };
+  setTimeout(tick, 2500); setInterval(tick, 3600000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) renderHeroLive(); });
   wireDialogs(); wireToast(); Reward.wire(); wireBus(); wireClicks(); wireSync(); wireVis();
   Pager.init();
@@ -704,6 +756,6 @@ function init() {
   setTimeout(() => Reward.checkDue(), 1800);
   if (!Store.ok()) setTimeout(() => toast('Speicher nicht verfügbar – die Demo läuft nur in diesem Tab.', 'info'), 900);
   save();
-  window.DD = { toast, dayReport, reportCSV, ai: { forecast, backtest, parseCmd, churnScore, churnOf, anomaly, revenueCheck, matchProd }, get S() { return S; }, price, products, prod, avail, lowList, bookBuy, redeemVoucher, wk: { ruhm: wkRuhm, liga: wkLiga, stats: wkStats, board: wkBoard, request: wkRequest, result: wkResult, CH: WK_CH, SOON: WK_SOON }, go: (i, o) => Pager.go(i, o), page: () => Pager.cur(), pos: () => Pager.pos(), busy: () => Pager.busy(), selfTest, kpis: (p, c) => kpis(range(p, c)), codeInfo: (c) => Biz.codeInfo(c), reset: resetDemo, scenario: runScenario, get biz() { if (!BizX) { loadBiz().catch(() => {}); return undefined; } return Biz; }, loadBiz: () => loadBiz().then(() => true), version: VERSION, storage: () => Store.ok(), reward: Reward, quality: () => FX.tier(), rewardState, vouchers: () => S.vouchers.slice(), endDemo, lazyDirty: () => [...LZ.dirty], xmas: XMAS, kkBal: () => kkBal(), hero: { status: (d, s) => shopStatus(d, s), render: () => renderHeroLive(), more: () => { dirty(); renderHomeMore(); } } };
+  window.DD = { zc: { commit: () => { invalidateCust(); commit('orders', 'club', 'user', 'stock'); }, tick: clubTick, mkt: (on) => { S.settings.mkt = !!on; save(); applyMkt(); } }, toast, dayReport, reportCSV, ai: { forecast, backtest, parseCmd, churnScore, churnOf, anomaly, revenueCheck, matchProd }, get S() { return S; }, price, products, prod, avail, lowList, bookBuy, redeemVoucher, wk: { ruhm: wkRuhm, liga: wkLiga, stats: wkStats, board: wkBoard, request: wkRequest, result: wkResult, CH: WK_CH, SOON: WK_SOON }, go: (i, o) => Pager.go(i, o), page: () => Pager.cur(), pos: () => Pager.pos(), busy: () => Pager.busy(), selfTest, kpis: (p, c) => kpis(range(p, c)), codeInfo: (c) => Biz.codeInfo(c), reset: resetDemo, scenario: runScenario, get biz() { if (!BizX) { loadBiz().catch(() => {}); return undefined; } return Biz; }, loadBiz: () => loadBiz().then(() => true), version: VERSION, storage: () => Store.ok(), reward: Reward, quality: () => FX.tier(), rewardState, vouchers: () => S.vouchers.slice(), endDemo, lazyDirty: () => [...LZ.dirty], xmas: XMAS, kkBal: () => kkBal(), hero: { status: (d, s) => shopStatus(d, s), render: () => renderHeroLive(), more: () => { dirty(); renderHomeMore(); } } };
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
