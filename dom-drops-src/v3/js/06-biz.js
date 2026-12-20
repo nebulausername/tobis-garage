@@ -3,7 +3,7 @@
    ========================================================================== */
 const Biz = (() => {
   const V = { sel: new Set(), page: 'overview', period: '30', custom: null, cmp: true, ov: null, of: 'open', oq: '', pf: 'all', pq: '', cq: '', cf: 'all', cn: 40, drawer: null, hit: null, pushed: false, draft: null };
-  const TITLES = { overview: 'Übersicht', orders: 'Theke', products: 'Produkte & Lager', customers: 'Kundenclub', settings: 'Einstellungen', report: 'Tagesabschluss' };
+  const TITLES = { overview: 'Übersicht', orders: 'Theke', products: 'Produkte & Lager', customers: 'Kundenclub', settings: 'Einstellungen', report: 'Tagesabschluss', msgs: 'Nachrichten' };
   const body = () => $('#bizBody');
   const isOpen = () => $('#dlgBiz').open;
   let tT2 = 0;
@@ -54,7 +54,7 @@ const Biz = (() => {
     chrome(); stg++;
     /* Beim Öffnen: Übersicht in Etappen – erst das Gerüst (sofort bedienbar), dann je Abschnitt ein eigener Task */
     const staged = V.page === 'overview' && V.stage; V.stage = false;
-    const R = { overview, orders, products, customers, settings, report: BizX.report }[V.page];
+    const R = { overview, orders, products, customers, settings, report: BizX.report, msgs: BizMsg.page }[V.page];
     body().innerHTML = '<div class="bz-wrap' + (V.enter ? ' enter' : '') + '">' + (staged ? overview(true) : R()) + '</div>'; V.enter = false;
     if (V.page === 'overview') { if (staged) fillStaged(stg); else wireChart(); }
     body().onscroll = null;
@@ -680,6 +680,7 @@ const Biz = (() => {
     const s = V.draft || S.settings, d = defaultSettings();
     const f = (n, l, v, a = '') => `<label>${l}<input class="b-inp" name="${n}" value="${esc(v)}" ${a}></label>`;
     return `<div class="bz-h"><div><h2>Einstellungen</h2><p>Änderungen gelten sofort für neue Einkäufe an der Theke.</p></div></div>
+      <button type="button" class="bcard mx-go" data-bp="msgs"><span class="mx-ti">${ICON.mail}</span><span><b>Nachrichten-Zentrale</b><small>App, E-Mail und SMS an Kundschaft und Team einstellen</small></span>${ICON.arrow}</button>
       <form id="bzSet" novalidate style="display:grid;gap:14px">
         <section class="bcard"><h3>Geschäft</h3><div class="bform">${f('name', 'Name', s.name, 'maxlength="40" class="b-inp full"')}${f('address', 'Adresse', s.address, 'maxlength="80"')}<label class="full">Öffnungszeiten (Beispiel)<input class="b-inp" name="hours" value="${esc(s.hours)}" maxlength="60"></label><label class="full">Support-E-Mail (erscheint bei Kunden unter „Hilfe &amp; Support“)<input class="b-inp" type="email" name="supportMail" value="${esc(s.supportMail || '')}" maxlength="80" autocomplete="off"></label></div></section>
         <section class="bcard"><h3>Theke</h3><div class="bform"><label>Geöffnet ab (Beispiel)<input class="b-inp" type="time" name="open" value="${hm(s.open)}" step="1800"></label><label>Geöffnet bis (Beispiel)<input class="b-inp" type="time" name="close" value="${hm(s.close)}" step="1800"></label></div></section>
@@ -874,6 +875,7 @@ const Biz = (() => {
       if (!c('#bzNotif') && !c('#bzBell') && !$('#bzNotif').hidden) notifs(false);
       if (c('[data-nt-all]')) { S.notifs.forEach((x) => (x.read = true)); save(); chrome(); renderNotifs(); return; }
       if ((b = c('[data-ntf]'))) { V.nf = b.dataset.ntf; renderNotifs(); const n = $('#bzNotif [data-ntf="' + V.nf + '"]'); if (n) n.focus(); return; }
+      if (BizMsg.click(c)) return;
       if (BizX.click(c)) return;
       if (c('[data-nt-close]')) { notifs(false); $('#bzBell').focus(); return; }
       if ((b = c('[data-nt]'))) return openNotif(b.dataset.nt);
@@ -951,12 +953,14 @@ const Biz = (() => {
       if (f.id === 'bzPForm') return saveProd(f);
       if (f.id === 'bzAdd') return addProd(f);
       if (f.id === 'bzSet') return saveSettings(f);
+      if (BizMsg.submit(f)) return;
       BizX.submit(f);
     });
     D.addEventListener('input', (e) => {
       const t = e.target;
       if (t.id === 'bzOq' || t.id === 'bzPq' || t.id === 'bzCq') { V[{ bzOq: 'oq', bzPq: 'pq', bzCq: 'cq' }[t.id]] = t.value; const pos = t.selectionStart; render(); const n = $('#' + t.id); n.focus(); try { n.setSelectionRange(pos, pos); } catch (er) { /* egal */ } }
       if (t.closest('#bzPForm')) { const f = t.closest('form'), p = prod(f.dataset.id); if (p) { const fd = new FormData(f), q = pDraft(p, fd), cost = fd.get('cost') ? parseEur(fd.get('cost')) : p.cost, mg = marg(q.priceInCents, cost), el = $('#bzPMg'); $('#bzPv').innerHTML = pvHTML(q); if (el && cost >= 0) { el.className = 'full mg ' + (mg < .15 ? 'bad' : 'ok'); el.textContent = 'Marge ' + Math.round(mg * 100) + ' %' + (mg < .15 ? ' · unter 15 %' : ''); } delete f.dataset.mok; } }
+      if (BizMsg.input(t)) return;
       if (t.closest('#bzPromo')) BizX.promoPv(t.closest('form'));
       if (t.closest('#bzBuy')) buyPv(t.closest('form'));
       if (t.closest('#bzSet')) { const fd = new FormData(t.closest('form')); V.draft = Object.assign({}, S.settings, { name: fd.get('name'), address: fd.get('address'), hours: fd.get('hours') }); }
