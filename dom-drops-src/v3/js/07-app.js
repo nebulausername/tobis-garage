@@ -82,7 +82,10 @@ function wireBus() {
     if (h.classList.contains('glow')) { let g = h.querySelector(':scope > .gl-s'); if (!g) { g = document.createElement('i'); g.className = 'gl-s'; g.setAttribute('aria-hidden', 'true'); h.prepend(g); } g.appendChild(sp); } else { h.classList.add('rpl-host'); h.appendChild(sp); } setTimeout(() => sp.remove(), 560);
   }, { passive: true });
   document.addEventListener('change', (e) => { if (e.target.id === 'avFile' || e.target.id === 'avFile2') { avFromFile(e.target.files[0]); e.target.value = ''; } });
-  on('page', () => { flushSoon(); if (Pager.cur() > 0 && !S.ui.hintSeen) { S.ui.hintSeen = true; save(); Hint.compact(); } setTimeout(stampWhenVisible, 80); if (Pager.cur() === 2) setTimeout(wkBadgeCheck, 350); });
+  /* Theken-Einkauf angekommen: Kapsel, sobald nichts mehr offen ist (Seitenwechsel, Dialog zu, App wieder sichtbar, Sync) */
+  const arrSoon = () => setTimeout(arrivalCheck, 380);
+  on('club', arrSoon); document.addEventListener('close', arrSoon, true); document.addEventListener('visibilitychange', arrSoon);
+  on('page', () => { arrSoon(); flushSoon(); if (Pager.cur() > 0 && !S.ui.hintSeen) { S.ui.hintSeen = true; save(); Hint.compact(); } setTimeout(stampWhenVisible, 80); if (Pager.cur() === 2) setTimeout(wkBadgeCheck, 350); });
 }
 
 /* ---------- Altersfreigabe (Selbstauskunft) – echte Prüfung erfolgt an der Theke ---------- */
@@ -428,6 +431,7 @@ function selfTest() {
     ok('5→6: genau ein Gutschein', b5.stamped && vs().length === 1 && vs()[0].status === 'available' && dz.stamps === 6, vs().length);
     ok('Punkte: Einkauf +10, volle Karte +50 (einmalig)', wkRuhm() - r0 === 60 && (wkOnBuy(b5.order), wkOnCard(vs()[0]), wkRuhm() - r0 === 60), wkRuhm() - r0);
     complete(b5.order); ok('Doppeltes Verbuchen: kein zweiter Gutschein', vs().length === 1);
+    ok('Feier-Stufen nach Warenwert 10/20/40 €', fxTier(999) === 0 && fxTier(1000) === 1 && fxTier(1999) === 1 && fxTier(2000) === 2 && fxTier(4000) === 3 && FX_TIER[3] === 'Gold-Jackpot');
     ok('Feier fällig, bis gespeichert', celebrationDue() && (celebrationDue().celebrated = true, !celebrationDue()));
     ok('Wunsch-Snack am Gutschein (keine Reservierung)', wishReward('peach-rings') && vs()[0].wish === 'peach-rings' && avail('peach-rings') === prod('peach-rings').stock);
     const pr0 = prod('peach-rings').stock, rd = redeemVoucher(vs()[0].id, 'peach-rings');
@@ -494,7 +498,7 @@ function selfTest() {
     ok('Prognose: Backtest schlägt den 28-Tage-Schnitt (MAE ' + avg('mae').toFixed(2) + ' < ' + avg('maeFlat').toFixed(2) + ')', BT.length >= 20 && avg('mae') < avg('maeFlat'));
     ok('Prognose: Wochenabweichung im Mittel unter 35 % (' + Math.round(avg('mape') * 100) + ' %)', avg('mape') < .35);
     const f0 = forecast('melon-soda', 0), f1 = forecast('melon-soda', 1e6);
-    ok('Prognose: ohne Bestand reicht es keinen Tag, Bestellvorschlag > 0', f0.days !== null && f0.days < 1 && f0.order > 0);
+    ok('Prognose: ohne Bestand reicht es höchstens bis zum nächsten Öffnungstag, Bestellvorschlag > 0', f0.days !== null && f0.days <= 1 && f0.order > 0);   /* Sonntag: heute 0 Nachfrage → leer ab Montag = 1 */
     ok('Prognose: riesiger Bestand → keine Bestellung', f1.order === 0 && f1.days === null);
     ok('Prognose: Sonntag (geschlossen) zählt 0', f0.sf[0] === 0 && f0.next.every((v, i) => wdAgo(-i) !== 0 || v === 0));
     const D0 = Date.UTC(2026, 0, 31, 12), dd = (n) => D0 - n * DAY;

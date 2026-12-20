@@ -117,3 +117,22 @@ Sobald der Einkauf ankommt (Sync oder beim nächsten Öffnen):
 2. **Schwellen** 10/20/40 € so lassen, oder an den Durchschnittsbon anpassen?
 3. **Ton** an der Theke: an oder aus?
 4. Noch offen von vorher: **5 oder 10 Coins pro Euro?** Die App rechnet mit 5, die Vorschau auch.
+
+---
+
+## Umgesetzt in der echten App
+
+**Theke (Admin → Scanner):**
+- Kunden-QR scannen → Betrags-Panel öffnet sich (Kassen-Tastatur: Ziffern, `00`, Löschen; am Tablet auch per Tastatur, Enter = Buchen, Esc = zurück).
+- Feld „davon ausgenommen“ (z. B. Pfand/Tabak) wird abgezogen; Stufenleiste 10 / 20 / 40 € zeigt live die Stufe, Stempel-Status und Coins.
+- „Buchen“ → Feier nach Stufe: Basis · Kirsch-Kick · Lila-Welle · Gold-Jackpot (volle Karte immer Gold), Konfetti-Kanonen, Coins-Zähler, Vibration, optional Ton.
+- „Rückgängig“ direkt in der Feier (6 s), danach „Nächster Code“ zurück zum Scanner.
+
+**Kunden-Handy:**
+- Nach der Buchung erscheint oben eine Kapsel mit Stufe, Stempel und Coins, Konfetti in Stufenstärke, Coins fliegen in die Coin-Anzeige; Tippen öffnet die Stempelkarte.
+
+**Einstellungen → „Feier an der Theke“:** Schwellen (Standard 10/20/40 €) und Ton an/aus (Standard aus).
+
+**Getroffene Standards (änderbar):** Höhere Stufe = größere Feier, keine Extra-Coins · 5 Coins pro Euro · max. 1 Stempel pro Tag ab Mindestbetrag.
+
+**Barrierefreiheit/Leistung:** reduzierte Bewegung → keine Partikel/Wackeln, Feier bleibt lesbar; schwache Geräte bekommen halbe Partikelzahl.

@@ -173,7 +173,7 @@ const base = (id) => ALLP.find((p) => p.id === id);
 const SEED_STOCK = { 'melon-soda': 24, 'honey-butter-chips': 6, 'korean-strawberry-soda': 9, 'wasabi-crunch': 7, 'sour-apple-cubes': 8 };
 const SKU_C = { candy: 'CA', drinks: 'DR', snacks: 'SN', vape: 'VP' };
 function defaultSettings() {
-  return { name: 'Sömmerda Drinks', address: 'Lange Straße 64, 99610 Sömmerda', hours: 'Mo–Sa 12–20 Uhr', open: 720, close: 1200, stampMin: 1000, stampsReq: 6, rewardMax: 300, goalRev: 50000, goalPick: 28, chBudget: 25000, supportMail: 'hallo@soemmerda-drinks.example' };
+  return { name: 'Sömmerda Drinks', address: 'Lange Straße 64, 99610 Sömmerda', hours: 'Mo–Sa 12–20 Uhr', open: 720, close: 1200, stampMin: 1000, stampsReq: 6, rewardMax: 300, goalRev: 50000, goalPick: 28, chBudget: 25000, supportMail: 'hallo@soemmerda-drinks.example', fxTiers: [1000, 2000, 4000], fxSound: false };
 }
 /* Uhrzeit "17:30" für heute in Europe/Berlin (Demo-Zeitstempel) */
 let BERLIN_F = null;
@@ -245,6 +245,8 @@ function validate(s) {
   ['pct', 'threshold', 'prep'].forEach((k) => delete st[k]); delete o.cart; delete o.reward;
   st.stampMin = clamp(int(st.stampMin, 1000), 0, 100000);
   st.stampsReq = clamp(int(st.stampsReq, 6), 2, 12); st.rewardMax = clamp(int(st.rewardMax, 300), 0, 5000); st.chBudget = clamp(int(st.chBudget, 25000), 0, 500000); if (typeof st.supportMail !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(st.supportMail)) st.supportMail = 'hallo@soemmerda-drinks.example';
+  /* Feier-Stufen an der Theke (Cent, aufsteigend) und Ton */
+  { const t = Array.isArray(st.fxTiers) ? st.fxTiers.map((x) => clamp(int(x, 0), 100, 100000)) : []; st.fxTiers = t.length === 3 && t[0] < t[1] && t[1] < t[2] ? t : [1000, 2000, 4000]; st.fxSound = st.fxSound === true; }
   st.goalRev = clamp(int(st.goalRev, 50000), 1000, 1000000); st.goalPick = clamp(int(st.goalPick, 28), 1, 500);
   st.open = clamp(int(st.open, 720), 0, 1410); st.close = clamp(int(st.close, 1200), st.open + 30, 1439);
   ['prod', 'cadj', 'votes', 'ui', 'plog', 'mute', 'wb'].forEach((k) => { if (!o[k] || typeof o[k] !== 'object' || Array.isArray(o[k])) o[k] = d[k]; });
@@ -416,6 +418,9 @@ function notify(txt, sub, ic = 'receipt', k, id) { S.notifs.unshift({ id: id || 
    Vape-/Pfand-Anteil (ex) zählt nie.
    ========================================================================== */
 const order = (id) => S.orders.find((o) => o.id === id || o.code === id);
+/* Feier-Stufe eines Einkaufs nach dem Warenwert, der zählt (ohne Vape/Pfand): 0 Basis · 1 Kirsch-Kick · 2 Lila-Welle · 3 Gold-Jackpot */
+const FX_TIER = ['Basis', 'Kirsch-Kick', 'Lila-Welle', 'Gold-Jackpot'];
+const fxTier = (cents) => { const t = S.settings.fxTiers || [1000, 2000, 4000]; return cents >= t[2] ? 3 : cents >= t[1] ? 2 : cents >= t[0] ? 1 : 0; };
 const buys = () => S.orders;
 function newCode() { let c; do { S.seq += 1; c = 'EK-' + S.seq; } while (S.orders.some((o) => o.code === c)); return c; }
 const sameDay = (a, b) => berlin(new Date(a)).date === berlin(new Date(b)).date;
@@ -451,7 +456,13 @@ function complete(o) {
     }
     c.last = Date.now();
   }
-  if (o.cust === S.me) { kkOrder(o); wkOnBuy(o); }
+  if (o.cust === S.me) {
+    const coins = kkOrder(o); wkOnBuy(o);
+    /* Ankunft auf dem Kunden-Handy: Kapsel oben, Konfetti der Stufe, Coins fliegen in den Zähler */
+    const full = stamped && c && c.stamps >= S.settings.stampsReq, tier = full ? 3 : fxTier(o.totals.eligible);
+    S.ui.arr = { t: Date.now(), code: o.code, tier, full, stamp: stamped, coins, cents: o.totals.total };
+    notify((full ? 'Karte voll · Gratis-Snack bereit' : stamped ? '+1 Stempel' : 'Einkauf gebucht') + ' · ' + eur(o.totals.total), (tier ? FX_TIER[tier] + '-Einkauf · ' : '') + '+' + coins + ' Coins', full ? 'gift' : 'star', 'buy', 'buy-' + o.id);
+  }
   checkLow(o.lines.map((l) => l.id));
   return stamped;
 }

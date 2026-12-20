@@ -298,12 +298,18 @@ const Biz = (() => {
   }
   function buySubmit(f) {
     const x = buyCalc(f); if (!x.ok) { buyPv(f); const i = f.elements.amt; if (i) i.focus(); return null; }
+    return buyDo(x);
+  }
+  /* Einkauf buchen – aus dem Formular und aus dem Betrag-Fenster im Scanner (x = { cid, amt, ex, inv }) */
+  function buyDo(x) {
+    if (!cust(x.cid) || !(x.amt > 0) || !(x.ex >= 0) || x.ex > x.amt) return null;
     const snap = JSON.stringify(S), c = cust(x.cid); let r;
     try { r = bookBuy({ custId: x.cid, amount: x.amt, ex: x.ex, who: 'Theke' }); } catch (e) { bzToast('Buchung nicht möglich.', 'alert'); return null; }
     if (x.inv && x.cid !== S.me) wkInvite(c.name);
     V.tk = x.cid; invalidateCust(); commit('orders', 'stock', 'club', 'user'); if (V.page === 'orders') render();
-    bzToast(r.order.code + ' · ' + eur(r.order.totals.total) + (r.stamped ? ' · Stempel vergeben' : ''), 'check', undoAct(snap, 'Buchung'));
-    Scan.handed(r.order, r);
+    /* Die Feier hat ihren eigenen Rückgängig-Knopf (nur für die Theke); ohne Feier die Meldung unten */
+    const u = undoAct(snap, 'Buchung');
+    if (!Scan.handed(r.order, r, u.fn)) bzToast(r.order.code + ' · ' + eur(r.order.totals.total) + (r.stamped ? ' · Stempel vergeben' : ''), 'check', u);
     return r;
   }
   function buyDrawer(o) {
@@ -643,13 +649,14 @@ const Biz = (() => {
         <section class="bcard"><h3>Theke</h3><div class="bform"><label>Geöffnet ab (Beispiel)<input class="b-inp" type="time" name="open" value="${hm(s.open)}" step="1800"></label><label>Geöffnet bis (Beispiel)<input class="b-inp" type="time" name="close" value="${hm(s.close)}" step="1800"></label></div></section>
         <section class="bcard"><h3>Tagesziele</h3><div class="bform">${f('goalRev', 'Umsatzziel pro Tag (€)', eurIn(s.goalRev), 'inputmode="decimal"')}${f('goalPick', 'Einkäufe pro Tag', s.goalPick, 'inputmode="numeric"')}</div></section>
         <section class="bcard"><h3>Club</h3><div class="bform">${f('stampMin', 'Stempel ab Warenwert (€)', eurIn(s.stampMin), 'inputmode="decimal"')}${f('stampsReq', 'Stempel bis Prämie', s.stampsReq, 'inputmode="numeric"')}${f('rewardMax', 'Prämie bis Warenwert (€)', eurIn(s.rewardMax), 'inputmode="decimal"')}${f('chBudget', 'Challenge-Topf pro Monat (€)', eurIn(s.chBudget), 'inputmode="decimal"')}</div></section>
+        <section class="bcard"><h3>Feier an der Theke <small>Größere Feier ab diesem Warenwert</small></h3><div class="bform">${f('fx1', 'Kirsch-Kick ab (€)', eurIn(s.fxTiers[0]), 'inputmode="decimal"')}${f('fx2', 'Lila-Welle ab (€)', eurIn(s.fxTiers[1]), 'inputmode="decimal"')}${f('fx3', 'Gold-Jackpot ab (€)', eurIn(s.fxTiers[2]), 'inputmode="decimal"')}<label class="full bchk"><input type="checkbox" name="fxSound"${s.fxSound ? ' checked' : ''}><span>Ton bei der Feier (kurzer Klang je Stufe)</span></label></div></section>
         <p id="bzSErr" role="alert" style="color:var(--b-acc2);font-weight:700;font-size:.88rem"></p>
         <div class="oc-a"><button class="bbtn pri" type="submit">${ICON.save}Speichern</button><button class="bbtn" type="button" data-sdiscard>Verwerfen</button><button class="bbtn warn" type="button" data-reset>Demo zurücksetzen</button></div>
       </form>`;
   }
   function saveSettings(f) {
     const fd = new FormData(f), err = $('#bzSErr'), t = (v) => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(v)); return m ? +m[1] * 60 + +m[2] : NaN; };
-    const n = { name: String(fd.get('name')).trim(), address: String(fd.get('address')).trim(), hours: String(fd.get('hours')).trim(), supportMail: String(fd.get('supportMail') || '').trim(), open: t(fd.get('open')), close: t(fd.get('close')), stampMin: parseEur(fd.get('stampMin')), stampsReq: int(fd.get('stampsReq'), -1), rewardMax: parseEur(fd.get('rewardMax')), goalRev: parseEur(fd.get('goalRev')), goalPick: int(fd.get('goalPick'), -1), chBudget: parseEur(fd.get('chBudget')) };
+    const n = { name: String(fd.get('name')).trim(), address: String(fd.get('address')).trim(), hours: String(fd.get('hours')).trim(), supportMail: String(fd.get('supportMail') || '').trim(), open: t(fd.get('open')), close: t(fd.get('close')), stampMin: parseEur(fd.get('stampMin')), stampsReq: int(fd.get('stampsReq'), -1), rewardMax: parseEur(fd.get('rewardMax')), goalRev: parseEur(fd.get('goalRev')), goalPick: int(fd.get('goalPick'), -1), chBudget: parseEur(fd.get('chBudget')), fxTiers: [parseEur(fd.get('fx1')), parseEur(fd.get('fx2')), parseEur(fd.get('fx3'))], fxSound: !!fd.get('fxSound') };
     if (n.name.length < 2 || n.address.length < 5) return (err.textContent = 'Name und Adresse ausfüllen.');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(n.supportMail)) return (err.textContent = 'Support-E-Mail prüfen (z. B. hallo@laden.de).');
     if (!(n.open >= 0) || !(n.close > n.open)) return (err.textContent = 'Öffnungszeit „bis“ muss nach „ab“ liegen.');
@@ -657,8 +664,9 @@ const Biz = (() => {
     if (n.stampsReq < 2 || n.stampsReq > 12) return (err.textContent = 'Stempel bis Prämie: 2–12.');
     if (!(n.rewardMax >= 0)) return (err.textContent = 'Prämienwert als Betrag angeben.');
     if (!(n.chBudget >= 0 && n.chBudget <= 500000)) return (err.textContent = 'Challenge-Topf: 0–5.000 €.');
+    if (!n.fxTiers.every((x) => x >= 100 && x <= 100000) || !(n.fxTiers[0] < n.fxTiers[1] && n.fxTiers[1] < n.fxTiers[2])) return (err.textContent = 'Feier-Stufen: aufsteigend, je 1–1.000 €.');
     if (!(n.goalRev >= 1000 && n.goalRev <= 1000000) || n.goalPick < 1 || n.goalPick > 500) return (err.textContent = 'Tagesziele: Umsatz 10–10.000 €, Einkäufe 1–500.');
-    const ch = Object.keys(n).filter((k) => n[k] !== S.settings[k]);
+    const ch = Object.keys(n).filter((k) => JSON.stringify(n[k]) !== JSON.stringify(S.settings[k]));
     S.settings = Object.assign({}, S.settings, n); V.draft = null;
     S.cust.forEach((c) => { c.stamps = Math.min(c.stamps, n.stampsReq); });
     addLog('Einstellungen geändert: ' + (ch.join(', ') || 'keine Änderung'));
@@ -914,6 +922,6 @@ const Biz = (() => {
     let wasWide = wide();
     addEventListener('resize', () => { if (!isOpen()) return; if (wide() !== wasWide) { wasWide = wide(); render(); } }, { passive: true });
   }
-  return { open, close, render, wire, go, isOpen, drawer, closeDrawer, drawerOpen, toast: bzToast, codeInfo, book: buySubmit, wall: () => BizX.thk(true), V, U: { marg, eurIn, parseEur, undoAct, pct } };
+  return { open, close, render, wire, go, isOpen, drawer, closeDrawer, drawerOpen, toast: bzToast, codeInfo, book: buySubmit, buy: buyDo, wall: () => BizX.thk(true), V, U: { marg, eurIn, parseEur, undoAct, pct } };
 })();
 const products$ = () => products();

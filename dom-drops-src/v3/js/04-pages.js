@@ -485,7 +485,46 @@ function stampWhenVisible() {
   for (let i = from; i < top; i++, k++) { const s = slots[i]; if (!s) continue; s.classList.remove('on'); setTimeout(() => { s.classList.add('on', 'press'); sparks(s, 6); }, 260 + k * 380); }
   const tEnd = 300 + k * 380; swLock = Date.now() + tEnd + 400;
   if (due) { setTimeout(() => { if (Pager.cur() === 4 && !anyOpen()) Reward.play(); }, tEnd + 140); return; }
-  if (k) setTimeout(() => { announce('Neuer Stempel! ' + m.stamps + ' von ' + req + '.'); toast('Stempel erhalten · ' + m.stamps + ' von ' + req, 'star'); }, tEnd);
+  if (k) setTimeout(() => { if ($('.arr')) return; announce('Neuer Stempel! ' + m.stamps + ' von ' + req + '.'); toast('Stempel erhalten · ' + m.stamps + ' von ' + req, 'star'); }, tEnd);
+}
+/* Ankunft eines Theken-Einkaufs auf dem Handy (S.ui.arr aus complete()): Kapsel oben, Konfetti der Stufe,
+   Coins fliegen in den Kronkorken-Knopf. Läuft auf jeder Seite, sobald kein Dialog offen ist. Tippen öffnet den Club. */
+let arrBusy = false;
+function arrivalCheck() {
+  const a = S.ui && S.ui.arr; if (!a || arrBusy) return;
+  if (!(Date.now() - a.t < 864e5)) { S.ui.arr = null; save(); return; }
+  if (anyOpen() || Pager.busy() || document.visibilityState !== 'visible' || Reward.running() || Reward.isOpen()) return;
+  arrBusy = true; S.ui.arr = null; if (S.kk) S.kk.pop = 0; save();
+  const t = clamp(int(a.tier, 0), 0, 3), ic = a.full ? ICON.gift : t === 3 ? ICON.crown : a.stamp ? ICON.star : ICON.check;
+  const head = a.full ? 'Karte voll! Gratis-Snack' : (a.stamp ? '+1 Stempel · ' : 'Einkauf gebucht · ') + eur(a.cents), sub = (t ? FX_TIER[t] + ' · ' : '') + '+' + a.coins + ' Coins';
+  const el = document.createElement('button'); el.type = 'button'; el.className = 'arr t' + t;
+  el.innerHTML = `<span class="arr-ic" aria-hidden="true">${ic}</span><span class="arr-tx"><b>${esc(head)}</b><small>${esc(sub)}</small></span>${ICON.chevR}`;
+  el.setAttribute('aria-label', head + ', ' + sub + '. Club öffnen');
+  const cv = document.createElement('canvas'); cv.className = 'arr-fx'; cv.setAttribute('aria-hidden', 'true');
+  document.body.append(cv, el); announce(head + '. ' + sub + '.');
+  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('on')));
+  let gone = false;
+  const done = () => { if (gone) return; gone = true; el.classList.remove('on'); setTimeout(() => { el.remove(); cv.remove(); arrBusy = false; }, RM() ? 0 : 450); };
+  el.addEventListener('click', () => { done(); if (Pager.cur() !== 4) Pager.go(4); });
+  setTimeout(() => {
+    if (gone) return; buzz([[12], [10, 40, 26], [10, 40, 26, 60, 30], [14, 30, 14, 30, 60, 90, 120]][t]);
+    const r = el.getBoundingClientRect(); fxBurst(cv, t, { x: (r.left + r.width / 2) / innerWidth, y: (r.top + r.height) / innerHeight }, .6);
+    arrCoins(r, t, a.coins);
+  }, RM() ? 0 : 650);
+  setTimeout(done, RM() ? 4000 : 4800);
+}
+function arrCoins(from, t, coins) {
+  const b = $('#kkBtn'), bump = () => { if (!b || RM()) return; b.classList.remove('kk-pop'); void b.offsetWidth; b.classList.add('kk-pop'); };
+  const to = b && b.getClientRects().length ? b.getBoundingClientRect() : null;
+  const fin = () => { bump(); if (b && coins > 0 && !RM()) { const f = document.createElement('span'); f.className = 'kk-fly'; f.innerHTML = capSVG('mini-cap') + '+' + coins; b.appendChild(f); setTimeout(() => f.remove(), 1300); } };
+  if (RM() || !to || !coins) { fin(); return; }
+  const n = [5, 7, 9, 12][t], x0 = from.left + from.width / 2, y0 = from.top + from.height / 2, dx = to.left + to.width / 2 - x0, dy = to.top + to.height / 2 - y0; let left = n;
+  for (let i = 0; i < n; i++) {
+    const f = document.createElement('span'); f.className = 'arr-coin'; f.innerHTML = capSVG(''); f.style.left = x0 + 'px'; f.style.top = y0 + 'px'; document.body.appendChild(f);
+    const sx = (Math.random() - .5) * 160, sy = 30 + Math.random() * 90;
+    f.animate([{ transform: 'translate(0,0) scale(.3)', opacity: 0 }, { transform: `translate(${sx}px,${sy}px) scale(1.15) rotate(${(Math.random() - .5) * 180}deg)`, opacity: 1, offset: .35 }, { transform: `translate(${dx}px,${dy}px) scale(.55) rotate(360deg)`, opacity: 1 }],
+      { duration: 900 + Math.random() * 220, delay: i * 55, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'both' }).onfinish = () => { f.remove(); bump(); if (!--left) fin(); };
+  }
 }
 function tiltCard() {
   const c = $('#mcard');

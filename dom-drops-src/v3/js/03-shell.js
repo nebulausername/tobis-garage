@@ -321,6 +321,7 @@ const Pager = (() => {
   }
   function indicatorX(c) {
     if (!centers.length) return 0;
+    c = clamp(+c || 0, 0, centers.length - 1);   /* Feder-Überschwingen beim Sprung über mehrere Seiten: sonst centers[undefined] → NaN */
     const i0 = Math.floor(c), i1 = Math.min(N() - 1, i0 + 1), t = c - i0;
     return (centers[i0] + ((centers[i1] ?? centers[i0]) - centers[i0]) * t) - indW / 2;
   }

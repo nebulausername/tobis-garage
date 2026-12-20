@@ -260,6 +260,40 @@ function confetti(cv) {
     if (k < 3400) requestAnimationFrame(f); else ctx.clearRect(0, 0, W, H);
   })(t0);
 }
+/* Konfetti nach Feier-Stufe (0 Basis · 1 Kirsch-Kick · 2 Lila-Welle · 3 Gold-Jackpot) für Theke und Kunden-Handy.
+   Ein Canvas, ein rAF, endet von selbst. at = Startpunkt als Anteil der Fläche, k = Teilchen-Faktor (Handy kleiner) */
+const FX_PAL = [['#D91E3A', '#FFBDD5', '#FFF8EC', '#FF5C7A'], ['#D91E3A', '#FFBDD5', '#FFDC45', '#FFF8EC', '#6236E8', '#FF5C7A'], ['#6236E8', '#9C7BFF', '#FFDC45', '#FFF8EC', '#FFBDD5', '#BDF5D0'], ['#FFE58A', '#F5A623', '#FFF6C9', '#B97A12', '#FFFFFF', '#FFDC45']];
+function fxBurst(cv, tier, at, k = 1) {
+  if (RM() || !cv || !cv.getContext) return;
+  const ctx = cv.getContext('2d'), dpr = Math.min(2, devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
+  cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const low = (navigator.hardwareConcurrency || 8) <= 4 ? .5 : 1, N = Math.round([28, 90, 160, 260][tier] * k * low), col = FX_PAL[tier], P = [];
+  const cx = (at ? at.x : .5) * W, cy = (at ? at.y : .42) * H, sp = Math.max(.6, Math.min(1.4, Math.max(W, H) / 700));
+  const mk = (x, y, ang, v, sh) => P.push({ x, y, vx: Math.cos(ang) * v * sp, vy: Math.sin(ang) * v * sp, r: Math.random() * 6.28, vr: (Math.random() - .5) * .35, w: 5 + Math.random() * 7, h: 3 + Math.random() * 5, c: col[(Math.random() * col.length) | 0], s: sh[(Math.random() * sh.length) | 0], o: 1, t: Math.random() * 6.28 });
+  const T = [];
+  if (tier === 0) for (let i = 0; i < N; i++) mk(cx, cy, (i / N) * 6.28, 3 + Math.random() * 3.5, ['dot', 'star']);
+  if (tier >= 1) { const n = tier === 1 ? N : Math.round(N * .4); for (let i = 0; i < n; i++) mk(cx, cy, -Math.PI / 2 + (Math.random() - .5) * 2.3, 7 + Math.random() * 11, ['rect', 'rect', 'ribbon', 'dot']); }
+  if (tier >= 2) T.push(setTimeout(() => { const n = Math.round(N * .35); for (let i = 0; i < n; i++) { const L = i % 2 === 0; mk(L ? 0 : W, H * .85, -Math.PI / 2 + (L ? .55 : -.55) + (Math.random() - .5) * .5, 12 + Math.random() * 9, ['rect', 'star', 'ribbon']); } }, 180));
+  if (tier === 3) T.push(setTimeout(() => { const n = Math.round(N * .3); for (let i = 0; i < n; i++) mk(Math.random() * W, -20 - Math.random() * H * .4, Math.PI / 2, 1 + Math.random() * 2, ['coin', 'coin', 'star', 'rect']); }, 520));
+  const t0 = performance.now(), fade = 1600 + tier * 300;
+  (function f(now) {
+    if (!cv.isConnected) { T.forEach(clearTimeout); return; }
+    const e = now - t0; ctx.clearRect(0, 0, W, H); let any = false;
+    for (const p of P) {
+      p.vy += .26 * sp; p.vx *= .985; p.vy *= .985; p.x += p.vx; p.y += p.vy; p.r += p.vr; p.t += .12;
+      if (e > fade) p.o = Math.max(0, p.o - .02);
+      if (p.o <= 0 || p.y > H + 40) continue; any = true;
+      ctx.save(); ctx.globalAlpha = p.o; ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c;
+      if (p.s === 'rect') { ctx.scale(1, Math.cos(p.t) || .01); ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); }
+      else if (p.s === 'dot') { ctx.beginPath(); ctx.arc(0, 0, p.h * .6, 0, 6.28); ctx.fill(); }
+      else if (p.s === 'ribbon') { ctx.strokeStyle = p.c; ctx.lineWidth = 2.4; ctx.beginPath(); for (let j = 0; j < 5; j++) ctx.lineTo(j * 4 - 8, Math.sin(p.t + j) * 4); ctx.stroke(); }
+      else if (p.s === 'star') { ctx.beginPath(); for (let j = 0; j < 10; j++) { const rr = j % 2 ? p.w * .38 : p.w * .9, a = j * Math.PI / 5; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); ctx.fill(); }
+      else { ctx.scale(Math.cos(p.t) || .01, 1); ctx.beginPath(); ctx.arc(0, 0, 7, 0, 6.28); ctx.fillStyle = '#B97A12'; ctx.fill(); ctx.beginPath(); ctx.arc(0, 0, 5.6, 0, 6.28); ctx.fillStyle = '#FFD25A'; ctx.fill(); }
+      ctx.restore();
+    }
+    if (any || e < 1200) requestAnimationFrame(f); else ctx.clearRect(0, 0, W, H);
+  })(t0);
+}
 let celeT = 0, celeDone = null;
 function celebrate(kind, fromEl, next, nm) {
   const c = $('#cele'), host = [$('#dlgAuth')].find((d) => d.open) || document.body;
