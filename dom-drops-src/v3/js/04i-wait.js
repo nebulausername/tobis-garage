@@ -1,8 +1,6 @@
 /* §77b Challenges-Warteliste: Solange der Laden die Challenges nicht gestartet hat (settings.chWait),
-   sieht man alles, kann sich aber nur auf die Warteliste setzen. Ab settings.chGoal Leuten wird gestartet.
-   Ehrlich: Die Zahl ist im Vorführmodus eine Beispielzahl, sonst der Stand, den der Laden im Cockpit einträgt.
-   Der eigene Eintrag liegt auf diesem Gerät (S.wk.wl) – es wird nichts an einen Server gesendet. */
-const WL_DEMO = 18;
+   sieht man alles, kann sich aber nur auf die Warteliste setzen. Keine Personenzahl in der App – der Laden startet,
+   sobald genug dabei sind. Der eigene Eintrag liegt auf diesem Gerät (S.wk.wl) – es wird nichts an einen Server gesendet. */
 const WL_ROCKET = `<svg class="wl-rk" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
   <g class="wl-fl"><path class="wl-f1" d="M26 47c0 7 6 13 6 13s6-6 6-13z"/><path class="wl-f2" d="M29 47c0 4 3 8 3 8s3-4 3-8z"/></g>
   <path class="wl-fin" d="M23 34l-8 9 1 6 9-6zM41 34l8 9-1 6-9-6z"/>
@@ -12,20 +10,17 @@ const WL_ROCKET = `<svg class="wl-rk" viewBox="0 0 64 64" aria-hidden="true" foc
   <path class="wl-band" d="M21 40h22"/></svg>`;
 const chWait = () => S.settings.chWait !== false;
 const wlMe = () => (S.wk && S.wk.wl && typeof S.wk.wl === 'object' ? S.wk.wl : null);
-function wlN() { return (DEMO_MODE ? WL_DEMO : S.settings.chWaitN | 0) + (wlMe() ? 1 : 0); }
 function wlFavs() { const m = wlMe(); return m && Array.isArray(m.fav) ? m.fav.filter(dtF) : []; }
 function wlHeroHTML(maxW) {
-  const g = S.settings.chGoal, n = wlN(), left = Math.max(0, g - n), f = Math.min(1, n / g), m = wlMe(), fav = wlFavs();
+  const m = wlMe(), fav = wlFavs();
   const facts = `<ul class="chx-facts"><li><span aria-hidden="true">📅</span><b>Freitag</b><small>17–19 Uhr</small></li><li><span aria-hidden="true">🎟️</span><b>Gratis</b><small>im Probemonat</small></li><li><span aria-hidden="true">🏆</span><b>bis ${dtE(maxW)}</b><small>Gutschein</small></li></ul>`;
-  const meter = `<div class="chx-meter" role="progressbar" aria-label="Warteliste bis zum Start" aria-valuemin="0" aria-valuemax="${g}" aria-valuenow="${Math.min(n, g)}" aria-valuetext="${n} von ${g} dabei"><i style="--f:${f.toFixed(3)}"></i><span class="chx-flag" aria-hidden="true">🏁</span></div>
-    <p class="chx-cnt"><span><b>${n}</b> von ${g} dabei</span><span>${left ? `noch <b>${left}</b> bis zum Start` : '<b>Ziel erreicht!</b> Start wird geplant'}</span></p>`;
   const act = m
     ? `<div class="chx-in"><span class="chx-ok" aria-hidden="true">${ICON.check}</span><span><b>Du bist auf der Warteliste</b><small>${fav.length ? 'Favoriten: ' + fav.map((id) => dtF(id).e).join(' ') + ' · ' : ''}Wir sagen dir Bescheid, sobald es losgeht.</small></span></div>
       <div class="chx-wla">${S.settings.ref ? `<button type="button" class="btn btn-y" data-rf-share>${ICON.users}Freunde holen = schneller Start</button>` : ''}<button type="button" class="btn btn-g" data-wl-edit>${ICON.edit || ICON.sparkle}Favoriten ändern</button></div>`
     : `<button type="button" class="btn chx-join" data-wl-join><span class="chx-jr">${WL_ROCKET}</span><b>Auf die Warteliste</b><svg class="chx-ja" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>`;
   return `<section class="wk-dt chx-hero chx-wl${m ? ' in' : ''}" aria-labelledby="wkDtH">
-    <div class="chx-wlh"><span class="chx-pill"><i aria-hidden="true"></i>Startet bald</span><h3 id="wkDtH">${m ? 'Du bist dabei!' : 'Sei beim Start dabei'}</h3><p>Ab <b>${g} Leuten</b> geht’s los.</p></div>
-    ${meter}${act}${facts}</section>`;
+    <div class="chx-wlh"><span class="chx-pill"><i aria-hidden="true"></i>Startet bald</span><h3 id="wkDtH">${m ? 'Du bist dabei!' : 'Sei beim Start dabei'}</h3><p>Sobald genug dabei sind, geht’s los.</p></div>
+    ${act}${facts}</section>`;
 }
 function wlPickHTML(sel) {
   return `<div class="wk-sheet chx-wlpick" data-sel="${sel.join(',')}"><p>Worauf hast du am meisten Bock? <small>(optional, mehrere gehen)</small></p>
@@ -57,11 +52,11 @@ async function wlJoin(pre) {
 }
 async function wlCelebrate() {
   const m = wlMe(); if (!m) return;
-  const g = S.settings.chGoal, n = wlN(), left = Math.max(0, g - n), hero = $('#chBody .chx-meter');
+  const hero = $('#chBody .chx-join, #chBody .chx-in');
   if (hero && !RM()) sparks(hero, 14); buzz([10, 40, 20]);
   const acts = S.settings.ref ? [{ k: 'f', label: 'Freunde holen', cls: 'btn-p' }, { k: 'n', label: 'Super!', cls: 'btn-g' }] : [{ k: 'n', label: 'Super!', cls: 'btn-p' }];
   const k = await confirmDlg({ title: 'Du bist dabei!', html: `<div class="wk-sheet chx-cel"><div class="chx-launch" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i>${WL_ROCKET}</div>
-    <p class="chx-cl">${left ? `Noch <b>${left} Leute</b>, dann starten wir.` : '<b>Ziel erreicht!</b> Der Laden plant den Start.'}</p>
+    <p class="chx-cl">Wir sagen dir Bescheid, sobald es losgeht.</p>
     ${S.settings.ref ? `<p class="chx-tip">${ICON.users}<span><b>Schneller starten?</b> Hol Freunde dazu – mit deinem Code bekommt ihr beide ${eur(S.settings.rewardMax)}.</span></p>` : ''}</div>`, actions: acts });
   if (k === 'f') refShare();
 }
@@ -73,7 +68,7 @@ function wlClick(e) {
   if ((b = c('#chBody [data-dtb], #chBody [data-chopen]'))) { wlJoin(b.dataset.dtb || ''); return true; }
   if ((b = c('[data-dti]'))) {
     const F = dtF(b.dataset.dti); if (!F) return true; const m = wlMe(), isFav = m && wlFavs().includes(F.id);
-    confirmDlg({ title: F.e + ' ' + F.n, html: `<p class="chx-soon">${WL_ROCKET}<span><b>Startet bald</b> · ab ${S.settings.chGoal} Leuten auf der Warteliste</span></p>` + dtSheet(F), actions: [{ k: 'y', label: m ? (isFav ? 'Ist schon Favorit ✓' : 'Als Favorit merken') : 'Auf die Warteliste', cls: 'btn-p' }, { k: 'n', label: 'Schließen', cls: 'btn-g' }] })
+    confirmDlg({ title: F.e + ' ' + F.n, html: `<p class="chx-soon">${WL_ROCKET}<span><b>Startet bald</b> · trag dich auf die Warteliste ein</span></p>` + dtSheet(F), actions: [{ k: 'y', label: m ? (isFav ? 'Ist schon Favorit ✓' : 'Als Favorit merken') : 'Auf die Warteliste', cls: 'btn-p' }, { k: 'n', label: 'Schließen', cls: 'btn-g' }] })
       .then((k) => { if (k !== 'y') return; if (!m) wlJoin(F.id); else if (!isFav) { m.fav = wlFavs().concat(F.id); save(); renderChallenges(); toast(F.e + ' als Favorit gemerkt.', 'check'); } });
     return true;
   }

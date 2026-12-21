@@ -22,7 +22,7 @@ let heroSig = '';
 function renderHeroLive() {
   const el = $('#homeStat'); if (!el) return;
   const s = shopStatus(), u = user(), m = me(), req = S.settings.stampsReq, left = Math.max(0, req - m.stamps);
-  const ov = openVoucher(), sub = u ? 'Hey ' + first(u.name) + ' – ' + (ov ? 'dein ' + vName(ov) + ' wartet auf dich.' : `noch ${left} Stempel bis zum ${rwG()}.`) : MKT() ? 'Drinks & Snacks aus aller Welt – bei uns gibt’s immer 2 €. Und freitags Challenges um bis zu 25 €.' : 'Drinks & Snacks aus aller Welt – bei uns gibt’s immer 2 €.';
+  const ov = openVoucher(), sub = u ? 'Hey ' + first(u.name) + ' – ' + (ov ? 'dein ' + vName(ov) + ' wartet auf dich.' : `noch ${left} Stempel bis zum ${rwG()}.`) : MKT() ? 'Drinks & Snacks aus aller Welt – bei uns gibt’s immer 2 €. Und freitags Challenges um bis zu 25 €.' : 'Drinks & Snacks aus aller Welt – bei uns gibt’s immer 2 €.';
   const tod = heroTod(), stp = stampPill();
   const sig = [s.st, s.txt, sub, tod, stp].join('|'); if (sig === heroSig) return; heroSig = sig;
   $('#scene').dataset.tod = tod; const sb = $('#homeStp'); sb.innerHTML = stp; sb.hidden = !stp; mainLight();
@@ -381,7 +381,7 @@ function renderMixCtl() {
   $('#mxMood').innerHTML = MOODS.map((m) => `<button class="mood" type="button" data-mood="${m.id}" aria-pressed="${MX.mood === m.id}" style="--fc:${m.c}"><i><svg viewBox="-16 -16 32 32" aria-hidden="true">${ART.motif(m.m, 0, 0, 1)}</svg></i><span><b>${m.label}</b><small>${eur(m.budget).replace(',00', '')}</small></span></button>`).join('');
   $('#mxFlavor').innerHTML = FLV.map((f) => `<button class="fl" type="button" data-fl="${f.id}" aria-pressed="${MX.fl.includes(f.id)}" style="--fc:${f.c}"><i><svg viewBox="-16 -16 32 32" aria-hidden="true">${ART.motif(f.m, 0, 0, 1)}</svg></i><span>${f.label}</span></button>`).join('');
   $('#mxFlN').textContent = MX.fl.includes('surprise') ? 'Alles erlaubt' : MX.fl.length ? MX.fl.length + ' gewählt' : 'Mehrfachauswahl';
-  $('#budQ').innerHTML = [1000, 1500, 2000, 2500, 3000].map((v) => `<button type="button" data-bq="${v}" aria-pressed="${MX.budget === v}">${v / 100} €</button>`).join('');
+  $('#budQ').innerHTML = [1000, 1500, 2000, 2500, 3000].map((v) => `<button type="button" data-bq="${v}" aria-pressed="${MX.budget === v}">${v / 100} €</button>`).join('');
   const r = $('#budRange'); r.value = MX.budget; r.style.setProperty('--v', ((MX.budget - 500) / 2500 * 100).toFixed(1) + '%');
   tween($('#budVal'), MX.budget, eur);
   const n = mixEstimate(); $('#budEst').innerHTML = n ? `≈ <b>${n}</b> Teile drin` : 'Wähl einen Geschmack';
@@ -564,7 +564,7 @@ function meToday() {
     + (COINS() ? `<button type="button" class="mt-t" data-me-to="meWallet"><i aria-hidden="true">${ICON.gift}</i><b>${tg ? 'noch ' + (tg.p - bal) : 'Alles frei'}</b><small>${tg ? (tg === g ? 'Ziel: ' : '') + esc(tg.t) : 'Prämien einlösbar'}</small><span class="mt-bar" aria-hidden="true"><i style="width:${pc}%"></i></span></button>`
       : (() => { const rq = S.settings.stampsReq, have = Math.min(rq, me().stamps), sl = rq - have; return `<button type="button" class="mt-t" data-me-to="meWallet"><i aria-hidden="true">${ICON.gift}</i><b>${sl ? 'noch ' + sl + ' Stempel' : 'Gutschein da'}</b><small>bis ${eTag(S.settings.rewardMax)}</small><span class="mt-bar" aria-hidden="true"><i style="width:${Math.round(have / rq * 100)}%"></i></span></button>`; })())
     + (dn ? `<button type="button" class="mt-t on" data-go="challenges"><i aria-hidden="true">${ICON.cal}</i><b>Fr ${dtDay(dn.b.d)}</b><small>${dn.b.fa ? dn.F.e + ' ' + esc(dn.F.n) : dn.b.p.map((f) => dtF(f).e).join('')} · ${dn.b.st === 'zugesagt' ? 'zugesagt' : dn.b.st === 'neu_waehlen' ? 'neu wählen' : 'angefragt'}</small></button></div>`
-      : MKT() ? `<button type="button" class="mt-t" data-wkplay><i aria-hidden="true">${ICON.cal}</i><b>bis ${Math.max(...WK_DT.map((F) => F.wv[2])) / 100} €</b><small>Freitag 17–19</small></button></div>`
+      : MKT() ? `<button type="button" class="mt-t" data-wkplay><i aria-hidden="true">${ICON.cal}</i><b>bis ${Math.max(...WK_DT.map((F) => F.wv[2])) / 100} €</b><small>Freitag 17–19</small></button></div>`
       : (() => { const n = validVs().length; return `<button type="button" class="mt-t${n ? ' on' : ''}" data-me-to="meWallet"><i aria-hidden="true">${ICON.gift}</i><b>${n ? n + (n === 1 ? ' Gutschein' : ' Gutscheine') : 'Gutscheine'}</b><small>${n ? 'in deiner Tasche' : 'noch keiner offen'}</small></button></div>`; })());
 }
 function renderMeTop() {

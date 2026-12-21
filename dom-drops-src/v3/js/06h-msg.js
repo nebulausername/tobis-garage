@@ -47,7 +47,7 @@ const BizMsg = (() => {
   /* SMS-Länge: GSM-7 (160 Zeichen, mehrteilig 153) oder Unicode (70, mehrteilig 67). € und [ ] { } ~ ^ | \ zählen doppelt. */
   const GSM = '@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !"#¤%&\'()*+,-./0123456789:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà', GSX = '^{}\\[~]|€';
   function smsSeg(t) {
-    const s = Array.from(String(t)); let n = 0, uni = false;
+    const s = Array.from(String(t).replace(/[\u00a0\u202f]/g, " ")); let n = 0, uni = false;
     for (const ch of s) { if (GSM.includes(ch)) n++; else if (GSX.includes(ch)) n += 2; else { uni = true; break; } }
     if (uni) n = s.reduce((a, ch) => a + (ch.codePointAt(0) > 0xFFFF ? 2 : 1), 0);
     const one = uni ? 70 : 160, multi = uni ? 67 : 153;

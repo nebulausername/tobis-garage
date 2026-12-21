@@ -599,8 +599,8 @@ function renderHeader() {
 /* ==========================================================================
    SUCHE · Masken-Animation aus dem Suchsymbol
    ========================================================================== */
-const POPULAR = ['Drinks aus Japan', 'Drinks unter 3 €', 'Scharf', 'Melone', 'Korea', 'Neu', 'Pfirsich', 'Chips'];
-const HINTS = ['Wonach ist dir?', 'z. B. „Drinks aus Japan“', 'z. B. „Drinks unter 3 €“', 'z. B. „scharfe Chips“', 'z. B. „Pfirsich“'];
+const POPULAR = ['Drinks aus Japan', 'Drinks unter 3 €', 'Scharf', 'Melone', 'Korea', 'Neu', 'Pfirsich', 'Chips'];
+const HINTS = ['Wonach ist dir?', 'z. B. „Drinks aus Japan“', 'z. B. „Drinks unter 3 €“', 'z. B. „scharfe Chips“', 'z. B. „Pfirsich“'];
 const SR = { cat: 'all', act: -1, ph: 0, phT: 0, rec: null, raf: 0 };
 function openSearch(from) {
   const d = $('#dlgSearch'), r = (from || $('#btnSearch')).getBoundingClientRect();

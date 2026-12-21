@@ -404,10 +404,10 @@ function selfTest() {
     ok('Einkauf mit Positionen bucht Bestand ab', prod('peach-rings').stock === s0 - 2);
     ok('Einkauf ≥ Mindestwert: genau 1 Stempel', b1.stamped && S.cust.find((c) => c.id === 'c-max').stamps === st0 + 1);
     const b2 = bookBuy({ custId: 'c-max', amount: 2500 });
-    ok('2-€-Club: zweiter Einkauf am selben Tag zählt, 25 € = 2 Stempel', b2.stamped === 2 && b2.order.stamps === 2, b2.stamped);
+    ok('2-€-Club: zweiter Einkauf am selben Tag zählt, 25 € = 2 Stempel', b2.stamped === 2 && b2.order.stamps === 2, b2.stamped);
     ok('Erneutes Verbuchen ohne Wirkung', !complete(b1.order) && prod('peach-rings').stock === s0 - 2);
     const l0 = S.cust.find((c) => c.id === 'c-leon').stamps; const b3 = bookBuy({ custId: 'c-leon', amount: 999 });
-    ok('Kein Stempel unter 10 € Warenwert', !b3.stamped && S.cust.find((c) => c.id === 'c-leon').stamps === l0);
+    ok('Kein Stempel unter 10 € Warenwert', !b3.stamped && S.cust.find((c) => c.id === 'c-leon').stamps === l0);
     const b4 = bookBuy({ custId: 'c-leon', amount: 3000, ex: 2500 });
     ok('Vape-Anteil zählt nicht zum Stempel', !b4.stamped && b4.order.totals.eligible === 500);
     let thr = false; try { bookBuy({ custId: 'c-leon', amount: 0 }); } catch (e) { thr = true; } ok('Einkauf ohne Betrag verhindert', thr);
@@ -416,7 +416,7 @@ function selfTest() {
     ok('Ohne Gutschein kein Wunsch-Snack', !wishReward('peach-rings'));
     const r0 = wkRuhm(), b5 = bookBuy({ custId: 'c-darius', lines: [{ id: 'chili-crunch', qty: 2 }, { id: 'melon-soda', qty: 2 }] });
     const vs = () => S.vouchers.filter((v) => v.cust === 'c-darius');
-    ok('4→5: genau ein 2-€-Gutschein (Stempelkarte, ab 10 €, 14 Tage), Karte startet neu', b5.stamped && vs().length === 1 && vs()[0].status === 'available' && vs()[0].kind === 'card' && vs()[0].val === 200 && vs()[0].min === 1000 && Math.round((vs()[0].exp - vs()[0].at) / DAY) === 14 && dz.stamps === b5.stamped - 1, vs().length + '/' + dz.stamps);
+    ok('4→5: genau ein 2-€-Gutschein (Stempelkarte, ab 10 €, 14 Tage), Karte startet neu', b5.stamped && vs().length === 1 && vs()[0].status === 'available' && vs()[0].kind === 'card' && vs()[0].val === 200 && vs()[0].min === 1000 && Math.round((vs()[0].exp - vs()[0].at) / DAY) === 14 && dz.stamps === b5.stamped - 1, vs().length + '/' + dz.stamps);
     ok('Punkte: Einkauf +10, volle Karte +50 (einmalig)', wkRuhm() - r0 === 60 && (wkOnBuy(b5.order), wkOnCard(vs()[0]), wkRuhm() - r0 === 60), wkRuhm() - r0);
     complete(b5.order); ok('Doppeltes Verbuchen: kein zweiter Gutschein', vs().length === 1);
     ok('Feier fällig, bis gespeichert', celebrationDue() && (celebrationDue().celebrated = true, !celebrationDue()));
@@ -427,20 +427,20 @@ function selfTest() {
     /* §75 2-€-Club */
     { const st = S.settings, lz = custRef('c-leon'), o0 = new Set(S.orders); lz.stamps = 0;
       const a = bookBuy({ custId: 'c-leon', amount: 5000 }), lv = () => S.vouchers.filter((v) => v.cust === 'c-leon' && v.kind === 'card');
-      ok('2-€-Club: 50 € = 5 Stempel = Karte auf einmal voll', a.stamped === 5 && lv().length === 1 && lz.stamps === 0 && a.card === lv()[0].id, a.stamped + '/' + lz.stamps);
+      ok('2-€-Club: 50 € = 5 Stempel = Karte auf einmal voll', a.stamped === 5 && lv().length === 1 && lz.stamps === 0 && a.card === lv()[0].id, a.stamped + '/' + lz.stamps);
       const a2 = bookBuy({ custId: 'c-leon', amount: 9900 });
-      ok('2-€-Club: höchstens 5 Stempel pro Einkauf (99 € → 5)', a2.stamped === 5 && lv().length === 2 && lz.stamps === 0, a2.stamped);
-      const a3 = bookBuy({ custId: 'c-leon', amount: 1999 }); ok('2-€-Club: 19,99 € = 1 Stempel (pro volle 10 €)', a3.stamped === 1 && lz.stamps === 1);
+      ok('2-€-Club: höchstens 5 Stempel pro Einkauf (99 € → 5)', a2.stamped === 5 && lv().length === 2 && lz.stamps === 0, a2.stamped);
+      const a3 = bookBuy({ custId: 'c-leon', amount: 1999 }); ok('2-€-Club: 19,99 € = 1 Stempel (pro volle 10 €)', a3.stamped === 1 && lz.stamps === 1);
       ok('Stempel-Regel ohne Tageslimit und Vapes zählen nicht', stampsFor(3999) === 3 && bookBuy({ custId: 'c-leon', amount: 3000, ex: 2500 }).stamped === 0);
       S.cust.push({ id: 'c-zz', name: 'Neu', no: '4711 9999', stamps: 0, rewards: 0, log: [], favs: [] }); invalidateCust();
       const zv = () => S.vouchers.filter((v) => v.cust === 'c-zz' && v.kind === 'welc');
       const w1 = bookBuy({ custId: 'c-zz', amount: 500 });
-      ok('Willkommen 1/3: jeder Einkauf → 2 € ab 10 € fürs nächste Mal', w1.welc && zv().length === 1 && zv()[0].val === 200 && zv()[0].min === 1000 && zv()[0].step === 1 && w1.stamped === 0, JSON.stringify(zv()[0] || {}).slice(0, 90));
+      ok('Willkommen 1/3: jeder Einkauf → 2 € ab 10 € fürs nächste Mal', w1.welc && zv().length === 1 && zv()[0].val === 200 && zv()[0].min === 1000 && zv()[0].step === 1 && w1.stamped === 0, JSON.stringify(zv()[0] || {}).slice(0, 90));
       let thM = ''; try { bookBuy({ custId: 'c-zz', amount: 900, vid: zv()[0].id }); } catch (e) { thM = e.message; }
-      ok('Gutschein: unter Mindesteinkauf (9 € < 10 €) abgelehnt', thM === 'min' && vOk(zv()[0]), thM);
+      ok('Gutschein: unter Mindesteinkauf (9 € < 10 €) abgelehnt', thM === 'min' && vOk(zv()[0]), thM);
       const w2 = bookBuy({ custId: 'c-zz', amount: 2500, vid: zv()[0].id });
-      ok('Gutschein eingelöst: Kunde zahlt 23 €, Stempel auf bezahlten Betrag (2)', w2.pay === 2300 && zv()[0].status === 'redeemed' && zv()[0].order === w2.order.id && w2.stamped === 2, w2.pay + '/' + w2.stamped);
-      ok('Willkommen 2/3 ab 20 €: 4 € ab 20 €', zv().length === 2 && zv()[1].val === 400 && zv()[1].min === 2000 && zv()[1].step === 2);
+      ok('Gutschein eingelöst: Kunde zahlt 23 €, Stempel auf bezahlten Betrag (2)', w2.pay === 2300 && zv()[0].status === 'redeemed' && zv()[0].order === w2.order.id && w2.stamped === 2, w2.pay + '/' + w2.stamped);
+      ok('Willkommen 2/3 ab 20 €: 4 € ab 20 €', zv().length === 2 && zv()[1].val === 400 && zv()[1].min === 2000 && zv()[1].step === 2);
       let thE = ''; zv()[1].exp = Date.now() - 1000; try { bookBuy({ custId: 'c-zz', amount: 3000, vid: zv()[1].id }); } catch (e) { thE = e.message; }
       ok('Abgelaufener Gutschein nicht einlösbar', thE === 'voucher' && !openVoucher('c-zz'), thE);
       bookBuy({ custId: 'c-zz', amount: 1200 }); const w4 = bookBuy({ custId: 'c-zz', amount: 1200 });
@@ -449,7 +449,7 @@ function selfTest() {
       const wc = bookBuy({ custId: 'c-zy', amount: 800 }); ok('Monatsdeckel: keine Aktions-Gutscheine mehr, wenn erreicht', !wc.welc && !S.vouchers.some((v) => v.cust === 'c-zy')); st.cap = cap0;
       const mo = S.orders.filter((o) => o.cust === S.me), mt = mo.map((o) => o.createdAt); mo.forEach((o) => { o.createdAt = Date.now() - 22 * DAY; });
       const cb1 = clubTick(), cb2 = clubTick(), cbv = cb1.find((v) => v.kind === 'cb');
-      ok('Comeback nach 21 Tagen: 2 € für 7 Tage, nur einmal', cbv && cbv.val === 200 && vDaysLeft(cbv) === 7 && !cb2.some((v) => v.kind === 'cb'), cb1.map((v) => v.kind).join());
+      ok('Comeback nach 21 Tagen: 2 € für 7 Tage, nur einmal', cbv && cbv.val === 200 && vDaysLeft(cbv) === 7 && !cb2.some((v) => v.kind === 'cb'), cb1.map((v) => v.kind).join());
       mo.forEach((o, i) => { o.createdAt = mt[i]; });
       const bd0 = me().bday; me().bday = todayISO().slice(5); const bt = clubTick(), bt2 = clubTick();
       ok('Geburtstag: 2-€-Gutschein, einmal pro Jahr', bt.some((v) => v.kind === 'bday') && !bt2.some((v) => v.kind === 'bday')); me().bday = bd0;
@@ -459,7 +459,7 @@ function selfTest() {
       ok('Migration 2-€-Club: 5 Stempel, Coins aus, Stempel ≤ 4, alter Gutschein gültig', mg.settings.stampsReq === 5 && !mg.settings.coins && mg.settings.mkt && mg.cust[0].stamps === 4 && mg.vouchers.some((v) => v.id === 'RW-OLD' && v.kind === 'card' && v.exp === null && v.val === 200), JSON.stringify(mg.settings).slice(0, 60));
       const mg2 = validate(Object.assign(defaults(), { settings: Object.assign({}, mg.settings, { coins: true, mkt: false }) }));
       ok('Migration nur einmal: Inhaber-Schalter bleiben', mg2.settings.coins === true && mg2.settings.mkt === false);
-      ok('Gewinn je eingelöstem Gutschein ≥ 1,50 € (10 € × 35 % − 2 €)', st.vMin * st.margin / 100 - st.rewardMax >= 150);
+      ok('Gewinn je eingelöstem Gutschein ≥ 1,50 € (10 € × 35 % − 2 €)', st.vMin * st.margin / 100 - st.rewardMax >= 150);
       S.cust = S.cust.filter((c) => c.id !== 'c-zz' && c.id !== 'c-zy'); S.orders = S.orders.filter((o) => o0.has(o)); invalidateCust(); }
     /* §76 Freunde werben */
     { const st = S.settings, o0 = new Set(S.orders), v0 = new Set(S.vouchers), m0 = st.refMax, cap0 = st.cap; st.cap = 1e6;
@@ -469,15 +469,15 @@ function selfTest() {
       ok('Empfehlung: eigener Code und unbekannter Code abgelehnt', refCheck(code, 'c-r1', 2000).why === 'self' && refCheck('SD-NIX999', 'c-r2', 2000).why === 'unknown');
       ok('Empfehlung: Bestandskunde abgelehnt (nur erster Einkauf)', refCheck(code, 'c-leon', 2000).why === 'old');
       const lo = bookBuy({ custId: 'c-r2', amount: 1500, ex: 700, ref: code });
-      ok('Empfehlung: unter 10 € (ohne Vapes) kein Gutschein', lo.ref && lo.ref.why === 'min' && !S.vouchers.some((v) => v.kind === 'ref' && (v.cust === 'c-r2' || v.cust === 'c-r1')));
+      ok('Empfehlung: unter 10 € (ohne Vapes) kein Gutschein', lo.ref && lo.ref.why === 'min' && !S.vouchers.some((v) => v.kind === 'ref' && (v.cust === 'c-r2' || v.cust === 'c-r1')));
       const rr = bookBuy({ custId: 'c-r3', amount: 1200, ref: code }), vr = (cid) => S.vouchers.filter((v) => v.cust === cid && v.kind === 'ref');
-      ok('Empfehlung: erster Einkauf ab 10 € → beide 2 € ab 10 €', rr.ref && rr.ref.ok && vr('c-r3').length === 1 && vr('c-r1').length === 1 && vVal(vr('c-r1')[0]) === st.rewardMax && vMinOf(vr('c-r3')[0]) === st.vMin && custRef('c-r3').refBy === 'c-r1');
+      ok('Empfehlung: erster Einkauf ab 10 € → beide 2 € ab 10 €', rr.ref && rr.ref.ok && vr('c-r3').length === 1 && vr('c-r1').length === 1 && vVal(vr('c-r1')[0]) === st.rewardMax && vMinOf(vr('c-r3')[0]) === st.vMin && custRef('c-r3').refBy === 'c-r1');
       ok('Empfehlung: zählt nur einmal pro Neukund:in', refCheck(code, 'c-r3', 2000).why === 'old');
       st.refMax = 1; ok('Empfehlung: höchstens refMax pro Monat', refCheck(code, 'c-x9', 2000).why === 'max'); st.refMax = m0;
       ok('Empfehlung: Ziele 1/3/5/10 ohne Geld', refGoal(0).next[0] === 1 && refGoal(2).title[1] === 'Erster Freund' && refGoal(2).next[0] === 3 && refGoal(10).next === null);
-      ok('Empfehlung: Teilen-Text nennt Code, Mindesteinkauf und „beide 2 €“', (() => { const t = refText('SD-X123'); return t.includes('SD-X123') && t.includes(eur(st.vMin)) && /beide 2 €/.test(t); })());
+      ok('Empfehlung: Teilen-Text nennt Code, Mindesteinkauf und „beide 2 €“', (() => { const t = refText('SD-X123'); return t.includes('SD-X123') && t.includes(eur(st.vMin)) && /beide 2 €/.test(t); })());
       st.ref = false; ok('Empfehlung: abschaltbar', refCheck(code, 'c-x9', 2000).why === 'off'); st.ref = true;
-      ok('Empfehlung: Gewinn je Gutschein ≥ 1,50 € (gilt ab ' + eur(st.vMin) + ')', vMinOf(vr('c-r1')[0]) * st.margin / 100 - vVal(vr('c-r1')[0]) >= 150);
+      ok('Empfehlung: Gewinn je Gutschein ≥ 1,50 € (gilt ab ' + eur(st.vMin) + ')', vMinOf(vr('c-r1')[0]) * st.margin / 100 - vVal(vr('c-r1')[0]) >= 150);
       S.cust = S.cust.filter((c) => !/^c-r[123]$/.test(c.id)); S.orders = S.orders.filter((o) => o0.has(o)); S.vouchers = S.vouchers.filter((v) => v0.has(v)); st.cap = cap0; invalidateCust(); }
     /* Wand der Krieger */
     ok('Ligen: Grenzen 0/300/800/1500/3000', [0, 299, 300, 799, 800, 1500, 2999, 3000].map((r) => wkLiga(r).l[0]).join() === 'rookie,rookie,kaempfer,kaempfer,krieger,held,held,legende');
@@ -493,10 +493,10 @@ function selfTest() {
     ok('Freischaltung ODER: 2 Einladungen statt Stempel, 1 reicht nicht', wkUnlock(C('box'), ST({ inv: 2 })).ok && !wkUnlock(C('box'), ST({ inv: 1 })).ok);
     ok('Abzeichen Akademie-Absolvent nur nach bestandenem Quiz', !!WK_BADGES.aka && (() => { const o = S.wk.aka; S.wk.aka = 0; const a1 = wkBadges().includes('aka'); S.wk.aka = 1; const a2 = wkBadges().includes('aka'); S.wk.aka = o; return !a1 && a2; })());
     ok('3 Wege je Challenge: Stempel, Einkaufswert, 2 Einladungen', WK_CH.every((c) => c.un.length === 3 && c.un.map((p) => p[0][0]).join() === 'stamps,spend,inv' && c.un[2][0][1] === 2 && c.k));
-    ok('Freischaltung Betrag: ab 5 € Einkaufswert', !wkUnlock(C('chip'), ST({ spend: 499 })).ok && wkUnlock(C('chip'), ST({ spend: 500 })).ok);
-    ok('Schaffbar: höchstens 8 Stempel, 50 € Einkauf, 5 € Einsatz', WK_CH.every((c) => c.un[0][0][1] <= 8 && c.un[1][0][1] <= 5000 && c.ein <= 500));
+    ok('Freischaltung Betrag: ab 5 € Einkaufswert', !wkUnlock(C('chip'), ST({ spend: 499 })).ok && wkUnlock(C('chip'), ST({ spend: 500 })).ok);
+    ok('Schaffbar: höchstens 8 Stempel, 50 € Einkauf, 5 € Einsatz', WK_CH.every((c) => c.un[0][0][1] <= 8 && c.un[1][0][1] <= 5000 && c.ein <= 500));
     S.wk.ch = {}; S.wk.bud = []; S.wk.led = S.wk.led.filter((e) => e.k !== 'try'); S.cust.find((c) => c.id === 'c-darius').stamps = 2;
-    ok('Preis: freigeschaltet → 0 €, gesperrt → nicht anfragbar', (() => { const a = wkPrice(C('duell'), ST({ stamps: 1 })), b = wkPrice(C('duell'), ST()); return a.now === 0 && a.kind === 'club' && a.ok && !b.ok; })());
+    ok('Preis: freigeschaltet → 0 €, gesperrt → nicht anfragbar', (() => { const a = wkPrice(C('duell'), ST({ stamps: 1 })), b = wkPrice(C('duell'), ST()); return a.now === 0 && a.kind === 'club' && a.ok && !b.ok; })());
     ok('Anfrage nur wenn frei, nicht doppelt', wkRequest('duell') && !wkRequest('duell') && (() => { const c = C('fisch'), u0 = c.un; c.un = [[['stamps', 99]], [['spend', 999999]], [['inv', 99]]]; const r = !wkRequest('fisch'); c.un = u0; return r; })());
     const r1 = wkRuhm(); wkResult('duell', true, 5);
     ok('Sieg: +20 Antreten, +100 Stufe 1, Rekord +150', wkRuhm() - r1 === 270 && S.wk.ch.duell.st === 'won' && wkRecord(C('duell')).me, wkRuhm() - r1);
@@ -504,7 +504,7 @@ function selfTest() {
     wkRequest('box'); const r2 = wkRuhm(); wkResult('box', false);
     ok('Nicht geschafft: trotzdem +20 Punkte, erneut anfragbar', wkRuhm() - r2 === 20 && wkState(C('box'), wkStats()) === 'lost' && wkRequest('box'));
     ok('Sieg → eigener Gewinn, Topf trägt Gewinnwert, keine Gebühr kassiert', S.kk.rw.some((v) => v.r === 'ch3' && /^5-€-Gutschein.*Sauer oder normal/.test(v.title)) && wkBud().cost === C('duell').w && !S.wk.bud.some((x) => x.k === 'fee' && x.c));
-    ok('Gewinne: jede Challenge eigener Gutschein, 5–20 €', new Set(WK_CH.map((c) => c.wt)).size === WK_CH.length && WK_CH.every((c) => c.w >= 500 && c.w <= 2000 && /Gutschein/.test(c.wt)));
+    ok('Gewinne: jede Challenge eigener Gutschein, 5–20 €', new Set(WK_CH.map((c) => c.wt)).size === WK_CH.length && WK_CH.every((c) => c.w >= 500 && c.w <= 2000 && /Gutschein/.test(c.wt)));
     ok('Nicht geschafft: nichts zu zahlen', wkBud().inc === 0 && wkBud().losses === 1);
     { const me0 = S.cust.find((c) => c.id === S.me), s0 = me0.stamps; S.wk.ch.chip = { st: 'req', n: 1, t: 0, film: false }; wkResult('chip', true, NaN, 'Test', { pz: 'st', film: true });
       ok('Fair-Deal: Sieg mit Stempel, Filmen ohne Einwilligung bringt nichts', me0.stamps === Math.min(S.settings.stampsReq, s0 + 1) && !S.wk.led.some((e) => e.k === 'film')); }
@@ -535,7 +535,7 @@ function selfTest() {
     ok('Wand: Gestern-Stand ergibt ▲▼ ohne Lücken', (() => { const r = wkMoves(wkBoard('saison')); return r.every((x) => Number.isInteger(x.mv)) && r.reduce((a, x) => a + x.mv, 0) === 0 || !!S.kk.opt; })());
     /* §66–§68 Drehtage (Freitag 17–19 Uhr, 3 Challenges nach Priorität, 3 Absagen = gesperrt) */
     ok('Drehtage: 4 Challenges, alle freitags 17 Uhr, ohne Vapes, Extrem-Chili, Alkohol oder Energy', WK_DT.length === 4 && WK_DT.every((F) => F.wd === 4 && F.h === 1020) && WK_DT.every((F) => !/vape|nikotin|liquid|one chip|alkohol|\bbier|energy/i.test(F.n + F.k + F.r.join() + F.lv.flat().join())) && /kein Extrem-Chili/.test(dtF('chip').r.join()));
-    ok('Drehtage: Gutscheine mit Video bis 25 € (Box 20 €, Chip 10 €, Mittel meist 10 €), ohne Video bis 5 € (Schnitt 3 €)', Math.max(...WK_DT.flatMap((F) => F.wv)) === 2500 && WK_DT.filter((F) => F.wv[1] === 1000).length >= 2 && dtF('box').wv[2] === 2000 && dtF('chip').wv[2] === 1000 && DT_WO.join() === '200,300,500' && Math.round(DT_WO.reduce((a, b) => a + b) / 3) === 333 && WK_DT.every((F) => F.wv[0] < F.wv[1] && F.wv[1] < F.wv[2]));
+    ok('Drehtage: Gutscheine mit Video bis 25 € (Box 20 €, Chip 10 €, Mittel meist 10 €), ohne Video bis 5 € (Schnitt 3 €)', Math.max(...WK_DT.flatMap((F) => F.wv)) === 2500 && WK_DT.filter((F) => F.wv[1] === 1000).length >= 2 && dtF('box').wv[2] === 2000 && dtF('chip').wv[2] === 1000 && DT_WO.join() === '200,300,500' && Math.round(DT_WO.reduce((a, b) => a + b) / 3) === 333 && WK_DT.every((F) => F.wv[0] < F.wv[1] && F.wv[1] < F.wv[2]));
     { const fr = dtFridays(); ok('Drehtage: Vorschläge = diese, nächste, übernächste Woche Freitag; Feiertage gesperrt', fr.length === 3 && fr.every((d) => new Date(d + 'T12:00:00Z').getUTCDay() === 5) && dtAdd(fr[0], 7) === fr[1] && dtAdd(fr[1], 7) === fr[2] && fr[0] >= berlin().date && fr[0] <= dtAdd(berlin().date, 7) && /Weihnachtstag/.test(dtDayWhy('2026-12-25')) && !!dtDayWhy(dtAdd(fr[0], 1)), fr.join()); }
     { const tm0 = S.wk.tm.slice(), n0 = S.notifs.slice(), i0 = S.inbox.slice(), d20 = S.wk.dt2, b0 = S.wk.dtb, V = dtFridays().filter((d) => !DT_OFF[d.slice(5)]), V0 = V[0];
       S.wk.tm = []; S.wk.dt2 = false; S.wk.dtb = false;
@@ -545,7 +545,7 @@ function selfTest() {
       ok('Drehtage: genau 3 verschiedene Challenges + gültiger Freitag nötig', !dtReserve(['box', 'chip'], V0).ok && !dtReserve(['box', 'box', 'chip'], V0).ok && !dtReserve(['box', 'chip', 'vape'], V0).ok && !dtReserve(['box', 'chip', 'fisch'], dtAdd(V0, 1)).ok && /Weihnachtstag/.test(dtReserve(['box', 'chip', 'fisch'], '2026-12-25').why || 'x Weihnachtstag'));
       ok('Drehtage: alte Einträge – offene Wunschtermine fallen weg, Ergebnisse bleiben', dtMig({ id: 'a', f: 'box', d: '2026-01-05', p: ['2026-01-05', '2026-01-12', '2026-01-19'], st: 'angefragt', film: true }) === null && dtMig({ id: 'a', f: 'box', d: '2026-01-05', st: 'da', film: 'ja' }).fa === 'box' && dtMig({ id: 'a', f: 'box', d: '2026-01-05', st: 'da', film: 'ja' }).p.length === 3 && dtMig({ id: 'b', f: 'fisch', d: V0, p: ['fisch', 'box', 'chip'], st: 'angefragt', film: true, stufe: 2 }).p.join() === 'fisch,box,chip');
       const r1 = V0 && dtReserve(['fisch', 'chip', 'box'], V0, { film: true, stufe: 2 });
-      ok('Drehtage: Anfrage = 3 Prioritäten + Freitag + Stufe, Wert erst nach Zuteilung, eine je Freitag', !V0 || (r1.ok && r1.b.p.join() === 'fisch,chip,box' && r1.b.d === V0 && r1.b.fa === null && r1.b.wert === 0 && dtSpan(r1.b.p, true, 2) === '10–25 €' && /schon eine Anfrage/.test(dtReserve(['box', 'chip', 'duell'], V0).why || '')), r1 && r1.why);
+      ok('Drehtage: Anfrage = 3 Prioritäten + Freitag + Stufe, Wert erst nach Zuteilung, eine je Freitag', !V0 || (r1.ok && r1.b.p.join() === 'fisch,chip,box' && r1.b.d === V0 && r1.b.fa === null && r1.b.wert === 0 && dtSpan(r1.b.p, true, 2) === '10–25 €' && /schon eine Anfrage/.test(dtReserve(['box', 'chip', 'duell'], V0).why || '')), r1 && r1.why);
       if (V.length >= 3) { const a2 = dtReserve(['box', 'chip', 'duell'], V[1]), a3 = dtReserve(['box', 'chip', 'duell'], V[2]); ok('Drehtage: höchstens 2 offene Anfragen', a2.ok && !a3.ok && /2 offene/.test(a3.why), a3.why); dtCancel(a2.b && a2.b.id); }
       const t0 = dtTreueLocal(); ok('Drehtage: Treue = Stempel×10 + Karten×60 (+15 je Teilnahme)', t0.score === t0.stamps * 10 + t0.cards * 60 + t0.da * 15 - t0.nicht_da * 30, JSON.stringify(t0));
       if (r1 && r1.ok) {
@@ -573,18 +573,18 @@ function selfTest() {
         S.kk.rw = S.kk.rw.slice(S.kk.rw.length - rw0); S.wk.bud = S.wk.bud.filter((x) => !String(x.ref || '').startsWith('dt:')); S.wk.led = S.wk.led.filter((e) => !String(e.ref || '').startsWith('dt:'));
       }
       S.wk.tm = []; S.wk.dtb = false; renderChallenges(); ok('Drehtage: Seite zeigt Freitag 17–19 Uhr, 4 Kacheln, 3 Freitage, Treue und „Jetzt mitmachen“ (Details aufklappbar)', $$('#chBody .chx-t').length === 4 && $$('#chBody .wk-dts').length === 4 && $$('#chBody .wk-dtfr li').length === 3 && /17–19 Uhr/.test($('#chBody .chx-facts').textContent) && !!$('#chBody [data-dttreue]') && !!$('#chBody .wk-dtgo') && /kommt zuerst dran/.test($('#chBody .wk-dtt').textContent) && $$('#chBody details.chx-more').length === 4);
-      renderWand(); { const W0 = $('#wandBody'), f = W0 && W0.firstElementChild; ok('Wand: zuerst „Spiel um bis zu 25 €“ mit 4 Challenges, dann „Was ist die Wand?“ in 3 Schritten', !!f && f.classList.contains('wk-play') && /bis 25 €/.test(f.textContent) && $$('.wk-plc li', f).length === 4 && !!f.nextElementSibling && f.nextElementSibling.matches('details.wk-3s') && $$('li', f.nextElementSibling).length === 3 && !!$('[data-wkplay]', f) && !$('.wk-more', W0)); }
+      renderWand(); { const W0 = $('#wandBody'), f = W0 && W0.firstElementChild; ok('Wand: zuerst „Spiel um bis zu 25 €“ mit 4 Challenges, dann „Was ist die Wand?“ in 3 Schritten', !!f && f.classList.contains('wk-play') && /bis\s25\s€/.test(f.textContent) && $$('.wk-plc li', f).length === 4 && !!f.nextElementSibling && f.nextElementSibling.matches('details.wk-3s') && $$('li', f.nextElementSibling).length === 3 && !!$('[data-wkplay]', f) && !$('.wk-more', W0)); }
       S.wk.tm = tm0; S.notifs = n0; S.inbox = i0; S.wk.dt2 = d20; S.wk.dtb = b0; renderChallenges(); }
     { /* §77b Warteliste */ const wl0 = S.wk.wl, rf0 = S.settings.ref; S.settings.chWait = true; S.wk.wl = null; renderChallenges();
-      const n0w = wlN(); ok('Warteliste: Button nur „Auf die Warteliste“ (ohne Kleingedrucktes), Balken und alle 4 Challenges, keine Buchung', $('#chBody [data-wl-join]').textContent.trim() === 'Auf die Warteliste' && !!$('#chBody .chx-meter') && $$('#chBody .chx-t').length === WK_DT.length && !$('#chBody [data-dtb]') && !$('#chBody .wk-dts'));
+      ok('Warteliste: Button nur „Auf die Warteliste“ (ohne Kleingedrucktes), keine Personenzahl und alle 4 Challenges, keine Buchung', $('#chBody [data-wl-join]').textContent.trim() === 'Auf die Warteliste' && !$('#chBody .chx-meter') && !/Leute|von \d+ dabei/.test($('#chBody').textContent) && $$('#chBody .chx-t').length === WK_DT.length && !$('#chBody [data-dtb]') && !$('#chBody .wk-dts'));
       S.wk.wl = { t: Date.now(), fav: ['box', 'nope'] }; renderChallenges();
-      ok('Warteliste: eingetragen = +1, keine Platznummer, Favorit markiert, unbekannte Favoriten fallen weg', wlN() === n0w + 1 && /Warteliste/.test($('#chBody .chx-in').textContent) && !/Platz/.test($('#chBody').textContent) && wlFavs().join() === 'box' && !!$('#chBody .chx-t[data-dti="box"] .fav'));
+      ok('Warteliste: eingetragen, keine Platznummer, Favorit markiert, unbekannte Favoriten fallen weg', /Warteliste/.test($('#chBody .chx-in').textContent) && !/Platz/.test($('#chBody').textContent) && wlFavs().join() === 'box' && !!$('#chBody .chx-t[data-dti="box"] .fav'));
       S.settings.ref = false; renderChallenges(); ok('Warteliste: ohne Freunde-werben kein „Freunde holen“', !$('#chBody .chx-wla [data-rf-share]'));
       S.wk.wl = wl0; S.settings.ref = rf0; }
     S.settings.chWait = cw0; renderChallenges();
     ok('Liga-Wappen: 5 verschiedene Formen', new Set(WK_LIGEN.map((l, i) => wkEmblem(i))).size === 5);
-    MX.fl = ['sour']; MX.budget = 1000; MX.lines = []; buildMix(); ok('Mix bleibt im Budget (10 €)', mixLines().length > 0 && mixTot().total <= 1000, eur(mixTot().total));
-    MX.fl = ['surprise']; MX.budget = 3000; MX.lines = []; buildMix(); ok('Mix bleibt im Budget (30 €)', mixTot().total <= 3000, eur(mixTot().total));
+    MX.fl = ['sour']; MX.budget = 1000; MX.lines = []; buildMix(); ok('Mix bleibt im Budget (10 €)', mixLines().length > 0 && mixTot().total <= 1000, eur(mixTot().total));
+    MX.fl = ['surprise']; MX.budget = 3000; MX.lines = []; buildMix(); ok('Mix bleibt im Budget (30 €)', mixTot().total <= 3000, eur(mixTot().total));
     MX.fl = ['salty']; MX.budget = 1500; MX.lines = []; buildMix(); ok('Mix „Salzig“ nur salzige Produkte', mixLines().length > 0 && mixLines().every((l) => prod(l.id).tags.includes('salty')));
     MOODS.forEach((m) => { Object.assign(MX, { mood: m.id, fl: m.fl.slice(), budget: m.budget, lines: [] }); buildMix(); ok('Stimmung ' + m.label + ' im Budget', mixLines().length > 0 && mixTot().total <= m.budget); });
     Object.assign(MX, { mood: 'welt', fl: ['surprise'], budget: 2500, lines: [] }); buildMix(); ok('Weltreise: ≥ 4 Länder', new Set(mixLines().map((l) => prod(l.id).country)).size >= 4);
@@ -631,13 +631,13 @@ function selfTest() {
     ok('Abwanderung: unter 3 Besuchen keine Aussage', cC === null);
     ok('Abwanderung: unter 7 Tagen nie Risiko', cD && !cD.risk);
     const AR = [1000, 1040, 980, 1010, 995, 1025, 970, 1005];
-    ok('Auffälligkeit: 20,00 € statt ~10 € wird markiert', anomaly(2000, AR).flag && anomaly(2000, AR).z > 3);
-    ok('Auffälligkeit: 10,20 € ist normal', !anomaly(1020, AR).flag);
-    ok('Auffälligkeit: Einbruch auf 3,00 € wird markiert', anomaly(300, AR).flag && anomaly(300, AR).z < -3);
+    ok('Auffälligkeit: 20,00 € statt ~10 € wird markiert', anomaly(2000, AR).flag && anomaly(2000, AR).z > 3);
+    ok('Auffälligkeit: 10,20 € ist normal', !anomaly(1020, AR).flag);
+    ok('Auffälligkeit: Einbruch auf 3,00 € wird markiert', anomaly(300, AR).flag && anomaly(300, AR).z < -3);
     const PCL = products(), PT = [
       ['Preis Melon Soda 2,79', (r) => r.k === 'price' && r.p.id === 'melon-soda' && r.cents === 279],
       ['preis melon soda auf 3', (r) => r.k === 'price' && r.p.id === 'melon-soda' && r.cents === 300],
-      ['Melon Soda kostet 2,49 €', (r) => r.k === 'price' && r.p.id === 'melon-soda' && r.cents === 249],
+      ['Melon Soda kostet 2,49 €', (r) => r.k === 'price' && r.p.id === 'melon-soda' && r.cents === 249],
       ['Preis Peach Soda 3,99', (r) => r.k === 'price' && r.p.id === 'japanese-peach-soda' && r.cents === 399],
       ['Preis Chips −10 %', (r) => r.k === 'pricePct' && r.pct === -10 && r.p.category === 'snacks' && r.alt.length >= 1],
       ['preis grape pop +5%', (r) => r.k === 'pricePct' && r.p.id === 'grape-pop' && r.pct === 5],
@@ -681,8 +681,8 @@ function selfTest() {
       S.settings.coins = c0; }
     ok('Produktfoto: nur echte Bild-data-URLs', okImg('data:image/jpeg;base64,AAAA') && !okImg('javascript:alert(1)') && !okImg('data:image/svg+xml;base64,AAAA') && ART.product({ img: 'data:image/png;base64,AAAA' }).startsWith('<img') && validate(Object.assign(JSON.parse(JSON.stringify(S)), { prod: { x: { img: 'x" onerror="alert(1)' } } })).prod.x.img === undefined);
     const k = kpis(range('30')), near = (v, g, tol) => Math.abs(v - g) / g <= tol;
-    ok('KPI Umsatz ≈ 13.450 € (ohne Abholrabatt)', near(k.revenue, 1345000, .06), eur(k.revenue)); ok('KPI Einkäufe ≈ 684', near(k.orders, 684, .06), k.orders);
-    ok('KPI Ø Einkauf ≈ 19,75 €', near(k.avg, 1975, .05), eur(k.avg)); ok('KPI Wiederkehrende ≈ 38 %', near(k.returning, .38, .12), (k.returning * 100).toFixed(1));
+    ok('KPI Umsatz ≈ 13.450 € (ohne Abholrabatt)', near(k.revenue, 1345000, .06), eur(k.revenue)); ok('KPI Einkäufe ≈ 684', near(k.orders, 684, .06), k.orders);
+    ok('KPI Ø Einkauf ≈ 19,75 €', near(k.avg, 1975, .05), eur(k.avg)); ok('KPI Wiederkehrende ≈ 38 %', near(k.returning, .38, .12), (k.returning * 100).toFixed(1));
     ok('KPI Club-Mitglieder = 327', k.members === 327, k.members); ok('KPI Stempel ≈ 512', near(k.stamps, 512, .08), k.stamps); ok('KPI Prämien ≈ 48', near(k.rewards, 48, .2), k.rewards);
     ok('Code-Erkennung: Club-Karte, Einkauf, Gutschein-Fehler, alter Abholcode', Biz.codeInfo('SD CLUB ' + me().no).k === 'club' && Biz.codeInfo('EK-4831').k === 'buy' && !Biz.codeInfo('SD RW XYZ').ok && !Biz.codeInfo('SD-4829').ok && !!Biz.codeInfo('SD-4829').warn && !Biz.codeInfo('SD CLUB 000000').ok);
     ok('Theke: Buchung, Challenge-Anfragen, Gutscheine auf einer Seite', (() => { const p0 = Biz.V.page; Biz.go('theke'); const r = Biz.V.page === 'orders' && !!$('#bzBuy') && !!$('.tk-ch') && !!$('.tk-rw') && !!$('.tk-last'); Biz.go(p0); return r; })());
@@ -714,16 +714,19 @@ function selfTest() {
       const cents = (v) => Math.round(parseFloat(v.replace(',', '.')) * 100), ab = R2;
       ok('Tagesabschluss: CSV-Zeilen ergeben dieselbe Summe', csv.charCodeAt(0) === 0xFEFF && i > 0 && sum(ab, (x) => cents(x[5])) === r.rev && ab.length === r.done, ab.length + ' Zeilen'); }
     /* Startseiten-Karten (H3): Reihenfolge nach Nutzen; keine Vapes in irgendeiner Karte */
+    { const m0 = S.settings.mkt; S.settings.mkt = true; const a = storyChapters(); S.settings.mkt = false; const b = storyChapters(); S.settings.mkt = m0;
+      ok('Story „So läuft’s“: Freunde werben statt Challenges, Wand nur mit Marketing-Paket, nie Vapes', !a.concat(b).some((x) => x.k === 'ch') && a.some((x) => x.k === 'wand') === true && !b.some((x) => x.k === 'wand') && (S.settings.ref === false || a.some((x) => x.k === 'ref')) && !/vape|e-zig/i.test(JSON.stringify(a.concat(b))));
+      ok('Story: Club-Kapitel nennt die eingestellten Werte', new RegExp(S.settings.stampsReq + ' Stempel').test(a[2].p) && a[2].h.includes(eNum(S.settings.stampMin))); }
     { const R = (x) => homeOrder(x).join(' '), T = ' mix ref kk how loc';
-      ok('Karten: 2-€-Karte immer oben, dann Spiel um 25 €', R({ rw: 'prog' }) === 'rw play cats rail wk' + T && R({ rw: 'ready' }) === 'rw play cats rail wk' + T);
+      ok('Karten: 2-€-Karte immer oben, dann Spiel um 25 €', R({ rw: 'prog' }) === 'rw play cats rail wk' + T && R({ rw: 'ready' }) === 'rw play cats rail wk' + T);
       ok('Karten: Aktionen und Saison vor Kategorien', R({ rw: 'prog', promo: true, xmas: true }) === 'rw play promo xmas cats rail wk' + T);
       ok('Karten: alles aktiv → volle Reihenfolge', R({ rw: 'near', promo: true, xmas: true, pwa: true }) === 'rw play promo xmas cats rail wk pwa' + T);
       { const m0 = S.settings.mkt, c0 = S.settings.coins; S.settings.mkt = false; S.settings.coins = false;
         ok('Marketing-Paket aus: keine Challenge-/Wand-Karten auf der Startseite', R({ rw: 'prog', promo: true }) === 'rw promo cats rail mix ref how loc');
         ok('Marketing-Paket aus: Jetzt-Karte ohne Challenges', !/Challenge|Wand/.test(JSON.stringify(meNow())), meNow().t);
         S.settings.mkt = m0; S.settings.coins = c0; }
-      { const h = zcHTML(), hh = zcHomeHTML(); ok('2-€-Münze: Stempelplätze = Stempel pro Karte, Text „bis 2 €“', (h.match(/class="zc-s[ "]/g) || []).length === S.settings.stampsReq && /bis 2/.test(h) && /data-zc-coin/.test(hh), h.length); }
-      ok('Startseite: „Spiel um bis zu 25 €“ ist die erste Karte, mit Knopf zu den Freitags-Challenges', (() => { const f = $('#homeMore > .hm-play'); return !!f && /Spiel um bis zu 25/.test(f.textContent) && !!$('[data-wkplay]', f) && !/Gratis-Snack/.test($('#homeMore').textContent.replace(/„Gratis-Snack“/g, '')); })());
+      { const h = zcHTML(), hh = zcHomeHTML(); ok('2-€-Münze: Stempelplätze = Stempel pro Karte, Text „bis 2 €“', (h.match(/class="zc-s[ "]/g) || []).length === S.settings.stampsReq && /bis 2/.test(h) && /data-zc-coin/.test(hh), h.length); }
+      ok('Startseite: „Spiel um bis zu 25 €“ ist die erste Karte, mit Knopf zu den Freitags-Challenges', (() => { const f = $('#homeMore > .hm-play'); return !!f && /Spiel um bis zu 25/.test(f.textContent) && !!$('[data-wkplay]', f) && !/Gratis-Snack/.test($('#homeMore').textContent.replace(/„Gratis-Snack“/g, '')); })());
       const hm = $('#homeMore'), ids = hm ? [...hm.querySelectorAll('[data-open]')].map((b) => b.dataset.open) : [];
       ok('Karten: keine Vapes in Startseiten-Karten (' + ids.length + ' Produkte geprüft)', !!hm && ids.length > 0 && ids.every((id) => { const p = prod(id); return p && !p.adult && p.category !== 'vape'; })); }
     /* Hero-Status (H2): Statuszeile aus Öffnungszeiten und Ruhetag (Di 15.12., So 20.12., Sa 19.12.2026) */

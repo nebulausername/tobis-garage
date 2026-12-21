@@ -124,7 +124,7 @@ function gateHTML() {
         <button type="button" class="btn btn-y gt-go" data-gate="reg"><span>Jetzt Mitglied werden</span>${ICON.arrow || ''}</button>
         <button type="button" class="btn gt-in2" data-gate="login">Ich bin schon Mitglied · Anmelden</button>
       </div>
-      <ul class="gt-cards" aria-label="Das wartet im Club">${perk('gift', st.welc + '× Willkommen', 'je ' + eTag(st.rewardMax))}${perk('card', st.stampsReq + ' Stempel', '= ' + rwG())}${MKT() ? perk('flame', 'Challenges', 'bis 25 € Gutschein') : perk('star', 'Comeback', '+ Geburtstag')}</ul>
+      <ul class="gt-cards" aria-label="Das wartet im Club">${perk('gift', st.welc + '× Willkommen', 'je ' + eTag(st.rewardMax))}${perk('card', st.stampsReq + ' Stempel', '= ' + rwG())}${MKT() ? perk('flame', 'Challenges', 'bis 25 € Gutschein') : perk('star', 'Comeback', '+ Geburtstag')}</ul>
       <p class="gt-trust"><span>${ICON.check}kostenlos</span><span>${ICON.check}in 30 Sekunden</span><span>${ICON.check}ohne App-Download</span></p>
       <nav class="gt-f" aria-label="Infos ohne Konto"><button type="button" data-open-loc>Standort &amp; Zeiten</button><button type="button" data-faq="">FAQ</button><button type="button" data-contact>Kontakt</button></nav>
     </div>`;
