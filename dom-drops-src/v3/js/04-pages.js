@@ -29,7 +29,7 @@ function renderTick() {
   const row = (dup) => `<div class="ht-g"${dup ? ' aria-hidden="true"' : ''}>${L.map((p) => item(p, dup)).join('')}</div>`;
   el.hidden = false;
   el.style.setProperty('--n', L.length);
-  el.innerHTML = `<div class="ht-in" role="list" aria-label="Neu und beliebt im Laden">${row(false)}${row(true)}</div>`;
+  el.innerHTML = `<div class="ht-in" role="group" aria-label="Neu und beliebt im Laden">${row(false)}${row(true)}</div>`;
 }
 /* H2 · Statuszeile und Begrüßung: nur echte Werte (Einstellungen, Uhr, Stempel) – jede Minute und bei Änderungen neu */
 let heroSig = '';

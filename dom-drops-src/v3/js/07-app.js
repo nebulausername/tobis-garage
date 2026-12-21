@@ -774,6 +774,7 @@ function selfTest() {
     { const R = (x) => homeOrder(x).join(' '), T = ' ref how';
       ok('Karten: 2-€-Karte immer oben, dann Spiel um 25 €', R({ rw: 'prog' }) === 'rw vt play cats rail wk' + T + ' loc' && R({ rw: 'ready' }) === 'rw vt play cats rail wk' + T + ' loc');
       ok('Startseite: Vorteile-Karte mit 4 Gratis-Sachen, ohne Wand', (() => { const h = ptsHomeHTML(); if (!S.wk || !cust(S.me)) return h === ''; return /hm-vt/.test(h) && (h.match(/class="hv-t[ "]/g) || []).length === 4 && /data-go="vorteile"/.test(h) && !/Wand|Liga/.test(h); })());
+      ok('Entdecken: Hero nach dem Login gefüllt (Tüte und Produkte)', (() => { $('#sceneBag').innerHTML = $('#sceneFront').innerHTML = ''; renderHomeMore(); return !!$('#sceneBag').firstElementChild && $('#sceneFront').children.length > 0; })());
       ok('Entdecken: Laufband mit Neuem, nie Vapes, Endlos-Kopie ohne Fokus', (() => { renderTick(); const t = $('#homeTick'); if (!t || t.hidden) return true; const g = $$('.ht-g', t), ids = $$('.ht-i', g[0]).map((x) => x.dataset.open); return g.length === 2 && ids.length >= 3 && ids.every((id) => { const p = prod(id); return p && !p.adult && p.category !== 'vape'; }) && $$('.ht-i', g[1]).every((x) => x.tabIndex === -1); })());
       ok('Karten: Aktionen und Saison vor Kategorien', R({ rw: 'prog', promo: true, xmas: true }) === 'rw vt play promo xmas cats rail wk' + T + ' loc');
       ok('Karten: alles aktiv → volle Reihenfolge', R({ rw: 'near', promo: true, xmas: true, pwa: true }) === 'rw vt play promo xmas cats rail wk' + T + ' pwa loc');

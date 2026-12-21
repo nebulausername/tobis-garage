@@ -4997,13 +4997,13 @@ html.q-rm .fm * { animation-duration: 1ms !important; animation-delay: 0ms !impo
 .ht-i:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; border-radius: 8px; }
 .ht-e { font-size: 1.05rem; filter: drop-shadow(0 2px 2px rgba(34, 14, 24, .25)); }
 .ht-i em { padding: 2px 6px; border-radius: 6px; font: 800 .62rem/1.2 system-ui, sans-serif; font-style: normal; letter-spacing: .06em; color: var(--ink); background: var(--yellow); }
-.ht-s { flex: none; padding: 0 10px; font-style: normal; color: var(--yellow); animation: htSpin 3s linear infinite; }
+.ht-s { flex: none; padding: 0 10px; font-style: normal; color: var(--yellow); }
 @keyframes htRun { to { transform: translateX(-50%); } }
-@keyframes htSpin { to { transform: rotate(360deg); } }
-.hm-tick:active .ht-in, .hm-tick:focus-within .ht-in, .hm-tick:hover .ht-in { animation-play-state: paused; }
+.hm-tick:active .ht-in, .hm-tick:has(:focus-visible) .ht-in { animation-play-state: paused; }
+@media (hover: hover) { .hm-tick:hover .ht-in { animation-play-state: paused; } }
 @media (max-width: 359px) { .hm-tick { margin-inline: -14px; } .ht-i { font-size: 1rem; } }
-@media (prefers-reduced-motion: reduce) { .ready .hs-r, .ht-s { animation: none; } .ht-in { animation: none; } .hm-tick { overflow-x: auto; scrollbar-width: none; } }
-.rm .hs-r, .rm .ht-s, .rm .ht-in { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .ready .hs-r { animation: none; } .ht-in { animation: none; } .hm-tick { overflow-x: auto; scrollbar-width: none; } }
+.rm .hs-r, .rm .ht-in { animation: none !important; }
 .rm .hm-tick { overflow-x: auto; scrollbar-width: none; }
 
 /* Entdecken 3.0 – Candy-Schrift (Lilita One), 3D-Bonbon-Kante, Gummi-Einflug */
