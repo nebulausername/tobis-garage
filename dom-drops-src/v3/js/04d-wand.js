@@ -3,7 +3,7 @@
    Punkte = Rang (Saison 8 Wochen) · Coins = Guthaben. Vapes und Pfand zählen nie.
    Demo · auf diesem Gerät: Mitspielende sind Beispieldaten, nichts verlässt den Browser.
    ========================================================================== */
-const WK_LIGEN = [['rookie', 'Starter', 0, '#9AA4B2'], ['kaempfer', 'Kämpfer', 300, '#2E9E6A'], ['krieger', 'Krieger', 800, '#D91E3A'], ['held', 'Held', 1500, '#6236E8'], ['legende', 'Legende', 3000, '#F2B500']];
+const WK_LIGEN = [['rookie', 'Starter', 0, '#9AA4B2'], ['kaempfer', 'Profi', 300, '#2E9E6A'], ['krieger', 'Champ', 800, '#2F7BE8'], ['held', 'Boss', 1500, '#6236E8'], ['legende', 'Legende', 3000, '#F2B500']];
 const WK_STUFE = [null, ['Aufwärmen', 100], ['Mutig', 100], ['Hart', 200], ['Krass', 200], ['Extrem', 400], ['Königsklasse', 400]];
 const WK_RUHM = { buy: 20, card: 50, try: 20, rec: 150, inv: 60, film: 25 };
 const WK_SEASON0 = Date.UTC(2026, 10, 2); /* Montag, 2. November 2026 · Saisons à 8 Wochen */
@@ -224,7 +224,7 @@ function wkAv(r, cls = 'av-sm') { if (r.me) return avHTML(cls); const a = AVP[r.
 /* AD8 · Liga-Wappen: jede Liga hat eine eigene Form und Marke (Punkt, Winkel, Schwerter, Stern, Krone mit Lorbeer) */
 const WK_EMB = ['<circle cx="16" cy="15.5" r="3.6" fill="#fff"/>',
   '<path d="M10.5 12.5 16 16.5l5.5-4M10.5 17.5 16 21.5l5.5-4" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
-  '<path d="M10.5 21.5 21.5 9.5M21.5 21.5 10.5 9.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M8.5 19.5l4 4M23.5 19.5l-4 4" stroke="#fff" stroke-width="2" stroke-linecap="round"/>',
+  '<path d="M17.8 7.5 10.5 17.6h5l-1.6 7.4 7.6-10.4h-5z" fill="#fff" stroke="rgba(0,0,0,.2)" stroke-width=".8" stroke-linejoin="round"/>',
   '<path d="M16 8.5l2.2 4.7 5.1.6-3.8 3.5 1 5.1L16 19.9l-4.5 2.5 1-5.1-3.8-3.5 5.1-.6z" fill="#fff"/>',
   '<path d="M9.8 18.5 9 10.5l4 3 3-4.5 3 4.5 4-3-.8 8z" fill="#FFF3B0" stroke="#7A4C00" stroke-width="1" stroke-linejoin="round"/><circle cx="16" cy="22" r="1.7" fill="#fff"/>'];
 function wkEmblem(i, cls = '') {

@@ -5,8 +5,8 @@
    ========================================================================== */
 /* 5 Coins pro Euro: zusammen mit der Stempelkarte gehen rund 10 % des Ladenpreises zurück (vorher gut 20 %) */
 const KK_PER_EURO = 5;
-const KK_TIERS = [['bronze', 'Bronze', 0, '#D08A4E'], ['silber', 'Silber', 500, '#B9C2CC'], ['gold', 'Gold', 1500, '#F2B500'], ['platin', 'Platin', 4000, '#8FE3F2']];
-const KK_TIER_PERK = { bronze: 'Coins auf jeden Einkauf im Laden', silber: '+10 % Missions-Bonus', gold: 'Goldener Rahmen an der Wand', platin: 'Monatlich 1 Extra-Los im Gewinnspiel' };
+/* Eine Leiter für alles: Stufe = Liga (WK_LIGEN, Starter → Legende), keine eigenen Coin-Stufen mehr */
+const KK_TIER_PERK = { rookie: 'Punkte auf jeden Einkauf', kaempfer: '+10 % Missions-Bonus · +10 % Punkte-Rabatt', krieger: '+20 % Punkte-Rabatt', held: '+30 % Punkte-Rabatt', legende: '+50 % Punkte-Rabatt · 1 Extra-Los im Gewinnspiel' };
 const KK_REW = [
   { id: 'snack', p: 250, t: 'Gratis-Snack', s: 'Ein Snack bis 3 € nach Wahl', ic: 'gift' },
   { id: 'drink', p: 400, t: 'Gratis-Drink', s: 'Ein Drink bis 4 € nach Wahl', ic: 'star' },
@@ -38,10 +38,7 @@ const KK_EARN = ['order', 'mission', 'bonus'];
 const kkMonthPts = (mk = kkMonth()) => S.kk.led.filter((e) => KK_EARN.includes(e.k) && kkMonth(e.t) === mk).reduce((a, e) => a + e.p, 0);
 const kkYearPts = () => { const y = kkMonth().slice(0, 4); return S.kk.led.filter((e) => KK_EARN.includes(e.k) && kkMonth(e.t).slice(0, 4) === y).reduce((a, e) => a + e.p, 0); };
 const kkMonthDone = (mk = kkMonth()) => kkMine().filter((o) => kkMonth(kkDoneT(o)) === mk && kkPts(o) > 0).length;
-function kkTier() {
-  const y = kkYearPts(); let i = 0; KK_TIERS.forEach((t, k) => { if (y >= t[2]) i = k; });
-  const nx = KK_TIERS[i + 1]; return { t: KK_TIERS[i], nx, y, f: nx ? (y - KK_TIERS[i][2]) / (nx[2] - KK_TIERS[i][2]) : 1 };
-}
+function kkTier() { const L = wkLiga(); return { i: L.i, t: L.l, nx: L.nx, y: L.r, f: L.f }; }
 const kkNext = () => KK_REW.find((r) => r.p > kkBal()) || null;
 const kkGoal = () => KK_REW.find((r) => r.id === S.ui.kkGoal) || null;
 /* Serie: Wochen in Folge mit mindestens einem Einkauf (die laufende Woche darf noch offen sein) */
@@ -68,7 +65,7 @@ const KK_MIS = [
   { id: 'three', t: '3 Einkäufe im Monat', s: 'Dreimal in diesem Monat an der Theke einkaufen.', p: 50, per: 'month', ic: 'repeat', g: () => [Math.min(3, kkMonthDone()), 3] }
 ];
 const kkMisKey = (m) => m.id + ':' + (m.per === 'once' ? 'x' : m.per === 'week' ? kkWeek() : kkMonth());
-function kkMisBonus(p) { return kkTier().t[0] === 'bronze' ? p : Math.round(p * 1.1); }
+function kkMisBonus(p) { return kkTier().i === 0 ? p : Math.round(p * 1.1); }
 
 /* Missionen 2.0: Kopf mit Ring + offene Coins + Reset, offene zuerst (nach Fortschritt), je Mission ein Direkt-Knopf */
 const KK_MGO = { first: ['data-me-to="hCard"', 'Karte zeigen'], avatar: ['data-av-edit', 'Bild wählen'], favs: ['data-go="sortiment"', 'Zum Sortiment'], new: ['data-me-to="hCard"', 'Karte zeigen'], three: ['data-me-to="hCard"', 'Karte zeigen'] };
@@ -125,7 +122,7 @@ function kkBoard(mk = kkMonth()) {
   return rows;
 }
 const kkMyRow = (mk) => kkBoard(mk).find((r) => r.me) || null;
-function kkLose(r, mk) { if (r.me && !kkMonthDone(mk)) return S.kk.free[mk] ? 1 : 0; return Math.min(5, 1 + Math.floor(r.p / 100)) + (r.me && kkTier().t[0] === 'platin' ? 1 : 0); }
+function kkLose(r, mk) { if (r.me && !kkMonthDone(mk)) return S.kk.free[mk] ? 1 : 0; return Math.min(5, 1 + Math.floor(r.p / 100)) + (r.me && kkTier().i === WK_LIGEN.length - 1 ? 1 : 0); }
 
 /* --- Monats-Ziehung: Commit-Reveal mit SHA-256, nachprüfbar im Browser --- */
 const kkHex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -213,7 +210,7 @@ function renderKK() {
   const C2 = 2 * Math.PI * 21;
   const hero = `<div class="kk-wh"><span class="kk-wring" style="--rf:${clamp(ringF, 0, 1).toFixed(2)}"><svg class="kk-rs" viewBox="0 0 50 50" aria-hidden="true"><defs><linearGradient id="kkRg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE680"/><stop offset=".55" stop-color="#F7C21B"/><stop offset="1" stop-color="#F08A00"/></linearGradient></defs><circle cx="25" cy="25" r="21" fill="none" stroke="currentColor" stroke-opacity=".12" stroke-width="4"/><circle class="kk-wr" cx="25" cy="25" r="21" fill="none" stroke="url(#kkRg)" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(C2 * clamp(ringF, 0, 1)).toFixed(1)} ${C2.toFixed(1)}" transform="rotate(-90 25 25)"/></svg><span class="kk-coin" data-kkcoin aria-hidden="true">${capSVG()}</span></span>
     <span class="kk-wb"><b class="d" id="kkBal" data-v="0">0</b><small>Coins · ${tg ? `noch <b>${tg.p - bal}</b> bis ${tg === gl ? 'zu deinem Ziel ' : ''}„${esc(tg.t)}“` : 'alle Prämien frei'}</small></span>
-    <span class="kk-tp" style="--tc:${T.t[3]}" title="${T.nx ? esc(T.nx[2] - T.y + ' bis ' + T.nx[1] + ' · ' + KK_TIER_PERK[T.nx[0]]) : ''}">${ICON.crown}${T.t[1]}</span></div>`;
+    <span class="kk-tp" style="--tc:${T.t[3]}" title="${T.nx ? esc(T.nx[2] - T.y + ' Punkte bis Liga ' + T.nx[1] + ' · ' + KK_TIER_PERK[T.nx[0]]) : ''}">${wkEmblem(T.i)}${T.t[1]}</span></div>`;
   const tabs = [['rew', 'Prämien', 'gift'], ['mis', 'Missionen', 'sparkle'], ['log', 'Verlauf', 'clock'], ['top', 'Ziehung', 'trophy']];
   const seg = `<div class="kk-seg kk-wseg" role="tablist" aria-label="Wallet-Bereiche">${tabs.map(([k, l, ic]) => `<button type="button" role="tab" aria-selected="${tab === k}" data-kktab="${k}">${ICON[ic]}<span>${l}</span></button>`).join('')}</div>`;
   let body = '';

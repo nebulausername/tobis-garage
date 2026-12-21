@@ -36,14 +36,18 @@ function ptsBoxHTML() {
     const ok = bal >= t[0], v = ptsVal(k, L.i);
     return `<button type="button" class="pt-t${ok ? ' ok' : ''}" data-pts-swap="${k}"${ok ? '' : ' aria-disabled="true"'} style="--k:${k}"><span class="pt-tp">${num(t[0])} P</span><b>−${eTag(v)}</b><small>${ok ? 'Jetzt tauschen' : 'noch ' + num(t[0] - bal)}</small>${b && v > t[1] ? `<i class="pt-tb">+${b} %</i>` : ''}</button>`;
   }).join('');
-  const perks = WK_LIGEN.map((l, i) => `<li class="${i === L.i ? 'on' : i < L.i ? 'done' : ''}" style="--c:${l[3]}"><b>${esc(l[1])}</b><small>${i ? '+' + PTS_BONUS[i] + ' %' : 'Basis'}</small></li>`).join('');
+  const perks = WK_LIGEN.map((l, i) => `<li class="${i === L.i ? 'on' : i < L.i ? 'done' : ''}" style="--c:${l[3]}"${i === L.i ? ' aria-current="step"' : ''}>${wkEmblem(i, 'pt-le')}<b>${esc(l[1])}</b><small>${i ? '+' + PTS_BONUS[i] + ' %' : 'Basis'}</small></li>`).join('');
+  const lf = ((L.i + (L.nx ? L.f : 0)) / (WK_LIGEN.length - 1) * 100).toFixed(1);
+  const lnx = L.nx ? `Noch <b>${num(L.nx[2] - L.r)} Punkte</b> bis <b>${esc(L.nx[1])}</b> · dann +${PTS_BONUS[L.i + 1]} % auf jeden Tausch` : `<b>Legende!</b> Höchster Bonus: +${PTS_BONUS[L.i]} % auf jeden Tausch`;
   return `<section class="pt-box" aria-labelledby="ptH" style="--lc:${col}">
     <div class="pt-hd"><span class="pt-ic" aria-hidden="true">${IC_RUHM}</span><div class="pt-bt"><small id="ptH">Punkte-Konto</small><b class="pt-bal" data-to="${bal}">${num(bal)}</b><span>Punkte zum Eintauschen</span></div>
-      <span class="pt-lg"><small>Liga</small><b>${esc(L.l[1])}</b><em>${b ? '+' + b + ' % Rabatt' : 'Basis-Kurs'}</em></span></div>
+      <span class="pt-lg" style="--c:${col}">${wkEmblem(L.i, 'pt-lge')}<small>Liga</small><b>${esc(L.l[1])}</b><em>${b ? '+' + b + ' % Rabatt' : 'Basis-Kurs'}</em></span></div>
     <p class="pt-nx">${nx ? `Noch <b>${num(nx.need)} Punkte</b> bis <b>${eTag(ptsVal(nx.k, L.i))} Rabatt</b>` : `<b>Alle Stufen frei!</b> Tausch dir deinen Rabatt.`}<i style="--f:${(nx ? nx.f : 1).toFixed(3)}" aria-hidden="true"></i></p>
     <div class="pt-ts">${tiles}</div>
-    <details class="pt-more"><summary>${ICON.help}<span>Liga-Bonus &amp; so geht’s</span>${ICON.chevD}</summary>
-      <ol class="pt-lgs" aria-label="Liga-Bonus beim Tauschen">${perks}</ol>
+    <div class="pt-lad"><p class="pt-lad-h">${ICON.trophy}<span>Deine Liga-Leiter</span></p>
+      <div class="pt-lad-r"><i class="pt-lad-t" style="--lf:${lf}%" aria-hidden="true"></i><ol class="pt-lgs" aria-label="Liga-Leiter, deine Liga: ${esc(L.l[1])}">${perks}</ol></div>
+      <p class="pt-lad-nx">${lnx}</p></div>
+    <details class="pt-more"><summary>${ICON.help}<span>So funktioniert’s</span>${ICON.chevD}</summary>
       <ul class="pt-how"><li>${ICON.store}<span><b>Sammeln:</b> ${wkBuyTxt()}${MKT() ? ' · Challenges · Crew' : ''}</span></li>
         <li>${ICON.trophy}<span><b>Rang bleibt:</b> Liga und Wand zählen alle gesammelten Punkte – Tauschen senkt sie nie.</span></li>
         <li>${ICON.gift}<span><b>Einlösen:</b> Rabatt-Code an der Theke zeigen · ab ${eur(PTS_MIN)} Einkauf · ${PTS_DAYS} Tage gültig. Nicht genutzt? Punkte kommen zurück.</span></li></ul></details>

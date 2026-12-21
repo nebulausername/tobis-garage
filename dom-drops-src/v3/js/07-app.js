@@ -742,7 +742,7 @@ function selfTest() {
       S.wk.red = []; wkAdd(2000, 'Test', 'test', 'pt-test-' + Date.now()); const b0 = ptsBal(), v = ptsSwap(0);
       ok('Punkte-Tausch: 500 P → Rabatt-Code (ab 5 €, 30 Tage), Konto −500', !!v && v.kind === 'pts' && v.min === PTS_MIN && vDaysLeft(v) === PTS_DAYS && ptsBal() === b0 - 500 && v.val === ptsVal(0) && /Punkte-Rabatt/.test(vName(v)), v && v.val);
       ok('Punkte-Tausch senkt Rang und Liga nicht', wkRuhm() === r0 + 2000 && wkLiga().i >= lg0);
-      ok('Liga-Bonus: Starter 500 P = 1 €, Legende = 1,50 €, Kämpfer 2.000 P = 6,60 €', ptsVal(0, 0) === 100 && ptsVal(0, 4) === 150 && ptsVal(2, 1) === 660);
+      ok('Liga-Bonus: Starter 500 P = 1 €, Legende = 1,50 €, Profi 2.000 P = 6,60 €', ptsVal(0, 0) === 100 && ptsVal(0, 4) === 150 && ptsVal(2, 1) === 660);
       S.wk.red.push({ id: 'x', t: Date.now(), p: 1e6, val: 0, vid: 'RW-NONE' }); ok('Zu wenig Punkte: kein Tausch', !ptsSwap(2) && ptsBal() === 0); S.wk.red.pop();
       ok('Punkte-Rabatt zählt nicht zum Monatsdeckel', !V_PROMO('pts') && V_PROMO('welc') && !V_PROMO('card'));
       const pay = bookBuy({ custId: S.me, amount: 1500, vid: v.id });
