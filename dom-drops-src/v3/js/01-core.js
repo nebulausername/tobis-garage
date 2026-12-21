@@ -1,6 +1,6 @@
 /* ==========================================================================
    SÖMMERDA DRINKS · Kern
-   Hilfsfunktionen · Icons · Persistenz · zentraler State · Preise · Bestand
+   Hilfsfunktionen · Icons · Persistenz · zentraler State · Preise · Sortiment
    Einkäufe an der Theke · Club · Event-Bus
    ========================================================================== */
 'use strict';
@@ -377,10 +377,8 @@ const shopLive = () => live();
 const adultLive = () => live().filter((p) => p.adult);
 const promoLive = () => live().filter((p) => !p.adult);
 function setProd(id, patch) { S.prod[id] = Object.assign({}, S.prod[id] || {}, patch); dirty(); }
-/* WK1: keine Reservierungen mehr (Abholsystem entfernt) → verfügbar = Bestand */
-const avail = (id) => { const p = prod(id); return p ? Math.max(0, p.stock) : 0; };
-const isLow = (p) => p.active && Math.max(0, p.stock) <= p.min;
-function lowList() { return products().filter((p) => isLow(p)); }
+/* §79: kein Lagerbestand mehr. Verfügbar = im Sortiment und nicht als „Gerade weg“ markiert (p.out). */
+const avail = (id) => { const p = prod(id); return p && p.active && !p.out ? 99 : 0; };
 
 /* ==========================================================================
    PREISE · ausschließlich Cent-Integer · kein Rabatt mehr (Abholrabatt entfernt)
@@ -445,13 +443,12 @@ function rewardState() {
 function rewardOptions() { return REWARDS.map(prod).filter(Boolean); }
 /* Kunde merkt sich seinen Wunsch-Snack am Gutschein (nur Anzeige für die Theke, keine Reservierung) */
 function wishReward(id) { const v = openVoucher(); if (!v || !rewardOptions().some((p) => p.id === id && p.active && avail(id) > 0)) return false; v.wish = id; commit('club'); return true; }
-/* Gutschein an der Theke einlösen (Händler-Demo): Prämie aus dem Regal, Bestand −1, Stempelkarte startet neu */
+/* Gutschein an der Theke einlösen (Händler-Demo): Prämie aus dem Regal, Stempelkarte startet neu */
 function redeemVoucher(vid, itemId, who, amt, oid) {
   const v = S.vouchers.find((x) => x.id === vid); if (!v || v.status !== 'available') return { ok: false, why: 'voucher' };
   if (!vOk(v)) return { ok: false, why: 'exp' };
   if (amt != null && amt < vMinOf(v)) return { ok: false, why: 'min', need: vMinOf(v) - amt };
   const p = itemId ? prod(itemId) : null; if (itemId && (!p || !rewardOptions().some((r) => r.id === itemId) || avail(itemId) < 1)) return { ok: false, why: 'item' };
-  if (p) setProd(p.id, { stock: Math.max(0, p.stock - 1) });
   v.status = 'redeemed'; v.redeemedAt = Date.now(); v.item = p ? p.id : null; if (oid) v.order = oid;
   /* §75: Stempel wurden schon beim Füllen der Karte verrechnet – Einlösen setzt sie nicht mehr zurück */
   const c = custRef(v.cust); if (c) c.rewards = (c.rewards || 0) + 1;
@@ -491,16 +488,12 @@ function bookBuy({ custId, amount, ex = 0, lines, name, src = 'theke', who, vid,
   addLog('Einkauf ' + c + ' · ' + o.name + ' · ' + eur(o.totals.total) + (o.vou ? ' · −' + eur(o.totals.vou) + ' Gutschein' : '') + (stamped ? ' · +' + stamped + ' Stempel' : ''), who);
   return { order: o, stamped, card: o.card || null, welc: o.welc || null, ref: rf, pay: o.totals.total - (o.totals.vou || 0) };
 }
-function checkLow(ids) {
-  ids.forEach((id) => { const p = prod(id); if (p && isLow(p)) notify('Mindestbestand erreicht · ' + p.name, 'Bestand: ' + Math.max(0, p.stock) + ' · Mindestbestand ' + p.min, 'alert'); });
-}
-/* Einkauf verbuchen (§75 2-€-Club): Bestand abbuchen (bei Positionen), 1 Stempel pro volle 10 € (stampMin),
+/* Einkauf verbuchen (§75 2-€-Club): 1 Stempel pro volle 10 € (stampMin),
    höchstens eine Karte pro Einkauf; in den ersten Besuchen zusätzlich ein Willkommens-Gutschein. Liefert die Stempelzahl. */
 const stampsFor = (cents) => Math.min(S.settings.stampsReq, Math.floor(Math.max(0, cents) / Math.max(100, S.settings.stampMin)));
 function complete(o) {
   if (o.completed) return 0;
   o.completed = true;
-  o.lines.forEach((l) => { const p = prod(l.id); if (p) setProd(l.id, { stock: Math.max(0, p.stock - l.qty) }); });
   const c = custRef(o.cust), st = S.settings, paid = o.totals.eligible - (o.totals.vou || 0); let stamped = 0;
   if (c) {
     const nPrev = visitsBefore(o.cust, o), n = o.stamp ? 0 : stampsFor(paid);
@@ -517,7 +510,6 @@ function complete(o) {
     c.last = Date.now();
   }
   if (o.cust === S.me) { kkOrder(o); wkOnBuy(o); }
-  checkLow(o.lines.map((l) => l.id));
   return stamped;
 }
 /* Club-Takt beim Start und stündlich (nur für das eigene Konto, nur Postfach in der App – keine SMS):

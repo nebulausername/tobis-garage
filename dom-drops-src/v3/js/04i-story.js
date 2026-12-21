@@ -10,7 +10,7 @@ function storyChapters() {
   const st = S.settings, mk = MKT();
   const L = [
     { k: 'join', c: 'red', n: 'Anmelden', h: 'Rein in<br>den <em>Club.</em>', p: 'Kostenlos, mit Google oder Handynummer. Deine Karte liegt dann unter „Ich“.', b: 'Karte holen', go: 'ich', fx: '<span class="st-chip">' + ICON.check + 'Kein Passwort</span><span class="st-chip">' + ICON.check + 'Kein Formular</span>' },
-    { k: 'shop', c: 'yellow', n: 'Sortiment', h: 'Japan.<br>Korea. <em>USA.</em>', p: 'Drinks und Snacks, die es sonst nirgends in Sömmerda gibt. Live-Bestand in der App.', b: 'Sortiment ansehen', go: 'sortiment', fx: '<span class="st-chip">🇯🇵 Japan</span><span class="st-chip">🇰🇷 Korea</span><span class="st-chip">🇺🇸 USA</span>' },
+    { k: 'shop', c: 'yellow', n: 'Sortiment', h: 'Japan.<br>Korea. <em>USA.</em>', p: 'Drinks und Snacks, die es sonst nirgends in Sömmerda gibt. Was gerade weg ist, siehst du in der App.', b: 'Sortiment ansehen', go: 'sortiment', fx: '<span class="st-chip">🇯🇵 Japan</span><span class="st-chip">🇰🇷 Korea</span><span class="st-chip">🇺🇸 USA</span>' },
     { k: 'card', c: 'purple', n: 'Club-Karte', h: eNum(st.stampMin) + ' € = <em>1 Stempel</em>', p: st.stampsReq + ' Stempel = ' + eTag(st.rewardMax) + '-Gutschein, einlösbar ab ' + eur(st.vMin) + '. Einfach Karte an der Theke zeigen.', b: 'Meine Karte', go: 'ich', fx: '<span class="st-stamps" aria-hidden="true">' + Array.from({ length: st.stampsReq }, (_, i) => `<i style="--i:${i}">${i === st.stampsReq - 1 ? ICON.gift : '★'}</i>`).join('') + '</span>' },
   ];
   const rf = st.ref !== false;

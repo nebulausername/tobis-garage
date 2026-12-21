@@ -3,7 +3,7 @@
    Kein externer Dienst, keine Daten verlassen das Gerät. Jede Zahl hat eine
    offene Formel und ein „Warum“; die Selbsttests prüfen sie per Backtest.
    ========================================================================== */
-const AI = { alpha: .12, beta: .02, lead: 3, review: 7, z: 1.65, churnK: 1.8 };
+const AI = { alpha: .12, beta: .02, churnK: 1.8 };
 const median = (a) => { if (!a.length) return 0; const s = a.slice().sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 const WDL = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
 
@@ -30,27 +30,6 @@ function holtFit(y, wd, a = AI.alpha, b = AI.beta) {
   return { L: L || 0, T, sf, sd: Math.sqrt(res.reduce((q, r) => q + r * r, 0) / Math.max(1, res.length)), mean };
 }
 const holtAhead = (m, wds) => wds.map((d, h) => Math.max(0, (m.L + (h + 1) * m.T) * m.sf[d]));
-/* Prognose ab heute: reicht der verfügbare Bestand wie lange, wie viel nachbestellen? */
-const FC_C = new Map();
-function forecast(id, avl) {
-  const av0 = avl == null ? avail(id) : avl, key = id + '|' + av0 + '|' + todayISO();
-  const hit = FC_C.get(key); if (hit) return hit;
-  if (FC_C.size > 600) FC_C.clear();
-  const r = forecast0(id, av0); FC_C.set(key, r); return r;
-}
-function forecast0(id, avl) {
-  const s = demandMatrix()[id] || new Array(GEN.days).fill(0), y = s.slice(-91, -1), wd = y.map((_, i) => wdAgo(90 - i));
-  const m = holtFit(y, wd), next = holtAhead(m, Array.from({ length: 35 }, (_, h) => wdAgo(-h)));
-  const av = avl == null ? avail(id) : avl;
-  let left = av, days = null;
-  if (av <= 0) days = 0; /* ohne Bestand reicht es keinen Tag – auch wenn heute Ruhetag ist */
-  else for (let h = 0; h < next.length; h++) { if (next[h] >= left && next[h] > 0) { days = h + left / next[h]; break; } left -= next[h]; }
-  const H = AI.lead + AI.review, need = next.slice(0, H).reduce((x, v) => x + v, 0), safety = AI.z * m.sd * Math.sqrt(H);
-  const order = Math.max(0, Math.ceil(need + safety - av));
-  const peak = m.sf.indexOf(Math.max(...m.sf));
-  return { perDay: m.mean, days, order, safety: Math.ceil(safety), next: next.slice(0, 14), sf: m.sf, peak, av,
-    why: 'Ø ' + m.mean.toLocaleString('de-DE', { maximumFractionDigits: 1 }) + ' pro Öffnungstag (90 Tage), ' + WDL[peak] + ' ×' + m.sf[peak].toLocaleString('de-DE', { maximumFractionDigits: 2 }) + '. Bestellmenge = Bedarf für ' + AI.lead + ' Tage Lieferzeit + ' + AI.review + ' Tage Reichweite + Sicherheitsbestand ' + Math.ceil(safety) + ' − verfügbar ' + av + '.' };
-}
 /* Backtest: 90 Tage lernen, die folgenden 28 Tage vorhersagen */
 function backtest(id, H = 28) {
   const s = demandMatrix()[id]; if (!s) return null;
@@ -92,7 +71,7 @@ function revenueCheck() {
 }
 
 /* ---------- Befehlszeile (Händler): Regel-Parser, führt nichts selbst aus ---------- */
-const CMD_GO = { 'übersicht': 'overview', start: 'overview', dashboard: 'overview', theke: 'orders', kasse: 'orders', 'einkäufe': 'orders', bestellungen: 'orders', produkte: 'products', lager: 'products', kunden: 'customers', kundenclub: 'customers', club: 'customers', einstellungen: 'settings' };
+const CMD_GO = { 'übersicht': 'overview', start: 'overview', dashboard: 'overview', theke: 'orders', kasse: 'orders', 'einkäufe': 'orders', bestellungen: 'orders', produkte: 'products', sortiment: 'products', lager: 'products', kunden: 'customers', kundenclub: 'customers', club: 'customers', einstellungen: 'settings' };
 function lev(a, b) { if (Math.abs(a.length - b.length) > 2) return 9; const d = Array.from({ length: b.length + 1 }, (_, j) => j); for (let i = 1; i <= a.length; i++) { let p = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t; } } return d[b.length]; }
 function matchProd(q, list) {
   const n = norm(q); if (!n) return [];
@@ -126,7 +105,7 @@ function parseCmd(raw, list) {
   const P = list || products();
   const prodI = (k, q, extra) => { const c = matchProd(q, P); return c.length ? Object.assign({ k, p: c[0].p, alt: c.slice(1, 4).map((x) => x.p), q }, extra) : { k: 'err', msg: 'Kein Produkt „' + q + '“ gefunden.' }; };
   let m;
-  if ((m = n.match(/^(?:gehe? zu |geh zu |öffne |zeige? |zu )?(übersicht|start|dashboard|theke|kasse|einkäufe|bestellungen|produkte|lager|kunden|kundenclub|club|einstellungen)$/))) return { k: 'go', page: CMD_GO[m[1]] };
+  if ((m = n.match(/^(?:gehe? zu |geh zu |öffne |zeige? |zu )?(übersicht|start|dashboard|theke|kasse|einkäufe|bestellungen|produkte|sortiment|lager|kunden|kundenclub|club|einstellungen)$/))) return { k: 'go', page: CMD_GO[m[1]] };
   /* P5.4: Tagesabschluss, Wand-Bildschirm, Scanner, Aktionen („Aktion Melon Soda −10 % bis Sonntag“) */
   if (/^(?:tages|kassen)?abschluss$|^tagesbericht$/.test(n)) return { k: 'report' };
   if (/^(?:theke-?modus|live-?modus|wand(?:-?bildschirm)?|bestenliste)$/.test(n)) return { k: 'theke' };
@@ -135,9 +114,9 @@ function parseCmd(raw, list) {
   /* Preis: absolut oder in Prozent */
   if ((m = s.match(/^preis(?:e)? (.+?) (?:um )?([+-]\d+(?:[.,]\d+)?) ?%$/i))) return prodI('pricePct', m[1], { pct: numIn(m[2]) });
   if ((m = s.match(/^preis(?:e)? (.+?) (?:auf |zu |= ?)?(\d+(?:[.,]\d{1,2})?) ?(?:€|eur|euro)?$/i)) || (m = s.match(/^(.+?) (?:kostet|kosten|preis) (?:jetzt |ab jetzt )?(\d+(?:[.,]\d{1,2})?) ?(?:€|eur|euro)?$/i))) return prodI('price', m[1], { cents: Math.round(numIn(m[2]) * 100) });
-  /* Bestand: relativ (+24/−3) oder absolut („auf 40“) */
-  if ((m = s.match(/^(?:bestand|lager|stock|wareneingang) (.+?) (?:um )?([+-]\d{1,4})(?: ?(?:stück|stk|x))?$/i)) || (m = s.match(/^(.+?) ([+-]\d{1,4}) ?(?:stück|stk)$/i))) return prodI('stockRel', m[1], { d: parseInt(m[2], 10) });
-  if ((m = s.match(/^(?:bestand|lager|stock) (.+?) (?:auf |= ?)?(\d{1,4})(?: ?(?:stück|stk))?$/i))) return prodI('stockAbs', m[1], { v: parseInt(m[2], 10) });
+  /* §79: „Gerade weg“ / „wieder da“ statt Lagerbestand */
+  if ((m = n.match(/^(.+?) (?:ist )?wieder da$/))) return prodI('out', m[1], { on: false });
+  if ((m = n.match(/^(.+?) (?:ist )?(?:gerade )?(?:weg|ausverkauft)$/))) return prodI('out', m[1], { on: true });
   /* Aktiv/inaktiv */
   if ((m = n.match(/^(deaktiviere|deaktivieren|ausblenden|verstecke|aktiviere|aktivieren|einblenden) (.+)$/))) return prodI('active', m[2], { on: /^(aktiv|einblend)/.test(m[1]) });
   if ((m = n.match(/^(.+) (deaktivieren|ausblenden|aus|aktivieren|einblenden|an)$/))) return prodI('active', m[1], { on: /^(aktiv|einblend|an$)/.test(m[2]) });

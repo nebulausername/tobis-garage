@@ -22,7 +22,6 @@ const BizMsg = (() => {
     ['winback', 'kunde', 'mk', 'Wir vermissen dich', 'Nach 30 Tagen ohne Besuch, höchstens 1× im Quartal.', { app: 1, mail: 0, sms: 0 }, 'Lange nicht gesehen, {name}! Neue Challenges warten auf dich. Sömmerda Drinks, Lange Str. 64', 'Lange nicht gesehen'],
     ['bday', 'kunde', 'mk', 'Geburtstag', 'Am Geburtstag, nur wenn das Datum hinterlegt ist.', { app: 1, mail: 1, sms: 0 }, 'Alles Gute zum Geburtstag, {name}! 🎂 Dein {wert}-Gutschein ({code}) wartet an der Theke. Sömmerda Drinks', 'Alles Gute, {name}!'],
     ['req', 'team', 'tx', 'Neue Challenge-Anfrage', 'Sobald jemand antreten will.', { app: 1, mail: 0, sms: 1 }, 'Neue Anfrage: {name} will {challenge}, Wunschtermin {datum}.', 'Neue Challenge-Anfrage'],
-    ['low', 'team', 'tx', 'Lager wird knapp', 'Wenn ein Produkt unter den Mindestbestand fällt.', { app: 1, mail: 1, sms: 0 }, 'Lager: {produkt} nur noch {menge} Stück. Vorschlag: {vorschlag} nachbestellen.', 'Nachbestellen: {produkt}'],
     ['day', 'team', 'tx', 'Tagesabschluss', 'Täglich 15 Minuten nach Ladenschluss.', { app: 0, mail: 1, sms: 0 }, 'Tagesabschluss {datum}: {umsatz} Umsatz, {einkaeufe} Einkäufe.', 'Tagesabschluss {datum}'],
     ['anom', 'team', 'tx', 'Ungewöhnlicher Umsatz', 'Wenn der Umsatz stark vom Üblichen abweicht.', { app: 1, mail: 0, sms: 1 }, 'Achtung: Umsatz heute {umsatz}, ungewöhnlich {richtung}.', 'Umsatz-Hinweis'],
   ];

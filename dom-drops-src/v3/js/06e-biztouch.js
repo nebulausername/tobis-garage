@@ -1,6 +1,6 @@
 /* ==========================================================================
    Händler-Dashboard · Touch (P5.3)
-   - Bereiche: waagerecht wischen wechselt Übersicht ↔ Theke ↔ Lager ↔ Kunden ↔ Mehr (nur schmal)
+   - Bereiche: waagerecht wischen wechselt Übersicht ↔ Theke ↔ Sortiment ↔ Kunden ↔ Mehr (nur schmal)
    Alles transform/opacity; die Navigation bleibt der gleichwertige Weg.
    ========================================================================== */
 const BizTouch = (() => {

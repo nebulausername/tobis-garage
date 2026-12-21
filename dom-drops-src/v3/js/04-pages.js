@@ -191,7 +191,7 @@ function card(p, i) {
     <button class="pc-fav" type="button" data-fav="${p.id}" aria-pressed="${fav}" aria-label="${nm} als Favorit merken">${ICON.heart}</button>
     <button class="pc-art" type="button" data-open="${p.id}"><span class="sr">Details zu ${nm}</span>${artDeco(p)}</button>
     <div class="pc-body">
-      <span class="pc-av ${out ? 'av-out' : av < 5 ? 'av-low' : 'av-ok'}"><i aria-hidden="true"></i>${out ? 'Gerade weg' : av < 5 ? 'Nur noch ' + av + ' da' : 'Im Laden verfügbar'}</span>
+      <span class="pc-av ${out ? 'av-out' : av < 5 ? 'av-low' : 'av-ok'}"><i aria-hidden="true"></i>${out ? 'Gerade weg' : 'Im Laden verfügbar'}</span>
       <span class="pc-meta">${esc(p.country)} · ${esc(p.weight)}</span>
       <h3 class="pc-name"><button type="button" data-open="${p.id}">${nm}</button></h3>
       <div class="pc-buy">
@@ -253,7 +253,7 @@ function pdHTML(p) {
         <button class="btn btn-p" type="button" data-fav="${p.id}" aria-pressed="${S.favs.includes(p.id)}">${ICON.heart}<span>${S.favs.includes(p.id) ? 'Auf deiner Merkliste' : 'Merken für den Ladenbesuch'}</span></button>
         <p class="pd-howbuy">${ICON.store}<span>Gekauft wird im Laden. Zeig an der Theke deine Club-Karte – dann gibt’s ${p.adult ? 'den Kauf nach Ausweiskontrolle (ohne Punkte)' : CLUB_GETS() + ''}.</span></p>
       </div>
-      <span class="demo-tag">${ICON.info}Beispieldaten · Preis und Bestand sind Demo-Werte</span>
+      <span class="demo-tag">${ICON.info}Beispieldaten · Preis ist ein Demo-Wert</span>
       <div class="pd-rel"><h3>Passt dazu</h3><div class="pd-rel-row">${related(p).map((r) => `<button class="rel" type="button" data-rel="${r.id}" style="--bg:${r.color}">${ART.product(r, { plain: true })}${esc(r.name)}<small>${eur(r.priceInCents)}</small></button>`).join('')}</div></div>
     </div></div>`;
 }
@@ -627,7 +627,7 @@ function renderMe() {
           </div>
           ${u && REAL ? `<button class="mrow2" type="button" id="meDel"><i>${ICON.trash || ICON.x}</i><span><b>Konto löschen</b><small>Club-Konto auf dem Server endgültig löschen</small></span>${ICON.chevR}</button>` : ''}
           ${REAL ? '' : `<h2 class="me-h3" id="hAdm">Für Händler</h2><div class="mlist">
-          <button class="mrow2" type="button" data-biz-open><i>${ICON.store}</i><span><b>Händlerbereich öffnen</b><small>Theke, Lager, Kundenclub · auch über /#admin</small></span>${ICON.chevR}</button>
+          <button class="mrow2" type="button" data-biz-open><i>${ICON.store}</i><span><b>Händlerbereich öffnen</b><small>Theke, Sortiment, Kundenclub · auch über /#admin</small></span>${ICON.chevR}</button>
           <button class="mrow2" type="button" data-pres><i>${ICON.play}</i><span><b>Live-Demo starten</b><small>Szenarien automatisch vorgeführt</small></span>${ICON.chevR}</button>
           <button class="mrow2" type="button" data-reset><i>${ICON.refresh}</i><span><b>Demo zurücksetzen</b><small>Alle Beispieldaten neu anlegen</small></span>${ICON.chevR}</button></div>`}</details>
       </div>

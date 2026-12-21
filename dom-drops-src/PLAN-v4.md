@@ -1711,3 +1711,11 @@ Ohne Video je 2 / 3 / 5 €. **Teilnahme gratis** im Probemonat. Begründung: Bo
 - **App:** Angemeldet (ohne ?demo) geht der Eintrag an den Server; beim Öffnen der Seite wird er abgeglichen (höchstens alle 60 s). Nicht angemeldet: Eintrag bleibt auf dem Gerät, Hinweis „Melde dich im Club an, damit der Laden dich auf der Liste sieht“. Fehlt die Server-Funktion, fällt die App auf das Gerät zurück und sagt das.
 - **Theke:** Karte „Challenges-Warteliste“ über den Drehtagen: Anzahl, neu in 7 Tagen, Lieblings-Challenges als Balken, alle Einträge aufklappbar. Ohne Inhaber-Konto nur Hinweis. Demo: Beispieldaten + eigener Eintrag, markiert.
 - Die Kundschaft sieht weiterhin keine Personenzahl.
+
+## §79 Lager raus, Sortiment neu + Admin-Masterplan 2.0 (Dez. 2026)
+- Kein Lagerbestand mehr: Bestand, Mindestbestand, Wareneingang, Prognose, Nachbestell-Vorschlag, Lager-Benachrichtigungen und Lagerwarnungen im Tagesabschluss sind entfernt. Einkäufe und Gutscheine buchen nichts mehr ab.
+- Händlerbereich „Produkte & Lager“ heißt jetzt **Sortiment**: pro Produkt ein Status **Da · Gerade weg · Ausgeblendet** (Schalter in der Liste, 3er-Auswahl im Detail), Filter mit Zahlen, Hinweisleiste „X Produkte gerade weg. Wieder da?“, Marge in der Tabelle, Mehrfachauswahl Da/Gerade weg/Ausblenden.
+- Shop: „Im Laden verfügbar“ oder „Gerade weg“, kein „Nur noch N da“. „Gerade weg“ fehlt in Vorschlägen, Mix und Prämien.
+- Befehlszeile: „Melon Soda weg“, „… ist wieder da“, „Sortiment“.
+- Plan für die nächsten Schritte: `MASTERPLAN-ADMIN-2.md`.
+

@@ -1,6 +1,7 @@
 # Masterplan · Admin-Dashboard & Benachrichtigungen (E-Mail, SMS, App)
 
 Stand: Dezember 2026 · Stufe 1 der Nachrichten-Zentrale ist umgesetzt (Abschnitt 9), alles andere ist Plan.
+**Hinweis (§79):** Das Lager (Bestand, Prognose, Nachbestellen) ist entfernt. Nachfolger: `MASTERPLAN-ADMIN-2.md`.
 Baut auf: `06-biz.js` (Übersicht, Theke, Lager, Kundenclub, Einstellungen), `06f-bizx.js` (Tagesabschluss, Wand-Bildschirm), `04e-dreh.js` (Drehtage), MASTERPLAN-PUNKTE-CHALLENGES.
 
 ## 0 · Leitidee
