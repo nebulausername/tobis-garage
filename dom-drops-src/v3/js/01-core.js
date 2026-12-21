@@ -176,7 +176,7 @@ const base = (id) => ALLP.find((p) => p.id === id);
 const SEED_STOCK = { 'melon-soda': 24, 'honey-butter-chips': 6, 'korean-strawberry-soda': 9, 'wasabi-crunch': 7, 'sour-apple-cubes': 8 };
 const SKU_C = { candy: 'CA', drinks: 'DR', snacks: 'SN', vape: 'VP' };
 function defaultSettings() {
-  return { name: 'Sömmerda Drinks', address: 'Lange Straße 64, 99610 Sömmerda', hours: 'Mo–Sa 12–20 Uhr', open: 720, close: 1200, stampMin: 1000, stampsReq: 5, rewardMax: 200, coins: false, mkt: true, welc: 3, welcHi: 2000, ref: true, refMax: 5, vMin: 1000, vDays: 14, cbDays: 21, cap: 30000, margin: 35, goalRev: 50000, goalPick: 28, chBudget: 25000, supportMail: 'hallo@soemmerda-drinks.example' };
+  return { name: 'Sömmerda Drinks', address: 'Lange Straße 64, 99610 Sömmerda', hours: 'Mo–Sa 12–20 Uhr', open: 720, close: 1200, stampMin: 1000, stampsReq: 5, rewardMax: 200, coins: false, mkt: true, welc: 3, welcHi: 2000, ref: true, refMax: 5, chWait: true, chGoal: 30, chWaitN: 0, vMin: 1000, vDays: 14, cbDays: 21, cap: 30000, margin: 35, goalRev: 50000, goalPick: 28, chBudget: 25000, supportMail: 'hallo@soemmerda-drinks.example' };
 }
 /* Uhrzeit "17:30" für heute in Europe/Berlin (Demo-Zeitstempel) */
 let BERLIN_F = null;
@@ -255,6 +255,7 @@ function validate(s) {
   if (raw0.c2 !== 1) { st.stampMin = 1000; st.stampsReq = 5; st.rewardMax = 200; st.coins = false; st.mkt = true; st.c2 = 1; st.cv = 2; c2cap = true; }
   st.coins = st.coins === true; st.mkt = st.mkt !== false;
   st.ref = st.ref !== false; st.refMax = clamp(int(st.refMax, 5), 1, 20);
+  st.chWait = st.chWait !== false; st.chGoal = clamp(int(st.chGoal, 30), 5, 500); st.chWaitN = clamp(int(st.chWaitN, 0), 0, 9999);
   st.welc = clamp(int(st.welc, 3), 0, 5); st.welcHi = clamp(int(st.welcHi, 2000), 0, 100000); st.vMin = clamp(int(st.vMin, 1000), 0, 100000);
   st.vDays = clamp(int(st.vDays, 14), 3, 90); st.cbDays = clamp(int(st.cbDays, 21), 0, 120); st.cap = clamp(int(st.cap, 30000), 0, 1000000); st.margin = clamp(int(st.margin, 35), 5, 80);
   st.goalRev = clamp(int(st.goalRev, 50000), 1000, 1000000); st.goalPick = clamp(int(st.goalPick, 28), 1, 500);
@@ -322,7 +323,7 @@ function wkInit(s) {
   s.wk = { led: Array.isArray(k.led) ? k.led.filter((e) => e && Number.isFinite(e.p) && Number.isFinite(e.t)) : [], ch: k.ch && typeof k.ch === 'object' ? k.ch : {}, bell: k.bell && typeof k.bell === 'object' ? k.bell : {},
     inv: Array.isArray(k.inv) ? k.inv.filter((x) => x && typeof x.n === 'string') : [], rec: k.rec && typeof k.rec === 'object' ? k.rec : {}, tab: typeof k.tab === 'string' ? k.tab : 'saison', init: !!k.init, seen: Number.isFinite(k.seen) ? k.seen : 0, aka: !!k.aka,
     bud: Array.isArray(k.bud) ? k.bud.filter((x) => x && Number.isFinite(x.c) && Number.isFinite(x.t)).slice(-400) : [],
-    dt2: !!k.dt2, dtb: !!k.dtb, tm: Array.isArray(k.tm) ? k.tm.filter((x) => x && typeof x.id === 'string' && typeof x.f === 'string' && /^\d{4}-\d\d-\d\d$/.test(x.d)).slice(-60).map(dtMig).filter(Boolean) : [] };
+    dt2: !!k.dt2, dtb: !!k.dtb, wl: k.wl && typeof k.wl === 'object' && Number.isFinite(k.wl.t) ? { t: k.wl.t, fav: Array.isArray(k.wl.fav) ? k.wl.fav.filter((x) => typeof x === 'string').slice(0, 8) : [] } : null, tm: Array.isArray(k.tm) ? k.tm.filter((x) => x && typeof x.id === 'string' && typeof x.f === 'string' && /^\d{4}-\d\d-\d\d$/.test(x.d)).slice(-60).map(dtMig).filter(Boolean) : [] };
   if (!s.wk.init) {
     /* Startstand aus den vorhandenen (Demo-)Einkäufen: je Tag mit Stempel +10 Punkte, volle Karten +50 */
     const mine = (s.orders || []).filter((o) => o.cust === s.me && o.status === 'done' && o.totals && o.totals.eligible > 0), days = new Set();

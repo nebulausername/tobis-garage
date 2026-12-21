@@ -415,11 +415,25 @@ function renderChallenges() {
   const soon = seen
     ? WK_SOON.map(([n, e], i) => `<div class="wk-soon" style="--i:${i % 10}"><span class="wk-e" aria-hidden="true">${e}</span><b>${esc(n)}</b><span class="wk-dm">Demnächst</span><button type="button" class="wk-bell" data-chbell="${i}" aria-pressed="${!!S.wk.bell[i]}" aria-label="${esc(n)}: Benachrichtige mich">${ICON.bell}</button></div>`).join('')
     : Array.from({ length: WK_SOON.length }, (_, i) => `<div class="wk-soon q" style="--i:${i % 10}" aria-hidden="true"><span class="wk-e">?</span></div>`).join('');
-  B.innerHTML = wkSpot(L) + dtHTML() + wkDeal() + `<section class="wk-chnav" aria-labelledby="wkChH"><div class="wk-chh"><h3 id="wkChH">Alle Challenges nach Stufe</h3><small>${won} von ${WK_CH.length} besiegt</small>${wkQ('ch', 'Wie funktionieren Challenges?')}</div><div class="wk-chpb" role="progressbar" aria-label="Challenges besiegt" aria-valuemin="0" aria-valuemax="${WK_CH.length}" aria-valuenow="${won}"><i style="width:${Math.max(2, won / WK_CH.length * 100).toFixed(0)}%"></i></div>${lad}</section>`
-    + `<div class="wk-fbar">${fil}${sf ? `<button type="button" class="wk-fx" data-chst="${sf}" aria-label="Stufenfilter ${sf} entfernen">Stufe ${sf} ${ICON.x}</button>` : ''}</div><div class="wk-chs" aria-live="polite">${live}</div>
-    <section class="wk-soonbox"><h3>20 geheime Challenges ${wkQ('geheim', 'Was sind geheime Challenges?')}<small>${seen ? 'Demnächst · tipp die Glocke, wenn du dabei sein willst' : 'Sammle deinen ersten Stempel, um sie zu sehen'}</small></h3>${seen ? '' : `<p class="kk-note">${ICON.lock} Erst ab 1 Stempel sichtbar. Stempel gibt’s beim Einkauf im Laden – zeig dazu deine Club-Karte unter „Ich“.</p>`}<div class="wk-soons">${soon}</div></section>
-    <section class="wk-chhead"><p>${ICON.shield}<span><b>Fair-Play-Versprechen:</b> Alles freiwillig, Abbruch jederzeit, kein Extrem-Chili, kein Wetttrinken. Vor jeder Ess-Challenge gibt’s einen Allergie-Check.</span></p><button type="button" class="btn btn-sm btn-k" data-howgo="fair">${ICON.help}Fair Play erklärt</button></section>
-    <p class="demo-tag">${ICON.info}Demo · auf diesem Gerät: Termine, Preise und Ablauf legt der Laden fest. Gutscheine sind Demo-Werte.</p>`;
+  const P = dtHTML({ parts: true }), O = S.ui.chOpen || {}, op = (k) => (O[k] ? ' open' : '');
+  const wt = chWait(), favs = wt ? wlFavs() : [];
+  const chOf = (id) => L.find((y) => y.c.id === id), maxW = P ? P.maxV : Math.max(...WK_DT.map((F) => F.wv[2]));
+  const tiles = WK_DT.map((F, i) => { const x = chOf(F.id), s = x ? x.s : '', lv = x ? x.c.st : 1;
+    return `<li><button type="button" class="chx-t${s === 'won' ? ' won' : ''}" style="--c:${F.c};--i:${i}" data-dti="${F.id}"><span class="chx-e" aria-hidden="true">${F.e}</span><b>${esc(F.n)}</b><strong>bis ${dtE(F.wv[2])}</strong><span class="chx-lv" aria-hidden="true">${Array.from({ length: 4 }, (_, k) => `<i${k < lv ? ' class="on"' : ''}></i>`).join('')}${F.age ? `<em>ab ${F.age}</em>` : ''}</span>${s === 'won' ? `<span class="chx-won">${ICON.check}Besiegt</span>` : favs.includes(F.id) ? '<span class="chx-won fav">♥ Favorit</span>' : ''}<span class="sr">. Regeln ansehen</span></button></li>`; }).join('');
+  const hero = wt ? wlHeroHTML(maxW) : `<section class="wk-dt chx-hero" aria-labelledby="wkDtH"><h3 id="wkDtH" class="sr">Mitmachen</h3>
+      <ul class="chx-facts"><li><span aria-hidden="true">📅</span><b>Freitag</b><small>17–19 Uhr</small></li><li><span aria-hidden="true">🎟️</span><b>Gratis</b><small>Probemonat</small></li><li><span aria-hidden="true">🏆</span><b>bis ${dtE(maxW)}</b><small>Gutschein</small></li></ul>
+      ${P ? P.gate + P.strike + P.mine + P.go : ''}</section>`;
+  const steps = wt ? `<ol class="chx-steps" aria-label="So geht’s"><li><i>1</i><b>Eintragen</b><small>Warteliste</small></li><li><i>2</i><b>Start</b><small>ab ${S.settings.chGoal} Leuten</small></li><li><i>3</i><b>Gewinnen</b><small>Freitags im Laden</small></li></ol>`
+    : `<ol class="chx-steps" aria-label="So geht’s"><li><i>1</i><b>Wählen</b><small>3 Favoriten</small></li><li><i>2</i><b>Kommen</b><small>Freitag im Laden</small></li><li><i>3</i><b>Gewinnen</b><small>Gutschein</small></li></ol>`;
+  const more = (k, ic, t, sub, body) => `<details class="chx-more" data-chx="${k}"${op(k)}><summary><span class="chx-mi" aria-hidden="true">${ic}</span><span><b>${t}</b><small>${sub}</small></span>${ICON.chevD}</summary><div class="chx-mb">${body}</div></details>`;
+  B.innerHTML = hero + `<section class="chx-sec" aria-labelledby="chxH"><div class="chx-h"><h3 id="chxH">Die ${WK_DT.length} Challenges</h3><small>Tippen für Regeln</small></div><ul class="chx-grid">${tiles}</ul></section>` + steps
+    + (wt ? '' : more('fri', '📅', 'Freitage & Plätze', 'Wann ist was frei?', P ? P.treue + P.frs + `<ol class="wk-dtl">${P.list}</ol>` + P.err + P.note : '')
+    + more('prog', '🏅', 'Dein Fortschritt', won + ' von ' + WK_CH.length + ' besiegt', wkSpot(L) + `<section class="wk-chnav" aria-labelledby="wkChH"><div class="wk-chh"><h3 id="wkChH">Alle Challenges nach Stufe</h3><small>${won} von ${WK_CH.length} besiegt</small>${wkQ('ch', 'Wie funktionieren Challenges?')}</div><div class="wk-chpb" role="progressbar" aria-label="Challenges besiegt" aria-valuemin="0" aria-valuemax="${WK_CH.length}" aria-valuenow="${won}"><i style="width:${Math.max(2, won / WK_CH.length * 100).toFixed(0)}%"></i></div>${lad}</section>`
+      + `<div class="wk-fbar">${fil}${sf ? `<button type="button" class="wk-fx" data-chst="${sf}" aria-label="Stufenfilter ${sf} entfernen">Stufe ${sf} ${ICON.x}</button>` : ''}</div><div class="wk-chs" aria-live="polite">${live}</div>`))
+    + more('fair', '🛡️', 'Fair Play', 'Freiwillig · Abbruch jederzeit', wkDeal() + `<section class="wk-chhead"><p>${ICON.shield}<span>Kein Extrem-Chili, kein Wetttrinken, Allergie-Check vor jeder Ess-Challenge.</span></p><button type="button" class="btn btn-sm btn-k" data-howgo="fair">${ICON.help}Fair Play erklärt</button></section>`)
+    + more('soon', '🤫', WK_SOON.length + ' geheime Challenges', seen ? 'Demnächst · Glocke antippen' : 'Ab 1 Stempel sichtbar', `<section class="wk-soonbox"><h3 class="sr">Geheime Challenges ${wkQ('geheim', 'Was sind geheime Challenges?')}</h3>${seen ? '' : `<p class="kk-note">${ICON.lock} Erst ab 1 Stempel sichtbar.</p>`}<div class="wk-soons">${soon}</div></section>`)
+    + `<p class="demo-tag">${ICON.info}${wt ? (DEMO_MODE ? 'Demo · Beispielzahl. ' : '') + 'Start, Termine und Preise legt der Laden fest.' : 'Demo · Termine und Preise legt der Laden fest.'}</p>`;
+  if (!renderChallenges.w) { renderChallenges.w = 1; document.addEventListener('toggle', (e) => { const d = e.target; if (!d.matches || !d.matches('#chBody .chx-more')) return; S.ui.chOpen = Object.assign({}, S.ui.chOpen, { [d.dataset.chx]: d.open }); save(); }, true); }
 }
 /* Fair-Deal-Banner: fester Preis, mit Video gratis · Gewinn-Topf des Monats */
 function wkDeal() {
@@ -504,7 +518,7 @@ function wkClick(e) {
   if ((b = c('[data-chf]')) || (b = c('[data-chst]'))) {
     const k = b.dataset.chf, n = +b.dataset.chst || 0;
     if (k) { S.wk.chf = k; if (k === 'alle') S.wk.chs = 0; } else S.wk.chs = S.wk.chs === n ? 0 : n;
-    save(); renderChallenges(); const sel = k ? `[data-chf="${k}"]` : `[data-chst="${n}"]`, nb = $('#chBody .wk-fbar ' + sel) || $('#chBody .wk-chnav ' + sel); if (nb) nb.focus({ preventScroll: true });
+    S.ui.chOpen = Object.assign({}, S.ui.chOpen, { prog: true }); save(); renderChallenges(); const sel = k ? `[data-chf="${k}"]` : `[data-chst="${n}"]`, nb = $('#chBody .wk-fbar ' + sel) || $('#chBody .wk-chnav ' + sel); if (nb) nb.focus({ preventScroll: true });
     announce($$('#chBody .wk-ch').length + ' Challenges angezeigt'); return true;
   }
   if ((b = c('[data-chhelp]'))) { wkOpen(b.dataset.chhelp, true); return true; }

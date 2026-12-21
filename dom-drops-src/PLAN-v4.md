@@ -1696,3 +1696,11 @@ Ohne Video je 2 / 3 / 5 €. **Teilnahme gratis** im Probemonat. Begründung: Bo
 - **Ziele ohne Geld:** 1 „Erster Freund“, 3 „Crew“, 5 „Club-Botschafter:in“, 10 „Legende“ mit Fortschrittsbalken – kostet den Laden nichts.
 - **Feier-Moment beim Werber:** Sobald jemand mit dem Code eingekauft hat (direkt nach der Buchung bzw. beim nächsten Öffnen von „Ich“): Münz-Explosion „+2 €“, Name, neuer Titel, Knopf „Noch jemanden einladen“. Einmal pro Empfehlung, mit „Weniger Bewegung“ ohne Animation.
 - **Willkommen für Freunde:** Wer den Link `?ref=CODE` öffnet, sieht „Mia schenkt dir 2 €“ mit Code und 3 Schritten; der Code ist schon gemerkt.
+
+## §77 Challenges einfach + Warteliste (Dez. 2026)
+- **Weniger lesen:** Die Challenges-Seite zeigt oben nur das Wichtigste: Kopf mit Zähler, 3 Fakten (Freitag 17–19 Uhr · Gratis im Probemonat · bis 25 € Gutschein), 4 Kacheln (Emoji, Name, „bis X €“, Stufe, ab 16) und 3 Schritte. Alles andere (Freitage & Plätze, Fortschritt, Fair Play, geheime Challenges) steckt in aufklappbaren Abschnitten; ob offen, merkt sich das Gerät.
+- Gemessen (390 px, Demo): vorher 862 Wörter / 5626 px Höhe, nach dem Umbau 186 Wörter / 1629 px, im Wartelisten-Modus 134 Wörter / 1087 px.
+- **Warteliste statt Start (Standard):** Schalter im Cockpit „Challenges: erst Warteliste“ (an), „Start ab … Leuten“ (30), „Aktuell auf der Liste (Stand)“. Kund:innen sehen alles, aber der einzige Knopf ist „Auf die Warteliste“ (auch im Regel-Fenster einer Kachel). Keine Buchung, keine Platznummer.
+- Beim Eintragen: optional Favoriten antippen → Start-Animation mit Rakete, „Noch N Leute, dann starten wir“, Knopf „Freunde holen“ (Empfehlungscode, §76). Eingetragen: grüne Karte „Du bist auf der Warteliste“, Favoriten-Herzen auf den Kacheln, „Favoriten ändern“ / „Von der Liste runter“, Nachricht in der Glocke.
+- **Ehrlich:** Im Vorführmodus ist die Zahl eine Beispielzahl (18 + du). Sonst zählt der Stand, den der Laden einträgt, plus der eigene Eintrag. Der Eintrag liegt nur auf diesem Gerät – es wird nichts gesendet; das steht im Fenster. Eine echte Server-Warteliste wäre der nächste Schritt.
+- Haken weg im Cockpit = Challenges starten wie bisher (Drehtage, Anfragen).

@@ -246,8 +246,8 @@ function dtIcs(id) {
 const dtPill = (st) => `<span class="wk-dtpill s-${st}">${DT_ST[st] ? DT_ST[st][0] : ''}</span>`;
 const DT_NUM = ['①', '②', '③'];
 const dtEm = (p, fa) => (p || []).map((f, i) => { const F = dtF(f); return F ? `<span class="${fa === f ? 'on' : fa ? 'off' : ''}" title="${DT_NUM[i]} ${esc(F.n)}">${F.e}</span>` : ''; }).join('');
-function dtHTML() {
-  if (!S.wk || !Array.isArray(S.wk.tm)) return '';
+function dtHTML(o = {}) {
+  if (!S.wk || !Array.isArray(S.wk.tm)) return o.parts ? null : '';
   setTimeout(dtRemind, 0); if (dtLive()) setTimeout(() => dtSync(false), 0);
   const live = dtLive(), up = dtUp(), tr = dtTreue(), stn = dtStamps(), lock = dtLocked(), blk = dtBlocked(), sk = dtStrikes(), fr = dtFridays(), maxV = dtMaxV(WK_DT.map((F) => F.id));
   const info = `<ul class="wk-dtinfo"><li>${ICON.cal}<span><b>Jeden Freitag</b><small>17–19 Uhr</small></span></li><li>${ICON.clock}<span><b>ca. 10–25 Min.</b><small>meist nur Warten</small></span></li><li>${ICON.bell}<span><b>Wir rufen dich</b><small>wenn du dran bist</small></span></li></ul>`;
@@ -261,9 +261,14 @@ function dtHTML() {
   const mine = up.length ? `<div class="wk-dtm"><b>Deine Anfragen</b><ul>${up.map((b) => { const F = dtFa(b);
     return `<li><button type="button" data-dtm="${b.id}" style="--c:${(F || dtF(b.p[0])).c}"><span class="wk-dtme" aria-hidden="true">${F ? F.e : dtEm(b.p)}</span><span><b>${dtWhen(b.d)} ${dtPill(b.st)}</b><small>${F ? esc(F.n) + ' · ' + dtE(b.wert) : b.p.map((f, k) => DT_NUM[k] + ' ' + esc(dtF(f).n)).join(' · ') + ' · bis ' + dtE(b.film ? dtMaxV(b.p) : DT_WO[2])}${b.st === 'zugesagt' && b.called && b.d === berlin().date ? ' · 📣 Du bist dran!' : ''}</small></span>${ICON.chevR}</button></li>`; }).join('')}</ul></div>` : '';
   const gate = blk ? `<div class="wk-dtgate wk-dtblk" role="status"><p><b>${ICON.lock}Du bist für Drehtage gesperrt</b><span>Du hast ${DT_STRIKES}× nach einer Zusage abgesagt oder bist nicht gekommen. Andere Challenges und deine Punkte bleiben dir natürlich.</span></p></div>`
-    : lock ? `<div class="wk-dtgate"><p><b>${ICON.lock}Probemonat: ab ${DT_STAMPS} Stempel bist du dabei</b><span>Du hast ${stn} von ${DT_STAMPS}. Pro ${eur(S.settings.stampMin)} Einkauf gibt’s einen Stempel – zeig dazu an der Theke deine Club-Karte.</span></p><span class="wk-dtgb" style="--p:${Math.min(100, Math.round(stn / DT_STAMPS * 100))}%" aria-hidden="true"><i></i></span>${live ? '' : '<button type="button" class="btn btn-sm btn-y" data-dtdemo2>Demo: mit 1 Stempel ansehen</button>'}</div>` : '';
+    : lock ? `<div class="wk-dtgate"><p><b>${ICON.lock}Probemonat: ab ${DT_STAMPS} Stempel bist du dabei</b><span>Du hast ${stn} von ${DT_STAMPS} · 1 Stempel pro ${eur(S.settings.stampMin)} Einkauf.</span></p><span class="wk-dtgb" style="--p:${Math.min(100, Math.round(stn / DT_STAMPS * 100))}%" aria-hidden="true"><i></i></span>${live ? '' : '<button type="button" class="btn btn-sm btn-y" data-dtdemo2>Demo: mit 1 Stempel ansehen</button>'}</div>` : '';
   const strike = sk && !blk ? `<p class="wk-dtstrike" role="status">${ICON.alert}<span><b>${sk} von ${DT_STRIKES} Absagen</b> – bei ${DT_STRIKES} bist du dauerhaft gesperrt. Kannst du nicht, sag bis 16:30 Uhr ab.</span></p>` : '';
   const go = !blk && up.length < DT_MAX ? `<button type="button" class="btn btn-y wk-dtgo" data-dtb="">${lock ? ICON.lock : ICON.sparkle}<span><b>${lock ? 'So kommst du rein' : 'Jetzt mitmachen'}</b><small>${lock ? 'Probemonat: ab ' + DT_STAMPS + ' Stempel' : '3 Challenges wählen → Freitag wählen → fertig'}</small></span></button>` : '';
+  if (o.parts) return { gate, strike, mine, go, frs, lock, blk, up, maxV,
+    list: WK_DT.map(card).join(''),
+    treue: `<div class="wk-dtt"><p><span aria-hidden="true">🙌</span><span><b>Viele wollen mitmachen.</b> Wer öfter einkauft, kommt zuerst dran.</span></p><button type="button" class="wk-dtts" data-dttreue aria-label="Deine Treue: ${tr.score} Punkte. So wird sie berechnet"><small>Deine Treue</small><b>${tr.score}</b><i aria-hidden="true">?</i></button></div>`,
+    err: live && DT.err ? `<p class="wk-dterr">${ICON.alert}<span>${esc(DT.err)}</span><button type="button" class="btn btn-sm btn-g" data-dtre>Nochmal laden</button></p>` : '',
+    note: `<p class="kk-note">${live ? 'Live: Anfragen gehen direkt an den Laden.' : 'Demo · Belegung anderer sind Beispieldaten.'} Absagen bis 16:30 Uhr · 3 Absagen = gesperrt. Gutscheine nicht für Vapes, Alkohol oder Energy-Drinks.</p>` };
   return `<section class="wk-dt" aria-labelledby="wkDtH"><div class="wk-dth"><span class="wk-dtic" aria-hidden="true">${ICON.camera}</span><span><small>Probemonat · jeden Freitag 17–19 Uhr</small><h3 id="wkDtH">Spiel um bis zu ${dtE(maxV)}</h3></span><button type="button" class="wk-q" data-dthelp aria-label="Wie funktionieren Drehtage?">?</button></div>
     ${info}
     <p class="wk-dtprobe"><span aria-hidden="true">🧪</span><span><b>Probemonat: diese 4 Challenges, Teilnahme gratis.</b> Danach kommen neue dazu – die beliebtesten bleiben. Was dir am meisten Spaß macht, bestimmst du mit.</span></p>

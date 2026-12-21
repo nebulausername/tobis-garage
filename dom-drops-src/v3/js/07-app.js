@@ -135,6 +135,7 @@ function wireClicks() {
     if ((b = c('#logoTop'))) { e.preventDefault(); goPage('entdecken'); return; }
     if (kkClick(e)) return;
     if (wkClick(e)) return;
+    if (wlClick(e)) return;
     if (dtClick(e)) return;
     if (c('[data-me-join]')) { openAuth('reg', () => Pager.go(4)); return; }
     if ((b = c('[data-kktab-go]'))) S.ui.kkTab = b.dataset.kktabGo;
@@ -525,6 +526,7 @@ function selfTest() {
     const iv = wkRuhm(); [1, 2, 3, 4, 5, 6].forEach((i) => wkInvite('Freund ' + i));
     ok('Einladungen: höchstens 5 pro Monat bringen Punkte', wkRuhm() - iv === 300 && wkStats().inv === 6);
     S.wk.ch = {}; S.cust.find((c) => c.id === 'c-darius').stamps = 0; S.orders = S.orders.filter((o) => o.cust !== 'c-darius'); S.vouchers = S.vouchers.filter((v) => v.cust !== 'c-darius'); S.wk.inv = [];
+    const cw0 = S.settings.chWait; S.settings.chWait = false;
     renderChallenges(); const chb = $('#chBody').textContent;
     ok('Geheime Challenges: ohne Stempel keine Namen im DOM', WK_SOON.every((x) => !chb.includes(x[0])) && $$('#chBody .wk-soon.q').length === 20);
     custRef('c-darius').stamps = 1; renderChallenges();
@@ -570,9 +572,16 @@ function selfTest() {
         }
         S.kk.rw = S.kk.rw.slice(S.kk.rw.length - rw0); S.wk.bud = S.wk.bud.filter((x) => !String(x.ref || '').startsWith('dt:')); S.wk.led = S.wk.led.filter((e) => !String(e.ref || '').startsWith('dt:'));
       }
-      S.wk.tm = []; S.wk.dtb = false; renderChallenges(); ok('Drehtage: Seite zeigt Freitag 17–19 Uhr, 3 Freitage, 4 Challenges, Treue und „Jetzt mitmachen“', $$('#chBody .wk-dts').length === 4 && $$('#chBody .wk-dtfr li').length === 3 && /17–19 Uhr/.test($('#chBody .wk-dtinfo').textContent) && /10–25 Min/.test($('#chBody .wk-dtinfo').textContent) && !!$('#chBody [data-dttreue]') && !!$('#chBody .wk-dtgo') && /3 Challenges nach Priorität/.test($('#chBody .wk-dtt').textContent));
+      S.wk.tm = []; S.wk.dtb = false; renderChallenges(); ok('Drehtage: Seite zeigt Freitag 17–19 Uhr, 4 Kacheln, 3 Freitage, Treue und „Jetzt mitmachen“ (Details aufklappbar)', $$('#chBody .chx-t').length === 4 && $$('#chBody .wk-dts').length === 4 && $$('#chBody .wk-dtfr li').length === 3 && /17–19 Uhr/.test($('#chBody .chx-facts').textContent) && !!$('#chBody [data-dttreue]') && !!$('#chBody .wk-dtgo') && /kommt zuerst dran/.test($('#chBody .wk-dtt').textContent) && $$('#chBody details.chx-more').length === 4);
       renderWand(); { const W0 = $('#wandBody'), f = W0 && W0.firstElementChild; ok('Wand: zuerst „Spiel um bis zu 25 €“ mit 4 Challenges, dann „Was ist die Wand?“ in 3 Schritten', !!f && f.classList.contains('wk-play') && /bis 25 €/.test(f.textContent) && $$('.wk-plc li', f).length === 4 && !!f.nextElementSibling && f.nextElementSibling.matches('details.wk-3s') && $$('li', f.nextElementSibling).length === 3 && !!$('[data-wkplay]', f) && !$('.wk-more', W0)); }
       S.wk.tm = tm0; S.notifs = n0; S.inbox = i0; S.wk.dt2 = d20; S.wk.dtb = b0; renderChallenges(); }
+    { /* §77b Warteliste */ const wl0 = S.wk.wl, rf0 = S.settings.ref; S.settings.chWait = true; S.wk.wl = null; renderChallenges();
+      const n0w = wlN(); ok('Warteliste: Button nur „Auf die Warteliste“ (ohne Kleingedrucktes), Balken und alle 4 Challenges, keine Buchung', $('#chBody [data-wl-join]').textContent.trim() === 'Auf die Warteliste' && !!$('#chBody .chx-meter') && $$('#chBody .chx-t').length === WK_DT.length && !$('#chBody [data-dtb]') && !$('#chBody .wk-dts'));
+      S.wk.wl = { t: Date.now(), fav: ['box', 'nope'] }; renderChallenges();
+      ok('Warteliste: eingetragen = +1, keine Platznummer, Favorit markiert, unbekannte Favoriten fallen weg', wlN() === n0w + 1 && /Warteliste/.test($('#chBody .chx-in').textContent) && !/Platz/.test($('#chBody').textContent) && wlFavs().join() === 'box' && !!$('#chBody .chx-t[data-dti="box"] .fav'));
+      S.settings.ref = false; renderChallenges(); ok('Warteliste: ohne Freunde-werben kein „Freunde holen“', !$('#chBody .chx-wla [data-rf-share]'));
+      S.wk.wl = wl0; S.settings.ref = rf0; }
+    S.settings.chWait = cw0; renderChallenges();
     ok('Liga-Wappen: 5 verschiedene Formen', new Set(WK_LIGEN.map((l, i) => wkEmblem(i))).size === 5);
     MX.fl = ['sour']; MX.budget = 1000; MX.lines = []; buildMix(); ok('Mix bleibt im Budget (10 €)', mixLines().length > 0 && mixTot().total <= 1000, eur(mixTot().total));
     MX.fl = ['surprise']; MX.budget = 3000; MX.lines = []; buildMix(); ok('Mix bleibt im Budget (30 €)', mixTot().total <= 3000, eur(mixTot().total));
@@ -740,7 +749,7 @@ function selfTest() {
       ok('Stempel-Nachrichten: neue Runde beginnt nicht mit der letzten', nx !== A[A.length - 1]);
       ok('Stempel-Nachrichten: Platzhalter vollständig', Scan.MSG.concat(Scan.FULL).every((m) => m.includes('{n}') && !/\{[^nkqr]\}/.test(m)));
       try { if (keep === null) localStorage.removeItem('sd-stmsg'); else localStorage.setItem('sd-stmsg', keep); } catch (e) { /* privat */ } }
-  } catch (e) { ok('Ausnahme: ' + e.message, false); }
+  } catch (e) { ok('Ausnahme: ' + e.message, false, String(e.stack || '').split('\n').slice(1, 3).join(' | ')); }
   finally { S = JSON.parse(snap); Object.assign(MX, JSON.parse(mxSnap)); sandbox = wasSb; dirty(); invalidateCust(); }
   return res;
 }
