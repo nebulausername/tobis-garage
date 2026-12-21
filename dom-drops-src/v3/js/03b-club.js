@@ -73,7 +73,7 @@ function clubAdopt(uid, name, email, card) {
       s.cust.push({ id: cid, name: first(nm), no: fmtCard(card) || '—', stamps: 0, joined: 0, favs: [], rewards: 0, log: [] });
       s.me = cid; s.kk = null; s.wk = null; kkInit(s); wkInit(s);
     }
-    s.users = [{ id: sid, name: nm, email, sb: true }]; s.session = sid; s.ui = ui;
+    const oldU = (s.users || []).find((u) => u.id === sid); s.users = [{ id: sid, name: nm, email, sb: true, avatar: oldU && oldU.avatar }]; s.session = sid; s.ui = snap ? Object.assign({}, ui, s.ui, { page: 0 }) : ui;
     S = s; dirty(); invalidateCust(); gridSig = '';
   } else {
     const u = user(); if (u) { u.name = nm; u.email = email; }
@@ -89,8 +89,10 @@ async function clubSync() {
 }
 function clubAfterLogin() { renderAll(); renderHdrAv(); renderBell(); gateClose(); }
 async function clubLogout() {
-  const uid = SB.on ? SB.user.id : ''; await SB.signOut();
+  if (!S.session) return;
+  const uid = SB.on ? SB.user.id : '';
   if (uid) Store.set('sd.u.' + uid, S);
+  Promise.resolve().then(() => SB.signOut()).catch(() => {});
   S.session = null; save(); renderHdrAv(); renderMe();
   $$('dialog[open]').forEach((d) => d.id !== 'dlgBiz' && closeDlg(d));
   gateOpen(); toast('Abgemeldet. Bis bald im Club!', 'logout');
@@ -124,7 +126,7 @@ function gateHTML() {
         <button type="button" class="btn btn-y gt-go" data-gate="reg"><span>Jetzt Mitglied werden</span>${ICON.arrow || ''}</button>
         <button type="button" class="btn gt-in2" data-gate="login">Ich bin schon Mitglied · Anmelden</button>
       </div>
-      <ul class="gt-cards" aria-label="Das wartet im Club">${perk('gift', st.welc + '× Willkommen', 'je ' + eTag(st.rewardMax))}${perk('card', st.stampsReq + ' Stempel', '= ' + rwG())}${MKT() ? perk('flame', 'Challenges', 'bis 25 € Gutschein') : perk('star', 'Comeback', '+ Geburtstag')}</ul>
+      <ul class="gt-cards" aria-label="Das wartet im Club">${perk('gift', st.welc + '× Willkommen', 'je ' + eTag(PROMO_VAL))}${perk('card', st.stampsReq + ' Stempel', '= ' + rwG())}${MKT() ? perk('flame', 'Challenges', 'bis 25 € Gutschein') : perk('star', 'Comeback', '+ Geburtstag')}</ul>
       <p class="gt-trust"><span>${ICON.check}kostenlos</span><span>${ICON.check}in 30 Sekunden</span><span>${ICON.check}ohne App-Download</span></p>
       <nav class="gt-f" aria-label="Infos ohne Konto"><button type="button" data-open-loc>Standort &amp; Zeiten</button><button type="button" data-faq="">FAQ</button><button type="button" data-contact>Kontakt</button></nav>
     </div>`;
@@ -137,7 +139,6 @@ function gateStamps(g) {
   st.forEach((x, i) => setTimeout(() => { if (g.hidden) return; x.classList.add('on', 'press'); if (pr) pr.textContent = (i + 1) + '/' + req; }, 700 + i * 420));
 }
 function gateOpen() {
-  if (!REAL) return;
   let g = $('#gate');
   if (!g) { g = document.createElement('section'); g.id = 'gate'; g.className = 'gate'; g.setAttribute('aria-labelledby', 'gateH'); document.body.appendChild(g); }
   g.innerHTML = gateHTML(); g.classList.remove('open', 'gone'); g.hidden = false; gateOn = true;
@@ -153,15 +154,16 @@ function gateOpen() {
 }
 function gateClose() {
   const g = $('#gate'); document.documentElement.classList.remove('gated');
-  Pager.measure();
+  Pager.measure(); Laden.measure(); AnimGate.scan();
   ['#app', '#nav', '#hdr', '#vp'].forEach((s) => { const el = $(s); if (el) el.inert = false; });
   gateOn = false; if (!g) return;
   if (RM()) { g.hidden = true; return; }
   g.classList.add('open'); setTimeout(() => { g.classList.add('gone'); g.hidden = true; }, 1100);
 }
 /* Start: Tür zeigen, wenn kein echtes Konto angemeldet ist; Sitzung im Hintergrund prüfen */
+/* Nur registrierte Kund:innen: ohne Konto bleibt die Club-Tür zu – echt (Server) wie im Vorführmodus (Gerätekonto) */
 function gateBoot() {
-  if (!REAL) return;
+  if (!REAL) { if (!user()) gateOpen(); return; }
   document.documentElement.classList.add('real');
   if (!isSbSession()) {
     if (S.session) { S.session = null; save(); }

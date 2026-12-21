@@ -46,18 +46,22 @@ function renderSticker() { $('#sceneSticker').innerHTML = stickerSVG(); }
 /* Parallax: Finger/Maus (und Neigung, wo erlaubt) bewegt die Ebenen unterschiedlich stark → Tiefe.
    Aus bei „Weniger Bewegung“ und auf schwachen Geräten (FX-Stufe ≠ high); Szene pausiert außerhalb des Sichtbereichs. */
 function sceneParallax() {
-  const sc = $('#scene'), pg = $('#pg-entdecken'), home = $('.home', pg); let tx = 0, ty = 0, cx = 0, cy = 0, run = false, vis = true;
+  const sc = $('#scene'), pg = $('#pg-entdecken'), home = $('.home', pg); let tx = 0, ty = 0, cx = 0, cy = 0, run = false, vis = true, ease = .08;
   const live = () => vis && !RM() && FX.tier() === 'high';
-  const loop = () => { cx += (tx - cx) * .08; cy += (ty - cy) * .08; sc.style.setProperty('--px', cx.toFixed(3)); sc.style.setProperty('--py', cy.toFixed(3)); if (Math.abs(tx - cx) + Math.abs(ty - cy) > .002) requestAnimationFrame(loop); else run = false; };
+  const loop = () => { cx += (tx - cx) * ease; cy += (ty - cy) * ease; sc.style.setProperty('--px', cx.toFixed(3)); sc.style.setProperty('--py', cy.toFixed(3)); if (Math.abs(tx - cx) + Math.abs(ty - cy) > .002) requestAnimationFrame(loop); else run = false; };
   const set = (x, y) => { if (!live()) { x = 0; y = 0; if (!cx && !cy) return; } tx = x; ty = y; if (!run) { run = true; requestAnimationFrame(loop); } };
   pg.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return; const r = sc.getBoundingClientRect(); set(clamp((e.clientX - r.left - r.width / 2) / r.width, -.8, .8), clamp((e.clientY - r.top - r.height / 2) / r.height, -.8, .8)); }, { passive: true });
   pg.addEventListener('pointerleave', () => set(0, 0));
   /* Finger: Ebenen folgen beim Berühren der Szene, federn beim Loslassen zurück */
   sc.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') return; const r = sc.getBoundingClientRect(); set(clamp((e.clientX - r.left - r.width / 2) / r.width, -.8, .8), clamp((e.clientY - r.top - r.height / 2) / r.height, -.8, .8)); }, { passive: true });
-  ['pointerup', 'pointercancel'].forEach((t) => sc.addEventListener(t, (e) => { if (e.pointerType !== 'mouse') set(0, 0); }, { passive: true }));
+  /* PERF: pointercancel = der Browser scrollt jetzt. Die Ebenen federn dann in ~10 statt ~90 Bildern zurück –
+     sonst rechnet der Hauptthread während des ganzen Scrollens Stile und Ebenen der Szene neu */
+  sc.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') ease = .08; }, { passive: true });
+  ['pointerup', 'pointercancel'].forEach((t) => sc.addEventListener(t, (e) => { if (e.pointerType !== 'mouse') { ease = t === 'pointercancel' ? .4 : .08; set(0, 0); } }, { passive: true }));
   /* Neigung: Android liefert sie ohne Rückfrage; iOS fragt einmal, wenn man die Szene antippt */
   let tilt = false;
-  const onTilt = (e) => { if (e.gamma == null || Pager.cur() !== 0) return; set(clamp(e.gamma / 30, -.8, .8), clamp((e.beta - 40) / 30, -.8, .8)); };
+  /* PERF: Sensorrauschen (< 1°) ignorieren, sonst läuft die Schleife auf Android ohne Pause */
+  const onTilt = (e) => { if (e.gamma == null || Pager.cur() !== 0 || !vis) return; const x = clamp(e.gamma / 30, -.8, .8), y = clamp((e.beta - 40) / 30, -.8, .8); if (Math.abs(x - tx) < .03 && Math.abs(y - ty) < .03) return; ease = .08; set(x, y); };
   const tiltOn = () => { if (tilt) return; tilt = true; addEventListener('deviceorientation', onTilt, { passive: true }); };
   if (window.DeviceOrientationEvent && mq('(pointer: coarse)')) {
     if (typeof DeviceOrientationEvent.requestPermission === 'function') sc.addEventListener('click', () => { if (!tilt && live()) DeviceOrientationEvent.requestPermission().then((r) => { if (r === 'granted') tiltOn(); }).catch(() => {}); });
@@ -87,7 +91,7 @@ function parseQ(raw) {
   let q = norm(raw).replace(/[,;!?]/g, ' ').replace(/\s+/g, ' ').trim(); const o = { toks: [], chips: [], max: 0, country: '', cat: '', tags: [], neu: false, stock: false };
   const pm = q.match(/(?:unter|bis|max(?:imal)?|hochstens|<|≤)\s*(\d+(?:[.,]\d{1,2})?)\s*(?:€|eur|euro)?/);
   if (pm) { o.max = Math.round(parseFloat(pm[1].replace(',', '.')) * 100); o.chips.push({ k: 'max', l: 'bis ' + eur(o.max) }); q = q.replace(pm[0], ' '); }
-  const sm = q.match(/\b(auf lager|verfugbar|lieferbar|vorratig)\b/); if (sm) { o.stock = true; o.chips.push({ k: 'stock', l: 'Auf Lager' }); q = q.replace(sm[0], ' '); }
+  const sm = q.match(/\b(auf lager|verfugbar|lieferbar|vorratig)\b/); if (sm) q = q.replace(sm[0], ' '); /* ML2: kein Bestand mehr in der Kunden-App */
   q.split(' ').filter(Boolean).forEach((w) => {
     if (S_STOP.has(w)) return;
     if (S_CTRY[w] && !o.country) { o.country = S_CTRY[w]; o.chips.push({ k: 'country', l: S_CTRY[w] }); return; }
@@ -119,12 +123,12 @@ function findProds(raw, base, skip) {
   if (skip) { if (skip === 'tag') o.tags = []; if (skip === 'country') o.country = ''; if (skip === 'cat') o.cat = ''; if (skip === 'max') o.max = 0; if (skip === 'neu') o.neu = false; if (skip === 'stock') o.stock = false; }
   for (const p of L) {
     if (o.max && p.priceInCents > o.max) continue; if (o.country && p.country !== o.country) continue; if (o.cat && p.category !== o.cat) continue;
-    if (o.tags.length && !o.tags.every((t) => (p.tags || []).includes(t))) continue; if (o.neu && !p.isNew) continue; if (o.stock && avail(p.id) <= 0) continue;
+    if (o.tags.length && !o.tags.every((t) => (p.tags || []).includes(t))) continue; if (o.neu && !p.isNew) continue;
     const x = sIdx(p); let sc = 0, ok = true;
     for (const t of o.toks) { const v = tokScore(t, x); if (!v) { ok = false; break; } sc += v; }
     if (!ok) continue;
     const ph = o.toks.join(' '); if (ph && x.nm.startsWith(ph)) sc += 25;
-    sc += (p.isFeatured ? 2 : 0) + (p.isNew ? 1 : 0) + (avail(p.id) > 0 ? 3 : -6);
+    sc += (p.isFeatured ? 2 : 0) + (p.isNew ? 1 : 0);
     out.push({ p, sc });
   }
   out.sort((a, b) => b.sc - a.sc || a.p.name.localeCompare(b.p.name));
@@ -167,7 +171,7 @@ const CATS3 = [
 function filtered() {
   const c = CATS3.find((x) => x.id === F.cat) || CATS3[0];
   const ad = !!c.adult;
-  let L = (F.q ? searchList(F.q, ad) : ad ? adultLive() : shopLive()).filter((p) => c.test(p) && (!F.max || p.priceInCents <= F.max) && (!F.country || p.country === F.country) && (!F.inStock || avail(p.id) > 0));
+  let L = (F.q ? searchList(F.q, ad) : ad ? adultLive() : shopLive()).filter((p) => c.test(p) && (!F.max || p.priceInCents <= F.max) && (!F.country || p.country === F.country));
   const s = { feat: (a, b) => (b.isFeatured - a.isFeatured) || (b.isNew - a.isNew), new: (a, b) => (b.isNew - a.isNew), asc: (a, b) => a.priceInCents - b.priceInCents, desc: (a, b) => b.priceInCents - a.priceInCents }[F.sort];
   return F.q && F.sort === 'feat' ? L : L.slice().sort(s);
 }
@@ -185,13 +189,12 @@ function catsEdge(el) {
   el.classList.toggle('more-l', el.scrollLeft > 4); el.classList.toggle('more-r', m > 4 && el.scrollLeft < m - 4);
 }
 function card(p, i) {
-  const fav = S.favs.includes(p.id), av = avail(p.id), out = av <= 0, nm = esc(p.name);
+  const fav = S.favs.includes(p.id), nm = esc(p.name), out = avail(p.id) <= 0;
   return `<article class="pc${fav ? ' inbag' : ''}${out ? ' out' : ''}" data-id="${p.id}" style="--bg:${p.color};--i:${Math.min(i, 14)}">
-    <div class="pc-tags">${p.adult ? '<span class="tag tag-18">18+</span>' : ''}${p.promo ? `<span class="tag tag-sale">−${p.promo.pct} %</span>` : ''}${p.isNew ? '<span class="tag tag-new">Neu</span>' : ''}${out ? '<span class="tag tag-out">Ausverkauft</span>' : ''}</div>
-    <button class="pc-fav" type="button" data-fav="${p.id}" aria-pressed="${fav}" aria-label="${nm} als Favorit merken">${ICON.heart}</button>
+    <div class="pc-tags">${p.adult ? '<span class="tag tag-18">18+</span>' : ''}${p.promo ? `<span class="tag tag-sale">−${p.promo.pct} %</span>` : ''}${p.isNew ? '<span class="tag tag-new">Neu</span>' : ''}${out ? '<span class="tag tag-out">Gerade weg</span>' : ''}</div>
+    <button class="pc-fav" type="button" data-fav="${p.id}" aria-pressed="${fav}" aria-label="${nm} liken">${ICON.heart}</button>
     <button class="pc-art" type="button" data-open="${p.id}"><span class="sr">Details zu ${nm}</span>${artDeco(p)}</button>
     <div class="pc-body">
-      <span class="pc-av ${out ? 'av-out' : av < 5 ? 'av-low' : 'av-ok'}"><i aria-hidden="true"></i>${out ? 'Gerade weg' : 'Im Laden verfügbar'}</span>
       <span class="pc-meta">${esc(p.country)} · ${esc(p.weight)}</span>
       <h3 class="pc-name"><button type="button" data-open="${p.id}">${nm}</button></h3>
       <div class="pc-buy">
@@ -205,7 +208,7 @@ function renderGrid(anim) {
   const L = filtered(), g = $('#grid');
   $('#count').textContent = L.length + (L.length === 1 ? ' Produkt' : ' Produkte') + (F.q ? ' für „' + F.q + '“' : '');
   $('#shopQ').textContent = F.q || 'Suche: Melone, sauer, Japan …';
-  $('#fDot').hidden = !(F.max || F.country || F.inStock);
+  $('#fDot').hidden = !(F.max || F.country);
   $('#favDot').hidden = !S.favs.length;
   const sig = L.map((p) => p.id + p.priceInCents + p.name + p.isNew + (p.promo ? p.promo.pct : '')).join();
   if (sig === gridSig && !anim) { syncCards(); return; }
@@ -214,52 +217,58 @@ function renderGrid(anim) {
   g.innerHTML = L.length ? L.map(card).join('') : `<div class="empty">${ART.bagFront({})}<h3>Nichts gefunden</h3><p class="muted">Andere Kategorie oder weniger Filter probieren.</p><button class="btn btn-k btn-sm" type="button" data-freset>Filter zurücksetzen</button></div>`;
   if (anim && !RM()) { void g.offsetWidth; g.classList.add('anim'); setTimeout(() => g.classList.remove('anim'), 1100); }
 }
-/* Merkliste-Status ohne Neuaufbau (behält Fokus und Scrollposition) */
+/* Favoriten-Status ohne Neuaufbau (behält Fokus und Scrollposition) */
 function syncCards() {
   $$('#grid .pc').forEach((c) => {
     const id = c.dataset.id, p = prod(id); if (!p) return;
-    const fav = S.favs.includes(id); c.classList.toggle('inbag', fav); c.classList.toggle('out', avail(id) <= 0);
+    const fav = S.favs.includes(id); c.classList.toggle('inbag', fav);
     const f = c.querySelector('.pc-fav'); if (f) f.setAttribute('aria-pressed', String(fav));
   });
 }
 function resetFilters() { Object.assign(F, { cat: 'all', q: '', max: 0, country: '', inStock: false, sort: 'feat' }); $('#fSort').value = 'feat'; renderCats(); renderGrid(true); }
 function renderFilter() {
   const countries = Array.from(new Set(shopLive().map((p) => p.country))).sort((a, b) => a.localeCompare(b, 'de'));
-  const mx = Math.max(...shopLive().map((p) => p.priceInCents)), cur = F.max || mx;
+  const mx = Math.ceil(Math.max(...shopLive().map((p) => p.priceInCents)) / 10) * 10, cur = F.max || mx;
   $('#filtBody').innerHTML = `<div class="fgrid">
     <div class="co-sec" style="margin:0"><h3>Herkunft</h3><div class="seg" data-noswipe><button type="button" data-fc="" aria-pressed="${!F.country}">Alle Länder</button>${countries.map((c) => `<button type="button" data-fc="${esc(c)}" aria-pressed="${F.country === c}">${esc(c)}</button>`).join('')}</div></div>
     <div class="co-sec" style="margin:0"><h3>Preis bis <output id="fMaxV">${eur(cur)}</output></h3><input class="frange" id="fMax" type="range" min="200" max="${mx}" step="10" value="${cur}" style="--v:${((cur - 200) / (mx - 200) * 100).toFixed(1)}%" aria-label="Höchstpreis"></div>
     <div class="co-sec" style="margin:0"><h3>Sortierung</h3><div class="seg">${[['feat', 'Empfohlen'], ['new', 'Neu zuerst'], ['asc', 'Preis ↑'], ['desc', 'Preis ↓']].map(([k, l]) => `<button type="button" data-fs="${k}" aria-pressed="${F.sort === k}">${l}</button>`).join('')}</div></div>
-    <label class="store-card" style="justify-content:space-between;cursor:pointer"><span><b>Nur verfügbare Produkte</b><small>Ausverkauftes ausblenden</small></span><button class="tgl" type="button" role="switch" id="fStock" aria-checked="${F.inStock}" aria-label="Nur verfügbare Produkte"></button></label>
   </div>`;
   $('#fApply').textContent = filtered().length + ' Ergebnisse zeigen';
 }
 
 /* ---------- Produktdetail mit Shared-Element-Übergang ---------- */
-let PD = { id: null, qty: 1 };
-function related(p) { return (p.adult ? adultLive() : shopLive()).filter((x) => x.id !== p.id && avail(x.id) > 0).map((x) => [x, (x.category === p.category ? 2 : 0) + (x.tags || []).filter((t) => (p.tags || []).includes(t)).length + (x.country === p.country ? 1 : 0)]).sort((a, b) => b[1] - a[1]).slice(0, 3).map((x) => x[0]); }
+/* Favorit = Like. Kein Mengenwähler, nichts wird bestellt – gekauft wird im Laden. */
+function pdBuyHTML(p) {
+  const on = S.favs.includes(p.id), n = S.favs.length;
+  return `<button class="btn btn-p pd-merk${on ? ' on' : ''}" type="button" data-fav="${p.id}" aria-pressed="${on}">${ICON.heart}<span>${on ? 'In deinen Favoriten' : 'Zu Favoriten'}</span></button>
+    <small class="pd-lk">${on ? (n > 1 ? 'Du hast ' + n + ' Favoriten' : 'Dein erster Favorit') + ' · <button type="button" class="link" data-favopen>ansehen</button>' : 'Tipp: Doppeltipp aufs Bild = Like'}</small>`;
+}
+function pdBuySync() { const d = $('#dlgProd'), box = $('#pdQty'); if (!d || !d.open || !box || !PD.id) return; const p = prod(PD.id); if (p) box.innerHTML = pdBuyHTML(p); }
+let PD = { id: null };
+function related(p) { return (p.adult ? adultLive() : shopLive()).filter((x) => x.id !== p.id).map((x) => [x, (x.category === p.category ? 2 : 0) + (x.tags || []).filter((t) => (p.tags || []).includes(t)).length + (x.country === p.country ? 1 : 0)]).sort((a, b) => b[1] - a[1]).slice(0, 3).map((x) => x[0]); }
 /* H6: Favorit sitzt neben (nicht in) der drehbaren Dose (role=slider) – keine verschachtelten Bedienelemente */
 function pdHTML(p) {
-  const isCan = p.illustration.type === 'can', av = avail(p.id);
+  const isCan = p.illustration.type === 'can';
   return `<div class="pd">
-    <div class="pd-sw"><div class="pd-stage${isCan ? ' spin' : ''}" style="--bg:${p.color}" ${isCan ? 'tabindex="0" role="slider" aria-label="Dose drehen" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0"' : ''}>${ART.product(p)}${isCan ? '<span class="pd-hint">' + ICON.rotate + 'Zum Drehen wischen</span>' : ''}</div><button class="pd-fav" type="button" data-fav="${p.id}" aria-pressed="${S.favs.includes(p.id)}" aria-label="${esc(p.name)} als Favorit merken">${ICON.heart}</button></div>
+    <div class="pd-sw"><div class="pd-stage${isCan ? ' spin' : ''}" style="--bg:${p.color}" ${isCan ? 'tabindex="0" role="slider" aria-label="Dose drehen" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0"' : ''}>${ART.product(p)}${isCan ? '<span class="pd-hint">' + ICON.rotate + 'Zum Drehen wischen</span>' : ''}</div><button class="pd-fav" type="button" data-fav="${p.id}" aria-pressed="${S.favs.includes(p.id)}" aria-label="${esc(p.name)} liken">${ICON.heart}</button></div>
     <div class="pd-info">
       <h2 id="pdTitle">${esc(p.name)}</h2>
       <div class="pd-meta"><span>Herkunft: ${esc(p.country)}</span><span>${esc(p.flavor || '')}</span><span>Inhalt: ${esc(p.weight)}</span>${p.isNew ? '<span>Neu</span>' : ''}${p.adult || !COINS() ? '' : `<span class="pd-kk" title="${KK_PER_EURO} Coins pro Euro Warenwert beim Kauf im Laden, ohne Pfand">${capSVG()}≈ +${Math.floor(p.priceInCents * KK_PER_EURO / 100)} Coins</span>`}</div>
       <p class="pd-desc">${esc(p.description || '')}</p>
       ${p.adult ? `<div class="pd-adult">${hasNic(p) ? `<p class="nic-warn">${esc(NIC_WARN)}</p>` : ''}<p><b>Nur ab 18.</b> Verkauf nur im Laden nach Ausweiskontrolle. Keine Stempel${COINS() ? ', keine Coins' : ''}, keine Punkte.${p.nic ? ' Nikotingehalt: ' + esc(p.nic) + '.' : ''}</p></div>` : ''}
-      <div class="pd-price"><b>${eur(p.priceInCents)}</b>${p.promo ? `<s>${eur(p.list)}</s><small class="pd-sale">Aktion −${p.promo.pct} % bis ${new Date(p.promo.to + 'T12:00:00Z').toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', timeZone: 'UTC' })}</small>` : ''}${p.depositInCents ? '<small>zzgl. ' + eur(p.depositInCents) + ' Pfand</small>' : ''}<small>${av <= 0 ? 'Ausverkauft' : av < 5 ? 'Nur noch ' + av + ' verfügbar' : 'Im Laden verfügbar'}</small></div>
+      <div class="pd-price"><b>${eur(p.priceInCents)}</b>${p.promo ? `<s>${eur(p.list)}</s><small class="pd-sale">Aktion −${p.promo.pct} % bis ${new Date(p.promo.to + 'T12:00:00Z').toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', timeZone: 'UTC' })}</small>` : ''}${p.depositInCents ? '<small>zzgl. ' + eur(p.depositInCents) + ' Pfand</small>' : ''}</div>
       <div class="pd-buy">
-        <button class="btn btn-p" type="button" data-fav="${p.id}" aria-pressed="${S.favs.includes(p.id)}">${ICON.heart}<span>${S.favs.includes(p.id) ? 'Auf deiner Merkliste' : 'Merken für den Ladenbesuch'}</span></button>
-        <p class="pd-howbuy">${ICON.store}<span>Gekauft wird im Laden. Zeig an der Theke deine Club-Karte – dann gibt’s ${p.adult ? 'den Kauf nach Ausweiskontrolle (ohne Punkte)' : CLUB_GETS() + ''}.</span></p>
+        <div class="pd-qty" id="pdQty">${pdBuyHTML(p)}</div>
+        <p class="pd-howbuy">${ICON.store}<span>Gekauft wird im Laden. Zeig an der Theke deine Club-Karte – dann gibt’s ${p.adult ? 'den Kauf nach Ausweiskontrolle (ohne Punkte)' : CLUB_GETS()}.</span></p>
       </div>
-      <span class="demo-tag">${ICON.info}Beispieldaten · Preis ist ein Demo-Wert</span>
+      <span class="demo-tag">${ICON.info}Beispieldaten · Preise sind Demo-Werte</span>
       <div class="pd-rel"><h3>Passt dazu</h3><div class="pd-rel-row">${related(p).map((r) => `<button class="rel" type="button" data-rel="${r.id}" style="--bg:${r.color}">${ART.product(r, { plain: true })}${esc(r.name)}<small>${eur(r.priceInCents)}</small></button>`).join('')}</div></div>
     </div></div>`;
 }
 function openProduct(id, srcEl) {
   const p = prod(id); if (!p) return;
-  PD = { id, qty: 1 };
+  PD = { id };
   const d = $('#dlgProd'), fill = () => { $('#pdKick').textContent = (CATL[p.category] || '') + ' · ' + p.country; $('#pdBody').innerHTML = pdHTML(p); };
   const tile = srcEl && srcEl.closest('.pc, .hm-p'), art = tile ? tile.querySelector('.pc-art svg, .hm-art svg') : null; /* H4: auch Rail-Kacheln der Startseite */
   const canVT = document.startViewTransition && !RM() && art && !d.open;
@@ -267,12 +276,24 @@ function openProduct(id, srcEl) {
     art.style.viewTransitionName = 'dd-art';
     try {
       const vt = document.startViewTransition(() => { art.style.viewTransitionName = ''; fill(); const s = $('#pdBody .pd-stage > svg'); if (s) s.style.viewTransitionName = 'dd-art'; openDlg(d); });
-      vt.finished.finally(() => { const s = $('#pdBody .pd-stage > svg'); if (s) s.style.viewTransitionName = ''; art.style.viewTransitionName = ''; if (p.illustration.type === 'can') canSpin($('#pdBody .pd-stage')); });
+      vt.finished.finally(() => { const s = $('#pdBody .pd-stage > svg'); if (s) s.style.viewTransitionName = ''; art.style.viewTransitionName = ''; if (p.illustration.type === 'can') canSpin($('#pdBody .pd-stage')); pdDblLike($('#pdBody .pd-stage'), id); });
       return;
     } catch (e) { art.style.viewTransitionName = ''; }
   }
   fill(); if (d.open) $('#pdBody').scrollTop = 0; else openDlg(d);
   if (p.illustration.type === 'can') canSpin($('#pdBody .pd-stage'));
+  pdDblLike($('#pdBody .pd-stage'), id);
+}
+/* Doppeltipp aufs Bild = Like (nur an, nie aus) – Drehen per Wischen bleibt unberührt */
+function pdDblLike(stage, id) {
+  if (!stage || stage._dbl) return; stage._dbl = 1; let last = 0, sx = 0, sy = 0;
+  stage.addEventListener('pointerdown', (e) => { sx = e.clientX; sy = e.clientY; }, { passive: true });
+  stage.addEventListener('pointerup', (e) => {
+    if (e.target.closest('button') || Math.hypot(e.clientX - sx, e.clientY - sy) > 12) { last = 0; return; }
+    const now = performance.now(); if (now - last > 320) { last = now; return; } last = 0;
+    const p = prod(id); if (!p) return; likeBurst(stage);
+    if (addFav(id)) { $$(`[data-fav="${id}"]`).forEach((x) => x.setAttribute('aria-pressed', 'true')); likeFx($('#pdBody .pd-fav'), true); toast(p.name + ' ist jetzt Favorit', 'heart', { label: 'Ansehen', fn: openFav }); } else buzz(6);
+  }, { passive: true });
 }
 function canSpin(stage) {
   if (!stage || stage._spin) return; const mv = stage.querySelector('.lbl-mv'); if (!mv) return; stage._spin = 1;
@@ -307,7 +328,7 @@ const mixLines = () => MX.lines.map((l) => { const p = prod(l.id); return p ? { 
 const mixTot = () => price(mixLines());
 function mixPool(exclude) {
   const fl = MX.fl, any = !fl.length || fl.includes('surprise');
-  return promoLive().filter((p) => !exclude.has(p.id) && avail(p.id) > 0 && (any || fl.some((f) => (p.tags || []).includes(f))));
+  return promoLive().filter((p) => !exclude.has(p.id) && (any || fl.some((f) => (p.tags || []).includes(f))));
 }
 function fits(lines) { return price(lines).total <= MX.budget; }
 /* Schätzung „≈ X Teile“ aus dem Durchschnittspreis des passenden Sortiments */
@@ -352,7 +373,7 @@ function buildMix() {
     const p = left.splice(i, 1)[0]; L.push({ id: p.id, qty: 1, lock: false });
   }
   /* Restbudget: Lieblingsstücke verdoppeln, ohne die Grenze zu reißen */
-  for (let pass = 0; pass < maxQ - 1; pass++) L.forEach((l, i) => { const test = toLines(); test[i] = Object.assign({}, test[i], { qty: l.qty + 1 }); if (!l.lock && l.qty < maxQ && avail(l.id) > l.qty && price(test).total <= MX.budget - 150) l.qty++; });
+  for (let pass = 0; pass < maxQ - 1; pass++) L.forEach((l, i) => { const test = toLines(); test[i] = Object.assign({}, test[i], { qty: l.qty + 1 }); if (!l.lock && l.qty < maxQ && price(test).total <= MX.budget - 150) l.qty++; });
   MX.lines = L; MX.made = true; MX.seq++; [MX.name, MX.sub] = nameMix(L);
 }
 /* Geschmacksprofil & Herkunft des aktuellen Mixes (stückgewichtet) */
@@ -366,7 +387,7 @@ function mixEdit(kind, i) {
   const asLines = (arr) => arr.map((x) => { const p = prod(x.id); return { qty: x.qty, price: p.priceInCents, dep: p.depositInCents }; });
   if (kind === 'rm') MX.lines.splice(i, 1);
   else if (kind === 'lock') l.lock = !l.lock;
-  else if (kind === 'inc') { const t = MX.lines.slice(); t[i] = Object.assign({}, l, { qty: l.qty + 1 }); if (!fits(asLines(t))) return toast('Das sprengt dein Budget von ' + eur(MX.budget) + '.', 'info'); if (avail(l.id) <= l.qty) return toast('Davon ist gerade nichts mehr da. Tausch das Teil gegen ein anderes.', 'info'); l.qty++; }
+  else if (kind === 'inc') { const t = MX.lines.slice(); t[i] = Object.assign({}, l, { qty: l.qty + 1 }); if (!fits(asLines(t))) return toast('Das sprengt dein Budget von ' + eur(MX.budget) + '.', 'info'); l.qty++; }
   else if (kind === 'dec') { if (l.qty > 1) l.qty--; else MX.lines.splice(i, 1); }
   else if (kind === 'swap') {
     const cur = prod(l.id), used = new Set(MX.lines.map((x) => x.id));
@@ -397,13 +418,13 @@ function renderMix(quiet) {
   res.innerHTML = `<div class="mx-stage"><div class="bv" id="mxBag"></div><div class="mx-title"><small>${esc(MX.sub)}</small><b>${esc(MX.name)}</b><span class="mx-total" id="mxTotal">${eur(t.total)}</span><div class="bbar" aria-hidden="true"><i style="width:${Math.min(100, t.total / MX.budget * 100).toFixed(1)}%"></i></div><small style="letter-spacing:0;text-transform:none;font-size:.78rem">Endbetrag inkl. Pfand · Rest ${eur(left)} von ${eur(MX.budget)}</small></div></div>
     <div class="mx-prof" aria-label="Geschmacksprofil">${pr.fl.map(({ f, v }) => `<div class="mp"><span>${f.label}</span><span class="mp-bar"><i style="--w:${(v * 100).toFixed(0)}%;--fc:${f.c}"></i></span><b>${Math.round(v * 100)}%</b></div>`).join('')}</div>
     <div class="mx-ctr"><small>Herkunft</small>${pr.ctr.map(([c, q]) => `<span>${esc(c)} <b>${q}</b></span>`).join('')}</div>
-    <div class="mx-calc"><div><small>Warenwert</small><b>${eur(t.sub)}</b></div>${COINS() ? `<div><small>Coins</small><b>+${Math.floor(t.eligible * KK_PER_EURO / 100)}</b></div>` : `<div><small>Stempel</small><b>${stampsFor(t.eligible) ? '+' + stampsFor(t.eligible) : '–'}</b></div>`}<div><small>Pfand</small><b>${eur(t.dep)}</b></div></div>
-    <p class="mx-hint">${ICON.star}<span>${zcNextHint(t.eligible)} · ${S.settings.stampsReq} Stempel = ${rwG()}</span></p>
+    <div class="mx-calc"><div><small>Warenwert</small><b>${eur(t.sub)}</b></div>${COINS() ? `<div><small>Coins</small><b>+${Math.floor(t.eligible * KK_PER_EURO / 100)}</b></div>` : `<div><small>Stempel</small><b>${t.eligible >= S.settings.stampMin ? '+1' : '–'}</b></div>`}<div><small>Punkte</small><b>+${buyPts(t.eligible)}</b></div><div><small>Pfand</small><b>${eur(t.dep)}</b></div></div>
+    ${(() => { const g = nextGoal(t.eligible); return t.eligible > 0 ? `<p class="mx-nx${g ? '' : ' top'}">${g ? ICON.arrow : ICON.crown}<span>${g ? goalTxt(g) : 'Top: <b>Gold-Krone + ' + buyPts(t.eligible) + ' Punkte</b> drin'}</span>${g ? `<i style="--f:${clamp(1 - g.gap / g.at, 0, 1).toFixed(3)}" aria-hidden="true"></i>` : ''}</p>` : ''; })()}
     <ul class="mx-list${anim ? ' build' : ''}">${L.map((l, i) => { const p = prod(l.id); return `<li class="mrow${l.lock ? ' lock' : ''}" style="--i:${i}"><span class="ma" style="--bg:${p.color}">${ART.product(p, { plain: true })}</span><span class="mt"><b>${esc(p.name)}</b><small>${eur(p.priceInCents)}${p.depositInCents ? ' + Pfand' : ''} · ${esc(p.country)}${l.lock ? ' · fixiert' : ''}</small></span>
       <span class="mact"><span class="qty" role="group" aria-label="Menge ${esc(p.name)}"><button type="button" data-mx="dec|${i}" aria-label="Weniger ${esc(p.name)}">${ICON.minus}</button><output>${l.qty}</output><button type="button" data-mx="inc|${i}" aria-label="Mehr ${esc(p.name)}">${ICON.plus}</button></span>
       <button class="mini-b" type="button" data-mx="lock|${i}" aria-pressed="${!!l.lock}" aria-label="${esc(p.name)} ${l.lock ? 'lösen' : 'fixieren'}">${l.lock ? ICON.lock : ICON.unlock}</button><button class="mini-b" type="button" data-mx="swap|${i}" aria-label="${esc(p.name)} tauschen">${ICON.swap}</button><button class="mini-b" type="button" data-mx="rm|${i}" aria-label="${esc(p.name)} entfernen">${ICON.trash}</button></span></li>`; }).join('')}</ul>
     <p class="mx-tip">${ICON.lock}<span>Fixier deine Favoriten – „Neu mischen“ tauscht nur den Rest.</span></p>
-    <div class="mx-actions"><button class="btn btn-y" type="button" id="mxTake">${ICON.heart}Auf die Merkliste · ${eur(t.total)}</button><button class="btn btn-g" type="button" id="mxAgain" aria-label="Neu mischen (fixierte bleiben)">${ICON.refresh}</button><button class="btn btn-g" type="button" id="mxSave" aria-label="Mix speichern">${ICON.save}</button><button class="btn btn-g" type="button" id="mxShare" aria-label="Mix teilen">${ICON.share}</button></div>`;
+    <div class="mx-actions"><button class="btn btn-y" type="button" id="mxTake">${ICON.heart}Alle als Favoriten</button><button class="btn btn-g" type="button" id="mxAgain" aria-label="Neu mischen (fixierte bleiben)">${ICON.refresh}</button><button class="btn btn-g" type="button" id="mxSave" aria-label="Mix speichern">${ICON.save}</button><button class="btn btn-g" type="button" id="mxShare" aria-label="Mix teilen">${ICON.share}</button></div>`;
   renderBag($('#mxBag'), L, { max: 5 });
   if (anim) { const el = $('#mxTotal'); el._v = 0; tween(el, t.total, eur, 700); }
   renderSaved();
@@ -428,7 +449,7 @@ function cardFront(m, o = {}) {
   const req = S.settings.stampsReq;
   return `<div class="f-top">${wordmark({ fg: '#FFF8EC', acc: '#FFDC45', label: 'Sömmerda Drinks Club' })}<span class="f-tag">CLUB MEMBER<br>SÖMMERDA</span></div>
     <div class="stamps" style="grid-template-columns:repeat(${Math.min(req, 6)},1fr)">${Array.from({ length: req }, (_, i) => { const on = i < m.stamps, last = i === req - 1; return `<span class="st${on ? ' on' : ''}${last && !on ? ' gift' : ''}" style="--rot:${ROTS[i]}deg">${ART.stampMark('#FFDC45')}${last && !on ? ICON.gift.replace('<svg', '<svg class="g"') : '<span>' + (i + 1) + '</span>'}</span>`; }).join('')}</div>
-    <div class="f-bot"><div class="f-who">${o.av != null ? o.av : avHTML('av-sm')}<span><small>${o.sub != null ? o.sub : 'Mitglied' + (S.wk ? ' · Liga ' + esc(wkLiga().l[1]) : '')}</small><b><span class="f-nm">${esc(o.name != null ? o.name : meName())}</span> · <span class="f-no">${esc(m.no)}</span></b></span></div><span class="f-prog">${m.stamps}/${req}</span></div>`;
+    <div class="f-bot"><div class="f-who">${o.av != null ? o.av : avHTML('av-sm')}<span><small>${o.sub != null ? o.sub : 'Mitglied'}</small><b><span class="f-nm">${esc(o.name != null ? o.name : meName())}</span> · <span class="f-no">${esc(m.no)}</span></b></span></div><span class="f-prog">${m.stamps}/${req}</span></div>`;
 }
 function cardBack(m) {
   const set = S.settings;
@@ -443,10 +464,16 @@ function renderClub() {
   const pend = S.pending && Pager.cur() !== 4 ? Math.min(S.pending, m.stamps) : 0;
   let shown = m.stamps - pend; if (celebrationDue() && !Reward.isOpen()) shown = Math.min(shown, req - 1);
   $('#mcFront').innerHTML = cardFront(shown !== m.stamps ? Object.assign({}, m, { stamps: shown }) : m); $('#mcBack').innerHTML = cardBack(m);
-  /* §75: 2-€-Münze statt Punktreihe, Gutschein-Tasche statt Einzel-Prämie */
-  $('#cprog').innerHTML = zcHTML(); zcArm($('#cprog'));
-  const rw = $('#reward'), pk = zcPocket();
-  rw.hidden = !pk; rw.innerHTML = pk;
+  $('#cprog').innerHTML = `<b>${left ? 'Noch ' + left + ' Stempel bis zu deinem Gratis-Snack.' : 'Dein Gratis-Snack ist bereit!'}</b><div class="dots" aria-hidden="true">${Array.from({ length: req }, (_, i) => `<i class="${i < m.stamps ? 'on' : ''}"></i>`).join('')}</div><span style="font-size:.78rem;opacity:.7">Stempel gibt’s an der Theke: Karte zeigen, ab ${eurK(S.settings.stampMin)} Einkauf, höchstens einer pro Tag · Punkte: +${BUY_PTS[0]}, ab ${eurK(S.settings.fxTiers[1])} +${BUY_PTS[2]}, ab ${eurK(S.settings.fxTiers[2])} +${BUY_PTS[3]}.</span>`;
+  const rs = rewardState(), rw = $('#reward');
+  const pk = zcPocket(true), pt = ptsMiniHTML();
+  rw.hidden = !rs.full && !pk && !pt;
+  if (rs.full) rw.innerHTML = `<div class="rwt"><span class="rwt-eb">${SPARK4}Wartet auf dich</span><div class="rwt-v" id="rwWait"><span class="rwt-g" aria-hidden="true"></span><div class="voucher vc-club"><div class="vc-l"><span class="vc-k">Sömmerda Drinks Reward · ${esc(rs.voucher.id)}</span><b>Gratis-Snack bereit</b><small>bis ${eur(S.settings.rewardMax)} · im Laden einlösen</small></div><div class="vc-r" aria-hidden="true">${SPARK4}<span>${req}/${req}</span></div></div></div>
+    ${rs.voucher.wish && prod(rs.voucher.wish) ? `<div class="rw-chosen"><span class="rw-chosen-art">${ART.product(prod(rs.voucher.wish), { plain: true })}</span><span><b>${esc(prod(rs.voucher.wish).name)}</b><small>dein Wunsch · Code an der Theke zeigen</small></span></div>` : ''}
+    <div class="rwt-a"><button class="btn btn-y" type="button" data-rw-open>${ICON.gift}Jetzt einlösen</button><button class="btn btn-k" type="button" data-rw-code>${ICON.qr}Code zeigen</button></div></div>`;
+  else rw.innerHTML = '';
+  if (pk) rw.insertAdjacentHTML('beforeend', pk);
+  if (pt) rw.insertAdjacentHTML('beforeend', pt);
   renderVote();
 }
 /* Stempel-Animation, sobald der Club sichtbar ist. Der Stempel, der die Karte füllt,
@@ -463,17 +490,62 @@ function stampWhenVisible() {
   for (let i = from; i < top; i++, k++) { const s = slots[i]; if (!s) continue; s.classList.remove('on'); setTimeout(() => { s.classList.add('on', 'press'); sparks(s, 6); }, 260 + k * 380); }
   const tEnd = 300 + k * 380; swLock = Date.now() + tEnd + 400;
   if (due) { setTimeout(() => { if (Pager.cur() === 4 && !anyOpen()) Reward.play(); }, tEnd + 140); return; }
-  if (k) setTimeout(() => { announce('Neuer Stempel! ' + m.stamps + ' von ' + req + '.'); toast('Stempel erhalten · ' + m.stamps + ' von ' + req, 'star'); }, tEnd);
+  if (k) setTimeout(() => { if ($('.arr')) return; announce('Neuer Stempel! ' + m.stamps + ' von ' + req + '.'); toast('Stempel erhalten · ' + m.stamps + ' von ' + req, 'star'); }, tEnd);
+}
+/* Ankunft eines Theken-Einkaufs auf dem Handy (S.ui.arr aus complete()): Kapsel oben, Konfetti der Stufe,
+   Coins fliegen in den Kronkorken-Knopf. Läuft auf jeder Seite, sobald kein Dialog offen ist. Tippen öffnet den Club. */
+let arrBusy = false;
+function arrivalCheck() {
+  const a = S.ui && S.ui.arr; if (!a || arrBusy) return;
+  if (!(Date.now() - a.t < 864e5)) { S.ui.arr = null; save(); return; }
+  if (anyOpen() || Pager.busy() || document.visibilityState !== 'visible' || Reward.running() || Reward.isOpen()) return;
+  arrBusy = true; S.ui.arr = null; if (S.kk) S.kk.pop = 0; save();
+  const t = clamp(int(a.tier, 0), 0, 3), ic = a.full ? ICON.gift : t === 3 ? ICON.crown : a.stamp ? ICON.star : ICON.check;
+  const head = a.full ? 'Karte voll! Gratis-Snack' : (a.stamp ? '+1 Stempel · ' + Math.min(S.settings.stampsReq, int(me().stamps, 0)) + '/' + S.settings.stampsReq : 'Einkauf gebucht · ' + eur(a.cents)), sub = [COINS() ? '+' + a.coins + ' Coins' : '', a.pts ? '+' + a.pts + ' Punkte' : '', S.wk ? num(ptsBal()) + ' zum Tauschen' : '', t && !a.pts ? FX_TIER[t] : ''].filter(Boolean).join(' · ') || 'Danke für deinen Einkauf';
+  const q = S.settings.stampsReq, k = Math.min(q, int(me().stamps, 0)), dots = a.stamp || a.full ? `<span class="arr-dots" aria-hidden="true">${Array.from({ length: q }, (_, i) => `<i class="${i < k - 1 ? 'on' : i === k - 1 ? 'on new' : ''}"></i>`).join('')}</span>` : '';
+  const el = document.createElement('button'); el.type = 'button'; el.className = 'arr t' + t;
+  el.innerHTML = `<span class="arr-ic" aria-hidden="true">${ic}</span><span class="arr-tx"><b>${esc(head)}</b><small>${esc(sub)}</small>${dots}</span>${ICON.chevR}`;
+  el.setAttribute('aria-label', head + ', ' + sub + '. Club öffnen');
+  const cv = document.createElement('canvas'); cv.className = 'arr-fx'; cv.setAttribute('aria-hidden', 'true');
+  document.body.append(cv, el); announce(head + '. ' + sub + '.');
+  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('on')));
+  let gone = false;
+  const done = () => { if (gone) return; gone = true; el.classList.remove('on'); setTimeout(() => { el.remove(); cv.remove(); arrBusy = false; }, RM() ? 0 : 450); };
+  el.addEventListener('click', () => { done(); if (Pager.cur() !== 4) Pager.go(4); });
+  setTimeout(() => {
+    if (gone) return; buzz([[12], [10, 40, 26], [10, 40, 26, 60, 30], [14, 30, 14, 30, 60, 90, 120]][t]);
+    const r = el.getBoundingClientRect(); fxBurst(cv, t, { x: (r.left + r.width / 2) / innerWidth, y: (r.top + r.height) / innerHeight }, .6, { rain: true });
+    arrCoins(r, t, a.coins);
+  }, RM() ? 0 : 650);
+  setTimeout(done, RM() ? 4000 : 4800 + t * 600);
+}
+function arrCoins(from, t, coins) {
+  const b = $('#kkBtn'), bump = () => { if (!b || RM()) return; b.classList.remove('kk-pop'); void b.offsetWidth; b.classList.add('kk-pop'); };
+  const to = b && b.getClientRects().length ? b.getBoundingClientRect() : null;
+  const fin = () => { bump(); if (b && coins > 0 && !RM()) { const f = document.createElement('span'); f.className = 'kk-fly'; f.innerHTML = capSVG('mini-cap') + '+' + coins; b.appendChild(f); setTimeout(() => f.remove(), 1300); } };
+  if (RM() || !to || !coins) { fin(); return; }
+  const n = [5, 7, 9, 12][t], x0 = from.left + from.width / 2, y0 = from.top + from.height / 2, dx = to.left + to.width / 2 - x0, dy = to.top + to.height / 2 - y0; let left = n;
+  for (let i = 0; i < n; i++) {
+    const f = document.createElement('span'); f.className = 'arr-coin'; f.innerHTML = capSVG(''); f.style.left = x0 + 'px'; f.style.top = y0 + 'px'; document.body.appendChild(f);
+    const sx = (Math.random() - .5) * 160, sy = 30 + Math.random() * 90;
+    f.animate([{ transform: 'translate(0,0) scale(.3)', opacity: 0 }, { transform: `translate(${sx}px,${sy}px) scale(1.15) rotate(${(Math.random() - .5) * 180}deg)`, opacity: 1, offset: .35 }, { transform: `translate(${dx}px,${dy}px) scale(.55) rotate(360deg)`, opacity: 1 }],
+      { duration: 900 + Math.random() * 220, delay: i * 55, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'both' }).onfinish = () => { f.remove(); bump(); if (!--left) fin(); };
+  }
 }
 function tiltCard() {
   const c = $('#mcard');
-  const move = (e) => { if (RM() || e.pointerType !== 'mouse') return; const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; c.classList.add('tilting'); c.style.setProperty('--ry', ((x - .5) * 16).toFixed(2) + 'deg'); c.style.setProperty('--rx', ((.5 - y) * 12).toFixed(2) + 'deg'); c.style.setProperty('--gx', (x * 100).toFixed(1) + '%'); c.style.setProperty('--gy', (y * 100).toFixed(1) + '%'); };
-  const reset = () => { c.classList.remove('tilting'); c.style.setProperty('--rx', '0deg'); c.style.setProperty('--ry', '0deg'); };
-  c.addEventListener('pointermove', move); c.addEventListener('pointerleave', reset);
+  /* PERF: Maße nur zu Beginn der Bewegung lesen (getBoundingClientRect in jedem pointermove erzwang Layout),
+     Stil höchstens einmal pro Bild schreiben */
+  let rc = null, q = 0, pend = null;
+  const flush = () => { q = 0; if (!pend) return; c.classList.add('tilting'); for (const k in pend) c.style.setProperty(k, pend[k]); pend = null; };
+  const put = (o) => { pend = o; if (!q) q = requestAnimationFrame(flush); };
+  const move = (e) => { if (RM() || e.pointerType !== 'mouse') return; const r = rc || (rc = c.getBoundingClientRect()), x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)); put({ '--ry': ((x - .5) * 16).toFixed(2) + 'deg', '--rx': ((.5 - y) * 12).toFixed(2) + 'deg', '--gx': (x * 100).toFixed(1) + '%', '--gy': (y * 100).toFixed(1) + '%' }); };
+  const reset = () => { rc = null; pend = null; if (!c.classList.contains('tilting') && !c.style.getPropertyValue('--rx')) return; c.classList.remove('tilting'); c.style.setProperty('--rx', '0deg'); c.style.setProperty('--ry', '0deg'); };
+  c.addEventListener('pointermove', move); c.addEventListener('pointerleave', reset); addEventListener('scroll', () => { rc = null; }, { capture: true, passive: true });
   /* Touch: sanftes Kippen beim Halten, Tippen dreht die Karte */
   let t0 = null;
-  c.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') return; t0 = { x: e.clientX, y: e.clientY }; });
-  c.addEventListener('pointermove', (e) => { if (!t0 || e.pointerType === 'mouse' || RM()) return; const r = c.getBoundingClientRect(); c.classList.add('tilting'); c.style.setProperty('--ry', clamp((e.clientX - t0.x) / r.width * 30, -14, 14).toFixed(2) + 'deg'); c.style.setProperty('--rx', clamp((t0.y - e.clientY) / r.height * 24, -10, 10).toFixed(2) + 'deg'); c.style.setProperty('--gx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%'); });
+  c.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') return; t0 = { x: e.clientX, y: e.clientY }; rc = c.getBoundingClientRect(); });
+  c.addEventListener('pointermove', (e) => { if (!t0 || e.pointerType === 'mouse' || RM()) return; const r = rc || (rc = c.getBoundingClientRect()); put({ '--ry': clamp((e.clientX - t0.x) / r.width * 30, -14, 14).toFixed(2) + 'deg', '--rx': clamp((t0.y - e.clientY) / r.height * 24, -10, 10).toFixed(2) + 'deg', '--gx': ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%' }); });
   const end = () => { t0 = null; reset(); };
   c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
   /* Wischt der Finger zur Nachbarseite, gibt die Karte die Geste ab */
@@ -495,42 +567,141 @@ function myOrders() { return S.orders.filter((o) => o.cust === S.me); }
 const AVP = [['😎', '#FF5C7A', '#D91E3A'], ['🍬', '#FFE27A', '#F2A93B'], ['🥤', '#9BE88A', '#1FB264'], ['🍉', '#FF8BB0', '#6236E8'], ['🔥', '#FFB067', '#D91E3A'], ['👾', '#A78BFA', '#3B1D8F'], ['🌈', '#7DD3FC', '#6236E8'], ['⭐', '#FFE27A', '#6236E8'],
   /* WK7 · Krieger-Motive */
   ['⚔️', '#FFB59E', '#B3122D'], ['🛡️', '#9AD8FF', '#1F4FB2'], ['🐟', '#BDF5D0', '#1F8F5B'], ['🌶️', '#FFC36B', '#C8261B'], ['👑', '#FFF07A', '#C98A00'], ['🦁', '#FFD9A0', '#B86A00'], ['🐉', '#B8F5A0', '#2E7D32'], ['🥷', '#C9B8FF', '#1C1622']];
+/* ST · Sticker-Studio: Motive nach Kategorien, Hintergründe, Muster, Liga-Exklusive */
+const AVS_CAT = [
+  ['top', 'Beliebt', ['😎', '🍉', '🔥', '🧋', '🍭', '🦁', '🐉', '👾', '🌶️', '🍿', '⚔️', '🥷']],
+  ['suess', 'Süß', ['🍬', '🍭', '🍫', '🍩', '🧁', '🍪', '🍦', '🍡', '🍓', '🍒', '🍑', '🍋']],
+  ['drinks', 'Drinks', ['🥤', '🧃', '🧋', '🍹', '🥛', '🧊', '🥥', '🍍', '🫐', '🍏', '🍊', '🍇']],
+  ['snacks', 'Snacks', ['🥨', '🌮', '🍕', '🍟', '🧀', '🥜', '🍔', '🌭', '🍜', '🥐', '🍙', '🥓']],
+  ['tiere', 'Tiere', ['🦊', '🐼', '🐸', '🦄', '🐙', '🦈', '🐯', '🐺', '🦖', '🐝', '🐧', '🐟']],
+  ['krieger', 'Krieger', ['🛡️', '👑', '⚡', '💎', '🏆', '🎯', '🚀', '💥', '🗡️', '🏹', '🧨', '⭐']],
+  ['gesichter', 'Gesichter', ['🤩', '😈', '🤠', '🥳', '😜', '🤪', '🫡', '🤖', '👽', '💀', '🥶', '🤑']],
+  ['liga', 'Extra', ['🥊', '🦅', '🐲', '🌪️', '🦸', '☄️', '💫', '🏰']]
+];
+/* Liga-Exklusive: Mindest-Liga (Index in WK_LIGEN) */
+const AVS_LOCK = {};   /* ohne Ligen: alle Sticker frei */
+const AVS_ALL = new Set(AVS_CAT.flatMap((c) => c[2]).concat(['🌈', '⚔️', '🐉', '🌶️', '🥷']));
+const AVS_BG = [['#FF5C7A', '#D91E3A'], ['#FFE27A', '#F2A93B'], ['#9BE88A', '#1FB264'], ['#FF8BB0', '#6236E8'], ['#7DD3FC', '#6236E8'], ['#FFB067', '#D91E3A'], ['#A78BFA', '#3B1D8F'], ['#BDF5D0', '#1F8F5B'], ['#FFF07A', '#C98A00'], ['#5EEAD4', '#0E7490'], ['#F9A8D4', '#BE185D'], ['#4A3550', '#120A12']];
+const AVS_PT = [['', 'Ohne'], ['dots', 'Punkte'], ['stripes', 'Streifen'], ['rays', 'Strahlen'], ['shine', 'Glanz']];
+const avsLiga = () => (S.wk ? wkLiga().i : 0);
+const avsLocked = (e) => (AVS_LOCK[e] || 0) > avsLiga();
 /* Krieger-Rahmen: Liga-Ring immer, die anderen nach Abzeichen (aus echten Buchungen auf diesem Gerät) */
-const AV_FR = [['liga', 'Liga-Ring', null, ''], ['flamme', 'Flammen-Rahmen', '#FF5A1F', 'Schärfsten Chip besiegen'], ['helm', 'Fischkopf', '#2BB673', 'Den stinkendsten Fisch der Welt besiegen'], ['rec', 'Rekord-Rahmen', '#6236E8', 'Einen Rekord aufstellen'], ['gold', 'Gold', '#F2B500', 'Sömmerdaer Fünfkampf gewinnen']];
-function avFrames() { const has = S.wk ? new Set(wkBadges()) : new Set(); return AV_FR.map(([id, n, c, how]) => ({ id, n, c: id === 'liga' ? (S.wk ? wkLiga().l[3] : '#9AA4B2') : c, how, ok: id === 'liga' || has.has(id) })); }
+const AV_FR = [['liga', 'Gold-Ring', null, ''], ['flamme', 'Flammen-Rahmen', '#FF5A1F', 'Schärfsten Chip besiegen'], ['helm', 'Fischkopf', '#2BB673', 'Den stinkendsten Fisch der Welt besiegen'], ['rec', 'Rekord-Rahmen', '#6236E8', 'Einen Rekord aufstellen'], ['gold', 'Gold', '#F2B500', 'Sömmerdaer Fünfkampf gewinnen']];
+function avFrames() { const has = S.wk ? new Set(wkBadges()) : new Set(); return AV_FR.map(([id, n, c, how]) => ({ id, n, c: id === 'liga' ? '#F2B500' : c, how, ok: id === 'liga' || has.has(id) })); }
 function avFrame() { const id = typeof S.ui.avfr === 'string' ? S.ui.avfr : ''; if (!id) return null; const f = avFrames().find((x) => x.id === id); return f && f.ok ? f : null; }
 const AV_OK = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
 function avData() { const u = user(); return (u ? u.avatar : S.ui.avatar) || null; }
 function avHTML(cls = '') {
   const a = avData(), n = esc((meName()[0] || 'D').toUpperCase()), fr = avFrame(), fc = fr ? ' av-fr' : '', fs = fr ? '--fr:' + fr.c + ';' : '';
   if (a && a.t === 'img' && AV_OK.test(a.src || '')) return `<span class="av ${cls}${fc}"${fs ? ` style="${fs}"` : ''}><img src="${a.src}" alt=""></span>`;
+  if (a && a.t === 's' && AVS_ALL.has(a.e)) { const g = AVS_BG[a.g] || AVS_BG[0], pt = a.pt && AVS_PT.some((x) => x[0] === a.pt) ? ' av-pt av-pt-' + a.pt : ''; return `<span class="av ${cls}${fc}${pt}" style="${fs}background:linear-gradient(135deg,${g[0]},${g[1]})"><span class="av-e">${a.e}</span></span>`; }
   if (a && a.t === 'p') { const p = AVP[a.i] || AVP[0]; return `<span class="av ${cls}${fc}" style="${fs}background:linear-gradient(135deg,${p[1]},${p[2]})"><span class="av-e">${p[0]}</span></span>`; }
   return `<span class="av av-n ${cls}${fc}"${fs ? ` style="${fs}"` : ''}>${n}</span>`;
 }
-function setAv(a) { const u = user(); if (u) u.avatar = a; else S.ui.avatar = a; commit('user'); renderHdrAv(); renderAvSheet(); }
+function setAv(a) {
+  const u = user(); if (u) u.avatar = a; else S.ui.avatar = a; PE.pop = true; commit('user'); renderHdrAv(); renderAvSheet(); PE.pop = false;
+  const h = $('#hdrAv'); if (h && !RM()) { h.classList.remove('pop'); void h.offsetWidth; h.classList.add('pop'); }
+  const p = $('#avBody .pe-av'); if (p && !RM()) sparks(p, 10); buzz([12, 30, 12]);
+}
 function renderHdrAv() {
   const b = $('#hdrAv'); if (!b) return; const u = user();
   b.innerHTML = u ? avHTML('av-sm') : ICON.user; b.classList.toggle('in', !!u);
-  b.setAttribute('aria-label', u ? 'Mein Bereich – ' + meName() : 'Anmelden');
+  if (u) { try { b.style.setProperty('--lc', '#F2B500'); } catch (e) { /* Liga noch nicht geladen */ } }
+  b.setAttribute('aria-label', u ? 'Profil-Menü – ' + meName() : 'Anmelden oder Konto erstellen');
+  if ($('#dlgPm') && $('#dlgPm').open) renderPm();
 }
+/* PM · Profil-Menü (Avatar oben rechts): Karte, Stände, Schnellzugriffe – Gäste sehen Vorteile + Anmeldung */
+function renderPm() {
+  const box = $('#pmBody'); if (!box) return; const u = user(), un = (S.inbox || []).filter((x) => !x.read).length, nf = favList().length;
+  const row = (k, ic, t, s, n) => `<li><button type="button" class="pm-r" data-pm="${k}"><i>${ICON[ic]}</i><span><b>${t}</b>${s ? `<small>${s}</small>` : ''}</span>${n ? `<em>${n}</em>` : ''}${ICON.chevR}</button></li>`;
+  const rows = row('fav', 'heart', 'Favoriten', nf ? nf + (nf === 1 ? ' Like' : ' Likes') : 'Noch nichts geliked', '')
+    + row('bell', 'bell', 'Mitteilungen', un ? 'Ungelesenes wartet in der Glocke' : 'Alles gelesen', un ? un + ' neu' : '');
+  const x = '<button class="x pm-x" type="button" data-close aria-label="Schließen" data-i="x"></button>';
+  if (!u) {
+    box.innerHTML = `<div class="pm-top">${x}<span class="pm-av pm-guest" aria-hidden="true">${ICON.user}</span><div class="pm-id"><small>Noch nicht dabei</small><h2 id="pmTitle">Werde Teil vom Club</h2></div></div>
+      <ul class="pm-ben"><li><b>+50</b><span>Willkommens-Coins direkt aufs Konto</span></li><li><b>${IC_STAMP}</b><span>Stempel ab ${eur(S.settings.stampMin)} Einkauf · ${S.settings.stampsReq} = Gratis-Snack</span></li><li><b>${ICON.trophy}</b><span>Challenges meistern und auf die Wand kommen</span></li></ul>
+      <div class="pm-auth"><button type="button" class="btn btn-p" data-pm="reg">Kostenlos Konto erstellen</button><button type="button" class="btn btn-k" data-pm="login">Ich habe schon ein Konto</button></div>
+      <ul class="pm-l">${rows}${row('faq', 'help', 'Hilfe & FAQ', 'So funktioniert der Club', '')}</ul>`;
+    icons(box); return;
+  }
+  const m = me(), L = wkLiga(), bal = kkBal(), req = S.settings.stampsReq, f = Math.min(1, m.stamps / req), h = new Date().getHours();
+  box.innerHTML = `<div class="pm-top">${x}<button type="button" class="pm-av" data-av-edit aria-label="Profilbild ändern" style="--lc:${L.l[3]}">${avHTML('av-xl')}<i aria-hidden="true">${ICON.camera}</i></button>
+      <div class="pm-id"><small>${h < 11 ? 'Guten Morgen' : h < 18 ? 'Hallo' : 'Guten Abend'}</small><h2 id="pmTitle">${esc(meName())}</h2>${wkLgPill(L.l)}</div></div>
+    <button type="button" class="pm-card" data-pm="card"><span class="pm-cg" aria-hidden="true"></span><span class="pm-ck">Club-Karte</span><b>${esc(m.no || '')}</b><small>An der Theke zeigen – Stempel &amp; Coins</small><i aria-hidden="true">${ICON.qr}</i></button>
+    <div class="pm-st">
+      <button type="button" data-pm="stamps"><span class="pm-ring" style="--f:${f}"><b>${m.stamps}<small>/${req}</small></b></span><span>Stempel</span></button>
+      <button type="button" data-pm="coins">${capSVG('ic-cur')}<b>${num(bal)}</b><span>Coins</span></button>
+      <button type="button" data-pm="wand">${IC_RUHM}<b>${num(L.r)}</b><span>Punkte</span></button>
+    </div>
+    <ul class="pm-l"><li><button type="button" class="pm-r pm-edit" data-av-edit><i>${ICON.edit}</i><span><b>Profil bearbeiten</b><small>Bild, Rahmen, Krieger-Name</small></span>${ICON.chevR}</button></li>${rows}${row('ich', 'user', 'Mein Bereich', 'Wallet, Einkäufe, Abzeichen', '')}${row('faq', 'help', 'Hilfe & FAQ', '', '')}</ul>
+    <button type="button" class="pm-out" data-pm="out">${ICON.logout}Abmelden${u.email ? ` <small>${esc(u.email)}</small>` : ''}</button>`;
+  icons(box);
+}
+function openPm() { if (!user()) { gateOpen(); return; } renderPm(); const d = $('#dlgPm'); if (d.open) return; const o = $$('dialog[open]').find((x) => x.id !== 'dlgBiz'); if (o) closeDlg(o, () => openDlg(d)); else openDlg(d); }
+function pmClick(c) {
+  const b = c('[data-pm]'); if (!b) return false; const k = b.dataset.pm, d = $('#dlgPm');
+  const meTo = (id) => { goPage('ich'); setTimeout(() => { const t = $('#' + id); if (t) { t.scrollIntoView({ block: 'start', behavior: RM() ? 'auto' : 'smooth' }); t.classList.remove('me-hl'); void t.offsetWidth; t.classList.add('me-hl'); } }, RM() ? 60 : 520); };
+  const then = (fn) => closeDlg(d, fn);
+  if (k === 'fav') then(openFav); else if (k === 'bell') then(openInbox); else if (k === 'faq') then(() => openFaq(''));
+  else if (k === 'card') then(() => CScan.show()); else if (k === 'stamps') meTo('hCard'); else if (k === 'coins') meTo('meWallet');
+  else if (k === 'wand') goPage('wand'); else if (k === 'ich') goPage('ich');
+  else if (k === 'reg' || k === 'login') then(() => openAuth(k, () => Pager.go(4)));
+  else if (k === 'out') then(() => { if (REAL) clubLogout(); else { S.session = null; commit('user'); renderHdrAv(); gateOpen(); toast('Abgemeldet. Bis bald im Club!', 'logout'); } });
+  return true;
+}
+/* PE · Profil bearbeiten: Live-Vorschau oben, Reiter Bild · Rahmen · Name */
+const PE = { tab: 'bild', pop: false, crop: null, cat: 'top' };
 function renderAvSheet() {
-  const box = $('#avBody'); if (!box) return; const a = avData();
-  box.innerHTML = `<div class="avs-top">${avHTML('av-xl')}<div><b>${esc(meName())}</b><small>Tippe auf ein Motiv oder lade ein Foto hoch.</small></div></div>
-    <label class="btn btn-p btn-wide avs-up">${ICON.camera}Foto aufnehmen oder wählen<input type="file" id="avFile" accept="image/*" hidden></label>
-    <div class="avs-grid" role="radiogroup" aria-label="Sticker">${AVP.map((p, i) => `<button type="button" class="avs-p" role="radio" aria-checked="${!!(a && a.t === 'p' && a.i === i)}" data-avp="${i}" style="background:linear-gradient(135deg,${p[1]},${p[2]})" aria-label="Sticker ${i + 1}"><span>${p[0]}</span></button>`).join('')}</div>
-    <h3 class="avs-h">${ICON.shield}Krieger-Rahmen</h3>
-    <div class="avs-fr" role="radiogroup" aria-label="Rahmen"><button type="button" class="avs-f" role="radio" data-avfr="" aria-checked="${!avFrame()}"><i style="--fr:transparent"></i><span>Ohne</span></button>${avFrames().map((f) => `<button type="button" class="avs-f${f.ok ? '' : ' lock'}" role="radio" data-avfr="${f.id}" aria-checked="${!!(avFrame() && avFrame().id === f.id)}"${f.ok ? '' : ' aria-disabled="true"'}><i style="--fr:${f.c}"></i><span>${esc(f.n)}</span>${f.ok ? '' : `<small>${ICON.lock}${esc(f.how)}</small>`}</button>`).join('')}</div>
-    <button class="btn btn-wide" type="button" data-avp="-1" aria-pressed="${!a}">Initiale „${esc((meName()[0] || 'D').toUpperCase())}“ verwenden</button>
-    <p class="avs-note">${ICON.lock}Dein Bild bleibt nur in diesem Browser. Es wird nirgends hochgeladen.</p>`;
+  const box = $('#avBody'); if (!box) return; const a = avData(), u = user(), m = me(), L = S.wk ? wkLiga() : null, nick = (S.kk && S.kk.nick) || '';
+  const fr = avFrame(), tab = (k, ic, t) => `<button type="button" role="tab" class="pe-tab" data-petab="${k}" aria-selected="${PE.tab === k}">${ICON[ic]}<span>${t}</span></button>`;
+  const hero = `<div class="pe-hero"${L ? ` style="--lc:${L.l[3]}"` : ''}><span class="pe-glow" aria-hidden="true"></span>
+      <div class="pe-av${PE.pop ? ' pop' : ''}">${avHTML('av-xl')}<label class="pe-cam" aria-label="Foto aufnehmen oder wählen">${ICON.camera}<input type="file" id="avFile" accept="image/*" hidden></label></div>
+      <div class="pe-who"><small>${nick && S.kk.opt ? 'An der Wand als' : 'Dein Profil'}</small><b>${esc(nick && S.kk.opt ? nick : meName())}</b>${L ? wkLgPill(L.l) : ''}<span class="pe-no">${ICON.card}Club ${esc(m.no || '')}${fr ? ' · ' + esc(fr.n) : ''}</span></div></div>`;
+  if (PE.crop) { box.innerHTML = pcHTML(); pcWire(); [box, box.closest('.sheet-in'), box.closest('dialog')].forEach((n) => { if (n) n.scrollTop = 0; }); return; }
+  let body = '';
+  if (PE.tab === 'bild') body = `<div class="pe-acts"><label class="pe-act pe-photo">${ICON.camera}<span><b>Foto</b><small>Kamera oder Galerie</small></span><input type="file" id="avFile2" accept="image/*" hidden></label>
+      <button type="button" class="pe-act" data-avp="-1" aria-pressed="${!a}"><span class="pe-ini">${esc((meName()[0] || 'D').toUpperCase())}</span><span><b>Initiale</b><small>schlicht &amp; klar</small></span></button></div>
+    ${avsHTML(a)}`;
+  else if (PE.tab === 'rahmen') body = `<p class="pe-hint">${ICON.shield}<span>Rahmen schaltest du mit Challenges und Abzeichen frei.</span></p>
+    <div class="avs-fr" role="radiogroup" aria-label="Rahmen"><button type="button" class="avs-f" role="radio" data-avfr="" aria-checked="${!fr}"><i style="--fr:transparent"></i><span>Ohne</span></button>${avFrames().map((f) => `<button type="button" class="avs-f${f.ok ? '' : ' lock'}" role="radio" data-avfr="${f.id}" aria-checked="${!!(fr && fr.id === f.id)}"${f.ok ? '' : ' aria-disabled="true"'}><i style="--fr:${f.c}">${f.ok ? '' : ICON.lock}</i><span>${esc(f.n)}</span>${f.ok ? '' : `<small>${esc(f.how)}</small>`}</button>`).join('')}</div>`;
+  else body = `<form class="pe-nick" id="peNick"><label for="peNickIn"><b>Krieger-Name</b><small>So stehst du an der Wand. Dein echter Name wird nie gezeigt.</small></label>
+      <div class="pe-nrow"><input id="peNickIn" maxlength="16" autocomplete="nickname" placeholder="z. B. Sour Hunter" value="${esc(nick)}"><button class="btn btn-p" type="submit">${ICON.check}<span>Speichern</span></button></div></form>
+    <h3 class="avs-h">${ICON.lock}Konto</h3>
+    <dl class="pe-acc"><div><dt>Name</dt><dd>${esc(u ? u.name : meName())}</dd></div>${u && u.email ? `<div><dt>E-Mail</dt><dd>${esc(u.email)}</dd></div>` : ''}<div><dt>Club-Nummer</dt><dd>${esc(m.no || '')}</dd></div></dl>
+    <p class="pe-hint">${ICON.info}<span>Name oder E-Mail ändern? Sag uns im Laden Bescheid oder schreib uns über <button type="button" class="link" data-contact>Kontakt</button>.</span></p>`;
+  box.innerHTML = hero + `<div class="pe-tabs" role="tablist" aria-label="Profil bearbeiten">${tab('bild', 'camera', 'Bild')}${tab('rahmen', 'shield', 'Rahmen')}${tab('name', 'edit', 'Name')}</div><div class="pe-body" role="tabpanel">${body}</div>`
+    + `<p class="avs-note">${ICON.lock}Dein Bild bleibt nur auf diesem Gerät. Es wird nirgends hochgeladen.</p>`;
+}
+function peClick(c) {
+  let b;
+  if ((b = c('[data-petab]'))) { PE.tab = b.dataset.petab; renderAvSheet(); buzz(6); return true; }
+  if (avsClick(c)) return true;
+  if ((b = c('[data-pcf]'))) { PE.crop.f = b.dataset.pcf; $$('[data-pcf]').forEach((x) => x.setAttribute('aria-checked', String(x === b))); pcApply(); buzz(6); return true; }
+  if (c('[data-pcrot]')) { PE.crop.r = (PE.crop.r + 90) % 360; PE.crop.x = PE.crop.y = 0; pcApply(); buzz(6); return true; }
+  if (c('[data-pcreset]')) { Object.assign(PE.crop, { z: 1, x: 0, y: 0 }); pcApply(); return true; }
+  if (c('[data-pccancel]')) { PE.crop = null; renderAvSheet(); return true; }
+  if (c('[data-pcok]')) { pcSave(); return true; }
+  if (c('[data-pewand]')) { if (!S.kk.nick) { PE.tab = 'name'; renderAvSheet(); toast('Wähl zuerst einen Krieger-Namen.', 'info'); const i = $('#peNickIn'); if (i) i.focus(); return true; } S.kk.opt = !S.kk.opt; commit('club'); renderAvSheet(); toast(S.kk.opt ? 'Du stehst wieder an der Wand.' : 'Du bist an der Wand ausgeblendet.', S.kk.opt ? 'trophy' : 'check'); return true; }
+  return false;
+}
+function peSubmit(e) {
+  if (e.target.id !== 'peNick') return false; e.preventDefault();
+  const v = String($('#peNickIn').value || '').replace(/[^\p{L}\p{N} ._-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16);
+  if (v.length < 2) { toast('Mindestens 2 Zeichen für den Krieger-Namen.', 'info'); return true; }
+  if (v.toLowerCase() !== String(S.kk.nick || '').toLowerCase() && KK_NICKS.some((n) => n.toLowerCase() === v.toLowerCase())) { toast('Der Name ist schon vergeben. Probier einen anderen.', 'info'); return true; }
+  const was = S.kk.opt; S.kk.nick = v; S.kk.opt = true; if (S.wk) S.wk.ren = false; commit('club'); renderAvSheet(); renderHdrAv();
+  toast(was ? 'Neuer Krieger-Name: ' + v : 'Willkommen an der Wand, ' + v + '!', 'trophy'); return true;
 }
 function avFromFile(f) {
   if (!f || !/^image\//.test(f.type)) { toast('Wähl ein Foto (JPG, PNG oder WebP).', 'info'); return; }
   if (f.size > 15e6) { toast('Das Foto ist zu groß. Wähl eins unter 15 MB.', 'info'); return; }
   const r = new FileReader();
   r.onload = () => { const img = new Image(); img.onload = () => {
-    const S2 = 320, c = document.createElement('canvas'); c.width = c.height = S2; const x = c.getContext('2d'), m = Math.min(img.width, img.height);
-    x.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, S2, S2);
-    setAv({ t: 'img', src: c.toDataURL('image/jpeg', .84) }); toast('Profilbild gespeichert', 'check');
+    /* Große Fotos vorab verkleinern (Speicher, flüssiges Ziehen), dann Zuschneiden öffnen */
+    const k = Math.min(1, 1600 / Math.max(img.width, img.height)), w = Math.round(img.width * k), h = Math.round(img.height * k);
+    const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h);
+    PE.crop = { src: c.toDataURL('image/jpeg', .9), w, h, z: 1, x: 0, y: 0, r: 0, f: 'n' }; PE.tab = 'bild';
+    const d = $('#dlgAv'); if (d && !d.open) openDlg(d); renderAvSheet();
   }; img.onerror = () => toast('Dieses Bild lässt sich nicht öffnen. Nimm ein JPG-, PNG- oder WebP-Foto.', 'info'); img.src = r.result; };
   r.readAsDataURL(f);
 }
@@ -600,7 +771,7 @@ function renderMe() {
       </div>
       <div style="display:grid;gap:14px;align-content:start">
         <section class="card me-ord" id="meOrd" aria-labelledby="hOrd"><h2 id="hOrd">${ICON.receipt}Deine Einkäufe <span>${mine.length}</span></h2>${mine.length ? `<ol class="me-tl">${mine.slice(0, 3).map(ord).join('')}</ol>${mine.length > 3 ? `<details class="me-more"><summary>Ältere Einkäufe (${Math.min(mine.length, 12) - 3})${ICON.chevD}</summary><ol class="me-tl">${mine.slice(3, 12).map(ord).join('')}</ol></details>` : ''}` : '<div class="emp">Noch keine Einkäufe. Zeig deine Club-Karte beim nächsten Einkauf an der Theke.</div>'}</section>
-        <section class="card me-ib" aria-labelledby="hIb"><div class="me-ibh"><h2 id="hIb">Benachrichtigungen</h2><button type="button" class="me-iball" data-ib-open>Alle ansehen</button></div><div id="meIb"></div></section>
+        <section class="card me-ib" aria-labelledby="hIb"><div class="me-ibh"><h2 id="hIb">Benachrichtigungen</h2><button type="button" class="me-iball" data-ib-open aria-label="Alle Benachrichtigungen ansehen">Alle<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div id="meIb"></div></section>
         <section class="card me-sup" id="meSup" aria-labelledby="hSup"><div class="me-supg" aria-hidden="true"></div>
           <span class="me-supk">Hilfe &amp; Support</span><h2 id="hSup">Fragen? Wir helfen dir.</h2>
           <p>Die meisten Antworten findest du sofort in der FAQ. Klappt etwas nicht, kontaktier uns – per E-Mail oder direkt an der Theke.</p>
@@ -610,7 +781,7 @@ function renderMe() {
         <section class="card" aria-labelledby="hBen"><h2 id="hBen">Mehr</h2>
           <div class="mlist">
           <button class="mrow2" type="button" data-av-edit><i>${ICON.camera}</i><span><b>Krieger-Avatar</b><small>Motiv, Rahmen – oder Foto</small></span>${ICON.chevR}</button>
-          <button class="mrow2" type="button" id="meFavs"><i>${ICON.heart}</i><span><b>Merkliste</b><small>${S.favs.length ? S.favs.length + ' gemerkt' : 'Herz im Sortiment tippen'}</small></span>${ICON.chevR}</button>
+          <button class="mrow2" type="button" id="meFavs"><i>${ICON.heart}</i><span><b>Favoriten</b><small>${S.favs.length ? S.favs.length + (S.favs.length === 1 ? ' Like' : ' Likes') : 'Herz im Sortiment tippen'}</small></span>${ICON.chevR}</button>
           <button class="mrow2" type="button" data-go="mix"><i>${ICON.save}</i><span><b>Mix Studio</b><small>${S.mixes.length ? S.mixes.map((x) => esc(x.name)).slice(0, 2).join(', ') : 'Mix vorschlagen lassen'}</small></span>${ICON.chevR}</button>
           <button class="mrow2" type="button" data-go="so-gehts"><i>${ICON.help}</i><span><b>So funktioniert’s</b><small>Anmelden, Stempel, Punkte, Challenges</small></span>${ICON.chevR}</button>
           <button class="mrow2" type="button" data-tour><i>${ICON.flash}</i><span><b>Kurze Tour (30 s)</b><small>Die 5 wichtigsten Dinge – überspringbar</small></span>${ICON.chevR}</button>
@@ -622,7 +793,7 @@ function renderMe() {
           <div class="mrow2"><i>${ICON.sparkle}</i><span><b>Weniger Bewegung</b><small>Animationen reduzieren</small></span><button class="tgl" type="button" role="switch" data-uset="rm" aria-checked="${!!S.ui.rm}" aria-label="Weniger Bewegung"></button></div>
           <div class="mrow2"><i>${ICON.star}</i><span><b>Haptisches Feedback</b><small>Kurzes Vibrieren bei Stempel, Sieg und Seitenwechsel – nur wenn dein Gerät es kann</small></span><button class="tgl" type="button" role="switch" data-uset="haptic" aria-checked="${!!S.ui.haptic}" aria-label="Haptisches Feedback"></button></div>
           <div class="mrow2"><i>${ICON.bell}</i><span><b>Hinweise</b><small>Toast bei Stempel, Prämie und Challenge-Antwort</small></span><button class="tgl" type="button" role="switch" data-uset="notify" aria-checked="${!!S.ui.notify}" aria-label="Hinweise"></button></div>
-          ${me() ? `<label class="mrow2 me-bd"><i aria-hidden="true">🎂</i><span><b>Geburtstag</b><small>Optional · ${eTag(S.settings.rewardMax)} zum Geburtstag</small></span><input class="b-inp" id="meBday" inputmode="numeric" autocomplete="bday" placeholder="TT.MM." maxlength="6" value="${me().bday ? me().bday.slice(3) + '.' + me().bday.slice(0, 2) + '.' : ''}"></label>` : ''}
+          ${me() ? `<label class="mrow2 me-bd"><i aria-hidden="true">🎂</i><span><b>Geburtstag</b><small>Optional · ${eTag(PROMO_VAL)} zum Geburtstag</small></span><input class="b-inp" id="meBday" inputmode="numeric" autocomplete="bday" placeholder="TT.MM." maxlength="6" value="${me().bday ? me().bday.slice(3) + '.' + me().bday.slice(0, 2) + '.' : ''}"></label>` : ''}
           ${u ? `<button class="mrow2" type="button" id="meLogout"><i>${ICON.logout}</i><span><b>Abmelden</b><small>${esc(u.email)}</small></span>${ICON.chevR}</button>` : `<button class="mrow2" type="button" id="meLogin"><i>${ICON.user}</i><span><b>Mit Konto anmelden</b><small>Demo-Kunde, Demo-Admin oder eigenes Konto</small></span>${ICON.chevR}</button>`}
           </div>
           ${u && REAL ? `<button class="mrow2" type="button" id="meDel"><i>${ICON.trash || ICON.x}</i><span><b>Konto löschen</b><small>Club-Konto auf dem Server endgültig löschen</small></span>${ICON.chevR}</button>` : ''}
@@ -651,4 +822,110 @@ function meJumpInit() {
   /* nach einem Tipp bleibt der gewählte Bereich markiert, bis das sanfte Scrollen fertig ist */
   nav.addEventListener('click', (e) => { const b = e.target.closest('[data-me-to]'); if (b) { lockK = b.dataset.meTo; lockT = performance.now() + 1200; spy(); } });
   pg.addEventListener('scroll', () => { if (!rq) rq = requestAnimationFrame(spy); }, { passive: true });
+}
+
+/* ==========================================================================
+   PC · Foto zuschneiden: Kreis-Maske, Ziehen, Zoomen (Regler, Pinch, Mausrad),
+   Drehen, Filter. Ergebnis 384×384 JPEG – bleibt nur auf diesem Gerät.
+   ========================================================================== */
+const PC_F = [['n', 'Original', 'none'], ['l', 'Leuchtend', 'saturate(1.45) contrast(1.08)'], ['c', 'Candy', 'saturate(1.6) hue-rotate(-14deg) brightness(1.05)'], ['w', 'Warm', 'sepia(.28) saturate(1.3) hue-rotate(-8deg)'], ['s', 'S/W', 'grayscale(1) contrast(1.15)']];
+const pcFilter = (k) => (PC_F.find((f) => f[0] === k) || PC_F[0])[2];
+function pcHTML() {
+  const P = PE.crop;
+  return `<div class="crp"><div class="crp-head"><b>Zuschneiden</b><small>Ziehen zum Verschieben · zwei Finger oder Regler zum Zoomen</small></div>
+    <div class="crp-stage" id="pcStage" aria-label="Bildausschnitt – ziehen zum Verschieben"><img id="pcImg" src="${P.src}" alt="" draggable="false"><span class="crp-mask" aria-hidden="true"></span><span class="crp-grid" aria-hidden="true"></span></div>
+    <div class="crp-tools"><button type="button" class="crp-ib" data-pcrot aria-label="Um 90 Grad drehen">${ICON.repeat}</button>
+      <label class="crp-zoom"><span aria-hidden="true">−</span><input type="range" id="pcZ" min="1" max="4" step="0.01" value="${P.z}" aria-label="Zoom"><span aria-hidden="true">+</span></label>
+      <button type="button" class="crp-ib" data-pcreset aria-label="Ausschnitt zurücksetzen">${ICON.x}</button></div>
+    <div class="crp-flt" role="radiogroup" aria-label="Filter">${PC_F.map(([k, n, f]) => `<button type="button" role="radio" data-pcf="${k}" aria-checked="${P.f === k}"><span style="background-image:url(${P.src});filter:${f}"></span><small>${n}</small></button>`).join('')}</div>
+    <div class="crp-act"><button type="button" class="btn btn-g" data-pccancel>Abbrechen</button><button type="button" class="btn btn-p" data-pcok>${ICON.check}Übernehmen</button></div></div>`;
+}
+/* Geometrie: Bild deckt die quadratische Bühne (cover), z = Zusatz-Zoom, x/y = Versatz in Bühnen-Anteilen */
+function pcGeo() {
+  const P = PE.crop, st = $('#pcStage'), Sz = (st && st.clientWidth) || 300, rot = P.r % 180 !== 0;
+  const w = rot ? P.h : P.w, h = rot ? P.w : P.h, s = (Sz / Math.min(w, h)) * P.z;
+  const mx = Math.max(0, (w * s - Sz) / 2) / Sz, my = Math.max(0, (h * s - Sz) / 2) / Sz;
+  P.x = Math.max(-mx, Math.min(mx, P.x)); P.y = Math.max(-my, Math.min(my, P.y));
+  return { Sz, s, w, h };
+}
+function pcApply() {
+  const P = PE.crop, im = $('#pcImg'); if (!P || !im) return; const g = pcGeo();
+  im.style.width = P.w * g.s + 'px'; im.style.height = P.h * g.s + 'px';
+  im.style.transform = `translate(-50%, -50%) translate(${P.x * g.Sz}px, ${P.y * g.Sz}px) rotate(${P.r}deg)`;
+  im.style.filter = pcFilter(P.f); const z = $('#pcZ'); if (z && +z.value !== P.z) z.value = P.z;
+}
+function pcWire() {
+  const st = $('#pcStage'), P = PE.crop; if (!st) return; const im = $('#pcImg');
+  if (im.complete) pcApply(); else im.onload = pcApply;
+  const pts = new Map(); let base = null;
+  const dist = () => { const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+  st.addEventListener('pointerdown', (e) => { st.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); st.classList.add('drag'); base = pts.size === 2 ? { d: dist(), z: P.z } : null; });
+  st.addEventListener('pointermove', (e) => {
+    const o = pts.get(e.pointerId); if (!o) return; const Sz = st.clientWidth;
+    if (pts.size === 1) { P.x += (e.clientX - o.x) / Sz; P.y += (e.clientY - o.y) / Sz; }
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 2 && base) P.z = Math.max(1, Math.min(4, base.z * dist() / base.d));
+    pcApply();
+  });
+  const up = (e) => { pts.delete(e.pointerId); base = null; if (!pts.size) st.classList.remove('drag'); };
+  st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
+  st.addEventListener('wheel', (e) => { e.preventDefault(); P.z = Math.max(1, Math.min(4, P.z * (e.deltaY < 0 ? 1.08 : 1 / 1.08))); pcApply(); }, { passive: false });
+  st.addEventListener('dblclick', () => { Object.assign(P, { z: P.z > 1.4 ? 1 : 2, x: 0, y: 0 }); pcApply(); });
+  const z = $('#pcZ'); if (z) z.addEventListener('input', () => { P.z = +z.value; pcApply(); });
+}
+function pcSave() {
+  const P = PE.crop, g = pcGeo(), O = 384, img = $('#pcImg'); if (!img) return;
+  const c = document.createElement('canvas'); c.width = c.height = O; const x = c.getContext('2d'), k = O / g.Sz;
+  x.fillStyle = '#fff'; x.fillRect(0, 0, O, O);
+  try { x.filter = pcFilter(P.f); } catch (e) { /* ältere Browser: ohne Filter */ }
+  x.translate(O / 2 + P.x * O, O / 2 + P.y * O); x.rotate(P.r * Math.PI / 180); x.scale(g.s * k, g.s * k);
+  x.drawImage(img, -P.w / 2, -P.h / 2, P.w, P.h);
+  PE.crop = null; setAv({ t: 'img', src: c.toDataURL('image/jpeg', .86) }); toast('Profilbild gespeichert', 'check');
+}
+
+/* ==========================================================================
+   ST · Sticker-Studio im Profil-Editor
+   ========================================================================== */
+function avsCur(a) {
+  if (a && a.t === 's') return { e: a.e, g: AVS_BG[a.g] ? a.g : 0, pt: a.pt || '', on: true };
+  if (a && a.t === 'p') { const p = AVP[a.i] || AVP[0]; return { e: p[0], g: -1, pt: '', on: true, old: p }; }
+  return { e: '', g: -1, pt: '', on: false };
+}
+function avsHTML(a) {
+  const C = avsCur(a), cat = AVS_CAT.find((c) => c[0] === PE.cat) || AVS_CAT[0], lg = avsLiga();
+  const bgOf = (i) => (C.on ? (C.g >= 0 ? AVS_BG[C.g] : [C.old[1], C.old[2]]) : AVS_BG[i % AVS_BG.length]);
+  const ptc = C.on && C.pt ? ' av-pt av-pt-' + C.pt : '';
+  const tiles = cat[2].map((e, i) => {
+    const g = bgOf(i), lock = AVS_LOCK[e] || 0, lk = lock > lg, sel = C.on && C.e === e;
+    return `<button type="button" class="avs-p${lk ? ' lock' : ''}${ptc}" role="radio" aria-checked="${sel}" data-avs="${e}"${lk ? ` aria-disabled="true" aria-label="Sticker ${e} – ab Liga ${WK_LIGEN[lock][1]}"` : ` aria-label="Sticker ${e}"`} style="background:linear-gradient(135deg,${g[0]},${g[1]});--i:${i}"><span>${e}</span>${lk ? `<em>${ICON.lock}${esc(WK_LIGEN[lock][1])}</em>` : ''}<i aria-hidden="true">${ICON.check}</i></button>`;
+  }).join('');
+  const chips = AVS_CAT.map(([k, n]) => `<button type="button" class="fv-c avs-cat${k === 'liga' ? ' avs-lg' : ''}" data-avcat="${k}" aria-pressed="${k === cat[0]}">${k === 'liga' ? ICON.trophy : ''}${n}</button>`).join('');
+  const bgs = C.on ? `<h3 class="avs-h">${ICON.sparkle}Hintergrund</h3><div class="avs-bg" role="radiogroup" aria-label="Hintergrund">${AVS_BG.map((g, i) => `<button type="button" role="radio" data-avbg="${i}" aria-checked="${C.g === i}" aria-label="Hintergrund ${i + 1}" style="background:linear-gradient(135deg,${g[0]},${g[1]})"></button>`).join('')}</div>
+    <h3 class="avs-h">${ICON.grid}Muster</h3><div class="avs-pt" role="radiogroup" aria-label="Muster">${AVS_PT.map(([k, n]) => { const g = C.g >= 0 ? AVS_BG[C.g] : [C.old[1], C.old[2]]; return `<button type="button" role="radio" data-avpt="${k}" aria-checked="${C.pt === k}"><span class="av${k ? ' av-pt av-pt-' + k : ''}" style="background:linear-gradient(135deg,${g[0]},${g[1]})"></span><small>${n}</small></button>`; }).join('')}</div>` : '';
+  return `<div class="avs-head"><h3 class="avs-h">${ICON.sparkle}Sticker-Studio</h3><button type="button" class="avs-dice" data-avrand aria-label="Zufälliger Sticker">🎲<span>Würfeln</span></button></div>
+    <div class="avs-cats" role="group" aria-label="Kategorie">${chips}</div>
+    
+    <div class="avs-grid pe-st" role="radiogroup" aria-label="Sticker: ${esc(cat[1])}">${tiles}</div>${bgs}`;
+}
+function avsSet(o) {
+  const C = avsCur(avData());
+  const n = { t: 's', e: o.e || C.e || '😎', g: o.g != null ? o.g : C.g >= 0 ? C.g : (o.gi != null ? o.gi % AVS_BG.length : 0), pt: o.pt != null ? o.pt : C.pt };
+  setAv(n);
+}
+function avsClick(c) {
+  let b;
+  if ((b = c('[data-avcat]'))) { PE.cat = b.dataset.avcat; renderAvSheet(); buzz(6); const n = $(`[data-avcat="${PE.cat}"]`); if (n) { n.focus({ preventScroll: true }); n.scrollIntoView({ inline: 'center', block: 'nearest', behavior: RM() ? 'auto' : 'smooth' }); } return true; }
+  if ((b = c('[data-avs]'))) {
+    const e = b.dataset.avs;
+    if (avsLocked(e)) { const L = WK_LIGEN[AVS_LOCK[e]], r = S.wk ? wkLiga().r : 0; b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); buzz([10, 40, 10]); toast(`Ab Liga ${L[1]} – noch ${num(Math.max(0, L[2] - r))} Punkte. Punkte gibt’s für Einkäufe & Challenges.`, 'trophy'); return true; }
+    const i = [...b.parentElement.children].indexOf(b); avsSet({ e, gi: i }); return true;
+  }
+  if ((b = c('[data-avbg]'))) { avsSet({ g: +b.dataset.avbg }); return true; }
+  if ((b = c('[data-avpt]'))) { avsSet({ pt: b.dataset.avpt }); return true; }
+  if (c('[data-avrand]')) {
+    const free = [...AVS_ALL].filter((e) => !avsLocked(e)), pick = (A) => A[Math.floor(Math.random() * A.length)];
+    setAv({ t: 's', e: pick(free), g: Math.floor(Math.random() * AVS_BG.length), pt: pick(AVS_PT)[0] });
+    const d = $('[data-avrand]'); if (d && !RM()) { d.classList.remove('roll'); void d.offsetWidth; d.classList.add('roll'); } return true;
+  }
+  return false;
 }

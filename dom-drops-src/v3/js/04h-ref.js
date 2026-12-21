@@ -1,6 +1,6 @@
 /* ============ §76 Freunde werben: persönlicher Empfehlungscode, beide bekommen 2 € ============
    Regel: Eine neue Person nennt bei ihrem ERSTEN Einkauf (ab vMin, ohne Vapes/Alkohol/Energy/Pfand) den Code.
-   Dann bekommen beide einen Gutschein über rewardMax (ab vMin, vDays gültig). Höchstens refMax pro Monat
+   Dann bekommen beide einen Gutschein über PROMO_VAL (ab vMin, vDays gültig). Höchstens refMax pro Monat
    je Werber:in, kein eigener Code, zählt zum Monatsdeckel. Demo: Prüfung an der Theke auf diesem Gerät. */
 const REF_UML = { 'Ä': 'AE', 'Ö': 'OE', 'Ü': 'UE', 'ß': 'SS' };
 const refNorm = (s) => String(s || '').toUpperCase().replace(/[ÄÖÜß]/g, (x) => REF_UML[x]).replace(/[^A-Z0-9]/g, '');
@@ -33,7 +33,7 @@ function refApply(o, code) {
   const kick = 'ab ' + eur(S.settings.vMin) + ' · ' + S.settings.vDays + ' Tage gültig';
   if (r.id === S.me && vOld) { inboxAdd('🤝 ' + first(o.name) + ' hat deinen Code genutzt – 2 € für dich!', 'users', { big: eTag(vVal(vOld)), kick }); if (typeof wkInvite === 'function' && MKT()) wkInvite(o.name); setTimeout(() => refCelebrate(), 900); }
   if (o.cust === S.me && vNew) inboxAdd('🤝 Empfohlen von ' + first(r.name) + ': 2 € für dich fürs nächste Mal', 'users', { big: eTag(vVal(vNew)), kick });
-  addLog('Empfehlung: ' + o.name + ' geworben von ' + r.name + (vNew && vOld ? ' · beide ' + eur(S.settings.rewardMax) : ' · Monatsdeckel erreicht'), 'Theke');
+  addLog('Empfehlung: ' + o.name + ' geworben von ' + r.name + (vNew && vOld ? ' · beide ' + eur(PROMO_VAL) : ' · Monatsdeckel erreicht'), 'Theke');
   return { ok: true, by: r, vNew, vOld };
 }
 
@@ -47,13 +47,13 @@ function refHTML() {
   return `<section class="card rf" id="meRef" aria-labelledby="hRef" tabindex="-1">
     <div class="rf-hd"><span class="rf-coins" aria-hidden="true"><i>2 €</i><b>+</b><i>2 €</i></span>
       <h2 id="hRef">Freunde werben</h2>
-      <p>Dein Freund kauft <b>zum ersten Mal ab ${eur(st.vMin)}</b> und nennt deinen Code – ihr bekommt <b>beide ${eTag(st.rewardMax)}</b>.</p></div>
+      <p>Dein Freund kauft <b>zum ersten Mal ab ${eur(st.vMin)}</b> und nennt deinen Code – ihr bekommt <b>beide ${eTag(PROMO_VAL)}</b>.</p></div>
     <div class="rf-code"><span><small>Dein Code</small><b id="rfCode">${esc(code)}</b></span><button type="button" class="rf-cp" data-rf-copy aria-label="Code ${esc(code)} kopieren">${ICON.check}<span>Kopieren</span></button></div>
     <div class="rf-act"><button type="button" class="btn btn-y" data-rf-share>${ICON.share}Code teilen</button><button type="button" class="btn btn-k" data-rf-qr>${ICON.qr}QR zeigen</button></div>
-    <ol class="rf-steps"><li><b>1</b><span>Code teilen</span></li><li><b>2</b><span>Freund kauft ab ${eur(st.vMin)} und nennt ihn an der Theke</span></li><li><b>3</b><span>Ihr bekommt beide ${eTag(st.rewardMax)}</span></li></ol>
+    <ol class="rf-steps"><li><b>1</b><span>Code teilen</span></li><li><b>2</b><span>Freund kauft ab ${eur(st.vMin)} und nennt ihn an der Theke</span></li><li><b>3</b><span>Ihr bekommt beide ${eTag(PROMO_VAL)}</span></li></ol>
     <div class="rf-st"><span class="rf-dots" role="img" aria-label="${mon} von ${st.refMax} Empfehlungen diesen Monat">${Array.from({ length: st.refMax }, (_, i) => `<i class="${i < mon ? 'on' : ''}"></i>`).join('')}</span><span><b>${mon}/${st.refMax}</b> diesen Monat · <b>${L.length}</b> geworben · <b>${eur(earned)}</b> verdient</span></div>
     ${refGoalHTML(L.length)}
-    ${L.length ? `<ul class="rf-l">${L.slice(0, 5).map((o) => `<li>${ICON.users}<span><b>${esc(first(o.name))}</b><small>${new Date(o.createdAt).toLocaleDateString('de-DE', { day: 'numeric', month: 'short' })} · erster Einkauf</small></span><em>+${eTag(st.rewardMax)}</em></li>`).join('')}</ul>` : `<p class="rf-empty">Noch niemand geworben – schick deinen Code an Freunde, Familie oder in die Klassen-Gruppe.</p>`}
+    ${L.length ? `<ul class="rf-l">${L.slice(0, 5).map((o) => `<li>${ICON.users}<span><b>${esc(first(o.name))}</b><small>${new Date(o.createdAt).toLocaleDateString('de-DE', { day: 'numeric', month: 'short' })} · erster Einkauf</small></span><em>+${eTag(PROMO_VAL)}</em></li>`).join('')}</ul>` : `<p class="rf-empty">Noch niemand geworben – schick deinen Code an Freunde, Familie oder in die Klassen-Gruppe.</p>`}
     ${isNew ? `<form class="rf-in" data-rf-in novalidate><label for="rfIn">Hast du einen Code von Freunden?</label><span><input class="b-inp" id="rfIn" name="code" autocapitalize="characters" autocomplete="off" placeholder="z. B. SD-MIA123" value="${esc(pend)}"><button type="submit" class="btn btn-sm btn-k">Merken</button></span><small id="rfInMsg" aria-live="polite">${pend && refFind(pend) ? 'Gemerkt – an der Theke wird er bei deinem ersten Einkauf angerechnet.' : 'Gilt bei deinem ersten Einkauf ab ' + eur(st.vMin) + '.'}</small></form>` : ''}
     <p class="kk-note">Nur für Neukund:innen · höchstens ${st.refMax} pro Monat · Gutschein ab ${eur(st.vMin)}, ${st.vDays} Tage gültig · nicht für Vapes, Alkohol oder Energy-Drinks. Demo: auf diesem Gerät, die Theke bestätigt den ersten Einkauf.</p>
   </section>`;
@@ -65,7 +65,7 @@ async function refCopy(btn) {
 }
 function refQr() {
   const code = refCode(me());
-  confirmDlg({ title: 'Freunde werben', html: `<div class="rw-code rw-code-big">${QR.svg(refUrl(code), 'Empfehlungs-Link mit Code ' + code)}<span><small>Freund scannt oder nennt an der Theke</small><b>${esc(code)}</b><em>Beide bekommen ${eTag(S.settings.rewardMax)} · erster Einkauf ab ${eur(S.settings.vMin)}</em></span></div><p class="kk-note">Demo · auf diesem Gerät.</p>`, actions: [{ k: 'n', label: 'Fertig', cls: 'btn-k' }] });
+  confirmDlg({ title: 'Freunde werben', html: `<div class="rw-code rw-code-big">${QR.svg(refUrl(code), 'Empfehlungs-Link mit Code ' + code)}<span><small>Freund scannt oder nennt an der Theke</small><b>${esc(code)}</b><em>Beide bekommen ${eTag(PROMO_VAL)} · erster Einkauf ab ${eur(S.settings.vMin)}</em></span></div><p class="kk-note">Demo · auf diesem Gerät.</p>`, actions: [{ k: 'n', label: 'Fertig', cls: 'btn-k' }] });
 }
 function refSaveIn(f) {
   const v = String(f.elements.code.value || '').trim(), msg = $('#rfInMsg'), m = custRef(S.me); if (!m) return;
@@ -124,11 +124,11 @@ function refCelebrate(tries = 0) {
   if (anyOpen() || document.hidden) { if (tries < 40) setTimeout(() => refCelebrate(tries + 1), 1500); return; }
   S.ui.rfSeen = L.map((o) => o.id); save();
   const n = L.length, names = nw.map((o) => esc(first(o.name))), g = refGoal(n), lvl = REF_GOALS.find((x) => x[0] === n);
-  confirmDlg({ title: nw.length === 1 ? names[0] + ' ist dabei!' : nw.length + ' Freunde sind dabei!', html: `<div class="rf-cel"><div class="rf-burst" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => `<i style="--i:${i}"></i>`).join('')}<span class="rf-big">+${eTag(S.settings.rewardMax * nw.length)}</span></div>
+  confirmDlg({ title: nw.length === 1 ? names[0] + ' ist dabei!' : nw.length + ' Freunde sind dabei!', html: `<div class="rf-cel"><div class="rf-burst" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => `<i style="--i:${i}"></i>`).join('')}<span class="rf-big">+${eTag(PROMO_VAL * nw.length)}</span></div>
       <p><b>${names.join(', ')}</b> ${nw.length === 1 ? 'hat' : 'haben'} mit deinem Code zum ersten Mal eingekauft. Dein Gutschein liegt in deiner Gutschein-Tasche unter „Ich“.</p>
       ${lvl ? `<p class="rf-lvl">${lvl[2]} Neuer Titel: <b>${esc(lvl[1])}</b></p>` : g.next ? `<p class="rf-lvl">Noch ${g.next[0] - n} bis „${esc(g.next[1])}“</p>` : ''}</div>`,
     actions: [{ k: 'y', label: 'Noch jemanden einladen', cls: 'btn-y' }, { k: 'n', label: 'Super!', cls: 'btn-k' }] }).then((k) => { if (k === 'y') setTimeout(refShare, 350); });
-  buzz([14, 40, 20]); announce((nw.length === 1 ? names[0] : nw.length + ' Freunde') + ' hat mit deinem Code eingekauft. ' + eTag(S.settings.rewardMax) + ' für dich.');
+  buzz([14, 40, 20]); announce((nw.length === 1 ? names[0] : nw.length + ' Freunde') + ' hat mit deinem Code eingekauft. ' + eTag(PROMO_VAL) + ' für dich.');
 }
 /* Willkommen für Freunde, die über einen Link kommen */
 function refWelcome(r, tries = 0) {

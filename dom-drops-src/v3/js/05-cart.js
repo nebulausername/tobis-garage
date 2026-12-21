@@ -1,11 +1,44 @@
 /* ==========================================================================
-   MERKLISTE · Standort · Anmeldung (Abholsystem entfernt, Archiv: dom-drops-src/archiv/abholsystem-v3)
+   FAVORITEN · Standort · Anmeldung (Abholsystem entfernt, Archiv: dom-drops-src/archiv/abholsystem-v3)
    ========================================================================== */
-/* ---------- Favoriten ---------- */
+/* ---------- Favoriten (Likes) ----------
+   Nur liken: kein Bestellen, keine Menge, kein Bestand. Gekauft wird an der Theke. */
+const FV = { cat: 'all' };
+function favPicks(n = 4) { return promoLive().filter((p) => !S.favs.includes(p.id)).sort((a, b) => (!!b.promo - !!a.promo) || (b.isFeatured - a.isFeatured) || (b.isNew - a.isNew)).slice(0, n); }
+const favTile = (p, i) => `<article class="fv-t" style="--bg:${p.color};--i:${Math.min(i, 12)}">
+    <button class="fv-art" type="button" data-open="${p.id}"><span class="sr">Details zu ${esc(p.name)}</span>${ART.product(p, { plain: true })}</button>
+    ${p.promo ? `<span class="tag tag-sale fv-sale">−${p.promo.pct} %</span>` : p.isNew ? '<span class="tag tag-new fv-sale">Neu</span>' : ''}
+    <button class="fv-h" type="button" data-funlike="${p.id}" aria-pressed="true" aria-label="${esc(p.name)} aus Favoriten entfernen">${ICON.heart}</button>
+    <button class="fv-tx" type="button" data-open="${p.id}"><b>${esc(p.name)}</b><small>${eur(p.priceInCents)}${p.promo ? ` <s>${eur(p.list)}</s>` : ''}</small></button></article>`;
 function renderFav() {
-  const list = S.favs.map(prod).filter((p) => p && p.active);
-  $('#favBody').innerHTML = list.length ? `<div class="lines">${list.map((p) => `<div class="li"><span class="li-art" style="background:${p.color}">${ART.product(p, { plain: true })}</span><button class="li-t" type="button" data-open="${p.id}" style="text-align:left"><b>${esc(p.name)}</b><small>${eur(p.priceInCents)} · ${avail(p.id) > 0 ? 'verfügbar' : 'ausverkauft'}</small></button><span class="li-act"><button class="mini-b" type="button" data-fav="${p.id}" aria-label="${esc(p.name)} von der Merkliste nehmen">${ICON.trash}</button></span></div>`).join('')}</div>` : '<div class="emp">Noch nichts gemerkt – tippe im Sortiment auf das Herz.<button class="btn btn-sm btn-p" type="button" data-go="sortiment">Zum Sortiment</button></div>';
-  $('#favFoot').innerHTML = list.length ? `<p class="fav-n">${ICON.store}Zeig die Liste im Laden – oder hol dir die Sachen selbst aus dem Regal. Ungefähr ${eur(list.reduce((a, p) => a + p.priceInCents + p.depositInCents, 0))} inkl. Pfand.</p>` : '';
+  const all = favList(), sale = all.filter((p) => p.promo).length;
+  const cats = FAV_ORDER.map((k) => [k, all.filter((p) => p.category === k).length]).filter(([, n]) => n);
+  if (FV.cat === 'sale' ? !sale : FV.cat !== 'all' && !cats.some(([k]) => k === FV.cat)) FV.cat = 'all';
+  const L = FV.cat === 'all' ? all : FV.cat === 'sale' ? all.filter((p) => p.promo) : all.filter((p) => p.category === FV.cat);
+  const sub = $('#favSub'); if (sub) sub.textContent = all.length ? all.length + (all.length === 1 ? ' Like' : ' Likes') + (sale ? ' · ' + sale + ' gerade im Angebot' : '') : 'Was du magst – gekauft wird im Laden';
+  if (!all.length) {
+    $('#favBody').innerHTML = `<div class="fv-empty"><span class="fv-big" aria-hidden="true">${ICON.heart}</span><h3>Noch keine Favoriten</h3><p class="muted">Tipp aufs Herz – oder doppelt aufs Produktbild. So findest du deine Lieblinge im Laden sofort wieder.</p>
+      <div class="fv-g">${favPicks().map((p, i) => `<article class="fv-t" style="--bg:${p.color};--i:${i}"><button class="fv-art" type="button" data-open="${p.id}"><span class="sr">Details zu ${esc(p.name)}</span>${ART.product(p, { plain: true })}</button>${p.promo ? `<span class="tag tag-sale fv-sale">−${p.promo.pct} %</span>` : ''}<button class="fv-h" type="button" data-add="${p.id}" aria-pressed="false" aria-label="${esc(p.name)} liken">${ICON.heart}</button><button class="fv-tx" type="button" data-open="${p.id}"><b>${esc(p.name)}</b><small>${eur(p.priceInCents)}</small></button></article>`).join('')}</div></div>`;
+    $('#favFoot').innerHTML = `<button class="btn btn-k btn-wide" type="button" data-go="sortiment">${ICON.store}<span>Sortiment entdecken</span></button>`; return;
+  }
+  const chip = (k, lbl, n) => `<button class="fv-c" type="button" data-fvcat="${k}" aria-pressed="${FV.cat === k}">${lbl}<small>${n}</small></button>`;
+  $('#favBody').innerHTML = (all.length > 3 || cats.length > 1 || sale ? `<div class="fv-cs" role="group" aria-label="Favoriten filtern">${chip('all', 'Alle', all.length)}${sale ? chip('sale', '🔥 Angebot', sale) : ''}${cats.map(([k, n]) => chip(k, esc(CATL[k] || k), n)).join('')}</div>` : '')
+    + `<div class="fv-g">${L.map(favTile).join('')}</div>`;
+  $('#favFoot').innerHTML = `<div class="fv-act"><button class="btn btn-p" type="button" data-favshare>${ICON.share}<span>Favoriten teilen</span></button><button class="btn btn-k" type="button" data-go="sortiment" aria-label="Mehr entdecken">${ICON.store}<span>Mehr</span></button></div>
+    <p class="fav-n">${ICON.info}Nur zum Liken – hier wird nichts bestellt oder reserviert. Gekauft wird im Laden.</p>`;
+}
+function openFav() { const go = () => { renderFav(); openDlg($('#dlgFav')); }; const d = $$('dialog[open]').find((x) => x.id !== 'dlgFav' && x.id !== 'dlgBiz'); if (d) closeDlg(d, go); else go(); }
+/* Like-Animation: Herz ploppt, beim Liken kleine Funken */
+function likeFx(b, on) { if (!b || RM()) return; b.classList.remove('fav-pop'); void b.offsetWidth; if (on) { b.classList.add('fav-pop'); sparks(b, 4); buzz(10); } }
+/* Doppeltipp aufs Produktbild = Like (wie bei Insta), großes Herz in der Mitte */
+function likeBurst(host) { if (!host || RM()) return; const h = document.createElement('span'); h.className = 'like-burst'; h.setAttribute('aria-hidden', 'true'); h.innerHTML = ICON.heart; host.appendChild(h); setTimeout(() => h.parentNode && h.parentNode.removeChild(h), 900); }
+function favShareText() {
+  return 'Meine Favoriten bei Sömmerda Drinks ❤️\n' + favList().map((p) => '• ' + p.name + ' (' + eur(p.priceInCents) + (p.promo ? ', Aktion −' + p.promo.pct + ' %' : '') + ')').join('\n') + '\nGibt’s im Laden in Sömmerda.';
+}
+async function shareFav() {
+  const text = favShareText();
+  try { if (navigator.share) { await navigator.share({ title: 'Meine Favoriten', text }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(text); toast('Favoriten kopiert – einfach in den Chat einfügen.', 'check'); } catch (e) { toast('Teilen geht auf diesem Gerät gerade nicht.', 'info'); }
 }
 
 /* ---------- Standort ---------- */
@@ -140,7 +173,9 @@ async function doLogin(e) {
     renderAll(); renderHdrAv(); renderBell(); gateClose(); celebrate('login', b, null, first(user().name)); return;
   }
   busyBtn(b, true);
-  const u = S.users.find((x) => x.email === mail), ok = u && (await hash(pw, u.salt)) === u.hash;
+  let u = S.users.find((x) => x.email === mail);
+  if (!u && mail === DEMO_U.mail && pw === DEMO_U.pw) { const salt = 'demo'; u = { id: 'u-demo', name: DEMO_U.name, email: DEMO_U.mail, phone: '', salt, hash: await hash(DEMO_U.pw, salt), createdAt: Date.now() - 400 * DAY }; S.users.push(u); }
+  const ok = u && (await hash(pw, u.salt)) === u.hash;
   await new Promise((r) => setTimeout(r, 350)); busyBtn(b, false);
   if (!ok) return fail(err, b, 'E-Mail oder Passwort stimmt nicht. Noch kein Konto? Registriere dich in 30 Sekunden.', $('#liPw'));
   if (!(await smsStep(smsTel()))) return;
@@ -226,6 +261,49 @@ function confetti(cv) {
     if (k < 3400) requestAnimationFrame(f); else ctx.clearRect(0, 0, W, H);
   })(t0);
 }
+/* Konfetti nach Feier-Stufe (0 Basis · 1 Kirsch-Kick · 2 Lila-Welle · 3 Gold-Krone) für Theke und Kunden-Handy.
+   Ein Canvas, ein rAF, endet von selbst. at = Startpunkt als Anteil der Fläche, k = Teilchen-Faktor (Handy kleiner) */
+const FX_PAL = [['#D91E3A', '#FFBDD5', '#FFF8EC', '#FF5C7A'], ['#D91E3A', '#FFBDD5', '#FFDC45', '#FFF8EC', '#6236E8', '#FF5C7A'], ['#6236E8', '#9C7BFF', '#FFDC45', '#FFF8EC', '#FFBDD5', '#BDF5D0'], ['#FFE58A', '#F5A623', '#FFF6C9', '#B97A12', '#FFFFFF', '#FFDC45']];
+/* Rückseite des Papiers etwas dunkler: Konfetti wirkt beim Drehen wie echtes, zweiseitiges Papier */
+const fxDark = (h) => { const n = parseInt(h.slice(1), 16); return `rgb(${(n >> 16) * .62 | 0},${(n >> 8 & 255) * .62 | 0},${(n & 255) * .62 | 0})`; };
+function fxBurst(cv, tier, at, k = 1, opt = {}) {
+  if (RM() || !cv || !cv.getContext) return;
+  const ctx = cv.getContext('2d'), dpr = Math.min(2, devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
+  cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const low = (navigator.hardwareConcurrency || 8) <= 4 ? .5 : 1, N = Math.round([28, 90, 160, 260][tier] * k * low), col = FX_PAL[tier], dk = col.map(fxDark), P = [];
+  const cx = (at ? at.x : .5) * W, cy = (at ? at.y : .42) * H, sp = Math.max(.6, Math.min(1.4, Math.max(W, H) / 700));
+  /* z = Tiefe (Größe, Fallgeschwindigkeit, Pendeln) – vorne große, schnelle Schnipsel, hinten kleine, langsame */
+  const mk = (x, y, ang, v, sh) => { const z = .55 + Math.random() * .75, ci = (Math.random() * col.length) | 0; P.push({ x, y, vx: Math.cos(ang) * v * sp, vy: Math.sin(ang) * v * sp, r: Math.random() * 6.28, vr: (Math.random() - .5) * .3, w: (5 + Math.random() * 7) * z, h: (3 + Math.random() * 5) * z, z, c: col[ci], d: dk[ci], s: sh[(Math.random() * sh.length) | 0], o: 1, t: Math.random() * 6.28, ph: Math.random() * 6.28, sw: .6 + Math.random() * .9 }); };
+  const T = [], paper = { rect: 1, ribbon: 1, star: 1, spark: 1 };
+  if (tier === 0) for (let i = 0; i < N; i++) mk(cx, cy, (i / N) * 6.28, 3 + Math.random() * 3.5, ['dot', 'star', 'spark']);
+  if (tier >= 1) { const n = tier === 1 ? N : Math.round(N * .4); for (let i = 0; i < n; i++) mk(cx, cy, -Math.PI / 2 + (Math.random() - .5) * 2.3, 7 + Math.random() * 11, ['rect', 'rect', 'ribbon', 'dot']); }
+  if (tier >= 2) T.push(setTimeout(() => { const n = Math.round(N * .35); for (let i = 0; i < n; i++) { const L = i % 2 === 0; mk(L ? 0 : W, H * .85, -Math.PI / 2 + (L ? .55 : -.55) + (Math.random() - .5) * .5, 12 + Math.random() * 9, ['rect', 'star', 'ribbon']); } }, 180));
+  if (tier === 3) T.push(setTimeout(() => { const n = Math.round(N * .3); for (let i = 0; i < n; i++) mk(Math.random() * W, -20 - Math.random() * H * .4, Math.PI / 2, 1 + Math.random() * 2, ['spark', 'spark', 'star', 'ribbon']); }, 520));
+  /* Kunden-Handy: sanfter Regen über die ganze Breite, je Stufe dichter – fühlt sich an wie „für mich“ */
+  if (opt.rain && tier >= 1) T.push(setTimeout(() => { const n = Math.round([0, 26, 46, 70][tier] * low); for (let i = 0; i < n; i++) mk(Math.random() * W, -12 - Math.random() * H * .5, Math.PI / 2, .5 + Math.random() * 1.5, tier === 3 ? ['spark', 'star', 'rect', 'ribbon'] : ['rect', 'rect', 'ribbon', 'star']); }, 380));
+  const t0 = performance.now(), fade = 1600 + tier * 300 + (opt.rain ? 1400 : 0);
+  (function f(now) {
+    if (!cv.isConnected) { T.forEach(clearTimeout); return; }
+    const e = now - t0; ctx.clearRect(0, 0, W, H); let any = false;
+    for (const p of P) {
+      p.vy += .26 * sp; p.vx *= .985; p.vy *= .985; p.t += .12; p.r += p.vr;
+      /* Papier: nach dem Scheitel Luftwiderstand (Endgeschwindigkeit je Tiefe) und seitliches Pendeln */
+      if (paper[p.s] && p.vy > 0) { p.vy = Math.min(p.vy, (1.1 + p.z * 1.6) * sp); p.vx += Math.sin(p.t * .45 + p.ph) * .09 * p.sw; p.vr *= .99; }
+      p.x += p.vx; p.y += p.vy;
+      if (e > fade) p.o = Math.max(0, p.o - .02);
+      if (p.o <= 0 || p.y > H + 40) continue; any = true;
+      const fl = Math.cos(p.t);
+      ctx.save(); ctx.globalAlpha = p.o; ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = fl < 0 ? p.d : p.c;
+      if (p.s === 'rect') { ctx.scale(1, fl || .01); ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); }
+      else if (p.s === 'dot') { ctx.beginPath(); ctx.arc(0, 0, p.h * .6, 0, 6.28); ctx.fill(); }
+      else if (p.s === 'ribbon') { ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = 2.4 * p.z; ctx.lineCap = 'round'; ctx.beginPath(); for (let j = 0; j < 5; j++) ctx.lineTo((j * 4 - 8) * p.z, Math.sin(p.t + j) * 4 * p.z); ctx.stroke(); }
+      else if (p.s === 'star') { ctx.scale(fl * .4 + .6, 1); ctx.beginPath(); for (let j = 0; j < 10; j++) { const rr = j % 2 ? p.w * .38 : p.w * .9, a = j * Math.PI / 5; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); ctx.fill(); }
+      else { const q = p.w * .75 * (.7 + .3 * Math.sin(p.t * 2)); ctx.fillStyle = p.c; ctx.beginPath(); ctx.moveTo(0, -q); ctx.quadraticCurveTo(0, 0, q * .42, 0); ctx.quadraticCurveTo(0, 0, 0, q); ctx.quadraticCurveTo(0, 0, -q * .42, 0); ctx.quadraticCurveTo(0, 0, 0, -q); ctx.fill(); }   /* Funkeln (4-zackig) */
+      ctx.restore();
+    }
+    if (any || e < 1200) requestAnimationFrame(f); else ctx.clearRect(0, 0, W, H);
+  })(t0);
+}
 let celeT = 0, celeDone = null;
 function celebrate(kind, fromEl, next, nm) {
   const c = $('#cele'), host = [$('#dlgAuth')].find((d) => d.open) || document.body;
@@ -235,7 +313,7 @@ function celebrate(kind, fromEl, next, nm) {
   const name = nm || meName(), m = me();
   const T = {
     login: ['Erfolgreich angemeldet', 'Willkommen zurück' + (name ? ', ' + name : '') + '!', 'Deine Stempelkarte steht bei ' + m.stamps + ' von ' + S.settings.stampsReq + '.', 'Zu meinem Bereich'],
-    reg: ['Club-Karte erstellt', 'Willkommen, Krieger' + (name ? ' ' + name : '') + '!', 'Deine Karte liegt unter „Ich“. Zeig sie an der Theke – deine ersten ' + S.settings.welc + ' Einkäufe bringen je ' + eTag(S.settings.rewardMax) + ' fürs nächste Mal.', 'Zu meiner Karte']
+    reg: ['Club-Karte erstellt', 'Willkommen, Krieger' + (name ? ' ' + name : '') + '!', 'Deine Karte liegt unter „Ich“. Zeig sie an der Theke – deine ersten ' + S.settings.welc + ' Einkäufe bringen je ' + eTag(PROMO_VAL) + ' fürs nächste Mal.', 'Zu meiner Karte']
   }[kind];
   $('#celeKick').textContent = T[0]; $('#celeH').textContent = T[1]; $('#celeP').textContent = T[2]; $('#celeGo span').textContent = T[3]; celeExtras(kind);
   c.hidden = false; void c.offsetWidth; c.classList.add('on');

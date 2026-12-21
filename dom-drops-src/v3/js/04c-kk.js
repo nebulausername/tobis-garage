@@ -5,8 +5,8 @@
    ========================================================================== */
 /* 5 Coins pro Euro: zusammen mit der Stempelkarte gehen rund 10 % des Ladenpreises zurück (vorher gut 20 %) */
 const KK_PER_EURO = 5;
-const KK_TIERS = [['bronze', 'Bronze', 0, '#D08A4E'], ['silber', 'Silber', 500, '#B9C2CC'], ['gold', 'Gold', 1500, '#F2B500'], ['platin', 'Platin', 4000, '#8FE3F2']];
-const KK_TIER_PERK = { bronze: 'Coins auf jeden Einkauf im Laden', silber: '+10 % Missions-Bonus', gold: 'Goldener Rahmen an der Wand', platin: 'Monatlich 1 Extra-Los im Gewinnspiel' };
+/* Eine Leiter für alles: Stufe = Liga (WK_LIGEN, Starter → Legende), keine eigenen Coin-Stufen mehr */
+const KK_TIER_PERK = { rookie: 'Punkte auf jeden Einkauf', kaempfer: '+10 % Missions-Bonus · +10 % Punkte-Rabatt', krieger: '+20 % Punkte-Rabatt', held: '+30 % Punkte-Rabatt', legende: '+50 % Punkte-Rabatt · 1 Extra-Los im Gewinnspiel' };
 const KK_REW = [
   { id: 'snack', p: 250, t: 'Gratis-Snack', s: 'Ein Snack bis 3 € nach Wahl', ic: 'gift' },
   { id: 'drink', p: 400, t: 'Gratis-Drink', s: 'Ein Drink bis 4 € nach Wahl', ic: 'star' },
@@ -38,10 +38,7 @@ const KK_EARN = ['order', 'mission', 'bonus'];
 const kkMonthPts = (mk = kkMonth()) => S.kk.led.filter((e) => KK_EARN.includes(e.k) && kkMonth(e.t) === mk).reduce((a, e) => a + e.p, 0);
 const kkYearPts = () => { const y = kkMonth().slice(0, 4); return S.kk.led.filter((e) => KK_EARN.includes(e.k) && kkMonth(e.t).slice(0, 4) === y).reduce((a, e) => a + e.p, 0); };
 const kkMonthDone = (mk = kkMonth()) => kkMine().filter((o) => kkMonth(kkDoneT(o)) === mk && kkPts(o) > 0).length;
-function kkTier() {
-  const y = kkYearPts(); let i = 0; KK_TIERS.forEach((t, k) => { if (y >= t[2]) i = k; });
-  const nx = KK_TIERS[i + 1]; return { t: KK_TIERS[i], nx, y, f: nx ? (y - KK_TIERS[i][2]) / (nx[2] - KK_TIERS[i][2]) : 1 };
-}
+function kkTier() { const L = wkLiga(); return { i: L.i, t: L.l, nx: L.nx, y: L.r, f: L.f }; }
 const kkNext = () => KK_REW.find((r) => r.p > kkBal()) || null;
 const kkGoal = () => KK_REW.find((r) => r.id === S.ui.kkGoal) || null;
 /* Serie: Wochen in Folge mit mindestens einem Einkauf (die laufende Woche darf noch offen sein) */
@@ -59,7 +56,7 @@ function kkOrder(o) {
 const KK_MIS = [
   { id: 'first', t: 'Erster Einkauf', s: 'Zeig beim ersten Einkauf deine Club-Karte an der Theke.', p: 50, per: 'once', ic: 'bag', g: (D) => [Math.min(1, D.filter((o) => kkPts(o) > 0).length), 1] },
   { id: 'avatar', t: 'Profilbild setzen', s: 'Foto oder Sticker im Profil wählen.', p: 20, per: 'once', ic: 'camera', g: () => [avData() ? 1 : 0, 1] },
-  { id: 'favs', t: '3 Favoriten merken', s: 'Tipp aufs Herz bei Produkten, die du magst.', p: 15, per: 'once', ic: 'heart', g: () => [Math.min(3, S.favs.length), 3] },
+  { id: 'favs', t: '3 Produkte liken', s: 'Tipp aufs Herz bei Produkten, die du magst.', p: 15, per: 'once', ic: 'heart', g: () => [Math.min(3, S.favs.length), 3] },
   { id: 'new', t: 'Neue Sorte probieren', s: 'Diese Woche im Laden etwas kaufen, das du noch nie hattest.', p: 30, per: 'week', ic: 'sparkle', g: (D) => {
     const wk = kkWeek(), seen = new Set(); let hit = 0;
     D.slice().sort((a, b) => kkDoneT(a) - kkDoneT(b)).forEach((o) => { const ids = o.lines.filter((l) => !l.ex).map((l) => l.id); if (kkWeek(kkDoneT(o)) === wk && ids.some((id) => !seen.has(id))) hit = 1; ids.forEach((id) => seen.add(id)); });
@@ -68,7 +65,7 @@ const KK_MIS = [
   { id: 'three', t: '3 Einkäufe im Monat', s: 'Dreimal in diesem Monat an der Theke einkaufen.', p: 50, per: 'month', ic: 'repeat', g: () => [Math.min(3, kkMonthDone()), 3] }
 ];
 const kkMisKey = (m) => m.id + ':' + (m.per === 'once' ? 'x' : m.per === 'week' ? kkWeek() : kkMonth());
-function kkMisBonus(p) { return kkTier().t[0] === 'bronze' ? p : Math.round(p * 1.1); }
+function kkMisBonus(p) { return kkTier().i === 0 ? p : Math.round(p * 1.1); }
 
 /* Missionen 2.0: Kopf mit Ring + offene Coins + Reset, offene zuerst (nach Fortschritt), je Mission ein Direkt-Knopf */
 const KK_MGO = { first: ['data-me-to="hCard"', 'Karte zeigen'], avatar: ['data-av-edit', 'Bild wählen'], favs: ['data-go="sortiment"', 'Zum Sortiment'], new: ['data-me-to="hCard"', 'Karte zeigen'], three: ['data-me-to="hCard"', 'Karte zeigen'] };
@@ -125,7 +122,7 @@ function kkBoard(mk = kkMonth()) {
   return rows;
 }
 const kkMyRow = (mk) => kkBoard(mk).find((r) => r.me) || null;
-function kkLose(r, mk) { if (r.me && !kkMonthDone(mk)) return S.kk.free[mk] ? 1 : 0; return Math.min(5, 1 + Math.floor(r.p / 100)) + (r.me && kkTier().t[0] === 'platin' ? 1 : 0); }
+function kkLose(r, mk) { if (r.me && !kkMonthDone(mk)) return S.kk.free[mk] ? 1 : 0; return Math.min(5, 1 + Math.floor(r.p / 100)) + (r.me && kkTier().i === WK_LIGEN.length - 1 ? 1 : 0); }
 
 /* --- Monats-Ziehung: Commit-Reveal mit SHA-256, nachprüfbar im Browser --- */
 const kkHex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -178,10 +175,10 @@ function crestSVG(cls = '') {
 function renderKKNav() {
   const b = $('#kkBtn'); if (!b || !S.kk) return;
   if (!b.firstChild) b.innerHTML = crestSVG('nav-cap') + '<b class="kk-n" id="kkN"></b>';
-  const pts = S.wk ? wkRuhm() : 0, was = b.dataset.pts === undefined ? pts : +b.dataset.pts; $('#kkN').textContent = pts > 9999 ? '9k+' : String(pts); b.dataset.pts = pts;
+  const pts = S.wk ? ptsBal() : 0, was = b.dataset.pts === undefined ? pts : +b.dataset.pts; $('#kkN').textContent = pts > 9999 ? '9k+' : String(pts); b.dataset.pts = pts;
   const pop = S.kk.pop || 0;
   if (!pop && pts > was && !RM()) { b.classList.remove('kk-pop'); void b.offsetWidth; b.classList.add('kk-pop'); const f = document.createElement('span'); f.className = 'kk-fly kk-fly-p'; f.innerHTML = ICON.flame + '+' + (pts - was); b.appendChild(f); setTimeout(() => f.remove(), 1300); }
-  if (pop > 0) { S.kk.pop = 0; save(); if (!RM()) { b.classList.remove('kk-pop'); void b.offsetWidth; b.classList.add('kk-pop'); const f = document.createElement('span'); f.className = 'kk-fly'; f.innerHTML = capSVG('mini-cap') + '+' + pop; b.appendChild(f); setTimeout(() => f.remove(), 1300); } }
+  if (pop > 0 && !(S.ui && S.ui.arr)) { S.kk.pop = 0; save(); if (!RM()) { b.classList.remove('kk-pop'); void b.offsetWidth; b.classList.add('kk-pop'); const f = document.createElement('span'); f.className = 'kk-fly'; f.innerHTML = capSVG('mini-cap') + '+' + pop; b.appendChild(f); setTimeout(() => f.remove(), 1300); } }
 }
 
 /* --- Darstellung: Coin-Seite --- */
@@ -195,11 +192,11 @@ function kkAvHTML(r) {
   if (r.me) return avHTML('av-sm');
   const a = AVP[r.av] || AVP[0]; return `<span class="av av-sm" style="background:linear-gradient(135deg,${a[1]},${a[2]})"><span class="av-e">${a[0]}</span></span>`;
 }
-/* §75 Einfach-Modus (Coins aus): Wallet erklärt den 2-€-Club in 4 Schritten; Freitags-Spiel nur mit Marketing-Paket */
+/* §75 Einfach-Modus (Coins aus): Wallet erklärt den Club in 4 Schritten; Freitags-Spiel nur mit Marketing-Paket */
 function kkSimpleHTML() {
   const st = S.settings, m = me(), req = st.stampsReq, n = clamp(m ? m.stamps : 0, 0, req - 1);
-  const steps = [['Karte zeigen', 'bei jedem Einkauf an der Theke'], ['1 Stempel pro ' + eur(st.stampMin), 'höchstens ' + req + ' pro Einkauf · ' + eur(st.stampMin * req) + ' = Karte voll'], [req + ' Stempel = ' + eTag(st.rewardMax), 'ab ' + eur(st.vMin) + ' einlösbar, ' + st.vDays + ' Tage gültig'], ['Extra-2-€', 'Willkommen, Comeback nach ' + st.cbDays + ' Tagen, Geburtstag' + (st.ref ? ', Freunde werben' : '')]];
-  return `<div class="kk-simple"><div class="kks-row"><span class="kks-ring" role="img" aria-label="${n} von ${req} Stempeln"><b>${n}<small>/${req}</small></b></span><span><b>So läuft der 2‑€‑Club</b><small>„Bei uns gibt’s immer 2 €.“ Vapes, Alkohol, Energy-Drinks und Pfand zählen nicht.</small></span></div>
+  const steps = [['Karte zeigen', 'bei jedem Einkauf an der Theke'], ['1 Stempel pro Tag ab ' + eur(st.stampMin), req + ' Stempel = Gratis-Snack bis ' + eTag(st.rewardMax) + ', ohne Mindesteinkauf'], ['Punkte sammeln', '+20 je Einkaufstag · ab 25 € +200 · ab 40 € +400'], ['Punkte = Rabatt', PTS_TAUSCH.map((t) => num(t[0]) + ' P → ' + eTag(t[1])).join(' · ')]];
+  return `<div class="kk-simple"><div class="kks-row"><span class="kks-ring" role="img" aria-label="${n} von ${req} Stempeln"><b>${n}<small>/${req}</small></b></span><span><b>So läuft der Club</b><small>Stempel für den Gratis-Snack, Punkte für Rabatt. Vapes, Alkohol, Energy-Drinks und Pfand zählen nicht.</small></span></div>
       <ol class="kks-steps">${steps.map(([a, b], i) => `<li><i>${i + 1}</i><span><b>${a}</b><small>${b}</small></span></li>`).join('')}</ol>
       ${MKT() ? `<button type="button" class="kks-fri" data-wkplay><span aria-hidden="true">🎯</span><span><b>Freitags: Spiel um bis zu ${Math.max(...WK_DT.map((F) => F.wv[2])) / 100}&nbsp;€</b><small>Challenge im Laden · Mitmachen gratis</small></span>${ICON.chevR}</button>` : ''}</div>`;
 }
@@ -213,7 +210,7 @@ function renderKK() {
   const C2 = 2 * Math.PI * 21;
   const hero = `<div class="kk-wh"><span class="kk-wring" style="--rf:${clamp(ringF, 0, 1).toFixed(2)}"><svg class="kk-rs" viewBox="0 0 50 50" aria-hidden="true"><defs><linearGradient id="kkRg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE680"/><stop offset=".55" stop-color="#F7C21B"/><stop offset="1" stop-color="#F08A00"/></linearGradient></defs><circle cx="25" cy="25" r="21" fill="none" stroke="currentColor" stroke-opacity=".12" stroke-width="4"/><circle class="kk-wr" cx="25" cy="25" r="21" fill="none" stroke="url(#kkRg)" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(C2 * clamp(ringF, 0, 1)).toFixed(1)} ${C2.toFixed(1)}" transform="rotate(-90 25 25)"/></svg><span class="kk-coin" data-kkcoin aria-hidden="true">${capSVG()}</span></span>
     <span class="kk-wb"><b class="d" id="kkBal" data-v="0">0</b><small>Coins · ${tg ? `noch <b>${tg.p - bal}</b> bis ${tg === gl ? 'zu deinem Ziel ' : ''}„${esc(tg.t)}“` : 'alle Prämien frei'}</small></span>
-    <span class="kk-tp" style="--tc:${T.t[3]}" title="${T.nx ? esc(T.nx[2] - T.y + ' bis ' + T.nx[1] + ' · ' + KK_TIER_PERK[T.nx[0]]) : ''}">${ICON.crown}${T.t[1]}</span></div>`;
+    <span class="kk-tp" style="--tc:${T.t[3]}" title="${T.nx ? esc(T.nx[2] - T.y + ' Punkte bis Liga ' + T.nx[1] + ' · ' + KK_TIER_PERK[T.nx[0]]) : ''}">${wkEmblem(T.i)}${T.t[1]}</span></div>`;
   const tabs = [['rew', 'Prämien', 'gift'], ['mis', 'Missionen', 'sparkle'], ['log', 'Verlauf', 'clock'], ['top', 'Ziehung', 'trophy']];
   const seg = `<div class="kk-seg kk-wseg" role="tablist" aria-label="Wallet-Bereiche">${tabs.map(([k, l, ic]) => `<button type="button" role="tab" aria-selected="${tab === k}" data-kktab="${k}">${ICON[ic]}<span>${l}</span></button>`).join('')}</div>`;
   let body = '';
@@ -269,9 +266,9 @@ const HM_CATS = ['drinks', 'candy', 'snacks', 'japan', 'usa', 'sour', 'spicy', '
 function renderHomeMore() {
   const el = $('#homeMore'); if (!el || !S.kk) return;
   const bal = kkBal(), nx = kkNext(), wb = S.wk ? wkBoard() : [], wm = wb.find((r) => r.me);
-  const left = (p) => avail(p.id), ok = (p) => !p.adult && p.category !== 'vape';
-  const news = promoLive().filter((p) => p.isNew && left(p) > 0);
-  const pool = (news.length >= 3 ? news : news.concat(promoLive().filter((p) => !p.isNew && p.isFeatured && left(p) > 0))).filter(ok).slice(0, 8);
+  const ok = (p) => !p.adult && p.category !== 'vape';
+  const news = promoLive().filter((p) => p.isNew);
+  const pool = (news.length >= 3 ? news : news.concat(promoLive().filter((p) => !p.isNew && p.isFeatured))).filter(ok).slice(0, 8);
   const promos = promoLive().filter((p) => p.promo && ok(p)).slice(0, 3), m = me(), req = S.settings.stampsReq, v = openVoucher();
   const xm = XMAS.card(), pw = PWA.card(), stL = Math.max(0, req - m.stamps);
   const C = {
@@ -280,9 +277,9 @@ function renderHomeMore() {
     rw: () => zcHomeHTML(),
     promo: () => `<section class="hm-sec"><div class="hm-h"><h2 class="eb">Aktionen</h2></div><div class="promo-ban" id="promoBan" data-noswipe>${promos.map((p, k) => `<button type="button" data-open="${p.id}">${k ? '' : '<span class="gl-s" aria-hidden="true"></span>'}<i>−${p.promo.pct} %</i><b>${esc(p.name)}</b><small>${eur(p.priceInCents)} statt ${eur(p.list)} · bis ${new Date(p.promo.to + 'T12:00:00Z').toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'UTC' })}</small></button>`).join('')}</div></section>`,
     xmas: () => xm, pwa: () => pw,
-    cats: () => `<section class="hm-sec"><div class="hm-h"><h2 class="eb">Stöbern</h2><button type="button" class="link" data-go="sortiment">Alle Produkte</button></div><div class="hm-cats">${HM_CATS.map((id) => CATS3.find((c) => c.id === id)).map((c) => [c, promoLive().filter((p) => c.test(p) && left(p) > 0).length]).filter(([, n]) => n).map(([c, n], k) => `<button type="button" class="s-cat" data-hcat="${c.id}" style="--c:${c.bg};--k:${Math.min(k, 7)}"><i>${c.svg}</i><b>${esc(c.label)}</b><small class="s-av"><i aria-hidden="true"></i><span class="sr">${n} </span>verfügbar</small><em class="s-n" aria-hidden="true">${n}</em></button>`).join('')}<button type="button" class="s-cat s-all" data-go="sortiment" style="--c:#FFF8EC"><i>${CATS3[0].svg}</i><b>Alle</b><small>ganzes Regal</small><span class="s-ar" aria-hidden="true">${ICON.arrow}</span></button></div></section>`,
+    cats: () => `<section class="hm-sec"><div class="hm-h"><h2 class="eb">Stöbern</h2><button type="button" class="link" data-go="sortiment">Alle Produkte</button></div><div class="hm-cats">${HM_CATS.map((id) => CATS3.find((c) => c.id === id)).map((c) => [c, promoLive().filter((p) => c.test(p)).length]).filter(([, n]) => n).map(([c, n], k) => `<button type="button" class="s-cat" data-hcat="${c.id}" style="--c:${c.bg};--k:${Math.min(k, 7)}"><i>${c.svg}</i><b>${esc(c.label)}</b><small>${n} verfügbar</small></button>`).join('')}</div></section>`,
     rail: () => `<section class="hm-sec"><div class="hm-h"><h2 class="eb">Neu &amp; beliebt</h2><span class="rail-n"><button type="button" class="rail-b glow l1" data-rail="-1" aria-label="Neu &amp; beliebt zurückblättern">${ICON.arrow}</button><button type="button" class="rail-b glow l1" data-rail="1" aria-label="Neu &amp; beliebt weiterblättern">${ICON.arrow}</button></span><button type="button" class="link" data-go="sortiment">Alle ansehen</button></div>
-      <div class="hm-rail" data-noswipe>${pool.map((p) => { const n = left(p); return `<button type="button" class="hm-p" data-open="${p.id}"><span class="hm-art" style="background:${p.color}">${artDeco(p, { plain: true })}${n <= 5 ? `<em class="hm-low">noch ${n} da</em>` : ''}</span><b>${esc(p.name)}</b><small>${eur(p.priceInCents)} · +${Math.floor(p.priceInCents * KK_PER_EURO / 100)} ${capSVG('mini-cap')}</small></button>`; }).join('')}</div></section>`,
+      <div class="hm-rail" data-noswipe>${pool.map((p) => { return `<button type="button" class="hm-p" data-open="${p.id}"><span class="hm-art" style="background:${p.color}">${artDeco(p, { plain: true })}</span><b>${esc(p.name)}</b><small>${eur(p.priceInCents)} · +${Math.floor(p.priceInCents * KK_PER_EURO / 100)} ${capSVG('mini-cap')}</small></button>`; }).join('')}</div></section>`,
     mix: () => `<button type="button" class="hm-card hm-mix" data-go="mix"><span class="eb">Mix Studio</span><b>Lass dir einen Mix vorschlagen</b><small>Geschmack und Budget wählen – dann im Laden holen.</small><span class="hm-go">Mix starten ${ICON.arrow}</span></button>`,
     kk: () => (!MKT() ? `<button type="button" class="hm-card hm-kk" data-go="ich" data-kktab-go="rew"><span class="hm-cap">${capSVG()}</span><span class="eb">Coins</span><b class="d">${bal.toLocaleString('de-DE')}</b><small>${nx ? 'Noch ' + (nx.p - bal) + ' bis „' + esc(nx.t) + '“' : 'Alle Prämien frei'}</small><span class="hm-go">Prämien ansehen ${ICON.arrow}</span></button>` : !COINS() ? `<button type="button" class="hm-card hm-top" data-go="wand"><span class="eb">${ICON.trophy}Wand · Saison ${wkSeason() + 1}</span><ol>${wb.slice(0, 3).map((r) => `<li${r.me ? ' class="me"' : ''}><span>${r.rank}</span>${esc(r.n)}<em>${r.p}</em></li>`).join('')}</ol><small>${wm ? 'Du: Platz ' + wm.rank : 'Mit Spitznamen mitmachen'} · Punkte</small><span class="hm-go">Zur Wand ${ICON.arrow}</span></button>` : `<div class="hm-grid">
       <button type="button" class="hm-card hm-kk" data-go="ich" data-kktab-go="rew"><span class="hm-cap">${capSVG()}</span><span class="eb">Coins</span><b class="d">${bal.toLocaleString('de-DE')}</b><small>${nx ? 'Noch ' + (nx.p - bal) + ' bis „' + esc(nx.t) + '“' : 'Alle Prämien frei'}</small><span class="hm-go">Prämien ansehen ${ICON.arrow}</span></button>
@@ -324,8 +321,8 @@ function railNav(el) {
 function tileTilt() {
   let raf = 0, cur = null, tx = 0, ty = 0;
   const off = () => RM() || document.documentElement.classList.contains('q-rm');
-  const set = (t, x, y) => { cur = t; tx = x; ty = y; if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (!cur) return; cur.style.setProperty('--tx', tx.toFixed(3)); cur.style.setProperty('--ty', ty.toFixed(3)); cur.classList.add('tl'); }); };
-  const rel = (t) => { if (!t) return; t.classList.remove('tl'); t.style.setProperty('--tx', 0); t.style.setProperty('--ty', 0); if (cur === t) cur = null; };
+  const set = (t, x, y) => { cur = t; tx = x; ty = y; if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (!cur) return; cur.style.setProperty('--tx', tx.toFixed(3)); cur.style.setProperty('--ty', ty.toFixed(3)); cur.classList.add('tl', 'tb'); }); };
+  const rel = (t) => { if (!t) return; t.classList.remove('tl'); t.style.setProperty('--tx', 0); t.style.setProperty('--ty', 0); if (cur === t) cur = null; clearTimeout(t._tb); t._tb = setTimeout(() => { if (!t.classList.contains('tl')) t.classList.remove('tb'); }, 460); };
   const at = (e) => { const t = e.target.closest && e.target.closest('#homeMore .hm-p'); if (!t || off()) return null; const r = t.getBoundingClientRect(); return [t, clamp((e.clientX - r.left) / r.width * 2 - 1, -1, 1), clamp((e.clientY - r.top) / r.height * 2 - 1, -1, 1)]; };
   document.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return; const a = at(e); if (!a) { if (cur) rel(cur); return; } if (cur && cur !== a[0]) rel(cur); set(...a); }, { passive: true });
   document.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'touch') return; const a = at(e); if (a) set(...a); }, { passive: true });

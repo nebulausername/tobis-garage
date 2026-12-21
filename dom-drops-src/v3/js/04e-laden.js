@@ -48,7 +48,9 @@ const Laden = (() => {
     <path d="M10 118h370" stroke="#fff" stroke-opacity=".25" stroke-width="2"/></svg>`;
   let el = null, pg = null, sh = null, fa = null, w1 = null, w2 = null, lp = null, bk = null, fr = null, ph = 0, max = 1, raf = 0;
   let tx = 0, ty = 0, gx = 0, gy = 0, cy = 0, intro = 1, t0 = 0, b0 = null;
-  const still = () => RM() || document.documentElement.classList.contains('q-rm');
+  /* PERF: wie die Hero-Szene läuft die Kamerafahrt nur auf starken Geräten (FX-Stufe „high“). Auf schwachen (q-std) steht die Kulisse –
+     dort kostete das Mitführen der 7 Ebenen beim Scrollen jedes Bild Stil + Ebenenaufbau im Hauptthread */
+  const still = () => { const c = document.documentElement.classList; return RM() || c.contains('q-rm') || c.contains('q-std'); };
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   function build() {
     if (el || !(pg = $('#pg-entdecken'))) return;
@@ -59,7 +61,8 @@ const Laden = (() => {
     pg.prepend(el);
     bk = $('.ld-back', el); fa = $('.ld-far', el); sh = $('.ld-shelf', el); lp = $('.ld-lamps', el); fr = $('.ld-front', el); [w1, w2] = $$('.ld-tl', el);
     sh.style.backgroundImage = svgUrl(shelfTile(7331)); fa.style.backgroundImage = svgUrl(shelfTile(4242, true));
-    cy = pg.scrollTop; measure(); Pager.measure();
+    const gated0 = document.documentElement.classList.contains('gated');
+    cy = gated0 ? 0 : pg.scrollTop; measure(); Pager.measure();
     pg.addEventListener('scroll', kick, { passive: true });
     addEventListener('resize', () => { measure(); kick(); }, { passive: true });
     const here = () => Pager.cur() === 0 && !document.hidden;
@@ -67,7 +70,10 @@ const Laden = (() => {
     /* Handy-Neigung (Android ohne Rückfrage; iOS braucht eine Erlaubnis und bleibt deshalb ohne) – Ausgangslage = erste Messung */
     else if ('DeviceOrientationEvent' in window && typeof DeviceOrientationEvent.requestPermission !== 'function') addEventListener('deviceorientation', (e) => {
       if (!here() || e.gamma == null) return; if (b0 == null) b0 = e.beta;
-      gx = clamp(e.gamma / 50, -.5, .5); gy = clamp((e.beta - b0) / 50, -.5, .5); kick();
+      /* PERF: Sensorrauschen (< 1°) ignorieren – sonst rechnet der Hauptthread auf Android dauerhaft 60 Bilder/s, auch wenn das Handy ruhig liegt */
+      const nx = clamp(e.gamma / 50, -.5, .5), ny = clamp((e.beta - b0) / 50, -.5, .5);
+      if (Math.abs(nx - gx) < .02 && Math.abs(ny - gy) < .02) return;
+      gx = nx; gy = ny; kick();
     }, { passive: true });
     if (window.ResizeObserver) new ResizeObserver(() => { measure(); kick(); }).observe($('.pg', pg));
     /* Auftritt: die Kamera fährt einmal in den Laden hinein */
@@ -75,7 +81,7 @@ const Laden = (() => {
     requestAnimationFrame(() => { el.classList.add('in'); frame(); });
   }
   function measure() {
-    if (!el) return;
+    if (!el || document.documentElement.classList.contains('gated')) return;
     ph = pg.clientHeight || innerHeight; max = Math.max(1, pg.scrollHeight - ph);
     el.style.setProperty('--ldh', ph + 'px');
     sh.style.height = Math.ceil(ph * 1.2 + max * .3 + 120) + 'px';
@@ -84,6 +90,9 @@ const Laden = (() => {
   function kick() { if (!raf && el) raf = requestAnimationFrame(frame); }
   function frame(now) {
     raf = 0; if (!el) return;
+    /* PERF: hinter der Club-Tür ist die App per content-visibility ausgeblendet – scrollTop würde in jedem Bild ihr Layout erzwingen.
+       Die Kamerafahrt startet erst, wenn die Tür aufgeht (gateClose → Laden.measure) */
+    if (document.documentElement.classList.contains('gated')) { t0 = performance.now(); return; }
     const y = pg.scrollTop;
     if (still()) { [bk, fa, sh, lp, w1, w2].forEach((x) => (x.style.transform = '')); fr.style.transform = 'translate3d(0,0,0)'; cy = y; return; }
     /* Kamera mit Trägheit: folgt dem Scrollen weich (kritisch gedämpft), große Sprünge werden begrenzt */

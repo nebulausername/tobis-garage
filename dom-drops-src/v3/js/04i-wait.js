@@ -103,7 +103,7 @@ async function wlCelebrate() {
   const acts = S.settings.ref ? [{ k: 'f', label: 'Freunde holen', cls: 'btn-p' }, { k: 'n', label: 'Super!', cls: 'btn-g' }] : [{ k: 'n', label: 'Super!', cls: 'btn-p' }];
   const k = await confirmDlg({ title: 'Du bist dabei!', html: `<div class="wk-sheet chx-cel"><div class="chx-launch" aria-hidden="true">${'<i></i>'.repeat(8)}<em></em><em></em><b></b><b></b><b></b><span class="chx-rk">${WL_ROCKET}</span></div>
     <p class="chx-cl">Wir sagen dir Bescheid, sobald es losgeht.</p>
-    ${S.settings.ref ? `<p class="chx-tip">${ICON.users}<span><b>Schneller starten?</b> Hol Freunde dazu – mit deinem Code bekommt ihr beide ${eur(S.settings.rewardMax)}.</span></p>` : ''}</div>`, actions: acts });
+    ${S.settings.ref ? `<p class="chx-tip">${ICON.users}<span><b>Schneller starten?</b> Hol Freunde dazu – mit deinem Code bekommt ihr beide ${eur(PROMO_VAL)}.</span></p>` : ''}</div>`, actions: acts });
   if (k === 'f') refShare();
 }
 function wlClick(e) {

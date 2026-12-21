@@ -1,9 +1,9 @@
 /* Lernseite „So funktioniert’s“ (#so-gehts) · liegt nicht im Startpaket, sondern in /late.js (lädt mit den späten Styles).
    build.mjs prüft die Schnittstelle: Kern-Namen kommen über self.__SDH(), zurück geht nur self.__SDH_X. */
 /* Lernseite: Kapitel-Navigation, kurze Sätze, Beispiele, „Merke“-Boxen und ein Mini-Quiz */
-const HOW_CH = [['start', 'Start', 'play'], ['wand', 'Die Wand', 'sword'], ['ruhm', 'Punkte & Ligen', 'flame'], ['saison', 'Saison & Woche', 'cal'], ['ch', 'Challenges', 'trophy'], ['karte', 'Karte & Stempel', 'card'], ['fair', 'Fair Play', 'shield'], ['quiz', 'Teste dich', 'help']];
+const HOW_CH = [['start', 'Start', 'play'], ['ruhm', 'Punkte & Vorteile', 'flame'], ['ch', 'Challenges', 'trophy'], ['karte', 'Karte & Stempel', 'card'], ['fair', 'Fair Play', 'shield'], ['quiz', 'Teste dich', 'help']];
 const HOW_Q = [['Wie viele Wege gibt es, eine Challenge freizuschalten?', ['1', '3 – einer reicht', 'Alle 3 zusammen'], 1],
-  ['Was passiert mit deinen Punkten, wenn die Saison endet?', ['Die Saison-Tabelle startet neu, die Liga bleibt', 'Alles ist weg', 'Sie werden zu Coins'], 0],
+  ['Was passiert mit Punkten, die du tauschst?', ['Du bekommst einen Code für Gratis-Sachen oder Rabatt', 'Sie verfallen sofort', 'Gar nichts'], 0],
   ['Zählen Vapes für Stempel, Punkte oder Challenges?', ['Ja, doppelt', 'Nur für Stempel', 'Nein, nie'], 2]];
 function renderHow() {
   const B = $('#howBody'); if (!B) return;
@@ -19,23 +19,13 @@ function renderHow() {
       <ol class="how-steps">
         ${step(1, 'user', 'Club-Karte holen', 'Kostenlos registrieren: Name, E-Mail, Passwort. ' + (REAL ? 'Dein Konto und deine Club-Nummer liegen auf dem Server, du kannst dich auf jedem Gerät anmelden.' : 'In dieser Demo bleibt alles nur in diesem Browser.'))}
         ${step(2, 'qr', 'Im Laden einkaufen', 'An der Theke unter „Ich“ den QR-Code scannen oder deine Club-Karte zeigen. Das Personal bucht deinen Einkauf.')}
-        ${step(3, 'trophy', 'Sammeln und antreten', CLUB_GETS() + ' landen automatisch auf deiner Karte. Damit schaltest du Challenges frei und steigst an der Wand auf.')}
+        ${step(3, 'trophy', 'Sammeln und antreten', CLUB_GETS() + ' landen automatisch auf deiner Karte. Damit holst du dir Vorteile und schaltest Challenges frei.')}
       </ol>
       <div class="how-cta">${u ? '<button class="btn btn-p" type="button" data-go="ich">Zu meiner Club-Karte</button>' : '<button class="btn btn-p" type="button" data-me-join>Club-Karte kostenlos holen</button>'}<button class="btn btn-g" type="button" data-howto="wand">Weiter lesen</button></div></section>
-    ${chap('wand', 1, 'sword', 'Was ist die Wand?', 'Die Wand ist die Bestenliste der Sömmerdaer Krieger. Wer im Laden einkauft und Challenges wagt, sammelt <b>Punkte</b> – und steigt auf.',
-      facts([['user', 'Nur mit Krieger-Name', 'Dein echter Name wird nie gezeigt. Den Namen wählst du selbst und kannst ihn jederzeit ändern.'], ['check', 'Freiwillig', 'Du stehst nur an der Wand, wenn du mitmachen willst. Austreten geht mit einem Tipp.'], ['users', 'Demo-Mitspieler', 'Die anderen Krieger sind in dieser Demo Beispieldaten.']]),
-      'Platz zählt nach Punkten. Bei Gleichstand entscheidet das Alphabet.')}
-    ${chap('ruhm', 2, 'flame', 'Punkte und Ligen', 'Punkte sind dein Rang. Sie werden nie ausgegeben – sie sammeln sich nur.',
-      `<table class="how-t"><tbody>${row('Einkauf', '+' + WK_RUHM.buy + ' Punkte (1× pro Tag)')}${row('Volle Stempelkarte', '+' + WK_RUHM.card + ' Punkte')}${row('Challenge angetreten', '+' + WK_RUHM.try + ' Punkte – auch ohne Sieg')}${row('Challenge gewonnen', '+' + WK_STUFE[1][1] + ' bis +' + WK_STUFE[6][1] + ' Punkte je nach Stufe')}${row('Neuer Rekord', '+' + WK_RUHM.rec + ' Punkte')}${row('Verifizierte Einladung', '+' + WK_RUHM.inv + ' Punkte (höchstens 5 pro Monat)')}</tbody></table>
-      <ol class="how-lp">${WK_LIGEN.map((l, i) => `<li style="--lc:${l[3]}">${wkEmblem(i)}<b>${l[1]}</b><small>ab ${num(l[2])}</small></li>`).join('')}</ol>`,
-      'Mit genug Punkten steigst du in die nächste Liga auf. Deine Liga behältst du für immer.')}
-    ${chap('saison', 3, 'cal', 'Saison, Woche und die Tabs', 'Die Wand hat fünf Ansichten. Oben wählst du, welche du sehen willst.',
-      `<div class="how-2">
-        <div class="how-box"><b>${ICON.flame}Saison</b><p>${WK_WEEKS} Wochen lang. Zählt alle Punkte seit Saisonstart. Danach startet die Saison-Tabelle neu – deine Liga bleibt.</p></div>
-        <div class="how-box"><b>${ICON.cal}Woche</b><p>Montag bis Sonntag. Startet jeden Montag neu. Hier können auch Neue sofort vorne mitspielen.</p></div></div>
-      <ul class="how-l"><li><b>Rekorde:</b> Bestwerte aus den Challenges, zum Beispiel die meisten Treffer.</li><li><b>Neu:</b> Krieger mit höchstens 3 Einkäufen.</li><li><b>Crew:</b> Deine verifizierten Einladungen.</li><li><b>▲▼:</b> wie viele Plätze du seit gestern gewonnen oder verloren hast.</li></ul>`,
-      'Saison = der lange Kampf. Woche = die schnelle Chance.')}
-    ${chap('ch', 4, 'trophy', 'Challenges: 3 Wege zum Antreten', 'Jede Challenge kannst du auf <b>drei Wegen</b> freischalten. <b>Einer reicht.</b>',
+    ${chap('ruhm', 1, 'flame', 'Punkte und Vorteile', 'Jeder Einkauf bringt Punkte. Unter <b>„Vorteile“</b> tauschst du sie gegen Gratis-Sachen und Rabatte.',
+      `<table class="how-t"><tbody>${row('Einkauf', '+' + WK_RUHM.buy + ' Punkte (1× pro Tag)')}${row('Volle Stempelkarte', '+' + WK_RUHM.card + ' Punkte')}${row('Challenge angetreten', '+' + WK_RUHM.try + ' Punkte – auch ohne Sieg')}${row('Challenge gewonnen', '+' + WK_STUFE[1][1] + ' bis +' + WK_STUFE[6][1] + ' Punkte je nach Stufe')}${row('Neuer Rekord', '+' + WK_RUHM.rec + ' Punkte')}${row('Verifizierte Einladung', '+' + WK_RUHM.inv + ' Punkte (höchstens 5 pro Monat)')}</tbody></table>`,
+      'Ungenutzte Codes laufen nach ' + PTS_DAYS + ' Tagen ab – dann kommen deine Punkte zurück.')}
+    ${chap('ch', 2, 'trophy', 'Challenges: 3 Wege zum Antreten', 'Jede Challenge kannst du auf <b>drei Wegen</b> freischalten. <b>Einer reicht.</b>',
       `<ol class="how-ws">${way(1, IC_STAMP, 'Stempel', '1 Stempel pro ' + eur(st.stampMin) + ' Einkauf (höchstens ' + st.stampsReq + ' pro Einkauf).', mine.stamps)}${way(2, ICON.euro, 'Einkaufswert', 'Was du im Laden schon bezahlt hast – ohne Pfand und Vapes.', eur(mine.spend))}${way(3, ICON.users, '2 Einladungen', 'Zwei Freunde, die zum ersten Mal im Laden einkaufen und deinen Club-Code nennen.', mine.inv)}</ol>
       <div class="how-tw"><table class="how-t how-tt"><thead><tr><th scope="col">Challenge</th><th scope="col">Stempel</th><th scope="col">oder Einkauf</th><th scope="col">oder Einl.</th></tr></thead><tbody>${WK_CH.map((c) => `<tr><th scope="row">${c.e} ${esc(c.n)}<small>Stufe ${c.st} · ${WK_STUFE[c.st][0]}</small></th>${c.un.map((p) => `<td>${p[0][0] === 'spend' ? wkEu(p[0][1]) : p[0][1]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
       <ol class="how-flow"><li><b>Anfragen</b><small>In der App „Antreten“ tippen</small></li><li><b>Antreten</b><small>Im Laden, mit Personal, nach den Regeln</small></li><li><b>Ergebnis</b><small>Das Personal trägt es ein – Punkte gibt’s schon fürs Antreten</small></li></ol>
@@ -44,15 +34,15 @@ function renderHow() {
       <p>Stufe 1 (Aufwärmen) bis 6 (Königsklasse) zeigen, wie schwer eine Challenge ist – und wie viele Punkte ein Sieg bringt.</p>`,
       'Tipp auf das „?“ an jeder Challenge – dort steht genau, was dir noch fehlt.')}
     <section class="how-sec how-c" id="how-geheim" aria-labelledby="howH-geheim"><h3 id="howH-geheim">${ICON.lock}Geheime Challenges</h3><p>20 weitere Challenges kommen bald. Ab deinem ersten Stempel siehst du Name und Motiv. Mit der Glocke merkst du dir eine – du siehst sie dann hier zuerst.</p></section>
-    ${chap('karte', 5, 'card', COINS() ? 'Club-Karte, Stempel und Coins' : 'Club-Karte und Stempel', 'Deine Club-Karte liegt unter „Ich“. Damit sammelst du ' + (COINS() ? 'drei' : 'zwei') + ' Dinge.',
-      `<table class="how-t"><tbody>${row('Willkommen', 'Deine ersten ' + st.welc + ' Einkäufe: je ' + rwG() + ' fürs nächste Mal (ab ' + eur(st.welcHi) + ' Einkauf: ' + eTag(st.rewardMax * 2) + ').')}${row('Stempel', '1 pro ' + eur(st.stampMin) + ' Einkauf (ohne Pfand, Vapes, Alkohol, Energy-Drinks), höchstens ' + st.stampsReq + ' pro Einkauf. ' + st.stampsReq + ' Stempel = ' + rwG() + ' ab ' + eur(st.vMin) + ', ' + st.vDays + ' Tage gültig.')}${row('Extra', 'Comeback-Gutschein nach ' + st.cbDays + ' Tagen ohne Besuch, ' + eTag(st.rewardMax) + ' zum Geburtstag.')}${st.ref ? row('Freunde werben', 'Freund kauft zum ersten Mal ab ' + eur(st.vMin) + ' und nennt deinen Code – ihr bekommt beide ' + eTag(st.rewardMax) + '.') : ''}${COINS() ? row('Coins', KK_PER_EURO + ' pro Euro Einkauf (ohne Pfand und Vapes). Einlösen unter „Ich“ → Wallet.') : ''}${row('Punkte', 'Dein Rang an der Wand – siehe Kapitel 2.')}</tbody></table>
+    ${chap('karte', 3, 'card', COINS() ? 'Club-Karte, Stempel und Coins' : 'Club-Karte und Stempel', 'Deine Club-Karte liegt unter „Ich“. Damit sammelst du ' + (COINS() ? 'drei' : 'zwei') + ' Dinge.',
+      `<table class="how-t"><tbody>${row('Willkommen', 'Deine ersten ' + st.welc + ' Einkäufe: je ' + rwG() + ' fürs nächste Mal (ab ' + eur(st.welcHi) + ' Einkauf: ' + eTag(st.rewardMax * 2) + ').')}${row('Stempel', '1 pro ' + eur(st.stampMin) + ' Einkauf (ohne Pfand, Vapes, Alkohol, Energy-Drinks), höchstens ' + st.stampsReq + ' pro Einkauf. ' + st.stampsReq + ' Stempel = ' + rwG() + ' ab ' + eur(st.vMin) + ', ' + st.vDays + ' Tage gültig.')}${row('Extra', 'Comeback-Gutschein nach ' + st.cbDays + ' Tagen ohne Besuch, ' + eTag(st.rewardMax) + ' zum Geburtstag.')}${st.ref ? row('Freunde werben', 'Freund kauft zum ersten Mal ab ' + eur(st.vMin) + ' und nennt deinen Code – ihr bekommt beide ' + eTag(st.rewardMax) + '.') : ''}${COINS() ? row('Coins', KK_PER_EURO + ' pro Euro Einkauf (ohne Pfand und Vapes). Einlösen unter „Ich“ → Wallet.') : ''}${row('Punkte', 'Unter „Vorteile“ gegen Gratis-Sachen und Rabatte tauschen – siehe Kapitel 1.')}</tbody></table>
       <ul class="how-l"><li><b>Was gespeichert wird:</b> ${REAL ? 'Name, E-Mail und Club-Nummer in deinem Konto auf dem Server (EU). ' + CLUB_GETS() + ' liegen in dieser Version noch auf deinem Gerät. Kein Newsletter.' : 'In dieser Demo nur lokal in deinem Browser. Kein Server, keine E-Mail, kein Newsletter.'}</li><li><b>Abmelden oder löschen:</b> Unter „Ich“ → Einstellungen. „Demo zurücksetzen“ entfernt alle Daten auf diesem Gerät.</li></ul>`, '')}
-    <section class="how-sec how-c fair" id="how-fair" aria-labelledby="howH-fair"><div class="how-ch"><span class="how-ci" aria-hidden="true">${ICON.shield}<em>6</em></span><span><small>Kapitel 6</small><h3 id="howH-fair">Fair Play</h3></span></div>
+    <section class="how-sec how-c fair" id="how-fair" aria-labelledby="howH-fair"><div class="how-ch"><span class="how-ci" aria-hidden="true">${ICON.shield}<em>4</em></span><span><small>Kapitel 4</small><h3 id="howH-fair">Fair Play</h3></span></div>
       <ul class="how-l"><li>Niemand muss etwas essen oder trinken. Abbrechen ist jederzeit okay und kostet nichts.</li>
         <li>Allergene und Mindestalter stehen auf jeder Challenge. Das Personal prüft vor dem Start.</li>
         <li>Kein Extrem-Chili, kein Wetttrinken.</li>
         <li>Vapes zählen nie: keine Stempel, keine Punkte, keine Challenge, kein Preis.</li></ul></section>
-    <section class="how-sec how-c how-quiz" id="how-quiz" aria-labelledby="howH-quiz"><div class="how-ch"><span class="how-ci" aria-hidden="true">${ICON.help}<em>7</em></span><span><small>Kapitel 7</small><h3 id="howH-quiz">Teste dich</h3></span></div>
+    <section class="how-sec how-c how-quiz" id="how-quiz" aria-labelledby="howH-quiz"><div class="how-ch"><span class="how-ci" aria-hidden="true">${ICON.help}<em>5</em></span><span><small>Kapitel 5</small><h3 id="howH-quiz">Teste dich</h3></span></div>
       ${HOW_Q.map(([q, A], i) => `<fieldset class="how-q"><legend>${i + 1}. ${q}</legend><div>${A.map((a, j) => `<button type="button" data-quiz="${i}:${j}">${a}</button>`).join('')}</div><p class="how-qr" aria-live="polite"></p></fieldset>`).join('')}
       <p class="how-qs" id="howQs" aria-live="polite">${S.wk.aka ? '🎓 Abzeichen „' + WK_BADGES.aka[1] + '“ hast du schon.' : 'Alle 3 richtig = Abzeichen „' + WK_BADGES.aka[1] + '“ 🎓'}</p></section>
     <p class="how-f">Demo · auf diesem Gerät. Regeln und Preise sind ein Entwurf für den Laden.</p>`;
@@ -79,7 +69,7 @@ function howQuiz(b) {
   f.classList.toggle('done', ok); if (ok && !RM()) sparks(b, 6);
   const n = $$('#howBody .how-q.done').length, q = $('#howQs');
   if (n < HOW_Q.length) { q.textContent = n + ' von 3 richtig'; return; }
-  q.textContent = 'Alle 3 richtig – du bist bereit für die Wand! 🎓';
+  q.textContent = 'Alle 3 richtig – du kennst dich aus! 🎓';
   if (!S.wk.aka) { S.wk.aka = Date.now(); commit('club'); toast('Abzeichen freigeschaltet: ' + WK_BADGES.aka[1] + ' 🎓', 'trophy'); announce('Abzeichen ' + WK_BADGES.aka[1] + ' freigeschaltet'); if (!RM()) { sparks(q, 12); buzz(25); } }
 }
 function howOpen(ch) {
@@ -88,7 +78,7 @@ function howOpen(ch) {
   if (others.length) { others.forEach((x) => closeDlg(x)); setTimeout(go, RM() ? 0 : 240); } else go();
 }
 /* FAQ · Hilfe & Support: ausführliche Antworten, Suche, Kategorien, Sprung zu einer Frage, E-Mail an den Laden */
-const FAQ_ALL = [['start', 'Start & Konto', 'user'], ['stempel', 'Stempel & Gutschein', 'card'], ['coins', 'Coins & Prämien', 'gift'], ['punkte', 'Punkte & Wand', 'flame'], ['ch', 'Challenges', 'trophy'], ['laden', 'Laden & Einkauf', 'store'], ['jugend', 'Jugendschutz', 'shield'], ['daten', 'Daten & Demo', 'lock']];
+const FAQ_ALL = [['start', 'Start & Konto', 'user'], ['stempel', 'Stempel & Gutschein', 'card'], ['coins', 'Coins & Prämien', 'gift'], ['punkte', 'Punkte & Vorteile', 'flame'], ['ch', 'Challenges', 'trophy'], ['laden', 'Laden & Einkauf', 'store'], ['jugend', 'Jugendschutz', 'shield'], ['daten', 'Daten & Demo', 'lock']];
 function faqData() {
   const st = S.settings, lo = WK_EMIN, hi = WK_EMAX;
   return [
@@ -98,7 +88,7 @@ function faqData() {
     ...(REAL ? [['start', 'passwort', 'Passwort vergessen?', 'Zurücksetzen per E-Mail gibt es noch nicht. Schreib uns über „Uns kontaktieren“ mit deiner Konto-E-Mail.']] : []),
     ['start', 'karte', 'Wo ist meine Club-Karte?', 'Unter <b>„Ich“</b> ganz oben, mit QR-Code. Die Theke scannt ihn – oder du scannst den Laden-Code.'],
     ['start', 'glocke', 'Was zeigt die Glocke?', 'Dein Postfach: neue Stempel, Prämien, Punkte, Aufstiege. Die Zahl = neue Meldungen.'],
-    ['start', 'avatar', 'Avatar oder Namen ändern?', 'Avatar unter <b>„Ich“ → „Krieger-Avatar“</b>, Krieger-Namen auf der <b>Wand</b> (Stift-Symbol).'],
+    ['start', 'avatar', 'Avatar oder Namen ändern?', 'Avatar unter <b>„Ich“ → „Krieger-Avatar“</b>, Namen unter <b>„Ich“ → „Profil bearbeiten“</b>.'],
     ['stempel', 'stempel', 'Wie bekomme ich Stempel?', `<b>1 Stempel pro ${eur(st.stampMin)} Einkauf</b>, höchstens ${st.stampsReq} pro Einkauf – ${eur(st.stampMin * st.stampsReq)} füllen die Karte auf einmal. Vapes, Alkohol, Energy-Drinks und Pfand zählen nicht. Einfach beim Bezahlen die Karte zeigen.`],
     ['stempel', 'wieviele', 'Wie viele Stempel brauche ich?', `<b>${st.stampsReq} Stempel = 1 ${rwG()}</b> für deinen nächsten Einkauf ab ${eur(st.vMin)}, ${st.vDays} Tage gültig. Übrige Stempel wandern auf die neue Karte.`],
     ['stempel', 'willkommen', 'Was ist der Willkommens-Gutschein?', `Bei deinen <b>ersten ${st.welc} Einkäufen</b> bekommst du jedes Mal einen ${rwG()} fürs nächste Mal (Einkauf ab ${eur(st.welcHi)}: ${eTag(st.rewardMax * 2)}). Danach sammelst du Stempel.`],
@@ -114,11 +104,11 @@ function faqData() {
     ['coins', 'praemien', 'Welche Prämien gibt es?', '<ul>' + KK_REW.map((r) => `<li><b>${esc(r.t)}</b> · ${r.p} Coins</li>`).join('') + '</ul>'],
     ['coins', 'tauschen', 'Wie tausche ich Coins ein?', '<b>„Ich“ → Wallet</b> → Prämie wählen → Code an der Theke zeigen. Nicht eingelöst? Zurückgeben, Coins kommen zurück.'],
     ['coins', 'los', 'Was ist die Monats-Ziehung?', `Wer im Monat einkauft, ist automatisch dabei (1 Los + 1 je 100 Coins, max. 5). Zu gewinnen: ${esc(KK_PRIZE)}.`],
-    ['punkte', 'coinsvspunkte', 'Coins oder Punkte – was ist der Unterschied?', '<b>Coins</b> gibst du aus (Prämien). <b>Punkte</b> zeigen, wie stark du bist (Wand, Ligen).'],
+    ['punkte', 'coinsvspunkte', 'Coins oder Punkte – was ist der Unterschied?', '<b>Coins</b> gibst du für Prämien aus. <b>Punkte</b> tauschst du unter „Vorteile“ gegen Gratis-Sachen und Rabatte.'],
     ['punkte', 'punkte', 'Wofür gibt es Punkte?', `<ul><li>Einkauf <b>+${WK_RUHM.buy}</b></li><li>Volle Karte <b>+${WK_RUHM.card}</b></li><li>Challenge antreten <b>+${WK_RUHM.try}</b>, Sieg <b>+${WK_STUFE[1][1]} bis +${WK_STUFE[6][1]}</b></li><li>Rekord <b>+${WK_RUHM.rec}</b> · Einladung <b>+${WK_RUHM.inv}</b> · gefilmt <b>+${WK_RUHM.film}</b></li></ul>`],
-    ['punkte', 'wand', 'Was ist die Wand?', 'Die Bestenliste des Ladens – nach Saison und Woche. Mehr Punkte = höherer Platz. Tipp auf einen Krieger für sein Profil.'],
-    ['punkte', 'saison', 'Was passiert am Saisonende?', 'Die Tabelle startet neu. <b>Liga und Abzeichen bleiben.</b>'],
-    ['punkte', 'abzeichen', 'Wie bekomme ich Abzeichen?', '<b>Wand → Erfolge</b> oder <b>„Ich“ → Vitrine</b>: aufs <b>?</b> am Abzeichen tippen – dort steht, wie du es freischaltest und was noch fehlt.'],
+    ['punkte', 'vorteile', 'Was bekomme ich für meine Punkte?', '<ul>' + PTS_FREE.map((f) => `<li>${f.e} <b>${esc(f.n)}</b> · ${num(f.p)} Punkte</li>`).join('') + PTS_TAUSCH.map((t, k) => `<li>🏷️ <b>${eTag(ptsVal(k))} Rabatt</b> · ${num(t[0])} Punkte</li>`).join('') + '</ul>Unter <b>„Vorteile“</b> antippen, Code an der Theke zeigen.'],
+    ['punkte', 'zurueck', 'Was, wenn ich einen Code nicht nutze?', 'Nach ' + PTS_DAYS + ' Tagen läuft er ab – <b>deine Punkte kommen zurück</b>.'],
+    ['punkte', 'abzeichen', 'Wie bekomme ich Abzeichen?', '<b>„Ich“ → Vitrine</b>: aufs <b>?</b> am Abzeichen tippen – dort steht, wie du es freischaltest und was noch fehlt.'],
     ['ch', 'challenge', 'Was sind Challenges?', 'Mutproben im Laden, Stufe 1 bis 6. Das Personal nimmt sie ab. Jede hat einen <b>eigenen Gewinn</b> und einen Rekord.'],
     ['ch', 'gewinn', 'Was kann ich gewinnen?', `Je härter, desto mehr – du wählst den Gewinn oder 1 Stempel:<ul>${WK_CH.map((c) => `<li>${c.e} ${esc(c.n)}: <b>${esc(c.wt)}</b></li>`).join('')}</ul>`],
     ['ch', 'fair', 'Was kostet eine Challenge?', WK_FREE ? '<b>Nichts.</b> Im Probemonat ist die Teilnahme an allen ' + WK_CH.length + ' Challenges gratis – das Material stellt der Laden.' : `<b>Eine feste Grundgebühr</b> von ${eur(lo)} bis ${eur(hi)}, je nach Challenge. Sie deckt das Material. Einmal zahlen an der Theke, kein Nachzahlen – auch wenn du es nicht schaffst.`],
