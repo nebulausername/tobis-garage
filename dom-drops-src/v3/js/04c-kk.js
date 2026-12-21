@@ -263,7 +263,7 @@ function homeOrder(x) {
   const hot = x.rw === 'ready' || x.rw === 'near';
   /* §75: die 2-€-Karte steht immer oben; Challenges/Wand nur mit Marketing-Paket */
   const mk = MKT();
-  return ['rw', mk && 'play', x.promo && 'promo', x.xmas && 'xmas', 'cats', 'rail', mk && 'wk', x.pwa && 'pwa', 'mix', (mk || COINS()) && 'kk', 'how', 'loc'].filter(Boolean);
+  return ['rw', mk && 'play', x.promo && 'promo', x.xmas && 'xmas', 'cats', 'rail', mk && 'wk', x.pwa && 'pwa', 'mix', S.settings.ref && 'ref', (mk || COINS()) && 'kk', 'how', 'loc'].filter(Boolean);
 }
 const HM_CATS = ['drinks', 'candy', 'snacks', 'japan', 'usa', 'sour', 'spicy', 'new'];
 function renderHomeMore() {
@@ -289,6 +289,7 @@ function renderHomeMore() {
       <button type="button" class="hm-card hm-top" data-go="wand"><span class="eb">${ICON.trophy}Wand · Saison ${wkSeason() + 1}</span><ol>${wb.slice(0, 3).map((r) => `<li${r.me ? ' class="me"' : ''}><span>${r.rank}</span>${esc(r.n)}<em>${r.p}</em></li>`).join('')}</ol><small>${wm ? 'Du: Platz ' + wm.rank : 'Mit Spitznamen mitmachen'} · Punkte</small><span class="hm-go">Zur Wand ${ICON.arrow}</span></button></div>`),
     how: () => { const st = S.settings; return `<section class="hm-sec hm-how"><h2 class="eb">4 Schritte zum 2‑€‑Club</h2><ol><li><b>1</b><span><strong>Club-Karte holen</strong><small>Kostenlos anmelden, Karte liegt unter „Ich“</small></span></li><li><b>2</b><span><strong>Karte an der Theke zeigen</strong><small>1 Stempel pro ${eur(st.stampMin)} Einkauf</small></span></li><li><b>3</b><span><strong>${st.stampsReq} Stempel = ${eTag(st.rewardMax)}</strong><small>einlösbar ab ${eur(st.vMin)}, ${st.vDays} Tage gültig</small></span></li><li><b>4</b><span><strong>Extra-2-€</strong><small>Willkommen, Comeback, Geburtstag${MKT() ? ' · Freitags Challenges' : ''}</small></span></li></ol><button type="button" class="btn btn-sm btn-k" data-go="so-gehts">Alles erklärt ${ICON.arrow}</button></section>`; },
     loc: () => routeCard(),
+    ref: () => refHomeHTML(),
   };
   const order = homeOrder({ rw: v || !stL ? 'ready' : stL === 1 ? 'near' : 'prog', promo: promos.length > 0, xmas: !!xm, pwa: !!pw });
   el.dataset.order = order.join(' ');

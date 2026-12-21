@@ -3607,3 +3607,40 @@ div.ib-empty small { max-width: 30ch; color: var(--muted); font-size: .86rem; li
 @media (max-width: 360px) { .rf-steps { grid-template-columns: 1fr; } .rf-act { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .rf-coins i { animation: none; } }
 .rm .rf-coins i { animation: none; }
+/* §76b Ziele, Teilen-Menü, Feier, Willkommen, Startseite */
+.rf-goal { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; align-items: center; padding: 12px; border-radius: var(--r-s); background: rgba(255, 255, 255, .7); }
+.rf-gi { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-size: 1.35rem; background: var(--cream-2); }
+.rf-gt { display: grid; gap: 3px; min-width: 0; }
+.rf-gt small { color: var(--muted); font-size: .8rem; }
+.rf-gb { display: block; height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; margin-top: 3px; }
+.rf-gb i { display: block; height: 100%; width: var(--p); border-radius: inherit; background: linear-gradient(90deg, var(--gold), var(--cherry)); transition: width .8s var(--ease, ease); }
+.rf-sh { display: grid; gap: 14px; }
+.rf-msg { padding: 12px 14px; border-radius: 16px 16px 16px 4px; background: var(--mint); color: var(--ink); }
+.rf-msg small { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 800; color: var(--ink-2); }
+.rf-msg p { margin: 4px 0 0; font-size: .9rem; line-height: 1.4; overflow-wrap: anywhere; }
+.rf-msg u { text-decoration-color: var(--line-2); }
+.rf-ch { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.rf-c { display: grid; justify-items: center; gap: 6px; min-height: 76px; padding: 10px 4px; border-radius: var(--r-s); border: 1.5px solid var(--line); background: var(--cream); color: var(--ink); text-decoration: none; font-size: .78rem; text-align: center; transition: transform .15s ease, border-color .2s ease; }
+.rf-c i { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 1.15rem; background: var(--cream-2); }
+.rf-c i svg { width: 18px; height: 18px; }
+.rf-c.wa i { background: var(--mint); }
+.rf-c.ok { border-color: var(--mint-d); }
+.rf-c:active { transform: scale(.95); }
+@media (max-width: 340px) { .rf-ch { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.rf-cel { display: grid; gap: 10px; text-align: center; }
+.rf-cel p { margin: 0; line-height: 1.45; }
+.rf-burst { position: relative; height: 120px; display: grid; place-items: center; }
+.rf-big { font-family: var(--f-d); font-size: 3.4rem; line-height: 1; color: var(--cherry); animation: rfPop .6s cubic-bezier(.2, 1.6, .4, 1) both; }
+.rf-burst i { position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--gold-l), var(--gold) 58%, var(--gold-d)); animation: rfFly 1.1s cubic-bezier(.15, .7, .3, 1) both; animation-delay: calc(var(--i) * 40ms); --a: calc(var(--i) * 36deg); }
+@keyframes rfPop { from { transform: scale(.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes rfFly { 0% { transform: rotate(var(--a)) translateY(0) scale(.4); opacity: 0; } 30% { opacity: 1; } 100% { transform: rotate(var(--a)) translateY(-70px) scale(1); opacity: 0; } }
+.rf-lvl { font-weight: 800; padding: 8px 12px; border-radius: 99px; background: var(--cream-2); justify-self: center; }
+.rf-wel { display: grid; gap: 12px; justify-items: start; }
+.rf-wel p { margin: 0; line-height: 1.45; }
+.rf-wel .rf-code, .rf-wel .rf-steps { width: 100%; }
+.rf-hm { background: linear-gradient(135deg, var(--pink-2), var(--cream)); padding-right: 120px; }
+.rf-hm .rf-coins { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); }
+.rf-hm b { font-size: 1.12rem; line-height: 1.2; }
+.rf-hm small strong { letter-spacing: .03em; }
+@media (prefers-reduced-motion: reduce) { .rf-big, .rf-burst i, .rf-gb i { animation: none; transition: none; } .rf-burst i { display: none; } }
+.rm .rf-big, .rm .rf-burst i { animation: none; } .rm .rf-burst i { display: none; }
