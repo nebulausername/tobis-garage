@@ -21,6 +21,7 @@ Alte Links `/DOM-DROPS-3` und `/DOM-DROPS-2` leiten auf `/` weiter.
 - Laden-Kulisse auf Entdecken: Hinter der Seite steht der Laden in mehreren Tiefenebenen (Rückwand, Regale voller Ware, schwingende Lampen, Theke). Beim Scrollen laufen sie unterschiedlich schnell, die Kamera fährt hinein, und am Ende fährt die Theke hoch. Bei „Weniger Bewegung“ steht alles still. Video: `dom-drops-src/abnahme/icons2/laden-kulisse-scroll.mp4`
 - Route zum Laden (ganz unten auf Entdecken): Adresse **Lange Straße 64, 99610 Sömmerda**, Ecke Mühlstraße. Animierte Karte nach echter Lage, die Route zeichnet sich und das gewählte Verkehrsmittel fährt sie ab. „Route starten in Google Maps“ öffnet die Navigation, vorher geht nichts an Google.
 - Plan für die nächsten Stufen: `dom-drops-src/MASTERPLAN-ENTDECKEN-SORTIMENT.md`
+- Masterplan Händler-Dashboard mit E-Mail- und SMS-Benachrichtigungen: `dom-drops-src/MASTERPLAN-ADMIN-DASHBOARD.md`. Stufe 1 ist umgesetzt: neue Seite „Nachrichten“ im Händlerbereich mit Kanälen, Auslösern, Text-Editor, Live-Vorschau (SMS, E-Mail, App) und SMS-Zähler. Versendet wird noch nichts, das kommt in Stufe 2 über den Server.
 
 **Neu in v3.7 (Startseite):**
 - Profilbild oben rechts: antippen öffnet das Profil (bzw. die Anmeldung). Im Profil Foto hochladen (wird lokal auf 320 px zugeschnitten) oder Sticker wählen.

@@ -12,6 +12,24 @@ const wide = () => mq('(min-width: 1024px)');
 const fine = () => mq('(hover: hover) and (pointer: fine)');
 const EUR_F = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }), NUM_F = new Intl.NumberFormat('de-DE');
 const eur = (c) => EUR_F.format(c / 100);
+/* Prämie der vollen Stempelkarte als Gutschein (Wert = S.settings.rewardMax, Standard 2 €) */
+/* §75 2-€-Club: Coins (Punktesystem) sind standardmäßig aus und im Händlerbereich zuschaltbar (Einfach-Modus).
+   Das Marketing-Paket (Challenges, Drehtage, Wand) ist standardmäßig an und ebenfalls abschaltbar. */
+const COINS = () => !!(S.settings && S.settings.coins);
+const MKT = () => !(S.settings && S.settings.mkt === false);
+const CLUB_GETS = () => (COINS() ? 'Stempel, Coins und Punkte' : 'Stempel und Punkte');
+/* Euro-Betrag als kurzer Titel („2 €“, „1,50 €“) mit geschützten Bindestrichen für „2-€-Gutschein“ */
+const eNum = (c) => (c % 100 ? (c / 100).toFixed(2).replace('.', ',') : String(c / 100));
+const eTag = (c) => eNum(c) + '\u00a0€';
+/* Aktions-Gutscheine (Willkommen, Comeback, Geburtstag, Empfehlung) bleiben 2 €; die volle Karte ist der Gratis-Snack (rewardMax) */
+const PROMO_VAL = 200;
+/* Punkte-Tausch: [Punkte, Rabatt in Cent] · Liga-Bonus in % je Liga (Starter … Legende) – siehe 04i-pts.js */
+const PTS_TAUSCH = [[500, 100], [1000, 250], [2000, 600]];
+const PTS_BONUS = [0, 10, 20, 30, 50];
+const VKIND = { card: 'Stempelkarte', welc: 'Willkommen', cb: 'Comeback', bday: 'Geburtstag', ref: 'Empfehlung', pts: 'Punkte-Rabatt' };
+/* Aktions-Gutscheine zählen zum Monatsdeckel – volle Karte und Punkte-Rabatt (vom Kunden erspart) nie */
+const V_PROMO = (k) => k !== 'card' && k !== 'pts';
+const rwG = () => 'Gratis\u2011Snack'; /* volle Karte · geschützter Bindestrich */
 const num = (n) => NUM_F.format(Math.round(n));
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const first = (n) => String(n || '').trim().split(/\s+/)[0] || '';
@@ -173,7 +191,7 @@ const base = (id) => ALLP.find((p) => p.id === id);
 const SEED_STOCK = { 'melon-soda': 24, 'honey-butter-chips': 6, 'korean-strawberry-soda': 9, 'wasabi-crunch': 7, 'sour-apple-cubes': 8 };
 const SKU_C = { candy: 'CA', drinks: 'DR', snacks: 'SN', vape: 'VP' };
 function defaultSettings() {
-  return { name: 'Sömmerda Drinks', address: 'Lange Straße 64, 99610 Sömmerda', hours: 'Mo–Sa 12–20 Uhr', open: 720, close: 1200, stampMin: 1000, stampsReq: 6, rewardMax: 300, goalRev: 50000, goalPick: 28, chBudget: 25000, supportMail: 'hallo@soemmerda-drinks.example', fxTiers: [1000, 2500, 4000], fxSound: false };
+  return { name: 'Sömmerda Drinks', address: 'Lange Straße 64, 99610 Sömmerda', hours: 'Mo–Sa 12–20 Uhr', open: 720, close: 1200, stampMin: 1000, stampsReq: 6, rewardMax: 300, coins: false, mkt: true, welc: 3, welcHi: 2000, ref: true, refMax: 5, vMin: 1000, vDays: 14, cbDays: 21, cap: 30000, margin: 35, goalRev: 50000, goalPick: 28, chBudget: 25000, supportMail: 'hallo@soemmerda-drinks.example', fxTiers: [1000, 2500, 4000], fxSound: false };
 }
 /* Uhrzeit "17:30" für heute in Europe/Berlin (Demo-Zeitstempel) */
 let BERLIN_F = null;
@@ -217,19 +235,20 @@ function seedBuys() {
 }
 const NAMED = [
   { id: 'c-darius', name: 'Darius', no: '4711 0827', stamps: 4, joined: 410, favs: ['melon-soda', 'sour-ribbons', 'chili-crunch'] },
-  { id: 'c-sophie', name: 'Sophie', no: '4711 0312', stamps: 5, joined: 380, favs: ['berry-clouds', 'strawberry-twists'] },
+  { id: 'c-sophie', name: 'Sophie', no: '4711 0312', stamps: 3, joined: 380, favs: ['berry-clouds', 'strawberry-twists'] },
   { id: 'c-leon', name: 'Leon', no: '4711 1290', stamps: 2, joined: 120, favs: ['flaming-nachos', 'grape-pop'] },
-  { id: 'c-mia', name: 'Mia', no: '4711 0098', stamps: 6, joined: 460, favs: ['japanese-peach-soda', 'watermelon-bites'] },
+  { id: 'c-mia', name: 'Mia', no: '4711 0098', stamps: 1, joined: 460, favs: ['japanese-peach-soda', 'watermelon-bites'] },
   { id: 'c-max', name: 'Max', no: '4711 2044', stamps: 3, joined: 75, favs: ['bbq-monster-chips', 'lemon-fizz'] }
 ];
 function defaults() {
-  const set = defaultSettings();
+  /* Migrations-Merker nur im frischen Zustand (nicht in defaultSettings: validate mischt die Standards ein) */
+  const set = Object.assign(defaultSettings(), { rw2: 1, cv: 2, c2: 1, c3: 1 });
   return {
     v: VERSION, settings: set, prod: {}, custom: [], favs: ['melon-soda', 'peach-rings'],
     orders: seedBuys(), cust: NAMED.map((c) => Object.assign({ rewards: 0, log: [] }, c, { favs: c.favs.slice() })), cadj: {},
     me: 'c-darius', mixes: [], searchHist: [], log: [], notifs: [{ id: 'n0', t: Date.now() - 21 * 60000, ic: 'receipt', txt: 'Einkauf an der Theke · EK-4831', sub: 'Max · +1 Stempel', read: false }], inbox: [{ id: 'welcome', k: 'welcome', t: Date.now(), ic: 'gift', txt: 'Willkommen bei Sömmerda Drinks!', read: false }],
     seq: 5841, users: [], session: null, promos: [], votes: {}, pending: 0, demo: null, plog: {}, mute: {}, wb: {},
-    vouchers: [{ id: 'RW-SEED-MIA', cust: 'c-mia', src: 'seed', at: Date.now() - 86400000 * 3, status: 'available', item: null, order: null, celebrated: true }],
+    vouchers: [{ id: 'RW-SEED-MIA', cust: 'c-mia', src: 'seed', kind: 'card', val: 200, min: 1000, at: Date.now() - 86400000 * 3, exp: Date.now() + 86400000 * 11, status: 'available', item: null, order: null, celebrated: true }],
     ui: { hintSeen: false, page: 0, rm: false, notify: true, haptic: false, adult: false }
   };
 }
@@ -240,13 +259,23 @@ function validate(s) {
   o.settings = Object.assign({}, d.settings, s.settings || {});
   /* Platzhalter aus älteren Ständen durch die echte Ladenadresse ersetzen */
   if (/adresse folgt/i.test(o.settings.address || '')) o.settings.address = d.settings.address;
-  const st = o.settings;
+  const st = o.settings, raw0 = s.settings || {};
   /* WK1: Abholrabatt, Schwelle und Vorbereitungszeit gibt es nicht mehr */
   ['pct', 'threshold', 'prep'].forEach((k) => delete st[k]); delete o.cart; delete o.reward;
-  st.stampMin = clamp(int(st.stampMin, 1000), 0, 100000);
-  st.stampsReq = clamp(int(st.stampsReq, 6), 2, 12); st.rewardMax = clamp(int(st.rewardMax, 300), 0, 5000); st.chBudget = clamp(int(st.chBudget, 25000), 0, 500000); if (typeof st.supportMail !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(st.supportMail)) st.supportMail = 'hallo@soemmerda-drinks.example';
+  st.stampMin = clamp(int(st.stampMin, 1000), 100, 100000);
+  st.stampsReq = clamp(int(st.stampsReq, 6), 2, 12); st.rewardMax = clamp(int(st.rewardMax, 300), 0, 5000); st.rw2 = 1; st.chBudget = clamp(int(st.chBudget, 25000), 0, 500000); if (typeof st.supportMail !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(st.supportMail)) st.supportMail = 'hallo@soemmerda-drinks.example';
+  /* §75 2-€-Club (einmalig je Gerät): 1 Stempel pro 10 €, 5 Stempel = 2 €, Coins aus, Marketing-Paket an.
+     Gesammelte Stempel bleiben (höchstens 4, damit niemand eine Karte geschenkt bekommt), offene Gutscheine bleiben gültig. */
+  let c2cap = false;
+  if (raw0.c2 !== 1) { st.stampMin = 1000; st.stampsReq = 5; st.rewardMax = 200; st.coins = false; st.mkt = true; st.c2 = 1; st.cv = 2; c2cap = true; }
+  /* Stempel-Regel des Ladens (einmalig je Gerät, nach dem 2-€-Club): 1 Stempel pro Tag ab 10 €, 6 Stempel = Gratis-Snack (bis 3 €, ohne Mindesteinkauf) */
+  if (raw0.c3 !== 1) { st.stampMin = 1000; st.stampsReq = 6; st.rewardMax = 300; st.c3 = 1; }
+  st.coins = st.coins === true; st.mkt = st.mkt !== false;
   /* Feier-Stufen an der Theke (Cent, aufsteigend) und Ton */
-  { const t = Array.isArray(st.fxTiers) ? st.fxTiers.map((x) => clamp(int(x, 0), 100, 100000)) : []; st.fxTiers = t.length === 3 && t[0] < t[1] && t[1] < t[2] && t.join() !== '1000,2000,4000' ? t : [1000, 2500, 4000];   /* alter Standard 10/20/40 → eine Treppe 10/25/40 für Feier und Punkte */ st.fxSound = st.fxSound === true; }
+  { const t = Array.isArray(st.fxTiers) ? st.fxTiers.map((x) => clamp(int(x, 0), 100, 100000)) : []; st.fxTiers = t.length === 3 && t[0] < t[1] && t[1] < t[2] && t.join() !== '1000,2000,4000' ? t : [1000, 2500, 4000]; st.fxSound = st.fxSound === true; }
+  st.ref = st.ref !== false; st.refMax = clamp(int(st.refMax, 5), 1, 20);
+  st.welc = clamp(int(st.welc, 3), 0, 5); st.welcHi = clamp(int(st.welcHi, 2000), 0, 100000); st.vMin = clamp(int(st.vMin, 1000), 0, 100000);
+  st.vDays = clamp(int(st.vDays, 14), 3, 90); st.cbDays = clamp(int(st.cbDays, 21), 0, 120); st.cap = clamp(int(st.cap, 30000), 0, 1000000); st.margin = clamp(int(st.margin, 35), 5, 80);
   st.goalRev = clamp(int(st.goalRev, 50000), 1000, 1000000); st.goalPick = clamp(int(st.goalPick, 28), 1, 500);
   st.open = clamp(int(st.open, 720), 0, 1410); st.close = clamp(int(st.close, 1200), st.open + 30, 1439);
   ['prod', 'cadj', 'votes', 'ui', 'plog', 'mute', 'wb'].forEach((k) => { if (!o[k] || typeof o[k] !== 'object' || Array.isArray(o[k])) o[k] = d[k]; });
@@ -256,8 +285,11 @@ function validate(s) {
   o.orders = o.orders.filter((x) => x && x.id && Array.isArray(x.lines) && x.status === 'done' && x.totals);
   o.orders.forEach((x) => { ['pickup', 'msgs', 'here', 'snap', 'reward', 'voucher', 'noshow'].forEach((k) => delete x[k]); });
   o.vouchers = o.vouchers.filter((v) => v && typeof v.id === 'string' && typeof v.cust === 'string' && ['available', 'reserved', 'redeemed'].includes(v.status));
+  /* §75: Gutschein-Modell mit Art, Wert, Mindesteinkauf und Ablauf. Ältere Gutscheine: Stempelkarte, 2 €, ohne Ablauf */
+  o.vouchers.forEach((v) => { if (!VKIND[v.kind]) v.kind = 'card'; v.val = clamp(int(v.val, st.rewardMax), 0, 5000); v.min = clamp(int(v.min, st.vMin), 0, 100000); v.exp = Number.isFinite(v.exp) ? v.exp : null; });
+  if (c2cap) { o.cust.forEach((c) => { if (c && Number.isFinite(c.stamps)) c.stamps = clamp(c.stamps, 0, 4); }); Object.keys(o.cadj).forEach((k) => { const a = o.cadj[k]; if (a && Number.isFinite(a.stamps)) a.stamps = clamp(a.stamps, 0, 4); }); }
   /* Migration: volle Karte ohne Gutschein (ältere Stände) → Gutschein nachtragen, ohne erneute Celebration */
-  (o.cust || []).forEach((c) => { if (c && c.stamps >= st.stampsReq && !o.vouchers.some((v) => v.cust === c.id && v.status !== 'redeemed')) o.vouchers.push({ id: 'RW-MIG-' + c.id, cust: c.id, src: 'migration', at: Date.now(), status: 'available', item: null, order: null, celebrated: true }); });
+  (o.cust || []).forEach((c) => { if (c && c.stamps >= st.stampsReq && !o.vouchers.some((v) => v.cust === c.id && v.status !== 'redeemed')) o.vouchers.push({ id: 'RW-MIG-' + c.id, cust: c.id, src: 'migration', kind: 'card', val: st.rewardMax, min: st.vMin, exp: null, at: Date.now(), status: 'available', item: null, order: null, celebrated: true }); });
   /* Früher „reserviert“ (in einer Abholung) → wieder einlösbar an der Theke */
   o.vouchers.forEach((v) => { if (v.status === 'reserved') { v.status = 'available'; v.order = null; } });
   /* Aktionen: nur gültige, nie für Vapes (18+) */
@@ -287,12 +319,30 @@ function kkInit(s) {
     s.kk.init = true;
   }
 }
+/* Drehtage v3: p = 3 Challenges nach Priorität, d = Freitag, fa = zugeteilte Challenge. Ältere offene Einträge
+   (Wunschtermine Mo–Do) passen nicht mehr und fallen weg; erledigte bleiben für Treue und Punkte erhalten. */
+function dtMig(x) {
+  const o = Object.assign({}, x), ids = ['box', 'chip', 'duell', 'fisch'], fin = ['da', 'gewonnen', 'nicht_da', 'abgelehnt', 'abgesagt'];
+  if (typeof o.film !== 'boolean') o.film = o.film === 'ja' || o.film === 'haende';
+  const m = { ok: o.w ? 'warteliste' : 'zugesagt', won: 'gewonnen', no: 'nicht_da' };
+  if (m[o.st]) o.st = m[o.st]; if (!['angefragt', 'zugesagt', 'warteliste', 'neu_waehlen', 'abgelehnt', 'abgesagt', 'da', 'gewonnen', 'nicht_da'].includes(o.st)) o.st = 'angefragt';
+  const v3 = Array.isArray(o.p) && o.p.length === 3 && o.p.every((f) => ids.includes(f));
+  if (!v3) {
+    if (!fin.includes(o.st) || !ids.includes(o.f)) return null;
+    o.p = [o.f].concat(ids.filter((f) => f !== o.f).slice(0, 2)); o.d = o.day || o.d; o.fa = ['da', 'gewonnen', 'nicht_da'].includes(o.st) ? o.f : null;
+  }
+  if (!Number.isInteger(o.stufe)) o.stufe = 1; if (!Number.isFinite(o.wert)) o.wert = 0; if (o.fa === undefined) o.fa = null;
+  o.day = o.d; o.f = o.fa || o.p[0]; o.strike = !!o.strike; o.called = Number.isFinite(o.called) ? o.called : 0;
+  delete o.w; return o;
+}
 /* Wand der Krieger: Punkte-Konto anlegen bzw. prüfen (Logik in 04d-wand.js) */
 function wkInit(s) {
   const k = s.wk && typeof s.wk === 'object' && !Array.isArray(s.wk) ? s.wk : {};
   s.wk = { led: Array.isArray(k.led) ? k.led.filter((e) => e && Number.isFinite(e.p) && Number.isFinite(e.t)) : [], ch: k.ch && typeof k.ch === 'object' ? k.ch : {}, bell: k.bell && typeof k.bell === 'object' ? k.bell : {},
     inv: Array.isArray(k.inv) ? k.inv.filter((x) => x && typeof x.n === 'string') : [], rec: k.rec && typeof k.rec === 'object' ? k.rec : {}, tab: typeof k.tab === 'string' ? k.tab : 'saison', init: !!k.init, seen: Number.isFinite(k.seen) ? k.seen : 0, aka: !!k.aka,
-    bud: Array.isArray(k.bud) ? k.bud.filter((x) => x && Number.isFinite(x.c) && Number.isFinite(x.t)).slice(-400) : [] };
+    red: Array.isArray(k.red) ? k.red.filter((x) => x && Number.isFinite(x.p) && Number.isFinite(x.t) && typeof x.vid === 'string').slice(-200) : [],
+    bud: Array.isArray(k.bud) ? k.bud.filter((x) => x && Number.isFinite(x.c) && Number.isFinite(x.t)).slice(-400) : [],
+    dt2: !!k.dt2, dtb: !!k.dtb, tm: Array.isArray(k.tm) ? k.tm.filter((x) => x && typeof x.id === 'string' && typeof x.f === 'string' && /^\d{4}-\d\d-\d\d$/.test(x.d)).slice(-60).map(dtMig).filter(Boolean) : [] };
   if (!s.wk.init) {
     /* Startstand aus den vorhandenen (Demo-)Einkäufen: je Einkaufstag 20/200/400 Punkte nach Warenwert, volle Karten +50 */
     const mine = (s.orders || []).filter((o) => o.cust === s.me && o.status === 'done' && o.totals && o.totals.eligible > 0), days = new Set();
@@ -378,33 +428,61 @@ const favList = () => S.favs.map(prod).filter((p) => p && p.active);
 const cust = (id) => custs().find((c) => c.id === id) || null;
 const me = () => S.cust.find((c) => c.id === S.me) || S.cust[0];
 const meName = () => { const u = user(); return u ? first(u.name) : me().name; };
-/* ---------- Gutscheine: Erzeugung, Stempelstand, Anzeige und Einlösung sind getrennt ---------- */
+/* ---------- Gutscheine (§75 2-€-Club): Erzeugung, Stempelstand, Anzeige und Einlösung sind getrennt ----------
+   Arten: card = volle Stempelkarte, welc = Willkommen (erste Besuche), cb = Comeback, bday = Geburtstag.
+   Jeder Gutschein hat Wert (val), Mindesteinkauf (min, ohne Vapes/Alkohol/Energy/Pfand) und Ablauf (exp). */
+const vVal = (v) => (v && Number.isFinite(v.val) ? v.val : S.settings.rewardMax);
+const vMinOf = (v) => (v && Number.isFinite(v.min) ? v.min : S.settings.vMin);
+const vOk = (v, t = Date.now()) => !!v && v.status === 'available' && (!v.exp || v.exp > t);
+const vName = (v) => v && v.kind === 'card' ? 'Gratis-Snack' : eNum(vVal(v)) + (v && v.kind === 'pts' ? '\u2011€\u2011Punkte-Rabatt' : '\u2011€\u2011Gutschein');
+const vDaysLeft = (v, t = Date.now()) => (v && v.exp ? Math.max(0, Math.ceil((v.exp - t) / DAY)) : null);
 const vouchersOf = (cid) => S.vouchers.filter((v) => v.cust === cid);
-const openVoucher = (cid = S.me) => S.vouchers.find((v) => v.cust === cid && v.status === 'available') || null;
-/* Erzeugt höchstens einen Gutschein je Quelle (Bestell-ID) – idempotent */
-function issueVoucher(cid, src) {
+/* gültige Gutscheine, der bald ablaufende zuerst */
+const validVs = (cid = S.me) => S.vouchers.filter((v) => v.cust === cid && vOk(v)).sort((a, b) => (a.exp || 9e15) - (b.exp || 9e15));
+const openVoucher = (cid = S.me) => validVs(cid)[0] || null;
+const vId = () => 'RW-' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase();
+/* Monat (Europe/Berlin) eines Zeitstempels als „2026-12“ */
+const monthOf = (t) => berlin(new Date(t)).date.slice(0, 7);
+/* Deckel: Aktions-Gutscheine (Willkommen, Comeback, Geburtstag) im laufenden Monat – Wert in Cent */
+const promoSpent = (t = Date.now()) => { const m = monthOf(t); return S.vouchers.filter((v) => V_PROMO(v.kind) && v.at && monthOf(v.at) === m).reduce((a, v) => a + vVal(v), 0); };
+/* Erzeugt höchstens einen Gutschein je Quelle – idempotent. o: { kind, val, min, days, step } */
+function issueVoucher(cid, src, o = {}) {
   if (S.vouchers.some((v) => v.src === src && v.cust === cid)) return null;
-  if (S.vouchers.some((v) => v.cust === cid && v.status !== 'redeemed')) return null;
-  const v = { id: 'RW-' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase(), cust: cid, src, at: Date.now(), status: 'available', item: null, order: null, celebrated: cid !== S.me };
-  S.vouchers.push(v); wkOnCard(v); addLog('Gutschein ' + v.id + ' für ' + ((S.cust.find((c) => c.id === cid) || {}).name || cid) + ' erzeugt (Quelle ' + src + ')', 'System');
+  const st = S.settings, kind = VKIND[o.kind] ? o.kind : 'card', val = int(o.val, kind === 'card' ? st.rewardMax : PROMO_VAL), now = Date.now();
+  if (V_PROMO(kind) && promoSpent(now) + val > st.cap) { addLog('Aktions-Gutschein (' + VKIND[kind] + ') nicht ausgegeben: Monatsdeckel ' + eur(st.cap) + ' erreicht', 'System'); return null; }
+  const v = { id: vId(), cust: cid, src, kind, val, min: int(o.min, kind === 'card' ? 0 : st.vMin), at: now, exp: now + int(o.days, st.vDays) * DAY, step: o.step || 0, status: 'available', item: null, order: null, celebrated: kind !== 'card' || cid !== S.me };
+  S.vouchers.push(v); if (kind === 'card') wkOnCard(v);
+  addLog(VKIND[kind] + '-Gutschein ' + v.id + ' (' + eur(val) + ' ab ' + eur(v.min) + ') für ' + ((S.cust.find((c) => c.id === cid) || {}).name || cid) + ' erzeugt', 'System');
   return v;
 }
-const celebrationDue = () => S.vouchers.find((v) => v.cust === S.me && v.status === 'available' && !v.celebrated) || null;
+/* Stempel gutschreiben: volle Karte (req) → 2-€-Gutschein, Rest läuft auf der neuen Karte weiter */
+function addStamps(c, n, src) {
+  const req = S.settings.stampsReq; let s = clamp(int(c.stamps), 0, req - 1) + n, v = null;
+  if (s >= req) { s -= req; v = issueVoucher(c.id, src, { kind: 'card' }); }
+  c.stamps = clamp(s, 0, req - 1); return v;
+}
+/* Besuche vor diesem Einkauf (Demo-Historie + Einkäufe auf diesem Gerät) */
+const visitsBefore = (cid, o) => { const c = cust(cid); return (c && c.hist ? c.hist.length : 0) + S.orders.filter((x) => x.cust === cid && x !== o).length; };
+const celebrationDue = () => S.vouchers.find((v) => v.cust === S.me && v.kind === 'card' && vOk(v) && !v.celebrated) || null;
 function rewardState() {
   const m = me(), req = S.settings.stampsReq, v = openVoucher();
   return { full: !!v, voucher: v, stamps: m.stamps, req, opts: rewardOptions().filter((p) => p.active) };
 }
-function rewardOptions() { return REWARDS.map(prod).filter((p) => p && p.priceInCents <= S.settings.rewardMax); }
+/* Wunsch-Snacks für den Gutschein: Wertgutschein (rewardMax) wird angerechnet, Rest zahlt der Kunde */
+function rewardOptions() { return REWARDS.map(prod).filter(Boolean); }
 /* Kunde merkt sich seinen Wunsch-Snack am Gutschein (nur Anzeige für die Theke, keine Reservierung) */
 function wishReward(id) { const v = openVoucher(); if (!v || !rewardOptions().some((p) => p.id === id && p.active)) return false; v.wish = id; commit('club'); return true; }
 /* Gutschein an der Theke einlösen (Händler-Demo): Prämie aus dem Regal, Bestand −1, Stempelkarte startet neu */
-function redeemVoucher(vid, itemId, who) {
+function redeemVoucher(vid, itemId, who, amt, oid) {
   const v = S.vouchers.find((x) => x.id === vid); if (!v || v.status !== 'available') return { ok: false, why: 'voucher' };
+  if (!vOk(v)) return { ok: false, why: 'exp' };
+  if (amt != null && amt < vMinOf(v)) return { ok: false, why: 'min', need: vMinOf(v) - amt };
   const p = itemId ? prod(itemId) : null; if (itemId && (!p || !rewardOptions().some((r) => r.id === itemId) || avail(itemId) < 1)) return { ok: false, why: 'item' };
   if (p) setProd(p.id, { stock: Math.max(0, p.stock - 1) });
-  v.status = 'redeemed'; v.redeemedAt = Date.now(); v.item = p ? p.id : null;
-  const c = custRef(v.cust); if (c) { c.stamps = 0; c.rewards = (c.rewards || 0) + 1; }
-  addLog('Gutschein ' + v.id + ' eingelöst' + (p ? ' · ' + p.name : ''), who);
+  v.status = 'redeemed'; v.redeemedAt = Date.now(); v.item = p ? p.id : null; if (oid) v.order = oid;
+  /* §75: Stempel wurden schon beim Füllen der Karte verrechnet – Einlösen setzt sie nicht mehr zurück */
+  const c = custRef(v.cust); if (c) c.rewards = (c.rewards || 0) + 1;
+  addLog(vName(v) + ' ' + v.id + ' eingelöst' + (p ? ' · ' + p.name : ''), who);
   return { ok: true, voucher: v };
 }
 function plog(id, txt, who) { const L = (S.plog[id] = S.plog[id] || []); L.unshift({ t: Date.now(), txt, who: who || 'Händler-Demo' }); S.plog[id] = L.slice(0, 25); }
@@ -414,7 +492,7 @@ function notify(txt, sub, ic = 'receipt', k, id) { S.notifs.unshift({ id: id || 
 /* ==========================================================================
    EINKÄUFE AN DER THEKE · ersetzt das Abholsystem
    Der Händler bucht einen Einkauf (Betrag oder Positionen) für ein Club-Mitglied.
-   Daraus folgen Stempel (max. 1 pro Tag, ab Mindestwert), Coins und später Punkte.
+   Daraus folgen Stempel (1 pro stampMin, max. stampsReq pro Einkauf), Coins und später Punkte.
    Vape-/Pfand-Anteil (ex) zählt nie.
    ========================================================================== */
 const order = (id) => S.orders.find((o) => o.id === id || o.code === id);
@@ -438,8 +516,9 @@ const buys = () => S.orders;
 function newCode() { let c; do { S.seq += 1; c = 'EK-' + S.seq; } while (S.orders.some((o) => o.code === c)); return c; }
 const sameDay = (a, b) => berlin(new Date(a)).date === berlin(new Date(b)).date;
 const stampedToday = (cid, t = Date.now()) => S.orders.some((o) => o.cust === cid && o.stamp && sameDay(o.createdAt, t));
-function bookBuy({ custId, amount, ex = 0, lines, name, src = 'theke', who }) {
+function bookBuy({ custId, amount, ex = 0, lines, name, src = 'theke', who, vid, ref }) {
   const c0 = cust(custId); if (!c0) throw new Error('cust');
+  const V = vid ? S.vouchers.find((v) => v.id === vid && v.cust === custId) : null; if (vid && !vOk(V)) throw new Error('voucher');
   let L = null;
   if (lines && lines.length) {
     L = lines.map((l) => { const p = prod(l.id); return p ? { id: p.id, name: p.name, qty: clamp(int(l.qty, 1), 1, 99), price: p.priceInCents, dep: p.depositInCents, ex: !!p.adult } : null; }).filter(Boolean);
@@ -447,37 +526,67 @@ function bookBuy({ custId, amount, ex = 0, lines, name, src = 'theke', who }) {
   } else { amount = clamp(int(amount), 0, 100000); ex = clamp(int(ex), 0, amount); if (!amount) throw new Error('amount'); }
   const c = newCode(), now = Date.now();
   const o = mkBuy({ code: c, cust: custId, name: name || c0.name, lines: L, amount, ex, at: now, src });
+  /* §75: 1 Gutschein pro Einkauf – Mindesteinkauf zählt ohne Vapes/Pfand (eligible) */
+  if (V) { if (o.totals.eligible < vMinOf(V)) throw new Error('min'); o.totals.vou = Math.min(vVal(V), o.totals.eligible); o.vou = V.id; }
   S.orders.unshift(o); S.orders = S.orders.slice(0, 400);
-  const stamped = complete(o);
-  addLog('Einkauf ' + c + ' · ' + o.name + ' · ' + eur(o.totals.total) + (stamped ? ' · +1 Stempel' : ''), who);
-  return { order: o, stamped };
+  if (V) redeemVoucher(V.id, null, who || 'Theke', null, o.id);
+  const stamped = complete(o), rf = ref ? refApply(o, ref) : null;
+  addLog('Einkauf ' + c + ' · ' + o.name + ' · ' + eur(o.totals.total) + (o.vou ? ' · −' + eur(o.totals.vou) + ' Gutschein' : '') + (stamped ? ' · +' + stamped + ' Stempel' : ''), who);
+  return { order: o, stamped, card: o.card || null, welc: o.welc || null, ref: rf, pay: o.totals.total - (o.totals.vou || 0) };
 }
 function checkLow(ids) {
   ids.forEach((id) => { const p = prod(id); if (p && isLow(p)) notify('Mindestbestand erreicht · ' + p.name, 'Bestand: ' + Math.max(0, p.stock) + ' · Mindestbestand ' + p.min, 'alert'); });
 }
-/* Einkauf verbuchen: Bestand abbuchen (bei Positionen), Stempel (max. 1 pro Tag), Coins */
+/* Einkauf verbuchen (§75 2-€-Club): Bestand abbuchen (bei Positionen), 1 Stempel pro volle 10 € (stampMin),
+   höchstens eine Karte pro Einkauf; in den ersten Besuchen zusätzlich ein Willkommens-Gutschein. Liefert die Stempelzahl. */
+const stampsFor = (cents) => Math.min(S.settings.stampsReq, Math.floor(Math.max(0, cents) / Math.max(100, S.settings.stampMin)));
 function complete(o) {
-  if (o.completed) return false;
+  if (o.completed) return 0;
   o.completed = true;
   o.lines.forEach((l) => { const p = prod(l.id); if (p) setProd(l.id, { stock: Math.max(0, p.stock - l.qty) }); });
-  const c = custRef(o.cust); let stamped = false;
+  const c = custRef(o.cust), st = S.settings, paid = o.totals.eligible - (o.totals.vou || 0); let stamped = 0;
   if (c) {
-    if (!o.stamp && o.totals.eligible >= S.settings.stampMin && !stampedToday(o.cust, o.createdAt)) {
-      const before = c.stamps; c.stamps = Math.min(S.settings.stampsReq, c.stamps + 1); o.stamp = true; stamped = true;
-      if (c.id === S.me) S.pending = (S.pending || 0) + 1;
-      if (before < S.settings.stampsReq && c.stamps >= S.settings.stampsReq) issueVoucher(c.id, o.id);
+    /* Stempel-Regel: 1 Stempel pro Tag ab Mindestwert (bezahlter Warenwert ohne Vape/Pfand) */
+    const nPrev = visitsBefore(o.cust, o), n = !o.stamp && paid >= st.stampMin && !stampedToday(o.cust, o.createdAt) ? 1 : 0;
+    if (n > 0) {
+      const v = addStamps(c, n, o.id); o.stamp = true; o.stamps = n; stamped = n; if (v) o.card = v.id;
+      if (c.id === S.me) S.pending = (S.pending || 0) + n;
     }
+    /* Willkommen: jeder der ersten Besuche bringt 2 € fürs nächste Mal (ab 20 € Einkauf: 4 € ab 20 €) */
+    if (st.welc > 0 && nPrev < st.welc && o.totals.eligible > 0) {
+      const hi = st.welcHi > 0 && o.totals.eligible >= st.welcHi, w = issueVoucher(o.cust, 'welc-' + o.id, { kind: 'welc', val: hi ? PROMO_VAL * 2 : PROMO_VAL, min: hi ? st.welcHi : st.vMin, step: nPrev + 1 });
+      if (w) { o.welc = w.id; if (o.cust === S.me) inboxAdd('🎟 Willkommen ' + w.step + '/' + st.welc + ': ' + vName(w) + ' fürs nächste Mal', 'gift', { big: eTag(vVal(w)), kick: 'ab ' + eur(vMinOf(w)) + ' · ' + st.vDays + ' Tage gültig' }); }
+    }
+    if (o.card && o.cust === S.me) inboxAdd('Karte voll! Dein Gratis-Snack liegt bereit', 'gift', { big: 'GRATIS', kick: 'Snack bis ' + eur(st.rewardMax) + ' · ohne Mindesteinkauf · ' + st.vDays + ' Tage gültig' });
     c.last = Date.now();
   }
   if (o.cust === S.me) {
     const coins = kkOrder(o), pts = wkOnBuy(o) || 0;
     /* Ankunft auf dem Kunden-Handy: Kapsel oben, Konfetti der Stufe, Coins fliegen in den Zähler */
-    const full = stamped && c && c.stamps >= S.settings.stampsReq, tier = full ? 3 : fxTier(o.totals.eligible);
+    const full = !!o.card, tier = full ? 3 : fxTier(o.totals.eligible);
     S.ui.arr = { t: Date.now(), code: o.code, tier, full, stamp: stamped, coins, pts, cents: o.totals.total };
-    notify((full ? 'Karte voll · Gratis-Snack bereit' : stamped ? '+1 Stempel' : 'Einkauf gebucht') + ' · ' + eur(o.totals.total), (tier ? FX_TIER[tier] + '-Einkauf · ' : '') + '+' + coins + ' Coins' + (pts ? ' · +' + pts + ' Punkte' : ''), full ? 'gift' : 'star', 'buy', 'buy-' + o.id);
+    notify((full ? 'Karte voll · Gratis-Snack bereit' : stamped ? '+1 Stempel' : 'Einkauf gebucht') + ' · ' + eur(o.totals.total), (tier ? FX_TIER[tier] + '-Einkauf · ' : '') + [COINS() ? '+' + coins + ' Coins' : '', pts ? '+' + pts + ' Punkte' : ''].filter(Boolean).join(' · '), full ? 'gift' : 'star', 'buy', 'buy-' + o.id);
   }
   checkLow(o.lines.map((l) => l.id));
   return stamped;
+}
+/* Club-Takt beim Start und stündlich (nur für das eigene Konto, nur Postfach in der App – keine SMS):
+   Comeback nach cbDays ohne Besuch, Geburtstag, Erinnerung 3 Tage vor Ablauf */
+function clubTick(t = Date.now()) {
+  const st = S.settings, m = me(); if (!m) return [];
+  const out = [], mine = S.orders.filter((o) => o.cust === m.id), lastV = Math.max(0, ...mine.map((o) => o.createdAt || 0));
+  if (st.cbDays > 0 && lastV && t - lastV >= st.cbDays * DAY && !S.vouchers.some((v) => v.cust === m.id && v.kind === 'cb' && v.at > lastV)) {
+    const v = issueVoucher(m.id, 'cb-' + lastV, { kind: 'cb', days: 7 });
+    if (v) { out.push(v); inboxAdd('Wir vermissen dich! ' + vName(v) + ' bis ' + new Date(v.exp).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'numeric' }), 'gift', { big: eTag(vVal(v)), kick: 'Comeback · ab ' + eur(vMinOf(v)) }); }
+  }
+  const bd = typeof m.bday === 'string' && /^\d\d-\d\d$/.test(m.bday) ? m.bday : '', today = berlin(new Date(t)).date;
+  if (bd && today.slice(5) === bd && !S.vouchers.some((v) => v.cust === m.id && v.src === 'bday-' + today.slice(0, 4))) {
+    const v = issueVoucher(m.id, 'bday-' + today.slice(0, 4), { kind: 'bday' });
+    if (v) { out.push(v); inboxAdd('Alles Gute zum Geburtstag! ' + vName(v) + ' für dich', 'gift', { big: eTag(vVal(v)), kick: 'Geburtstag · ab ' + eur(vMinOf(v)) }); }
+  }
+  validVs(m.id).forEach((v) => { const d = vDaysLeft(v, t); if (d != null && d <= 3 && !v.warned) { v.warned = true; out.push(v); inboxAdd('Dein ' + vName(v) + ' läuft ' + (d <= 1 ? 'morgen' : 'in ' + d + ' Tagen') + ' ab', 'clock', { kick: 'Ab ' + eur(vMinOf(v)) + ' Einkauf · Code ' + v.id }); } });
+  if (out.length) save();
+  return out;
 }
 /* Kundendatensatz zum Ändern (benannte Kunden direkt, generierte über Overrides) */
 function custRef(id) {

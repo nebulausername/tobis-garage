@@ -50,7 +50,7 @@ function kkCode() { let c; do { c = 'KK-' + String(1000 + Math.floor(Math.random
 
 /* Gutschrift für einen an der Theke gebuchten Einkauf (aus complete() in 01-core) */
 function kkOrder(o) {
-  if (!S.kk || S.kk.led.some((e) => e.k === 'order' && e.ref === o.id)) return 0;
+  if (!S.kk || !COINS() || S.kk.led.some((e) => e.k === 'order' && e.ref === o.id)) return 0;
   const p = kkPts(o); if (p > 0) { kkAdd(p, 'Einkauf ' + o.code, 'order', o.id); S.kk.pop = (S.kk.pop || 0) + p; }
   return p;
 }
@@ -195,8 +195,17 @@ function kkAvHTML(r) {
   if (r.me) return avHTML('av-sm');
   const a = AVP[r.av] || AVP[0]; return `<span class="av av-sm" style="background:linear-gradient(135deg,${a[1]},${a[2]})"><span class="av-e">${a[0]}</span></span>`;
 }
+/* §75 Einfach-Modus (Coins aus): Wallet erklärt den Club in 4 Schritten; Freitags-Spiel nur mit Marketing-Paket */
+function kkSimpleHTML() {
+  const st = S.settings, m = me(), req = st.stampsReq, n = clamp(m ? m.stamps : 0, 0, req - 1);
+  const steps = [['Karte zeigen', 'bei jedem Einkauf an der Theke'], ['1 Stempel pro Tag ab ' + eur(st.stampMin), req + ' Stempel = Gratis-Snack bis ' + eTag(st.rewardMax) + ', ohne Mindesteinkauf'], ['Punkte sammeln', '+20 je Einkaufstag · ab 25 € +200 · ab 40 € +400'], ['Punkte = Rabatt', PTS_TAUSCH.map((t) => num(t[0]) + ' P → ' + eTag(t[1])).join(' · ')]];
+  return `<div class="kk-simple"><div class="kks-row"><span class="kks-ring" role="img" aria-label="${n} von ${req} Stempeln"><b>${n}<small>/${req}</small></b></span><span><b>So läuft der Club</b><small>Stempel für den Gratis-Snack, Punkte für Rabatt. Vapes, Alkohol, Energy-Drinks und Pfand zählen nicht.</small></span></div>
+      <ol class="kks-steps">${steps.map(([a, b], i) => `<li><i>${i + 1}</i><span><b>${a}</b><small>${b}</small></span></li>`).join('')}</ol>
+      ${MKT() ? `<button type="button" class="kks-fri" data-wkplay><span aria-hidden="true">🎯</span><span><b>Freitags: Spiel um bis zu ${Math.max(...WK_DT.map((F) => F.wv[2])) / 100}&nbsp;€</b><small>Challenge im Laden · Mitmachen gratis</small></span>${ICON.chevR}</button>` : ''}</div>`;
+}
 function renderKK() {
   const B = $('#kkBody'); if (!B || !S.kk) return;
+  if (!COINS()) { B.innerHTML = kkSimpleHTML(); return; }
   const bal = kkBal(), nx = kkNext(), T = kkTier(), mk = kkMonth(), me = kkMyRow(mk), tab = ['rew', 'mis', 'log', 'top'].includes(S.ui.kkTab) ? S.ui.kkTab : 'rew';
   const gl = kkGoal(), tg = gl && gl.p > bal ? gl : nx;
   const prevR = nx ? (KK_REW.filter((r) => r.p <= bal).slice(-1)[0] || { p: 0 }).p : 0, ringF = nx ? (bal - prevR) / (nx.p - prevR) : 1;
@@ -252,7 +261,9 @@ function renderKK() {
    1 Prämie bereit (oder nur noch 1 Stempel) · 2 Wand der Krieger · 3 Aktionen · Saison · 4 Kategorien · Stempel-Fortschritt · 5 Neu & beliebt · App · 6 Mix, Coins, So geht’s, Standort */
 function homeOrder(x) {
   const hot = x.rw === 'ready' || x.rw === 'near';
-  return [hot && 'rw', 'wk', 'wand', x.promo && 'promo', x.xmas && 'xmas', 'cats', !hot && 'rw', 'rail', x.pwa && 'pwa', 'mix', 'kk', 'how', 'loc'].filter(Boolean);
+  /* §75: die 2-€-Karte steht immer oben; Challenges/Wand nur mit Marketing-Paket */
+  const mk = MKT();
+  return ['rw', mk && 'play', x.promo && 'promo', x.xmas && 'xmas', 'cats', 'rail', mk && 'wk', x.pwa && 'pwa', 'mix', (mk || COINS()) && 'kk', 'how', 'loc'].filter(Boolean);
 }
 const HM_CATS = ['drinks', 'candy', 'snacks', 'japan', 'usa', 'sour', 'spicy', 'new'];
 function renderHomeMore() {
@@ -264,27 +275,25 @@ function renderHomeMore() {
   const promos = promoLive().filter((p) => p.promo && ok(p)).slice(0, 3), m = me(), req = S.settings.stampsReq, v = openVoucher();
   const xm = XMAS.card(), pw = PWA.card(), stL = Math.max(0, req - m.stamps);
   const C = {
-    wand: () => (typeof wandHomeCard === 'function' ? wandHomeCard() : ''),
+    play: () => (S.wk ? wkPlayHTML(true) : ''),
     wk: () => (typeof wkWeekCard === 'function' ? wkWeekCard() : ''),
-    rw: () => { const C2 = 2 * Math.PI * 19, f = Math.min(1, m.stamps / req); return v || !stL
-      ? `<button type="button" class="hm-card hm-rw ready glow l1 g-gold" data-gl="1" data-rw-open><span class="hm-ring" aria-hidden="true">${ICON.gift}</span><span><span class="eb">Club · Prämie</span><b>Dein Gratis-Snack ist bereit</b><small>Bis ${eur(S.settings.rewardMax)} · beim nächsten Ladenbesuch</small></span><span class="hm-go">Aussuchen ${ICON.arrow}</span></button>`
-      : `<button type="button" class="hm-card hm-rw" data-go="ich"><span class="hm-ring" role="img" aria-label="${m.stamps} von ${req} Stempeln"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19"/><circle class="on" cx="22" cy="22" r="19" stroke-dasharray="${(C2 * f).toFixed(1)} ${C2.toFixed(1)}"/></svg><b>${m.stamps}<small>/${req}</small></b></span><span><span class="eb">Club · Stempel</span><b>${m.stamps} von ${req} Stempeln</b><small>Noch ${stL} bis zum Gratis-Snack · 1 Stempel ab ${eur(S.settings.stampMin)} Einkauf</small></span></button>`; },
+    rw: () => zcHomeHTML(),
     promo: () => `<section class="hm-sec"><div class="hm-h"><h2 class="eb">Aktionen</h2></div><div class="promo-ban" id="promoBan" data-noswipe>${promos.map((p, k) => `<button type="button" data-open="${p.id}">${k ? '' : '<span class="gl-s" aria-hidden="true"></span>'}<i>−${p.promo.pct} %</i><b>${esc(p.name)}</b><small>${eur(p.priceInCents)} statt ${eur(p.list)} · bis ${new Date(p.promo.to + 'T12:00:00Z').toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'UTC' })}</small></button>`).join('')}</div></section>`,
     xmas: () => xm, pwa: () => pw,
     cats: () => `<section class="hm-sec"><div class="hm-h"><h2 class="eb">Stöbern</h2><button type="button" class="link" data-go="sortiment">Alle Produkte</button></div><div class="hm-cats">${HM_CATS.map((id) => CATS3.find((c) => c.id === id)).map((c) => [c, promoLive().filter((p) => c.test(p)).length]).filter(([, n]) => n).map(([c, n], k) => `<button type="button" class="s-cat" data-hcat="${c.id}" style="--c:${c.bg};--k:${Math.min(k, 7)}"><i>${c.svg}</i><b>${esc(c.label)}</b><small>${n} verfügbar</small></button>`).join('')}</div></section>`,
     rail: () => `<section class="hm-sec"><div class="hm-h"><h2 class="eb">Neu &amp; beliebt</h2><span class="rail-n"><button type="button" class="rail-b glow l1" data-rail="-1" aria-label="Neu &amp; beliebt zurückblättern">${ICON.arrow}</button><button type="button" class="rail-b glow l1" data-rail="1" aria-label="Neu &amp; beliebt weiterblättern">${ICON.arrow}</button></span><button type="button" class="link" data-go="sortiment">Alle ansehen</button></div>
       <div class="hm-rail" data-noswipe>${pool.map((p) => { return `<button type="button" class="hm-p" data-open="${p.id}"><span class="hm-art" style="background:${p.color}">${artDeco(p, { plain: true })}</span><b>${esc(p.name)}</b><small>${eur(p.priceInCents)} · +${Math.floor(p.priceInCents * KK_PER_EURO / 100)} ${capSVG('mini-cap')}</small></button>`; }).join('')}</div></section>`,
     mix: () => `<button type="button" class="hm-card hm-mix" data-go="mix"><span class="eb">Mix Studio</span><b>Lass dir einen Mix vorschlagen</b><small>Geschmack und Budget wählen – dann im Laden holen.</small><span class="hm-go">Mix starten ${ICON.arrow}</span></button>`,
-    kk: () => `<div class="hm-grid">
+    kk: () => (!MKT() ? `<button type="button" class="hm-card hm-kk" data-go="ich" data-kktab-go="rew"><span class="hm-cap">${capSVG()}</span><span class="eb">Coins</span><b class="d">${bal.toLocaleString('de-DE')}</b><small>${nx ? 'Noch ' + (nx.p - bal) + ' bis „' + esc(nx.t) + '“' : 'Alle Prämien frei'}</small><span class="hm-go">Prämien ansehen ${ICON.arrow}</span></button>` : !COINS() ? `<button type="button" class="hm-card hm-top" data-go="wand"><span class="eb">${ICON.trophy}Wand · Saison ${wkSeason() + 1}</span><ol>${wb.slice(0, 3).map((r) => `<li${r.me ? ' class="me"' : ''}><span>${r.rank}</span>${esc(r.n)}<em>${r.p}</em></li>`).join('')}</ol><small>${wm ? 'Du: Platz ' + wm.rank : 'Mit Spitznamen mitmachen'} · Punkte</small><span class="hm-go">Zur Wand ${ICON.arrow}</span></button>` : `<div class="hm-grid">
       <button type="button" class="hm-card hm-kk" data-go="ich" data-kktab-go="rew"><span class="hm-cap">${capSVG()}</span><span class="eb">Coins</span><b class="d">${bal.toLocaleString('de-DE')}</b><small>${nx ? 'Noch ' + (nx.p - bal) + ' bis „' + esc(nx.t) + '“' : 'Alle Prämien frei'}</small><span class="hm-go">Prämien ansehen ${ICON.arrow}</span></button>
-      <button type="button" class="hm-card hm-top" data-go="wand"><span class="eb">${ICON.trophy}Wand · Saison ${wkSeason() + 1}</span><ol>${wb.slice(0, 3).map((r) => `<li${r.me ? ' class="me"' : ''}><span>${r.rank}</span>${esc(r.n)}<em>${r.p}</em></li>`).join('')}</ol><small>${wm ? 'Du: Platz ' + wm.rank : 'Mit Spitznamen mitmachen'} · Punkte</small><span class="hm-go">Zur Wand ${ICON.arrow}</span></button></div>`,
-    how: () => `<section class="hm-sec hm-how"><h2 class="eb">So funktioniert die Wand</h2><ol><li><b>1</b><span><strong>Club-Karte holen</strong><small>Kostenlos anmelden, Karte liegt unter „Ich“</small></span></li><li><b>2</b><span><strong>Im Laden kaufen</strong><small>Karte an der Theke zeigen: Stempel, Coins, Punkte</small></span></li><li><b>3</b><span><strong>Challenges meistern</strong><small>Aufsteigen und an die Wand kommen</small></span></li></ol><button type="button" class="btn btn-sm btn-k" data-go="so-gehts">Alles erklärt ${ICON.arrow}</button></section>`,
+      <button type="button" class="hm-card hm-top" data-go="wand"><span class="eb">${ICON.trophy}Wand · Saison ${wkSeason() + 1}</span><ol>${wb.slice(0, 3).map((r) => `<li${r.me ? ' class="me"' : ''}><span>${r.rank}</span>${esc(r.n)}<em>${r.p}</em></li>`).join('')}</ol><small>${wm ? 'Du: Platz ' + wm.rank : 'Mit Spitznamen mitmachen'} · Punkte</small><span class="hm-go">Zur Wand ${ICON.arrow}</span></button></div>`),
+    how: () => { const st = S.settings; return `<section class="hm-sec hm-how"><h2 class="eb">4 Schritte zum Club</h2><ol><li><b>1</b><span><strong>Club-Karte holen</strong><small>Kostenlos anmelden, Karte liegt unter „Ich“</small></span></li><li><b>2</b><span><strong>Karte an der Theke zeigen</strong><small>1 Stempel pro Tag ab ${eur(st.stampMin)} Einkauf</small></span></li><li><b>3</b><span><strong>${st.stampsReq} Stempel = Gratis-Snack</strong><small>bis ${eTag(st.rewardMax)}, ohne Mindesteinkauf</small></span></li><li><b>4</b><span><strong>Punkte = Rabatt</strong><small>${num(PTS_TAUSCH[0][0])} Punkte → ${eTag(PTS_TAUSCH[0][1])} Rabatt · Liga-Bonus obendrauf</small></span></li></ol><button type="button" class="btn btn-sm btn-k" data-go="so-gehts">Alles erklärt ${ICON.arrow}</button></section>`; },
     loc: () => routeCard(),
   };
   const order = homeOrder({ rw: v || !stL ? 'ready' : stL === 1 ? 'near' : 'prog', promo: promos.length > 0, xmas: !!xm, pwa: !!pw });
   el.dataset.order = order.join(' ');
   el.innerHTML = order.map((k) => C[k]()).join('');
-  hmReveal(el); mainLight(); hmOnce(el); railNav(el); routeWire(el);
+  hmReveal(el); mainLight(); hmOnce(el); railNav(el); routeWire(el); zcArm(el);
 }
 /* W4 · Einmal-Momente beim ersten Sichtbarwerden: Kategorie-Icons hüpfen gestaffelt; Aktionsbanner-Glanz nur 1× je Sitzung. Nie bei „Weniger Bewegung“. */
 let hmOnceIO = null;

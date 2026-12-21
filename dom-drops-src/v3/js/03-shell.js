@@ -17,7 +17,10 @@ function toast(msg, ic = 'check', action, o = {}) {
   if (hot && !o.noInbox) inboxAdd(msg, ic, o);
   if (hot) { t.dataset.ic = ic; if (t.classList.contains('hot')) { t.classList.remove('hot'); void t.offsetWidth; } t.classList.add('hot'); buzz(10); if (!RM()) setTimeout(() => sparks(t, 8), 180); } else { t.classList.remove('hot'); delete t.dataset.ic; }
   if (t.classList.contains('on') && !RM()) t.animate([{ transform: 'translate(-50%,0) scale(.96)' }, { transform: 'translate(-50%,0) scale(1)' }], { duration: 180, easing: 'cubic-bezier(.22,1,.36,1)' });
-  topToast(t); t.classList.add('on'); clearTimeout(tT); tT = setTimeout(hideToast, action ? 5600 : o.big ? 4600 : hot ? 3800 : 2600);
+  const ms = action ? 5600 : o.big ? 4600 : hot ? 3800 : 2600;
+  /* Restzeit-Linie unten: zeigt, wie lange die Meldung noch steht */
+  t.insertAdjacentHTML('beforeend', '<i class="t-time" aria-hidden="true"></i>'); t.style.setProperty('--tt', ms + 'ms');
+  topToast(t); t.classList.add('on'); clearTimeout(tT); tT = setTimeout(hideToast, ms);
 }
 /* Kunden-Postfach (Glocke oben): Willkommen + alle Glow-Meldungen zum Nachlesen. Demo · auf diesem Gerät */
 function inboxAdd(txt, ic, o = {}) {
@@ -58,10 +61,11 @@ const ibItem = (x) => { const g = ibGo(x); return `<li class="ib-i${x.read ? '' 
     <span class="ib-tx">${x.kick ? '<small class="ib-k">' + esc(x.kick) + '</small>' : ''}<span>${esc(x.txt)}</span><small class="ib-t">${x.read ? '' : '<em>Neu</em> · '}${inboxAgo(x.t)}${g ? ' · <u>' + ({ ich: 'Zu „Ich“', challenges: 'Zu den Challenges', fav: 'Zu deinen Favoriten', wand: 'Zur Wand' }[g] || 'Öffnen') + '</u>' : ''}</small></span></button><button type="button" class="ib-del" data-ibdel="${esc(x.id)}" aria-label="Meldung löschen">${ICON.x}</button></li>`; };
 function renderInbox() {
   const box = $('#ibBody'); if (!box) return; const L = S.inbox || [];
-  const welcome = (x) => `<li class="ib-w${x.read ? '' : ' new'}"><div class="ib-wg" aria-hidden="true"></div><span class="ib-wk">${x.read ? 'Willkommen' : 'Neu · Willkommen'}</span>
+  const welcome = (x) => x.read ? `<li class="ib-i ib-wc" data-ic="gift"><button type="button" class="ib-b" data-ib-how><span class="ib-ic" aria-hidden="true">${ICON.gift}</span><span class="ib-tx"><small class="ib-k">Willkommen</small><span>So funktioniert der 2‑€‑Club – Stempel, Gutscheine${MKT() ? ', Challenges' : ''}</span><small class="ib-t">${inboxAgo(x.t)}</small></span><span class="ib-go" aria-hidden="true">${ICON.chevR}</span></button></li>`
+    : `<li class="ib-w new"><div class="ib-wg" aria-hidden="true"></div><span class="ib-wk">Neu · Willkommen</span>
     <h3>Willkommen bei Sömmerda Drinks${user() ? ', ' + esc(first(meName())) : ''}! 👋</h3>
     <p>Schön, dass du da bist. Hier landen ab jetzt deine Stempel, Prämien, Punkte, Aufstiege und Angebote für deine Favoriten – damit du nichts verpasst.</p>
-    <ul class="ib-steps"><li><b>1</b>Einkaufen ab ${eur(S.settings.stampMin)} = 1 Stempel</li><li><b>2</b>${S.settings.stampsReq} Stempel = Gratis-Snack</li><li><b>3</b>Challenges meistern, auf die Wand kommen</li></ul>
+    <ul class="ib-steps"><li><b>1</b>Einkaufen ab ${eur(S.settings.stampMin)} = 1 Stempel pro Tag · ${S.settings.stampsReq} Stempel = Gratis-Snack</li><li><b>2</b>Jeder Einkauf bringt Punkte – ab 25 € sogar 200 statt 20</li><li><b>3</b>Punkte gegen Rabatt-Gutscheine tauschen${MKT() ? ', Challenges meistern' : ''}</li></ul>
     <div class="ib-wa"><button type="button" class="btn btn-y" data-ib-how>So funktioniert’s</button><button type="button" class="btn btn-k" data-ib-go="2">Zur Wand</button></div>
     <button type="button" class="ib-faq" data-faq="">${ICON.help}Fragen? Zur FAQ &amp; Support</button>
     <small class="ib-t">${inboxAgo(x.t)}</small></li>`;
@@ -296,6 +300,10 @@ const Pager = (() => {
   const ST = { IDLE: 'IDLE', PENDING: 'PENDING', DRAGGING: 'DRAGGING', SETTLING: 'SETTLING', CANCELLED: 'CANCELLED' };
   const CFG = { activate: 8, lock: 1.732, dist: .27, vel: .38, skipVel: 2.1, minFlick: 20, edge: 16, vWin: 80, tau: .16, zeta: .8, omega: 26, par: .92, shade: .2, stretch: .5 };
   const EDGE_BG = ['#FFF8EC', '#FFF8EC', '#2C1180', '#1B0B33', '#F4FCF6'];
+  /* §75 Marketing-Paket: ausgeblendete Seiten (Wand, Challenges) fallen aus dem Pager. Intern zählen nur sichtbare Seiten;
+     nach außen (go, cur, page) bleiben die festen Seitennummern 0–4 (PAGES) gültig. */
+  let all = [], vis = [0, 1, 2, 3, 4];
+  const Lg = (i) => vis[i] ?? 0, In = (l) => vis.indexOf(l);
   let state = ST.IDLE, pages = [], vp, ind, hdr, nav, shade, W = 1, pos = 0, vel = 0, cur = 0, target = 0, raf = 0, fq = 0;
   let centers = [], indW = 0, g = null, suppressClick = false, px = [], pxOn = [], tf = [], zi = [], warm = new Set([0]), accI = -1, shO = '';
   const N = () => pages.length;
@@ -313,7 +321,7 @@ const Pager = (() => {
     /* Perf: hinter der Club-Tür ist die App unsichtbar (content-visibility) – Messen würde ihr Layout erzwingen; gateClose misst nach */
     if (document.documentElement.classList.contains('gated')) return;
     W = vp.clientWidth || innerWidth;
-    const nr = nav.getBoundingClientRect(), its = $$('.nav-it', nav);
+    const nr = nav.getBoundingClientRect(), its = $$('.nav-it', nav).filter((a) => !a.hidden);
     centers = its.map((el) => { const r = el.getBoundingClientRect(); return r.left - nr.left + r.width / 2; });
     indW = its.length ? its[0].getBoundingClientRect().width - 4 : 60; ind.style.width = indW + 'px';
     px = pages.map((p) => $$('[data-px]', p).filter((el) => PX[el.dataset.px]));
@@ -358,8 +366,8 @@ const Pager = (() => {
     /* Akzent (Kopf/Navigation: ~525 Elemente Stil) nur beim Einrasten – mitten in der Geste kostete das einen langen Frame */
     if (full && ri !== accI) {
       accI = ri;
-      hdr.style.setProperty('--acc', ACC[ri]); nav.style.setProperty('--acc', ACC[ri]);
-      vp.style.backgroundColor = EDGE_BG[ri];
+      hdr.style.setProperty('--acc', ACC[Lg(ri)]); nav.style.setProperty('--acc', ACC[Lg(ri)]);
+      vp.style.backgroundColor = EDGE_BG[Lg(ri)];
     }
   }
   /* höchstens ein Update pro Frame */
@@ -390,9 +398,8 @@ const Pager = (() => {
     pages.forEach((p, k) => { const on = k === i; if (p.inert === on) L.push(() => { if (cur === i) p.inert = !on; }); });
     /* PERF: --acc nicht mehr am Wurzelelement (vererbt sich → Stil-Neuberechnung aller ~7.700 Elemente bei jedem Seitenwechsel).
        Jede Seite trägt ihre Farbe fest (init), Kopf/Navigation setzt apply(); hier nur noch der Such-Dialog */
-    L.push(() => { if (cur === i) { const sd = $('#dlgSearch'); if (sd) sd.style.setProperty('--acc', ACC[i]); } });
-    /* PERF: kein .idle mehr – ruhende Seiten liegen neben dem Bildschirm, ihre Abschnitte pausiert AnimGate (.aoff) einzeln.
-       Das Umschalten einer ganzen Seite kostete je Wechsel zwei Stil-Neuberechnungen über 1.000–2.500 Elemente */
+    L.push(() => { if (cur === i) { const sd = $('#dlgSearch'); if (sd) sd.style.setProperty('--acc', ACC[Lg(i)]); } });
+    /* PERF: kein .idle mehr – ruhende Seiten liegen neben dem Bildschirm, ihre Abschnitte pausiert AnimGate (.aoff) einzeln. */
     /* erster Start: Nachbarn erst nach dem Laden vorbereiten (kein Extra-Task im Start, P5.1) */
     after(L, booted ? 40 : 1600); booted = true;
   }
@@ -402,12 +409,13 @@ const Pager = (() => {
     /* sofort nötig: die neue Seite ist bedienbar, Screenreader sehen nur sie */
     const P = pages[i]; if (P.inert) P.inert = false;
     pages.forEach((p, k) => { const on = k === i; p.toggleAttribute('data-cur', on); if (on) p.removeAttribute('aria-hidden'); else p.setAttribute('aria-hidden', 'true'); });
-    $$('.nav-it').forEach((a, k) => { if (k === i) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    const l = Lg(i);
+    $$('.nav-it').forEach((a) => { if (+a.dataset.nav === l) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     $('#pgPrev').disabled = i === 0; $('#pgNext').disabled = i === N() - 1;
-    const h = '#' + PAGES[i];
-    if (push && location.hash !== h) history.pushState({ p: i }, '', h);
-    else if (!push && location.hash !== h && location.hash !== '#admin') history.replaceState({ p: i }, '', h);
-    if (changed) { if (viaGesture) buzz(8); S.ui.page = i; save(); emit('page'); document.title = PAGE_L[i] + ' · Sömmerda Drinks'; }
+    const h = '#' + PAGES[l];
+    if (push && location.hash !== h) history.pushState({ p: l }, '', h);
+    else if (!push && location.hash !== h && location.hash !== '#admin') history.replaceState({ p: l }, '', h);
+    if (changed) { if (viaGesture) buzz(8); S.ui.page = l; save(); emit('page'); document.title = PAGE_L[l] + ' · Sömmerda Drinks'; }
     /* H6: lag der Fokus in der alten Seite (z. B. Kategorie per Enter), springt er auf die Überschrift der neuen –
        sonst landet er auf <body>, wenn die alte Seite gleich inert wird. Fokus in Kopf/Navigation bleibt, wo er ist. */
     if (changed) { const a = document.activeElement, old = a && a.closest && a.closest('.page'); if (old && old !== P) { const h = P.querySelector('.pg-h, h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } } }
@@ -501,7 +509,9 @@ const Pager = (() => {
     };
     apply(); raf = requestAnimationFrame(step);
   }
-  function go(i, o = {}) {
+  /* nach außen: feste Seitennummer; ausgeblendete Seite → Entdecken */
+  function go(l, o = {}) { const k = In(int(l)); goI(k < 0 ? 0 : k, o); }
+  function goI(i, o = {}) {
     i = clamp(int(i), 0, N() - 1);
     if (g) { g = null; state = ST.IDLE; }
     if (o.instant) { cancelAnimationFrame(raf); raf = 0; waKill(); settle(i, o.push !== false); return; }
@@ -566,8 +576,9 @@ const Pager = (() => {
     animateTo(to, clamp(vPages, -12, 12), true, true);
   }
   function init() {
-    vp = $('#vp'); ind = $('#navInd'); hdr = $('.hdr'); nav = $('#nav'); pages = $$('.page', vp); pxOn = pages.map(() => false);
-    pages.forEach((p, k) => p.style.setProperty('--acc', ACC[k]));
+    vp = $('#vp'); ind = $('#navInd'); hdr = $('.hdr'); nav = $('#nav'); all = $$('.page', vp); pages = all.slice(); pxOn = pages.map(() => false);
+    all.forEach((p, l) => p.style.setProperty('--acc', ACC[l]));
+    setVis(true);
     shade = document.createElement('i'); shade.className = 'vp-shade'; shade.setAttribute('aria-hidden', 'true'); vp.appendChild(shade);
     vp.addEventListener('pointerdown', down, { passive: true });
     addEventListener('pointermove', move, { passive: true });
@@ -576,13 +587,13 @@ const Pager = (() => {
     let rq = 0; const onResize = () => { cancelAnimationFrame(rq); rq = requestAnimationFrame(measure); };
     addEventListener('resize', onResize, { passive: true }); addEventListener('orientationchange', onResize);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(onResize);
-    $('#pgPrev').addEventListener('click', () => go(cur - 1));
-    $('#pgNext').addEventListener('click', () => go(cur + 1));
+    $('#pgPrev').addEventListener('click', () => goI(cur - 1));
+    $('#pgNext').addEventListener('click', () => goI(cur + 1));
     addEventListener('keydown', (e) => {
       if (anyOpen() || e.altKey || e.ctrlKey || e.metaKey) return;
       const t = e.target; if (t.closest && t.closest('input, select, textarea, [role=slider], .cats, .bud-q, .mcard')) return;
-      if (e.key === 'ArrowRight') { e.preventDefault(); go(target + 1); }
-      else if (e.key === 'ArrowLeft') { e.preventDefault(); go(target - 1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); goI(target + 1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); goI(target - 1); }
     });
     /* Messen erst im ersten Frame: kein erzwungenes Layout im Start-Task (P5.1) */
     W = innerWidth; centers = []; px = pages.map(() => []);
@@ -604,8 +615,22 @@ const Pager = (() => {
     };
     raf = requestAnimationFrame(step); return true;
   }
-  return { init, go, peek, measure, warmUp, cur: () => cur, pos: () => (wa ? waPos() : pos), target: () => target, page: (i) => pages[i], busy: () => state !== ST.IDLE, state: () => state, dragging: () => state === ST.DRAGGING, moving: () => state !== ST.IDLE && state !== ST.PENDING };
+  /* Sichtbare Seiten neu bestimmen (Marketing-Paket an/aus); bleibt auf der aktuellen Seite, sonst Entdecken */
+  function setVis(boot) {
+    const want = MKT() ? [0, 1, 2, 3, 4] : [0, 1, 4]; if (!boot && want.join() === vis.join()) return;
+    const keep = boot ? 0 : Lg(cur); vis = want;
+    all.forEach((p, l) => { const on = vis.includes(l); p.hidden = !on; if (!on) { p.inert = true; p.classList.add('off'); p.style.transform = ''; p.removeAttribute('data-cur'); } });
+    $$('.nav-it').forEach((a) => { a.hidden = !vis.includes(+a.dataset.nav); });
+    document.documentElement.classList.toggle('nomkt', vis.length < 5);
+    pages = vis.map((l) => all[l]); pxOn = pages.map(() => false); px = pages.map(() => []); tf = []; zi = []; warm = new Set([0]); accI = -1;
+    if (boot) return;
+    const k = Math.max(0, In(keep)); cur = pos = target = k; measure(); settle(k, false);
+  }
+  return { init, go, peek, measure, setVis, warmUp: (l) => warmUp(In(l)), cur: () => Lg(cur), pos: () => (wa ? waPos() : pos), target: () => Lg(target), page: (i) => all[i], shown: (l) => vis.includes(l), busy: () => state !== ST.IDLE, state: () => state, dragging: () => state === ST.DRAGGING, moving: () => state !== ST.IDLE && state !== ST.PENDING };
 })();
+
+/* §75: Marketing-Paket an/aus (Händler-Einstellungen) – Seiten und Navigation sofort anpassen */
+function applyMkt() { Pager.setVis(); emit('club'); }
 
 /* ---------- Ziehen zum Aktualisieren · Entdecken und Mein Bereich ----------
    Baut die Ansicht aus den Daten auf diesem Gerät neu auf (Countdowns, Bestellstatus aus dem Händler-Tab).
@@ -758,7 +783,7 @@ function renderSearch() {
     body = `<div class="s-sec"><h3>${res.length} Treffer <button type="button" data-sall="${esc(q)}">Alle im Sortiment zeigen</button></h3>
       <div class="s-res" role="listbox" id="sList" aria-label="Suchergebnisse">
         <div class="s-top" role="option" id="sr0" data-sopen="${tp.id}" aria-selected="false"><span class="s-top-art" style="background:${tp.color}">${ART.product(tp, { plain: true })}</span>
-          <span class="s-top-t"><small>Bester Treffer · ${esc(tp.country)}</small><b>${hiName(tp.name, o.toks)}</b><span>${esc(tp.flavor || '')}</span><em>${eur(tp.priceInCents)} · +${Math.floor(tp.priceInCents * KK_PER_EURO / 100)} Coins beim Kauf im Laden</em></span>
+          <span class="s-top-t"><small>Bester Treffer · ${esc(tp.country)}</small><b>${hiName(tp.name, o.toks)}</b><span>${esc(tp.flavor || '')}</span><em>${eur(tp.priceInCents)}${COINS() ? ` · +${Math.floor(tp.priceInCents * KK_PER_EURO / 100)} Coins beim Kauf im Laden` : ' · Stempel beim Kauf im Laden'}</em></span>
           <button class="mini-b s-add s-like" type="button" data-add="${tp.id}" aria-label="${esc(tp.name)} liken" aria-pressed="${S.favs.includes(tp.id)}">${ICON.heart}</button></div>
         ${shown.slice(1, 15).map((x, i) => resRow(x.p, o.toks, i + 1)).join('')}</div></div>`;
   }

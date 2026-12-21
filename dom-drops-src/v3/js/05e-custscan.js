@@ -32,10 +32,10 @@ const CScan = (() => {
       </ol>
       <div class="cp-st">
         <span><span class="pm-ring cp-ring" style="--f:${f}"><b>${m.stamps}<small>/${req}</small></b></span><small>${left ? `noch ${left} bis Gratis-Snack` : 'Karte voll!'}</small></span>
-        <span>${capSVG('ic-cur')}<b>${num(kkBal())}</b><small>Coins</small></span>
+        ${COINS() ? `<span>${capSVG('ic-cur')}<b>${num(kkBal())}</b><small>Coins</small></span>` : ''}
         <span>${IC_RUHM}<b>${num(L.r)}</b><small>Punkte</small></span>
       </div>
-      ${v ? `<p class="cp-rw">${ICON.gift}<span><b>Dein Gratis-Snack wartet.</b> Sag an der Theke Bescheid – wir buchen ihn mit diesem Pass.</span></p>` : ''}
+      ${v ? `<p class="cp-rw">${ICON.gift}<span><b>Dein ${esc(vName(v))} wartet.</b> Sag an der Theke Bescheid – wir buchen ihn mit diesem Pass.</span></p>` : ''}
       <p class="cp-hint">${ICON.info}<span>Klappt der Scan nicht? Nenn einfach deine Club-Nummer. Tipp: Bildschirm heller stellen.</span></p>
       <button class="btn btn-y cp-done" type="button" data-close>Fertig</button>
     </div>`;

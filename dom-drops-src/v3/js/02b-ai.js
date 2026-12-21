@@ -43,7 +43,8 @@ function forecast0(id, avl) {
   const m = holtFit(y, wd), next = holtAhead(m, Array.from({ length: 35 }, (_, h) => wdAgo(-h)));
   const av = avl == null ? avail(id) : avl;
   let left = av, days = null;
-  for (let h = 0; h < next.length; h++) { if (next[h] >= left && next[h] > 0) { days = h + left / next[h]; break; } left -= next[h]; }
+  if (av <= 0) days = 0; /* ohne Bestand reicht es keinen Tag – auch wenn heute Ruhetag ist */
+  else for (let h = 0; h < next.length; h++) { if (next[h] >= left && next[h] > 0) { days = h + left / next[h]; break; } left -= next[h]; }
   const H = AI.lead + AI.review, need = next.slice(0, H).reduce((x, v) => x + v, 0), safety = AI.z * m.sd * Math.sqrt(H);
   const order = Math.max(0, Math.ceil(need + safety - av));
   const peak = m.sf.indexOf(Math.max(...m.sf));

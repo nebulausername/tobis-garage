@@ -1542,3 +1542,150 @@ Erster Stempel → Frischling · Volle Karte → Stempel-Meister · Fischkopf-He
 - Belohnungen (Fischkopf-/Flammen-Rahmen, Goldene Karte) bleiben als Gewinn genannt, stehen jetzt im Freischalt-Text.
 - Erklärseite/Quiz lesen den Namen aus `WK_BADGES.aka[1]`; FAQ verweist auf „Wand → Erfolge“ und das „?“.
 - Gemessen: Selbsttest 154/154; axe 0 (Wand, Liga-Dialog, Ich) bei 320/390/1440; Überlauf 0.
+
+## §66 Drehtage: Termin-Plätze + „Jetzt anfragen“ (Masterplan)
+
+### Ziel
+Jede Woche gibt es 4 feste Drehs. Plätze sind sichtbar knapp, die Anmeldung dauert unter 20 Sekunden, und niemand bucht und kommt dann nicht. Daraus entstehen 4 Clips pro Woche, aus denen 7 Posts werden (Plan siehe Chat: Januar 2027).
+
+### Was jetzt gebaut ist (Phase 1 · Demo auf diesem Gerät)
+| Teil | Umsetzung |
+|---|---|
+| Formate | `WK_DT` (`04e-dreh.js`): Mo 📦 Mystery-Box · Di 🌶️ Schärfster Chip (ab 16, nur normale Chips, kein Extrem-Chili) · Mi 🍬 Lügen-Duell (4 Plätze = 2 Duelle) · Do 🐟 Stinkendster Fisch (ab 16, 2 Plätze). Je 16:00 Uhr, ca. 30 Minuten. Zeiten, Plätze und Preise sind Demo-Werte. |
+| Challenges-Seite | Bereich „Sichere dir deinen Platz“ direkt unter „Deine nächste Mutprobe“: Wochenwahl (diese/nächste Woche, springt nach Donnerstag automatisch weiter), 4 Termine mit Platz-Punkten, „Nur noch 1 Platz!“ pulsiert, eigene Termine darunter. |
+| Status je Platz | frei → „Platz sichern“ · eigener → „Dein Platz“ · ausgebucht → „Warteliste“ · vorbei · Feiertag (Neujahr, 1. Mai, 3. Oktober, 24.–26. und 31. Dezember: „kein Dreh“). |
+| Jetzt anfragen | Zwei Schritte: ① Ablauf, Belohnung, Allergie-Hinweis → ② Video-Wahl (mit Gesicht / nur Hände / ohne, vorausgewählt: ohne), beim Lügen-Duell optional der Spitzname des Gegners, Bestätigung von Alter, Allergie und Abbruchrecht → großer Toast „Platz gesichert“, Funken, Haptik, Fokus bleibt auf dem Platz. Ohne Anmeldung öffnet sich der Login und es geht danach weiter. |
+| Fair | Höchstens 2 Termine gleichzeitig, ein Platz pro Format und Tag; Absagen mit „Rückgängig“, damit die Warteliste nachrücken kann. |
+| Belohnung | Mitmachen +20 Punkte · Sieg +100 Punkte + Preis · mit Video +25 Punkte und die höhere Preisstufe (z. B. Snack bis 3 € → Snack-Tüte bis 5 €). Preise kommen aus dem Challenge-Topf des Monats; ist er leer, gibt es nur Punkte. |
+| Erinnerung | Am Vortag und am Tag selbst eine Nachricht in der Glocke, sobald die App offen ist (einmal je Termin). Dazu eine Kalender-Datei (.ics) mit Alarm 2 Stunden vorher – funktioniert ohne Server. |
+| Ich-Seite | Hat man einen Termin, zeigt die dritte Kachel „Mo 16:00 · 📦 Mystery-Box“ statt „N bereit“. |
+| Theke | Karte „Drehplan“: nächste 7 Tage mit Belegung (andere Namen = Beispieldaten), dazu eigene Buchungen der letzten 14 Tage, die noch nicht eingetragen sind. Knöpfe: Gefilmt (+25, nur mit Zustimmung) · Gewonnen · Mitgemacht · Nicht gekommen · bei Warteliste „Nachrücken lassen“ (Kunde bekommt eine Nachricht). Jede Eintragung lässt sich rückgängig machen; doppelt eintragen geht nicht. |
+
+### Ehrlich: was noch fehlt
+- ~~Plätze nur auf diesem Gerät~~ → erledigt in Phase 2 (siehe oben). Ursprünglicher Plan: eine Tabelle in Supabase (Buchung, Warteliste, Status) mit Zeilen-Rechten: Kunde sieht nur eigene Daten, die Belegung nur als Zahl.
+- E-Mail-Bestätigung und -Erinnerung: braucht einen Versanddienst und eine Absender-Domain. Danach drei Mails (Bestätigung, Vortag, „dein Clip ist online“) und ein Newsletter nur mit eigener Zustimmung (Double-Opt-in, Abmelde-Link). Bis dahin: Glocke + Kalender-Datei.
+- Push-Benachrichtigung aufs Handy (Web Push), wenn jemand von der Warteliste nachrückt.
+- Der Laden stellt Zeiten, Plätze, Preise und freie Tage selbst ein (Einstellungen → Drehtage), auch bewegliche Feiertage wie Ostern.
+
+### Phase 2 · gebaut (Anfragen nach Treue, Supabase)
+| Teil | Umsetzung |
+|---|---|
+| Server | Tabellen `sd_dreh_cfg` (Format, Wochentag, Startzeit, Plätze) und `sd_dreh` (Mitglied, Format, Tag, Video ja/nein, Status, gefilmt). Zeilenrechte an, kein direkter Tabellenzugriff; nur geprüfte Funktionen: `sd_dreh_slots` (nur Zahlen), `sd_dreh_request`, `sd_dreh_cancel`, `sd_dreh_mine`; für das Inhaber-Konto (`is_admin`) `sd_dreh_admin`, `sd_dreh_set`, `sd_dreh_auto`. Der Server prüft Wochentag, Feiertag, Vergangenheit, höchstens 3 Wochen voraus, doppelt, höchstens 2 offen. |
+| Ablauf | Kunde fragt an → Status „Angefragt“ (bzw. „Warteliste“, wenn schon alle Plätze zugesagt sind) → Laden sagt zu („Nach Treue vergeben“ oder einzeln) → Nachricht in der Glocke: Zusage / Warteliste / Diesmal nicht. Kalender-Datei und Erinnerungen erst nach der Zusage. |
+| Treue | Stempel ×10 · volle Karten ×60 · Monate im Club ×5 · Drehtage dabei ×15 · nicht gekommen −30 (`sd_dreh_treue`). Rang an der Theke = Treue + 20 bei Video-Zustimmung (`DT_VID`, gleich in `sd_dreh_auto`). Stempel stehen in dieser Version auf dem Gerät und werden „laut App“ übermittelt – an der Theke kurz prüfen. |
+| Kunden-Text | „Gerade wollen sehr viele mitmachen! Darum vergeben wir die Plätze nach Treue …“ + Treue-Chip mit Aufschlüsselung. Belegung als „X von Y Plätzen vergeben · N Anfragen“, ab Überbuchung „Sehr gefragt“. |
+| Video-Wahl | Nur noch „Mit Video“ / „Ohne Video“, keine Vorauswahl (Einwilligung muss aktiv sein; ohne Wahl öffnet sich der Schritt erneut mit Hinweis). „Mit Video“ ist die große Karte: großer Preis, +20 Vorrang, +25 Punkte, Glanz- und Funken-Animation. „Ohne Video“ bleibt möglich und zeigt beim Wählen, was man verpasst. Unter-16-Regel und Widerruf an der Theke stehen direkt darunter. |
+| Theke | Live: Anfragen ±14 Tage, sortiert nach Rang, Aktionen Zusagen / Warteliste / Absagen, nach Zusage Gefilmt / Gewonnen / Mitgemacht / Nicht gekommen. Ohne Inhaber-Rechte: Freischalt-Formular mit dem einmaligen Einrichtungs-Code (`claim_admin`). Demo: eigene Anfrage + Beispieldaten (gekennzeichnet). |
+| Preise | Live: Preis wird an der Theke ausgegeben (kein App-Gutschein). Demo: Gutschein aus dem Topf wie bisher. |
+
+### §67 Drehtage v2: Wunschtermine ①②③, Gewinnstufen, ab 2 Stempelkarten (gebaut)
+| Teil | Umsetzung |
+|---|---|
+| Voraussetzung | Ab **2 vollen Stempelkarten** (`DT_CARDS`, Server prüft `p_cards >= 2`). Darunter: Hinweis mit Fortschritt; im Vorführmodus Knopf „Demo: mit 2 Karten ansehen“ (gekennzeichnet). |
+| Challenge wählen | 4 Karten (Mo–Do, 16 Uhr) mit den nächsten 4 Terminen: „x/y vergeben · N Wünsche“, „voll“, Feiertag. |
+| 3 Wunschtermine | Antippen in Reihenfolge = Priorität ①②③ (bis 5 Wochen voraus). Genau 3 nötig, sonst Hinweis. Der Laden sagt **einen** davon zu. |
+| Gewinnstufe | Leicht / Mittel / Profi je Challenge (Ziel wird schwerer). Gutschein mit Video: Box 5/10/15 €, Chip 5/10/20 €, Duell 5/10/15 €, Fisch 10/15/25 € (bis 25 €, Mittel meist 10 €). Ohne Video: 2/3/5 € (Schnitt 3 €). Mit Video gewählt, aber nicht gefilmt → Wert ohne Video. Gutscheine nicht für Vapes, Alkohol, Energy. |
+| Neu wählen | „Nach Treue vergeben“ füllt einen Tag nach Rang (Treue + 20 Video, dann Priorität, dann Zeitpunkt). Wer danach keinen späteren freien Wunschtermin hat → Status „Neu wählen“ + Nachricht; Kunde wählt 3 neue Termine, Gewinnstufe bleibt. |
+| Server | `sd_dreh` neu: `prios date[3]`, `day` (zugesagt), `stufe`, `wert`; `sd_dreh_cfg.werte_v/werte_o`. Funktionen: `sd_dreh_request(fmt, prios, film, stufe, …)`, `sd_dreh_repick`, `sd_dreh_cancel`, `sd_dreh_mine`, `sd_dreh_slots` (ok/req je Tag), Inhaber: `sd_dreh_admin`, `sd_dreh_set(id, status, day, filmed)`, `sd_dreh_auto(fmt, day)`. |
+| Theke | Je Challenge: Tage mit Belegung + „Nach Treue vergeben“; je Anfrage Knöpfe „① 14.1. zusagen“ usw., „Neu wählen lassen“, „Absagen“; danach Gefilmt / Gewonnen / Mitgemacht / Nicht gekommen. |
+| Kosten-Hinweis | Bei 4 Drehs/Woche und je 1–2 Siegen pro Dreh grob 40–100 € Gutscheine pro Woche (Mittel 10 €). Der Topf (`wkBud`) begrenzt das in der Vorführung. |
+
+### Phase 3 · Wachstum
+- Clip des Monats: Abstimmung in der App, Gewinner-Clip auf der Highlight-Wand.
+- „Bring einen Gegner mit“: Wer beim Lügen-Duell einen neuen Kunden mitbringt, bekommt die Einladungs-Punkte (+60) automatisch, wenn der Gegner bei der Theke eingetragen wird.
+- Zähler „Wie hast du uns gefunden?“ bei der Anmeldung (Instagram, TikTok, Poster, Freunde) – so sieht der Chef, was die Clips bringen.
+- Auswertung für den Chef: belegte Plätze, Nicht-gekommen-Quote, Kosten aus dem Topf je Clip.
+
+### Regeln (gelten in jeder Phase)
+Freiwillig, Abbruch jederzeit, Mitmachen zählt trotzdem · kein Extrem-Chili, kein Wetttrinken · Allergie-Check vor jedem Ess-Format · gefilmt wird nur vom Personal mit dem Laden-Handy · unter 16 nur Hände und nur mit Okay der Eltern · Widerruf jederzeit · Preise nie Vapes, Alkohol oder Energy-Drinks.
+
+## §68 Drehtag v3 · jeden Freitag 17–19 Uhr · 3 Challenges nach Priorität · Absage-Regel
+
+| Thema | Regel |
+|---|---|
+| Termin | Jeden **Freitag 17–19 Uhr**. Vorschläge: die nächsten 3 Freitage (ab Freitag 17 Uhr zählt die nächste Woche). Feiertage (z. B. 25.12., 1.1.) sind gesperrt. |
+| Ablauf in der App | 1. 3 Challenges in Reihenfolge ①②③ antippen → 2. Freitag wählen (mit Belegung je Challenge) → 3. mit/ohne Video + Gewinnstufe → senden. |
+| Zuteilung | Der Laden teilt **eine** der 3 Challenges zu (Rang = Treue + 20 mit Video). „Nach Treue vergeben“ nimmt je Person die erste Challenge mit freiem Platz; sonst „Neu wählen“. |
+| Wert | Hängt an der zugeteilten Challenge + Stufe (mit Video bis 25 €, ohne bis 5 €). Vor der Zuteilung zeigt die App die Spanne. |
+| Am Freitag | Dreh ca. 10–25 Min., meist Warten. Theke: „Jetzt rufen 📣“ → Kunde sieht „Du bist dran!“, **solange die App offen ist** (kein Push; die App fragt am Drehtag alle 45 s nach). Vor Ort sagt das Personal, wie lange es dauert. |
+| Absagen | Vor der Zusage: jederzeit, zählt nicht. Nach der Zusage: nur bis **16:30 Uhr** am Freitag (Server prüft), zählt als Absage. Nicht gekommen zählt auch. |
+| Sperre | **3 Absagen/Nicht-Erscheinen = dauerhaft gesperrt** (Tabelle `sd_dreh_block`, je Konto). Ehrlich: Wer sein Konto löscht und neu anlegt, ist nicht mehr gesperrt – das lässt sich nur an der Theke (Gesicht/Karte) erkennen. |
+| Server | `sd_dreh_request(p_day, p_prios, …)`, `sd_dreh_repick(p_id, p_prios, p_day)`, `sd_dreh_cancel`, `sd_dreh_mine` (inkl. strikes, blocked, fridays), `sd_dreh_slots()`, Admin: `sd_dreh_admin`, `sd_dreh_set(p_id, p_status, p_fmt, p_filmed, p_call)`, `sd_dreh_auto(p_day)`. |
+
+## §69 Probemonat Drehtag · 4 Challenges · Teilnahme gratis
+
+| Challenge | Inhalt | Gutschein mit Video (Leicht/Mittel/Profi) |
+|---|---|---|
+| 🌶️ Schärfster Chip | Hot-Chip-Leiter mit normalen Handels-Chips, 16+ – **kein** „schärfster Chip der Welt“ (Extrem-Chips: Behördenwarnungen, Krankenhausfälle bei Jugendlichen) | 3 / 5 / 10 € |
+| 🍬 Sauer oder normal? | Errate, welchen Bonbon der Gegner gegessen hat | 5 / 10 / 15 € |
+| 🐟 Stinkendster Fisch der Welt | Surströmming durchhalten, 16+ | 10 / 15 / 25 € |
+| 📦 Die richtige Box | 1 aus 3/4/5 Boxen, nur eine hat den Gutschein | 5 / 10 / 20 € |
+
+Ohne Video je 2 / 3 / 5 €. **Teilnahme gratis** im Probemonat. Begründung: Box und Bonbon sind (überwiegend) Zufall – Einsatz + Zufall + Gewinn = Glücksspiel (GlüStV) und ohne Erlaubnis verboten. Gebühren später höchstens für Ausdauer-Challenges (Chip, Fisch) und vorher rechtlich prüfen lassen. Ab Monat 2: neue Challenges, die beliebtesten bleiben (Maß: Anfragen je Challenge, Aufrufe der Videos).
+
+### §69b Probemonat: ab 1 Stempel · volle Karte = 2-€-Gutschein
+- Drehtag-Teilnahme im Probemonat schon ab **1 Stempel** (vorher 2 volle Karten). Client: `DT_STAMPS = 1`, `dtLocked()`; Server: `sd_dreh_request` lehnt nur noch ab, wenn `p_stamps < 1 und p_cards < 1` (Migration `sd_dreh_probemonat_ab_1_stempel`).
+- Ehrlich: Stempel liegen weiterhin nur auf dem Gerät des Kunden, der Server prüft die gemeldete Zahl, nicht echte Einkäufe. Die Theke sieht Stempel/Karten je Anfrage und entscheidet bei der Zusage.
+- Volle Stempelkarte = **Wertgutschein** über `S.settings.rewardMax` (Standard jetzt 200 = 2 €, einmalig von 3 € umgestellt per `st.rw2`). Texte über `rwG()` („2-€-Gutschein“). Wunsch-Snack bleibt optional: 2 € werden angerechnet, Rest zahlt der Kunde. Nicht für Vapes, Alkohol oder Energy-Drinks.
+- Coin-Prämie „Gratis-Snack“ (250 Coins, `KK_REW`) ist davon getrennt und unverändert.
+
+### §69c Challenges-Seite = die 4 Probemonat-Challenges
+- `WK_CH` hat jetzt nur noch die 4 Challenges (gleiche ids wie Drehtage): 🍬 Sauer oder normal? (Stufe 1, 5-€-Gutschein), 📦 Die richtige Box (Stufe 2, 20-€-Gutschein, 1 aus 5), 🌶️ Schärfster Chip (Stufe 3, 16+, 10-€-Gutschein, Flammen-Rahmen), 🐟 Stinkendster Fisch der Welt (Stufe 4, 16+, 15-€-Gutschein, Eiserne Nase). Sieg = Gutschein oder 1 Stempel, wie bisher; Topf leer → Stempel.
+- Teilnahme gratis (`ein`/`dir` = 0, `WK_FREE`): Box und Bonbon sind Zufall, mit Einsatz wäre es Glücksspiel. Frei ab 1 Stempel, 5 € Einkauf oder 2 Einladungen. Alle Preistexte (Karte, Sheet, Fair-Deal, Startseite, Theke, Lernseite/FAQ) zeigen im Gratis-Modus „gratis“; das Gebühren-System bleibt im Code für später.
+- Gratis-Ergebnisse buchen `k: 'free'` statt `vid` (kein Gratis-Video verbraucht). Abzeichen „Probemonat-Champion“ (gold) = alle 4 besiegt. Stufen-Leiter und Pips zeigen 4 statt 6 Stufen.
+- Nebenbei behoben: Prognose meldete bei Bestand 0 „reicht 1 Tag“, wenn heute als Ruhetag zählt – jetzt immer 0.
+
+## §70 Glocke & Postfach 2.0
+- Glocke: ruhiger Kirsch-Ton statt Gelb-Glow, Zähler-Badge, Ring-Welle nur bei neuer Meldung (aus bei „weniger Bewegung“).
+- Postfach: Kopf mit „N neue Meldungen“, Filter Alle · Club · Challenges · Punkte (nur wenn > 1 Bereich), Gruppen Neu · Heute · Diese Woche · Früher, jede Meldung ist ein Knopf zur passenden Seite (Ich · Challenges · Wand). Gelesene Willkommens-Karte wird kompakt. Leer-Zustand mit Erklärung.
+- Desktop (≥ 900 px): Seitenleiste rechts (440 px) statt Vollbreite. Attribut `data-ibc` (nicht `data-cat`, das gehört dem Sortiment-Filter).
+- „2-€-Gutschein“ mit geschützten Bindestrichen (kein Umbruch).
+- Gesamtplan bis produktionsreif: `MASTERPLAN-PRODUKTION.md`.
+
+## §71 Wand neu: „Spiel um bis zu 25 €“ zuerst (Dez. 2026)
+- Seitentitel jetzt „Spiel um bis zu 25 €.“ Ganz oben die Karte zu den Freitags-Challenges: Gutschein-Siegel „bis 25 €“, die 4 Challenges mit ihrem Höchstgewinn (Fisch 25 €, Box 20 €, Bonbon 15 €, Chip 10 €), Status (Noch x Stempel / Du bist dabei / angemeldet / gesperrt) und ein großer Knopf, der auf der Challenges-Seite direkt zu den Freitags-Challenges springt.
+- Kleingedruckt ehrlich: bis 25 € nur mit Video, ohne Video bis 5 €; nicht für Vapes, Alkohol oder Energy-Drinks; Demo-Werte.
+- Darunter „Was ist die Wand?“ in 3 Schritten (Punkte holen · Liga aufsteigen · Oben stehen); für Neue aufgeklappt, für Mitglieder zugeklappt. Ersetzt den „Was ist das?“-Knopf und das alte Klapp-Element unten.
+- Danach wie bisher: dein Platz, Bestenliste, Turnierweg, Erfolge.
+
+## §72 Startseite & Ich: „Spiel um bis zu 25 €“ überall vorn (Dez. 2026)
+- Startseite: neue erste Karte `hm-play` (gleicher Baustein wie auf der Wand, `wkPlayHTML(true)`), Reihenfolge `play · promo · xmas · cats · rw · rail · wk · …`; die kleine Wand-Karte entfällt.
+- `build.mjs`: `.wk-pl…`-Regeln bleiben im sofort geladenen CSS (sonst wäre die Karte auf der Startseite bis zum Nachladen ungestylt).
+- Texte: Stempelkarte „bis zum 2-€-Gutschein“, Club-Tür „Challenges bis 25 € Gutschein“, Kopf-Unterzeile mit Freitags-Challenges.
+- Ich: Merge-Marker in `app.css` entfernt (Heute-Kacheln wieder 3 Spalten), 3. Kachel führt zu den Freitags-Challenges.
+
+## §73 Einfach-Modus & „Rechnet sich der Club?“ (Dez. 2026)
+- Ziel: verständlicher und profitabler. Neue Einstellung `coins` (Standard **aus**) und `margin` (Rohmarge im Schnitt, Standard 35 %, 5–80).
+- Coins aus = eine Treue-Währung: **Stempel** (6 Stempel = 2-€-Gutschein) plus **Freitags-Challenges bis 25 €**. Punkte bleiben nur für die Wand.
+  - Kein Coin-Gutschrift beim Einkauf (`kkOrder` → 0), keine Coin-Plaketten auf Produkten, kein Coin-Chip im Ich-Kopf.
+  - Ich-Wallet zeigt `kkSimpleHTML()`: Stempel-Ring „Noch N Stempel bis zum 2-€-Gutschein“ + Knopf „Freitags: Spiel um bis zu 25 €“.
+  - Rundgang: Coin-Schritt wird durch „Freitags um bis zu 25 €“ ersetzt; Willkommens-Meldung, Feier-Chip, Adventskalender (gibt Punkte), FAQ (Coins-Kategorie ausgeblendet), Texte über `CLUB_GETS()`.
+- Inhaber · Übersicht: neue Karte **„Rechnet sich der Club?“** (`roiPanel`): Club-Umsatz → Rohertrag (Marge), Kosten zum Einkaufspreis (eingelöste Stempel-Gutscheine, anteiliger Challenge-Topf, ggf. Coins ≈ 6 %), Quote vom Rohertrag mit Ampel (≤ 15 % gut, ≤ 25 % okay), Break-even-Satz („lohnt sich, wenn Mitglieder mindestens X % mehr kaufen“) und Wiederkehr der Club-Kund:innen. Zeigt, was Coins zusätzlich kosten würden. Demodaten sind als solche markiert.
+- Einstellungen: „Rohmarge im Schnitt (%)“ und Schalter „Coins-Programm“ mit Kosten-Hinweis.
+- Fehler behoben, bevor er live ging: `renderKK` überdeckte `me()` mit einer späteren `const me` (TDZ) – Einfach-Wallet jetzt in eigener Funktion; Selbsttest prüft das.
+
+## §74 Punktesystem wieder an (Dez. 2026)
+- Auf Wunsch des Inhabers: Coins (Punktesystem) sind wieder standardmäßig **an**, alles wie vor §73. Einmalige Umstellung `settings.cv = 2` schaltet sie auch auf Geräten wieder ein, die §73 schon gespeichert hatten; wer sie danach bewusst ausschaltet, behält „aus“.
+- Der Einfach-Modus bleibt als Schalter in den Einstellungen; die Karte „Rechnet sich der Club?“ bleibt.
+- Besprochene, aber **nicht** gebaute Ideen (Boarding-Pass, Comeback-Kette, VIP/Diamant-Pässe, Söm-Coins 1 €=1 Coin) sind verworfen bzw. offen.
+
+## §75 2‑€‑Club + Marketing-Paket-Schalter (Dez. 2026)
+- Leitsatz: **„Bei uns gibt’s immer 2 €.“** Neue Regeln (alles unter Händler → Einstellungen → „2‑€‑Club“ änderbar):
+  - **Willkommen:** die ersten 3 Einkäufe bringen je einen 2‑€‑Gutschein fürs nächste Mal (ab 20 € Einkauf: 4 € ab 20 €).
+  - **Danach Stempel:** 1 Stempel pro volle 10 € (ohne Vapes, Alkohol, Energy-Drinks, Pfand), höchstens 5 pro Einkauf, kein Tageslimit. 5 Stempel = 2‑€‑Gutschein ab 10 €; Rest-Stempel wandern auf die neue Karte.
+  - **Comeback** nach 21 Tagen ohne Besuch (7 Tage gültig), **Geburtstag** (optional unter „Ich“ → Einstellungen, nur TT.MM.).
+  - 1 Gutschein pro Einkauf, 14 Tage gültig, Erinnerung 3 Tage vorher (nur im App-Postfach, **keine SMS**). Monatsdeckel 300 € für Aktions-Gutscheine; volle Karten werden immer ausgegeben.
+  - Gewinn je Gutschein = 10 € × 35 % − 2 € = **1,50 €** (Selbsttest prüft ≥ 1,50 €).
+- Kunde: 2‑€‑Münze mit 5 Stempel-Slots (Einflug-Animation, Münze dreht sich bei voller Karte), Willkommens-Tickets 1/3 · 2/3 · 3/3, Gutschein-Tasche mit Restzeit-Ring, Hinweis „noch X € bis zum nächsten Stempel“.
+- Theke: Betrag eingeben → Stempel, Gutschein-Anrechnung mit Mindesteinkauf- und Ablaufprüfung, „Kunde zahlt“, Willkommens-Hinweis.
+- **Marketing-Paket** (Standard: an). Aus = Challenges, Drehtage und Wand verschwinden, Navigation nur Entdecken · Sortiment · Ich. Coins bleiben als Schalter (Standard: aus).
+- Umstellung alter Geräte (`settings.c2 = 1`): Stempel auf höchstens 4 gekappt, offene Gutscheine bleiben gültig.
+- Demo-Hinweis: Daten nur auf diesem Gerät, Postfach nur in der App.
+
+## §76 Freunde werben mit Empfehlungscode (Dez. 2026)
+- Jedes Mitglied hat einen festen Code aus Vorname + den letzten 3 Ziffern der Kartennummer, z. B. `SD-DARIU827` (Umlaute → AE/OE/UE). Groß/klein, Leerzeichen und Bindestrich egal.
+- **Regel:** Eine neue Person nennt beim **ersten Einkauf ab 10 €** (ohne Vapes, Alkohol, Energy-Drinks, Pfand) den Code → **beide** bekommen einen 2‑€‑Gutschein (ab 10 €, 14 Tage). Kein eigener Code, nur einmal pro Neukund:in, höchstens 5 pro Werber:in und Monat, zählt zum Monatsdeckel. Abschaltbar unter Händler → Einstellungen → 2‑€‑Club.
+- Rechnung: Gewinn je eingelöstem Empfehlungs-Gutschein = 10 € × 35 % − 2 € = 1,50 €; der erste Einkauf der neuen Person bringt zusätzlich ≥ 3,50 € Rohertrag.
+- **Kunde (Ich → „Freunde werben“, auch in der Schnellnavigation):** Code mit Kopieren-Knopf, „Code teilen“ (Teilen-Menü oder Zwischenablage, mit Link `?ref=CODE`), QR-Code, 3 Schritte, Monatszähler, Liste der Geworbenen. Neue Mitglieder ohne Einkauf können einen Code vormerken; der Link `?ref=` merkt ihn automatisch.
+- **Theke:** Option „Neues Mitglied – erster Einkauf“ (Vorname), Feld „Empfehlungscode“ (vorgemerkter Code wird vorausgefüllt), Live-Prüfung mit Grund (unbekannt, eigener Code, kein erster Einkauf, unter 10 €, Monatslimit). Die alte Checkbox „eingeladen von“ entfällt; Empfehlungen zählen bei eingeschaltetem Marketing-Paket weiter als verifizierte Einladung (Punkte).
+- Postfach-Meldung für beide (nur App, keine SMS). Demo: alles auf diesem Gerät.

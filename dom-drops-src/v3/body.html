@@ -72,7 +72,7 @@
 
     <section class="page p-kk off idle" id="pg-punkte" data-page="2" aria-label="Wand der Krieger">
       <div class="pg">
-        <div class="pg-head" data-px="head"><span class="eb" style="color:var(--yellow)">Wand der Sömmerdaer Krieger</span><h2 class="pg-h">Sammeln. Aufsteigen. Siegen.</h2></div>
+        <div class="pg-head" data-px="head"><span class="eb" style="color:var(--yellow)">Wand der Sömmerdaer Krieger</span><h2 class="pg-h">Spiel um bis zu 25&nbsp;€.</h2></div>
         <div id="wandBody"></div>
       </div>
     </section>
@@ -87,7 +87,7 @@
 
     <section class="page p-me off idle" id="pg-profil" data-page="4" aria-label="Ich">
       <div class="pg" data-px="lift">
-        <nav class="me-jump" id="meJump" aria-label="Schnell zu" data-noswipe><button type="button" data-me-to="meCardZ" aria-current="true"><i data-i="card"></i>Karte</button><button type="button" data-me-to="meWallet"><i data-i="gift"></i>Wallet</button><button type="button" data-me-to="meProg"><i data-i="medal"></i>Erfolge</button><button type="button" data-me-to="meOrd"><i data-i="receipt"></i>Einkäufe</button><button type="button" data-me-to="meSup"><i data-i="help"></i>Hilfe</button></nav>
+        <nav class="me-jump" id="meJump" aria-label="Schnell zu" data-noswipe><button type="button" data-me-to="meCardZ" aria-current="true"><i data-i="card"></i>Karte</button><button type="button" data-me-to="meWallet"><i data-i="gift"></i>Wallet</button><button type="button" data-me-to="meRef"><i data-i="users"></i>Werben</button><button type="button" data-me-to="meProg"><i data-i="medal"></i>Erfolge</button><button type="button" data-me-to="meOrd"><i data-i="receipt"></i>Einkäufe</button><button type="button" data-me-to="meSup"><i data-i="help"></i>Hilfe</button></nav>
         <div class="me-cardzone" id="meCardZ" aria-labelledby="hCard">
           <div class="me-top"><p class="me-hi2" id="meHi"></p><button class="me-gear" type="button" data-me-set aria-label="Einstellungen"><i data-i="gear"></i></button></div>
           <h2 class="sr" id="hCard">Deine Club-Karte</h2>
@@ -122,7 +122,7 @@
 <dialog class="rwfx" id="dlgReward" aria-labelledby="rwH"><canvas class="rwfx-cv" id="rwCanvas" aria-hidden="true"></canvas><div class="rwfx-in" id="rwIn"></div></dialog>
 <dialog class="sheet rwpick" id="dlgRw" aria-labelledby="rwPickH"><div class="sheet-in">
   <div class="grab" data-grab aria-hidden="true"></div>
-  <div class="sh-head" data-grab><h2 id="rwPickH">Welcher Snack darf’s sein?</h2><button class="x" type="button" data-close aria-label="Schließen" data-i="x"></button></div>
+  <div class="sh-head" data-grab><h2 id="rwPickH">Dein Stempelkarten-Gutschein</h2><button class="x" type="button" data-close aria-label="Schließen" data-i="x"></button></div>
   <div class="sh-body" id="rwPickBody"></div><div class="sh-foot" id="rwPickFoot"></div>
 </div></dialog>
 
@@ -142,7 +142,7 @@
 
 <dialog class="sheet ib" id="dlgInbox" aria-labelledby="ibTitle"><div class="sheet-in">
   <div class="grab" data-grab aria-hidden="true"></div>
-  <div class="sh-head" data-grab><h2 id="ibTitle">Benachrichtigungen</h2><button class="x" type="button" data-close aria-label="Schließen" data-i="x"></button></div>
+  <div class="sh-head ib-hd" data-grab><div class="ib-hl"><h2 id="ibTitle">Benachrichtigungen</h2><p class="ib-sub" id="ibSub" aria-live="polite"></p></div><button class="x" type="button" data-close aria-label="Schließen" data-i="x"></button></div>
   <div class="sh-body" id="ibBody"></div>
 </div></dialog>
 
@@ -251,6 +251,7 @@
         <button type="button" data-bp="products"><i data-i="box"></i>Produkte &amp; Lager<span class="n" id="bzLowN" hidden></span></button>
         <button type="button" data-bp="customers"><i data-i="users"></i>Kundenclub</button>
         <button type="button" data-bp="report"><i data-i="list"></i>Tagesabschluss</button>
+        <button type="button" data-bp="msgs"><i data-i="mail"></i>Nachrichten</button>
         <button type="button" data-bp="settings"><i data-i="gear"></i>Einstellungen</button>
       </nav>
       <div class="bz-sfoot">

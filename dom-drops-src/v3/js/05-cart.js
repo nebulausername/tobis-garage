@@ -207,7 +207,8 @@ async function doReg(e) {
     if (!isSbSession()) return fail(err, b, 'Konto angelegt, aber das Profil lädt gerade nicht. Melde dich gleich an.', null);
     devRemember(mail, name, exReg && pw === exReg.pw ? pw : '', tel); exReg = null;
     inboxAdd('Deine Club-Nummer: ' + me().no + ' – zeig sie an der Theke.', 'card', { kick: 'Konto erstellt' });
-    inboxAdd('+50 Willkommens-Coins sind auf deinem Konto. Tausch sie unter „Ich“ gegen Prämien.', 'gift', { kick: 'Willkommensbonus' });
+    if (COINS()) inboxAdd('+50 Willkommens-Coins sind auf deinem Konto. Tausch sie unter „Ich“ gegen Prämien.', 'gift', { kick: 'Willkommensbonus' });
+    else inboxAdd('Freitags 17–19 Uhr: Spiel im Laden um Gutscheine bis 25 €. Ab 1 Stempel bist du dabei.', 'trophy', { kick: 'Willkommen' });
     renderAll(); renderHdrAv(); renderBell(); gateClose(); celebrate('reg', b, null, first(name)); return;
   }
   if (S.users.some((u) => u.email === mail)) return fail(err, b, 'Für diese E-Mail gibt es schon ein Konto. Melde dich einfach an.', $('#rgMail'));
@@ -312,7 +313,7 @@ function celebrate(kind, fromEl, next, nm) {
   const name = nm || meName(), m = me();
   const T = {
     login: ['Erfolgreich angemeldet', 'Willkommen zurück' + (name ? ', ' + name : '') + '!', 'Deine Stempelkarte steht bei ' + m.stamps + ' von ' + S.settings.stampsReq + '.', 'Zu meinem Bereich'],
-    reg: ['Club-Karte erstellt', 'Willkommen, Krieger' + (name ? ' ' + name : '') + '!', 'Deine Karte liegt unter „Ich“. Zeig sie an der Theke – ab dem 1. Stempel gehen die Challenges auf.', 'Zu meiner Karte']
+    reg: ['Club-Karte erstellt', 'Willkommen, Krieger' + (name ? ' ' + name : '') + '!', 'Deine Karte liegt unter „Ich“. Zeig sie an der Theke – deine ersten ' + S.settings.welc + ' Einkäufe bringen je ' + eTag(S.settings.rewardMax) + ' fürs nächste Mal.', 'Zu meiner Karte']
   }[kind];
   $('#celeKick').textContent = T[0]; $('#celeH').textContent = T[1]; $('#celeP').textContent = T[2]; $('#celeGo span').textContent = T[3]; celeExtras(kind);
   c.hidden = false; void c.offsetWidth; c.classList.add('on');
