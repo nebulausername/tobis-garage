@@ -292,9 +292,9 @@ function dtPickHTML(sel, again) {
     <ol class="wk-dtstep" aria-label="Schritt 1 von 3"><li class="on">Challenges</li><li>Freitag</li><li>Video &amp; Stufe</li></ol>
     <p>Tipp 3 Challenges <b>in deiner Reihenfolge</b> an – ① ist dein Favorit. Wir teilen dir eine davon zu, je nach Treue und Andrang.</p>
     <ul class="wk-dtpl wk-dtpc4">${WK_DT.map((F) => { const k = sel.indexOf(F.id);
-      return `<li><button type="button" data-dtp="${F.id}" aria-pressed="${k > -1}" class="${k > -1 ? 'on' : ''}" style="--c:${F.c}"><span class="wk-dtpn" aria-hidden="true">${k > -1 ? DT_NUM[k] : ''}</span><span class="wk-dtpe" aria-hidden="true">${F.e}</span><b>${esc(F.n)}</b><small>${esc(F.k)}${F.age ? ' · ab ' + F.age : ''}</small><em>bis ${dtE(F.wv[2])}</em></button></li>`; }).join('')}</ul>
+      return `<li><button type="button" data-dtp="${F.id}" aria-pressed="${k > -1}" class="${k > -1 ? 'on' : ''}" style="--c:${F.c}"><span class="wk-dtpn" aria-hidden="true">${k > -1 ? DT_NUM[k] : ''}</span><span class="wk-dtpe" aria-hidden="true">${VI(F.id)}</span><b>${esc(F.n)}</b><small>${esc(F.k)}${F.age ? ' · ab ' + F.age : ''}</small><em>bis ${dtE(F.wv[2])}</em></button></li>`; }).join('')}</ul>
     <p class="wk-dtpc" aria-live="polite">${sel.length}/3 gewählt</p>
-    <details class="wk-dtdet"><summary>Gewinnstufen &amp; Allergie-Hinweise</summary>${WK_DT.map((F) => `<h4>${F.e} ${esc(F.n)}</h4>${dtLvTable(F)}${F.food ? `<p class="wk-allerg">${ICON.alert}${esc(F.food)}</p>` : ''}`).join('')}</details></div>`;
+    <details class="wk-dtdet"><summary>Gewinnstufen &amp; Allergie-Hinweise</summary>${WK_DT.map((F) => `<h4>${VI(F.id)} ${esc(F.n)}</h4>${dtLvTable(F)}${F.food ? `<p class="wk-allerg">${ICON.alert}${esc(F.food)}</p>` : ''}`).join('')}</details></div>`;
 }
 function dtPickClick(e) {
   const b = e.target.closest('[data-dtp]'), w = b && b.closest('.wk-dtpick'); if (!w) return false;

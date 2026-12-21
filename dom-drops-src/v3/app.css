@@ -5294,3 +5294,28 @@ html.rm .shop-top.stuck .tools, html.rm .shop-top.stuck .tools::before, html.rm 
 .hm-vt { background: radial-gradient(90% 70% at 100% 0%, rgba(255, 200, 90, .34), transparent 65%), linear-gradient(155deg, rgb(196, 24, 50), rgb(74, 9, 25) 70%, rgb(34, 8, 16)); box-shadow: var(--sh-1), 0 18px 36px -18px rgba(74, 9, 25, .9); }
 .ps-mini, .ps-join { background: radial-gradient(80% 90% at 100% 0%, rgba(255, 200, 90, .28), transparent 65%), linear-gradient(150deg, rgb(196, 24, 50), rgb(74, 9, 25)); }
 @media (max-width: 359px) { .p-kk .pt-hero .pt-goal { display: block; } }
+
+/* Eigene Vorteile-Icons (Sprite #vi-*) */
+svg.vi.vi { position: static; display: inline-block; width: 1.35em; height: 1.35em; flex: none; vertical-align: -.32em; transform: none; overflow: visible; }
+.ps-fe svg.vi.vi { width: 58px; height: 58px; filter: drop-shadow(0 7px 7px rgba(30, 6, 14, .38)); }
+.pt-ring i svg.vi.vi { width: 38px; height: 38px; vertical-align: top; }
+.pt-nc span svg.vi.vi { width: 24px; height: 24px; }
+.ps-c > span:first-child svg.vi.vi { width: 34px; height: 34px; vertical-align: middle; }
+.hv-t i svg.vi.vi { width: 34px; height: 34px; vertical-align: top; }
+.pt-cfv b svg.vi.vi { width: 38px; height: 38px; vertical-align: -.3em; }
+.st-chip svg.vi.vi { width: 20px; height: 20px; }
+.p-kk .ps-f:not(.ok) .ps-fe svg.vi { opacity: .92; }
+.p-kk .ps-f.ok .ps-fe svg.vi { animation: viWob 3.6s var(--ease) infinite; animation-delay: calc(var(--k, 0) * 450ms + 900ms); }
+@keyframes viWob { 0%, 62%, 100% { transform: none; } 70% { transform: rotate(-11deg) scale(1.08); } 78% { transform: rotate(9deg) scale(1.08); } 87% { transform: rotate(-4deg); } }
+@media (max-width: 359px) { .ps-fe svg.vi.vi { width: 50px; height: 50px; } .hv-t i svg.vi.vi { width: 30px; height: 30px; } }
+@media (prefers-reduced-motion: reduce) { .p-kk .ps-f.ok .ps-fe svg.vi { animation: none; } }
+.rm .p-kk .ps-f.ok .ps-fe svg.vi { animation: none; }
+/* Challenge-Icons */
+.wk-ple svg.vi.vi { width: 28px; height: 28px; vertical-align: top; }
+.wk-e svg.vi.vi { width: 76%; height: 76%; }
+.hm-wk-e svg.vi.vi { width: 56px; height: 56px; }
+.wk-tr-ic i svg.vi.vi { width: 22px; height: 22px; }
+#chBody .demo-tag { color: rgba(255, 248, 236, .72); }
+.pt-cfv { flex-wrap: wrap; }
+.pt-cfv > span { white-space: nowrap; }
+.pt-cfv b:has(svg) { display: inline-flex; align-items: center; gap: 8px; font-size: 1.5rem; white-space: nowrap; }

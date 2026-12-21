@@ -29,9 +29,11 @@ function ptsNext(bal = ptsBal()) {
   return k < 0 ? null : { k, need: PTS_TAUSCH[k][0] - bal, f: clamp(bal / PTS_TAUSCH[k][0], 0, 1) };
 }
 /* Alle Angebote (Gratis-Sachen + Rabatt-Stufen) für „Jetzt holen“ und das nächste Ziel */
+/* Eigene Icons statt Emojis: Sprite in body.html (snack, drink, combo, myst, rab, all) */
+const VI = (k) => `<svg class="vi vi-${k}" viewBox="0 0 64 64" aria-hidden="true"><use href="#vi-${k}"/></svg>`;
 function ptsOffers() {
-  const r = PTS_TAUSCH.map((t, k) => ({ p: t[0], n: eTag(ptsVal(k)) + ' Rabatt', e: '🏷️', a: `data-pts-swap="${k}"` }));
-  const f = (typeof PTS_FREE !== 'undefined' ? PTS_FREE : []).map((x) => ({ p: x.p, n: x.n, e: x.e, a: `data-ps-free="${x.id}"` }));
+  const r = PTS_TAUSCH.map((t, k) => ({ p: t[0], n: eTag(ptsVal(k)) + ' Rabatt', e: VI('rab'), a: `data-pts-swap="${k}"` }));
+  const f = (typeof PTS_FREE !== 'undefined' ? PTS_FREE : []).map((x) => ({ p: x.p, n: x.n, e: VI(x.id), a: `data-ps-free="${x.id}"` }));
   return f.concat(r).sort((a, b) => a.p - b.p);
 }
 /* Kopf: Stand, Ring zum nächsten Ziel, „Jetzt holen“-Leiste */
@@ -40,7 +42,7 @@ function ptsBoxHTML(chips = '') {
   const bal = ptsBal(), of = ptsOffers(), can = of.filter((o) => bal >= o.p).sort((a, b) => b.p - a.p), nx = of.find((o) => bal < o.p), f = nx ? clamp(bal / nx.p, 0, 1) : 1;
   return `<section class="pt-box pt-hero" aria-labelledby="ptH">
     <div class="pt-hd"><div class="pt-bt"><small id="ptH">${IC_RUHM}Deine Punkte</small><b class="pt-bal" data-to="${bal}">${num(bal)}</b><span>${can.length ? `<b class="pt-can">${can.length} ${can.length === 1 ? 'Vorteil' : 'Vorteile'}</b> jetzt drin` : 'Sammel weiter – bald ist was drin'}</span>${nx ? `<small class="pt-goal">Nächstes Ziel: <b>${nx.e} ${esc(nx.n)}</b></small>` : ''}</div>
-      <span class="pt-ring" style="--f:${f.toFixed(3)}" role="img" aria-label="${nx ? 'Noch ' + num(nx.p - bal) + ' Punkte bis ' + esc(nx.n) : 'Alles drin'}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="pt-rb" cx="50" cy="50" r="44"/><circle class="pt-rf" cx="50" cy="50" r="44" pathLength="100" stroke-dasharray="${(f * 100).toFixed(1)} 100"/></svg><span><i>${nx ? nx.e : '🎉'}</i><small>${nx ? 'noch ' + num(nx.p - bal) : 'alles drin'}</small></span></span></div>
+      <span class="pt-ring" style="--f:${f.toFixed(3)}" role="img" aria-label="${nx ? 'Noch ' + num(nx.p - bal) + ' Punkte bis ' + esc(nx.n) : 'Alles drin'}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="pt-rb" cx="50" cy="50" r="44"/><circle class="pt-rf" cx="50" cy="50" r="44" pathLength="100" stroke-dasharray="${(f * 100).toFixed(1)} 100"/></svg><span><i>${nx ? nx.e : VI('all')}</i><small>${nx ? 'noch ' + num(nx.p - bal) : 'alles drin'}</small></span></span></div>
     ${can.length ? `<div class="pt-now"><small>Jetzt holen</small><div class="pt-nowr">${can.map((o) => `<button type="button" class="pt-nc" ${o.a}><span aria-hidden="true">${o.e}</span>${esc(o.n)}</button>`).join('')}</div></div>` : ''}
     ${chips}
   </section>`;

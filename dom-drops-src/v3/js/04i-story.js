@@ -15,7 +15,7 @@ function storyChapters() {
   ];
   const rf = st.ref !== false;
   if (rf) L.push({ k: 'ref', c: 'green', n: 'Freunde werben', h: '2 € für dich.<br><em>2 € für ihn.</em>', p: 'Teil deinen Code. Kauft dein Freund zum ersten Mal ab ' + eur(st.vMin) + ', bekommt ihr beide ' + eTag(PROMO_VAL) + '.', b: 'Code teilen', attr: 'data-rf-share', fx: '<span class="st-chip">💬 WhatsApp</span><span class="st-chip">✉️ SMS</span><span class="st-chip">🔗 Link</span>' });
-  L.push({ k: 'vt', c: 'wine', n: 'Vorteile', h: 'Punkte rein.<br><em>Gratis raus.</em>', p: 'Jeder Einkauf bringt Punkte. Hol dir dafür Gratis-Snacks, Drinks und Rabatte – gleicher Kurs für alle.', b: 'Zu den Vorteilen', go: 'vorteile', fx: '<span class="st-chip">🍬 Gratis-Snack</span><span class="st-chip">🥤 Gratis-Drink</span><span class="st-chip">🏷️ Rabatt</span>' });
+  L.push({ k: 'vt', c: 'wine', n: 'Vorteile', h: 'Punkte rein.<br><em>Gratis raus.</em>', p: 'Jeder Einkauf bringt Punkte. Hol dir dafür Gratis-Snacks, Drinks und Rabatte – gleicher Kurs für alle.', b: 'Zu den Vorteilen', go: 'vorteile', fx: '<span class="st-chip">' + VI('snack') + 'Gratis-Snack</span><span class="st-chip">' + VI('drink') + 'Gratis-Drink</span><span class="st-chip">' + VI('rab') + 'Rabatt</span>' });
   if (!mk) L.push({ k: 'extra', c: 'green', n: 'Extra-2-€', h: 'Noch mehr<br><em>2 €.</em>', p: 'Zur Begrüßung, zum Geburtstag und wenn du länger nicht da warst. Automatisch auf deiner Karte.', b: 'So geht’s', go: 'so-gehts', fx: '' });
   return L;
 }
