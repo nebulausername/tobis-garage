@@ -1719,3 +1719,9 @@ Ohne Video je 2 / 3 / 5 €. **Teilnahme gratis** im Probemonat. Begründung: Bo
 - Befehlszeile: „Melon Soda weg“, „… ist wieder da“, „Sortiment“.
 - Plan für die nächsten Schritte: `MASTERPLAN-ADMIN-2.md`.
 
+
+## §80 Warteliste als eigene Seite im Händlerbereich (Dez. 2026)
+- Neuer Menüpunkt **Warteliste** (Seitenleiste, Zahl = neue Einträge seit dem letzten Blick). Die Theke zeigt nur noch eine kurze Karte, die zur Seite führt; „Jetzt erledigen“ meldet neue Anmeldungen.
+- Seite: Kennzahlen (auf der Liste, neu in 7 Tagen, beliebteste Challenge), Anmeldungen der letzten 14 Tage als Balken, Lieblings-Challenges als Filter, Suche nach Name/Karte, Liste mit Initialen, Karte, „vor X Tagen“, Neu-Markierung und Favoriten, „Namen kopieren“, CSV-Export.
+- „Challenges starten“ mit Rückfrage (schaltet `chWait` aus) und „Zurück zur Warteliste“. Im Live-Modus ehrlicher Hinweis: gilt in dieser Version nur auf diesem Gerät.
+- Echt: Daten aus `sd_wait_admin` (nur Inhaber-Konto). Solange die Migration `supabase/sd_wait.sql` nicht eingespielt ist, sagt die Seite das. Demo: 15 Beispiel-Einträge + eigener Eintrag, klar als Beispieldaten markiert (auch in der CSV).

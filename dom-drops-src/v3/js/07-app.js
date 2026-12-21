@@ -580,8 +580,12 @@ function selfTest() {
       S.wk.wl = { t: Date.now(), fav: ['box', 'nope'] }; renderChallenges();
       ok('Warteliste: eingetragen, keine Platznummer, Favorit markiert, unbekannte Favoriten fallen weg', /Warteliste/.test($('#chBody .chx-in').textContent) && !/Platz/.test($('#chBody').textContent) && wlFavs().join() === 'box' && !!$('#chBody .chx-t[data-dti="box"] .fav'));
       S.settings.ref = false; renderChallenges(); ok('Warteliste: ohne Freunde-werben kein „Freunde holen“', !$('#chBody .chx-wla [data-rf-share]'));
-      { const d = wlDemoData(), th = document.createElement('div'); th.innerHTML = wlThekeInner();
-        ok('Warteliste Theke (Demo): Beispieldaten markiert, eigener Eintrag oben, Favoriten gezählt', /Beispieldaten/.test(th.textContent) && d.rows[0].fav.join() === 'box' && !d.rows[0].ex && d.total === d.rows.length && th.querySelectorAll('.tk-wlb li').length === WK_DT.length && (d.favs.box | 0) >= 1);
+      { const d = wlDemoData(), th = document.createElement('div'); th.innerHTML = wlPageHTML({ wq: '', wf: '' });
+        ok('Warteliste-Seite (Demo): Beispieldaten markiert, eigener Eintrag dabei, Favoriten gezählt, 14-Tage-Kurve', /Beispieldaten/.test(th.textContent) && d.rows[0].fav.join() === 'box' && d.rows[0].me && d.total === d.rows.length && th.querySelectorAll('.wlp-fb').length === WK_DT.length && th.querySelectorAll('.wlp-ch i').length === 14 && th.querySelectorAll('.wlp-l li').length === Math.min(40, d.total) && (d.favs.box | 0) >= 1);
+        const tf = document.createElement('div'); tf.innerHTML = wlPageHTML({ wq: '', wf: 'box' });
+        ok('Warteliste-Seite: Filter nach Lieblings-Challenge zeigt nur passende Einträge', tf.querySelectorAll('.wlp-l li').length === d.rows.filter((r) => r.fav.includes('box')).length && /Filter aufheben/.test(tf.textContent));
+        const tq = document.createElement('div'); tq.innerHTML = wlPageHTML({ wq: 'zzzqqq', wf: '' });
+        ok('Warteliste-Seite: Suche ohne Treffer sagt es freundlich', !tq.querySelector('.wlp-l') && /Niemand passt/.test(tq.textContent));
         ok('Warteliste: Hinweis sagt ehrlich, wo der Eintrag liegt', /Demo: Gespeichert auf diesem Gerät/.test(wlWhere()) && !wlLive()); }
       S.wk.wl = wl0; S.settings.ref = rf0; }
     S.settings.chWait = cw0; renderChallenges();
