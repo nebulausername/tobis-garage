@@ -263,7 +263,7 @@ function homeOrder(x) {
   const hot = x.rw === 'ready' || x.rw === 'near';
   /* §75: die 2-€-Karte steht immer oben; Challenges/Wand nur mit Marketing-Paket */
   const mk = MKT();
-  return ['rw', mk && 'play', x.promo && 'promo', x.xmas && 'xmas', 'cats', 'rail', mk && 'wk', x.pwa && 'pwa', 'mix', (mk || COINS()) && 'kk', 'how', 'loc'].filter(Boolean);
+  return ['rw', mk && 'play', x.promo && 'promo', x.xmas && 'xmas', 'cats', 'rail', mk && 'wk', x.pwa && 'pwa', 'mix', S.settings.ref && 'ref', (mk || COINS()) && 'kk', 'how', 'loc'].filter(Boolean);
 }
 const HM_CATS = ['drinks', 'candy', 'snacks', 'japan', 'usa', 'sour', 'spicy', 'new'];
 function renderHomeMore() {
@@ -289,6 +289,7 @@ function renderHomeMore() {
       <button type="button" class="hm-card hm-top" data-go="wand"><span class="eb">${ICON.trophy}Wand · Saison ${wkSeason() + 1}</span><ol>${wb.slice(0, 3).map((r) => `<li${r.me ? ' class="me"' : ''}><span>${r.rank}</span>${esc(r.n)}<em>${r.p}</em></li>`).join('')}</ol><small>${wm ? 'Du: Platz ' + wm.rank : 'Mit Spitznamen mitmachen'} · Punkte</small><span class="hm-go">Zur Wand ${ICON.arrow}</span></button></div>`),
     how: () => storyHTML(),
     loc: () => routeCard(),
+    ref: () => refHomeHTML(),
   };
   const order = homeOrder({ rw: v || !stL ? 'ready' : stL === 1 ? 'near' : 'prog', promo: promos.length > 0, xmas: !!xm, pwa: !!pw });
   el.dataset.order = order.join(' ');

@@ -1689,3 +1689,10 @@ Ohne Video je 2 / 3 / 5 €. **Teilnahme gratis** im Probemonat. Begründung: Bo
 - **Kunde (Ich → „Freunde werben“, auch in der Schnellnavigation):** Code mit Kopieren-Knopf, „Code teilen“ (Teilen-Menü oder Zwischenablage, mit Link `?ref=CODE`), QR-Code, 3 Schritte, Monatszähler, Liste der Geworbenen. Neue Mitglieder ohne Einkauf können einen Code vormerken; der Link `?ref=` merkt ihn automatisch.
 - **Theke:** Option „Neues Mitglied – erster Einkauf“ (Vorname), Feld „Empfehlungscode“ (vorgemerkter Code wird vorausgefüllt), Live-Prüfung mit Grund (unbekannt, eigener Code, kein erster Einkauf, unter 10 €, Monatslimit). Die alte Checkbox „eingeladen von“ entfällt; Empfehlungen zählen bei eingeschaltetem Marketing-Paket weiter als verifizierte Einladung (Punkte).
 - Postfach-Meldung für beide (nur App, keine SMS). Demo: alles auf diesem Gerät.
+
+## §76b Freunde werben – Ausbau (Dez. 2026)
+- **Teilen-Menü:** fertige Nachricht als Vorschau-Blase, Knöpfe WhatsApp (wa.me-Link), SMS (sms:-Link), Kopieren, „Mehr …“ (Systemmenü) bzw. QR-Code. Hinweis: Die Nachricht verschickt der Kunde selbst, die App sendet nichts.
+- **Startseite:** Karte „2 € für dich, 2 € für deinen Freund“ mit Code, ein Tipp öffnet das Teilen-Menü (nach Mix Studio).
+- **Ziele ohne Geld:** 1 „Erster Freund“, 3 „Crew“, 5 „Club-Botschafter:in“, 10 „Legende“ mit Fortschrittsbalken – kostet den Laden nichts.
+- **Feier-Moment beim Werber:** Sobald jemand mit dem Code eingekauft hat (direkt nach der Buchung bzw. beim nächsten Öffnen von „Ich“): Münz-Explosion „+2 €“, Name, neuer Titel, Knopf „Noch jemanden einladen“. Einmal pro Empfehlung, mit „Weniger Bewegung“ ohne Animation.
+- **Willkommen für Freunde:** Wer den Link `?ref=CODE` öffnet, sieht „Mia schenkt dir 2 €“ mit Code und 3 Schritten; der Code ist schon gemerkt.

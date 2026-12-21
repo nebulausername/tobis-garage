@@ -178,6 +178,8 @@ function wireClicks() {
     if ((b = c('[data-rf-copy]'))) { refCopy(b); return; }
     if (c('[data-rf-share]')) { refShare(); return; }
     if (c('[data-rf-qr]')) { refQr(); return; }
+    if ((b = c('[data-rf-copytxt]'))) { refCopyText(b); return; }
+    if (c('[data-rf-native]')) { refShareNative(); return; }
     if ((b = c('[data-vit]'))) { wkBadgeInfo(b.dataset.vit); return; }
     if ((b = c('[data-vit-all]'))) { S.ui.vitAll = !S.ui.vitAll; const g = $('#vitG'); if (g) g.classList.toggle('all', S.ui.vitAll); b.setAttribute('aria-expanded', String(S.ui.vitAll)); $('span', b).textContent = S.ui.vitAll ? 'Weniger zeigen' : 'Alle ' + Object.keys(WK_BADGES).length + ' Abzeichen ansehen'; if (S.ui.vitAll) { const n = $('#vitG .vit-b:nth-child(7)'); if (n) n.focus({ preventScroll: true }); } return; }
     if ((b = c('[data-hcat]'))) { F.q = ''; F.cat = b.dataset.hcat; renderCats(); gridSig = ''; renderGrid(true); Pager.go(1); return; }
@@ -471,6 +473,8 @@ function selfTest() {
       ok('Empfehlung: erster Einkauf ab 10 € → beide 2 € ab 10 €', rr.ref && rr.ref.ok && vr('c-r3').length === 1 && vr('c-r1').length === 1 && vVal(vr('c-r1')[0]) === st.rewardMax && vMinOf(vr('c-r3')[0]) === st.vMin && custRef('c-r3').refBy === 'c-r1');
       ok('Empfehlung: zählt nur einmal pro Neukund:in', refCheck(code, 'c-r3', 2000).why === 'old');
       st.refMax = 1; ok('Empfehlung: höchstens refMax pro Monat', refCheck(code, 'c-x9', 2000).why === 'max'); st.refMax = m0;
+      ok('Empfehlung: Ziele 1/3/5/10 ohne Geld', refGoal(0).next[0] === 1 && refGoal(2).title[1] === 'Erster Freund' && refGoal(2).next[0] === 3 && refGoal(10).next === null);
+      ok('Empfehlung: Teilen-Text nennt Code, Mindesteinkauf und „beide 2 €“', (() => { const t = refText('SD-X123'); return t.includes('SD-X123') && t.includes(eur(st.vMin)) && /beide 2 €/.test(t); })());
       st.ref = false; ok('Empfehlung: abschaltbar', refCheck(code, 'c-x9', 2000).why === 'off'); st.ref = true;
       ok('Empfehlung: Gewinn je Gutschein ≥ 1,50 € (gilt ab ' + eur(st.vMin) + ')', vMinOf(vr('c-r1')[0]) * st.margin / 100 - vVal(vr('c-r1')[0]) >= 150);
       S.cust = S.cust.filter((c) => !/^c-r[123]$/.test(c.id)); S.orders = S.orders.filter((o) => o0.has(o)); S.vouchers = S.vouchers.filter((v) => v0.has(v)); st.cap = cap0; invalidateCust(); }
@@ -704,12 +708,12 @@ function selfTest() {
     { const m0 = S.settings.mkt; S.settings.mkt = true; const a = storyChapters(); S.settings.mkt = false; const b = storyChapters(); S.settings.mkt = m0;
       ok('Story „So läuft’s“: 6 Kapitel mit Marketing-Paket, 4 ohne (keine Challenges/Wand), nie Vapes', a.length === 6 && b.length === 4 && !b.some((x) => x.k === 'ch' || x.k === 'wand') && !/vape|e-zig/i.test(JSON.stringify(a.concat(b))));
       ok('Story: Club-Kapitel nennt die eingestellten Werte', new RegExp(S.settings.stampsReq + ' Stempel').test(a[2].p) && a[2].h.includes(eNum(S.settings.stampMin))); }
-    { const R = (x) => homeOrder(x).join(' '), T = ' mix kk how loc';
+    { const R = (x) => homeOrder(x).join(' '), T = ' mix ref kk how loc';
       ok('Karten: 2-€-Karte immer oben, dann Spiel um 25 €', R({ rw: 'prog' }) === 'rw play cats rail wk' + T && R({ rw: 'ready' }) === 'rw play cats rail wk' + T);
       ok('Karten: Aktionen und Saison vor Kategorien', R({ rw: 'prog', promo: true, xmas: true }) === 'rw play promo xmas cats rail wk' + T);
       ok('Karten: alles aktiv → volle Reihenfolge', R({ rw: 'near', promo: true, xmas: true, pwa: true }) === 'rw play promo xmas cats rail wk pwa' + T);
       { const m0 = S.settings.mkt, c0 = S.settings.coins; S.settings.mkt = false; S.settings.coins = false;
-        ok('Marketing-Paket aus: keine Challenge-/Wand-Karten auf der Startseite', R({ rw: 'prog', promo: true }) === 'rw promo cats rail mix how loc');
+        ok('Marketing-Paket aus: keine Challenge-/Wand-Karten auf der Startseite', R({ rw: 'prog', promo: true }) === 'rw promo cats rail mix ref how loc');
         ok('Marketing-Paket aus: Jetzt-Karte ohne Challenges', !/Challenge|Wand/.test(JSON.stringify(meNow())), meNow().t);
         S.settings.mkt = m0; S.settings.coins = c0; }
       { const h = zcHTML(), hh = zcHomeHTML(); ok('2-€-Münze: Stempelplätze = Stempel pro Karte, Text „bis 2 €“', (h.match(/class="zc-s[ "]/g) || []).length === S.settings.stampsReq && /bis 2/.test(h) && /data-zc-coin/.test(hh), h.length); }
@@ -759,7 +763,7 @@ function init() {
   /* Statuszeile (Öffnungszeit) regelmäßig nachführen */
   setInterval(renderHeroLive, 30000);
   /* §75 2-€-Club: Comeback, Geburtstag, Ablauf-Erinnerung – beim Start (nach dem ersten Bild) und stündlich, nur App-Postfach */
-  const tick = () => { if (clubTick().length) emit('club'); };
+  const tick = () => { if (clubTick().length) emit('club'); refCelebrate(); };
   setTimeout(tick, 2500); setInterval(tick, 3600000);
   refFromUrl();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) renderHeroLive(); });
