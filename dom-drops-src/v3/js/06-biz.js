@@ -290,11 +290,12 @@ const Biz = (() => {
       <div class="bgrid two tk-g">
         <section class="bcard tk-buy"><h3>Einkauf buchen <small>1 Stempel pro ${eur(min)} · ${S.settings.stampsReq} = ${rwG()}</small></h3>
           <form id="bzBuy" class="tk-f" autocomplete="off" novalidate>
-            <label>Club-Mitglied<select class="b-inp" name="cust">${custOpts(sel)}</select></label>
+            <label>Club-Mitglied<select class="b-inp" name="cust">${custOpts(sel)}<option value="__new">＋ Neues Mitglied – erster Einkauf</option></select></label>
+            <label class="tk-nn" hidden>Vorname neues Mitglied<input class="b-inp" name="nn" autocomplete="off" maxlength="24" placeholder="z. B. Lina"></label>
             <div class="tk-2"><label>Betrag gesamt<input class="b-inp" name="amt" inputmode="decimal" placeholder="12,50" aria-describedby="bzBuyPv"></label>
             <label>davon Vape/Pfand<input class="b-inp" name="ex" inputmode="decimal" placeholder="0,00"></label></div>
             <label>Gutschein anrechnen <small class="tk-vh">1 pro Einkauf</small><select class="b-inp" name="vou" data-vcid="${esc(sel)}">${vOpts(sel, V.tkv)}</select></label>
-            <label class="tk-inv"${sel === S.me ? ' hidden' : ''}><input type="checkbox" name="inv"><span>Erster Einkauf, eingeladen von <b>${esc(meName())}</b> (Demo-Profil) · zählt als verifizierte Einladung</span></label>
+            ${S.settings.ref ? `<label class="tk-ref">Empfehlungscode <small class="tk-vh">nur beim 1. Einkauf · beide ${eTag(S.settings.rewardMax)}</small><input class="b-inp" name="ref" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="z. B. SD-MIA827" value="${esc((custRef(sel) || {}).refIn || '')}"></label>` : ''}
             <p class="tk-pv" id="bzBuyPv" aria-live="polite">Betrag eingeben, z. B. 12,50</p>
             <button class="bbtn pri tk-go" type="submit">${ICON.check}Einkauf buchen</button>
             <small class="tk-note">Vapes, Alkohol, Energy-Drinks und Pfand zählen nie für Stempel oder den Mindesteinkauf eines Gutscheins.</small>
@@ -321,13 +322,14 @@ const Biz = (() => {
   function buyCalc(f) {
     const fd = new FormData(f), amt = parseEur(fd.get('amt') || ''), ex0 = String(fd.get('ex') || '').trim(), ex = ex0 ? parseEur(ex0) : 0, cid = String(fd.get('cust') || '');
     const vid = String(fd.get('vou') || ''), v = vid ? S.vouchers.find((y) => y.id === vid && y.cust === cid && vOk(y)) : null;
-    return { cid, amt, ex, v, inv: !!fd.get('inv'), ok: Number.isFinite(amt) && amt > 0 && Number.isFinite(ex) && ex >= 0 && ex <= amt && !!cust(cid) };
+    const isNew = cid === '__new', nn = String(fd.get('nn') || '').trim().slice(0, 24), ref = String(fd.get('ref') || '').trim();
+    return { cid, amt, ex, v, isNew, nn, ref, ok: Number.isFinite(amt) && amt > 0 && Number.isFinite(ex) && ex >= 0 && ex <= amt && (isNew ? nn.length >= 2 : !!cust(cid)) };
   }
   function buyPv(f) {
     const vs = f.elements.vou; if (vs && vs.dataset.vcid !== (buyCalc(f).cid)) { const c0 = buyCalc(f).cid; vs.dataset.vcid = c0; vs.innerHTML = vOpts(c0, ''); }
     const x = buyCalc(f), out = $('#bzBuyPv'); if (!out) return;
-    const iv = f.querySelector('.tk-inv'); if (iv) iv.hidden = !x.cid || x.cid === S.me;
-    if (!x.ok) { out.innerHTML = Number.isFinite(x.amt) && x.amt > 0 ? '<span class="w">Vape/Pfand muss zwischen 0 und dem Betrag liegen.</span>' : 'Betrag eingeben, z. B. 12,50' + (x.v ? ' · Gutschein ' + eur(vVal(x.v)) + ' gilt ab ' + eur(vMinOf(x.v)) : ''); return; }
+    if (f.dataset.cid !== x.cid) { f.dataset.cid = x.cid; const nn = f.querySelector('.tk-nn'); if (nn) nn.hidden = !x.isNew; const ri = f.elements.ref; if (ri) ri.value = (custRef(x.cid) || {}).refIn || ''; if (x.isNew && f.elements.nn) f.elements.nn.focus(); }
+    if (!x.ok) { out.innerHTML = x.isNew && x.nn.length < 2 ? 'Vornamen des neuen Mitglieds eingeben.' : Number.isFinite(x.amt) && x.amt > 0 ? '<span class="w">Vape/Pfand muss zwischen 0 und dem Betrag liegen.</span>' : 'Betrag eingeben, z. B. 12,50' + (x.v ? ' · Gutschein ' + eur(vVal(x.v)) + ' gilt ab ' + eur(vMinOf(x.v)) : ''); return; }
     /* §75: Vorschau wie an der Kasse – Gutschein, Kundin zahlt, Stempel, Karte voll, Willkommen */
     const st = S.settings, el = x.amt - x.ex, c = custRef(x.cid), short = x.v && el < vMinOf(x.v);
     const vou = x.v && !short ? Math.min(vVal(x.v), el) : 0, paid = el - vou, n = stampsFor(paid), have = c ? c.stamps : 0, full = have + n >= st.stampsReq;
@@ -339,6 +341,8 @@ const Biz = (() => {
     L.push(`Kunde zahlt <b class="tk-pay">${eur(x.amt - vou)}</b>`);
     L.push(n ? `<b>+${n} Stempel</b>` + (full ? ` · <b>Karte voll → ${rwG()}</b>` : ` · ${have + n}/${st.stampsReq}`) : `kein Stempel (erst ab ${eur(st.stampMin)})`);
     if (n < st.stampsReq && paid > 0) L.push(`noch ${eur(toNext)} bis zum ${n + 1}. Stempel`);
+    if (x.ref) { const ck = refCheck(x.ref, x.cid, el); L.push(ck.ok ? `🤝 Empfohlen von <b>${esc(first(ck.r.name))}</b>: beide bekommen <b>${eTag(st.rewardMax)}</b>` : `<span class="w">Empfehlungscode: ${esc(refWhy(ck.why))}</span>`); }
+    else if (st.ref && nPrev === 0) L.push('Neukund:in? Nach einem Empfehlungscode fragen – dann gibt’s 2 € für beide.');
     if (welc) L.push(`🎟 Willkommen ${nPrev + 1}/${st.welc}: <b>${hi ? eur(st.rewardMax * 2) + ' ab ' + eur(st.welcHi) : eur(st.rewardMax) + ' ab ' + eur(st.vMin)}</b> fürs nächste Mal`);
     out.innerHTML = L.join(' · ');
   }
@@ -346,10 +350,12 @@ const Biz = (() => {
     const x = buyCalc(f); if (!x.ok) { buyPv(f); const i = f.elements.amt; if (i) i.focus(); return null; }
     const snap = JSON.stringify(S), c = cust(x.cid); let r;
     if (x.v && x.amt - x.ex < vMinOf(x.v)) { buyPv(f); bzToast('Gutschein gilt erst ab ' + eur(vMinOf(x.v)) + ' (ohne Vapes, Alkohol, Energy, Pfand).', 'info'); return null; }
-    try { r = bookBuy({ custId: x.cid, amount: x.amt, ex: x.ex, who: 'Theke', vid: x.v ? x.v.id : null }); } catch (e) { bzToast(e.message === 'voucher' ? 'Gutschein ist abgelaufen oder schon eingelöst.' : 'Buchung nicht möglich.', 'alert'); return null; }
-    if (x.inv && x.cid !== S.me) wkInvite(c.name);
+    if (x.ref) { const ck = refCheck(x.ref, x.cid, x.amt - x.ex); if (!ck.ok) { buyPv(f); bzToast('Empfehlungscode: ' + refWhy(ck.why) + ' Feld leeren, um ohne Empfehlung zu buchen.', 'info'); const ri = f.elements.ref; if (ri) ri.focus(); return null; } }
+    if (x.isNew) { let no; do { no = '4711 ' + String(1000 + Math.floor(Math.random() * 9000)); } while (S.cust.some((y) => y.no === no));
+      const id = 'c-' + Date.now().toString(36); S.cust.push({ id, name: x.nn, no, stamps: 0, rewards: 0, log: [], favs: [] }); invalidateCust(); x.cid = id; addLog('Neues Mitglied an der Theke: ' + x.nn + ' · Nr. ' + no, 'Theke'); }
+    try { r = bookBuy({ custId: x.cid, amount: x.amt, ex: x.ex, who: 'Theke', vid: x.v ? x.v.id : null, ref: x.ref || null }); } catch (e) { bzToast(e.message === 'voucher' ? 'Gutschein ist abgelaufen oder schon eingelöst.' : 'Buchung nicht möglich.', 'alert'); return null; }
     V.tk = x.cid; V.tkv = null; invalidateCust(); commit('orders', 'stock', 'club', 'user'); if (V.page === 'orders') render();
-    bzToast(r.order.code + ' · Kunde zahlt ' + eur(r.pay) + (r.stamped ? ' · +' + r.stamped + ' Stempel' : '') + (r.card ? ' · Karte voll: ' + rwG() : '') + (r.welc ? ' · Willkommens-Gutschein' : ''), 'check', undoAct(snap, 'Buchung'));
+    bzToast(r.order.code + ' · Kunde zahlt ' + eur(r.pay) + (r.stamped ? ' · +' + r.stamped + ' Stempel' : '') + (r.card ? ' · Karte voll: ' + rwG() : '') + (r.welc ? ' · Willkommens-Gutschein' : '') + (r.ref && r.ref.ok ? ' · Empfehlung: beide ' + eTag(S.settings.rewardMax) : ''), 'check', undoAct(snap, 'Buchung'));
     Scan.handed(r.order, r);
     return r;
   }
@@ -688,7 +694,8 @@ const Biz = (() => {
         <section class="bcard c2-set"><h3>2‑€‑Club <small>„Bei uns gibt’s immer 2 €.“</small></h3>
           <p class="c2-rule">${ICON.star}<span>1 Stempel pro ${eur(s.stampMin)} · ${s.stampsReq} Stempel = ${eur(s.rewardMax)} ab ${eur(s.vMin)} · Willkommen ${s.welc}× · Comeback nach ${s.cbDays} Tagen · höchstens ${eur(s.cap)} Aktions-Gutscheine im Monat</span></p>
           <div class="bform">${f('rewardMax', 'Gutschein-Wert (€)', eurIn(s.rewardMax), 'inputmode="decimal"')}${f('vMin', 'einlösbar ab Einkauf (€)', eurIn(s.vMin), 'inputmode="decimal"')}${f('stampMin', '1 Stempel pro … € Einkauf', eurIn(s.stampMin), 'inputmode="decimal"')}${f('stampsReq', 'Stempel pro Karte', s.stampsReq, 'inputmode="numeric"')}${f('welc', 'Willkommens-Besuche (0 = aus)', s.welc, 'inputmode="numeric"')}${f('welcHi', 'Doppelt (4 €) ab Einkauf (€)', eurIn(s.welcHi), 'inputmode="decimal"')}${f('vDays', 'Gutschein gültig (Tage)', s.vDays, 'inputmode="numeric"')}${f('cbDays', 'Comeback nach … Tagen (0 = aus)', s.cbDays, 'inputmode="numeric"')}${f('cap', 'Monatsdeckel Aktions-Gutscheine (€)', eurIn(s.cap), 'inputmode="decimal"')}${f('margin', 'Rohmarge im Schnitt (%)', s.margin, 'inputmode="numeric"')}</div>
-          <p class="c2-hint">Vapes, Alkohol, Energy-Drinks und Pfand zählen nie für Stempel oder Mindesteinkauf. 1 Gutschein pro Einkauf. Der Deckel gilt für Willkommen, Comeback und Geburtstag – volle Karten werden immer ausgegeben.</p></section>
+          <div class="bform"><label class="full bset-sw"><input type="checkbox" name="ref" ${s.ref !== false ? 'checked' : ''}><span><b>Freunde werben</b><small>Neukund:in nennt beim ersten Einkauf ab ${eur(s.vMin)} einen Empfehlungscode → beide bekommen ${eur(s.rewardMax)}. Zählt zum Monatsdeckel.</small></span></label>${f('refMax', 'Empfehlungen pro Person und Monat', s.refMax, 'inputmode="numeric"')}</div>
+          <p class="c2-hint">Vapes, Alkohol, Energy-Drinks und Pfand zählen nie für Stempel oder Mindesteinkauf. 1 Gutschein pro Einkauf. Der Deckel gilt für Willkommen, Comeback, Geburtstag und Empfehlungen – volle Karten werden immer ausgegeben.</p></section>
         <section class="bcard"><h3>Pakete</h3><div class="bform">
           <label class="full bset-sw"><input type="checkbox" name="mkt" ${s.mkt !== false ? 'checked' : ''}><span><b>Marketing-Paket</b><small>Challenges, Drehtage (Videos) und die Wand der Krieger. Aus = die App zeigt nur Entdecken · Sortiment · Ich, der 2‑€‑Club läuft weiter.</small></span></label>
           ${f('chBudget', 'Challenge-Topf pro Monat (€)', eurIn(s.chBudget), 'inputmode="decimal"')}
@@ -700,7 +707,7 @@ const Biz = (() => {
   function saveSettings(f) {
     const fd = new FormData(f), err = $('#bzSErr'), t = (v) => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(v)); return m ? +m[1] * 60 + +m[2] : NaN; };
     const n = { name: String(fd.get('name')).trim(), address: String(fd.get('address')).trim(), hours: String(fd.get('hours')).trim(), supportMail: String(fd.get('supportMail') || '').trim(), open: t(fd.get('open')), close: t(fd.get('close')), stampMin: parseEur(fd.get('stampMin')), stampsReq: int(fd.get('stampsReq'), -1), rewardMax: parseEur(fd.get('rewardMax')), goalRev: parseEur(fd.get('goalRev')), goalPick: int(fd.get('goalPick'), -1), chBudget: parseEur(fd.get('chBudget')), margin: int(fd.get('margin'), -1), coins: fd.get('coins') === 'on', mkt: fd.get('mkt') === 'on',
-      vMin: parseEur(fd.get('vMin')), welc: int(fd.get('welc'), -1), welcHi: parseEur(fd.get('welcHi')), vDays: int(fd.get('vDays'), -1), cbDays: int(fd.get('cbDays'), -1), cap: parseEur(fd.get('cap')) };
+      vMin: parseEur(fd.get('vMin')), welc: int(fd.get('welc'), -1), welcHi: parseEur(fd.get('welcHi')), vDays: int(fd.get('vDays'), -1), cbDays: int(fd.get('cbDays'), -1), cap: parseEur(fd.get('cap')), ref: fd.get('ref') === 'on', refMax: int(fd.get('refMax'), -1) };
     if (n.name.length < 2 || n.address.length < 5) return (err.textContent = 'Name und Adresse ausfüllen.');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(n.supportMail)) return (err.textContent = 'Support-E-Mail prüfen (z. B. hallo@laden.de).');
     if (!(n.open >= 0) || !(n.close > n.open)) return (err.textContent = 'Öffnungszeit „bis“ muss nach „ab“ liegen.');
@@ -711,6 +718,7 @@ const Biz = (() => {
     if (n.welc < 0 || n.welc > 5) return (err.textContent = 'Willkommens-Besuche: 0–5.');
     if (!(n.welcHi >= 0)) return (err.textContent = 'Doppelt-ab-Betrag als Betrag angeben.');
     if (n.vDays < 3 || n.vDays > 90) return (err.textContent = 'Gültigkeit: 3–90 Tage.');
+    if (n.refMax < 1 || n.refMax > 20) return (err.textContent = 'Empfehlungen pro Monat: 1–20.');
     if (n.cbDays < 0 || n.cbDays > 120) return (err.textContent = 'Comeback: 0–120 Tage.');
     if (!(n.cap >= 0 && n.cap <= 1000000)) return (err.textContent = 'Monatsdeckel: 0–10.000 €.');
     if (!(n.chBudget >= 0 && n.chBudget <= 500000)) return (err.textContent = 'Challenge-Topf: 0–5.000 €.');

@@ -1039,3 +1039,5 @@ html:is(.rm, .q-rm) .mx-bub { animation: none; }
 .roi-k b { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
 .roi-k small { font-size: .72rem; color: var(--b-mut); line-height: 1.3; }
 @media (max-width: 420px) { .roi-k { grid-template-columns: 1fr 1fr; } .roi-k > div:last-child { grid-column: 1 / -1; } }
+/* §76 Empfehlungscode an der Theke */
+.tk-ref input { text-transform: uppercase; letter-spacing: .04em; font-weight: 700; }

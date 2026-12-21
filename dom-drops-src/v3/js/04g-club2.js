@@ -4,8 +4,8 @@
    Gutschein-Tasche mit Ablauf-Ring. Nur Anzeige: Stempel und Gutscheine entstehen
    ausschließlich in complete()/issueVoucher() (01-core.js).
    ========================================================================== */
-const ZC_KIND = { card: 'Volle Stempelkarte', welc: 'Willkommen', cb: 'Comeback', bday: 'Geburtstag' };
-const ZC_ICO = { card: '★', welc: '🎟', cb: '👋', bday: '🎂' };
+const ZC_KIND = { card: 'Volle Stempelkarte', welc: 'Willkommen', cb: 'Comeback', bday: 'Geburtstag', ref: 'Empfehlung' };
+const ZC_ICO = { card: '★', welc: '🎟', cb: '👋', bday: '🎂', ref: '🤝' };
 /* Willkommens-Phase des eigenen Kontos: Besuche bisher < welc */
 function zcWelcome(cid = S.me) {
   const st = S.settings; if (!st.welc) return null;

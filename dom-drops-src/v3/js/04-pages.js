@@ -590,6 +590,7 @@ function renderMe() {
         <section class="card me-wallet" id="meWallet" aria-labelledby="hWal" tabindex="-1"><h2 id="hWal">${ICON.gift}Wallet</h2>
           ${vch.map((v) => { const d = vDaysLeft(v); return `<div class="mw-row mw-v"><span class="mw-ic">${ICON.gift}</span><span><b>${vName(v)} · ab ${eur(vMinOf(v))}</b><small>${esc(v.id)}${d != null ? ' · noch ' + d + (d === 1 ? ' Tag' : ' Tage') : ''}</small></span><button type="button" class="btn btn-sm btn-y" data-zc-code="${esc(v.id)}">Code zeigen</button></div>`; }).join('')}
           <div id="kkBody"></div></section>
+        ${refHTML()}
         <section class="card me-prog" id="meProg" aria-labelledby="hProg"><h2 id="hProg">${ICON.medal}Fortschritt</h2>
           <button type="button" class="me-tour1" data-go="challenges"><span class="me-td" aria-hidden="true">${T.map((x, i) => `<i class="${x.ok ? 'ok' : i === tc ? 'cur' : ''}"></i>`).join('')}</span><span><b>Turnierweg · ${esc(cur.n)}</b><small>${cur.secret ? 'Die Krieger-Kiste · Inhalt geheim' : cur.h + ' von ' + cur.z + ' · ' + esc(cur.s)}</small></span>${ICON.chevR}</button>
           <h3 class="me-h3">Vitrine <span>${bdg.length}/${nB}</span></h3>

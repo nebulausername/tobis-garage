@@ -175,6 +175,9 @@ function wireClicks() {
     if (c('[data-rw-open]')) { Reward.openPicker(); return; }
     if (c('[data-rw-code]')) { Reward.showCode(); return; }
     if ((b = c('[data-zc-code]'))) { zcCode(b.dataset.zcCode); return; }
+    if ((b = c('[data-rf-copy]'))) { refCopy(b); return; }
+    if (c('[data-rf-share]')) { refShare(); return; }
+    if (c('[data-rf-qr]')) { refQr(); return; }
     if ((b = c('[data-vit]'))) { wkBadgeInfo(b.dataset.vit); return; }
     if ((b = c('[data-vit-all]'))) { S.ui.vitAll = !S.ui.vitAll; const g = $('#vitG'); if (g) g.classList.toggle('all', S.ui.vitAll); b.setAttribute('aria-expanded', String(S.ui.vitAll)); $('span', b).textContent = S.ui.vitAll ? 'Weniger zeigen' : 'Alle ' + Object.keys(WK_BADGES).length + ' Abzeichen ansehen'; if (S.ui.vitAll) { const n = $('#vitG .vit-b:nth-child(7)'); if (n) n.focus({ preventScroll: true }); } return; }
     if ((b = c('[data-hcat]'))) { F.q = ''; F.cat = b.dataset.hcat; renderCats(); gridSig = ''; renderGrid(true); Pager.go(1); return; }
@@ -242,6 +245,7 @@ function wireClicks() {
     const f = e.target; if (f.closest('#dlgBiz')) return;
     if (kkSubmit(e)) return;
     e.preventDefault();
+    if (f.matches('[data-rf-in]')) { refSaveIn(f); return; }
     if (f.id === 'formLogin') doLogin(e); else if (f.id === 'formReg') doReg(e);
   });
   $('#dlgAuth').addEventListener('close', () => Liq.stop());
@@ -454,6 +458,22 @@ function selfTest() {
       ok('Migration nur einmal: Inhaber-Schalter bleiben', mg2.settings.coins === true && mg2.settings.mkt === false);
       ok('Gewinn je eingelöstem Gutschein ≥ 1,50 € (10 € × 35 % − 2 €)', st.vMin * st.margin / 100 - st.rewardMax >= 150);
       S.cust = S.cust.filter((c) => c.id !== 'c-zz' && c.id !== 'c-zy'); S.orders = S.orders.filter((o) => o0.has(o)); invalidateCust(); }
+    /* §76 Freunde werben */
+    { const st = S.settings, o0 = new Set(S.orders), v0 = new Set(S.vouchers), m0 = st.refMax, cap0 = st.cap; st.cap = 1e6;
+      S.cust.push({ id: 'c-r1', name: 'Jörg Test', no: '4711 0123', stamps: 0, rewards: 0, log: [], favs: [] }, { id: 'c-r2', name: 'Neu1', no: '4711 0456', stamps: 0, rewards: 0, log: [], favs: [] }, { id: 'c-r3', name: 'Neu2', no: '4711 0457', stamps: 0, rewards: 0, log: [], favs: [] }); invalidateCust();
+      const code = refCode(custRef('c-r1'));
+      ok('Empfehlung: Code aus Name + Kartennummer, Umlaute ersetzt', code === 'SD-JOERG123' && refFind(' sd joerg 123 ') === custRef('c-r1'), code);
+      ok('Empfehlung: eigener Code und unbekannter Code abgelehnt', refCheck(code, 'c-r1', 2000).why === 'self' && refCheck('SD-NIX999', 'c-r2', 2000).why === 'unknown');
+      ok('Empfehlung: Bestandskunde abgelehnt (nur erster Einkauf)', refCheck(code, 'c-leon', 2000).why === 'old');
+      const lo = bookBuy({ custId: 'c-r2', amount: 1500, ex: 700, ref: code });
+      ok('Empfehlung: unter 10 € (ohne Vapes) kein Gutschein', lo.ref && lo.ref.why === 'min' && !S.vouchers.some((v) => v.kind === 'ref' && (v.cust === 'c-r2' || v.cust === 'c-r1')));
+      const rr = bookBuy({ custId: 'c-r3', amount: 1200, ref: code }), vr = (cid) => S.vouchers.filter((v) => v.cust === cid && v.kind === 'ref');
+      ok('Empfehlung: erster Einkauf ab 10 € → beide 2 € ab 10 €', rr.ref && rr.ref.ok && vr('c-r3').length === 1 && vr('c-r1').length === 1 && vVal(vr('c-r1')[0]) === st.rewardMax && vMinOf(vr('c-r3')[0]) === st.vMin && custRef('c-r3').refBy === 'c-r1');
+      ok('Empfehlung: zählt nur einmal pro Neukund:in', refCheck(code, 'c-r3', 2000).why === 'old');
+      st.refMax = 1; ok('Empfehlung: höchstens refMax pro Monat', refCheck(code, 'c-x9', 2000).why === 'max'); st.refMax = m0;
+      st.ref = false; ok('Empfehlung: abschaltbar', refCheck(code, 'c-x9', 2000).why === 'off'); st.ref = true;
+      ok('Empfehlung: Gewinn je Gutschein ≥ 1,50 € (gilt ab ' + eur(st.vMin) + ')', vMinOf(vr('c-r1')[0]) * st.margin / 100 - vVal(vr('c-r1')[0]) >= 150);
+      S.cust = S.cust.filter((c) => !/^c-r[123]$/.test(c.id)); S.orders = S.orders.filter((o) => o0.has(o)); S.vouchers = S.vouchers.filter((v) => v0.has(v)); st.cap = cap0; invalidateCust(); }
     /* Wand der Krieger */
     ok('Ligen: Grenzen 0/300/800/1500/3000', [0, 299, 300, 799, 800, 1500, 2999, 3000].map((r) => wkLiga(r).l[0]).join() === 'rookie,rookie,kaempfer,kaempfer,krieger,held,held,legende');
     const C0 = (id) => WK_CH.find((c) => c.id === id);
@@ -716,6 +736,7 @@ function init() {
   /* §75 2-€-Club: Comeback, Geburtstag, Ablauf-Erinnerung – beim Start (nach dem ersten Bild) und stündlich, nur App-Postfach */
   const tick = () => { if (clubTick().length) emit('club'); };
   setTimeout(tick, 2500); setInterval(tick, 3600000);
+  refFromUrl();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) renderHeroLive(); });
   wireDialogs(); wireToast(); Reward.wire(); wireBus(); wireClicks(); wireSync(); wireVis();
   Pager.init();
@@ -756,6 +777,6 @@ function init() {
   setTimeout(() => Reward.checkDue(), 1800);
   if (!Store.ok()) setTimeout(() => toast('Speicher nicht verfügbar – die Demo läuft nur in diesem Tab.', 'info'), 900);
   save();
-  window.DD = { zc: { commit: () => { invalidateCust(); commit('orders', 'club', 'user', 'stock'); }, tick: clubTick, mkt: (on) => { S.settings.mkt = !!on; save(); applyMkt(); } }, toast, dayReport, reportCSV, ai: { forecast, backtest, parseCmd, churnScore, churnOf, anomaly, revenueCheck, matchProd }, get S() { return S; }, price, products, prod, avail, lowList, bookBuy, redeemVoucher, wk: { ruhm: wkRuhm, liga: wkLiga, stats: wkStats, board: wkBoard, request: wkRequest, result: wkResult, CH: WK_CH, SOON: WK_SOON }, go: (i, o) => Pager.go(i, o), page: () => Pager.cur(), pos: () => Pager.pos(), busy: () => Pager.busy(), selfTest, kpis: (p, c) => kpis(range(p, c)), codeInfo: (c) => Biz.codeInfo(c), reset: resetDemo, scenario: runScenario, get biz() { if (!BizX) { loadBiz().catch(() => {}); return undefined; } return Biz; }, loadBiz: () => loadBiz().then(() => true), version: VERSION, storage: () => Store.ok(), reward: Reward, quality: () => FX.tier(), rewardState, vouchers: () => S.vouchers.slice(), endDemo, lazyDirty: () => [...LZ.dirty], xmas: XMAS, kkBal: () => kkBal(), hero: { status: (d, s) => shopStatus(d, s), render: () => renderHeroLive(), more: () => { dirty(); renderHomeMore(); } } };
+  window.DD = { ref: { code: refCode, check: refCheck, find: refFind }, zc: { commit: () => { invalidateCust(); commit('orders', 'club', 'user', 'stock'); }, tick: clubTick, mkt: (on) => { S.settings.mkt = !!on; save(); applyMkt(); } }, toast, dayReport, reportCSV, ai: { forecast, backtest, parseCmd, churnScore, churnOf, anomaly, revenueCheck, matchProd }, get S() { return S; }, price, products, prod, avail, lowList, bookBuy, redeemVoucher, wk: { ruhm: wkRuhm, liga: wkLiga, stats: wkStats, board: wkBoard, request: wkRequest, result: wkResult, CH: WK_CH, SOON: WK_SOON }, go: (i, o) => Pager.go(i, o), page: () => Pager.cur(), pos: () => Pager.pos(), busy: () => Pager.busy(), selfTest, kpis: (p, c) => kpis(range(p, c)), codeInfo: (c) => Biz.codeInfo(c), reset: resetDemo, scenario: runScenario, get biz() { if (!BizX) { loadBiz().catch(() => {}); return undefined; } return Biz; }, loadBiz: () => loadBiz().then(() => true), version: VERSION, storage: () => Store.ok(), reward: Reward, quality: () => FX.tier(), rewardState, vouchers: () => S.vouchers.slice(), endDemo, lazyDirty: () => [...LZ.dirty], xmas: XMAS, kkBal: () => kkBal(), hero: { status: (d, s) => shopStatus(d, s), render: () => renderHeroLive(), more: () => { dirty(); renderHomeMore(); } } };
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

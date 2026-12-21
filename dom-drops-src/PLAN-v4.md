@@ -1681,3 +1681,11 @@ Ohne Video je 2 / 3 / 5 €. **Teilnahme gratis** im Probemonat. Begründung: Bo
 - **Marketing-Paket** (Standard: an). Aus = Challenges, Drehtage und Wand verschwinden, Navigation nur Entdecken · Sortiment · Ich. Coins bleiben als Schalter (Standard: aus).
 - Umstellung alter Geräte (`settings.c2 = 1`): Stempel auf höchstens 4 gekappt, offene Gutscheine bleiben gültig.
 - Demo-Hinweis: Daten nur auf diesem Gerät, Postfach nur in der App.
+
+## §76 Freunde werben mit Empfehlungscode (Dez. 2026)
+- Jedes Mitglied hat einen festen Code aus Vorname + den letzten 3 Ziffern der Kartennummer, z. B. `SD-DARIU827` (Umlaute → AE/OE/UE). Groß/klein, Leerzeichen und Bindestrich egal.
+- **Regel:** Eine neue Person nennt beim **ersten Einkauf ab 10 €** (ohne Vapes, Alkohol, Energy-Drinks, Pfand) den Code → **beide** bekommen einen 2‑€‑Gutschein (ab 10 €, 14 Tage). Kein eigener Code, nur einmal pro Neukund:in, höchstens 5 pro Werber:in und Monat, zählt zum Monatsdeckel. Abschaltbar unter Händler → Einstellungen → 2‑€‑Club.
+- Rechnung: Gewinn je eingelöstem Empfehlungs-Gutschein = 10 € × 35 % − 2 € = 1,50 €; der erste Einkauf der neuen Person bringt zusätzlich ≥ 3,50 € Rohertrag.
+- **Kunde (Ich → „Freunde werben“, auch in der Schnellnavigation):** Code mit Kopieren-Knopf, „Code teilen“ (Teilen-Menü oder Zwischenablage, mit Link `?ref=CODE`), QR-Code, 3 Schritte, Monatszähler, Liste der Geworbenen. Neue Mitglieder ohne Einkauf können einen Code vormerken; der Link `?ref=` merkt ihn automatisch.
+- **Theke:** Option „Neues Mitglied – erster Einkauf“ (Vorname), Feld „Empfehlungscode“ (vorgemerkter Code wird vorausgefüllt), Live-Prüfung mit Grund (unbekannt, eigener Code, kein erster Einkauf, unter 10 €, Monatslimit). Die alte Checkbox „eingeladen von“ entfällt; Empfehlungen zählen bei eingeschaltetem Marketing-Paket weiter als verifizierte Einladung (Punkte).
+- Postfach-Meldung für beide (nur App, keine SMS). Demo: alles auf diesem Gerät.

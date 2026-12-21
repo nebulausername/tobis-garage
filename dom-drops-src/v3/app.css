@@ -3562,3 +3562,48 @@ div.ib-empty small { max-width: 30ch; color: var(--muted); font-size: .86rem; li
 /* §75 Geburtstag (optional) */
 .me-bd input { width: 92px; min-height: 44px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r-s); background: var(--cream); font: inherit; font-weight: 700; text-align: center; color: var(--ink); }
 .me-bd input:focus-visible { outline: 3px solid var(--focus, var(--purple)); outline-offset: 2px; }
+
+/* §76 Freunde werben (Ich) */
+.rf { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; background: linear-gradient(160deg, var(--cream) 0%, var(--pink-2) 100%); }
+.rf-hd { display: grid; gap: 6px; }
+.rf-hd h2 { font-family: var(--f-d); font-weight: 400; text-transform: uppercase; font-size: clamp(1.7rem, 1.4rem + 1.4vw, 2.2rem); line-height: .95; margin: 0; }
+.rf-hd p { margin: 0; color: var(--ink-2); line-height: 1.4; }
+.rf-coins { display: inline-flex; align-items: center; gap: 4px; }
+.rf-coins i { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-family: var(--f-d); font-size: .98rem; color: var(--gold-x); background: radial-gradient(circle at 35% 30%, var(--gold-l), var(--gold) 58%, var(--gold-d)); box-shadow: inset 0 0 0 3px rgba(122, 74, 0, .22), 0 6px 14px rgba(185, 120, 10, .28); animation: rfBob 2.6s ease-in-out infinite; }
+.rf-coins i:last-child { animation-delay: -1.3s; }
+.rf-coins b { font-family: var(--f-d); font-size: 1.3rem; color: var(--cherry); }
+@keyframes rfBob { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-4px) rotate(4deg); } }
+.rf-code { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 12px 12px 16px; border: 2px dashed var(--line-2); border-radius: var(--r-m, 16px); background: var(--cream); }
+.rf-code span { display: grid; min-width: 0; }
+.rf-code small { font-size: .74rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; }
+.rf-code b { font-family: var(--f-d); font-weight: 400; font-size: clamp(1.5rem, 1.2rem + 1.6vw, 2rem); letter-spacing: .04em; line-height: 1.05; overflow-wrap: anywhere; }
+.rf-cp { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 999px; background: var(--ink); color: var(--cream); font-weight: 800; font-size: .86rem; flex: none; transition: transform .15s ease, background .2s ease; }
+.rf-cp svg { width: 16px; height: 16px; display: none; }
+.rf-cp.ok { background: var(--mint-d); }
+.rf-cp.ok svg { display: block; }
+.rf-cp:active { transform: scale(.96); }
+.rf-act { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.rf-act .btn { justify-content: center; min-width: 0; }
+.rf-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.rf-steps li { display: grid; gap: 6px; justify-items: start; padding: 10px; border-radius: var(--r-s); background: rgba(255, 255, 255, .62); font-size: .8rem; line-height: 1.3; font-weight: 600; }
+.rf-steps b { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--cherry); color: var(--cream); font-size: .82rem; }
+.rf-st { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: .86rem; color: var(--ink-2); }
+.rf-dots { display: inline-flex; gap: 5px; }
+.rf-dots i { width: 12px; height: 12px; border-radius: 50%; background: var(--line-2); }
+.rf-dots i.on { background: var(--gold); box-shadow: 0 0 0 2px rgba(185, 120, 10, .3); }
+.rf-l { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.rf-l li { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 10px; border-radius: var(--r-s); background: rgba(255, 255, 255, .7); }
+.rf-l li > svg { width: 20px; height: 20px; color: var(--purple); justify-self: center; }
+.rf-l span { display: grid; min-width: 0; }
+.rf-l small { color: var(--muted); font-size: .76rem; }
+.rf-l em { font-style: normal; font-weight: 800; color: var(--mint-d); }
+.rf-empty { margin: 0; font-size: .86rem; color: var(--muted); }
+.rf-in { display: grid; gap: 6px; padding: 12px; border-radius: var(--r-s); background: rgba(255, 255, 255, .7); }
+.rf-in label { font-weight: 800; font-size: .9rem; }
+.rf-in > span { display: flex; gap: 8px; }
+.rf-in input { flex: 1; min-width: 0; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line-2); border-radius: var(--r-s); background: var(--cream); font: inherit; font-weight: 700; text-transform: uppercase; color: var(--ink); }
+.rf-in small { font-size: .78rem; color: var(--muted); }
+.rf-in small.w { color: var(--cherry-d); font-weight: 700; }
+@media (max-width: 360px) { .rf-steps { grid-template-columns: 1fr; } .rf-act { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .rf-coins i { animation: none; } }
+.rm .rf-coins i { animation: none; }
