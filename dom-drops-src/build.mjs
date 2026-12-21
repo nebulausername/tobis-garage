@@ -167,7 +167,7 @@ new Function(jsMin);
 const jsOut = (await minify(jsMin, terserOpt)).code;
 new Function(jsOut);
 if (/<\/script/i.test(jsOut)) throw new Error('script close tag in JS');
-const html = `<!DOCTYPE html>
+let html = `<!DOCTYPE html>
 <html lang="de">
 <head>
 <meta charset="utf-8">
@@ -209,6 +209,10 @@ ${jsOut}
 </body>
 </html>
 `;
+/* §82 Live-Update: Prüfsumme der Fassung in die App (APP_V) und in /version.json – die App vergleicht beides laufend */
+if (html.split('%%APPV%%').length !== 2) throw new Error('APP_V-Platzhalter fehlt oder doppelt');
+const APPV = createHash('sha256').update(html).digest('hex').slice(0, 12);
+html = html.replace('%%APPV%%', APPV);
 const outs = process.argv[2] ? [process.argv[2]] : ['../index.html'].map((f) => new URL(f, import.meta.url).pathname);
 /* QR-Leser für Browser ohne BarcodeDetector: jsQR (Apache-2.0) im Worker, nur beim Scannen geladen */
 const jsqr = readFileSync(D + 'node_modules/jsqr/dist/jsQR.js', 'utf8');
@@ -220,4 +224,5 @@ ${qrMin}
 self.onmessage=function(e){var m=e.data||{},r=null;try{r=jsQR(new Uint8ClampedArray(m.b),m.w,m.h,{inversionAttempts:m.inv?'attemptBoth':'dontInvert'})}catch(x){}self.postMessage({v:r?r.data:null})};
 `;
 if (!process.argv[2]) { writeFileSync(new URL('../late.js', import.meta.url).pathname, lateFile); console.log('late.js', (lateFile.length / 1024).toFixed(1) + ' KB · gzip ' + (gzipSync(lateFile).length / 1024).toFixed(1) + ' KB'); writeFileSync(new URL('../spl-ui.js', import.meta.url).pathname, splUi); console.log('spl-ui.js', (splUi.length / 1024).toFixed(1) + ' KB · gzip ' + (gzipSync(splUi).length / 1024).toFixed(1) + ' KB'); writeFileSync(new URL('../biz.js', import.meta.url).pathname, bizFile); writeFileSync(new URL('../scan-core.js', import.meta.url).pathname, scanFile); console.log('scan-core.js', (scanFile.length / 1024).toFixed(1) + ' KB · gzip ' + (gzipSync(scanFile).length / 1024).toFixed(1) + ' KB'); console.log('biz.js', (bizFile.length / 1024).toFixed(1) + ' KB · gzip ' + (gzipSync(bizFile).length / 1024).toFixed(1) + ' KB · ' + bizNeed.length + ' Kern-Namen, live: ' + bizLive.join(', ')); const wf = new URL('../xm-snow.js', import.meta.url).pathname; writeFileSync(wf, worker); console.log(wf, (worker.length / 1024).toFixed(1) + ' KB'); const sf = new URL('../spl.js', import.meta.url).pathname; writeFileSync(sf, splWorker); console.log(sf, (splWorker.length / 1024).toFixed(1) + ' KB'); const qf = new URL('../qr-scan.js', import.meta.url).pathname; writeFileSync(qf, qrWorker); console.log(qf, (qrWorker.length / 1024).toFixed(1) + ' KB · gzip ' + (gzipSync(qrWorker).length / 1024).toFixed(1) + ' KB'); }
+if (!process.argv[2]) { writeFileSync(new URL('../version.json', import.meta.url).pathname, JSON.stringify({ v: APPV }) + '\n'); console.log('version.json', APPV); }
 for (const out of outs) { writeFileSync(out, html); console.log(out, (html.length / 1024).toFixed(1) + ' KB', '· gzip ' + (gzipSync(html).length / 1024).toFixed(1) + ' KB'); }

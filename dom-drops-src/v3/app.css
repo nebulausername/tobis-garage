@@ -4083,3 +4083,23 @@ html.q-rm .fm * { animation-duration: 1ms !important; animation-delay: 0ms !impo
 html.rm .rf-flow::before, html.rm .rf-flow i, html.rm .me-tile, html.q-rm .me-tile { animation: none; }
 html.rm .me-tile, html.rm .me-tile > i, html.rm .me-grid .card :is(.btn, .mrow2, .vit-b, .me-tour1) { transition: none; scale: none; }
 @media (max-width: 340px) { .me-tiles { gap: 6px; } .me-tile { min-height: 84px; font-size: .72rem; } .rf-flow li { font-size: .68rem; } }
+
+/* §82: Live-Update-Banner – schwebt oben, dunkles Glas, Leuchtrand, drehendes Symbol, Countdown-Balken */
+.ver-ban { --cd: 5s; position: fixed; z-index: var(--z-toast); left: 50%; top: calc(var(--safe-t) + 10px); display: grid; grid-template-columns: 40px minmax(0, 1fr) auto auto; align-items: center; gap: 10px; width: min(calc(100% - 24px), 420px); padding: 8px 8px 10px 10px; overflow: hidden; border-radius: 22px; color: var(--cream); background: linear-gradient(180deg, rgba(58, 26, 42, .96), rgba(34, 14, 24, .97)); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); border: 1px solid var(--line-d2); box-shadow: inset 0 1px 0 rgba(255, 248, 236, .14), 0 18px 40px -16px rgba(34, 14, 24, .8), 0 0 0 1px rgb(var(--glow-v) / .35), 0 0 26px -6px rgb(var(--glow-v) / .7); transform: translate(-50%, -140%); opacity: 0; transition: transform 520ms var(--spring), opacity var(--d-btn) var(--ease); }
+.ver-ban.on { transform: translate(-50%, 0); opacity: 1; }
+.ver-ban.go { transform: translate(-50%, 0) scale(.96); opacity: .0; transition-duration: 360ms; }
+.vb-ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 14px; background: linear-gradient(140deg, var(--cherry), var(--purple)); box-shadow: 0 0 16px rgb(var(--glow-r) / .6); }
+.vb-ic svg { width: 22px; height: 22px; animation: vbSpin 1.6s var(--ease-io) infinite; }
+.vb-tx { display: grid; gap: 1px; min-width: 0; }
+.vb-tx b { font-size: .92rem; font-weight: 850; }
+.vb-tx small { font-size: .74rem; opacity: .75; font-variant-numeric: tabular-nums; }
+.vb-go { min-height: 40px; padding: 0 16px; border-radius: var(--r-pill); font-weight: 850; font-size: .86rem; color: var(--ink); background: var(--yellow); box-shadow: 0 0 14px rgb(var(--glow-y) / .6); }
+.vb-x { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: rgba(255, 248, 236, .7); }
+.vb-x svg { width: 18px; height: 18px; }
+.vb-go:focus-visible, .vb-x:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
+.vb-bar { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: linear-gradient(90deg, var(--cherry), var(--purple), var(--yellow)); transform-origin: left; transform: scaleX(0); }
+.ver-ban.cd .vb-bar { animation: vbBar var(--cd) linear forwards; }
+@keyframes vbSpin { to { transform: rotate(360deg); } }
+@keyframes vbBar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { .ver-ban { transition: opacity var(--d-btn) linear; } .vb-ic svg { animation: none; } }
+html.rm .ver-ban { transition: opacity var(--d-btn) linear; } html.rm .vb-ic svg { animation: none; }
