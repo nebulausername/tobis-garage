@@ -60,17 +60,19 @@ function renderWand() {
   const ways = [[ICON.store, 'Einkaufen', wkBuyTxt()], [ICON.star, 'Stempelkarte voll', '+' + WK_RUHM.card + ' Punkte extra']];
   if (MKT()) ways.push([ICON.flame, 'Challenges', 'Antreten und gewinnen bringt Punkte']);
   const log = psLog();
-  const sec = (id, ic, h, sub, body) => `<section class="ps-sec" id="${id}"><div class="ps-h"><h3>${ic}${h}</h3>${sub ? `<small>${sub}</small>` : ''}</div>${body}</section>`;
-  const fold = (ic, h, body) => `<details class="ps-faq"><summary>${ic}<span>${h}</span>${ICON.chevD}</summary>${body}</details>`;
+  const cnt = (n) => n ? `<em class="ps-cnt">${n} holbar</em>` : '';
+  const sec = (id, ic, h, sub, body, n) => `<section class="ps-sec" id="${id}"><div class="ps-h"><h3>${ic}${h}${cnt(n)}</h3>${sub ? `<small>${sub}</small>` : ''}</div>${body}</section>`;
+  const nFree = PTS_FREE.filter((f) => bal >= f.p).length, nRab = PTS_TAUSCH.filter((t) => bal >= t[0]).length;
+  const fold = (ic, h, body, n) => `<details class="ps-faq"><summary>${ic}<span>${h}</span>${n ? `<em class="ps-fn">${n}</em>` : ''}${ICON.chevD}</summary>${body}</details>`;
   B.innerHTML = `<div class="ps">${ptsBoxHTML()}
     ${codes ? codes.replace('<section class="ps-sec">', '<section class="ps-sec" id="vtCodes">') : ''}
-    ${sec('vtGratis', ICON.gift, 'Gratis', 'Kein Mindesteinkauf', `<div class="ps-free">${free}</div>`)}
-    ${sec('vtRabatt', ICON.tag || ICON.star, 'Rabatt', 'Ab ' + eur(PTS_MIN) + ' Einkauf', `<div class="pt-ts">${ptsRabattHTML()}</div>`)}
+    ${sec('vtGratis', ICON.gift, 'Gratis', 'Kein Mindesteinkauf', `<div class="ps-free">${free}</div>`, nFree)}
+    ${sec('vtRabatt', ICON.tag || ICON.star, 'Rabatt', 'Ab ' + eur(PTS_MIN) + ' Einkauf', `<div class="pt-ts">${ptsRabattHTML()}</div>`, nRab)}
     <div class="ps-folds">${fold(ICON.help, 'So funktioniert’s', `<ul class="ps-ways">${ways.map((w) => `<li>${w[0]}<span><b>${w[1]}</b><small>${w[2]}</small></span></li>`).join('')}</ul><ul class="pt-how">
       <li>${ICON.gift}<span>Code an der Theke zeigen · 1 Code pro Einkauf · ${PTS_DAYS} Tage gültig</span></li>
       <li>${ICON.repeat || ICON.clock}<span>Nicht genutzt? Dann bekommst du die Punkte zurück.</span></li>
       <li>${ICON.alert || ICON.help}<span>Vapes, Alkohol, Energy und Pfand sind ausgenommen.</span></li></ul>`)}
-    ${log.length ? fold(ICON.clock, 'Verlauf', `<ol class="ps-log">${log.map((x) => `<li class="${x.p > 0 ? 'in' : x.back ? 'back' : 'out'}"><span>${esc(x.w)}<small>${new Date(x.t).toLocaleDateString('de-DE', { day: 'numeric', month: 'numeric' })}</small></span><b>${x.p > 0 ? '+' : '−'}${num(Math.abs(x.p))}</b></li>`).join('')}</ol>`) : ''}</div></div>`;
+    ${log.length ? fold(ICON.clock, 'Verlauf', `<ol class="ps-log">${log.map((x) => `<li class="${x.p > 0 ? 'in' : x.back ? 'back' : 'out'}"><span>${esc(x.w)}<small>${new Date(x.t).toLocaleDateString('de-DE', { day: 'numeric', month: 'numeric' })}</small></span><b>${x.p > 0 ? '+' : '−'}${num(Math.abs(x.p))}</b></li>`).join('')}</ol>`, log.length) : ''}</div></div>`;
   const bx = $('.pt-bal', B); if (bx && bx.dataset.to && typeof countUp === 'function') { bx.dataset.v = B._ptsLast != null ? B._ptsLast : bx.dataset.to; countUp(bx, +bx.dataset.to); B._ptsLast = +bx.dataset.to; }
 }
 /* Ich-Seite: kompakte Karte statt des ganzen Punkte-Kontos */
