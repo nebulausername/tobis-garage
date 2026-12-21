@@ -4103,3 +4103,15 @@ html.rm .me-tile, html.rm .me-tile > i, html.rm .me-grid .card :is(.btn, .mrow2,
 @keyframes vbBar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @media (prefers-reduced-motion: reduce) { .ver-ban { transition: opacity var(--d-btn) linear; } .vb-ic svg { animation: none; } }
 html.rm .ver-ban { transition: opacity var(--d-btn) linear; } html.rm .vb-ic svg { animation: none; }
+
+/* §83: Kunden-Dashboard ohne Doppelungen – Serie-Chip, ein Termin unter „Jetzt dran“, kurzer Wallet-Hinweis */
+.me-today.one { grid-template-columns: minmax(0, 1fr); }
+.me-chip.c-sk { border-color: color-mix(in srgb, var(--cherry) 35%, var(--line)); }
+.me-chip.c-sk svg { color: var(--cherry); }
+.me-chip.c-sk.on svg { filter: drop-shadow(0 0 6px rgb(var(--glow-r) / .7)); animation: skFlame 1.8s ease-in-out infinite; transform-origin: 50% 90%; }
+@keyframes skFlame { 0%, 100% { transform: scale(1) rotate(0deg); } 30% { transform: scale(1.12, .94) rotate(-4deg); } 60% { transform: scale(.95, 1.08) rotate(3deg); } }
+.kks-empty { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; align-items: center; margin: 0; padding: 12px; border-radius: 18px; font-size: .88rem; font-weight: 700; color: var(--ink-2); background: rgba(255, 220, 69, .16); border: 1.5px dashed rgb(var(--glow-gold) / .45); }
+.kks-empty i { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 13px; color: var(--ink); background: linear-gradient(140deg, var(--gold-l), var(--gold)); box-shadow: 0 6px 14px -6px rgb(var(--glow-gold) / .9); }
+.kks-empty i svg { width: 20px; height: 20px; }
+@media (prefers-reduced-motion: reduce) { .me-chip.c-sk.on svg { animation: none; } }
+html.rm .me-chip.c-sk.on svg { animation: none; }

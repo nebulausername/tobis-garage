@@ -674,7 +674,7 @@ function selfTest() {
       const b1 = kkBal(), o1 = bookBuy({ custId: S.me, lines: [{ id: 'melon-soda', qty: 2 }] }).order;
       ok('Einfach-Modus: Einkauf schreibt keine Coins gut', kkBal() === b1 && o1.stamp >= 0, kkBal() - b1);
       ok('Einfach-Modus: Club-Text ohne Coins', !/Coins/.test(CLUB_GETS()));
-      { let h = ''; try { h = kkSimpleHTML(); } catch (e) { h = 'ERR ' + e.message; } ok('Einfach-Modus: Wallet zeigt Stempel + Freitag', /kks-ring/.test(h) && /data-wkplay/.test(h), h.slice(0, 60)); }
+      { let h = ''; try { h = kkSimpleHTML(); } catch (e) { h = 'ERR ' + e.message; } ok('Einfach-Modus: Wallet erklärt den Club + Freitag (Stempel nur auf Karte, §83)', /kks-how/.test(h) && /data-wkplay/.test(h) && !/kks-ring/.test(h), h.slice(0, 60)); }
       S.settings.coins = true;
       const b0 = kkBal(), o = bookBuy({ custId: S.me, lines: [{ id: 'melon-soda', qty: 6 }] }).order;
       ok('Einkauf schreibt Coins gut (einmalig)', kkBal() - b0 === kkPts(o) && kkPts(o) > 0 && (kkOrder(o), kkBal() - b0 === kkPts(o)), kkBal() - b0);

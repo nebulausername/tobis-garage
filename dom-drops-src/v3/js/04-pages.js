@@ -555,22 +555,18 @@ function meNow() {
 }
 /* AD2 · Ausweis-Kopf: Begrüßung + Liga über der Karte, drei Währungs-Chips darunter (je ein Zeichen, je ein Sprungziel) */
 /* D4 · Heute auf einen Blick: Serie · Ziel · bereite Mutproben (je ein Sprungziel, ruhig gehalten) */
+/* §83: Kacheln unter „Jetzt dran“ entfallen (Stempel, Gutscheine und Freitag stehen schon auf Karte, Chips und Wallet).
+   Bleibt nur ein angefragter oder zugesagter Freitagstermin – der steht sonst nirgends so direkt. */
 function meToday() {
-  const sk = kkStreak(), bal = kkBal(), g = kkGoal(), tg = g && g.p > bal ? g : kkNext(), st = wkStats(), rdy = WK_CH.filter((c) => { const s = wkState(c, st); return s === 'frei' || s === 'lost'; }).length;
-  const pc = tg ? Math.min(100, Math.round(bal / tg.p * 100)) : 100, dn = dtNext();
-  if (dn) setTimeout(dtRemind, 0);
-  return `<div class="me-today" role="group" aria-label="Heute auf einen Blick">`
-    + `<button type="button" class="mt-t${sk ? ' on' : ''}" data-me-to="hCard"><i aria-hidden="true">${ICON.flame}</i><b>${sk ? sk + (sk === 1 ? ' Woche' : ' Wochen') : 'Serie'}</b><small>${sk ? 'in Folge' : 'Diese Woche starten'}</small></button>`
-    + (COINS() ? `<button type="button" class="mt-t" data-me-to="meWallet"><i aria-hidden="true">${ICON.gift}</i><b>${tg ? 'noch ' + (tg.p - bal) : 'Alles frei'}</b><small>${tg ? (tg === g ? 'Ziel: ' : '') + esc(tg.t) : 'Prämien einlösbar'}</small><span class="mt-bar" aria-hidden="true"><i style="width:${pc}%"></i></span></button>`
-      : (() => { const rq = S.settings.stampsReq, have = Math.min(rq, me().stamps), sl = rq - have; return `<button type="button" class="mt-t" data-me-to="meWallet"><i aria-hidden="true">${ICON.gift}</i><b>${sl ? 'noch ' + sl : 'Gutschein da'}</b><small>${sl ? 'Stempel → ' + eTag(S.settings.rewardMax) : 'in deiner Wallet'}</small><span class="mt-bar" aria-hidden="true"><i style="width:${Math.round(have / rq * 100)}%"></i></span></button>`; })())
-    + (dn ? `<button type="button" class="mt-t on" data-go="challenges"><i aria-hidden="true">${ICON.cal}</i><b>Fr ${dtDay(dn.b.d)}</b><small>${dn.b.fa ? dn.F.e + ' ' + esc(dn.F.n) : dn.b.p.map((f) => dtF(f).e).join('')} · ${dn.b.st === 'zugesagt' ? 'zugesagt' : dn.b.st === 'neu_waehlen' ? 'neu wählen' : 'angefragt'}</small></button></div>`
-      : MKT() ? `<button type="button" class="mt-t" data-wkplay><i aria-hidden="true">${ICON.cal}</i><b>bis ${Math.max(...WK_DT.map((F) => F.wv[2])) / 100} €</b><small>Freitag 17–19</small></button></div>`
-      : (() => { const n = validVs().length; return `<button type="button" class="mt-t${n ? ' on' : ''}" data-me-to="meWallet"><i aria-hidden="true">${ICON.gift}</i><b>${n ? n + (n === 1 ? ' Gutschein' : ' Gutscheine') : 'Gutscheine'}</b><small>${n ? 'in deiner Tasche' : 'noch keiner offen'}</small></button></div>`; })());
+  const dn = dtNext(); if (!dn) return '';
+  setTimeout(dtRemind, 0);
+  return `<div class="me-today one" role="group" aria-label="Dein Termin"><button type="button" class="mt-t on" data-go="challenges"><i aria-hidden="true">${ICON.cal}</i><b>Fr ${dtDay(dn.b.d)}</b><small>${dn.b.fa ? dn.F.e + ' ' + esc(dn.F.n) : dn.b.p.map((f) => dtF(f).e).join('')} · ${dn.b.st === 'zugesagt' ? 'zugesagt' : dn.b.st === 'neu_waehlen' ? 'neu wählen' : 'angefragt'}</small></button></div>`;
 }
 function renderMeTop() {
-  const L = wkLiga(), m = me(), h = new Date().getHours(), hi = h < 11 ? 'Guten Morgen' : h < 18 ? 'Hallo' : 'Guten Abend', bal = kkBal(), hiEl = $('#meHi'), ch = $('#meChips');
+  const L = wkLiga(), h = new Date().getHours(), hi = h < 11 ? 'Guten Morgen' : h < 18 ? 'Hallo' : 'Guten Abend', bal = kkBal(), hiEl = $('#meHi'), ch = $('#meChips');
   if (hiEl) hiEl.innerHTML = `<span>${hi},</span><b>${esc(meName())}</b>${wkLgPill(L.l)}`;
-  if (ch) ch.innerHTML = `<button type="button" class="me-chip c-st" data-me-to="hCard" style="--i:0">${IC_STAMP}<b>${m.stamps}<small>/${S.settings.stampsReq}</small></b><span>Stempel</span></button>`
+  const sk = kkStreak();
+  if (ch) ch.innerHTML = `<button type="button" class="me-chip c-sk${sk ? ' on' : ''}" data-go="challenges" style="--i:0" aria-label="Serie: ${sk} ${sk === 1 ? 'Woche' : 'Wochen'} in Folge">${ICON.flame}<b>${sk}<small> Wo.</small></b><span>Serie</span></button>`
     + (COINS() ? `<button type="button" class="me-chip c-kk" data-me-to="meWallet" style="--i:1">${capSVG('ic-cur')}<b id="meKk" data-v="0">0</b><span>Coins</span></button>`
       : `<button type="button" class="me-chip c-kk" data-me-to="meWallet" style="--i:1">${ICON.gift}<b>${validVs().length}</b><span>Gutscheine</span></button>`)
     + (MKT() ? `<button type="button" class="me-chip c-ru" data-go="wand" style="--i:2">${IC_RUHM}<b>${num(L.r)}</b><span>Punkte</span></button>` : '');

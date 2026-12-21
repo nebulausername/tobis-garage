@@ -50,9 +50,9 @@ function zcHTML(o = {}) {
   const seen = zcSeen(), anim = !RM() && (seen.s !== n || seen.c !== zcCards());
   const shown = anim ? (zcCards() > seen.c ? Math.min(seen.s, req) : Math.min(seen.s, n)) : n, left = req - n;
   const head = w ? `Willkommen! ${w.n ? 'Besuch ' + (w.n + 1) + ' von ' + w.of : 'Dein Start im Club'}` : left === 1 ? 'Nur noch 1 Stempel bis ' + eTag(st.rewardMax) : 'Noch ' + left + ' Stempel bis ' + eTag(st.rewardMax);
-  const sub = w ? `Jeder Einkauf bringt ${eTag(st.rewardMax)} fürs nächste Mal – dazu sammelst du Stempel.` : `1 Stempel pro ${eTag(st.stampMin)} Einkauf · ${eTag(st.stampMin * req)} füllen die Karte auf einmal`;
+  const sub = w ? `Jeder Einkauf bringt ${eTag(st.rewardMax)} fürs nächste Mal – dazu sammelst du Stempel.` : `1 Stempel pro ${eTag(st.stampMin)} Einkauf`;
   const coin = `<span class="zc-coin${o.home ? '' : ' big'}" data-zc-coin data-n="${n}" data-shown="${shown}" role="img" aria-label="${n} von ${req} Stempeln auf deiner 2-Euro-Karte">${zcCoin(shown, req, !o.home)}</span>`;
-  return `<div class="zc${o.home ? ' zc-home' : ''}"><div class="zc-hd">${coin}<div class="zc-tx"><span class="zc-eb">${o.home ? '2‑€‑Club' : '2‑€‑Club · „Bei uns gibt’s immer 2 €.“'}</span><b>${esc(head)}</b><small>${sub}</small></div></div>${w && !o.home ? zcWelcHTML(w) : ''}</div>`;
+  return `<div class="zc${o.home ? ' zc-home' : ''}"><div class="zc-hd">${coin}<div class="zc-tx"><span class="zc-eb">2‑€‑Club</span><b>${esc(head)}</b><small>${sub}</small></div></div>${w && !o.home ? zcWelcHTML(w) : ''}</div>`;
 }
 /* Startseite: Münze + bester Gutschein */
 function zcHomeHTML() {
