@@ -291,6 +291,7 @@ function renderHomeMore() {
   el.dataset.order = order.join(' ');
   el.innerHTML = order.map((k) => C[k]()).join('');
   hmReveal(el); mainLight(); hmOnce(el); railNav(el); routeWire(el); zcArm(el); storyWire(el);
+  if (typeof renderTick === 'function' && !$('#homeTick .ht-i')) renderTick();
 }
 /* W4 · Einmal-Momente beim ersten Sichtbarwerden: Kategorie-Icons hüpfen gestaffelt; Aktionsbanner-Glanz nur 1× je Sitzung. Nie bei „Weniger Bewegung“. */
 let hmOnceIO = null;

@@ -14,8 +14,22 @@ function renderHome() {
     (i < 3 ? $('#sceneFront') : $('#sceneBack')).appendChild(el);
   });
   $$('[data-sp]').forEach((s) => (s.innerHTML = ART.SP));
-  renderSticker(); renderHeroLive();
+  renderSticker(); renderHeroLive(); renderTick();
   $('#swipeHint').classList.toggle('compact', !!S.ui.hintSeen);
+}
+/* Süßigkeiten-Laufband unter dem Hero: Neues und Beliebtes zieht vorbei (2× für die Endlos-Schleife), Tippen öffnet das Produkt */
+const TICK_FLAG = { Japan: '🇯🇵', USA: '🇺🇸', Korea: '🇰🇷', 'Südkorea': '🇰🇷', China: '🇨🇳', Taiwan: '🇹🇼', Thailand: '🇹🇭', Mexiko: '🇲🇽', UK: '🇬🇧', Deutschland: '🇩🇪', Italien: '🇮🇹', Kanada: '🇨🇦' };
+const TICK_CAT = { drinks: '🥤', candy: '🍬', snacks: '🍿' };
+function renderTick() {
+  const el = $('#homeTick'); if (!el) return;
+  const live = promoLive().filter((p) => !p.adult && p.category !== 'vape');
+  const L = live.filter((p) => p.isNew).concat(live.filter((p) => !p.isNew && p.isFeatured), live.filter((p) => !p.isNew && !p.isFeatured)).slice(0, 10);
+  if (L.length < 3) { el.hidden = true; el.innerHTML = ''; return; }
+  const item = (p, dup) => `<button type="button" class="ht-i" data-open="${p.id}"${dup ? ' tabindex="-1" aria-hidden="true"' : ''}><span class="ht-e" aria-hidden="true">${TICK_FLAG[p.country] || TICK_CAT[p.category] || '✨'}</span>${p.isNew ? '<em>Neu</em>' : ''}${esc(p.name)}</button><i class="ht-s" aria-hidden="true">✦</i>`;
+  const row = (dup) => `<div class="ht-g"${dup ? ' aria-hidden="true"' : ''}>${L.map((p) => item(p, dup)).join('')}</div>`;
+  el.hidden = false;
+  el.style.setProperty('--n', L.length);
+  el.innerHTML = `<div class="ht-in" role="list" aria-label="Neu und beliebt im Laden">${row(false)}${row(true)}</div>`;
 }
 /* H2 · Statuszeile und Begrüßung: nur echte Werte (Einstellungen, Uhr, Stempel) – jede Minute und bei Änderungen neu */
 let heroSig = '';
