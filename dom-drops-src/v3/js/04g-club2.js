@@ -30,7 +30,7 @@ function zcRing(v) {
 }
 function zcTicket(v, k = 0, tgt = false) {
   const lab = v.kind === 'welc' && v.step ? 'Willkommen ' + v.step + '/' + S.settings.welc : ZC_KIND[v.kind] || 'Gutschein';
-  return `<button type="button" class="zc-t k-${esc(v.kind || 'card')}"${tgt ? ' id="rwWait"' : ''} data-zc-code="${esc(v.id)}" style="--k:${k}"><span class="zc-tv">${v.kind === 'card' ? `<b>GRATIS</b><small>Snack bis ${eTag(vVal(v))}</small>` : `<b>${eTag(vVal(v))}</b><small>${vMinOf(v) ? 'ab ' + eTag(vMinOf(v)) : 'ohne Minimum'}</small>`}</span><span class="zc-ti"><b><i aria-hidden="true">${ZC_ICO[v.kind] || '★'}</i>${esc(lab)}</b><small>Code ${esc(v.id)} · an der Theke zeigen</small></span>${zcRing(v)}</button>`;
+  return `<button type="button" class="zc-t k-${esc(v.kind || 'card')}"${tgt ? ' id="rwWait"' : ''} data-zc-code="${esc(v.id)}" style="--k:${k}"><span class="zc-tv">${v.kind === 'card' || v.gift ? `<b>GRATIS</b><small>${esc(v.gift ? vName(v).replace('Gratis-', '') : 'Snack')} bis ${eTag(vVal(v))}</small>` : `<b>${eTag(vVal(v))}</b><small>${vMinOf(v) ? 'ab ' + eTag(vMinOf(v)) : 'ohne Minimum'}</small>`}</span><span class="zc-ti"><b><i aria-hidden="true">${ZC_ICO[v.kind] || '★'}</i>${esc(lab)}</b><small>Code ${esc(v.id)} · an der Theke zeigen</small></span>${zcRing(v)}</button>`;
 }
 /* Gutschein-Tasche: alle gültigen Gutscheine, der bald ablaufende zuerst */
 function zcPocket(noCard) {
@@ -59,7 +59,7 @@ function zcHomeHTML() {
   const v = openVoucher(), L = validVs(S.me).length, w = zcWelcome();
   return `<section class="hm-card zc-hc${v ? ' has' : ''}" aria-label="Deine Stempelkarte">${zcHTML({ home: true })}
     ${v ? `<div class="zc-hv">${zcTicket(v)}${L > 1 ? `<button type="button" class="link zc-more" data-go="ich">+${L - 1} weitere</button>` : ''}</div>` : w ? `<p class="zc-hw">🎟 <b>Willkommen ${w.n + 1}/${w.of}:</b> Einkaufen, Karte zeigen – ${eTag(PROMO_VAL)} fürs nächste Mal.</p>` : ''}
-    ${S.wk && cust(S.me) ? (() => { const b = ptsBal(), nx = ptsNext(b); return `<button type="button" class="zc-pt" data-go="ich"><span aria-hidden="true">${IC_RUHM}</span><span><b>${num(b)} Punkte</b><small>${nx ? 'noch ' + num(nx.need) + ' bis ' + eTag(ptsVal(nx.k)) + ' Rabatt' : 'Rabatt jetzt tauschen'}</small></span><i style="--f:${(nx ? nx.f : 1).toFixed(3)}" aria-hidden="true"></i></button>`; })() : ''}
+    ${S.wk && cust(S.me) ? (() => { const b = ptsBal(), nx = ptsNext(b); return `<button type="button" class="zc-pt" data-go="punkte"><span aria-hidden="true">${IC_RUHM}</span><span><b>${num(b)} Punkte</b><small>${nx ? 'noch ' + num(nx.need) + ' bis ' + eTag(ptsVal(nx.k)) + ' Rabatt' : 'Rabatt jetzt tauschen'}</small></span><i style="--f:${(nx ? nx.f : 1).toFixed(3)}" aria-hidden="true"></i></button>`; })() : ''}
     <button type="button" class="btn btn-sm btn-k zc-go" data-go="ich">Zur Karte ${ICON.arrow}</button></section>`;
 }
 /* „Schon gesehen“-Stand für die Stempel-Animation (pro Gerät) */
@@ -95,7 +95,7 @@ function zcPlay(el) {
 async function zcCode(id) {
   const v = S.vouchers.find((x) => x.id === id && x.cust === S.me); if (!vOk(v)) { toast('Dieser Gutschein ist nicht mehr gültig.', 'info'); return; }
   const d = vDaysLeft(v);
-  await confirmDlg({ title: vName(v), html: `<div class="rw-code rw-code-big">${QR.svg('SD RW ' + v.id, 'Gutschein-Code ' + v.id)}<span><small>An der Theke zeigen</small><b>${esc(v.id)}</b><em>${esc(ZC_KIND[v.kind] || 'Gutschein')} · ab ${eur(vMinOf(v))} Einkauf${d != null ? ' · noch ' + d + (d === 1 ? ' Tag' : ' Tage') : ''}</em></span></div><p class="kk-note">1 Gutschein pro Einkauf. Mindesteinkauf ohne Vapes, Alkohol, Energy-Drinks und Pfand. Demo · auf diesem Gerät.</p>`, actions: [{ k: 'n', label: 'Fertig', cls: 'btn-k' }] });
+  await confirmDlg({ title: vName(v), html: `<div class="rw-code rw-code-big">${QR.svg('SD RW ' + v.id, 'Gutschein-Code ' + v.id)}<span><small>An der Theke zeigen</small><b>${esc(v.id)}</b><em>${esc(v.gift ? 'Punkte-Shop · bis ' + eur(vVal(v)) : ZC_KIND[v.kind] || 'Gutschein')} · ${vMinOf(v) ? 'ab ' + eur(vMinOf(v)) + ' Einkauf' : 'kein Mindesteinkauf'}${d != null ? ' · noch ' + d + (d === 1 ? ' Tag' : ' Tage') : ''}</em></span></div><p class="kk-note">1 Gutschein pro Einkauf. Mindesteinkauf ohne Vapes, Alkohol, Energy-Drinks und Pfand. Demo · auf diesem Gerät.</p>`, actions: [{ k: 'n', label: 'Fertig', cls: 'btn-k' }] });
 }
 /* Einkaufs-Hinweis (Mix Studio, Vorschau): „Noch 3,20 € bis zum 2. Stempel“ */
 function zcNextHint(cents) {

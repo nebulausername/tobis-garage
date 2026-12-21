@@ -175,7 +175,7 @@ function crestSVG(cls = '') {
 function renderKKNav() {
   const b = $('#kkBtn'); if (!b || !S.kk) return;
   if (!b.firstChild) b.innerHTML = crestSVG('nav-cap') + '<b class="kk-n" id="kkN"></b>';
-  const pts = S.wk ? wkRuhm() : 0, was = b.dataset.pts === undefined ? pts : +b.dataset.pts; $('#kkN').textContent = pts > 9999 ? '9k+' : String(pts); b.dataset.pts = pts;
+  const pts = S.wk ? ptsBal() : 0, was = b.dataset.pts === undefined ? pts : +b.dataset.pts; $('#kkN').textContent = pts > 9999 ? '9k+' : String(pts); b.dataset.pts = pts;
   const pop = S.kk.pop || 0;
   if (!pop && pts > was && !RM()) { b.classList.remove('kk-pop'); void b.offsetWidth; b.classList.add('kk-pop'); const f = document.createElement('span'); f.className = 'kk-fly kk-fly-p'; f.innerHTML = ICON.flame + '+' + (pts - was); b.appendChild(f); setTimeout(() => f.remove(), 1300); }
   if (pop > 0 && !(S.ui && S.ui.arr)) { S.kk.pop = 0; save(); if (!RM()) { b.classList.remove('kk-pop'); void b.offsetWidth; b.classList.add('kk-pop'); const f = document.createElement('span'); f.className = 'kk-fly'; f.innerHTML = capSVG('mini-cap') + '+' + pop; b.appendChild(f); setTimeout(() => f.remove(), 1300); } }

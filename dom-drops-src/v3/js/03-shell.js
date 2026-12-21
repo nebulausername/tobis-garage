@@ -617,7 +617,7 @@ const Pager = (() => {
   }
   /* Sichtbare Seiten neu bestimmen (Marketing-Paket an/aus); bleibt auf der aktuellen Seite, sonst Entdecken */
   function setVis(boot) {
-    const want = MKT() ? [0, 1, 2, 3, 4] : [0, 1, 4]; if (!boot && want.join() === vis.join()) return;
+    const want = MKT() ? [0, 1, 2, 3, 4] : [0, 1, 2, 4]; if (!boot && want.join() === vis.join()) return;
     const keep = boot ? 0 : Lg(cur); vis = want;
     all.forEach((p, l) => { const on = vis.includes(l); p.hidden = !on; if (!on) { p.inert = true; p.classList.add('off'); p.style.transform = ''; p.removeAttribute('data-cur'); } });
     $$('.nav-it').forEach((a) => { a.hidden = !vis.includes(+a.dataset.nav); });

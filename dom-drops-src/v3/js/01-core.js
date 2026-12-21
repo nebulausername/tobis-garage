@@ -37,9 +37,9 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const int = (v, d = 0) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? n : d; };
 const MAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const CATL = { candy: 'Candy', drinks: 'Drinks', snacks: 'Snacks', vape: 'Vape · 18+' };
-const PAGES = ['entdecken', 'sortiment', 'wand', 'challenges', 'ich'];
+const PAGES = ['entdecken', 'sortiment', 'punkte', 'challenges', 'ich'];
 /* Alte Adressen bleiben gültig: #shop → Sortiment, #punkte → Wand, #club/#profil → Ich (dort liegt jetzt die Club-Karte) */
-const PAGE_ALIAS = { shop: 'sortiment', punkte: 'wand', kronkorken: 'wand', club: 'ich', profil: 'ich', karte: 'ich' };
+const PAGE_ALIAS = { shop: 'sortiment', wand: 'punkte', kronkorken: 'punkte', shop2: 'punkte', club: 'ich', profil: 'ich', karte: 'ich' };
 /* Späte Styles (build.mjs: <style id="cssLate" media="not all">) einschalten – idempotent, vor dem ersten Zeichnen von Wand, Challenges, Ich und jedem Dialog */
 let lateP = 0, lateBad = false;
 function lateLoad() {
@@ -434,7 +434,7 @@ const meName = () => { const u = user(); return u ? first(u.name) : me().name; }
 const vVal = (v) => (v && Number.isFinite(v.val) ? v.val : S.settings.rewardMax);
 const vMinOf = (v) => (v && Number.isFinite(v.min) ? v.min : S.settings.vMin);
 const vOk = (v, t = Date.now()) => !!v && v.status === 'available' && (!v.exp || v.exp > t);
-const vName = (v) => v && v.kind === 'card' ? 'Gratis-Snack' : eNum(vVal(v)) + (v && v.kind === 'pts' ? '\u2011€\u2011Punkte-Rabatt' : '\u2011€\u2011Gutschein');
+const vName = (v) => v && typeof v.nm === 'string' && v.nm ? v.nm : v && v.kind === 'card' ? 'Gratis-Snack' : eNum(vVal(v)) + (v && v.kind === 'pts' ? '\u2011€\u2011Punkte-Rabatt' : '\u2011€\u2011Gutschein');
 const vDaysLeft = (v, t = Date.now()) => (v && v.exp ? Math.max(0, Math.ceil((v.exp - t) / DAY)) : null);
 const vouchersOf = (cid) => S.vouchers.filter((v) => v.cust === cid);
 /* gültige Gutscheine, der bald ablaufende zuerst */
