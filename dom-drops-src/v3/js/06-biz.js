@@ -302,6 +302,7 @@ const Biz = (() => {
             : '<p class="nx-empty">Keine offenen Anfragen. Kundschaft fragt in der App unter „Challenges“ an.</p>'}
           <p class="tk-note">${ICON.shield}Fair Play: Alter und Allergien vor dem Antreten prüfen. Niemand muss etwas essen oder trinken, Abbrechen ist jederzeit okay.</p></section>
       </div>
+      ${wlThekeHTML()}
       ${dtThekeHTML()}
       <div class="bgrid two">
         <section class="bcard tk-rw"><h3>Offene Gutscheine <small>${Vs.length} offen · beim Einkauf anrechnen</small></h3>
@@ -900,6 +901,7 @@ const Biz = (() => {
       if ((b = c('[data-dtk]'))) { const [id, a, d] = b.dataset.dtk.split('|'), live = dtLive(), snap = live ? null : JSON.stringify(S); b.disabled = true; dtThekeAct(id, a, d).then((m) => { if (!m) return render(); invalidateCust(); commit('club', 'user'); render(); bzToast('Drehtag · ' + m, a === 'gewonnen' ? 'trophy' : 'check', live ? null : undoAct(snap, 'Eintrag')); }); return; }
       if ((b = c('[data-dtauto]'))) { const d = b.dataset.dtauto, live = dtLive(), snap = live ? null : JSON.stringify(S); b.disabled = true; dtThekeAuto(d).then((m) => { invalidateCust(); commit('club', 'user'); render(); bzToast('Drehtag · ' + m, 'check', live ? null : undoAct(snap, 'Vergabe')); }); return; }
       if (c('[data-dtkre]')) { DT.adm = null; render(); return; }
+      if (c('[data-wlkre]')) { WL.adm = null; render(); return; }
       if ((b = c('[data-wkres]'))) { const [id, w, pz] = b.dataset.wkres.split('|'); return wkRes(id, w === '1', pz); }
       if ((b = c('[data-rdv]'))) return rdv(b.dataset.rdv);
       if ((b = c('[data-tk-for]'))) { V.tk = b.dataset.tkFor; closeDrawer(); go('orders'); setTimeout(() => { const i = $('#bzBuy [name=amt]'); if (i) i.focus({ preventScroll: true }); }, 60); return; }

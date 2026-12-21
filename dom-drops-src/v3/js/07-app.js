@@ -580,6 +580,9 @@ function selfTest() {
       S.wk.wl = { t: Date.now(), fav: ['box', 'nope'] }; renderChallenges();
       ok('Warteliste: eingetragen, keine Platznummer, Favorit markiert, unbekannte Favoriten fallen weg', /Warteliste/.test($('#chBody .chx-in').textContent) && !/Platz/.test($('#chBody').textContent) && wlFavs().join() === 'box' && !!$('#chBody .chx-t[data-dti="box"] .fav'));
       S.settings.ref = false; renderChallenges(); ok('Warteliste: ohne Freunde-werben kein „Freunde holen“', !$('#chBody .chx-wla [data-rf-share]'));
+      { const d = wlDemoData(), th = document.createElement('div'); th.innerHTML = wlThekeInner();
+        ok('Warteliste Theke (Demo): Beispieldaten markiert, eigener Eintrag oben, Favoriten gezählt', /Beispieldaten/.test(th.textContent) && d.rows[0].fav.join() === 'box' && !d.rows[0].ex && d.total === d.rows.length && th.querySelectorAll('.tk-wlb li').length === WK_DT.length && (d.favs.box | 0) >= 1);
+        ok('Warteliste: Hinweis sagt ehrlich, wo der Eintrag liegt', /Demo: Gespeichert auf diesem Gerät/.test(wlWhere()) && !wlLive()); }
       S.wk.wl = wl0; S.settings.ref = rf0; }
     S.settings.chWait = cw0; renderChallenges();
     ok('Liga-Wappen: 5 verschiedene Formen', new Set(WK_LIGEN.map((l, i) => wkEmblem(i))).size === 5);

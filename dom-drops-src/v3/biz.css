@@ -1143,3 +1143,22 @@ html:is(.rm, .q-rm) .mx-bub { animation: none; }
 .td-more { display: block; margin: 8px auto 0; font-weight: 800; font-size: .84rem; }
 .td-olb { display: flex; flex-wrap: wrap; gap: 6px; }
 @media (prefers-reduced-motion: reduce) { .td-it, .td-party, .td-it.p0 .td-ic { animation: none; } }
+
+/* §78 Challenges-Warteliste an der Theke */
+.tk-wlp { margin-top: 14px; display: grid; gap: 10px; }
+.tk-wlk { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.tk-wlk span { display: grid; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--b-line); }
+.tk-wlk b { font-size: 1.6rem; line-height: 1.1; }
+.tk-wlk small { opacity: .75; }
+.tk-wlh { margin: 4px 0 0; font-size: .9rem; }
+.tk-wlb { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.tk-wlb li { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr) 2.2rem; gap: 8px; align-items: center; font-size: .86rem; }
+.tk-wlb li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tk-wlb li i { height: 10px; border-radius: 99px; background: linear-gradient(90deg, var(--c) calc(var(--f) * 100%), rgba(127, 127, 127, .18) 0); }
+.tk-wlb li b { text-align: right; }
+.tk-wld summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
+.tk-wll { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.tk-wll li { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--b-line); }
+.tk-wln { display: grid; min-width: 0; }
+.tk-wln small { opacity: .7; }
+.tk-wlf { flex: none; font-size: 1.1rem; }
