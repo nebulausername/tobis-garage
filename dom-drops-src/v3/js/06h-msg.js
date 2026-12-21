@@ -201,5 +201,15 @@ const BizMsg = (() => {
     m.cap = clamp(int(fd.get('cap'), 2), 1, 4); m.budget = [500, 1000, 2000, 5000].includes(int(fd.get('budget'), 1000)) ? int(fd.get('budget'), 1000) : 1000; m.sender = snd; m.ownMail = ml; m.ownTel = tel; save(); Biz.render(); toast('Nachrichten-Regeln gespeichert', 'check'); return true;
   }
   function input(t) { if (t.closest('#bzMsgEd') && (t.id === 'mxTxt' || t.id === 'mxSub')) { upd(); return true; } return false; }
-  return { page, click, submit, input, smsSeg, lint, AUTO };
+  /* Für die Heute-Inbox: echte Daten statt Beispielwerte einsetzen, in die Warteschlange legen (nicht versendet) */
+  function enqueue(k, vars) {
+    const a = A(k); if (!a) return 0; const m = cfg(), on = CH.filter(([ch]) => m.on[k][ch]);
+    const f = (t) => String(t).replace(/\{(\w+)\}/g, (x, n) => (vars && vars[n] != null ? String(vars[n]) : PH[n] != null ? PH[n] : x));
+    if (!on.length || lint(k, tpl(k), subj(k)).some((x) => x[0] === 'bad')) return 0;
+    on.forEach(([ch]) => m.log.unshift({ k, c: ch, t: (ch === 'mail' ? f(subj(k)) + ' – ' : '') + f(tpl(k)), at: Date.now() })); m.log = m.log.slice(0, 30); save();
+    return on.length;
+  }
+  const over = () => smsCost() >= cfg().budget;
+  const queued = () => cfg().log.length;
+  return { page, click, submit, input, smsSeg, lint, enqueue, over, queued, AUTO };
 })();

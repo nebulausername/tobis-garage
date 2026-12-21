@@ -198,7 +198,7 @@ Das Dashboard rechnet live mit („SMS-Kosten / Monat“).
 | **1** | Nachrichten-Zentrale: Kanäle, Auslöser-Schalter (Kunde/Team, Service/Werbung), Text-Editor mit Platzhaltern, Live-Vorschau SMS/E-Mail/App, SMS-Zähler und Kosten, Regeln (Ruhezeit, Werbe-Limit, Absender, Team-Kontakt), Test-Warteschlange | ✅ umgesetzt |
 | **2** | Versand: Tabellen, Edge Function, Anbieter-Anbindung, Einwilligungen in der Kunden-App (Ich → „Benachrichtigungen“), Telefon-Bestätigung, Double-Opt-in | Plan |
 | **3** | Auslöser automatisch: Challenge-Termin, Drehtag, Karte voll, Gutschein, Lager, Tagesabschluss | Plan |
-| **4** | „Heute“-Inbox, Rollen & PIN, Bestell-Liste für Lieferanten | Plan |
+| **4** | „Heute“-Inbox, Rollen & PIN, Bestell-Liste für Lieferanten | Inbox + Bestell-Liste ✅ · Rollen & PIN offen |
 | **5** | Web-Push, Newsletter-Editor mit Zielgruppen (Segmente aus dem Kundenclub), Berichte zu Öffnungen und Abmeldungen | Plan |
 
 ---
@@ -257,3 +257,24 @@ Das Dashboard rechnet live mit („SMS-Kosten / Monat“).
   - Geburtstag (Werbung, nur mit Einwilligung).
   - Die Texte nennen den {wert}-Gutschein statt Gratis-Snack und erwähnen keine Challenge-Gebühr mehr.
 - **Self-Test** +3: SMS-Zähler (GSM/Unicode/€) und Text-Check.
+
+## 11 · Umgesetzt: Stufe 4a („Jetzt erledigen“ + Bestell-Liste)
+
+- **Ganz oben in der Übersicht** (`v3/js/06i-today.js`, Teil von `biz.js`): eine Karte pro Aufgabe, sortiert nach Dringlichkeit, jede mit genau einem Haupt-Knopf.
+  - Stufen mit Farbe am Rand: **Jetzt** (rot), **Heute** (gelb), **Bald** (lila), **Info**.
+  - Aufgaben aus echten (Demo-)Daten:
+    - Kunde an der Theke eingecheckt („Zur Theke“),
+    - offene Challenge-Anfragen,
+    - Drehtag in den nächsten 2 Tagen mit offenen Anfragen („Plätze vergeben“),
+    - Gutschein läuft heute/morgen ab („Erinnerung senden“ legt die Nachricht mit echtem Namen, Code und Datum in die Warteschlange, nicht versendet),
+    - Produkt reicht laut Prognose ≤ 3 Tage („Auf Bestell-Liste“ mit der vorgeschlagenen Menge),
+    - weitere Produkte unter Mindestbestand,
+    - ungewöhnlicher Umsatz,
+    - SMS-Kosten über Budget,
+    - Mitglieder, die länger nicht da waren.
+- **Erledigen:** nach rechts wischen = erledigt (für heute), nach links = später (2 Std.). Dasselbe per Knopf (✓ / Uhr), mit „Rückgängig“.
+- Zähler „N offen“ (Live-Region), Ring „heute erledigt“, App-Symbol-Zähler (Badge API, wo unterstützt). Mehr als 4 Aufgaben: „Alle N zeigen“.
+- Leerer Zustand: „Alles erledigt. 🎉“ mit Anzahl der heute geschafften Aufgaben.
+- **Bestell-Liste:** Mengen mit − / +, „Für Lieferanten teilen“ (Teilen-Menü am Handy, sonst in die Zwischenablage, z. B. für WhatsApp) mit Ladenadresse, „Leeren“ mit Rückgängig.
+- Gespeichert in `S.settings.today` auf diesem Gerät; Erledigt von gestern und abgelaufenes „Später“ räumen sich selbst auf.
+- **Self-Test** +5: Sortierung, Erledigt, Aufräumen, Lieferanten-Text, Gutschein-Erinnerung mit echten Daten.

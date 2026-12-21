@@ -89,7 +89,7 @@ const Biz = (() => {
     const R = range(V.period, V.custom), P = prevRange(R);
     const card = (ic, l, v, d) => `<div class="bkpi"><small>${ICON[ic]}${l}</small><b>${v}</b>${d}</div>`;
     const ring = (v, col, big, sub) => { const C = 2 * Math.PI * 34; return `<div class="ring"><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="34" fill="none" stroke="#EEE9F2" stroke-width="10"/><circle cx="42" cy="42" r="34" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(C * clamp(v, 0, 1)).toFixed(1)} ${C.toFixed(1)}"/></svg><div><b>${big}</b><p>${sub}</p></div></div>`; };
-    if (key === 'today') return BizX.goals() + todayPanel(lowList());
+    if (key === 'today') return BizToday.panel() + BizX.goals() + todayPanel();
     if (key === 'assist') return assistant();
     const k = kpis(R);
     if (key === 'roi') return roiPanel(R, k);
@@ -170,18 +170,11 @@ const Biz = (() => {
     return `<section class="bcard ai"><h3><span class="ai-k">${ICON.sparkle}Assistent</span><small>lokal berechnet aus Demodaten</small></h3><div class="ai-list">${out.slice(0, 6).map(([ic, t, l, k2], i) => `<div class="ai-i" style="--i:${i}"><i>${ICON[ic] || ICON.info}</i><p>${t}</p>${l ? `<button type="button" ${k2.startsWith('pe:') ? `data-pe="${esc(k2.slice(3))}"` : `${k2 === 'low' || k2 === 'theke' ? 'data-nx' : 'data-ai'}="${k2 === 'cust' ? 'customers' : k2 === 'set' ? 'settings' : k2}"`}>${l}${ICON.chevR}</button>` : ''}</div>`).join('')}</div></section>`;
   }
   /* Heute im Überblick + Als Nächstes zu erledigen – alles aus echten Demo-Zuständen berechnet */
-  function todayPanel(low) {
-    const t = kpis(range('today')), nR = reqs().length, nRw = openVs().length, here = hereNow().length;
+  function todayPanel() {
+    const t = kpis(range('today')), nR = reqs().length;
     const tile = (ic, l, v, sub) => `<div class="td-k"><small>${ICON[ic]}${l}</small><b>${v}</b>${sub ? `<em>${sub}</em>` : ''}</div>`;
-    const todo = [
-      here && [`${here} Kund${here > 1 ? 'en' : 'e'} an der Theke eingecheckt`, 'Einkauf buchen', 'pin', 'theke'],
-      nR && [`${nR} Challenge-Anfrage${nR > 1 ? 'n' : ''} offen`, 'Ergebnis eintragen', 'flame', 'theke'],
-      nRw && [`${nRw} offene${nRw > 1 ? '' : 'r'} Gutschein${nRw > 1 ? 'e' : ''}`, 'einlösen', 'gift', 'theke'],
-      low.length && [`${low.length} Produkt${low.length > 1 ? 'e' : ''} mit niedrigem Bestand`, 'nachbestellen', 'alert', 'low']
-    ].filter(Boolean);
     return `<section class="bcard today"><h3>Heute im Überblick <small>${new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</small></h3>
-      <div class="td-grid">${tile('euro', 'Tagesumsatz', eur(t.revenue))}${tile('receipt', 'Einkäufe', t.orders)}${tile('bag', 'Ø Bon', t.orders ? eur(t.avg) : '—')}${tile('star', 'Stempel heute', t.stamps)}${tile('users', 'Neue Club-Mitglieder', t.fresh)}${tile('flame', 'Challenge-Anfragen', nR)}</div></section>
-      <section class="bcard next"><h3>Als Nächstes zu erledigen</h3>${todo.length ? `<div class="nx-list">${todo.map(([txt, act, ic, k]) => `<button type="button" class="nx" data-nx="${k}"><i>${ICON[ic] || ICON.info}</i><span>${txt}</span><em>${act}${ICON.chevR}</em></button>`).join('')}</div>` : '<p class="nx-empty">Alles erledigt – nichts Dringendes offen.</p>'}</section>`;
+      <div class="td-grid">${tile('euro', 'Tagesumsatz', eur(t.revenue))}${tile('receipt', 'Einkäufe', t.orders)}${tile('bag', 'Ø Bon', t.orders ? eur(t.avg) : '—')}${tile('star', 'Stempel heute', t.stamps)}${tile('users', 'Neue Club-Mitglieder', t.fresh)}${tile('flame', 'Challenge-Anfragen', nR)}</div></section>`;
   }
   /* Umsatzkurve auf Canvas: Finger-Scrubbing mit Fadenkreuz + Wert-Blase, Zwei-Finger-Zoom auf den Zeitraum,
      Tastatur (Pfeile, +/−, 0). Zeichnet nur bei Bedarf (rAF), keine DOM-Knoten pro Punkt. */
@@ -876,6 +869,7 @@ const Biz = (() => {
       if (c('[data-nt-all]')) { S.notifs.forEach((x) => (x.read = true)); save(); chrome(); renderNotifs(); return; }
       if ((b = c('[data-ntf]'))) { V.nf = b.dataset.ntf; renderNotifs(); const n = $('#bzNotif [data-ntf="' + V.nf + '"]'); if (n) n.focus(); return; }
       if (BizMsg.click(c)) return;
+      if (BizToday.click(c)) return;
       if (BizX.click(c)) return;
       if (c('[data-nt-close]')) { notifs(false); $('#bzBell').focus(); return; }
       if ((b = c('[data-nt]'))) return openNotif(b.dataset.nt);
@@ -978,6 +972,6 @@ const Biz = (() => {
     let wasWide = wide();
     addEventListener('resize', () => { if (!isOpen()) return; if (wide() !== wasWide) { wasWide = wide(); render(); } }, { passive: true });
   }
-  return { get msg() { return BizMsg; }, open, close, render, wire, go, isOpen, drawer, closeDrawer, drawerOpen, toast: bzToast, codeInfo, book: buySubmit, wall: () => BizX.thk(true), V, U: { marg, eurIn, parseEur, undoAct, pct } };
+  return { get msg() { return BizMsg; }, get today() { return BizToday; }, open, close, render, wire, go, isOpen, drawer, closeDrawer, drawerOpen, toast: bzToast, codeInfo, book: buySubmit, wall: () => BizX.thk(true), V, U: { marg, eurIn, parseEur, undoAct, pct, reqs, openVs, hereNow, reachList, daysTxt, cName, churnN: () => churnMap().size } };
 })();
 const products$ = () => products();
