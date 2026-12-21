@@ -31,10 +31,8 @@ const BizToday = (() => {
       if (gap <= 2 && (open || ok)) out.push({ id: 'dt-' + f, p: gap === 0 ? 0 : 1, ic: 'cal', t: 'Drehtag ' + when(gap) + ' · 17–19 Uhr', sub: (open ? open + ' Anfrage' + (open > 1 ? 'n' : '') + ' noch nicht vergeben' : '') + (open && ok ? ' · ' : '') + (ok ? ok + ' zugesagt' : ''), b: open ? 'Plätze vergeben' : 'Liste ansehen', a: 'go:orders' });
     }
     u.openVs().forEach((v) => { const d = vDaysLeft(v); if (d == null || d > 2) return; out.push({ id: 'vx-' + v.id, p: d <= 1 ? 1 : 2, ic: 'gift', t: 'Gutschein von ' + u.cName(v.cust) + ' läuft ' + when(d) + ' ab', sub: eur(vVal(v)) + ' ab ' + eur(vMinOf(v)) + ' Einkauf · ' + v.id, b: 'Erinnerung senden', a: 'vx:' + v.id }); });
-    const inList = new Set(t.ol.map((x) => x.id));
-    const fcs = u.reachList().filter((x) => x.f.days <= 3).slice(0, 4); fcs.forEach(({ p }) => inList.add(p.id));
-    fcs.forEach(({ p, f }) => { if (t.ol.some((x) => x.id === p.id)) return; out.push({ id: 'fc-' + p.id, p: f.days < 1 ? 0 : 1, ic: 'alert', t: p.name + ' reicht noch ' + u.daysTxt(f.days), sub: f.av + ' verfügbar · Vorschlag: ' + f.order + ' nachbestellen', b: 'Auf Bestell-Liste', a: 'ol:' + p.id + ':' + f.order }); });
-    const low = lowList().filter((p) => !inList.has(p.id)).length; if (low) out.push({ id: 'low', p: 2, ic: 'box', t: (fcs.length ? 'Dazu ' : '') + low + ' Produkt' + (low > 1 ? 'e' : '') + ' unter Mindestbestand', sub: 'Lager prüfen und nachbestellen', b: 'Ansehen', a: 'low' });
+    const wn = wlNewN(); if (wn) out.push({ id: 'wl-' + todayISO() + '-' + wn, p: 2, ic: 'flash', t: wn + ' neue Anmeldung' + (wn > 1 ? 'en' : '') + ' auf der Warteliste', sub: 'Namen und Lieblings-Challenges ansehen', b: 'Ansehen', a: 'go:wait' });
+    const weg = products().filter((p) => p.active && p.out).length; if (weg) out.push({ id: 'weg', p: 3, ic: 'box', t: weg + ' Produkt' + (weg > 1 ? 'e' : '') + ' als „Gerade weg“ markiert', sub: 'Wieder da? Im Sortiment mit einem Tipp umschalten', b: 'Ansehen', a: 'low' });
     try { const rc = revenueCheck(); if (rc.flag) out.push({ id: 'rev', p: 2, ic: 'chart', t: 'Umsatz ' + (rc.part ? 'heute' : 'am letzten Öffnungstag') + ' ungewöhnlich ' + (rc.z > 0 ? 'hoch' : 'niedrig'), sub: eur(Math.round(rc.x)) + ' · üblich ' + eur(Math.round(rc.lo)) + '–' + eur(Math.round(rc.hi)), b: 'Tagesabschluss', a: 'go:report' }); } catch (e) { /* Prognose ohne Daten */ }
     const M = Biz.msg; if (M && M.over()) out.push({ id: 'smsb', p: 2, ic: 'euro', t: 'SMS-Kosten über dem Budget', sub: 'Profil „Sparsam“ oder Kanäle anpassen', b: 'Nachrichten', a: 'go:msgs' });
     const ch = u.churnN(); if (ch) out.push({ id: 'churn', p: 3, ic: 'users', t: ch + ' Mitglied' + (ch > 1 ? 'er' : '') + ' länger nicht da als sonst', sub: 'Win-back: persönlich ansprechen', b: 'Ansehen', a: 'churn' });
@@ -97,7 +95,7 @@ const BizToday = (() => {
   function act(a, id) {
     const [k, x, y] = a.split(':'), u = U(), V = Biz.V;
     if (k === 'go') return Biz.go(x);
-    if (k === 'low') { V.pf = 'low'; return Biz.go('products'); }
+    if (k === 'low') { V.pf = 'weg'; return Biz.go('products'); }
     if (k === 'churn') { V.cf = 'risk'; V.cn = 40; return Biz.go('customers'); }
     if (k === 'ol') { addOl(x, Math.max(1, int(y, 1))); mark(id, 'done', true); toast(pname(x) + ' auf die Bestell-Liste (' + Math.max(1, int(y, 1)) + ')', 'box'); return; }
     if (k === 'vx') {

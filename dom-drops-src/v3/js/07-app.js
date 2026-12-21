@@ -396,16 +396,16 @@ function selfTest() {
     ok('Preis: Vape zählt zum Preis, nie zu Stempel/Coins', (() => { const x = price([{ qty: 1, price: 1000, dep: 0 }, { qty: 1, price: 1999, dep: 0, ex: true }]); return x.total === 2999 && x.eligible === 1000; })());
     ok('Seed: EK-4831 = Einkauf von Max, abgeschlossen', order('EK-4831') && order('EK-4831').status === 'done' && order('EK-4831').cust === 'c-max');
     ok('Abholsystem entfernt: keine offenen Bestellungen, keine Tüte', S.orders.every((o) => o.status === 'done') && !('cart' in S) && !('reward' in S) && !$('#dlgCart'));
-    ok('Verfügbar = Bestand (keine Reservierung)', avail('melon-soda') === prod('melon-soda').stock);
+    ok('§79 Ohne Lager: aktives Produkt ist verfügbar, „Gerade weg“ nicht', (() => { const m0 = S.prod['melon-soda'] ? Object.assign({}, S.prod['melon-soda']) : null, a = avail('melon-soda') > 0; setProd('melon-soda', { out: true }); const b = avail('melon-soda') === 0 && !!prod('melon-soda').active; setProd('melon-soda', { out: false, active: false }); const c = avail('melon-soda') === 0; if (m0) S.prod['melon-soda'] = m0; else delete S.prod['melon-soda']; dirty(); return a && b && c; })());
     ok('Migration: alte offene Abholung fällt weg, reservierter Gutschein wird frei', (() => { const x = validate(Object.assign(defaults(), { cart: [{ id: 'melon-soda', qty: 2 }], reward: 'peach-rings', orders: [{ id: 'SD-1', code: 'SD-1', lines: [], status: 'ready', totals: {} }, order('EK-4830')], vouchers: [{ id: 'RW-1', cust: 'c-mia', status: 'reserved', order: 'SD-1' }] })); return x.orders.length === 1 && x.vouchers[0].status === 'available' && !('cart' in x) && !('reward' in x); })());
-    const s0 = prod('peach-rings').stock, st0 = S.cust.find((c) => c.id === 'c-max').stamps;
+    const s0 = JSON.stringify(S.prod), st0 = S.cust.find((c) => c.id === 'c-max').stamps;
     S.orders.forEach((o) => { o.createdAt -= 2 * 864e5; });
     const b1 = bookBuy({ custId: 'c-max', lines: [{ id: 'peach-rings', qty: 2 }, { id: 'sour-ribbons', qty: 3 }] });
-    ok('Einkauf mit Positionen bucht Bestand ab', prod('peach-rings').stock === s0 - 2);
+    ok('§79 Einkauf ändert das Sortiment nicht (kein Bestand)', JSON.stringify(S.prod) === s0);
     ok('Einkauf ≥ Mindestwert: genau 1 Stempel', b1.stamped && S.cust.find((c) => c.id === 'c-max').stamps === st0 + 1);
     const b2 = bookBuy({ custId: 'c-max', amount: 2500 });
     ok('2-€-Club: zweiter Einkauf am selben Tag zählt, 25 € = 2 Stempel', b2.stamped === 2 && b2.order.stamps === 2, b2.stamped);
-    ok('Erneutes Verbuchen ohne Wirkung', !complete(b1.order) && prod('peach-rings').stock === s0 - 2);
+    ok('Erneutes Verbuchen ohne Wirkung', !complete(b1.order) && JSON.stringify(S.prod) === s0);
     const l0 = S.cust.find((c) => c.id === 'c-leon').stamps; const b3 = bookBuy({ custId: 'c-leon', amount: 999 });
     ok('Kein Stempel unter 10 € Warenwert', !b3.stamped && S.cust.find((c) => c.id === 'c-leon').stamps === l0);
     const b4 = bookBuy({ custId: 'c-leon', amount: 3000, ex: 2500 });
@@ -420,9 +420,9 @@ function selfTest() {
     ok('Punkte: Einkauf +10, volle Karte +50 (einmalig)', wkRuhm() - r0 === 60 && (wkOnBuy(b5.order), wkOnCard(vs()[0]), wkRuhm() - r0 === 60), wkRuhm() - r0);
     complete(b5.order); ok('Doppeltes Verbuchen: kein zweiter Gutschein', vs().length === 1);
     ok('Feier fällig, bis gespeichert', celebrationDue() && (celebrationDue().celebrated = true, !celebrationDue()));
-    ok('Wunsch-Snack am Gutschein (keine Reservierung)', wishReward('peach-rings') && vs()[0].wish === 'peach-rings' && avail('peach-rings') === prod('peach-rings').stock);
-    const pr0 = prod('peach-rings').stock, rd = redeemVoucher(vs()[0].id, 'peach-rings');
-    ok('Einlösen an der Theke: Bestand −1, Stempel bleiben', rd.ok && prod('peach-rings').stock === pr0 - 1 && dz.stamps === b5.stamped - 1 && vs()[0].status === 'redeemed');
+    ok('Wunsch-Snack am Gutschein (keine Reservierung)', wishReward('peach-rings') && vs()[0].wish === 'peach-rings' && avail('peach-rings') > 0);
+    const pr0 = JSON.stringify(S.prod), rd = redeemVoucher(vs()[0].id, 'peach-rings');
+    ok('Einlösen an der Theke: Stempel bleiben, Sortiment unverändert', rd.ok && JSON.stringify(S.prod) === pr0 && dz.stamps === b5.stamped - 1 && vs()[0].status === 'redeemed');
     ok('Eingelöster Gutschein nicht erneut einlösbar', !redeemVoucher(vs()[0].id, 'peach-rings').ok);
     /* §75 2-€-Club */
     { const st = S.settings, lz = custRef('c-leon'), o0 = new Set(S.orders); lz.stamps = 0;
@@ -580,6 +580,13 @@ function selfTest() {
       S.wk.wl = { t: Date.now(), fav: ['box', 'nope'] }; renderChallenges();
       ok('Warteliste: eingetragen, keine Platznummer, Favorit markiert, unbekannte Favoriten fallen weg', /Warteliste/.test($('#chBody .chx-in').textContent) && !/Platz/.test($('#chBody').textContent) && wlFavs().join() === 'box' && !!$('#chBody .chx-t[data-dti="box"] .fav'));
       S.settings.ref = false; renderChallenges(); ok('Warteliste: ohne Freunde-werben kein „Freunde holen“', !$('#chBody .chx-wla [data-rf-share]'));
+      { const d = wlDemoData(), th = document.createElement('div'); th.innerHTML = wlPageHTML({ wq: '', wf: '' });
+        ok('Warteliste-Seite (Demo): Beispieldaten markiert, eigener Eintrag dabei, Favoriten gezählt, 14-Tage-Kurve', /Beispieldaten/.test(th.textContent) && d.rows[0].fav.join() === 'box' && d.rows[0].me && d.total === d.rows.length && th.querySelectorAll('.wlp-fb').length === WK_DT.length && th.querySelectorAll('.wlp-ch i').length === 14 && th.querySelectorAll('.wlp-l li').length === Math.min(40, d.total) && (d.favs.box | 0) >= 1);
+        const tf = document.createElement('div'); tf.innerHTML = wlPageHTML({ wq: '', wf: 'box' });
+        ok('Warteliste-Seite: Filter nach Lieblings-Challenge zeigt nur passende Einträge', tf.querySelectorAll('.wlp-l li').length === d.rows.filter((r) => r.fav.includes('box')).length && /Filter aufheben/.test(tf.textContent));
+        const tq = document.createElement('div'); tq.innerHTML = wlPageHTML({ wq: 'zzzqqq', wf: '' });
+        ok('Warteliste-Seite: Suche ohne Treffer sagt es freundlich', !tq.querySelector('.wlp-l') && /Niemand passt/.test(tq.textContent));
+        ok('Warteliste: Hinweis sagt ehrlich, wo der Eintrag liegt', /Demo: Gespeichert auf diesem Gerät/.test(wlWhere()) && !wlLive()); }
       S.wk.wl = wl0; S.settings.ref = rf0; }
     S.settings.chWait = cw0; renderChallenges();
     ok('Liga-Wappen: 5 verschiedene Formen', new Set(WK_LIGEN.map((l, i) => wkEmblem(i))).size === 5);
@@ -616,14 +623,10 @@ function selfTest() {
       } finally { const k = JSON.parse(keep); if (k.t) S.settings.today = k.t; else delete S.settings.today; if (k.m) S.settings.msg = k.m; else delete S.settings.msg; save(); }
     }
     ok('Ziehung deterministisch (gleicher Zufallswert → gleicher Gewinn)', kkPick('a1b2c3d4ff', ['A', 'B', 'C', 'D']) === kkPick('a1b2c3d4ff', ['A', 'B', 'C', 'D']));
-    /* Phase 4: Prognose per Backtest, Abwanderung und Auffälligkeiten mit festen Beispielen, Befehlszeile mit 31 Sätzen */
+    /* Phase 4: Prognose per Backtest, Abwanderung und Auffälligkeiten mit festen Beispielen, Befehlszeile mit Beispielsätzen */
     const BT = products().filter((p) => !p.adult).map((p) => backtest(p.id)).filter(Boolean), avg = (k) => BT.reduce((a, x) => a + x[k], 0) / BT.length;
     ok('Prognose: Backtest schlägt den 28-Tage-Schnitt (MAE ' + avg('mae').toFixed(2) + ' < ' + avg('maeFlat').toFixed(2) + ')', BT.length >= 20 && avg('mae') < avg('maeFlat'));
     ok('Prognose: Wochenabweichung im Mittel unter 35 % (' + Math.round(avg('mape') * 100) + ' %)', avg('mape') < .35);
-    const f0 = forecast('melon-soda', 0), f1 = forecast('melon-soda', 1e6);
-    ok('Prognose: ohne Bestand reicht es keinen Tag, Bestellvorschlag > 0', f0.days !== null && f0.days < 1 && f0.order > 0);
-    ok('Prognose: riesiger Bestand → keine Bestellung', f1.order === 0 && f1.days === null);
-    ok('Prognose: Sonntag (geschlossen) zählt 0', f0.sf[0] === 0 && f0.next.every((v, i) => wdAgo(-i) !== 0 || v === 0));
     const D0 = Date.UTC(2026, 0, 31, 12), dd = (n) => D0 - n * DAY;
     const cA = churnScore([dd(40), dd(33), dd(26), dd(19)], D0), cB = churnScore([dd(21), dd(14), dd(7), dd(2)], D0), cC = churnScore([dd(10), dd(3)], D0), cD = churnScore([dd(9), dd(8), dd(7), dd(6)], D0);
     ok('Abwanderung: 19 Tage weg bei 7-Tage-Rhythmus → Risiko', cA && cA.risk && cA.med === 7 && cA.since === 19);
@@ -642,12 +645,11 @@ function selfTest() {
       ['Preis Chips −10 %', (r) => r.k === 'pricePct' && r.pct === -10 && r.p.category === 'snacks' && r.alt.length >= 1],
       ['preis grape pop +5%', (r) => r.k === 'pricePct' && r.p.id === 'grape-pop' && r.pct === 5],
       ['Preis Melon Sodaa 2,79', (r) => r.k === 'price' && r.p.id === 'melon-soda'],
-      ['Bestand Sour Cubes +24', (r) => r.k === 'stockRel' && r.p.id === 'sour-apple-cubes' && r.d === 24],
-      ['wareneingang lemon fizz +12 stück', (r) => r.k === 'stockRel' && r.p.id === 'lemon-fizz' && r.d === 12],
-      ['Lager Corn Bites -3', (r) => r.k === 'stockRel' && r.p.id === 'corn-bites' && r.d === -3],
-      ['Mango Splash +6 Stück', (r) => r.k === 'stockRel' && r.p.id === 'mango-splash' && r.d === 6],
-      ['Bestand Grape Pop auf 40', (r) => r.k === 'stockAbs' && r.p.id === 'grape-pop' && r.v === 40],
-      ['bestand wasabi crunch 15', (r) => r.k === 'stockAbs' && r.p.id === 'wasabi-crunch' && r.v === 15],
+      ['Melon Soda weg', (r) => r.k === 'out' && r.p.id === 'melon-soda' && r.on === true],
+      ['corn bites ist ausverkauft', (r) => r.k === 'out' && r.p.id === 'corn-bites' && r.on === true],
+      ['Grape Pop ist wieder da', (r) => r.k === 'out' && r.p.id === 'grape-pop' && r.on === false],
+      ['mango splash wieder da', (r) => r.k === 'out' && r.p.id === 'mango-splash' && r.on === false],
+      ['Sortiment', (r) => r.k === 'go' && r.page === 'products'],
       ['Theke', (r) => r.k === 'go' && r.page === 'orders'],
       ['geh zu Einkäufe', (r) => r.k === 'go' && r.page === 'orders'],
       ['Kasse', (r) => r.k === 'go' && r.page === 'orders'],
@@ -815,6 +817,6 @@ function init() {
   setTimeout(() => Reward.checkDue(), 1800);
   if (!Store.ok()) setTimeout(() => toast('Speicher nicht verfügbar – die Demo läuft nur in diesem Tab.', 'info'), 900);
   save();
-  window.DD = { ver: VER, ref: { code: refCode, check: refCheck, find: refFind }, zc: { commit: () => { invalidateCust(); commit('orders', 'club', 'user', 'stock'); }, tick: clubTick, mkt: (on) => { S.settings.mkt = !!on; save(); applyMkt(); } }, toast, dayReport, reportCSV, ai: { forecast, backtest, parseCmd, churnScore, churnOf, anomaly, revenueCheck, matchProd }, get S() { return S; }, price, products, prod, avail, lowList, bookBuy, redeemVoucher, wk: { ruhm: wkRuhm, liga: wkLiga, stats: wkStats, board: wkBoard, request: wkRequest, result: wkResult, CH: WK_CH, SOON: WK_SOON }, go: (i, o) => Pager.go(i, o), page: () => Pager.cur(), pos: () => Pager.pos(), busy: () => Pager.busy(), selfTest, kpis: (p, c) => kpis(range(p, c)), codeInfo: (c) => Biz.codeInfo(c), reset: resetDemo, scenario: runScenario, get biz() { if (!BizX) { loadBiz().catch(() => {}); return undefined; } return Biz; }, loadBiz: () => loadBiz().then(() => true), version: VERSION, storage: () => Store.ok(), reward: Reward, quality: () => FX.tier(), rewardState, vouchers: () => S.vouchers.slice(), endDemo, lazyDirty: () => [...LZ.dirty], xmas: XMAS, kkBal: () => kkBal(), hero: { status: (d, s) => shopStatus(d, s), render: () => renderHeroLive(), more: () => { dirty(); renderHomeMore(); } } };
+  window.DD = { ver: VER, ref: { code: refCode, check: refCheck, find: refFind }, zc: { commit: () => { invalidateCust(); commit('orders', 'club', 'user', 'stock'); }, tick: clubTick, mkt: (on) => { S.settings.mkt = !!on; save(); applyMkt(); } }, toast, dayReport, reportCSV, ai: { backtest, parseCmd, churnScore, churnOf, anomaly, revenueCheck, matchProd }, get S() { return S; }, price, products, prod, avail, bookBuy, redeemVoucher, wk: { ruhm: wkRuhm, liga: wkLiga, stats: wkStats, board: wkBoard, request: wkRequest, result: wkResult, CH: WK_CH, SOON: WK_SOON }, go: (i, o) => Pager.go(i, o), page: () => Pager.cur(), pos: () => Pager.pos(), busy: () => Pager.busy(), selfTest, kpis: (p, c) => kpis(range(p, c)), codeInfo: (c) => Biz.codeInfo(c), reset: resetDemo, scenario: runScenario, get biz() { if (!BizX) { loadBiz().catch(() => {}); return undefined; } return Biz; }, loadBiz: () => loadBiz().then(() => true), version: VERSION, storage: () => Store.ok(), reward: Reward, quality: () => FX.tier(), rewardState, vouchers: () => S.vouchers.slice(), endDemo, lazyDirty: () => [...LZ.dirty], xmas: XMAS, kkBal: () => kkBal(), hero: { status: (d, s) => shopStatus(d, s), render: () => renderHeroLive(), more: () => { dirty(); renderHomeMore(); } } };
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
