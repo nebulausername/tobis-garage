@@ -5005,3 +5005,25 @@ html.q-rm .fm * { animation-duration: 1ms !important; animation-delay: 0ms !impo
 @media (prefers-reduced-motion: reduce) { .ready .hs-r, .ht-s { animation: none; } .ht-in { animation: none; } .hm-tick { overflow-x: auto; scrollbar-width: none; } }
 .rm .hs-r, .rm .ht-s, .rm .ht-in { animation: none !important; }
 .rm .hm-tick { overflow-x: auto; scrollbar-width: none; }
+
+/* Entdecken 3.0 – Candy-Schrift (Lilita One), 3D-Bonbon-Kante, Gummi-Einflug */
+#pg-entdecken .home-h { font-family: var(--f-c); font-size: clamp(3rem, 16.2vw, 6.2rem); line-height: .92; letter-spacing: .005em; }
+#pg-entdecken .home-h > span:first-child { color: var(--ink); text-shadow: 0 .045em 0 rgba(34, 14, 24, .18); }
+#pg-entdecken .home-h > span:last-child { color: var(--cherry); text-shadow: 0 .03em 0 rgb(160, 14, 40), 0 .06em 0 rgb(120, 8, 30), 0 .1em .12em rgba(120, 8, 30, .35); }
+.ready #pg-entdecken .home-h .w { animation: hJelly 760ms cubic-bezier(.3, 1.4, .5, 1) both; animation-delay: calc(var(--w) * 90ms + 60ms); transform-origin: 50% 100%; }
+@keyframes hJelly { 0% { opacity: 0; transform: translateY(-70%) scale(.85, 1.25) rotate(-4deg); } 45% { opacity: 1; transform: translateY(6%) scale(1.12, .84) rotate(1deg); } 65% { transform: translateY(-3%) scale(.95, 1.06); } 82% { transform: translateY(0) scale(1.02, .98); } 100% { opacity: 1; transform: none; } }
+.ready #pg-entdecken .home-h > span:first-child .w[style*="--w:1"] { animation: hJelly 760ms cubic-bezier(.3, 1.4, .5, 1) both 150ms, hWob 5.5s ease-in-out 3s infinite; }
+@keyframes hWob { 0%, 86%, 100% { transform: none; } 89% { transform: rotate(-5deg) scale(1.06); } 92% { transform: rotate(4deg) scale(1.04); } 95% { transform: rotate(-2deg); } }
+#pg-entdecken .hs-r b { line-height: .92; }
+#homeMore .hm-h .eb { font-family: var(--f-c); font-size: 1.5rem; font-weight: 400; letter-spacing: .01em; text-transform: none; color: var(--ink); position: relative; padding-bottom: 4px; }
+#homeMore .hm-h .eb::after { content: ''; position: absolute; left: 0; bottom: -2px; height: 5px; width: 100%; border-radius: 5px; background: repeating-linear-gradient(-45deg, var(--cherry) 0 6px, rgb(255, 120, 140) 6px 12px); transform-origin: left; transform: scaleX(var(--ul, 1)); }
+#homeMore .gl-off .hm-h .eb::after { --ul: 0; }
+#homeMore .hm-h .eb::after { transition: transform 700ms cubic-bezier(.3, 1.3, .5, 1) 150ms; }
+.ht-i { font-family: var(--f-c); font-size: 1.2rem; letter-spacing: .01em; }
+.hv-h { font-family: var(--f-c); text-transform: none; font-size: 1.85rem; line-height: 1; }
+@media (max-width: 359px) { #pg-entdecken .home-h { font-size: 3.1rem; } .hv-h { font-size: 1.55rem; } }
+@media (prefers-reduced-motion: reduce) { .ready #pg-entdecken .home-h .w { animation: none !important; } #homeMore .hm-h .eb::after { transition: none; --ul: 1; } }
+.rm #pg-entdecken .home-h .w { animation: none !important; }
+.rm #homeMore .hm-h .eb::after { transition: none; --ul: 1; }
+@media (max-height: 640px) and (max-width: 899px) { #pg-entdecken .home-h { font-size: clamp(2.6rem, 1.4rem + 7vw, 3.9rem); } }
+@media (orientation: landscape) and (max-height: 500px) { #pg-entdecken .home-h { font-size: 2.7rem; } }
