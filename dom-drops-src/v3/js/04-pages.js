@@ -449,7 +449,7 @@ function cardFront(m, o = {}) {
   const req = S.settings.stampsReq;
   return `<div class="f-top">${wordmark({ fg: '#FFF8EC', acc: '#FFDC45', label: 'Sömmerda Drinks Club' })}<span class="f-tag">CLUB MEMBER<br>SÖMMERDA</span></div>
     <div class="stamps" style="grid-template-columns:repeat(${Math.min(req, 6)},1fr)">${Array.from({ length: req }, (_, i) => { const on = i < m.stamps, last = i === req - 1; return `<span class="st${on ? ' on' : ''}${last && !on ? ' gift' : ''}" style="--rot:${ROTS[i]}deg">${ART.stampMark('#FFDC45')}${last && !on ? ICON.gift.replace('<svg', '<svg class="g"') : '<span>' + (i + 1) + '</span>'}</span>`; }).join('')}</div>
-    <div class="f-bot"><div class="f-who">${o.av != null ? o.av : avHTML('av-sm')}<span><small>${o.sub != null ? o.sub : 'Mitglied' + (S.wk ? ' · Liga ' + esc(wkLiga().l[1]) : '')}</small><b><span class="f-nm">${esc(o.name != null ? o.name : meName())}</span> · <span class="f-no">${esc(m.no)}</span></b></span></div><span class="f-prog">${m.stamps}/${req}</span></div>`;
+    <div class="f-bot"><div class="f-who">${o.av != null ? o.av : avHTML('av-sm')}<span><small>${o.sub != null ? o.sub : 'Mitglied'}</small><b><span class="f-nm">${esc(o.name != null ? o.name : meName())}</span> · <span class="f-no">${esc(m.no)}</span></b></span></div><span class="f-prog">${m.stamps}/${req}</span></div>`;
 }
 function cardBack(m) {
   const set = S.settings;
@@ -576,18 +576,18 @@ const AVS_CAT = [
   ['tiere', 'Tiere', ['🦊', '🐼', '🐸', '🦄', '🐙', '🦈', '🐯', '🐺', '🦖', '🐝', '🐧', '🐟']],
   ['krieger', 'Krieger', ['🛡️', '👑', '⚡', '💎', '🏆', '🎯', '🚀', '💥', '🗡️', '🏹', '🧨', '⭐']],
   ['gesichter', 'Gesichter', ['🤩', '😈', '🤠', '🥳', '😜', '🤪', '🫡', '🤖', '👽', '💀', '🥶', '🤑']],
-  ['liga', 'Liga', ['🥊', '🦅', '🐲', '🌪️', '🦸', '☄️', '💫', '🏰']]
+  ['liga', 'Extra', ['🥊', '🦅', '🐲', '🌪️', '🦸', '☄️', '💫', '🏰']]
 ];
 /* Liga-Exklusive: Mindest-Liga (Index in WK_LIGEN) */
-const AVS_LOCK = { '🥊': 1, '🦅': 1, '🐲': 2, '🌪️': 2, '🦸': 3, '☄️': 3, '💫': 4, '🏰': 4 };
+const AVS_LOCK = {};   /* ohne Ligen: alle Sticker frei */
 const AVS_ALL = new Set(AVS_CAT.flatMap((c) => c[2]).concat(['🌈', '⚔️', '🐉', '🌶️', '🥷']));
 const AVS_BG = [['#FF5C7A', '#D91E3A'], ['#FFE27A', '#F2A93B'], ['#9BE88A', '#1FB264'], ['#FF8BB0', '#6236E8'], ['#7DD3FC', '#6236E8'], ['#FFB067', '#D91E3A'], ['#A78BFA', '#3B1D8F'], ['#BDF5D0', '#1F8F5B'], ['#FFF07A', '#C98A00'], ['#5EEAD4', '#0E7490'], ['#F9A8D4', '#BE185D'], ['#4A3550', '#120A12']];
 const AVS_PT = [['', 'Ohne'], ['dots', 'Punkte'], ['stripes', 'Streifen'], ['rays', 'Strahlen'], ['shine', 'Glanz']];
 const avsLiga = () => (S.wk ? wkLiga().i : 0);
 const avsLocked = (e) => (AVS_LOCK[e] || 0) > avsLiga();
 /* Krieger-Rahmen: Liga-Ring immer, die anderen nach Abzeichen (aus echten Buchungen auf diesem Gerät) */
-const AV_FR = [['liga', 'Liga-Ring', null, ''], ['flamme', 'Flammen-Rahmen', '#FF5A1F', 'Schärfsten Chip besiegen'], ['helm', 'Fischkopf', '#2BB673', 'Den stinkendsten Fisch der Welt besiegen'], ['rec', 'Rekord-Rahmen', '#6236E8', 'Einen Rekord aufstellen'], ['gold', 'Gold', '#F2B500', 'Sömmerdaer Fünfkampf gewinnen']];
-function avFrames() { const has = S.wk ? new Set(wkBadges()) : new Set(); return AV_FR.map(([id, n, c, how]) => ({ id, n, c: id === 'liga' ? (S.wk ? wkLiga().l[3] : '#9AA4B2') : c, how, ok: id === 'liga' || has.has(id) })); }
+const AV_FR = [['liga', 'Gold-Ring', null, ''], ['flamme', 'Flammen-Rahmen', '#FF5A1F', 'Schärfsten Chip besiegen'], ['helm', 'Fischkopf', '#2BB673', 'Den stinkendsten Fisch der Welt besiegen'], ['rec', 'Rekord-Rahmen', '#6236E8', 'Einen Rekord aufstellen'], ['gold', 'Gold', '#F2B500', 'Sömmerdaer Fünfkampf gewinnen']];
+function avFrames() { const has = S.wk ? new Set(wkBadges()) : new Set(); return AV_FR.map(([id, n, c, how]) => ({ id, n, c: id === 'liga' ? '#F2B500' : c, how, ok: id === 'liga' || has.has(id) })); }
 function avFrame() { const id = typeof S.ui.avfr === 'string' ? S.ui.avfr : ''; if (!id) return null; const f = avFrames().find((x) => x.id === id); return f && f.ok ? f : null; }
 const AV_OK = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
 function avData() { const u = user(); return (u ? u.avatar : S.ui.avatar) || null; }
@@ -606,7 +606,7 @@ function setAv(a) {
 function renderHdrAv() {
   const b = $('#hdrAv'); if (!b) return; const u = user();
   b.innerHTML = u ? avHTML('av-sm') : ICON.user; b.classList.toggle('in', !!u);
-  if (u) { try { b.style.setProperty('--lc', wkLiga().l[3]); } catch (e) { /* Liga noch nicht geladen */ } }
+  if (u) { try { b.style.setProperty('--lc', '#F2B500'); } catch (e) { /* Liga noch nicht geladen */ } }
   b.setAttribute('aria-label', u ? 'Profil-Menü – ' + meName() : 'Anmelden oder Konto erstellen');
   if ($('#dlgPm') && $('#dlgPm').open) renderPm();
 }
@@ -904,7 +904,7 @@ function avsHTML(a) {
     <h3 class="avs-h">${ICON.grid}Muster</h3><div class="avs-pt" role="radiogroup" aria-label="Muster">${AVS_PT.map(([k, n]) => { const g = C.g >= 0 ? AVS_BG[C.g] : [C.old[1], C.old[2]]; return `<button type="button" role="radio" data-avpt="${k}" aria-checked="${C.pt === k}"><span class="av${k ? ' av-pt av-pt-' + k : ''}" style="background:linear-gradient(135deg,${g[0]},${g[1]})"></span><small>${n}</small></button>`; }).join('')}</div>` : '';
   return `<div class="avs-head"><h3 class="avs-h">${ICON.sparkle}Sticker-Studio</h3><button type="button" class="avs-dice" data-avrand aria-label="Zufälliger Sticker">🎲<span>Würfeln</span></button></div>
     <div class="avs-cats" role="group" aria-label="Kategorie">${chips}</div>
-    ${cat[0] === 'liga' ? `<p class="pe-hint avs-lgh">${ICON.trophy}<span>Exklusiv für Liga-Aufsteiger. Deine Liga: <b>${esc(WK_LIGEN[lg][1])}</b>.</span></p>` : ''}
+    
     <div class="avs-grid pe-st" role="radiogroup" aria-label="Sticker: ${esc(cat[1])}">${tiles}</div>${bgs}`;
 }
 function avsSet(o) {

@@ -604,7 +604,7 @@ function selfTest() {
         S.kk.rw = S.kk.rw.slice(S.kk.rw.length - rw0); S.wk.bud = S.wk.bud.filter((x) => !String(x.ref || '').startsWith('dt:')); S.wk.led = S.wk.led.filter((e) => !String(e.ref || '').startsWith('dt:'));
       }
       S.wk.tm = []; S.wk.dtb = false; renderChallenges(); ok('Drehtage: Seite zeigt Freitag 17–19 Uhr, 3 Freitage, 4 Challenges, Treue und „Jetzt mitmachen“', $$('#chBody .wk-dts').length === 4 && $$('#chBody .wk-dtfr li').length === 3 && /17–19 Uhr/.test($('#chBody .wk-dtinfo').textContent) && /10–25 Min/.test($('#chBody .wk-dtinfo').textContent) && !!$('#chBody [data-dttreue]') && !!$('#chBody .wk-dtgo') && /3 Challenges nach Priorität/.test($('#chBody .wk-dtt').textContent));
-      renderWand(); { const W0 = $('#wandBody'); ok('Vorteile statt Wand: Kopf, 4 Gratis-Sachen, 3 Rabatte, Liga-Vorteile, keine Bestenliste', !!W0 && !!$('.pt-box', W0) && $$('[data-ps-free]', W0).length === 4 && $$('[data-pts-swap]', W0).length === 3 && !!$('#vtLiga .pt-lv.now', W0) && !$('.wk-arena', W0) && PAGES[2] === 'vorteile' && pageIdx('wand') === 2 && pageIdx('punkte') === 2); }
+      renderWand(); { const W0 = $('#wandBody'); ok('Vorteile statt Wand: Kopf, 4 Gratis-Sachen, 3 Rabatte, ohne Liga, keine Bestenliste', !!W0 && !!$('.pt-box', W0) && $$('[data-ps-free]', W0).length === 4 && $$('#vtRabatt [data-pts-swap]', W0).length === 3 && !$('#vtLiga', W0) && !/Liga/.test(W0.textContent) && !$('.wk-arena', W0) && PAGES[2] === 'vorteile' && pageIdx('wand') === 2 && pageIdx('punkte') === 2); }
       S.wk.tm = tm0; S.notifs = n0; S.inbox = i0; S.wk.dt2 = d20; S.wk.dtb = b0; renderChallenges(); }
     ok('Liga-Wappen: 5 verschiedene Formen', new Set(WK_LIGEN.map((l, i) => wkEmblem(i))).size === 5);
     MX.fl = ['sour']; MX.budget = 1000; MX.lines = []; buildMix(); ok('Mix bleibt im Budget (10 €)', mixLines().length > 0 && mixTot().total <= 1000, eur(mixTot().total));
@@ -742,7 +742,7 @@ function selfTest() {
       S.wk.red = []; wkAdd(2000, 'Test', 'test', 'pt-test-' + Date.now()); const b0 = ptsBal(), v = ptsSwap(0);
       ok('Punkte-Tausch: 500 P → Rabatt-Code (ab 5 €, 30 Tage), Konto −500', !!v && v.kind === 'pts' && v.min === PTS_MIN && vDaysLeft(v) === PTS_DAYS && ptsBal() === b0 - 500 && v.val === ptsVal(0) && /Punkte-Rabatt/.test(vName(v)), v && v.val);
       ok('Punkte-Tausch senkt Rang und Liga nicht', wkRuhm() === r0 + 2000 && wkLiga().i >= lg0);
-      ok('Liga-Bonus: Starter 500 P = 1 €, Legende = 1,50 €, Profi 2.000 P = 6,60 €', ptsVal(0, 0) === 100 && ptsVal(0, 4) === 150 && ptsVal(2, 1) === 660);
+      ok('Gleicher Kurs für alle: 500 P = 1 €, 1.000 P = 2,50 €, 2.000 P = 6 €', ptsVal(0) === 100 && ptsVal(1) === 250 && ptsVal(2) === 600);
       S.wk.red.push({ id: 'x', t: Date.now(), p: 1e6, val: 0, vid: 'RW-NONE' }); ok('Zu wenig Punkte: kein Tausch', !ptsSwap(2) && ptsBal() === 0); S.wk.red.pop();
       ok('Punkte-Rabatt zählt nicht zum Monatsdeckel', !V_PROMO('pts') && V_PROMO('welc') && !V_PROMO('card'));
       const pay = bookBuy({ custId: S.me, amount: 1500, vid: v.id });
@@ -750,8 +750,8 @@ function selfTest() {
       const v2 = ptsSwap(0), b2 = ptsBal(); v2.exp = Date.now() - 1000;
       ok('Ungenutzt abgelaufen: Punkte kommen zurück', ptsBal() === b2 + 500, ptsBal() - b2);
       { const b3 = ptsBal(), f = ptsFreeSwap('drink'); ok('Gratis-Drink: 1.500 P → Code bis 4 €, ohne Mindesteinkauf, Name „Gratis-Drink“', !!f && f.kind === 'pts' && f.val === 400 && f.min === 0 && vName(f) === 'Gratis-Drink' && ptsBal() === b3 - 1500, f && vName(f));
-        const lgS = wkLiga().i; ok('Mystery-Tüte erst ab Liga Boss', lgS >= 3 || !ptsFreeSwap('myst')); }
-      ok('Punkte-Kopf: Stand, Liga, nächstes Ziel; 3 Rabatt-Stufen', (() => { const h = ptsBoxHTML(); return (ptsRabattHTML().match(/data-pts-swap=/g) || []).length === 3 && /Deine Punkte/.test(h) && /Liga/.test(h); })());
+        ok('Mystery-Tüte für alle (4.000 P, ohne Liga-Sperre)', !psFree('myst').lg && psFree('myst').p === 4000); }
+      ok('Punkte-Kopf: Stand, Ring, nächstes Ziel, ohne Liga; 3 Rabatt-Stufen', (() => { const h = ptsBoxHTML(); return (ptsRabattHTML().match(/data-pts-swap=/g) || []).length === 3 && /Deine Punkte/.test(h) && /pt-ring/.test(h) && !/Liga/.test(h); })());
       S.wk.led = led0; S.wk.red = red0; S.inbox = ib0; S.notifs = nt0; S.ui.arr = null; S.vouchers = S.vouchers.filter((x) => v0.has(x)); S.orders = S.orders.filter((o) => o0.has(o)); m.stamps = st0; invalidateCust(); }
     /* Startseiten-Karten (H3): Reihenfolge nach Nutzen; keine Vapes in irgendeiner Karte */
     { const R = (x) => homeOrder(x).join(' '), T = ' mix kk how loc';
