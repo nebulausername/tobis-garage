@@ -56,7 +56,7 @@ function custs() {
   H.mem.forEach((m) => {
     if (m.named) return;
     const hs = byC[m.id] || []; let st = 0, rw = 0;
-    /* §75: 1 Stempel pro volle 10 €, volle Karte → Gutschein, Rest läuft weiter */
+    /* §75: 1 Stempel pro volle 10 €, volle Karte → Gutschein, Rest läuft weiter */
     const rq = S.settings.stampsReq, sm = Math.max(100, S.settings.stampMin);
     hs.forEach((o) => { if (o.stamp) { st += Math.min(rq, Math.max(1, Math.floor((o.sub - (o.ex || 0)) / sm))); if (st >= rq) { st -= rq; rw++; } } });
     const adj = S.cadj[m.id] || {};

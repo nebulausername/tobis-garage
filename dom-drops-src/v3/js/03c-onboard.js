@@ -100,7 +100,7 @@ function celeExtras(kind) {
     if (RM()) out.textContent = no.slice(0, 4) + ' ' + no.slice(4);
     else { let k = 0; const t0 = performance.now(); const f = (now) => { k = Math.min(1, (now - t0 - 900) / 900); const s = no.split('').map((d, i) => (k >= (i + 1) / no.length ? d : String(Math.floor(Math.random() * 10)))).join(''); out.textContent = s.slice(0, 4) + ' ' + s.slice(4); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
   }
-  if (chips) chips.innerHTML = (!COINS() ? (kind === 'reg' ? `<span class="cc-chip y">🎟 ${S.settings.welc}× ${eTag(S.settings.rewardMax)} Willkommen</span>` : MKT() ? `<span class="cc-chip y">🎯 Freitags bis 25 €</span>` : '') : kind === 'reg' ? `<span class="cc-chip y" id="ccCoins"><i class="cc-coin" aria-hidden="true"></i><span>+<b data-v="0">${RM() ? 50 : 0}</b></span>Willkommens-Coins</span>` : `<span class="cc-chip"><i class="cc-coin" aria-hidden="true"></i>${kkBal()} Coins</span>`) + `<span class="cc-chip">${m ? m.stamps : 0}/${S.settings.stampsReq} Stempel</span>`;
+  if (chips) chips.innerHTML = (!COINS() ? (kind === 'reg' ? `<span class="cc-chip y">🎟 ${S.settings.welc}× ${eTag(S.settings.rewardMax)} Willkommen</span>` : MKT() ? `<span class="cc-chip y">🎯 Freitags bis 25 €</span>` : '') : kind === 'reg' ? `<span class="cc-chip y" id="ccCoins"><i class="cc-coin" aria-hidden="true"></i><span>+<b data-v="0">${RM() ? 50 : 0}</b></span>Willkommens-Coins</span>` : `<span class="cc-chip"><i class="cc-coin" aria-hidden="true"></i>${kkBal()} Coins</span>`) + `<span class="cc-chip">${m ? m.stamps : 0}/${S.settings.stampsReq} Stempel</span>`;
   celeTilt(c);
   if (kind === 'reg' && !RM() && COINS()) setTimeout(() => coinBurst(c), 2350);
 }
@@ -126,14 +126,14 @@ function celeTilt(c) {
 /* ---------- Onboarding: 5 Schritte, jederzeit überspringbar ---------- */
 const TOUR0 = [
   ['card', 'Deine Club-Karte', 'Zeig sie an der Theke – dann gibt’s Stempel und Coins. Hinten ist dein Club-Code.', 'Tipp auf die Karte'],
-  ['stamp', 'Bei uns gibt’s immer 2 €', 'Deine ersten 3 Einkäufe: je 2 € fürs nächste Mal. Danach 1 Stempel pro 10 € – 5 Stempel = 2-€-Gutschein.', 'Füll die Karte voll'],
+  ['stamp', 'Bei uns gibt’s immer 2 €', 'Deine ersten 3 Einkäufe: je 2 € fürs nächste Mal. Danach 1 Stempel pro 10 € – 5 Stempel = 2-€-Gutschein.', 'Füll die Karte voll'],
   ['coin', 'Coins & Prämien', 'Jeder Einkauf bringt Coins. Tausch sie unter „Ich“ gegen Prämien.', 'Tipp auf die Dose'],
   ['wall', 'Wand & Mutproben', 'Nimm Mutproben an, sammle Punkte, steig in den Ligen auf – und hol dir deinen Platz an der Wand.', 'Dein Weg nach oben'],
   ['done', 'Du bist startklar!', 'Fragen oder ein Anliegen? Alles findest du jederzeit unter „Ich“ → Hilfe & Support.', '']
 ];
 /* §73 ohne Coins: Schritt 3 erklärt die Freitags-Challenges statt der Coin-Dose */
-const TOUR_FRI = ['fri', 'Freitags um bis zu 25 €', 'Jeden Freitag 17–19 Uhr: Challenge im Laden, Gutschein gewinnen. Mitmachen gratis, ab 1 Stempel.', 'Ab 1 Stempel dabei'];
-const TOUR = new Proxy(TOUR0, { get: (t, k) => { const v = t[k]; if (Array.isArray(v) && v[0] === 'coin' && !COINS()) return TOUR_FRI; if (Array.isArray(v) && v[0] === 'card' && !COINS()) return [v[0], v[1], v[2].replace('Stempel und Coins', 'Stempel und Gutscheine'), v[3]]; if (Array.isArray(v) && v[0] === 'wall' && !MKT()) return ['wall', 'Comeback & Geburtstag', 'Warst du ' + S.settings.cbDays + ' Tage nicht da, wartet ein 2-€-Comeback-Gutschein. Zum Geburtstag gibt’s auch 2 €.', 'Extra-2-€']; return v; } });
+const TOUR_FRI = ['fri', 'Freitags um bis zu 25 €', 'Jeden Freitag 17–19 Uhr: Challenge im Laden, Gutschein gewinnen. Mitmachen gratis, ab 1 Stempel.', 'Ab 1 Stempel dabei'];
+const TOUR = new Proxy(TOUR0, { get: (t, k) => { const v = t[k]; if (Array.isArray(v) && v[0] === 'coin' && !COINS()) return TOUR_FRI; if (Array.isArray(v) && v[0] === 'card' && !COINS()) return [v[0], v[1], v[2].replace('Stempel und Coins', 'Stempel und Gutscheine'), v[3]]; if (Array.isArray(v) && v[0] === 'wall' && !MKT()) return ['wall', 'Comeback & Geburtstag', 'Warst du ' + S.settings.cbDays + ' Tage nicht da, wartet ein 2-€-Comeback-Gutschein. Zum Geburtstag gibt’s auch 2 €.', 'Extra-2-€']; return v; } });
 const TOUR_C = ['var(--pink)', 'var(--yellow)', 'var(--yellow)', 'var(--cherry)', 'var(--mint)'];
 let tourI = 0;
 function tourArt(k) {
@@ -224,7 +224,7 @@ function tourAuto() { if (!S.tour) setTimeout(tourOpen, RM() ? 0 : 420); }
 function exPreviewHTML() {
   const m = me(); if (!m || m.stamps > 0 || myOrders().length || S.ui.exOff) return '';
   return `<section class="ex-pv" aria-labelledby="hEx"><div class="ex-h"><span class="ex-tag">Beispiel</span><b id="hEx">So sieht dein Club nach ein paar Einkäufen aus</b></div>
-    <div class="ex-row"><span><b>4<small>/6</small></b><small>Stempel</small></span>${COINS() ? '<span><b>180</b><small>Coins</small></span>' : '<span><b>25 €</b><small>Freitag</small></span>'}<span><b>#12</b><small>Wand</small></span><span><b>3</b><small>Abzeichen</small></span></div>
+    <div class="ex-row"><span><b>4<small>/6</small></b><small>Stempel</small></span>${COINS() ? '<span><b>180</b><small>Coins</small></span>' : '<span><b>25 €</b><small>Freitag</small></span>'}<span><b>#12</b><small>Wand</small></span><span><b>3</b><small>Abzeichen</small></span></div>
     <p class="ex-f">Deine echten Werte stehen darunter. Das Beispiel verschwindet nach deinem ersten Stempel. <button type="button" data-ex-off>Ausblenden</button></p></section>`;
 }
 

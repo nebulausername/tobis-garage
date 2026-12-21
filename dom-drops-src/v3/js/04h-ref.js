@@ -1,4 +1,4 @@
-/* ============ §76 Freunde werben: persönlicher Empfehlungscode, beide bekommen 2 € ============
+/* ============ §76 Freunde werben: persönlicher Empfehlungscode, beide bekommen 2 € ============
    Regel: Eine neue Person nennt bei ihrem ERSTEN Einkauf (ab vMin, ohne Vapes/Alkohol/Energy/Pfand) den Code.
    Dann bekommen beide einen Gutschein über rewardMax (ab vMin, vDays gültig). Höchstens refMax pro Monat
    je Werber:in, kein eigener Code, zählt zum Monatsdeckel. Demo: Prüfung an der Theke auf diesem Gerät. */
@@ -31,21 +31,21 @@ function refApply(o, code) {
   const c = custRef(o.cust), r = ck.r; o.ref = r.id; if (c) { c.refBy = r.id; delete c.refIn; }
   const vNew = issueVoucher(o.cust, 'ref-new-' + o.cust, { kind: 'ref' }), vOld = issueVoucher(r.id, 'ref-' + o.cust, { kind: 'ref' });
   const kick = 'ab ' + eur(S.settings.vMin) + ' · ' + S.settings.vDays + ' Tage gültig';
-  if (r.id === S.me && vOld) { inboxAdd('🤝 ' + first(o.name) + ' hat deinen Code genutzt – 2 € für dich!', 'users', { big: eTag(vVal(vOld)), kick }); if (typeof wkInvite === 'function' && MKT()) wkInvite(o.name); }
-  if (o.cust === S.me && vNew) inboxAdd('🤝 Empfohlen von ' + first(r.name) + ': 2 € für dich fürs nächste Mal', 'users', { big: eTag(vVal(vNew)), kick });
+  if (r.id === S.me && vOld) { inboxAdd('🤝 ' + first(o.name) + ' hat deinen Code genutzt – 2 € für dich!', 'users', { big: eTag(vVal(vOld)), kick }); if (typeof wkInvite === 'function' && MKT()) wkInvite(o.name); }
+  if (o.cust === S.me && vNew) inboxAdd('🤝 Empfohlen von ' + first(r.name) + ': 2 € für dich fürs nächste Mal', 'users', { big: eTag(vVal(vNew)), kick });
   addLog('Empfehlung: ' + o.name + ' geworben von ' + r.name + (vNew && vOld ? ' · beide ' + eur(S.settings.rewardMax) : ' · Monatsdeckel erreicht'), 'Theke');
   return { ok: true, by: r, vNew, vOld };
 }
 
 /* ---------- Kunden-Dashboard ---------- */
 const refUrl = (code) => location.origin + location.pathname + '?ref=' + encodeURIComponent(code);
-const refText = (code) => 'Hol dir 2 € bei ' + S.settings.name + '! Nenn bei deinem ersten Einkauf (ab ' + eur(S.settings.vMin) + ') an der Theke meinen Code ' + code + ' – dann bekommen wir beide 2 €. ' + S.settings.address;
+const refText = (code) => 'Hol dir 2 € bei ' + S.settings.name + '! Nenn bei deinem ersten Einkauf (ab ' + eur(S.settings.vMin) + ') an der Theke meinen Code ' + code + ' – dann bekommen wir beide 2 €. ' + S.settings.address;
 function refHTML() {
   const st = S.settings, m = me(); if (!m || st.ref === false) return '';
   const code = refCode(m), L = refList(m.id), mon = refMonthOf(m.id), earned = S.vouchers.filter((v) => v.cust === m.id && v.kind === 'ref').reduce((a, v) => a + vVal(v), 0);
   const isNew = !m.refBy && visitsBefore(m.id) === 0, pend = m.refIn || S.ui.refIn || '';
   return `<section class="card rf" id="meRef" aria-labelledby="hRef" tabindex="-1">
-    <div class="rf-hd"><span class="rf-coins" aria-hidden="true"><i>2 €</i><b>+</b><i>2 €</i></span>
+    <div class="rf-hd"><span class="rf-coins" aria-hidden="true"><i>2 €</i><b>+</b><i>2 €</i></span>
       <h2 id="hRef">Freunde werben</h2>
       <p>Dein Freund kauft <b>zum ersten Mal ab ${eur(st.vMin)}</b> und nennt deinen Code – ihr bekommt <b>beide ${eTag(st.rewardMax)}</b>.</p></div>
     <div class="rf-code"><span><small>Dein Code</small><b id="rfCode">${esc(code)}</b></span><button type="button" class="rf-cp" data-rf-copy aria-label="Code ${esc(code)} kopieren">${ICON.check}<span>Kopieren</span></button></div>
@@ -59,7 +59,7 @@ function refHTML() {
 }
 async function refShare() {
   const code = refCode(me()), txt = refText(code), url = refUrl(code);
-  if (navigator.share) { try { await navigator.share({ title: '2 € für dich', text: txt, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  if (navigator.share) { try { await navigator.share({ title: '2 € für dich', text: txt, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
   try { await navigator.clipboard.writeText(txt + ' ' + url); toast('Einladung kopiert – jetzt einfügen und schicken.', 'share'); } catch (e) { toast('Dein Code: ' + code, 'info'); }
 }
 async function refCopy(btn) {
@@ -77,7 +77,7 @@ function refSaveIn(f) {
   const ck = refCheck(v, m.id, NaN);
   if (!ck.ok) { if (msg) { msg.textContent = refWhy(ck.why); msg.classList.add('w'); } buzz([8, 30, 8]); return; }
   m.refIn = refCode(ck.r); f.elements.code.value = m.refIn; save(); if (msg) { msg.classList.remove('w'); msg.textContent = 'Gemerkt – empfohlen von ' + first(ck.r.name) + '. An der Theke wird er bei deinem ersten Einkauf angerechnet.'; }
-  toast('Code gemerkt – beim ersten Einkauf ab ' + eur(S.settings.vMin) + ' gibt’s 2 € für euch beide.', 'gift');
+  toast('Code gemerkt – beim ersten Einkauf ab ' + eur(S.settings.vMin) + ' gibt’s 2 € für euch beide.', 'gift');
 }
 /* Link ?ref=CODE: Code für den ersten Einkauf vormerken */
 function refFromUrl() {
@@ -85,5 +85,5 @@ function refFromUrl() {
   const r = q && refFind(q); if (!r) return;
   const m = custRef(S.me); S.ui.refIn = refCode(r);
   if (m && m.id !== r.id && !m.refBy && visitsBefore(m.id) === 0) m.refIn = refCode(r);
-  save(); setTimeout(() => toast('Empfehlung von ' + first(r.name) + ' gemerkt: beim ersten Einkauf ab ' + eur(S.settings.vMin) + ' bekommt ihr beide 2 €.', 'gift'), 1600);
+  save(); setTimeout(() => toast('Empfehlung von ' + first(r.name) + ' gemerkt: beim ersten Einkauf ab ' + eur(S.settings.vMin) + ' bekommt ihr beide 2 €.', 'gift'), 1600);
 }

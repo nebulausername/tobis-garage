@@ -1,6 +1,6 @@
 /* ==========================================================================
    §75 · 2-€-CLUB · Kundenansicht
-   „Bei uns gibt’s immer 2 €.“ – 2-€-Münze mit Stempelplätzen, Willkommens-Tickets,
+   „Bei uns gibt’s immer 2 €.“ – 2-€-Münze mit Stempelplätzen, Willkommens-Tickets,
    Gutschein-Tasche mit Ablauf-Ring. Nur Anzeige: Stempel und Gutscheine entstehen
    ausschließlich in complete()/issueVoucher() (01-core.js).
    ========================================================================== */
@@ -52,7 +52,7 @@ function zcHTML(o = {}) {
   const head = w ? `Willkommen! ${w.n ? 'Besuch ' + (w.n + 1) + ' von ' + w.of : 'Dein Start im Club'}` : left === 1 ? 'Nur noch 1 Stempel bis ' + eTag(st.rewardMax) : 'Noch ' + left + ' Stempel bis ' + eTag(st.rewardMax);
   const sub = w ? `Jeder Einkauf bringt ${eTag(st.rewardMax)} fürs nächste Mal – dazu sammelst du Stempel.` : `1 Stempel pro ${eTag(st.stampMin)} Einkauf · ${eTag(st.stampMin * req)} füllen die Karte auf einmal`;
   const coin = `<span class="zc-coin${o.home ? '' : ' big'}" data-zc-coin data-n="${n}" data-shown="${shown}" role="img" aria-label="${n} von ${req} Stempeln auf deiner 2-Euro-Karte">${zcCoin(shown, req, !o.home)}</span>`;
-  return `<div class="zc${o.home ? ' zc-home' : ''}"><div class="zc-hd">${coin}<div class="zc-tx"><span class="zc-eb">${o.home ? '2‑€‑Club' : '2‑€‑Club · „Bei uns gibt’s immer 2 €.“'}</span><b>${esc(head)}</b><small>${sub}</small></div></div>${w && !o.home ? zcWelcHTML(w) : ''}</div>`;
+  return `<div class="zc${o.home ? ' zc-home' : ''}"><div class="zc-hd">${coin}<div class="zc-tx"><span class="zc-eb">${o.home ? '2‑€‑Club' : '2‑€‑Club · „Bei uns gibt’s immer 2 €.“'}</span><b>${esc(head)}</b><small>${sub}</small></div></div>${w && !o.home ? zcWelcHTML(w) : ''}</div>`;
 }
 /* Startseite: Münze + bester Gutschein */
 function zcHomeHTML() {
@@ -96,7 +96,7 @@ async function zcCode(id) {
   const d = vDaysLeft(v);
   await confirmDlg({ title: vName(v), html: `<div class="rw-code rw-code-big">${QR.svg('SD RW ' + v.id, 'Gutschein-Code ' + v.id)}<span><small>An der Theke zeigen</small><b>${esc(v.id)}</b><em>${esc(ZC_KIND[v.kind] || 'Gutschein')} · ab ${eur(vMinOf(v))} Einkauf${d != null ? ' · noch ' + d + (d === 1 ? ' Tag' : ' Tage') : ''}</em></span></div><p class="kk-note">1 Gutschein pro Einkauf. Mindesteinkauf ohne Vapes, Alkohol, Energy-Drinks und Pfand. Demo · auf diesem Gerät.</p>`, actions: [{ k: 'n', label: 'Fertig', cls: 'btn-k' }] });
 }
-/* Einkaufs-Hinweis (Mix Studio, Vorschau): „Noch 3,20 € bis zum 2. Stempel“ */
+/* Einkaufs-Hinweis (Mix Studio, Vorschau): „Noch 3,20 € bis zum 2. Stempel“ */
 function zcNextHint(cents) {
   const st = S.settings, n = stampsFor(cents); if (n >= st.stampsReq) return 'Karte auf einmal voll';
   const rest = st.stampMin - (Math.max(0, cents) % st.stampMin);

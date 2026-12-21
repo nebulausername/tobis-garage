@@ -12,13 +12,13 @@ const wide = () => mq('(min-width: 1024px)');
 const fine = () => mq('(hover: hover) and (pointer: fine)');
 const EUR_F = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }), NUM_F = new Intl.NumberFormat('de-DE');
 const eur = (c) => EUR_F.format(c / 100);
-/* Prämie der vollen Stempelkarte als Gutschein (Wert = S.settings.rewardMax, Standard 2 €) */
+/* Prämie der vollen Stempelkarte als Gutschein (Wert = S.settings.rewardMax, Standard 2 €) */
 /* §75 2-€-Club: Coins (Punktesystem) sind standardmäßig aus und im Händlerbereich zuschaltbar (Einfach-Modus).
    Das Marketing-Paket (Challenges, Drehtage, Wand) ist standardmäßig an und ebenfalls abschaltbar. */
 const COINS = () => !!(S.settings && S.settings.coins);
 const MKT = () => !(S.settings && S.settings.mkt === false);
 const CLUB_GETS = () => (COINS() ? 'Stempel, Coins und Punkte' : 'Stempel und 2-€-Gutscheine');
-/* Euro-Betrag als kurzer Titel („2 €“, „1,50 €“) mit geschützten Bindestrichen für „2-€-Gutschein“ */
+/* Euro-Betrag als kurzer Titel („2 €“, „1,50 €“) mit geschützten Bindestrichen für „2-€-Gutschein“ */
 const eNum = (c) => (c % 100 ? (c / 100).toFixed(2).replace('.', ',') : String(c / 100));
 const eTag = (c) => eNum(c) + '\u00a0€';
 const VKIND = { card: 'Stempelkarte', welc: 'Willkommen', cb: 'Comeback', bday: 'Geburtstag', ref: 'Empfehlung' };
@@ -249,7 +249,7 @@ function validate(s) {
   ['pct', 'threshold', 'prep'].forEach((k) => delete st[k]); delete o.cart; delete o.reward;
   st.stampMin = clamp(int(st.stampMin, 1000), 100, 100000);
   st.stampsReq = clamp(int(st.stampsReq, 5), 2, 12); st.rewardMax = clamp(int(st.rewardMax, 200), 0, 5000); if (!st.rw2) { st.rewardMax = 200; st.rw2 = 1; } /* Probemonat: volle Karte = 2-€-Gutschein (einmalig umgestellt) */ st.chBudget = clamp(int(st.chBudget, 25000), 0, 500000); if (typeof st.supportMail !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(st.supportMail)) st.supportMail = 'hallo@soemmerda-drinks.example';
-  /* §75 2-€-Club (einmalig je Gerät): 1 Stempel pro 10 €, 5 Stempel = 2 €, Coins aus, Marketing-Paket an.
+  /* §75 2-€-Club (einmalig je Gerät): 1 Stempel pro 10 €, 5 Stempel = 2 €, Coins aus, Marketing-Paket an.
      Gesammelte Stempel bleiben (höchstens 4, damit niemand eine Karte geschenkt bekommt), offene Gutscheine bleiben gültig. */
   let c2cap = false;
   if (raw0.c2 !== 1) { st.stampMin = 1000; st.stampsReq = 5; st.rewardMax = 200; st.coins = false; st.mkt = true; st.c2 = 1; st.cv = 2; c2cap = true; }
@@ -266,7 +266,7 @@ function validate(s) {
   o.orders = o.orders.filter((x) => x && x.id && Array.isArray(x.lines) && x.status === 'done' && x.totals);
   o.orders.forEach((x) => { ['pickup', 'msgs', 'here', 'snap', 'reward', 'voucher', 'noshow'].forEach((k) => delete x[k]); });
   o.vouchers = o.vouchers.filter((v) => v && typeof v.id === 'string' && typeof v.cust === 'string' && ['available', 'reserved', 'redeemed'].includes(v.status));
-  /* §75: Gutschein-Modell mit Art, Wert, Mindesteinkauf und Ablauf. Ältere Gutscheine: Stempelkarte, 2 €, ohne Ablauf */
+  /* §75: Gutschein-Modell mit Art, Wert, Mindesteinkauf und Ablauf. Ältere Gutscheine: Stempelkarte, 2 €, ohne Ablauf */
   o.vouchers.forEach((v) => { if (!VKIND[v.kind]) v.kind = 'card'; v.val = clamp(int(v.val, st.rewardMax), 0, 5000); v.min = clamp(int(v.min, st.vMin), 0, 100000); v.exp = Number.isFinite(v.exp) ? v.exp : null; });
   if (c2cap) { o.cust.forEach((c) => { if (c && Number.isFinite(c.stamps)) c.stamps = clamp(c.stamps, 0, 4); }); Object.keys(o.cadj).forEach((k) => { const a = o.cadj[k]; if (a && Number.isFinite(a.stamps)) a.stamps = clamp(a.stamps, 0, 4); }); }
   /* Migration: volle Karte ohne Gutschein (ältere Stände) → Gutschein nachtragen, ohne erneute Celebration */
@@ -493,7 +493,7 @@ function bookBuy({ custId, amount, ex = 0, lines, name, src = 'theke', who, vid,
 function checkLow(ids) {
   ids.forEach((id) => { const p = prod(id); if (p && isLow(p)) notify('Mindestbestand erreicht · ' + p.name, 'Bestand: ' + Math.max(0, p.stock) + ' · Mindestbestand ' + p.min, 'alert'); });
 }
-/* Einkauf verbuchen (§75 2-€-Club): Bestand abbuchen (bei Positionen), 1 Stempel pro volle 10 € (stampMin),
+/* Einkauf verbuchen (§75 2-€-Club): Bestand abbuchen (bei Positionen), 1 Stempel pro volle 10 € (stampMin),
    höchstens eine Karte pro Einkauf; in den ersten Besuchen zusätzlich ein Willkommens-Gutschein. Liefert die Stempelzahl. */
 const stampsFor = (cents) => Math.min(S.settings.stampsReq, Math.floor(Math.max(0, cents) / Math.max(100, S.settings.stampMin)));
 function complete(o) {
@@ -507,7 +507,7 @@ function complete(o) {
       const v = addStamps(c, n, o.id); o.stamp = true; o.stamps = n; stamped = n; if (v) o.card = v.id;
       if (c.id === S.me) S.pending = (S.pending || 0) + n;
     }
-    /* Willkommen: jeder der ersten Besuche bringt 2 € fürs nächste Mal (ab 20 € Einkauf: 4 € ab 20 €) */
+    /* Willkommen: jeder der ersten Besuche bringt 2 € fürs nächste Mal (ab 20 € Einkauf: 4 € ab 20 €) */
     if (st.welc > 0 && nPrev < st.welc && o.totals.eligible > 0) {
       const hi = st.welcHi > 0 && o.totals.eligible >= st.welcHi, w = issueVoucher(o.cust, 'welc-' + o.id, { kind: 'welc', val: hi ? st.rewardMax * 2 : st.rewardMax, min: hi ? st.welcHi : st.vMin, step: nPrev + 1 });
       if (w) { o.welc = w.id; if (o.cust === S.me) inboxAdd('🎟 Willkommen ' + w.step + '/' + st.welc + ': ' + vName(w) + ' fürs nächste Mal', 'gift', { big: eTag(vVal(w)), kick: 'ab ' + eur(vMinOf(w)) + ' · ' + st.vDays + ' Tage gültig' }); }

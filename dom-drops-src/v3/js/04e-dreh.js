@@ -9,7 +9,7 @@
    Vorführmodus (?demo): alles auf diesem Gerät, Anfragen anderer sind Beispieldaten.
    Regeln: freiwillig, Abbruch jederzeit, kein Extrem-Chili, nur das Personal filmt; Gutscheine nie für Vapes, Alkohol, Energy.
    ========================================================================== */
-const DT_WO = [200, 300, 500]; /* ohne Video: 2 / 3 / 5 € (Schnitt 3 €) */
+const DT_WO = [200, 300, 500]; /* ohne Video: 2 / 3 / 5 € (Schnitt 3 €) */
 const WK_DT = [
   { id: 'chip', wd: 4, n: 'Schärfster Chip', e: '🌶️', c: '#FF8A6B', h: 1020, cap: 3, age: 16, k: 'Die Hot-Chip-Leiter – wie weit kommst du?',
     food: 'Scharfe Chips mit Chili (Capsaicin); kann Senf, Sellerie, Soja und Gluten enthalten',
@@ -26,7 +26,7 @@ const WK_DT = [
   { id: 'box', wd: 4, n: 'Die richtige Box', e: '📦', c: '#C9B8FF', h: 1020, cap: 3, age: 0, k: 'Nur eine Box hat den Gutschein – welche nimmst du?',
     food: '',
     r: ['Verschlossene Boxen – nur in einer liegt der Gutschein, das Personal mischt vor der Kamera', 'Du darfst die Boxen anheben und schütteln – dann entscheidest du dich'],
-    lv: [['Leicht', '1 aus 3 Boxen'], ['Mittel', '1 aus 4 Boxen'], ['Profi', '1 aus 5 Boxen – um 20 €']], wv: [500, 1000, 2000] }
+    lv: [['Leicht', '1 aus 3 Boxen'], ['Mittel', '1 aus 4 Boxen'], ['Profi', '1 aus 5 Boxen – um 20 €']], wv: [500, 1000, 2000] }
 ];
 const DT_MAX = 2, DT_WIN = 100, DT_VID = 20, DT_STAMPS = 1, DT_STRIKES = 3; /* Probemonat: ab 1 Stempel */ /* DT_VID: Vorrang mit Video (wie sd_dreh_auto) */
 const DT_H = 1020, DT_END = 1140, DT_CXL = 990; /* Freitag 17:00–19:00, absagen bis 16:30 (wie sd_dreh_cancel) */
@@ -51,10 +51,10 @@ const dtHm = (m) => String(m / 60 | 0).padStart(2, '0') + ':' + String(m % 60).p
 const dtF = (id) => WK_DT.find((F) => F.id === id);
 const dtWhen = (iso, long) => (long ? 'Freitag, ' : 'Fr ') + dtDay(iso) + ' · 17–19 Uhr';
 const dtList = () => (S.wk && Array.isArray(S.wk.tm) ? S.wk.tm : []);
-const dtE = (c) => (c % 100 ? (c / 100).toFixed(2).replace('.', ',') : String(c / 100)) + ' €';
+const dtE = (c) => (c % 100 ? (c / 100).toFixed(2).replace('.', ',') : String(c / 100)) + '\u00a0€';
 const dtWert = (F, film, s) => (film ? F.wv : DT_WO)[s];
 /* Spanne über die 3 Wunsch-Challenges (der genaue Wert hängt an der zugeteilten) */
-function dtSpan(p, film, s) { const v = (p || []).map(dtF).filter(Boolean).map((F) => dtWert(F, film, s)); if (!v.length) return ''; const a = Math.min(...v), b = Math.max(...v); return a === b ? dtE(a) : dtE(a).replace(' €', '') + '–' + dtE(b); }
+function dtSpan(p, film, s) { const v = (p || []).map(dtF).filter(Boolean).map((F) => dtWert(F, film, s)); if (!v.length) return ''; const a = Math.min(...v), b = Math.max(...v); return a === b ? dtE(a) : dtE(a).replace('\u00a0€', '') + '–' + dtE(b); }
 const dtMaxV = (p) => Math.max(...(p || []).map(dtF).filter(Boolean).map((F) => F.wv[2]));
 function dtPast(iso, end) { const b = berlin(); return iso < b.date || (iso === b.date && b.min >= (end ? DT_END : DT_H)); }
 /* Die nächsten 3 Freitage (diese, nächste, übernächste Woche) – wie sd_dreh_fridays */
@@ -414,13 +414,13 @@ async function dtOpenMine(b) {
   commit('club'); toast(r.blocked ? 'Abgesagt. Das war die ' + DT_STRIKES + '. Absage – Drehtage sind für dein Konto jetzt gesperrt.' : r.strike ? 'Abgesagt – danke! Absagen: ' + r.strikes + ' von ' + DT_STRIKES + '.' : 'Anfrage zurückgezogen.', 'info');
 }
 function dtHelp() {
-  confirmDlg({ title: 'So funktionieren Drehtage', html: `<div class="wk-sheet"><ol class="wk-dthow"><li><b>Probemonat: ab ${DT_STAMPS} Stempel</b> bist du dabei – ein Einkauf ab ${eur(S.settings.stampMin)} reicht.</li><li><b>3 Challenges nach Priorität.</b> ① ist dein Favorit. Wir teilen dir eine davon zu. Ist alles voll, wählst du neu.</li><li><b>Freitag wählen.</b> Diese, nächste oder übernächste Woche – immer <b>17–19 Uhr</b>. Höchstens ${DT_MAX} offene Anfragen.</li><li><b>Gewinnstufe wählen.</b> Leicht, Mittel oder Profi – je schwerer, desto mehr. Mit Video Gutschein bis 25 € (meist 10 €), ohne Video bis 5 € (meist 3 €).</li><li><b>Zusage nach Treue.</b> Weil gerade sehr viele mitmachen wollen, kommen die treuesten Club-Mitglieder zuerst dran. Mit Video gibt’s +${DT_VID} Vorrang.</li><li><b>Am Freitag.</b> Komm zwischen 17 und 19 Uhr – wir sagen dir Bescheid, wann du dran bist. Der Dreh dauert ca. 10–25 Min., das meiste ist Warten. Vor Ort sagen wir dir, wie lange es dauert.</li><li><b>Mitmachen.</b> +${WK_RUHM.try} Punkte, egal wie es ausgeht. Sieg: Gutschein + ${DT_WIN} Punkte.</li><li><b>Kannst du nicht?</b> Sag spätestens 30 Min. vorher ab (16:30 Uhr). Wer nach Zusage ${DT_STRIKES}× absagt oder nicht kommt, ist dauerhaft gesperrt.</li></ol><p class="kk-note">${ICON.shield} Fair Play: freiwillig, Abbruch jederzeit, kein Extrem-Chili, Allergie-Check vorher. Gefilmt wird nur vom Personal. Gutscheine nicht für Vapes, Alkohol oder Energy-Drinks.</p></div>`, actions: [{ k: 'n', label: 'Verstanden', cls: 'btn-k' }] });
+  confirmDlg({ title: 'So funktionieren Drehtage', html: `<div class="wk-sheet"><ol class="wk-dthow"><li><b>Probemonat: ab ${DT_STAMPS} Stempel</b> bist du dabei – ein Einkauf ab ${eur(S.settings.stampMin)} reicht.</li><li><b>3 Challenges nach Priorität.</b> ① ist dein Favorit. Wir teilen dir eine davon zu. Ist alles voll, wählst du neu.</li><li><b>Freitag wählen.</b> Diese, nächste oder übernächste Woche – immer <b>17–19 Uhr</b>. Höchstens ${DT_MAX} offene Anfragen.</li><li><b>Gewinnstufe wählen.</b> Leicht, Mittel oder Profi – je schwerer, desto mehr. Mit Video Gutschein bis 25 € (meist 10 €), ohne Video bis 5 € (meist 3 €).</li><li><b>Zusage nach Treue.</b> Weil gerade sehr viele mitmachen wollen, kommen die treuesten Club-Mitglieder zuerst dran. Mit Video gibt’s +${DT_VID} Vorrang.</li><li><b>Am Freitag.</b> Komm zwischen 17 und 19 Uhr – wir sagen dir Bescheid, wann du dran bist. Der Dreh dauert ca. 10–25 Min., das meiste ist Warten. Vor Ort sagen wir dir, wie lange es dauert.</li><li><b>Mitmachen.</b> +${WK_RUHM.try} Punkte, egal wie es ausgeht. Sieg: Gutschein + ${DT_WIN} Punkte.</li><li><b>Kannst du nicht?</b> Sag spätestens 30 Min. vorher ab (16:30 Uhr). Wer nach Zusage ${DT_STRIKES}× absagt oder nicht kommt, ist dauerhaft gesperrt.</li></ol><p class="kk-note">${ICON.shield} Fair Play: freiwillig, Abbruch jederzeit, kein Extrem-Chili, Allergie-Check vorher. Gefilmt wird nur vom Personal. Gutscheine nicht für Vapes, Alkohol oder Energy-Drinks.</p></div>`, actions: [{ k: 'n', label: 'Verstanden', cls: 'btn-k' }] });
 }
 function dtTreueInfo() {
   const t = dtTreue(), r = (l, v, p) => `<tr><th scope="row">${l}</th><td>${v}</td><td>${p >= 0 ? '+' : '−'}${Math.abs(p)}</td></tr>`;
   confirmDlg({ title: 'Deine Treue: ' + t.score, html: `<div class="wk-sheet"><p>Je höher deine Treue, desto eher bekommst du eine deiner Wunsch-Challenges. So setzt sie sich zusammen:</p>
     <table class="wk-dttb"><tbody>${r('Stempel auf der Karte', t.stamps + ' × 10', t.stamps * 10)}${r('Volle Stempelkarten', t.cards + ' × 60', t.cards * 60)}${r('Monate im Club', (t.months || 0) + ' × 5', (t.months || 0) * 5)}${r('Bei Drehtagen dabei', t.da + ' × 15', t.da * 15)}${t.nicht_da ? r('Nicht gekommen', t.nicht_da + ' × 30', -t.nicht_da * 30) : ''}</tbody><tfoot><tr><th scope="row">Treue</th><td></td><td>${t.score}</td></tr></tfoot></table>
-    <p class="wk-dtfair">🎥 <span><b>Mit Video anfragen = +${DT_VID} Vorrang</b> bei der Platzvergabe, dazu Gutscheine bis 25 €.</span></p><p class="kk-note">Tipp: Pro ${eur(S.settings.stampMin)} Einkauf gibt’s einen Stempel – zeig dazu deine Club-Karte. Kannst du nicht, sag bis 16:30 Uhr ab: Nicht-Erscheinen kostet Treue und zählt als Absage.</p></div>`, actions: [{ k: 'n', label: 'Verstanden', cls: 'btn-k' }] });
+    <p class="wk-dtfair">🎥 <span><b>Mit Video anfragen = +${DT_VID} Vorrang</b> bei der Platzvergabe, dazu Gutscheine bis 25 €.</span></p><p class="kk-note">Tipp: Pro ${eur(S.settings.stampMin)} Einkauf gibt’s einen Stempel – zeig dazu deine Club-Karte. Kannst du nicht, sag bis 16:30 Uhr ab: Nicht-Erscheinen kostet Treue und zählt als Absage.</p></div>`, actions: [{ k: 'n', label: 'Verstanden', cls: 'btn-k' }] });
 }
 function dtClick(e) {
   const c = (s) => e.target.closest(s); let b;
