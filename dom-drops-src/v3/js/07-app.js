@@ -56,7 +56,7 @@ function kkSync() { kkCheck(); renderKKNav(); renderMeK(); renderWandK(); render
 /* ---------- Abos auf den Event-Bus ---------- */
 function wireBus() {
   const bizR = () => { if (Biz.isOpen()) Biz.render(); };
-  on('favs', () => { renderHeader(); syncCards(); if ($('#dlgFav').open) renderFav(); if ($('#dlgSearch').open) renderSearch(); renderMeK(); });
+  on('favs', () => { renderHeader(); syncCards(); pdBuySync(); inboxFavSales(); if ($('#dlgFav').open) renderFav(); if ($('#dlgSearch').open) renderSearch(); renderMeK(); });
   on('orders', () => { renderGrid(); renderMeK(); renderChK(); });
   on('orders', bizR);
   on('stock', () => { dirty(); renderGrid(); if (MX.made) renderMix(); });
@@ -66,7 +66,7 @@ function wireBus() {
   on('settings', bizR);
   on('club', () => { renderMeK(); renderChK(); setTimeout(() => Reward.checkDue(), 140); });
   on('club', bizR);
-  on('user', () => { renderMeK(); renderChK(); renderHdrAv(); });
+  on('user', () => { renderMeK(); renderChK(); renderHdrAv(); if (user() && gateOn) gateClose(); });
   ['orders', 'club', 'user', 'favs'].forEach((ev) => on(ev, kkSync));
   ['settings', 'club', 'user', 'orders'].forEach((ev) => on(ev, renderHeroLive));
   ['products', 'stock', 'settings'].forEach((ev) => on(ev, renderHomeMore));
@@ -81,8 +81,11 @@ function wireBus() {
     /* W1: Glow-Knöpfe nicht abschneiden (Halo liegt außen) – Welle läuft in der Glanz-Ebene */
     if (h.classList.contains('glow')) { let g = h.querySelector(':scope > .gl-s'); if (!g) { g = document.createElement('i'); g.className = 'gl-s'; g.setAttribute('aria-hidden', 'true'); h.prepend(g); } g.appendChild(sp); } else { h.classList.add('rpl-host'); h.appendChild(sp); } setTimeout(() => sp.remove(), 560);
   }, { passive: true });
-  document.addEventListener('change', (e) => { if (e.target.id === 'avFile') { avFromFile(e.target.files[0]); e.target.value = ''; } });
-  on('page', () => { flushSoon(); if (Pager.cur() > 0 && !S.ui.hintSeen) { S.ui.hintSeen = true; save(); Hint.compact(); } setTimeout(stampWhenVisible, 80); if (Pager.cur() === 2) setTimeout(wkBadgeCheck, 350); });
+  document.addEventListener('change', (e) => { if (e.target.id === 'avFile' || e.target.id === 'avFile2') { avFromFile(e.target.files[0]); e.target.value = ''; } });
+  /* Theken-Einkauf angekommen: Kapsel, sobald nichts mehr offen ist (Seitenwechsel, Dialog zu, App wieder sichtbar, Sync) */
+  const arrSoon = () => setTimeout(arrivalCheck, 380);
+  on('club', arrSoon); document.addEventListener('close', arrSoon, true); document.addEventListener('visibilitychange', arrSoon);
+  on('page', () => { arrSoon(); flushSoon(); if (Pager.cur() > 0 && !S.ui.hintSeen) { S.ui.hintSeen = true; save(); Hint.compact(); } setTimeout(stampWhenVisible, 80); if (Pager.cur() === 2) setTimeout(wkBadgeCheck, 350); });
 }
 
 /* ---------- Altersfreigabe (Selbstauskunft) – echte Prüfung erfolgt an der Theke ---------- */
@@ -130,6 +133,9 @@ function goPage(name) {
 }
 function wireClicks() {
   document.addEventListener('click', (e) => {
+    /* IA · Tipp-Animation fürs Icon (neu starten bei jedem Tipp) */
+    { const ib = e.target.closest && e.target.closest('.hb, .bagbtn, .pm-r, .pm-card, .pe-tab, .pe-act, .nav-it, .pm-out');
+      if (ib) { ib.classList.remove('ic-pop'); requestAnimationFrame(() => ib.classList.add('ic-pop')); clearTimeout(ib._icT); ib._icT = setTimeout(() => ib.classList.remove('ic-pop'), 900); } }
     const c = (s) => e.target.closest(s); let b;
     if (c('#dlgBiz') && !c('[data-pres]') && !c('[data-reset]')) return;   // eigener Handler
     if ((b = c('#logoTop'))) { e.preventDefault(); goPage('entdecken'); return; }
@@ -148,13 +154,17 @@ function wireClicks() {
     if ((b = c('[data-sopen]')) && !c('[data-add]')) { remember($('#sq').value); const id = b.dataset.sopen; closeDlg($('#dlgSearch'), () => openProduct(id)); return; }
     if ((b = c('[data-open]'))) { const id = b.dataset.open; if (c('#dlgFav')) { closeDlg($('#dlgFav'), () => openProduct(id)); return; } openProduct(id, b); return; }
     if ((b = c('[data-rel]'))) { openProduct(b.dataset.rel); return; }
-    /* „+“ in Suche/Startseite = merken (Tüte und Checkout gibt es nicht mehr) */
-    if ((b = c('[data-add]'))) { const id = b.dataset.add, p = prod(id); if (!p) return; if (!S.favs.includes(id)) { toggleFav(id); fly(b, p); } toast(p.name + ' ist auf deiner Merkliste', 'heart', { label: 'Ansehen', fn: () => { renderFav(); openDlg($('#dlgFav')); } }); return; }
-    if ((b = c('[data-fav]'))) { const added = toggleFav(b.dataset.fav); const p = prod(b.dataset.fav); $$(`[data-fav="${b.dataset.fav}"]`).forEach((x) => x.setAttribute('aria-pressed', String(added))); if (added && !RM()) { b.classList.remove('fav-pop'); void b.offsetWidth; b.classList.add('fav-pop'); sparks(b, 3); } toast(added ? p.name + ' gemerkt' : p.name + ' aus Favoriten entfernt', 'heart'); return; }
+    /* Herz in Suche/Vorschlägen = Like an/aus (nichts wird bestellt) */
+    if ((b = c('[data-add]'))) { const id = b.dataset.add, p = prod(id); if (!p) return; const on = toggleFav(id); b.setAttribute('aria-pressed', String(on)); likeFx(b, on); toast(on ? p.name + ' ist jetzt Favorit' : p.name + ' aus Favoriten entfernt', 'heart', on ? { label: 'Ansehen', fn: openFav } : { label: 'Zurück', fn: () => addFav(id) }); return; }
+    if ((b = c('[data-funlike]'))) { const id = b.dataset.funlike, p = prod(id); if (!p) return; const tile = b.closest('.fv-t'), go = () => { toggleFav(id); toast(p.name + ' aus Favoriten entfernt', 'heart', { label: 'Zurück', fn: () => addFav(id) }); }; buzz(8); if (tile && !RM()) { tile.classList.add('out'); setTimeout(go, 220); } else go(); return; }
+    if ((b = c('[data-fvcat]'))) { FV.cat = b.dataset.fvcat; renderFav(); return; }
+    if (c('[data-favopen]')) { closeDlg($('#dlgProd'), openFav); return; }
+    if (c('[data-favshare]')) { shareFav(); return; }
+    if ((b = c('[data-fav]'))) { const id = b.dataset.fav, added = toggleFav(id), p = prod(id); $$(`[data-fav="${id}"]`).forEach((x) => x.setAttribute('aria-pressed', String(added))); likeFx(b, added); toast(added ? p.name + ' ist jetzt Favorit' : p.name + ' aus Favoriten entfernt', 'heart', added ? { label: 'Ansehen', fn: openFav } : { label: 'Zurück', fn: () => addFav(id) }); return; }
     if ((b = c('[data-cat]'))) { if (F.cat === b.dataset.cat) return; F.cat = b.dataset.cat; $$('[data-cat]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); b.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: RM() ? 'auto' : 'smooth' }); renderGrid(true); return; }
     if ((b = c('#btnSearch, #shopSearch'))) { openSearch(b); return; }
     if (c('#btnFilter')) { renderFilter(); openDlg($('#dlgFilter')); return; }
-    if (c('#btnFavs') || c('#meFavs') || c('#btnBag')) { if ($('#dlgBiz').open) return; renderFav(); openDlg($('#dlgFav')); return; }
+    if (c('#btnFavs') || c('#meFavs') || c('#btnBag')) { if ($('#dlgBiz').open) return; openFav(); return; }
     if ((b = c('[data-fc]'))) { F.country = b.dataset.fc; renderFilter(); renderGrid(true); return; }
     if ((b = c('[data-fs]'))) { F.sort = b.dataset.fs; $('#fSort').value = F.sort; renderFilter(); renderGrid(true); return; }
     if (c('#fStock')) { F.inStock = !F.inStock; renderFilter(); renderGrid(true); return; }
@@ -169,7 +179,7 @@ function wireClicks() {
     if (c('#mxAgain')) { buildMix(); renderMix(); return; }
     if (c('#mxShare')) { shareMix(); return; }
     if (c('#mxSave')) { if (S.mixes.length >= 8) S.mixes.pop(); S.mixes.unshift({ name: MX.name, sub: MX.sub, budget: MX.budget, fl: MX.fl.slice(), mood: MX.mood, lines: MX.lines.map((l) => ({ id: l.id, qty: l.qty })), at: Date.now() }); commit('mixes'); renderSaved(); toast('Mix gespeichert · „' + MX.name + '“', 'save'); return; }
-    if (c('#mxTake')) { const L = mixLines(); if (!L.length) return; L.forEach((l) => { if (!S.favs.includes(l.id)) toggleFav(l.id); }); toast(MX.name + ' ist auf deiner Merkliste – zeig sie im Laden.', 'heart'); bump(); return; }
+    if (c('#mxTake')) { const L = mixLines(); if (!L.length) return; L.forEach((l) => addFav(l.id)); toast(MX.name + ': alle Produkte sind jetzt Favoriten.', 'heart', { label: 'Ansehen', fn: openFav }); bump(); return; }
     if ((b = c('[data-mload]'))) { const m = S.mixes[int(b.dataset.mload)]; if (!m) return; Object.assign(MX, { budget: m.budget, fl: m.fl || MX.fl, mood: m.mood || '', lines: m.lines.filter((l) => prod(l.id)).map((l) => ({ id: l.id, qty: l.qty, lock: false })), made: true, name: m.name, sub: m.sub || '' }); renderMixCtl(); renderMix(); toast('„' + m.name + '“ geladen', 'save'); return; }
     if ((b = c('[data-mdel]'))) { S.mixes.splice(int(b.dataset.mdel), 1); commit('mixes'); renderSaved(); renderMeK(); return; }
     /* Club & Profil */
@@ -188,7 +198,7 @@ function wireClicks() {
     if ((b = c('[data-rail]'))) { const r = b.closest('.hm-sec').querySelector('.hm-rail'); if (r) r.scrollBy({ left: +b.dataset.rail * Math.max(160, r.clientWidth * .8), behavior: RM() ? 'auto' : 'smooth' }); return; }
     if (c('[data-pwa]')) { PWA.install(); return; }
     if (c('[data-pwa-hide]')) { S.ui.pwaHide = true; save(); renderHomeMore(); toast('Ausgeblendet. Installieren geht jederzeit im Profil.', 'info'); return; }
-    if (c('[data-cscan]')) { if (!user()) { toast('Erst die Club-Karte holen – kostenlos anmelden.', 'info'); openAuth('login', () => CScan.open()); return; } CScan.open(); return; }
+    if (c('[data-cscan]')) { if (!user()) { toast('Erst die Club-Karte holen – kostenlos anmelden.', 'info'); openAuth('login', () => CScan.show()); return; } CScan.show(); return; }
     if (c('[data-open-loc]')) { renderLoc(); openDlg($('#dlgLoc')); return; }
     if ((b = c('[data-uset]'))) { const k = b.dataset.uset; S.ui[k] = !S.ui[k]; save(); b.setAttribute('aria-checked', String(S.ui[k])); if (k === 'rm') document.documentElement.classList.toggle('rm', S.ui.rm); if (k === 'haptic' && S.ui.haptic && navigator.vibrate) navigator.vibrate(12); return; }
     if (c('[data-contact]')) { openContact(); return; }
@@ -196,18 +206,20 @@ function wireClicks() {
     if (c('[data-tour]')) { tourOpen(); return; }
     if (c('[data-ex-off]')) { S.ui.exOff = 1; save(); renderMe(); return; }
     if (c('#btnBell') || c('[data-ib-open]')) { openInbox(); return; }
+    if (c('#dlgInbox') && inboxClick(c)) return;
     if ((b = c('[data-faq]'))) { if (b.closest('#dlgInbox')) closeDlg($('#dlgInbox')); openFaq(b.dataset.faq); return; }
-    if ((b = c('[data-ibf]'))) { ibF = b.dataset.ibf; renderInbox(); const f = $('#ibBody [data-ibf="' + ibF + '"]'); if (f) f.focus(); return; }
     if (c('[data-ib-how]')) { closeDlg($('#dlgInbox')); openHow(); return; }
     if ((b = c('[data-ib-go]'))) { closeDlg($('#dlgInbox')); Pager.go(+b.dataset.ibGo); return; }
-    if (c('#hdrAv')) { if (user()) { $$('dialog[open]').forEach((d) => closeDlg(d)); Pager.go(4); } else openAuth('login', () => Pager.go(4)); return; }
-    if (c('[data-av-edit]')) { renderAvSheet(); openDlg($('#dlgAv')); return; }
+    if (c('#hdrAv')) { buzz(6); openPm(); return; }
+    if (c('#dlgPm') && pmClick(c)) return;
+    if (c('[data-av-edit]')) { PE.tab = 'bild'; PE.crop = null; renderAvSheet(); openDlg($('#dlgAv')); return; }
+    if (c('#dlgAv') && peClick(c)) return;
     if ((b = c('[data-avp]'))) { const i = +b.dataset.avp; setAv(i < 0 ? null : { t: 'p', i }); return; }
     if (c('#meLogin')) { openAuth('login', () => Pager.go(4)); return; }
     if (c('#meLogout') && REAL) { clubLogout(); return; }
     if (c('#meDel')) { clubDelete(); return; }
     if ((b = c('[data-gate]'))) { openAuth(b.dataset.gate, () => Pager.go(4)); return; }
-    if (c('#meLogout')) { S.session = null; commit('user'); toast('Abgemeldet – das Demo-Profil bleibt erhalten.', 'logout'); return; }
+    if (c('#meLogout')) { S.session = null; commit('user'); renderHdrAv(); $$('dialog[open]').forEach((d) => d.id !== 'dlgBiz' && closeDlg(d)); gateOpen(); toast('Abgemeldet. Bis bald im Club!', 'logout'); return; }
     /* Suche */
     if ((b = c('[data-sq]'))) { $('#sq').value = b.dataset.sq; renderSearch(); $('#sq').focus({ preventScroll: true }); return; }
     if (c('[data-sclear]')) { S.searchHist = []; save(); renderSearch(); $('#sq').focus({ preventScroll: true }); return; }
@@ -240,13 +252,14 @@ function wireClicks() {
       const d = m && +m[1], mo = m && +m[2];
       if (!m || mo < 1 || mo > 12 || d < 1 || d > new Date(2024, mo, 0).getDate()) { toast('Bitte als TT.MM. eingeben, z. B. 14.03.', 'info'); return; }
       c.bday = String(mo).padStart(2, '0') + '-' + String(d).padStart(2, '0'); e.target.value = String(d).padStart(2, '0') + '.' + String(mo).padStart(2, '0') + '.';
-      save(); clubTick(); toast('Gespeichert – an deinem Geburtstag wartet ' + eTag(S.settings.rewardMax) + '.', 'gift'); }
+      save(); clubTick(); toast('Gespeichert – an deinem Geburtstag wartet ' + eTag(PROMO_VAL) + '.', 'gift'); }
     if (e.target.id === 'budRange' && MX.made) { buildMix(); renderMix(); }
   });
   document.addEventListener('keydown', (e) => { if (e.target.id === 'sq') searchKey(e); });
   document.addEventListener('submit', (e) => {
     const f = e.target; if (f.closest('#dlgBiz')) return;
     if (kkSubmit(e)) return;
+    if (peSubmit(e)) return;
     e.preventDefault();
     if (f.matches('[data-rf-in]')) { refSaveIn(f); return; }
     if (f.id === 'formLogin') doLogin(e); else if (f.id === 'formReg') doReg(e);
@@ -379,7 +392,8 @@ function wireSync() {
     if (e.key !== KEY || !e.newValue) return;
     let n; try { n = JSON.parse(e.newValue); } catch (er) { return; }
     const page = S.ui.page; S = validate(n); S.ui.page = page; dirty(); invalidateCust(); gridSig = '';
-    renderHeader(); renderGrid(); renderClub(); renderMe(); renderWand(); renderChallenges(); renderSticker(); if (MX.made) renderMix(); if (Biz.isOpen()) Biz.render();
+    syncIn = true;
+    try { renderHeader(); renderGrid(); renderClub(); renderMe(); renderWand(); renderChallenges(); renderSticker(); if (MX.made) renderMix(); if (Biz.isOpen()) Biz.render(); CScan.sync(); renderHdrAv(); renderBell(); renderKKNav(); if (!user() && !gateOn) gateOpen(); else if (user() && gateOn) gateClose(); } finally { syncIn = false; }
   });
 }
 
@@ -397,6 +411,20 @@ function selfTest() {
     ok('Seed: EK-4831 = Einkauf von Max, abgeschlossen', order('EK-4831') && order('EK-4831').status === 'done' && order('EK-4831').cust === 'c-max');
     ok('Abholsystem entfernt: keine offenen Bestellungen, keine Tüte', S.orders.every((o) => o.status === 'done') && !('cart' in S) && !('reward' in S) && !$('#dlgCart'));
     ok('§79 Ohne Lager: aktives Produkt ist verfügbar, „Gerade weg“ nicht', (() => { const m0 = S.prod['melon-soda'] ? Object.assign({}, S.prod['melon-soda']) : null, a = avail('melon-soda') > 0; setProd('melon-soda', { out: true }); const b = avail('melon-soda') === 0 && !!prod('melon-soda').active; setProd('melon-soda', { out: false, active: false }); const c = avail('melon-soda') === 0; if (m0) S.prod['melon-soda'] = m0; else delete S.prod['melon-soda']; dirty(); return a && b && c; })());
+    /* Favoriten = Likes: kein Mengenwähler, keine Bestellung, kein Bestand */
+    { S.favs = [];
+      ok('Favoriten: Herz an', toggleFav('melon-soda') === true && S.favs.includes('melon-soda'));
+      ok('Favoriten: Herz aus', toggleFav('melon-soda') === false && !S.favs.includes('melon-soda'));
+      ok('Favoriten: doppeltes Liken bleibt ein Eintrag', addFav('melon-soda') && !addFav('melon-soda') && S.favs.filter((x) => x === 'melon-soda').length === 1);
+      addFav('peach-rings'); ok('Favoriten: neueste zuerst', S.favs[0] === 'peach-rings' && favList().length === 2);
+      { const p0 = JSON.stringify(S.prod); ok('Favoriten ändern das Sortiment nicht und reservieren nichts', JSON.stringify(S.prod) === p0 && !S.orders.some((o) => o.status !== 'done')); }
+      ok('Favoriten: kein Mengenwähler mehr', !('favQ' in S) && !/data-pdq|qstep/.test(pdBuyHTML(prod('melon-soda'))));
+      { const ib0 = S.inbox.slice(), n0 = S.inbox.length;
+        ok('Glocke: gleiche Meldung mit Schlüssel nur einmal', inboxAdd('Test A', 'heart', { key: 'tk1' }) === true && inboxAdd('Test B', 'heart', { key: 'tk1' }) === false && S.inbox.length === n0 + 1);
+        ok('Glocke: Favoriten-Meldung springt zu den Favoriten', ibGo(S.inbox[0]) === 'fav' && ibCat({ ic: 'trophy' }) === 'ch' && ibGo({ ic: 'gift' }) === 'ich');
+        ok('Glocke: Tages-Gruppen', ibDay(Date.now()) === 'Heute' && ibDay(Date.now() - 864e5 * 10) === 'Früher');
+        S.inbox = ib0; }
+      ok('Kunden-Karte zeigt keinen Bestand',!/Nur noch|Ausverkauft|verfügbar/.test(card(prod('melon-soda'), 0))); }
     ok('Migration: alte offene Abholung fällt weg, reservierter Gutschein wird frei', (() => { const x = validate(Object.assign(defaults(), { cart: [{ id: 'melon-soda', qty: 2 }], reward: 'peach-rings', orders: [{ id: 'SD-1', code: 'SD-1', lines: [], status: 'ready', totals: {} }, order('EK-4830')], vouchers: [{ id: 'RW-1', cust: 'c-mia', status: 'reserved', order: 'SD-1' }] })); return x.orders.length === 1 && x.vouchers[0].status === 'available' && !('cart' in x) && !('reward' in x); })());
     const s0 = JSON.stringify(S.prod), st0 = S.cust.find((c) => c.id === 'c-max').stamps;
     S.orders.forEach((o) => { o.createdAt -= 2 * 864e5; });
@@ -404,7 +432,7 @@ function selfTest() {
     ok('§79 Einkauf ändert das Sortiment nicht (kein Bestand)', JSON.stringify(S.prod) === s0);
     ok('Einkauf ≥ Mindestwert: genau 1 Stempel', b1.stamped && S.cust.find((c) => c.id === 'c-max').stamps === st0 + 1);
     const b2 = bookBuy({ custId: 'c-max', amount: 2500 });
-    ok('2-€-Club: zweiter Einkauf am selben Tag zählt, 25 € = 2 Stempel', b2.stamped === 2 && b2.order.stamps === 2, b2.stamped);
+    ok('1 Stempel pro Tag: zweiter Einkauf am selben Tag ohne Stempel', !b2.stamped && !b2.order.stamp, b2.stamped);
     ok('Erneutes Verbuchen ohne Wirkung', !complete(b1.order) && JSON.stringify(S.prod) === s0);
     const l0 = S.cust.find((c) => c.id === 'c-leon').stamps; const b3 = bookBuy({ custId: 'c-leon', amount: 999 });
     ok('Kein Stempel unter 10 € Warenwert', !b3.stamped && S.cust.find((c) => c.id === 'c-leon').stamps === l0);
@@ -412,13 +440,23 @@ function selfTest() {
     ok('Vape-Anteil zählt nicht zum Stempel', !b4.stamped && b4.order.totals.eligible === 500);
     let thr = false; try { bookBuy({ custId: 'c-leon', amount: 0 }); } catch (e) { thr = true; } ok('Einkauf ohne Betrag verhindert', thr);
     let thr2 = false; try { bookBuy({ custId: 'niemand', amount: 1500 }); } catch (e) { thr2 = true; } ok('Einkauf ohne Club-Mitglied verhindert', thr2);
-    const dz = custRef('c-darius'); dz.stamps = 4; S.vouchers = S.vouchers.filter((v) => v.cust !== 'c-darius');
+    const dz = custRef('c-darius'); dz.stamps = S.settings.stampsReq - 1; S.vouchers = S.vouchers.filter((v) => v.cust !== 'c-darius');
     ok('Ohne Gutschein kein Wunsch-Snack', !wishReward('peach-rings'));
     const r0 = wkRuhm(), b5 = bookBuy({ custId: 'c-darius', lines: [{ id: 'chili-crunch', qty: 2 }, { id: 'melon-soda', qty: 2 }] });
     const vs = () => S.vouchers.filter((v) => v.cust === 'c-darius');
-    ok('4→5: genau ein 2-€-Gutschein (Stempelkarte, ab 10 €, 14 Tage), Karte startet neu', b5.stamped && vs().length === 1 && vs()[0].status === 'available' && vs()[0].kind === 'card' && vs()[0].val === 200 && vs()[0].min === 1000 && Math.round((vs()[0].exp - vs()[0].at) / DAY) === 14 && dz.stamps === b5.stamped - 1, vs().length + '/' + dz.stamps);
-    ok('Punkte: Einkauf +10, volle Karte +50 (einmalig)', wkRuhm() - r0 === 60 && (wkOnBuy(b5.order), wkOnCard(vs()[0]), wkRuhm() - r0 === 60), wkRuhm() - r0);
+    ok('5→6: genau ein Gratis-Snack (bis 3 €, ohne Mindesteinkauf), Karte startet neu', b5.stamped && vs().length === 1 && vs()[0].status === 'available' && vs()[0].kind === 'card' && vs()[0].val === S.settings.rewardMax && vs()[0].min === 0 && vName(vs()[0]) === 'Gratis-Snack' && dz.stamps === 0, vs().length + '/' + dz.stamps);
+    { const d1 = wkRuhm() - r0, bp = S.wk.led.filter((e) => e.k === 'buy' && e.ref === b5.order.id).reduce((x, e) => x + e.p, 0);
+      ok('Punkte: Einkauf nach Treppe, volle Karte +50 (einmalig)', bp > 0 && bp <= buyPts(b5.order.totals.eligible) && d1 === bp + 50 && (wkOnBuy(b5.order), wkOnCard(vs()[0]), wkRuhm() - r0 === d1), d1); }
     complete(b5.order); ok('Doppeltes Verbuchen: kein zweiter Gutschein', vs().length === 1);
+    ok('Feier-Stufen nach Warenwert 10/25/40 €', fxTier(999) === 0 && fxTier(1000) === 1 && fxTier(2499) === 1 && fxTier(2500) === 2 && fxTier(4000) === 3 && FX_TIER[3] === 'Gold-Krone');
+    ok('Punkte-Treppe: 20 · ab 25 € 200 · ab 40 € 400', buyPts(0) === 0 && buyPts(950) === 20 && buyPts(2490) === 20 && buyPts(2500) === 200 && buyPts(4000) === 400);
+    { const g = nextGoal(1950), g0 = nextGoal(450), gs = nextGoal(450, true), gt = nextGoal(5000);
+      ok('Nächstes Ziel: 19,50 € → noch 5,50 € bis 25 € für 200 statt 20 Punkte', g && g.k === 'pts' && g.gap === 550 && g.from === 20 && g.to === 200 && g0.k === 'stamp' && g0.gap === 550 && gs.k === 'pts' && gt === null); }
+    { const sv = JSON.stringify(S.wk), d0 = Date.now(), mk = (c, id) => ({ id, code: id, cust: S.me, createdAt: d0, totals: { eligible: c } });
+      S.wk.led = S.wk.led.filter((e) => !(e.k === 'buy' && berlin(new Date(e.t)).date === berlin(new Date(d0)).date));
+      const a1 = wkOnBuy(mk(1200, 'st-a')), a2 = wkOnBuy(mk(3000, 'st-b')), a3 = wkOnBuy(mk(900, 'st-c'));
+      S.wk = JSON.parse(sv);
+      ok('Punkte: bester Einkauf des Tages zählt (20, dann +180 aufgestockt, dann 0)', a1 === 20 && a2 === 180 && a3 === 0); }
     ok('Feier fällig, bis gespeichert', celebrationDue() && (celebrationDue().celebrated = true, !celebrationDue()));
     ok('Wunsch-Snack am Gutschein (keine Reservierung)', wishReward('peach-rings') && vs()[0].wish === 'peach-rings' && avail('peach-rings') > 0);
     const pr0 = JSON.stringify(S.prod), rd = redeemVoucher(vs()[0].id, 'peach-rings');
@@ -427,11 +465,10 @@ function selfTest() {
     /* §75 2-€-Club */
     { const st = S.settings, lz = custRef('c-leon'), o0 = new Set(S.orders); lz.stamps = 0;
       const a = bookBuy({ custId: 'c-leon', amount: 5000 }), lv = () => S.vouchers.filter((v) => v.cust === 'c-leon' && v.kind === 'card');
-      ok('2-€-Club: 50 € = 5 Stempel = Karte auf einmal voll', a.stamped === 5 && lv().length === 1 && lz.stamps === 0 && a.card === lv()[0].id, a.stamped + '/' + lz.stamps);
+      ok('Stempel-Regel: 50 € = genau 1 Stempel, keine volle Karte auf einmal', a.stamped === 1 && lv().length === 0 && lz.stamps === 1, a.stamped + '/' + lz.stamps);
       const a2 = bookBuy({ custId: 'c-leon', amount: 9900 });
-      ok('2-€-Club: höchstens 5 Stempel pro Einkauf (99 € → 5)', a2.stamped === 5 && lv().length === 2 && lz.stamps === 0, a2.stamped);
-      const a3 = bookBuy({ custId: 'c-leon', amount: 1999 }); ok('2-€-Club: 19,99 € = 1 Stempel (pro volle 10 €)', a3.stamped === 1 && lz.stamps === 1);
-      ok('Stempel-Regel ohne Tageslimit und Vapes zählen nicht', stampsFor(3999) === 3 && bookBuy({ custId: 'c-leon', amount: 3000, ex: 2500 }).stamped === 0);
+      ok('Stempel-Regel: höchstens 1 Stempel pro Tag (zweiter Einkauf 99 € → 0)', !a2.stamped && lz.stamps === 1, a2.stamped);
+      ok('Vapes zählen nicht', bookBuy({ custId: 'c-leon', amount: 3000, ex: 2500 }).stamped === 0);
       S.cust.push({ id: 'c-zz', name: 'Neu', no: '4711 9999', stamps: 0, rewards: 0, log: [], favs: [] }); invalidateCust();
       const zv = () => S.vouchers.filter((v) => v.cust === 'c-zz' && v.kind === 'welc');
       const w1 = bookBuy({ custId: 'c-zz', amount: 500 });
@@ -439,8 +476,8 @@ function selfTest() {
       let thM = ''; try { bookBuy({ custId: 'c-zz', amount: 900, vid: zv()[0].id }); } catch (e) { thM = e.message; }
       ok('Gutschein: unter Mindesteinkauf (9 € < 10 €) abgelehnt', thM === 'min' && vOk(zv()[0]), thM);
       const w2 = bookBuy({ custId: 'c-zz', amount: 2500, vid: zv()[0].id });
-      ok('Gutschein eingelöst: Kunde zahlt 23 €, Stempel auf bezahlten Betrag (2)', w2.pay === 2300 && zv()[0].status === 'redeemed' && zv()[0].order === w2.order.id && w2.stamped === 2, w2.pay + '/' + w2.stamped);
-      ok('Willkommen 2/3 ab 20 €: 4 € ab 20 €', zv().length === 2 && zv()[1].val === 400 && zv()[1].min === 2000 && zv()[1].step === 2);
+      ok('Gutschein eingelöst: Kunde zahlt 23 €, 1 Stempel', w2.pay === 2300 && zv()[0].status === 'redeemed' && zv()[0].order === w2.order.id && w2.stamped === 1, w2.pay + '/' + w2.stamped);
+      ok('Willkommen 2/3 ab 20 €: 4 € ab 20 €', zv().length === 2 && zv()[1].val === 400 && zv()[1].min === 2000 && zv()[1].step === 2);
       let thE = ''; zv()[1].exp = Date.now() - 1000; try { bookBuy({ custId: 'c-zz', amount: 3000, vid: zv()[1].id }); } catch (e) { thE = e.message; }
       ok('Abgelaufener Gutschein nicht einlösbar', thE === 'voucher' && !openVoucher('c-zz'), thE);
       bookBuy({ custId: 'c-zz', amount: 1200 }); const w4 = bookBuy({ custId: 'c-zz', amount: 1200 });
@@ -456,10 +493,10 @@ function selfTest() {
       const wv = issueVoucher(S.me, 'test-warn', { kind: 'card', days: 2 }), wn = clubTick();
       ok('Erinnerung 3 Tage vor Ablauf (einmal)', wn.includes(wv) && wv.warned && !clubTick().includes(wv));
       const mg = validate(Object.assign(defaults(), { settings: { stampsReq: 6, coins: true, cv: 2, rw2: 1 }, cust: [{ id: 'c-darius', name: 'Darius', no: '1', stamps: 6, rewards: 0, log: [], favs: [] }], vouchers: [{ id: 'RW-OLD', cust: 'c-darius', status: 'available' }] }));
-      ok('Migration 2-€-Club: 5 Stempel, Coins aus, Stempel ≤ 4, alter Gutschein gültig', mg.settings.stampsReq === 5 && !mg.settings.coins && mg.settings.mkt && mg.cust[0].stamps === 4 && mg.vouchers.some((v) => v.id === 'RW-OLD' && v.kind === 'card' && v.exp === null && v.val === 200), JSON.stringify(mg.settings).slice(0, 60));
+      ok('Migration Stempel-Regel: 6 Stempel = Gratis-Snack bis 3 €, Coins aus, Stempel ≤ 5, alter Gutschein gültig', mg.settings.stampsReq === 6 && mg.settings.rewardMax === 300 && mg.settings.stampMin === 1000 && !mg.settings.coins && mg.settings.mkt && mg.cust[0].stamps <= 5 && mg.vouchers.some((v) => v.id === 'RW-OLD' && v.kind === 'card' && v.exp === null && v.val === 300), [mg.settings.stampsReq, mg.settings.rewardMax, mg.cust[0].stamps, JSON.stringify(mg.vouchers)].join('/'));
       const mg2 = validate(Object.assign(defaults(), { settings: Object.assign({}, mg.settings, { coins: true, mkt: false }) }));
       ok('Migration nur einmal: Inhaber-Schalter bleiben', mg2.settings.coins === true && mg2.settings.mkt === false);
-      ok('Gewinn je eingelöstem Gutschein ≥ 1,50 € (10 € × 35 % − 2 €)', st.vMin * st.margin / 100 - st.rewardMax >= 150);
+      ok('Gewinn je eingelöstem Aktions-Gutschein ≥ 1,50 € (10 € × 35 % − 2 €)', st.vMin * st.margin / 100 - PROMO_VAL >= 150);
       S.cust = S.cust.filter((c) => c.id !== 'c-zz' && c.id !== 'c-zy'); S.orders = S.orders.filter((o) => o0.has(o)); invalidateCust(); }
     /* §76 Freunde werben */
     { const st = S.settings, o0 = new Set(S.orders), v0 = new Set(S.vouchers), m0 = st.refMax, cap0 = st.cap; st.cap = 1e6;
@@ -471,7 +508,7 @@ function selfTest() {
       const lo = bookBuy({ custId: 'c-r2', amount: 1500, ex: 700, ref: code });
       ok('Empfehlung: unter 10 € (ohne Vapes) kein Gutschein', lo.ref && lo.ref.why === 'min' && !S.vouchers.some((v) => v.kind === 'ref' && (v.cust === 'c-r2' || v.cust === 'c-r1')));
       const rr = bookBuy({ custId: 'c-r3', amount: 1200, ref: code }), vr = (cid) => S.vouchers.filter((v) => v.cust === cid && v.kind === 'ref');
-      ok('Empfehlung: erster Einkauf ab 10 € → beide 2 € ab 10 €', rr.ref && rr.ref.ok && vr('c-r3').length === 1 && vr('c-r1').length === 1 && vVal(vr('c-r1')[0]) === st.rewardMax && vMinOf(vr('c-r3')[0]) === st.vMin && custRef('c-r3').refBy === 'c-r1');
+      ok('Empfehlung: erster Einkauf ab 10 € → beide 2 € ab 10 €', rr.ref && rr.ref.ok && vr('c-r3').length === 1 && vr('c-r1').length === 1 && vVal(vr('c-r1')[0]) === PROMO_VAL && vMinOf(vr('c-r3')[0]) === st.vMin && custRef('c-r3').refBy === 'c-r1');
       ok('Empfehlung: zählt nur einmal pro Neukund:in', refCheck(code, 'c-r3', 2000).why === 'old');
       st.refMax = 1; ok('Empfehlung: höchstens refMax pro Monat', refCheck(code, 'c-x9', 2000).why === 'max'); st.refMax = m0;
       ok('Empfehlung: Ziele 1/3/5/10 ohne Geld', refGoal(0).next[0] === 1 && refGoal(2).title[1] === 'Erster Freund' && refGoal(2).next[0] === 3 && refGoal(10).next === null);
@@ -573,7 +610,7 @@ function selfTest() {
         S.kk.rw = S.kk.rw.slice(S.kk.rw.length - rw0); S.wk.bud = S.wk.bud.filter((x) => !String(x.ref || '').startsWith('dt:')); S.wk.led = S.wk.led.filter((e) => !String(e.ref || '').startsWith('dt:'));
       }
       S.wk.tm = []; S.wk.dtb = false; renderChallenges(); ok('Drehtage: Seite zeigt Freitag 17–19 Uhr, 4 Kacheln, 3 Freitage, Treue und „Jetzt mitmachen“ (Details aufklappbar)', $$('#chBody .chx-t').length === 4 && $$('#chBody .wk-dts').length === 4 && $$('#chBody .wk-dtfr li').length === 3 && /17–19 Uhr/.test($('#chBody .chx-facts').textContent) && !!$('#chBody [data-dttreue]') && !!$('#chBody .wk-dtgo') && /kommt zuerst dran/.test($('#chBody .wk-dtt').textContent) && $$('#chBody details.chx-more').length === 4);
-      renderWand(); { const W0 = $('#wandBody'), f = W0 && W0.firstElementChild; ok('Wand: zuerst „Spiel um bis zu 25 €“ mit 4 Challenges, dann „Was ist die Wand?“ in 3 Schritten', !!f && f.classList.contains('wk-play') && /bis\s25\s€/.test(f.textContent) && $$('.wk-plc li', f).length === 4 && !!f.nextElementSibling && f.nextElementSibling.matches('details.wk-3s') && $$('li', f.nextElementSibling).length === 3 && !!$('[data-wkplay]', f) && !$('.wk-more', W0)); }
+      renderWand(); { const W0 = $('#wandBody'); ok('Vorteile statt Wand: Kopf, 4 Gratis-Sachen, 3 Rabatte, ohne Liga, keine Bestenliste', !!W0 && !!$('.pt-box', W0) && $$('#vtGratis [data-ps-free]', W0).length === 4 && $$('#vtRabatt [data-pts-swap]', W0).length === 3 && !$('#vtLiga', W0) && !/Liga/.test(W0.textContent) && !$('.wk-arena', W0) && PAGES[2] === 'vorteile' && pageIdx('wand') === 2 && pageIdx('punkte') === 2); }
       S.wk.tm = tm0; S.notifs = n0; S.inbox = i0; S.wk.dt2 = d20; S.wk.dtb = b0; renderChallenges(); }
     { /* §77b Warteliste */ const wl0 = S.wk.wl, rf0 = S.settings.ref; S.settings.chWait = true; S.wk.wl = null; renderChallenges();
       ok('Warteliste: Button nur „Auf die Warteliste“ (ohne Kleingedrucktes), keine Personenzahl und alle 4 Challenges, keine Buchung', $('#chBody [data-wl-join]').textContent.trim() === 'Auf die Warteliste' && !$('#chBody .chx-meter') && !/Leute|von \d+ dabei/.test($('#chBody').textContent) && $$('#chBody .chx-t').length === WK_DT.length && !$('#chBody [data-dtb]') && !$('#chBody .wk-dts'));
@@ -696,7 +733,7 @@ function selfTest() {
       S.promos = [mk('melon-soda', 10, d, d)]; dirty(); const ms = prod('melon-soda'), sp = ms.list - Math.floor((ms.list * 10 + 50) / 100), U2 = Biz.U;
       ok('Aktion: Preis −10 % in Cent gerundet', ms.promo && ms.priceInCents === sp && salePrice(249, 10) === 224 && salePrice(1999, 15) === 1699, eur(ms.list) + ' → ' + eur(ms.priceInCents));
       ok('Aktion: Marge = (Aktionspreis − EK) / Aktionspreis', Math.abs(U2.marg(sp, ms.cost) - (sp - ms.cost) / sp) < 1e-9 && U2.marg(sp, ms.cost) < U2.marg(ms.list, ms.cost), Math.round(U2.marg(sp, ms.cost) * 100) + ' %');
-      ok('Aktion: Merkliste zeigt Aktionspreis', prod('melon-soda').priceInCents === sp);
+      ok('Aktion: Favoriten zeigen Aktionspreis', prod('melon-soda').priceInCents === sp);
       ok('Aktion: Banner zeigt nur Nicht-Vapes', promoLive().filter((p) => p.promo).every((p) => !p.adult) && promoLive().some((p) => p.id === 'melon-soda' && p.promo));
       S.promos = [mk('melon-soda', 10, addDays(d, 1), addDays(d, 3)), mk('grape-pop', 10, addDays(d, -3), addDays(d, -1)), mk('corn-bites', 10, addDays(d, -2), d)]; dirty();
       ok('Aktion: Zeitraum inklusive, geplante und abgelaufene ohne Wirkung', !prod('melon-soda').promo && !prod('grape-pop').promo && !!prod('corn-bites').promo);
@@ -715,6 +752,22 @@ function selfTest() {
       const csv = reportCSV(r), L = csv.replace(/^﻿/, '').split('\r\n'), i = L.findIndex((x) => x.startsWith('Uhrzeit;')), R2 = L.slice(i + 1).filter(Boolean).map((x) => x.split(';'));
       const cents = (v) => Math.round(parseFloat(v.replace(',', '.')) * 100), ab = R2;
       ok('Tagesabschluss: CSV-Zeilen ergeben dieselbe Summe', csv.charCodeAt(0) === 0xFEFF && i > 0 && sum(ab, (x) => cents(x[5])) === r.rev && ab.length === r.done, ab.length + ' Zeilen'); }
+    /* Punkte-Konto: tauschen gegen Rabatt, Liga-Bonus, Rang bleibt */
+    { const led0 = S.wk.led.slice(), ib0 = (S.inbox || []).slice(), nt0 = S.notifs.slice(), red0 = (S.wk.red || []).slice(), v0 = new Set(S.vouchers), o0 = new Set(S.orders), m = custRef(S.me), st0 = m.stamps, r0 = wkRuhm(), lg0 = wkLiga().i;
+      S.wk.red = []; wkAdd(2000, 'Test', 'test', 'pt-test-' + Date.now()); const b0 = ptsBal(), v = ptsSwap(0);
+      ok('Punkte-Tausch: 500 P → Rabatt-Code (ab 5 €, 30 Tage), Konto −500', !!v && v.kind === 'pts' && v.min === PTS_MIN && vDaysLeft(v) === PTS_DAYS && ptsBal() === b0 - 500 && v.val === ptsVal(0) && /Punkte-Rabatt/.test(vName(v)), v && v.val);
+      ok('Punkte-Tausch senkt Rang und Liga nicht', wkRuhm() === r0 + 2000 && wkLiga().i >= lg0);
+      ok('Gleicher Kurs für alle: 500 P = 1 €, 1.000 P = 2,50 €, 2.000 P = 6 €', ptsVal(0) === 100 && ptsVal(1) === 250 && ptsVal(2) === 600);
+      S.wk.red.push({ id: 'x', t: Date.now(), p: 1e6, val: 0, vid: 'RW-NONE' }); ok('Zu wenig Punkte: kein Tausch', !ptsSwap(2) && ptsBal() === 0); S.wk.red.pop();
+      ok('Punkte-Rabatt zählt nicht zum Monatsdeckel', !V_PROMO('pts') && V_PROMO('welc') && !V_PROMO('card'));
+      const pay = bookBuy({ custId: S.me, amount: 1500, vid: v.id });
+      ok('Theke rechnet Punkte-Rabatt an', pay.pay === 1500 - v.val && v.status === 'redeemed', pay.pay);
+      const v2 = ptsSwap(0), b2 = ptsBal(); v2.exp = Date.now() - 1000;
+      ok('Ungenutzt abgelaufen: Punkte kommen zurück', ptsBal() === b2 + 500, ptsBal() - b2);
+      { const b3 = ptsBal(), f = ptsFreeSwap('drink'); ok('Gratis-Drink: 1.500 P → Code bis 4 €, ohne Mindesteinkauf, Name „Gratis-Drink“', !!f && f.kind === 'pts' && f.val === 400 && f.min === 0 && vName(f) === 'Gratis-Drink' && ptsBal() === b3 - 1500, f && vName(f));
+        ok('Mystery-Tüte für alle (4.000 P, ohne Liga-Sperre)', !psFree('myst').lg && psFree('myst').p === 4000); }
+      ok('Punkte-Kopf: Stand, Ring, nächstes Ziel, ohne Liga; 3 Rabatt-Stufen', (() => { const h = ptsBoxHTML(); return (ptsRabattHTML().match(/data-pts-swap=/g) || []).length === 3 && /Deine Punkte/.test(h) && /pt-ring/.test(h) && !/Liga/.test(h); })());
+      S.wk.led = led0; S.wk.red = red0; S.inbox = ib0; S.notifs = nt0; S.ui.arr = null; S.vouchers = S.vouchers.filter((x) => v0.has(x)); S.orders = S.orders.filter((o) => o0.has(o)); m.stamps = st0; invalidateCust(); }
     /* Startseiten-Karten (H3): Reihenfolge nach Nutzen; keine Vapes in irgendeiner Karte */
     { const m0 = S.settings.mkt; S.settings.mkt = true; const a = storyChapters(); S.settings.mkt = false; const b = storyChapters(); S.settings.mkt = m0;
       ok('Story „So läuft’s“: Freunde werben statt Challenges, Wand nur mit Marketing-Paket, nie Vapes', !a.concat(b).some((x) => x.k === 'ch') && a.some((x) => x.k === 'wand') === true && !b.some((x) => x.k === 'wand') && (S.settings.ref === false || a.some((x) => x.k === 'ref')) && !/vape|e-zig/i.test(JSON.stringify(a.concat(b))));
@@ -727,8 +780,9 @@ function selfTest() {
         ok('Marketing-Paket aus: keine Challenge-/Wand-Karten auf der Startseite', R({ rw: 'prog', promo: true }) === 'rw promo cats rail mix ref how loc');
         ok('Marketing-Paket aus: Jetzt-Karte ohne Challenges', !/Challenge|Wand/.test(JSON.stringify(meNow())), meNow().t);
         S.settings.mkt = m0; S.settings.coins = c0; }
-      { const h = zcHTML(), hh = zcHomeHTML(); ok('2-€-Münze: Stempelplätze = Stempel pro Karte, Text „bis 2 €“', (h.match(/class="zc-s[ "]/g) || []).length === S.settings.stampsReq && /bis 2/.test(h) && /data-zc-coin/.test(hh), h.length); }
-      ok('Startseite: „Spiel um bis zu 25 €“ ist die erste Karte, mit Knopf zu den Freitags-Challenges', (() => { const f = $('#homeMore > .hm-play'); return !!f && /Spiel um bis zu 25/.test(f.textContent) && !!$('[data-wkplay]', f) && !/Gratis-Snack/.test($('#homeMore').textContent.replace(/„Gratis-Snack“/g, '')); })());
+      { const h = zcHTML(), hh = zcHomeHTML(); if ($('#homeMore') && !$('#homeMore [data-open]')) { try { dirty(); renderHomeMore(); } catch (e) { /* Startseite noch nicht bereit */ } }
+        ok('Stempel-Münze: Plätze = Stempel pro Karte, Text „Gratis-Snack“', (h.match(/class="zc-s[ "]/g) || []).length === S.settings.stampsReq && /Gratis-Snack/.test(h) && /data-zc-coin/.test(hh), h.length); }
+      ok('Startseite: „Spiel um bis zu 25 €“ ist die erste Karte, mit Knopf zu den Freitags-Challenges', (() => { const f = $('#homeMore > .hm-play'); return !!f && /Spiel um bis zu 25/.test(f.textContent) && !!$('[data-wkplay]', f); })());
       const hm = $('#homeMore'), ids = hm ? [...hm.querySelectorAll('[data-open]')].map((b) => b.dataset.open) : [];
       ok('Karten: keine Vapes in Startseiten-Karten (' + ids.length + ' Produkte geprüft)', !!hm && ids.length > 0 && ids.every((id) => { const p = prod(id); return p && !p.adult && p.category !== 'vape'; })); }
     /* Hero-Status (H2): Statuszeile aus Öffnungszeiten und Ruhetag (Di 15.12., So 20.12., Sa 19.12.2026) */
@@ -760,13 +814,54 @@ function selfTest() {
 }
 
 /* ==========================================================================
+   PERF · Animations-Sperre (AnimGate)
+   Endlos-Animationen laufen nur, wo man sie sieht (ersetzt .page.idle). Jeder Abschnitt einer Seite (Kinder von .pg, #homeMore, #wandBody, #chBody,
+   #meBody, #meCardZ; bei hohen Behältern deren Kinder) wird beobachtet. Außerhalb des Bildes bekommt er .aoff
+   (animation-play-state: paused, auch ::before/::after). Liegt ein Dialog darüber, ruhen auch die sichtbaren Abschnitte
+   und die Kopfzeile (hold). Neu gezeichnete Abschnitte meldet ein MutationObserver an.
+   ========================================================================== */
+const AnimGate = (() => {
+  /* Behälter, deren Kinder einzeln beobachtet werden. Die Behälter selbst bekommen nie .aoff: ein Klassenwechsel dort
+     hieße Stil-Neuberechnung für bis zu 2.500 Elemente – genau das, was die Sperre vermeiden soll */
+  const ROOTS = '#homeMore, #wandBody, #chBody, #meBody, #meCardZ';
+  const DEEPC = ':is(.wk-panel, .wk-chs, .me-grid, .wk-ach, .wk-soonbox)';
+  const DEEP = ':scope > ' + DEEPC + ' > *';
+  /* Blätter außerhalb dieser Behälter; das Produktraster (#grid, ≈ 2.300 Elemente, keine Endlos-Animationen) bleibt außen vor */
+  const FIX = '#hdr, #gate, .page > :not(.pg), .page > .pg > :not(' + ROOTS + ', #grid), .home';
+  const skip = (e) => e.matches(DEEPC);
+  let io = null, mo = null, held = false, q = 0;
+  const vis = new Set();
+  const set = (el, off) => { if (el.classList.contains('aoff') !== off) el.classList.toggle('aoff', off); };
+  function scan() {
+    q = 0; if (!io) return;
+    $$(FIX).forEach((e) => io.observe(e));
+    $$(ROOTS).forEach((r) => { for (const e of r.children) if (!skip(e)) io.observe(e); r.querySelectorAll(DEEP).forEach((e) => io.observe(e)); });
+    for (const e of [...vis]) if (!e.isConnected) vis.delete(e);
+  }
+  const later = () => { if (!q) q = setTimeout(scan, 120); };
+  function init() {
+    if (!('IntersectionObserver' in window) || io) return;
+    io = new IntersectionObserver((es) => { for (const x of es) { const e = x.target; if (x.isIntersecting) vis.add(e); else vis.delete(e); set(e, held || !x.isIntersecting); } }, { rootMargin: '80px 0px' });
+    mo = new MutationObserver(later);
+    $$(ROOTS).forEach((r) => mo.observe(r, { childList: true, subtree: true }));
+    $$('.page > .pg').forEach((r) => mo.observe(r, { childList: true }));
+    /* close steigt nicht auf – in der Capture-Phase erreicht es auch später erzeugte Dialoge (Tour) */
+    document.addEventListener('close', () => { if (!anyOpen()) hold(false); }, true);
+    scan();
+  }
+  /* Dialog offen: alles Sichtbare ruht (unter dem Weichzeichner des Hintergrunds kostet jede Bewegung doppelt) */
+  function hold(on) { if (held === on) return; held = on; for (const e of vis) if (e.isConnected) set(e, on); }
+  return { init, scan: later, hold };
+})();
+
+/* ==========================================================================
    START
    ========================================================================== */
 function init() {
   liquidPress();
   document.documentElement.classList.toggle('rm', !!S.ui.rm);
   icons();
-  $('#logoMark').innerHTML = wordmark(); gateBoot(); renderHdrAv(); renderBell(); kkCheck(true);
+  $('#logoMark').innerHTML = wordmark(); gateBoot(); renderHdrAv(); inboxFavSales(); renderBell(); kkCheck(true);
   /* Perf: hinter der geschlossenen Club-Tür sieht niemand die App – Startseite und Wand-Knopf zeichnet erst renderAll() beim Öffnen
      (alle Wege zu gateClose rufen vorher renderAll) */
   const gatedBoot = document.documentElement.classList.contains('gated');
@@ -779,7 +874,8 @@ function init() {
   refFromUrl();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) renderHeroLive(); });
   wireDialogs(); wireToast(); Reward.wire(); wireBus(); wireClicks(); wireSync(); wireVis();
-  Pager.init();
+  Pager.init(); AnimGate.init();
+  { const ds = $('#dlgSearch'); if (ds) ds.addEventListener('close', () => { if (SR.rec) SR.rec.abort(); }); }
   /* Start: nur sichtbare Seite ±1 sofort zeichnen, Rest im Leerlauf – kürzerer erster Long Task */
   const p0 = pageIdx((location.hash || '').slice(1)), c0 = p0 >= 0 ? p0 : 0, near = (i) => Math.abs(i - c0) <= 1;
   if (c0 !== 0) lateCss(); else ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((t) => addEventListener(t, lateCss, { once: true, capture: true, passive: true }));
@@ -795,10 +891,13 @@ function init() {
   const goRaw = Pager.go; Pager.go = (i, o) => {
     /* späte Styles noch nicht da (sehr früher Wechsel): erst laden, dann wechseln – kein ungestyltes Aufblitzen */
     if (i >= 2 && !lateReady()) { lateCss(); lateLoad().then(() => Pager.go(i, o)); return; }
+    if (i >= 2 && lateBad) lateCss();
     /* nur Seiten zeichnen, die die Animation wirklich zeigt (Weg von cur bis Ziel) – Nachbarn folgen über 'page' */
-    if (LZ.dirty.size) { const c = Pager.cur(); for (let k = Math.min(c, i); k <= Math.max(c, i); k++) if (k !== c && LZ.dirty.delete(k) && LZF[k]) LZF[k](); }
+    if (LZ.dirty.size && i !== Pager.cur() && LZ.dirty.delete(i) && LZF[i]) LZF[i]();
     goRaw(i, o);
   };
+  /* Fingerdruck auf einen Tab: Inhalt zeichnen, späte Styles holen und Seite vorwärmen, solange der Finger noch unten ist */
+  $('#nav').addEventListener('pointerdown', (e) => { const a = e.target.closest('[data-nav]'); if (!a) return; const i = +a.dataset.nav; if (i === Pager.cur() || Pager.busy()) return; if (i >= 2) lateCss(); if (LZ.dirty.delete(i) && LZF[i]) LZF[i](); Pager.warmUp(i); }, { passive: true });
   on('drag', () => { if (LZ.dirty.size) flushLazy(false); });
   PTR.init({ 0: () => { renderHome(); renderHomeMore(); }, 4: renderMeK0 });
   initRouter();
@@ -812,11 +911,14 @@ function init() {
      und die fertig gebaute Seite gelayoutet ist, wird sie gezeigt → kein Sprung von Logo, Icons, Headline und Szene im ersten Frame. */
   Promise.race([document.fonts ? document.fonts.ready : 0, new Promise((r) => setTimeout(r, 400))]).then(() => requestAnimationFrame(() => requestAnimationFrame(() => { $('#app').classList.add('ready'); (window.__splAfter || ((f) => f()))(() => { Hint.init(); heroSheen(); }); if (window.__sdReady) window.__sdReady(); })));
   if (document.readyState === 'complete') ric(PWA.reg); else addEventListener('load', () => ric(PWA.reg), { once: true });
+  /* PERF: späte Styles + Lernseite im Leerlauf vorladen (2 s nach dem Start) – der erste Wechsel zu Wand/Challenges/Ich und der erste Dialog
+     warten dann nicht mehr aufs Netz. Bei „Datensparen“ bleibt es beim Laden auf die erste Eingabe hin. */
+  if (!(navigator.connection && navigator.connection.saveData)) setTimeout(() => ric(() => lateLoad()), 2000);
   XMAS.init();
   setTimeout(() => FX.probe(), 1400);
   setTimeout(() => Reward.checkDue(), 1800);
   if (!Store.ok()) setTimeout(() => toast('Speicher nicht verfügbar – die Demo läuft nur in diesem Tab.', 'info'), 900);
   save();
-  window.DD = { ver: VER, ref: { code: refCode, check: refCheck, find: refFind }, zc: { commit: () => { invalidateCust(); commit('orders', 'club', 'user', 'stock'); }, tick: clubTick, mkt: (on) => { S.settings.mkt = !!on; save(); applyMkt(); } }, toast, dayReport, reportCSV, ai: { backtest, parseCmd, churnScore, churnOf, anomaly, revenueCheck, matchProd }, get S() { return S; }, price, products, prod, avail, bookBuy, redeemVoucher, wk: { ruhm: wkRuhm, liga: wkLiga, stats: wkStats, board: wkBoard, request: wkRequest, result: wkResult, CH: WK_CH, SOON: WK_SOON }, go: (i, o) => Pager.go(i, o), page: () => Pager.cur(), pos: () => Pager.pos(), busy: () => Pager.busy(), selfTest, kpis: (p, c) => kpis(range(p, c)), codeInfo: (c) => Biz.codeInfo(c), reset: resetDemo, scenario: runScenario, get biz() { if (!BizX) { loadBiz().catch(() => {}); return undefined; } return Biz; }, loadBiz: () => loadBiz().then(() => true), version: VERSION, storage: () => Store.ok(), reward: Reward, quality: () => FX.tier(), rewardState, vouchers: () => S.vouchers.slice(), endDemo, lazyDirty: () => [...LZ.dirty], xmas: XMAS, kkBal: () => kkBal(), hero: { status: (d, s) => shopStatus(d, s), render: () => renderHeroLive(), more: () => { dirty(); renderHomeMore(); } } };
+  window.DD = { ver: VER, pts: { bal: ptsBal, swap: ptsSwap, val: ptsVal, add: (n) => { wkAdd(n, 'Demo', 'demo', 'demo-' + Date.now()); commit('club'); } }, ref: { code: refCode, check: refCheck, find: refFind }, zc: { commit: () => { invalidateCust(); commit('orders', 'club', 'user', 'stock'); }, tick: clubTick, mkt: (on) => { S.settings.mkt = !!on; save(); applyMkt(); } }, toast, dayReport, reportCSV, ai: { backtest, parseCmd, churnScore, churnOf, anomaly, revenueCheck, matchProd }, get S() { return S; }, price, products, prod, avail, bookBuy, redeemVoucher, wk: { ruhm: wkRuhm, liga: wkLiga, stats: wkStats, board: wkBoard, request: wkRequest, result: wkResult, CH: WK_CH, SOON: WK_SOON }, go: (i, o) => Pager.go(i, o), page: () => Pager.cur(), pos: () => Pager.pos(), busy: () => Pager.busy(), selfTest, kpis: (p, c) => kpis(range(p, c)), codeInfo: (c) => Biz.codeInfo(c), reset: resetDemo, scenario: runScenario, get biz() { if (!BizX) { loadBiz().catch(() => {}); return undefined; } return Biz; }, loadBiz: () => loadBiz().then(() => true), version: VERSION, storage: () => Store.ok(), reward: Reward, quality: () => FX.tier(), rewardState, vouchers: () => S.vouchers.slice(), endDemo, lazyDirty: () => [...LZ.dirty], xmas: XMAS, kkBal: () => kkBal(), hero: { status: (d, s) => shopStatus(d, s), render: () => renderHeroLive(), more: () => { dirty(); renderHomeMore(); } } };
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

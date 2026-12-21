@@ -1,109 +1,77 @@
 /* ============================================================
-   „QR-CODE JETZT SCANNEN“ (Kunde, unter „Ich“ direkt über der Club-Karte)
-   Die Theke (Händlerbereich, Wand-Bildschirm) zeigt den QR „SD HERE“. Die Kundin scannt ihn:
-   Der Laden sieht „Kunde an der Theke“, und ihr Club-Code steht groß zum Abscannen da.
-   Kamera und Erkennung: gemeinsamer Scanner-Kern (loadScanCore → /scan-core.js, lädt erst hier).
-   Demo · auf diesem Gerät: den Hinweis sieht nur der Händlerbereich in diesem Browser.
-   Kein Stempel per Scan: ein fester Theke-Code ließe sich abfotografieren (Stempel nur beim gebuchten Einkauf).
+   „JETZT DEINEN QR-CODE ZEIGEN“ (Kunde, unter „Ich“ direkt über der Club-Karte)
+   Club-Pass: der eigene Club-Code groß zum Abscannen – die Theke scannt ihn beim Bezahlen
+   (Händlerbereich → Scannen). Keine Kamera beim Kunden, kein Theken-QR mehr.
+   Dazu Fortschritt (Stempel, Coins, Punkte), offener Gutschein und Hilfe ohne Scan.
+   Kein Stempel per Code allein: Stempel gibt es nur beim gebuchten Einkauf.
    ============================================================ */
-const HERE_QR = 'SD HERE';
-/* „Ich bin an der Theke“: höchstens 1 Hinweis je 10 Minuten */
-function checkIn() {
-  const t = S.ui.here || 0; if (Date.now() - t < 10 * MIN) return false;
-  S.ui.here = Date.now(); addLog(meName() + ' ist an der Theke (Club ' + me().no + ')'); notify('Kunde an der Theke · ' + meName(), 'Club ' + me().no + ' · Einkauf buchen. Demo: nur auf diesem Gerät.', 'pin', 'here'); commit('orders');
-  return true;
-}
 const CScan = (() => {
-  let core = null, demoT = 0, hit = false, hintT = 0, wired = false;
+  let wired = false, wl = null, last = null, big = false;
+  const snap = () => ({ st: me().stamps, co: kkBal(), p: wkLiga().r });
   const dlg = () => $('#dlgScan'), isOpen = () => !!dlg() && dlg().open;
-  const camOK = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && window.isSecureContext !== false;
-  const live = () => !!(core && core.live());
-  const getCore = () => (core ? Promise.resolve(core) : loadScanCore().then((K) => (core = core || K.create({ video: () => $('#scV'), onCodes: take, onError: fail, alive: isOpen }))));
-  const tip = (t) => { const n = $('#scTip'); if (n) { n.textContent = t; n.classList.toggle('on', !!t); } };
 
-  function view() {
-    const has = camOK();
-    $('#scBody').innerHTML = `<p class="sc-lead">Halte dein Handy auf den QR-Code an der Theke. Dann weiß der Laden, dass du da bist – und dein Club-Code steht groß zum Abscannen bereit.</p></p>
-      <div class="sc-v" id="scVw">${has ? '<video id="scV" playsinline muted aria-label="Kamerabild"></video>' : ''}
-        <div class="sc-f" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-        <div class="sc-st" id="scSt">${has ? `<button class="btn btn-p" type="button" data-sc-cam>${ICON.camera}Kamera starten</button>` : `<p class="sc-no">${ICON.info}<span>Hier ist keine Kamera verfügbar. Probier den Demo-Scan.</span></p>`}</div>
-        <p class="sc-tip" id="scTip" aria-hidden="true"></p>
-        <button class="sc-torch" type="button" data-sc-torch hidden aria-pressed="false" aria-label="Licht">${ICON.flash}</button>
+  /* Bildschirm bleibt an, solange der Pass offen ist (wo der Browser es erlaubt) */
+  const wakeOn = () => { try { if (navigator.wakeLock && !wl) navigator.wakeLock.request('screen').then((l) => { wl = l; l.addEventListener('release', () => { if (wl === l) wl = null; }); if (!isOpen()) wakeOff(); }, () => {}); } catch (e) { /* egal */ } };
+  const wakeOff = () => { if (wl) { wl.release().catch(() => {}); wl = null; } };
+
+  function html() {
+    const m = me(), L = wkLiga(), req = S.settings.stampsReq, left = Math.max(0, req - m.stamps), v = openVoucher();
+    const f = Math.min(1, m.stamps / req), nos = esc(m.no.split('').join(' '));
+    return `<div class="cp${big ? ' max' : ''}" style="--lc:${L.l[3]}">
+      <div class="cp-card">
+        <span class="cp-glow" aria-hidden="true"></span>
+        <div class="cp-who">${avHTML('av-md')}<span><b>${esc(meName())}</b>${wkLgPill(L.l)}</span><span class="cp-brand" aria-hidden="true">${ICON.qr}Club-Pass</span></div>
+        <button type="button" class="cp-qr" data-cp-zoom aria-pressed="${big}" aria-label="${big ? 'QR-Code wieder verkleinern' : 'QR-Code groß zeigen'}"><span class="cp-fr" aria-hidden="true"><i></i><i></i><i></i><i></i></span>${QR.svg('SD CLUB ' + m.no, 'Club-Code ' + m.no)}<span class="cp-zh" aria-hidden="true">${big ? 'Tippen zum Verkleinern' : 'Tippen für groß'}</span></button>
+        <button type="button" class="cp-no" data-cp-copy aria-label="Club-Nummer ${nos} kopieren"><small>Club-Nummer · tippen zum Kopieren</small><b>${esc(m.no)}</b></button>
+        <div class="cp-got" id="cpGot" aria-live="polite"></div>
       </div>
-      <div id="scR" aria-live="polite"></div>
-      <div class="sc-alt"><button class="btn btn-sm btn-g" type="button" data-sc-here>${ICON.qr}Ohne Scan: Club-Code zeigen</button><button class="btn btn-sm btn-g" type="button" data-sc-demo>${ICON.sparkle}Demo-Scan</button></div>
-      <p class="sc-fine">Das Kamerabild wird nur auf diesem Gerät ausgewertet. Nichts wird hochgeladen oder gespeichert. Demo · auf diesem Gerät.</p>`;
+      <ol class="cp-how" aria-label="So geht’s">
+        <li><i>1</i><span>Pass hinhalten</span></li>
+        <li><i>2</i><span>Wir scannen</span></li>
+        <li><i>3</i><span>Punkte &amp; Stempel kassieren</span></li>
+      </ol>
+      <div class="cp-st">
+        <span><span class="pm-ring cp-ring" style="--f:${f}"><b>${m.stamps}<small>/${req}</small></b></span><small>${left ? `noch ${left} bis Gratis-Snack` : 'Karte voll!'}</small></span>
+        ${COINS() ? `<span>${capSVG('ic-cur')}<b>${num(kkBal())}</b><small>Coins</small></span>` : ''}
+        <span>${IC_RUHM}<b>${num(L.r)}</b><small>Punkte</small></span>
+      </div>
+      ${v ? `<p class="cp-rw">${ICON.gift}<span><b>Dein ${esc(vName(v))} wartet.</b> Sag an der Theke Bescheid – wir buchen ihn mit diesem Pass.</span></p>` : ''}
+      <p class="cp-hint">${ICON.info}<span>Klappt der Scan nicht? Nenn einfach deine Club-Nummer. Tipp: Bildschirm heller stellen.</span></p>
+      <button class="btn btn-y cp-done" type="button" data-close>Fertig</button>
+    </div>`;
   }
-  function open() {
-    if (!wired) wire();
-    hit = false; view(); openDlg(dlg());
-    if (camOK()) getCore().then((c) => { if (isOpen()) c.prewarm(); }, () => {});   // Kern + Worker laden, während man noch liest
-    const b = dlg().querySelector('[data-sc-cam], [data-sc-demo]'); if (b) b.focus({ preventScroll: true });
+  const draw = () => { $('#scBody').innerHTML = html(); icons($('#scBody')); };
+  async function copyNo() {
+    const no = me().no; try { await navigator.clipboard.writeText(no); toast('Club-Nummer ' + no + ' kopiert', 'check'); } catch (e) { toast('Deine Club-Nummer: ' + no, 'info'); }
   }
-  function stop() { clearTimeout(demoT); demoT = 0; clearTimeout(hintT); hintT = 0; if (core) core.stop(); const v = $('#scVw'); if (v) v.classList.remove('live'); const tb = $('[data-sc-torch]'); if (tb) tb.hidden = true; }
-  function fail(e) {
-    stop(); const r = $('#scR'); if (!r) return;
-    r.innerHTML = `<p class="sc-m bad">${self.SDScan ? SDScan.errText(e).replace('Bitte den Code eintippen.', 'Tipp unten auf „Ohne Scan: Club-Code zeigen“.').replace('oder den Code eintippen.', 'oder unten „Ohne Scan: Club-Code zeigen“ tippen.') : 'Scanner konnte nicht geladen werden. Verbindung prüfen – oder unten „Ohne Scan: Ich bin da“ tippen.'}</p>`;
-    const st = $('#scSt'); if (st && $('#scV')) st.innerHTML = `<button class="btn btn-p" type="button" data-sc-cam>${ICON.camera}Nochmal versuchen</button>`;
+  function zoom() {
+    big = !big; buzz(8); draw();
+    const q = dlg().querySelector('[data-cp-zoom]'); if (q) q.focus({ preventScroll: true });
+    if (big) [dlg(), ...dlg().querySelectorAll('.sheet-in, .sh-body')].forEach((n) => { n.scrollTop = 0; });
   }
-  async function camStart() {
-    const st = $('#scSt'); if (!$('#scV') || live()) return;
-    $('#scR').innerHTML = ''; if (st) st.innerHTML = '<p class="sc-wait"><i></i>Kamera startet …</p>';
-    try {
-      const r = await (await getCore()).start(); if (!r) return;
-      if (st) st.innerHTML = ''; $('#scVw').classList.add('live'); tip('QR-Code an der Theke in den Rahmen halten');
-      const tb = $('[data-sc-torch]'); if (tb) tb.hidden = !r.torch;
-    } catch (e) { fail(e); }
+  /* Gebucht, während der Pass offen ist → „+1 Stempel · +45 Coins“ mit Funken */
+  function celebrate(a, b) {
+    const ds = b.st - a.st, dc = b.co - a.co, dp = b.p - a.p, bits = [];
+    if (ds > 0) bits.push('+' + ds + ' Stempel'); else if (ds < 0 && b.st === 0) bits.push('Karte voll – Gratis-Snack!');
+    if (dc > 0) bits.push('+' + num(dc) + ' Coins'); if (dp > 0) bits.push('+' + num(dp) + ' Punkte');
+    if (!bits.length) return;
+    const g = $('#cpGot'); if (!g) return;
+    g.innerHTML = `<p>${ICON.check}<b>Gebucht!</b><span>${bits.join(' · ')}</span></p>`; icons(g); g.classList.add('on');
+    buzz([20, 40, 30]); if (!RM()) sparks(dlg().querySelector('.cp-card'), 12);
   }
-  function take(list) {
-    if (hit || (!live() && !demoT)) return;
-    if (list.some((x) => /^SD HERE\b/.test(x))) return got();
-    if (list.length && !hintT) {
-      const x = list[0];
-      tip(/^SD CLUB/.test(x) ? 'Das ist eine Club-Karte – scanne den Code an der Theke' : /^SD (DEMO|RW)/.test(x) ? 'Diesen Code zeigst du an der Theke vor' : 'Kein Code von Sömmerda Drinks');
-      hintT = setTimeout(() => { hintT = 0; if (live()) tip('QR-Code an der Theke in den Rahmen halten'); }, 2200);
+  function show() {
+    if (!wired) {
+      wired = true; const d = dlg();
+      d.addEventListener('close', () => { wakeOff(); big = false; });
+      d.addEventListener('click', (e) => { const t = e.target.closest('[data-cp-zoom], [data-cp-copy]'); if (!t) return; if (t.dataset.cpCopy !== undefined) copyNo(); else zoom(); });
+      document.addEventListener('visibilitychange', () => { if (!document.hidden && isOpen()) wakeOn(); });
     }
+    big = false; last = snap(); draw();
+    openDlg(dlg()); buzz(10); wakeOn();
+    const b = dlg().querySelector('.cp-done'); if (b) b.focus({ preventScroll: true });
   }
-  /* Treffer: Rahmen rastet grün ein, kurz danach das Ergebnis */
-  function got() {
-    hit = true; if (core) core.pause(); clearTimeout(demoT); demoT = 0; tip(''); $('#scVw').classList.add('got'); buzz(18);
-    setTimeout(() => { stop(); result(); }, RM() ? 0 : 380);
-  }
-  function result() {
-    const r = $('#scR'), m = me(); if (!r || !isOpen()) return;
-    const vw = $('#scVw'); if (vw) vw.hidden = true; const alt = dlg().querySelector('.sc-alt'); if (alt) alt.hidden = true; const ld = dlg().querySelector('.sc-lead'); if (ld) ld.hidden = true;
-    const told = checkIn(), v = openVoucher();
-    r.innerHTML = `<div class="sc-res ok"><p class="sc-ok">${ICON.check}<b>${told ? 'Der Laden weiß, dass du da bist.' : 'Du bist schon angemeldet.'}</b></p>
-      <p>Zeig diesen Club-Code beim Bezahlen – dann gibt’s ${CLUB_GETS()}:</p>
-      <div class="sc-qr">${QR.svg('SD CLUB ' + m.no, 'Club-Code ' + m.no)}</div>
-      <p class="sc-code" aria-label="Club-Code ${esc(m.no.split('').join(' '))}">${esc(m.no)}</p>
-      ${v ? `<p class="sc-rw">${ICON.gift}Dein ${esc(vName(v))} wartet – sag Bescheid oder zeig den Gutschein-Code.</p>` : ''}
-      <button class="btn btn-y" type="button" data-close>Fertig</button></div>`;
-    const b = r.querySelector('button'); if (b) b.focus({ preventScroll: true });
-  }
-  /* Demo ohne Kamera: der Theke-Code wird in den Rahmen „gehalten“ */
-  function demo() {
-    stop(); hit = false; $('#scR').innerHTML = ''; const st = $('#scSt'); if (st) st.innerHTML = '';
-    const vw = $('#scVw'); vw.insertAdjacentHTML('beforeend', `<div class="sc-dq" aria-hidden="true">${QR.svg(HERE_QR, 'Theke-Code')}<small>Theke · Hallo Krieger!</small></div>`);
-    vw.classList.add('live', 'demo'); tip('Demo · simulierter Scan, keine Kamera');
-    demoT = setTimeout(() => take([HERE_QR]), RM() ? 150 : 1500);
-  }
-  async function torch(b) {
-    if (!(core && await core.torch())) { b.hidden = true; return; }
-    const on = core.torchOn(); b.setAttribute('aria-pressed', on); b.classList.toggle('on', on);
-  }
-  function wire() {
-    wired = true; const d = dlg();
-    d.addEventListener('close', () => { stop(); if (core) { core.dispose(); core = null; } });
-    d.addEventListener('click', (e) => {
-      const c = (s) => e.target.closest(s);
-      if (c('[data-sc-cam]')) camStart();
-      else if (c('[data-sc-demo]')) demo();
-      else if (c('[data-sc-torch]')) torch(c('[data-sc-torch]'));
-      else if (c('[data-sc-here]')) { hit = true; stop(); result(); }
-    });
-    /* App im Hintergrund: Kamera aus, beim Zurückkommen neu startbar */
-    document.addEventListener('visibilitychange', () => { if (document.hidden && isOpen() && live()) { stop(); const st = $('#scSt'); if (st) st.innerHTML = `<button class="btn btn-p" type="button" data-sc-cam>${ICON.camera}Kamera starten</button>`; } });
-  }
-  return { open, isOpen };
+  /* Live nachziehen, falls gerade gebucht wurde, während der Pass offen ist */
+  const sync = () => { if (!isOpen()) return; const a = last; last = snap(); draw(); if (a) celebrate(a, last); };
+  on('club', sync);
+  return { show, open: show, isOpen, sync };
 })();

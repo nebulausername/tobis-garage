@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Sömmerda Drinks · App-Präsentation</title>
+<style>
+@font-face { font-family: D; src: url(../dom-drops-src/fonts/anton-sub3.woff2) format('woff2'); }
+@font-face { font-family: B; src: url(../dom-drops-src/fonts/bricolage-sub2.woff2) format('woff2'); font-weight: 400 800; }
+:root { --cherry: #D91E3A; --cherry-d: #A8122A; --yellow: #FFDC45; --purple: #6236E8; --purple-d: #4520B8; --mint: #BDF5D0; --ink: #220E18; --cream: #FFF8EC; --e: cubic-bezier(.22, 1, .36, 1); --sp: cubic-bezier(.34, 1.56, .64, 1); }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 540px; height: 960px; overflow: hidden; background: #000; }
+body { font-family: B, sans-serif; color: #fff; }
+.v { position: relative; width: 540px; height: 960px; overflow: hidden; }
+
+/* ---------- Szenen-Motor: --s Start, --d Dauer; Kinder: --o Versatz ---------- */
+.sc { position: absolute; inset: 0; overflow: hidden; opacity: 0; background: radial-gradient(120% 80% at 30% 15%, var(--bg), var(--bg2)); animation: vis var(--d) linear var(--s) both; padding: 64px 40px; }
+@keyframes vis { 0% { opacity: 0; transform: scale(1.1); filter: blur(12px); } 4% { opacity: 1; transform: none; filter: none; } 96% { opacity: 1; transform: none; filter: none; } 100% { opacity: 0; transform: scale(.92); filter: blur(10px); } }
+.a { animation-duration: 800ms; animation-timing-function: var(--e); animation-fill-mode: both; animation-delay: calc(var(--s) + var(--o, 0s)); }
+.up { animation-name: up; } @keyframes up { from { opacity: 0; transform: translateY(70px); clip-path: inset(100% -10% -40% -10%); } to { opacity: 1; transform: none; clip-path: inset(-40% -10% -40% -10%); } }
+.pop { animation-name: pop; animation-timing-function: var(--sp); animation-duration: 650ms; } @keyframes pop { from { opacity: 0; transform: scale(.3) rotate(-10deg); } to { opacity: 1; transform: none; } }
+.fade { animation-name: fade; } @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+.slam { animation-name: slam; animation-duration: 420ms; animation-timing-function: cubic-bezier(.2, 1.4, .4, 1); } @keyframes slam { from { opacity: 0; transform: scale(2.6); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
+.out { animation-name: outk; animation-duration: 250ms; animation-timing-function: ease-in; } @keyframes outk { from { opacity: 1; } to { opacity: 0; transform: scale(.8); } }
+
+/* Deko */
+.orb { position: absolute; border-radius: 50%; filter: blur(46px); opacity: .5; animation: drift 8s ease-in-out var(--s) infinite alternate; }
+@keyframes drift { to { transform: translate(70px, -90px) scale(1.3); } }
+.mq { position: absolute; left: 0; top: 330px; white-space: nowrap; font: 150px/1 D; text-transform: uppercase; opacity: .07; animation: mq 14s linear var(--s) infinite; }
+@keyframes mq { to { transform: translateX(-50%); } }
+.flash { position: absolute; inset: 0; background: #fff; opacity: 0; animation: flash 450ms ease-out var(--s) both; pointer-events: none; z-index: 20; }
+@keyframes flash { 0% { opacity: .75; } 100% { opacity: 0; } }
+.grain { position: absolute; inset: 0; pointer-events: none; z-index: 30; opacity: .07; background-image: radial-gradient(rgba(255, 255, 255, .8) 1px, transparent 1px); background-size: 3px 3px; mix-blend-mode: overlay; }
+
+/* Typo */
+.kap { font: 800 14px/1 B; letter-spacing: .22em; text-transform: uppercase; opacity: .9; display: flex; gap: 12px; align-items: center; position: relative; z-index: 3; }
+.kap::before { content: ''; width: 30px; height: 3px; background: currentColor; }
+h1 { font: 74px/.9 D; text-transform: uppercase; margin-top: 18px; position: relative; z-index: 3; text-shadow: 0 6px 30px rgba(0, 0, 0, .25); }
+h1 em { font-style: normal; color: var(--ac); display: block; }
+.num { position: absolute; right: 24px; top: 30px; font: 200px/1 D; color: var(--ac); opacity: .16; animation: numIn 1.2s var(--e) var(--s) both; }
+@keyframes numIn { from { opacity: 0; transform: translateY(-40px) scale(1.3); } to { opacity: .16; transform: none; } }
+
+/* ---------- Handy ---------- */
+.ph { position: absolute; left: 50%; top: 300px; width: 300px; height: 650px; margin-left: -150px; border-radius: 46px; padding: 9px; background: linear-gradient(145deg, #3a3a40, #0d0d10 40%, #2a2a30); box-shadow: 0 60px 120px -30px rgba(0, 0, 0, .75), inset 0 0 0 2px rgba(255, 255, 255, .1); z-index: 2; animation: phIn 1.3s var(--e) calc(var(--s) + var(--o, .5s)) both, phDrift 7s ease-in-out calc(var(--s) + 1.8s) infinite alternate; }
+@keyframes phIn { from { opacity: 0; transform: perspective(1200px) translateY(520px) rotateX(35deg) rotateZ(-8deg) scale(.9); } to { opacity: 1; transform: perspective(1200px) rotateX(6deg); } }
+@keyframes phDrift { from { translate: 0 0; rotate: 0deg; } to { translate: 0 -14px; rotate: .6deg; } }
+.ph.l { margin-left: -230px; } .ph.r { margin-left: -70px; }
+.scr { position: relative; width: 100%; height: 100%; border-radius: 38px; overflow: hidden; background: #000; }
+.scr::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, .18) 48%, transparent 60%); transform: translateX(-130%); animation: glare 1.6s ease-in-out calc(var(--s) + 1.6s) both; pointer-events: none; }
+@keyframes glare { to { transform: translateX(130%); } }
+.scr img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.scr img.a { animation-name: imgIn; animation-duration: 600ms; } @keyframes imgIn { from { opacity: 0; transform: translateY(60px) scale(1.04); } to { opacity: 1; transform: none; } }
+.zw { position: absolute; inset: 0; transform-origin: var(--zx, 50%) var(--zy, 30%); animation: zoom 1.4s var(--e) calc(var(--s) + var(--zo)) both; }
+@keyframes zoom { from { transform: none; } to { transform: scale(var(--zs, 1.5)); } }
+.notch { position: absolute; top: 18px; left: 50%; width: 86px; height: 24px; margin-left: -43px; border-radius: 20px; background: #000; z-index: 5; }
+.tap { position: absolute; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; background: rgba(255, 255, 255, .55); box-shadow: 0 0 0 3px rgba(255, 255, 255, .8); z-index: 6; animation: tap 900ms ease-out calc(var(--s) + var(--o)) both; }
+@keyframes tap { 0% { opacity: 0; transform: scale(1.6); } 30% { opacity: 1; transform: scale(.8); } 100% { opacity: 0; transform: scale(1.4); } }
+
+/* Callouts */
+.co { position: absolute; z-index: 8; background: #fff; color: var(--ink); border-radius: 18px; padding: 12px 16px; font: 800 18px/1.15 B; box-shadow: 0 20px 40px -12px rgba(0, 0, 0, .55); display: flex; gap: 10px; align-items: center; max-width: 250px; }
+.co .ic { font-size: 26px; } .co small { display: block; font-weight: 600; font-size: 14px; opacity: .7; margin-top: 2px; }
+.co.dk { background: var(--ink); color: #fff; box-shadow: 0 20px 40px -12px rgba(0, 0, 0, .7), inset 0 0 0 2px rgba(255, 255, 255, .14); }
+.co.y { background: var(--yellow); }
+
+/* Hook */
+.s0 { --bg: #2a0b16; --bg2: #000; display: grid; place-items: center; text-align: center; padding: 0; }
+.w { position: absolute; inset: 0; display: grid; place-items: center; font: 130px/.9 D; text-transform: uppercase; }
+.w span { display: block; }
+.hb { position: absolute; inset: 0; opacity: 0; animation: hb 120ms linear calc(var(--s) + var(--o)) both; } @keyframes hb { to { opacity: 1; } }
+
+/* Farben je Szene */
+.s1 { --bg: #5a1426; --bg2: #120208; --ac: var(--yellow); }
+.s2 { --bg: var(--cherry); --bg2: var(--cherry-d); --ac: var(--yellow); }
+.s3 { --bg: var(--yellow); --bg2: #f2a91f; --ac: var(--cherry); color: var(--ink); }
+.s4 { --bg: var(--purple); --bg2: var(--purple-d); --ac: var(--yellow); }
+.s5 { --bg: #23704a; --bg2: #0b2a1b; --ac: var(--mint); }
+.s6 { --bg: #ff5a1f; --bg2: #3b0710; --ac: var(--yellow); }
+.s7 { --bg: #6d1830; --bg2: #14040a; --ac: var(--yellow); }
+.s8 { --bg: var(--cream); --bg2: #f3d9c0; --ac: var(--cherry); color: var(--ink); }
+.s9 { --bg: var(--cherry); --bg2: #4a0612; --ac: var(--yellow); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+
+.coin { width: 150px; height: 150px; border-radius: 50%; display: grid; place-content: center; justify-items: center; color: var(--ink); background: radial-gradient(circle at 35% 30%, #fff6c2 0, var(--yellow) 40%, #c98a1a 100%); box-shadow: inset 0 -8px 20px rgba(0, 0, 0, .2), 0 26px 60px -18px rgba(0, 0, 0, .6); position: absolute; z-index: 9; }
+.coin b { font: 58px/1 D; } .coin small { font-weight: 800; text-transform: uppercase; letter-spacing: .06em; font-size: 12px; }
+.spin { animation-name: spin; animation-duration: 1000ms; animation-timing-function: var(--sp); } @keyframes spin { from { opacity: 0; transform: scale(.2) rotateY(720deg); } to { opacity: 1; transform: none; } }
+.cl { animation-name: cl; animation-duration: 1000ms; animation-timing-function: var(--sp); } @keyframes cl { from { opacity: 0; transform: translateX(-300px) rotate(-260deg); } to { opacity: 1; transform: none; } }
+.cr { animation-name: cr; animation-duration: 1000ms; animation-timing-function: var(--sp); } @keyframes cr { from { opacity: 0; transform: translateX(300px) rotate(260deg); } to { opacity: 1; transform: none; } }
+
+.stamps { position: absolute; z-index: 9; left: 40px; right: 40px; top: 250px; display: flex; justify-content: space-between; }
+.st { width: 76px; height: 76px; border-radius: 50%; border: 3px dashed rgba(255, 255, 255, .5); position: relative; }
+.st::after { content: '★'; position: absolute; inset: -3px; border-radius: 50%; background: var(--yellow); color: var(--ink); display: grid; place-items: center; font-size: 36px; box-shadow: 0 10px 24px -8px rgba(0, 0, 0, .5); animation: stamp 420ms var(--sp) calc(var(--s) + var(--o)) both; }
+@keyframes stamp { from { opacity: 0; transform: scale(2.6) rotate(-30deg); } to { opacity: 1; transform: none; } }
+
+.chs { position: absolute; z-index: 9; left: 24px; right: 24px; top: 300px; display: grid; gap: 12px; }
+.ch { display: flex; align-items: center; gap: 14px; background: rgba(20, 4, 8, .82); border: 2px solid rgba(255, 255, 255, .16); border-radius: 22px; padding: 14px 18px; backdrop-filter: blur(8px); box-shadow: 0 20px 40px -14px #000; }
+.ch .ic { font-size: 46px; width: 60px; text-align: center; }
+.ch b { font: 27px/1 D; text-transform: uppercase; display: block; } .ch small { font-size: 16px; font-weight: 700; opacity: .85; }
+.ch .pr { margin-left: auto; font: 30px/1 D; color: var(--yellow); white-space: nowrap; }
+.shk { animation-name: shk; animation-duration: 700ms; } @keyframes shk { 0% { opacity: 0; transform: translateX(120px) scale(.9); } 60% { opacity: 1; transform: translateX(-8px); } 80% { transform: translateX(4px); } 100% { opacity: 1; transform: none; } }
+.lock { position: absolute; z-index: 9; left: 24px; right: 24px; bottom: 54px; background: #fff; color: var(--ink); border-radius: 24px; padding: 18px 20px; box-shadow: 0 30px 60px -20px #000; }
+.lock .h { font: 800 21px/1.2 B; display: flex; gap: 10px; }
+.bar { margin-top: 12px; height: 16px; border-radius: 99px; background: #f1e3d8; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--cherry), #ff8a1f); animation: bar 2.6s var(--e) calc(var(--s) + var(--o)) both; }
+@keyframes bar { to { width: 84%; } }
+.lock small { display: flex; justify-content: space-between; margin-top: 8px; font-weight: 700; font-size: 14px; opacity: .75; }
+.note { position: absolute; z-index: 9; font: 700 12px/1.3 B; opacity: .65; letter-spacing: .04em; }
+
+.logo { width: 120px; height: 120px; border-radius: 34px; background: #fff; color: var(--cherry); display: grid; place-items: center; font: 62px/1 D; box-shadow: 0 30px 80px -20px #000; }
+.s9 h1 { font-size: 108px; }
+.btn { margin-top: 30px; background: #fff; color: var(--ink); border-radius: 999px; padding: 18px 32px; font: 800 25px/1 B; box-shadow: 0 20px 50px -15px #000; }
+.addr { margin-top: 20px; font-weight: 700; font-size: 21px; opacity: .92; line-height: 1.4; }
+.pills { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 22px; }
+.pills span { background: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .25); padding: 8px 14px; border-radius: 99px; font-weight: 800; font-size: 15px; }
+
+.bars { position: absolute; top: 20px; left: 20px; right: 20px; display: flex; gap: 5px; z-index: 40; }
+.bars i { flex: 1; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .28); overflow: hidden; }
+.bars i::after { content: ''; display: block; height: 100%; background: #fff; transform-origin: left; transform: scaleX(0); animation: prog var(--d) linear var(--s) both; }
+@keyframes prog { to { transform: scaleX(1); } }
+</style></head>
+<body><div class="v">
+
+<!-- 0 · Hook: drei Wörter, harte Schnitte -->
+<section class="sc s0" style="--s:0s;--d:3.8s">
+  <i class="hb" style="--o:0s;background:#000"></i>
+  <div class="w a slam" style="--o:.15s"><span>Drinks.</span></div>
+  <i class="hb" style="--o:.95s;background:var(--yellow)"></i>
+  <div class="w a slam" style="--o:1s;color:var(--ink)"><span>Snacks.</span></div>
+  <i class="hb" style="--o:1.85s;background:#ff5a1f"></i>
+  <div class="w a slam" style="--o:1.9s;font-size:96px"><span>Chal&shy;lenges.</span></div>
+  <i class="hb" style="--o:2.75s;background:var(--cherry)"></i>
+  <div class="w a slam" style="--o:2.8s;font-size:84px;line-height:.95"><span>Alles in<br><em style="font-style:normal;color:var(--yellow)">einer App.</em></span></div>
+</section>
+
+<!-- 1 · Das ist die App -->
+<section class="sc s1" style="--s:3.8s;--d:5.6s">
+  <i class="flash"></i>
+  <i class="orb" style="width:380px;height:380px;left:-120px;top:420px;background:var(--cherry)"></i>
+  <i class="orb" style="width:300px;height:300px;right:-80px;top:200px;background:var(--purple);opacity:.4"></i>
+  <div class="kap a fade" style="--o:.1s">Sömmerda Drinks · Die App</div>
+  <h1 class="a up" style="--o:.25s">Dein Laden.<em>In der Tasche.</em></h1>
+  <div class="ph" style="--o:.5s"><div class="scr"><i class="notch"></i><img src="shots/entdecken-0.jpg" alt=""></div></div>
+  <div class="co a pop" style="--o:2.2s;left:22px;top:420px"><span class="ic">🟢</span><span>Live geöffnet?<small>Siehst du sofort.</small></span></div>
+  <div class="co dk a pop" style="--o:3s;right:22px;top:610px"><span class="ic">🛍️</span><span>Dein Mix<small>per Tipp zusammengestellt</small></span></div>
+</section>
+
+<!-- 2 · Club -->
+<section class="sc s2" style="--s:9.4s;--d:5.8s">
+  <i class="flash"></i>
+  <div class="mq">Club · Club · Club · Club · Club · Club ·</div>
+  <span class="num">01</span>
+  <div class="kap a fade" style="--o:.1s">Kapitel 01 · Club-Karte</div>
+  <h1 class="a up" style="--o:.25s">Mitglied in<em>30 Sekunden.</em></h1>
+  <div class="ph r" style="--o:.4s"><div class="scr"><i class="notch"></i><img src="shots/tour-0.jpg" alt=""><img class="a" style="--o:2.9s" src="shots/ich-0.jpg" alt=""></div></div>
+  <div class="co a pop" style="--o:1.4s;left:22px;top:380px"><span class="ic">🔑</span><span>Kein Passwort</span></div>
+  <div class="co a pop" style="--o:1.8s;left:22px;top:450px"><span class="ic">📝</span><span>Kein Formular</span></div>
+  <div class="co y a pop" style="--o:3.6s;left:22px;top:560px"><span class="ic">💳</span><span>Deine Karte<small>an der Theke zeigen – fertig</small></span></div>
+  <i class="tap" style="--o:2.6s;left:322px;top:880px"></i>
+</section>
+
+<!-- 3 · Sortiment -->
+<section class="sc s3" style="--s:15.2s;--d:6s">
+  <i class="flash"></i>
+  <div class="mq" style="color:var(--ink)">Japan · Korea · USA · Japan · Korea ·</div>
+  <span class="num">02</span>
+  <div class="kap a fade" style="--o:.1s">Kapitel 02 · Sortiment</div>
+  <h1 class="a up" style="--o:.25s">Japan. Korea.<em>USA.</em></h1>
+  <div class="ph l" style="--o:.4s"><div class="scr"><i class="notch"></i><img src="shots/sortiment-0.jpg" alt=""><img class="a" style="--o:2.4s" src="shots/sortiment-1.jpg" alt=""><img class="a" style="--o:3.9s" src="shots/sortiment-3.jpg" alt=""></div></div>
+  <div class="co a pop" style="--o:1.6s;right:22px;top:420px"><span class="ic">🟢</span><span>Im Laden verfügbar<small>Bestand live</small></span></div>
+  <div class="co dk a pop" style="--o:2.6s;right:22px;top:520px"><span class="ic">❤️</span><span>Merken<small>für den nächsten Besuch</small></span></div>
+  <div class="co a pop" style="--o:3.6s;right:22px;top:620px"><span class="ic">🔎</span><span>Suchen &amp; filtern<small>Candy · Drinks · Snacks</small></span></div>
+</section>
+
+<!-- 4 · Stempel -->
+<section class="sc s4" style="--s:21.2s;--d:5.6s">
+  <i class="flash"></i>
+  <i class="orb" style="width:340px;height:340px;left:-100px;bottom:80px;background:var(--yellow);opacity:.3"></i>
+  <span class="num">03</span>
+  <div class="kap a fade" style="--o:.1s">Kapitel 03 · Stempel</div>
+  <h1 class="a up" style="--o:.25s">10 € =<em>1 Stempel.</em></h1>
+  <div class="stamps"><i class="st" style="--o:1s"></i><i class="st" style="--o:1.3s"></i><i class="st" style="--o:1.6s"></i><i class="st" style="--o:1.9s"></i><i class="st" style="--o:2.2s"></i></div>
+  <div class="ph" style="--o:.6s;top:360px"><div class="scr"><i class="notch"></i><div class="zw" style="--zo:2.6s;--zs:1.35;--zy:20%"><img src="shots/tour-1.jpg" alt=""></div></div></div>
+  <div class="coin a spin" style="--o:2.8s;left:195px;top:560px"><b>2 €</b><small>Gutschein</small></div>
+  <div class="co y a pop" style="--o:3.6s;left:110px;top:840px"><span class="ic">🎁</span><span>5 Stempel = 2-€-Gutschein</span></div>
+</section>
+
+<!-- 5 · Freunde werben -->
+<section class="sc s5" style="--s:26.8s;--d:5.4s">
+  <i class="flash"></i>
+  <i class="orb" style="width:380px;height:380px;right:-120px;top:120px;background:var(--mint);opacity:.25"></i>
+  <span class="num">04</span>
+  <div class="kap a fade" style="--o:.1s">Kapitel 04 · Freunde werben</div>
+  <h1 class="a up" style="--o:.25s">2 € für dich.<em>2 € für ihn.</em></h1>
+  <div class="ph" style="--o:.4s"><div class="scr"><i class="notch"></i><div class="zw" style="--zo:2.2s;--zs:1.18;--zy:45%"><img src="shots/ich-2.jpg" alt=""></div></div></div>
+  <div class="coin a cl" style="--o:1.4s;left:14px;top:330px"><b>2 €</b><small>für dich</small></div>
+  <div class="coin a cr" style="--o:1.6s;right:14px;top:330px"><b>2 €</b><small>dein Freund</small></div>
+  <div class="co a pop" style="--o:3.2s;left:60px;top:800px"><span class="ic">📲</span><span>Code teilen<small>Erster Einkauf ab 10 € – beide kassieren</small></span></div>
+  <i class="tap" style="--o:3s;left:220px;top:700px"></i>
+</section>
+
+<!-- 6 · Challenges -->
+<section class="sc s6" style="--s:32.2s;--d:11s">
+  <i class="flash"></i>
+  <i class="orb" style="width:420px;height:420px;left:-140px;top:-60px;background:var(--yellow);opacity:.35"></i>
+  <i class="orb" style="width:360px;height:360px;right:-120px;bottom:200px;background:var(--cherry);opacity:.5"></i>
+  <div class="mq">Traust du dich? · Traust du dich? ·</div>
+  <span class="num">05</span>
+  <div class="kap a fade" style="--o:.1s">Kapitel 05 · Challenges</div>
+  <h1 class="a up" style="--o:.25s">Freitags.<br>Bis zu <em style="font-size:120px;display:inline;text-shadow:0 0 40px rgba(255,200,0,.6)">25 €.</em></h1>
+  <div class="ph" style="--o:.5s;top:330px"><div class="scr"><i class="notch"></i><img src="shots/challenges-0.jpg" alt=""><img class="a" style="--o:2.2s" src="shots/challenges-5.jpg" alt=""><img class="a" style="--o:4.6s" src="shots/challenges-4.jpg" alt=""></div></div>
+  <div class="chs">
+    <div class="ch a shk" style="--o:2.4s"><span class="ic">🌶️</span><span><b>Schärfster Chip<br>der Welt</b><small>Aufessen. Durchhalten.</small></span></div>
+    <div class="ch a shk" style="--o:3.4s"><span class="ic">🐟</span><span><b>Surströmming</b><small>Der stinkendste Fisch der Welt.</small></span><span class="pr">25 €</span></div>
+    <div class="ch a shk" style="--o:4.4s"><span class="ic">📦</span><span><b>Errate die<br>richtige Box</b><small>Eine gewinnt.</small></span></div>
+  </div>
+  <div class="lock a up" style="--o:6.4s">
+    <div class="h"><span>🔒</span><span>Neue Challenges schalten frei, sobald genug Leute anfragen.</span></div>
+    <div class="bar"><i style="--o:7.2s"></i></div>
+    <small><span>Anfragen</span><span>Fast geschafft – frag jetzt an!</span></small>
+  </div>
+  <span class="note a fade" style="--o:2.4s;right:24px;bottom:24px">Altersgrenze je Challenge · ab 16</span>
+</section>
+
+<!-- 7 · Die Wand -->
+<section class="sc s7" style="--s:43.2s;--d:5.6s">
+  <i class="flash"></i>
+  <i class="orb" style="width:360px;height:360px;left:-100px;top:500px;background:var(--yellow);opacity:.25"></i>
+  <span class="num">06</span>
+  <div class="kap a fade" style="--o:.1s">Kapitel 06 · Die Wand</div>
+  <h1 class="a up" style="--o:.25s">Punkte sammeln.<em>An die Wand.</em></h1>
+  <div class="ph l" style="--o:.4s"><div class="scr"><i class="notch"></i><img src="shots/wand-0.jpg" alt=""><img class="a" style="--o:2.4s" src="shots/wand-2.jpg" alt=""></div></div>
+  <div class="co y a pop" style="--o:2.8s;right:22px;top:430px"><span class="ic">🏆</span><span>Top 10<small>der Sömmerdaer Krieger</small></span></div>
+  <div class="co dk a pop" style="--o:3.5s;right:22px;top:540px"><span class="ic">⚔️</span><span>Ligen<small>Starter → Legende</small></span></div>
+  <div class="co a pop" style="--o:4.2s;right:22px;top:650px"><span class="ic">🏅</span><span>Abzeichen<small>freispielen &amp; sammeln</small></span></div>
+</section>
+
+<!-- 8 · Standort -->
+<section class="sc s8" style="--s:48.8s;--d:5s">
+  <i class="flash"></i>
+  <span class="num">07</span>
+  <div class="kap a fade" style="--o:.1s">Kapitel 07 · Standort</div>
+  <h1 class="a up" style="--o:.25s">Komm<em>vorbei.</em></h1>
+  <div class="ph r" style="--o:.4s"><div class="scr"><i class="notch"></i><div class="zw" style="--zo:2s;--zs:1.3;--zy:25%"><img src="shots/entdecken-6.jpg" alt=""></div></div></div>
+  <div class="co dk a pop" style="--o:1.8s;left:22px;top:430px"><span class="ic">📍</span><span>Lange Straße 64<small>99610 Sömmerda</small></span></div>
+  <div class="co a pop" style="--o:2.6s;left:22px;top:540px"><span class="ic">🧭</span><span>Route per Tipp<small>zu Fuß · Rad · Auto · Bus</small></span></div>
+</section>
+
+<!-- 9 · Ende -->
+<section class="sc s9" style="--s:53.8s;--d:6.2s">
+  <i class="flash"></i>
+  <i class="orb" style="width:400px;height:400px;left:-120px;top:100px;background:var(--yellow);opacity:.3"></i>
+  <i class="orb" style="width:360px;height:360px;right:-100px;bottom:100px;background:var(--purple);opacity:.5"></i>
+  <div class="logo a pop" style="--o:.2s">SD</div>
+  <h1 class="a up" style="--o:.5s">Sömmerda<em>Drinks.</em></h1>
+  <div class="pills a fade" style="--o:1.1s"><span>Club-Karte</span><span>Stempel</span><span>Freunde werben</span><span>Challenges</span><span>Die Wand</span></div>
+  <div class="btn a pop" style="--o:1.6s">App öffnen &amp; Club beitreten →</div>
+  <p class="addr a fade" style="--o:2.1s">Lange Straße 64 · 99610 Sömmerda<br>Mo–Sa 12–20 Uhr</p>
+  <span class="note a fade" style="--o:2.4s;left:0;right:0;bottom:26px">Screens aus der Demo-Version · Beispieldaten</span>
+</section>
+
+<i class="grain"></i>
+<div class="bars"><i style="--s:3.8s;--d:5.6s"></i><i style="--s:9.4s;--d:5.8s"></i><i style="--s:15.2s;--d:6s"></i><i style="--s:21.2s;--d:5.6s"></i><i style="--s:26.8s;--d:5.4s"></i><i style="--s:32.2s;--d:11s"></i><i style="--s:43.2s;--d:5.6s"></i><i style="--s:48.8s;--d:5s"></i><i style="--s:53.8s;--d:6.2s"></i></div>
+</div></body></html>

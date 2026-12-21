@@ -8,7 +8,7 @@
       <button class="hb hb-biz" type="button" data-biz-open aria-label="Händlerbereich (Admin) öffnen" title="Händlerbereich" data-i="store"></button>
       <button class="hb" type="button" id="btnSearch" aria-label="Suche öffnen" aria-haspopup="dialog" data-i="search"></button>
       <button class="bagbtn" type="button" id="btnBag" aria-haspopup="dialog">
-        <span class="bag-ic"><i data-i="heart"></i><span class="bag-n" id="bagN" aria-hidden="true" hidden>0</span></span><span class="bag-t" id="bagT"></span><span class="sr" id="bagS">Merkliste öffnen</span>
+        <span class="bag-ic"><i data-i="heart"></i><span class="bag-n" id="bagN" aria-hidden="true" hidden>0</span></span><span class="bag-t" id="bagT"></span><span class="sr" id="bagS">Favoriten öffnen</span>
       </button>
       <button class="hb hb-bell" type="button" id="btnBell" aria-haspopup="dialog" aria-label="Benachrichtigungen"><i data-i="bell"></i><span class="bell-n" id="bellN" aria-hidden="true" hidden></span></button>
       <button class="hb hb-av" type="button" id="hdrAv" aria-label="Anmelden oder Profil öffnen"></button>
@@ -55,12 +55,12 @@
 
     <section class="page p-shop off idle" id="pg-shop" data-page="1" aria-label="Sortiment">
       <div class="pg">
-        <div class="pg-head" data-px="head"><span class="eb pg-k">Sortiment · im Laden kaufen</span><h2 class="pg-h">Finde deinen Geschmack.</h2><p class="pg-sub">Stöbern, merken, im Laden holen. An der Theke gibt’s Stempel, Coins und Punkte.</p></div>
+        <div class="pg-head" data-px="head"><span class="eb pg-k">Sortiment · im Laden kaufen</span><h2 class="pg-h">Finde deinen Geschmack.</h2><p class="pg-sub">Stöbern, liken, im Laden holen. An der Theke gibt’s Stempel, Coins und Punkte.</p></div>
         <div class="shop-top" id="shopTop">
           <div class="tools">
             <button class="sfield" type="button" id="shopSearch" aria-haspopup="dialog"><i data-i="search"></i><span id="shopQ">Suche: Melone, sauer, Japan …</span></button>
             <button class="tb" type="button" id="btnFilter" aria-label="Filter und Sortierung" aria-haspopup="dialog"><i data-i="sliders"></i><span class="dot" id="fDot" hidden></span></button>
-            <button class="tb" type="button" id="btnFavs" aria-label="Merkliste" aria-haspopup="dialog"><i data-i="heart"></i><span class="dot" id="favDot" hidden></span></button>
+            <button class="tb" type="button" id="btnFavs" aria-label="Favoriten" aria-haspopup="dialog"><i data-i="heart"></i><span class="dot" id="favDot" hidden></span></button>
           </div>
           <div class="cats" id="cats" role="toolbar" aria-label="Kategorien" data-noswipe></div>
         </div>
@@ -70,9 +70,9 @@
       </div>
     </section>
 
-    <section class="page p-kk off idle" id="pg-punkte" data-page="2" aria-label="Wand der Krieger">
+    <section class="page p-kk off idle" id="pg-punkte" data-page="2" aria-label="Vorteile">
       <div class="pg">
-        <div class="pg-head" data-px="head"><span class="eb" style="color:var(--yellow)">Wand der Sömmerdaer Krieger</span><h2 class="pg-h">Spiel um bis zu 25&nbsp;€.</h2></div>
+        <div class="pg-head" data-px="head"><span class="eb" style="color:var(--yellow)">Deine Vorteile</span><h2 class="pg-h">Punkte rein, Gratis raus.</h2></div>
         <div id="wandBody"></div>
       </div>
     </section>
@@ -91,7 +91,7 @@
         <div class="me-cardzone" id="meCardZ" aria-labelledby="hCard">
           <div class="me-top"><p class="me-hi2" id="meHi"></p><button class="me-gear" type="button" data-me-set aria-label="Einstellungen"><i data-i="gear"></i></button></div>
           <h2 class="sr" id="hCard">Deine Club-Karte</h2>
-          <button class="btn btn-y btn-wide me-scan" type="button" data-cscan><i data-i="camera"></i><span><b>QR-Code jetzt scannen</b></span></button>
+          <button class="btn btn-y btn-wide me-scan" type="button" data-cscan><i data-i="qr"></i><span><b>Jetzt deinen QR-Code zeigen</b></span></button>
           <div class="mc-wrap" data-px="card"><div class="mcard" id="mcard" role="button" tabindex="0"><div class="face front" id="mcFront"></div><div class="face back" id="mcBack" aria-hidden="true"></div><span class="sr"> – Club-Karte, zum Umdrehen tippen</span></div></div>
           <p class="mc-hint"><i data-i="rotate"></i>Tippen = dein Club-Code</p>
           <div class="me-chips" id="meChips"></div>
@@ -111,7 +111,7 @@
     <span class="nav-ind" id="navInd" aria-hidden="true"></span>
     <a class="nav-it" href="#entdecken" data-nav="0"><i data-i="navFind"></i><span class="lbl">Entdecken</span></a>
     <a class="nav-it" href="#sortiment" data-nav="1"><i data-i="navShelf"></i><span class="lbl">Sortiment</span></a>
-    <a class="nav-it nav-mix nav-kk" href="#wand" data-nav="2"><span class="mixbtn kkbtn" id="kkBtn" aria-hidden="true"></span><span class="lbl">Wand</span><span class="sr"> der Krieger</span></a>
+    <a class="nav-it nav-mix nav-kk" href="#vorteile" data-nav="2"><span class="mixbtn kkbtn" id="kkBtn" aria-hidden="true"></span><span class="lbl">Vorteile</span></a>
     <a class="nav-it" href="#challenges" data-nav="3"><i data-i="navFire"></i><span class="lbl">Challenges</span></a>
     <a class="nav-it" href="#ich" data-nav="4"><i data-i="navMe"></i><span class="lbl">Ich</span></a>
   </nav>
@@ -136,7 +136,7 @@
 <!-- Favoriten -->
 <dialog class="sheet" id="dlgFav" aria-labelledby="favTitle"><div class="sheet-in">
   <div class="grab" data-grab aria-hidden="true"></div>
-  <div class="sh-head" data-grab><h2 id="favTitle">Deine Merkliste</h2><button class="x" type="button" data-close aria-label="Schließen" data-i="x"></button></div>
+  <div class="sh-head" data-grab><h2 id="favTitle">Deine Favoriten<small id="favSub" class="fl-sub">Was du magst – gekauft wird im Laden</small></h2><button class="x" type="button" data-close aria-label="Schließen" data-i="x"></button></div>
   <div class="sh-body" id="favBody"></div><div class="sh-foot" id="favFoot"></div>
 </div></dialog>
 
@@ -163,7 +163,7 @@
 <!-- Standort -->
 <dialog class="sheet cscan" id="dlgScan" aria-labelledby="scTitle"><div class="sheet-in">
   <div class="grab" data-grab aria-hidden="true"></div>
-  <div class="sh-head" data-grab><h2 id="scTitle">QR-Code an der Theke scannen</h2><button class="x" type="button" data-close aria-label="Schließen" data-i="x"></button></div>
+  <div class="sh-head" data-grab><h2 id="scTitle">Dein Club-Pass</h2><button class="x" type="button" data-close aria-label="Schließen" data-i="x"></button></div>
   <div class="sh-body" id="scBody"></div>
 </div></dialog>
 
@@ -185,9 +185,14 @@
   <div class="sh-body" id="howBody" tabindex="0" role="region" aria-labelledby="howTitle"></div>
 </div></dialog>
 
-<dialog class="sheet" id="dlgAv" aria-labelledby="avTitle"><div class="sheet-in">
+<dialog class="sheet pmenu" id="dlgPm" aria-labelledby="pmTitle"><div class="sheet-in">
   <div class="grab" data-grab aria-hidden="true"></div>
-  <div class="sh-head" data-grab><h2 id="avTitle">Dein Profilbild</h2><button class="x" type="button" data-close aria-label="Schließen" data-i="x"></button></div>
+  <div class="sh-body" id="pmBody"></div>
+</div></dialog>
+
+<dialog class="sheet tall pe" id="dlgAv" aria-labelledby="avTitle"><div class="sheet-in">
+  <div class="grab" data-grab aria-hidden="true"></div>
+  <div class="sh-head" data-grab><h2 id="avTitle">Profil bearbeiten</h2><button class="x" type="button" data-close aria-label="Schließen" data-i="x"></button></div>
   <div class="sh-body" id="avBody"></div>
 </div></dialog>
 

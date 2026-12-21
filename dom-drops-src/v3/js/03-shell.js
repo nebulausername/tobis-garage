@@ -17,15 +17,19 @@ function toast(msg, ic = 'check', action, o = {}) {
   if (hot && !o.noInbox) inboxAdd(msg, ic, o);
   if (hot) { t.dataset.ic = ic; if (t.classList.contains('hot')) { t.classList.remove('hot'); void t.offsetWidth; } t.classList.add('hot'); buzz(10); if (!RM()) setTimeout(() => sparks(t, 8), 180); } else { t.classList.remove('hot'); delete t.dataset.ic; }
   if (t.classList.contains('on') && !RM()) t.animate([{ transform: 'translate(-50%,0) scale(.96)' }, { transform: 'translate(-50%,0) scale(1)' }], { duration: 180, easing: 'cubic-bezier(.22,1,.36,1)' });
-  topToast(t); t.classList.add('on'); clearTimeout(tT); tT = setTimeout(hideToast, action ? 5600 : o.big ? 4600 : hot ? 3800 : 2600);
+  const ms = action ? 5600 : o.big ? 4600 : hot ? 3800 : 2600;
+  /* Restzeit-Linie unten: zeigt, wie lange die Meldung noch steht */
+  t.insertAdjacentHTML('beforeend', '<i class="t-time" aria-hidden="true"></i>'); t.style.setProperty('--tt', ms + 'ms');
+  topToast(t); t.classList.add('on'); clearTimeout(tT); tT = setTimeout(hideToast, ms);
 }
 /* Kunden-Postfach (Glocke oben): Willkommen + alle Glow-Meldungen zum Nachlesen. Demo · auf diesem Gerät */
 function inboxAdd(txt, ic, o = {}) {
-  if (!Array.isArray(S.inbox)) return; const h = S.inbox[0];
-  if (h && h.txt === txt && Date.now() - h.t < 60000) return;
-  S.inbox.unshift({ id: 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), t: Date.now(), ic, txt, big: o.big || '', kick: o.kick || '', read: false });
+  if (!Array.isArray(S.inbox)) return false; const h = S.inbox[0];
+  if (h && h.txt === txt && Date.now() - h.t < 60000) return false;
+  if (o.key && S.inbox.some((x) => x.key === o.key)) return false;
+  S.inbox.unshift({ id: 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), t: Date.now(), ic, txt, big: o.big || '', kick: o.kick || '', key: o.key || '', go: o.go || '', read: false });
   if (S.inbox.length > 60) S.inbox.length = 60;
-  save(); renderBell(true);
+  save(); renderBell(true); return true;
 }
 function renderBell(ring) {
   const b = $('#btnBell'), n = $('#bellN'); if (!b || !n) return;
@@ -37,39 +41,47 @@ function renderBell(ring) {
   if (ring && !RM()) { b.classList.remove('ring'); void b.offsetWidth; b.classList.add('ring'); }
 }
 function inboxAgo(t) { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'gerade eben' : m < 60 ? 'vor ' + m + ' Min.' : m < 1440 ? 'vor ' + Math.round(m / 60) + ' Std.' : 'vor ' + Math.round(m / 1440) + (Math.round(m / 1440) === 1 ? ' Tag' : ' Tagen'); }
-/* Postfach 2.0: Gruppen (Neu · Heute · Diese Woche · Früher), Filter nach Bereich, jede Meldung führt zur passenden Seite */
-const IB_CAT = { trophy: 'ch', flame: 'ch', cal: 'ch', camera: 'ch', sword: 'ch', bell: 'ch', star: 'pkt', crown: 'pkt', medal: 'pkt', up: 'pkt' };
-const IB_F = [['alle', 'Alle'], ['club', 'Club'], ['ch', 'Challenges'], ['pkt', 'Punkte']];
-const IB_GO = { club: [4, 'Ich'], ch: [3, 'Challenges'], pkt: [2, 'Wand'] };
-let ibF = 'alle';
+/* Glocke 2.0: Gruppen nach Tag, Filter, Tippen springt zum Ziel, einzeln löschen, Favoriten-Angebote */
+const IB = { f: 'all' };
+const IB_CAT = { gift: 'rw', star: 'rw', sparkle: 'rw', card: 'rw', receipt: 'rw', trophy: 'ch', flame: 'ch', crown: 'ch', medal: 'ch', heart: 'fav' };
+const IB_GO = { rw: 'ich', ch: 'challenges', fav: 'fav' };
 const ibCat = (x) => (x.k === 'welcome' ? 'club' : IB_CAT[x.ic] || 'club');
-function ibGrp(x) {
-  if (!x.read) return 'Neu';
-  const d = (t) => new Date(t).toDateString(), age = (Date.now() - x.t) / 864e5;
-  return d(x.t) === d(Date.now()) ? 'Heute' : age < 7 ? 'Diese Woche' : 'Früher';
+const ibGo = (x) => x.go || IB_GO[ibCat(x)] || '';
+function ibDay(t) {
+  const d0 = new Date(); d0.setHours(0, 0, 0, 0); const d = t >= d0.getTime() ? 0 : Math.ceil((d0.getTime() - t) / 864e5);
+  return d === 0 ? 'Heute' : d === 1 ? 'Gestern' : d < 7 ? 'Diese Woche' : 'Früher';
 }
+/* Favorit im Angebot → einmal pro Aktion in die Glocke */
+function inboxFavSales() {
+  if (!Array.isArray(S.inbox) || !S.favs.length) return 0; let n = 0;
+  favList().filter((p) => p.promo).forEach((p) => { if (inboxAdd(p.name + ' ist gerade −' + p.promo.pct + ' % günstiger: ' + eur(p.priceInCents) + ' statt ' + eur(p.list) + '.', 'heart', { kick: 'Dein Favorit im Angebot', key: 'sale-' + p.id + '-' + p.promo.from, go: 'fav' })) n++; });
+  return n;
+}
+const ibItem = (x) => { const g = ibGo(x); return `<li class="ib-i${x.read ? '' : ' new'}${g ? ' go' : ''}" data-ic="${esc(x.ic || '')}" data-ibid="${esc(x.id)}"><button type="button" class="ib-hit" data-ibtap="${esc(x.id)}"${g ? '' : ' tabindex="-1"'}><span class="ib-ic" aria-hidden="true">${x.big ? '<b>' + esc(x.big) + '</b>' : ICON[x.ic] || ICON.bell}</span>
+    <span class="ib-tx">${x.kick ? '<small class="ib-k">' + esc(x.kick) + '</small>' : ''}<span>${esc(x.txt)}</span><small class="ib-t">${x.read ? '' : '<em>Neu</em> · '}${inboxAgo(x.t)}${g ? ' · <u>' + ({ ich: 'Zu „Ich“', challenges: 'Zu den Challenges', fav: 'Zu deinen Favoriten', wand: 'Zur Wand' }[g] || 'Öffnen') + '</u>' : ''}</small></span></button><button type="button" class="ib-del" data-ibdel="${esc(x.id)}" aria-label="Meldung löschen">${ICON.x}</button></li>`; };
 function renderInbox() {
-  const box = $('#ibBody'); if (!box) return; const A = S.inbox || [];
-  const un = A.filter((x) => !x.read).length, cnt = (k) => (k === 'alle' ? A : A.filter((x) => ibCat(x) === k)).length;
-  if (ibF !== 'alle' && !cnt(ibF)) ibF = 'alle';
-  const L = ibF === 'alle' ? A : A.filter((x) => ibCat(x) === ibF);
-  const sub = $('#ibSub'); if (sub) sub.textContent = un ? un + (un === 1 ? ' neue Meldung' : ' neue Meldungen') : A.length ? 'Alles gelesen' : 'Noch leer';
+  const box = $('#ibBody'); if (!box) return; const L = S.inbox || [];
   const welcome = (x) => x.read ? `<li class="ib-i ib-wc" data-ic="gift"><button type="button" class="ib-b" data-ib-how><span class="ib-ic" aria-hidden="true">${ICON.gift}</span><span class="ib-tx"><small class="ib-k">Willkommen</small><span>So funktioniert der 2‑€‑Club – Stempel, Gutscheine${MKT() ? ', Challenges' : ''}</span><small class="ib-t">${inboxAgo(x.t)}</small></span><span class="ib-go" aria-hidden="true">${ICON.chevR}</span></button></li>`
     : `<li class="ib-w new"><div class="ib-wg" aria-hidden="true"></div><span class="ib-wk">Neu · Willkommen</span>
     <h3>Willkommen bei Sömmerda Drinks${user() ? ', ' + esc(first(meName())) : ''}! 👋</h3>
-    <p>Schön, dass du da bist. Hier landen ab jetzt deine Stempel, Prämien, Punkte und Aufstiege – damit du nichts verpasst.</p>
-    <ul class="ib-steps"><li><b>1</b>Die ersten ${S.settings.welc} Einkäufe: je ein ${rwG()} fürs nächste Mal</li><li><b>2</b>Danach 1 Stempel pro ${eur(S.settings.stampMin)} · ${S.settings.stampsReq} Stempel = ${rwG()}</li><li><b>3</b>${MKT() ? 'Freitags Challenges meistern, auf die Wand kommen' : 'Comeback- und Geburtstags-Gutschein obendrauf'}</li></ul>
+    <p>Schön, dass du da bist. Hier landen ab jetzt deine Stempel, Prämien, Punkte, Aufstiege und Angebote für deine Favoriten – damit du nichts verpasst.</p>
+    <ul class="ib-steps"><li><b>1</b>Einkaufen ab ${eur(S.settings.stampMin)} = 1 Stempel pro Tag · ${S.settings.stampsReq} Stempel = Gratis-Snack</li><li><b>2</b>Jeder Einkauf bringt Punkte – ab 25 € sogar 200 statt 20</li><li><b>3</b>Punkte gegen Rabatt-Gutscheine tauschen${MKT() ? ', Challenges meistern' : ''}</li></ul>
     <div class="ib-wa"><button type="button" class="btn btn-y" data-ib-how>So funktioniert’s</button><button type="button" class="btn btn-k" data-ib-go="2">Zur Wand</button></div>
     <button type="button" class="ib-faq" data-faq="">${ICON.help}Fragen? Zur FAQ &amp; Support</button>
     <small class="ib-t">${inboxAgo(x.t)}</small></li>`;
-  const item = (x) => { const c = ibCat(x), g = IB_GO[c]; return `<li class="ib-i${x.read ? '' : ' new'}" data-ic="${esc(x.ic || '')}" data-ibc="${c}"><button type="button" class="ib-b" data-ib-go="${g[0]}"><span class="ib-ic" aria-hidden="true">${x.big ? '<b>' + esc(x.big) + '</b>' : ICON[x.ic] || ICON.bell}</span>
-    <span class="ib-tx">${x.kick ? '<small class="ib-k">' + esc(x.kick) + '</small>' : ''}<span>${esc(x.txt)}</span><small class="ib-t">${x.read ? '' : '<em>Neu</em> · '}${inboxAgo(x.t)} · <span class="ib-to">${g[1]}</span></small></span><span class="ib-go" aria-hidden="true">${ICON.chevR}</span></button></li>`; };
-  const fs = IB_F.filter(([k]) => k === 'alle' || cnt(k));
-  const fil = fs.length > 2 ? `<div class="ib-f" role="group" aria-label="Meldungen filtern">${fs.map(([k, l]) => `<button type="button" data-ibf="${k}" aria-pressed="${ibF === k}">${l}<b>${cnt(k)}</b></button>`).join('')}</div>` : '';
-  let html = '', last = '';
-  L.forEach((x) => { const g = ibGrp(x); if (g !== last) { html += (last ? '</ul>' : '') + `<h3 class="ib-g">${g}</h3><ul class="ib-l">`; last = g; } html += x.k === 'welcome' ? welcome(x) : item(x); });
-  if (last) html += '</ul>';
-  box.innerHTML = fil + (L.length ? html : `<div class="ib-empty"><span class="ib-ei" aria-hidden="true">${ICON.bell}</span><b>Alles ruhig hier</b><small>Sobald du Stempel, Prämien oder Punkte bekommst, liest du es hier nach.</small></div>`) + '<p class="ib-demo">Demo · auf diesem Gerät gespeichert</p>';
+  const un = L.filter((x) => !x.read).length, cnt = (k) => L.filter((x) => ibCat(x) === k).length;
+  const F = [['all', 'Alle', L.length], ['new', 'Neu', un], ['rw', 'Belohnungen', cnt('rw')], ['ch', 'Challenges', cnt('ch')], ['fav', 'Favoriten', cnt('fav')]].filter(([k, , n]) => k === 'all' || n);
+  if (!F.some(([k]) => k === IB.f)) IB.f = 'all';
+  const V = L.filter((x) => IB.f === 'all' || (IB.f === 'new' ? !x.read : ibCat(x) === IB.f));
+  let day = '', html = '';
+  V.forEach((x) => { const d = ibDay(x.t); if (d !== day) { html += (day ? '</ul>' : '') + `<h3 class="ib-day">${d}</h3><ul class="ib-l">`; day = d; } html += x.k === 'welcome' ? welcome(x) : ibItem(x); });
+  if (day) html += '</ul>';
+  const has = L.some((x) => x.k !== 'welcome');
+  box.innerHTML = (L.length > 2 ? `<div class="fv-cs ib-f" role="group" aria-label="Benachrichtigungen filtern">${F.map(([k, l, n]) => `<button class="fv-c" type="button" data-ibf="${k}" aria-pressed="${IB.f === k}">${l}<small>${n}</small></button>`).join('')}</div>` : '')
+    + (V.length ? html : `<div class="ib-none"><span class="fv-big ib-bell" aria-hidden="true">${ICON.bell}</span><b>${IB.f === 'new' ? 'Alles gelesen' : 'Hier ist es noch ruhig'}</b><p class="muted">Stempel, Prämien, Challenge-Antworten und Angebote für deine Favoriten landen hier.</p></div>`)
+    + `<div class="ib-foot">${has ? `<button type="button" class="link ib-clr" data-ibclear>${ICON.trash}Aufräumen</button>` : ''}<button type="button" class="ib-mute" role="switch" data-ibmute aria-checked="${!!S.ui.notify}">${ICON.bell}<span>Pop-up-Hinweise ${S.ui.notify ? 'an' : 'aus'}</span></button></div>`
+    + '<p class="ib-demo">Demo · auf diesem Gerät gespeichert</p>';
+  const h = $('#ibTitle'); if (h) h.innerHTML = 'Benachrichtigungen<small class="fl-sub">' + (un ? '<b class="ib-un">' + un + ' neu</b> Tipp drauf – du landest direkt dort' : 'Alles gelesen · Stempel, Prämien und Angebote landen hier') + '</small>';
 }
 function renderMeInbox() {
   const box = $('#meIb'); if (!box) return; const L = (S.inbox || []).slice(0, 3), un = (S.inbox || []).filter((x) => !x.read).length;
@@ -94,7 +106,21 @@ async function openContact() {
   else if (k === 'copy') { try { await navigator.clipboard.writeText(st.supportMail); toast('E-Mail-Adresse kopiert', 'check'); } catch (e) { toast('Kopieren ging nicht – Adresse: ' + st.supportMail, 'info'); } }
   else if (k === 'faq') openFaq('');
 }
-function openInbox() { renderInbox(); openDlg($('#dlgInbox')); (S.inbox || []).forEach((x) => (x.read = true)); save(); renderBell(); }
+/* Gelesen erst beim Schließen: so bleibt „Neu“ sichtbar, solange die Glocke offen ist */
+function inboxReadAll() { let ch = false; (S.inbox || []).forEach((x) => { if (!x.read) { x.read = true; ch = true; } }); if (ch) { save(); renderBell(); } }
+function openInbox() {
+  inboxFavSales(); IB.f = (S.inbox || []).some((x) => !x.read) && (S.inbox || []).length > 6 ? 'new' : 'all'; renderInbox();
+  const d = $('#dlgInbox'); openDlg(d); if (!d._rd) { d._rd = 1; d.addEventListener('close', inboxReadAll); }
+}
+function inboxClick(c) {
+  let b;
+  if ((b = c('[data-ibf]'))) { IB.f = b.dataset.ibf; renderInbox(); return true; }
+  if ((b = c('[data-ibdel]'))) { const id = b.dataset.ibdel, i = S.inbox.findIndex((x) => x.id === id); if (i < 0) return true; const x = S.inbox[i], li = b.closest('li'), go = () => { const j = S.inbox.indexOf(x); if (j < 0) return; S.inbox.splice(j, 1); save(); renderInbox(); renderBell(); toast('Meldung gelöscht', 'trash', { label: 'Zurück', fn: () => { S.inbox.splice(Math.min(i, S.inbox.length), 0, x); save(); renderInbox(); renderBell(); } }); }; if (li && li.classList.contains('out')) return true; buzz(6); if (li && !RM()) { li.classList.add('out'); setTimeout(go, 200); } else go(); return true; }
+  if (c('[data-ibclear]')) { const snap = S.inbox.slice(); S.inbox = S.inbox.filter((x) => x.k === 'welcome'); save(); renderInbox(); renderBell(); toast('Glocke aufgeräumt', 'trash', { label: 'Zurück', fn: () => { S.inbox = snap; save(); renderInbox(); renderBell(); } }); return true; }
+  if ((b = c('[data-ibmute]'))) { S.ui.notify = !S.ui.notify; save(); renderInbox(); toast(S.ui.notify ? 'Pop-up-Hinweise an' : 'Pop-up-Hinweise aus – die Glocke sammelt trotzdem alles.', 'bell'); return true; }
+  if ((b = c('[data-ibtap]'))) { const x = (S.inbox || []).find((y) => y.id === b.dataset.ibtap); const g = x && ibGo(x); if (!g) return true; x.read = true; save(); if (g === 'fav') openFav(); else goPage(g); return true; }
+  return false;
+}
 /* Toast in der Top-Layer-Ebene halten – auch über offenen Sheets/Dialogen sichtbar und bedienbar */
 function topToast(t) {
   const ds = [...document.querySelectorAll('dialog[open]')].filter((d) => d.matches(':modal')), host = ds.length ? ds[ds.length - 1] : document.body;
@@ -118,8 +144,13 @@ function announce(msg) { const l = $('#live'); l.textContent = ''; setTimeout(()
 const anyOpen = () => $$('dialog').some((d) => d.open);
 let lastFocus = null;
 function openDlg(d) {
-  if (!d || d.open) return; lateCss(); lastFocus = document.activeElement;
+  if (!d || d.open) return;
+  /* PERF: Dialog-Stile liegen in den späten Styles – sind sie noch unterwegs (sehr früher erster Tipp), erst laden, dann öffnen: kein ungestyltes Aufblitzen */
+  if (!lateReady()) { lateCss(); lateLoad().then(() => openDlg(d)); return; }
+  if (lateBad) lateCss();
+  lateCss(); lastFocus = document.activeElement;
   d.classList.remove('closing'); d.showModal();
+  if (!d.classList.contains('rwfx')) setTimeout(() => AnimGate.hold(anyOpen()), 260);
   const b = d.querySelector('.sh-body, .srch-body'); if (b) b.scrollTop = 0;
 }
 function closeDlg(d, cb) {
@@ -298,6 +329,7 @@ const Pager = (() => {
   }
   function indicatorX(c) {
     if (!centers.length) return 0;
+    c = clamp(+c || 0, 0, centers.length - 1);   /* Feder-Überschwingen beim Sprung über mehrere Seiten: sonst centers[undefined] → NaN */
     const i0 = Math.floor(c), i1 = Math.min(N() - 1, i0 + 1), t = c - i0;
     return (centers[i0] + ((centers[i1] ?? centers[i0]) - centers[i0]) * t) - indW / 2;
   }
@@ -364,8 +396,10 @@ const Pager = (() => {
       L.push(() => { if (cur !== i || Math.abs(k - pos) < 1) return; if (warm.has(k)) { p.classList.remove('off'); setT(k, `translate3d(${k > pos ? W + 2 : -W - 2}px,0,0)`); } else { p.classList.add('off'); setT(k, ''); } });
     });
     pages.forEach((p, k) => { const on = k === i; if (p.inert === on) L.push(() => { if (cur === i) p.inert = !on; }); });
-    L.push(() => { if (cur === i) document.documentElement.style.setProperty('--acc', ACC[Lg(i)]); });
-    pages.forEach((p, k) => { const on = k === i; if (p.classList.contains('idle') === on) L.push(() => { if (cur === i) p.classList.toggle('idle', !on); }); });
+    /* PERF: --acc nicht mehr am Wurzelelement (vererbt sich → Stil-Neuberechnung aller ~7.700 Elemente bei jedem Seitenwechsel).
+       Jede Seite trägt ihre Farbe fest (init), Kopf/Navigation setzt apply(); hier nur noch der Such-Dialog */
+    L.push(() => { if (cur === i) { const sd = $('#dlgSearch'); if (sd) sd.style.setProperty('--acc', ACC[Lg(i)]); } });
+    /* PERF: kein .idle mehr – ruhende Seiten liegen neben dem Bildschirm, ihre Abschnitte pausiert AnimGate (.aoff) einzeln. */
     /* erster Start: Nachbarn erst nach dem Laden vorbereiten (kein Extra-Task im Start, P5.1) */
     after(L, booted ? 40 : 1600); booted = true;
   }
@@ -373,7 +407,7 @@ const Pager = (() => {
     const changed = i !== cur || !pages[i].hasAttribute('data-cur');
     state = ST.IDLE; raf = 0; cur = i; pos = i; vel = 0; target = i; apply(true);
     /* sofort nötig: die neue Seite ist bedienbar, Screenreader sehen nur sie */
-    const P = pages[i]; if (P.inert) P.inert = false; P.classList.remove('idle');
+    const P = pages[i]; if (P.inert) P.inert = false;
     pages.forEach((p, k) => { const on = k === i; p.toggleAttribute('data-cur', on); if (on) p.removeAttribute('aria-hidden'); else p.setAttribute('aria-hidden', 'true'); });
     const l = Lg(i);
     $$('.nav-it').forEach((a) => { if (+a.dataset.nav === l) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
@@ -388,10 +422,81 @@ const Pager = (() => {
     settleJobs(i);
   }
   /* Gedämpfte Feder (ζ = 0,8 → Überschwingen ≈ 1,5 %), Startgeschwindigkeit = Wurf in Seiten/s */
+  /* ---------- Feder im Compositor ----------
+     PERF: Die Feder wird vorab in 60-Hz-Schritten berechnet und als Web-Animation (transform/opacity) übergeben.
+     Sie läuft dann im Compositor-Thread und ruckelt nicht mehr, wenn der Hauptthread beschäftigt ist
+     (Navigations-Effekte, Rendern der neuen Seite, Animationen). Gemessen vorher: ~21 statt 54 Bilder in 0,9 s bei 4× CPU-Drosselung.
+     Weite Sprünge (z. B. Wand → Entdecken) gleiten direkt wie zur Nachbarseite – Zwischenseiten werden weder aufgebaut noch gemalt. */
+  const HAS_WA = typeof Element !== 'undefined' && 'animate' in Element.prototype;
+  let wa = null;
+  const FR = 1000 / 60;
+  function springSamples(p0, to, v0) {
+    const w = CFG.omega, z = CFG.zeta, out = [p0]; let p = p0, v = v0;
+    for (let f = 0; f < 150; f++) {
+      let dt = 1 / 60; while (dt > 0) { const h = Math.min(.004, dt); dt -= h; const acc = -w * w * (p - to) - 2 * z * w * v; v += acc * h; p += v * h; }
+      if (Math.abs(p - to) < .0015 && Math.abs(v) < .05) break;
+      out.push(p);
+    }
+    out.push(to); return out;
+  }
+  const pageTf = (d) => { const a = Math.abs(d); if (a < 1e-4) return 'none'; if (a >= 1) return `translate3d(${d > 0 ? W + 2 : -W - 2}px,0,0)`; return `translate3d(${(d * W * (d > 0 ? 1 : CFG.par)).toFixed(1)}px,0,0)`; };
+  const waX = (A, now) => { const k = clamp((now - A.t0) / FR, 0, A.samp.length - 1), i = Math.floor(k), f = k - i; const a = A.samp[i], b = A.samp[Math.min(i + 1, A.samp.length - 1)]; return a + (b - a) * f; };
+  const waPos = () => (wa.jump ? wa.from + (wa.to - wa.from) * waX(wa, performance.now()) : waX(wa, performance.now()));
+  /* laufende Compositor-Feder anhalten: bei normaler Fahrt an der sichtbaren Stelle weitermachen, ein Sprung wird beendet */
+  function waKill() {
+    if (!wa) return;
+    const A = wa; wa = null;
+    if (A.jump) { settle(A.to, A.push, A.viaGesture); } else { pos = waX(A, performance.now()); apply(); }
+    A.anims.forEach((a) => a.cancel());
+  }
+  function waStart(to, vPages, push, viaGesture) {
+    const max = N() - 1, from = cur;
+    const jump = Math.abs(to - pos) > 1.01 && Math.abs(pos - cur) < .01;
+    const dir = Math.sign(to - from) || 1;
+    const p0 = jump ? from : pos;
+    const samp = jump ? springSamples(0, 1, (vPages || 0) / (to - from)) : springSamples(pos, to, vPages || 0);
+    const view = (x) => {
+      if (jump) return { ds: [[from, -dir * x], [to, dir * (1 - x)]], c: from + (to - from) * x, fr: clamp(dir > 0 ? x : 1 - x, 0, 1), st: Math.sin(Math.PI * clamp(x, 0, 1)) };
+      const ds = []; for (let i = Math.max(0, Math.floor(x) - 1); i <= Math.min(max, Math.ceil(x) + 1); i++) ds.push([i, i - x]);
+      const c = clamp(x, 0, max), fr = c - Math.floor(c); return { ds, c, fr, st: Math.sin(Math.PI * fr) };
+    };
+    const V = samp.map(view);
+    /* beteiligte Seiten: alle, die irgendwann sichtbar sind (|d| < 1) */
+    /* Überschwingen der Feder (≈ 1,5 %) zieht die übernächste Seite nicht mit herein – sie bliebe nur als Rand sichtbar, kostete aber Aufbau und Malen */
+    const inv = new Set([to, from]); V.forEach((v) => v.ds.forEach(([i, d]) => { if (Math.abs(d) < .95) inv.add(i); }));
+    const lo = Math.min(p0, to);
+    inv.forEach((i) => {
+      warm.add(i); const p = pages[i];
+      if (p.classList.contains('off')) p.classList.remove('off');
+      setZ(i, i > lo + 1e-4 ? '3' : '1');
+    });
+    const dOf = (v, i) => { const e = v.ds.find((x) => x[0] === i); return e ? e[1] : (i > v.c ? 2 : -2); };
+    const opt = { duration: (samp.length - 1) * FR, easing: 'linear', fill: 'forwards' }, anims = [];
+    inv.forEach((i) => {
+      anims.push(pages[i].animate(V.map((v) => ({ transform: pageTf(dOf(v, i)) })), opt));
+      (px[i] || []).forEach((el) => anims.push(el.animate(V.map((v) => { const d = dOf(v, i), a = Math.abs(d); return { transform: a < 1e-4 || a >= 1 ? 'none' : PX[el.dataset.px](d, a) }; }), opt)));
+    });
+    anims.push(ind.animate(V.map((v) => ({ transform: `translate3d(${indicatorX(v.c).toFixed(1)}px,0,0) scaleX(${(1 + CFG.stretch * v.st).toFixed(3)})` })), opt));
+    anims.push(shade.animate(V.map((v) => ({ opacity: v.c > 0 && v.c < max ? (v.fr * CFG.shade).toFixed(3) : '0' })), opt));
+    const A = wa = { anims, t0: performance.now(), samp, jump, from, to, push, viaGesture };
+    anims[0].finished.then(() => {
+      if (wa !== A) return;
+      wa = null; settle(to, push, viaGesture);
+      /* erst nach dem Schreiben des Endzustands lösen – sonst blitzt ein Frame mit dem Startzustand auf */
+      anims.forEach((a) => a.cancel());
+    }, () => {});
+  }
+  /* Seite schon beim Fingerdruck auf den Tab vorbereiten (Stil, Layout, Malen) – nicht erst nach dem Loslassen */
+  function warmUp(k) {
+    if (state !== ST.IDLE || k === cur || k < 0 || k >= N()) return;
+    warm.add(k); const p = pages[k];
+    if (p.classList.contains('off')) { p.classList.remove('off'); setT(k, `translate3d(${k > cur ? W + 2 : -W - 2}px,0,0)`); }
+  }
   function animateTo(to, vPages, push, viaGesture) {
-    cancelAnimationFrame(raf); raf = 0; target = to;
+    cancelAnimationFrame(raf); raf = 0; waKill(); target = to;
     if (RM() || (Math.abs(to - pos) < .0005 && Math.abs(vPages || 0) < .02)) { settle(to, push, viaGesture); return; }
     state = ST.SETTLING; vel = vPages || 0;
+    if (HAS_WA) { waStart(to, vPages, push, viaGesture); return; }
     /* Seiten auf dem Weg sofort vorbereiten (ein Frame vor der Bewegung statt mitten drin) */
     for (let k = Math.min(cur, to); k <= Math.max(cur, to); k++) warm.add(k);
     let last = performance.now();
@@ -409,8 +514,9 @@ const Pager = (() => {
   function goI(i, o = {}) {
     i = clamp(int(i), 0, N() - 1);
     if (g) { g = null; state = ST.IDLE; }
-    if (o.instant) { cancelAnimationFrame(raf); raf = 0; settle(i, o.push !== false); return; }
+    if (o.instant) { cancelAnimationFrame(raf); raf = 0; waKill(); settle(i, o.push !== false); return; }
     if (i === cur && state === ST.IDLE && Math.abs(pos - i) < .001) { settle(i, false); return; }
+    if (wa && wa.to === i) return;
     animateTo(i, o.vel || 0, o.push !== false);
   }
   /* ---------- Gesten ---------- */
@@ -418,6 +524,8 @@ const Pager = (() => {
   function down(e) {
     if (e.pointerType === 'mouse' || !e.isPrimary || anyOpen()) return;
     if (e.clientX < CFG.edge || e.clientX > innerWidth - CFG.edge || blocked(e.target)) return;
+    /* Compositor-Feder übernehmen: normale Fahrt bleibt an der sichtbaren Stelle, ein Sprung wird abgeschlossen */
+    if (wa) { const j = wa.jump; waKill(); if (j) state = ST.IDLE; }
     const wasSettling = state === ST.SETTLING;
     if (wasSettling) { cancelAnimationFrame(raf); raf = 0; }      // laufende Feder übernehmen: sichtbare Position bleibt
     g = { id: e.pointerId, x0: e.clientX, y0: e.clientY, p0: pos, base: wasSettling ? target : cur, interrupted: wasSettling, s: [[e.clientX, e.timeStamp]] };
@@ -469,6 +577,7 @@ const Pager = (() => {
   }
   function init() {
     vp = $('#vp'); ind = $('#navInd'); hdr = $('.hdr'); nav = $('#nav'); all = $$('.page', vp); pages = all.slice(); pxOn = pages.map(() => false);
+    all.forEach((p, l) => p.style.setProperty('--acc', ACC[l]));
     setVis(true);
     shade = document.createElement('i'); shade.className = 'vp-shade'; shade.setAttribute('aria-hidden', 'true'); vp.appendChild(shade);
     vp.addEventListener('pointerdown', down, { passive: true });
@@ -508,7 +617,7 @@ const Pager = (() => {
   }
   /* Sichtbare Seiten neu bestimmen (Marketing-Paket an/aus); bleibt auf der aktuellen Seite, sonst Entdecken */
   function setVis(boot) {
-    const want = MKT() ? [0, 1, 2, 3, 4] : [0, 1, 4]; if (!boot && want.join() === vis.join()) return;
+    const want = MKT() ? [0, 1, 2, 3, 4] : [0, 1, 2, 4]; if (!boot && want.join() === vis.join()) return;
     const keep = boot ? 0 : Lg(cur); vis = want;
     all.forEach((p, l) => { const on = vis.includes(l); p.hidden = !on; if (!on) { p.inert = true; p.classList.add('off'); p.style.transform = ''; p.removeAttribute('data-cur'); } });
     $$('.nav-it').forEach((a) => { a.hidden = !vis.includes(+a.dataset.nav); });
@@ -517,7 +626,7 @@ const Pager = (() => {
     if (boot) return;
     const k = Math.max(0, In(keep)); cur = pos = target = k; measure(); settle(k, false);
   }
-  return { init, go, peek, measure, setVis, cur: () => Lg(cur), pos: () => pos, target: () => Lg(target), page: (i) => all[i], shown: (l) => vis.includes(l), busy: () => state !== ST.IDLE, state: () => state, dragging: () => state === ST.DRAGGING, moving: () => state !== ST.IDLE && state !== ST.PENDING };
+  return { init, go, peek, measure, setVis, warmUp: (l) => warmUp(In(l)), cur: () => Lg(cur), pos: () => (wa ? waPos() : pos), target: () => Lg(target), page: (i) => all[i], shown: (l) => vis.includes(l), busy: () => state !== ST.IDLE, state: () => state, dragging: () => state === ST.DRAGGING, moving: () => state !== ST.IDLE && state !== ST.PENDING };
 })();
 
 /* §75: Marketing-Paket an/aus (Händler-Einstellungen) – Seiten und Navigation sofort anpassen */
@@ -584,14 +693,14 @@ function initRouter() {
   $('#nav').addEventListener('click', (e) => { const a = e.target.closest('[data-nav]'); if (!a) return; e.preventDefault(); const i = +a.dataset.nav; if (i === Pager.cur()) { const pg = Pager.page(i); pg.scrollTo({ top: 0, behavior: RM() ? 'auto' : 'smooth' }); } else Pager.go(i); });
 }
 
-/* ---------- Header · Merkliste mit Live-Zähler (WK1: ersetzt die Einkaufstüte) ---------- */
+/* ---------- Header · Favoriten mit Live-Zähler (WK1: ersetzt die Einkaufstüte) ---------- */
 let prevCount = -1;
 function renderHeader() {
   const n = S.favs.filter((id) => prod(id)).length, b = $('#btnBag'), bn = $('#bagN');
   if (!n) bn.hidden = true; else { const wasHidden = bn.hidden; bn.hidden = false; if (wasHidden) bn.innerHTML = '<span class="rn">' + n + '</span>'; else rollNum(bn, n, prevCount > -1 && n < prevCount ? -1 : 1); }
-  $('#bagT').textContent = n ? 'Merkliste' : '';
+  $('#bagT').textContent = n ? 'Favoriten' : '';
   b.classList.toggle('has', n > 0);
-  $('#bagS').textContent = n ? ', ' + n + ' gemerkt, öffnen' : 'Merkliste öffnen';
+  $('#bagS').textContent = n ? ', ' + n + ' Favoriten, öffnen' : 'Favoriten öffnen';
   if (prevCount > -1 && n > prevCount && !flying) bump();
   prevCount = n;
 }
@@ -670,20 +779,19 @@ function renderSearch() {
     const dym = didYouMean(q);
     body = `<div class="s-none">${ICON.search}<b>Nichts gefunden für „${esc(q)}“</b>${dym ? `<p>Meintest du <button type="button" class="link" data-sq="${esc(dym)}">„${esc(dym)}“</button>?</p>` : '<p>Probier ein anderes Wort oder einen der Vorschläge.</p>'}<div class="s-chips">${POPULAR.slice(0, 5).map((x) => sChip(x, ICON.sparkle)).join('')}</div></div>`;
   } else {
-    const t = shown[0], tp = t.p, out = avail(tp.id) <= 0;
+    const t = shown[0], tp = t.p;
     body = `<div class="s-sec"><h3>${res.length} Treffer <button type="button" data-sall="${esc(q)}">Alle im Sortiment zeigen</button></h3>
       <div class="s-res" role="listbox" id="sList" aria-label="Suchergebnisse">
         <div class="s-top" role="option" id="sr0" data-sopen="${tp.id}" aria-selected="false"><span class="s-top-art" style="background:${tp.color}">${ART.product(tp, { plain: true })}</span>
-          <span class="s-top-t"><small>Bester Treffer · ${esc(tp.country)}</small><b>${hiName(tp.name, o.toks)}</b><span>${esc(tp.flavor || '')}</span><em>${eur(tp.priceInCents)}${out ? ' · ausverkauft' : (COINS() ? ` · +${Math.floor(tp.priceInCents * KK_PER_EURO / 100)} Coins beim Kauf im Laden` : ' · Stempel beim Kauf im Laden')}</em></span>
-          <button class="mini-b s-add" type="button" data-add="${tp.id}" aria-label="${esc(tp.name)} merken"${out ? ' disabled' : ''}>${ICON.plus}</button></div>
+          <span class="s-top-t"><small>Bester Treffer · ${esc(tp.country)}</small><b>${hiName(tp.name, o.toks)}</b><span>${esc(tp.flavor || '')}</span><em>${eur(tp.priceInCents)}${COINS() ? ` · +${Math.floor(tp.priceInCents * KK_PER_EURO / 100)} Coins beim Kauf im Laden` : ' · Stempel beim Kauf im Laden'}</em></span>
+          <button class="mini-b s-add s-like" type="button" data-add="${tp.id}" aria-label="${esc(tp.name)} liken" aria-pressed="${S.favs.includes(tp.id)}">${ICON.heart}</button></div>
         ${shown.slice(1, 15).map((x, i) => resRow(x.p, o.toks, i + 1)).join('')}</div></div>`;
   }
   box.innerHTML = chips + fac + body;
   $('#sqLive').textContent = res.length ? res.length + ' Treffer' : 'Keine Treffer';
 }
 function resRow(p, toks = [], i = 0) {
-  const out = avail(p.id) <= 0, q = S.favs.includes(p.id), av = avail(p.id);
-  return `<div class="li s-row" role="option" id="sr${i}" data-sopen="${p.id}" aria-selected="false" style="--i:${i}"><span class="li-art" style="background:${p.color}">${ART.product(p, { plain: true })}</span><span class="li-t"><b>${hiName(p.name, toks)}</b><small>${esc(p.country)} · ${eur(p.priceInCents)}${out ? ' · ausverkauft' : av <= 3 ? ' · nur noch ' + av : ''}</small></span><span class="li-act">${q ? `<span class="s-inbag">♥</span>` : ''}<button class="mini-b" type="button" data-add="${p.id}" aria-label="${esc(p.name)} merken" style="background:var(--ink);color:var(--cream)"${out ? ' disabled' : ''}>${ICON.plus}</button></span></div>`;
+  return `<div class="li s-row" role="option" id="sr${i}" data-sopen="${p.id}" aria-selected="false" style="--i:${i}"><span class="li-art" style="background:${p.color}">${ART.product(p, { plain: true })}</span><span class="li-t"><b>${hiName(p.name, toks)}</b><small>${esc(p.country)} · ${eur(p.priceInCents)}</small></span><span class="li-act"><button class="mini-b s-like" type="button" data-add="${p.id}" aria-label="${esc(p.name)} liken" aria-pressed="${S.favs.includes(p.id)}">${ICON.heart}</button></span></div>`;
 }
 /* Tastatur: Pfeile wählen einen Treffer, Enter öffnet ihn, sonst Shop mit der Suche */
 function searchKey(e) {

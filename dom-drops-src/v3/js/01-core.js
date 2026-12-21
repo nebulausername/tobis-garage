@@ -17,12 +17,19 @@ const eur = (c) => EUR_F.format(c / 100);
    Das Marketing-Paket (Challenges, Drehtage, Wand) ist standardmäßig an und ebenfalls abschaltbar. */
 const COINS = () => !!(S.settings && S.settings.coins);
 const MKT = () => !(S.settings && S.settings.mkt === false);
-const CLUB_GETS = () => (COINS() ? 'Stempel, Coins und Punkte' : 'Stempel und 2-€-Gutscheine');
-/* Euro-Betrag als kurzer Titel („2 €“, „1,50 €“) mit geschützten Bindestrichen für „2-€-Gutschein“ */
+const CLUB_GETS = () => (COINS() ? 'Stempel, Coins und Punkte' : 'Stempel und Punkte');
+/* Euro-Betrag als kurzer Titel („2 €“, „1,50 €“) mit geschützten Bindestrichen für „2-€-Gutschein“ */
 const eNum = (c) => (c % 100 ? (c / 100).toFixed(2).replace('.', ',') : String(c / 100));
 const eTag = (c) => eNum(c) + '\u00a0€';
-const VKIND = { card: 'Stempelkarte', welc: 'Willkommen', cb: 'Comeback', bday: 'Geburtstag', ref: 'Empfehlung' };
-const rwG = () => eNum(S.settings.rewardMax) + '\u2011€\u2011Gutschein'; /* geschützte Bindestriche: kein Umbruch in „2-€-Gutschein“ */
+/* Aktions-Gutscheine (Willkommen, Comeback, Geburtstag, Empfehlung) bleiben 2 €; die volle Karte ist der Gratis-Snack (rewardMax) */
+const PROMO_VAL = 200;
+/* Punkte-Tausch: [Punkte, Rabatt in Cent] · Liga-Bonus in % je Liga (Starter … Legende) – siehe 04i-pts.js */
+const PTS_TAUSCH = [[500, 100], [1000, 250], [2000, 600]];
+const PTS_BONUS = [0, 10, 20, 30, 50];
+const VKIND = { card: 'Stempelkarte', welc: 'Willkommen', cb: 'Comeback', bday: 'Geburtstag', ref: 'Empfehlung', pts: 'Punkte-Rabatt' };
+/* Aktions-Gutscheine zählen zum Monatsdeckel – volle Karte und Punkte-Rabatt (vom Kunden erspart) nie */
+const V_PROMO = (k) => k !== 'card' && k !== 'pts';
+const rwG = () => 'Gratis\u2011Snack'; /* volle Karte · geschützter Bindestrich */
 const num = (n) => NUM_F.format(Math.round(n));
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const first = (n) => String(n || '').trim().split(/\s+/)[0] || '';
@@ -30,18 +37,21 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const int = (v, d = 0) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? n : d; };
 const MAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const CATL = { candy: 'Candy', drinks: 'Drinks', snacks: 'Snacks', vape: 'Vape · 18+' };
-const PAGES = ['entdecken', 'sortiment', 'wand', 'challenges', 'ich'];
+const PAGES = ['entdecken', 'sortiment', 'vorteile', 'challenges', 'ich'];
 /* Alte Adressen bleiben gültig: #shop → Sortiment, #punkte → Wand, #club/#profil → Ich (dort liegt jetzt die Club-Karte) */
-const PAGE_ALIAS = { shop: 'sortiment', punkte: 'wand', kronkorken: 'wand', club: 'ich', profil: 'ich', karte: 'ich' };
+const PAGE_ALIAS = { shop: 'sortiment', wand: 'vorteile', punkte: 'vorteile', kronkorken: 'vorteile', shop2: 'vorteile', club: 'ich', profil: 'ich', karte: 'ich' };
 /* Späte Styles (build.mjs: <style id="cssLate" media="not all">) einschalten – idempotent, vor dem ersten Zeichnen von Wand, Challenges, Ich und jedem Dialog */
-let lateP = 0;
+let lateP = 0, lateBad = false;
 function lateLoad() {
   const st = document.getElementById('cssLate'); if (lateP) return lateP;
   if (!st || !st.dataset.src || st.textContent) return (lateP = Promise.resolve());
-  lateP = new Promise((res) => { const sc = document.createElement('script'); sc.src = st.dataset.src; sc.onload = res; sc.onerror = () => { st.removeAttribute('data-src'); res(); }; document.head.appendChild(sc); });
+  lateBad = false;
+  /* Fehlschlag (offline, kaputte Antwort): nicht hängen bleiben, beim nächsten Aufruf neu versuchen */
+  const fail = (sc) => { lateBad = true; lateP = 0; sc.remove(); };
+  lateP = new Promise((res) => { const sc = document.createElement('script'); sc.src = st.dataset.src; sc.onload = () => { if (!st.textContent) fail(sc); res(); }; sc.onerror = () => { fail(sc); res(); }; document.head.appendChild(sc); });
   return lateP;
 }
-const lateReady = () => { const s = document.getElementById('cssLate'); return !s || !s.dataset.src || !!s.textContent; };
+const lateReady = () => { const s = document.getElementById('cssLate'); return !s || !s.dataset.src || !!s.textContent || lateBad; };
 function lateCss() { const s = document.getElementById('cssLate'); if (!s) return; if (s.media !== 'all') s.media = 'all'; lateLoad(); }
 const pageIdx = (n) => PAGES.indexOf(PAGE_ALIAS[n] || n);
 const PAGE_L = ['Entdecken', 'Shop', 'Mix Studio', 'Club', 'Mein Bereich'];
@@ -49,73 +59,78 @@ const ACC = ['#D91E3A', '#E07A00', '#E3A300', '#8A4DFF', '#1F8F55'];
 const DAY = 864e5;
 
 /* ---------- Icons ---------- */
-const I = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+/* IC2 · Duotone: D-Flächen in Strichfarbe mit 16 % Deckkraft – wirkt runder und hochwertiger */
+const D = (d) => d.replace(/<(path|circle|rect)/g, '<$1 class="ic-d" fill="currentColor" fill-opacity=".16" stroke="none"');
+/* IA · Konturen mit pathLength=1 → per CSS „zeichnen“ (stroke-dashoffset) */
+const I = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d.replace(/<(path|circle|rect|line|polyline)(?![^>]*class="ic-d")/g, '<$1 pathLength="1"')}</svg>`;
 const ICON = {
-  search: I('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>'),
-  heart: I('<path d="M12 20s-7.5-4.6-9.2-9.3C1.6 7.2 3.9 4 7.3 4c2 0 3.6 1.1 4.7 2.7C13.1 5.1 14.7 4 16.7 4c3.4 0 5.7 3.2 4.5 6.7C19.5 15.4 12 20 12 20z"/>'),
-  user: I('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4 4.3-6 8-6s6.8 2 8 6"/>'),
+  search: I(D('<circle cx="10.5" cy="10.5" r="6.5"/>') + '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4L20 20"/><path d="M7.8 8.6a3.2 3.2 0 0 1 2.6-1.4" stroke-width="1.6" opacity=".6"/>'),
+  heart: I(D('<path d="M12 20.2c-.4 0-.8-.2-1.1-.4C7.5 17.2 3 13.5 3 9.1 3 6.3 5.1 4 7.9 4c1.7 0 3.1.9 4.1 2.2C13 4.9 14.4 4 16.1 4 18.9 4 21 6.3 21 9.1c0 4.4-4.5 8.1-7.9 10.7-.3.2-.7.4-1.1.4z"/>') + '<path d="M12 20.2c-.4 0-.8-.2-1.1-.4C7.5 17.2 3 13.5 3 9.1 3 6.3 5.1 4 7.9 4c1.7 0 3.1.9 4.1 2.2C13 4.9 14.4 4 16.1 4 18.9 4 21 6.3 21 9.1c0 4.4-4.5 8.1-7.9 10.7-.3.2-.7.4-1.1.4z"/>'),
+  user: I(D('<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5c.9-3.6 3.9-5.8 7.5-5.8s6.6 2.2 7.5 5.8z"/>') + '<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5c.9-3.6 3.9-5.8 7.5-5.8s6.6 2.2 7.5 5.8"/>'),
   users: I('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.9-3.6 3.4-5.5 6.5-5.5s5.6 1.9 6.5 5.5"/><path d="M16 4.6a3.4 3.4 0 0 1 0 6.8M18 14.8c2 .8 3.2 2.6 3.6 5.2"/>'),
-  bag: I('<path d="M5 8h14l-1 12.2a1 1 0 0 1-1 .8H7a1 1 0 0 1-1-.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>'),
-  pin: I('<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'),
+  bag: I(D('<path d="M5 8h14l-1 12.2a1 1 0 0 1-1 .8H7a1 1 0 0 1-1-.8z"/>') + '<path d="M5 8h14l-1 12.2a1 1 0 0 1-1 .8H7a1 1 0 0 1-1-.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>'),
+  pin: I(D('<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/>') + '<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'),
   arrow: I('<path d="M5 12h14M13 6l6 6-6 6"/>'), arrowL: I('<path d="M19 12H5M11 6l-6 6 6 6"/>'),
-  star: I('<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1-4.5-4.2 6.1-.8z"/>'),
+  star: I(D('<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1-4.5-4.2 6.1-.8z"/>') + '<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1-4.5-4.2 6.1-.8z"/>'),
   chevL: I('<path d="M15 5l-7 7 7 7"/>'), chevR: I('<path d="M9 5l7 7-7 7"/>'), chevD: I('<path d="M5 9l7 7 7-7"/>'),
   info: I('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.5"/>'), x: I('<path d="M6 6l12 12M18 6L6 18"/>'),
   sliders: I('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>'),
-  sparkle: I('<path d="M12 3c.8 4.4 3.6 7.2 8 8-4.4.8-7.2 3.6-8 8-.8-4.4-3.6-7.2-8-8 4.4-.8 7.2-3.6 8-8z"/>'),
+  sparkle: I(D('<path d="M12 3c.8 4.4 3.6 7.2 8 8-4.4.8-7.2 3.6-8 8-.8-4.4-3.6-7.2-8-8 4.4-.8 7.2-3.6 8-8z"/>') + '<path d="M12 3c.8 4.4 3.6 7.2 8 8-4.4.8-7.2 3.6-8 8-.8-4.4-3.6-7.2-8-8 4.4-.8 7.2-3.6 8-8z"/>'),
   check: I('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
-  gift: I('<rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8c-1.5-3.5-6-4-6-1.5S9 8 12 8zm0 0c1.5-3.5 6-4 6-1.5S15 8 12 8z"/>'),
+  gift: I(D('<rect x="5" y="12" width="14" height="8.5" rx="1.5"/>') + '<rect x="3.5" y="8" width="17" height="4" rx="1.4"/><path d="M5 12v7a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-7M12 8v12.5M12 8c-1.5-3.5-6-4-6-1.5S9 8 12 8zm0 0c1.5-3.5 6-4 6-1.5S15 8 12 8z"/>'),
   route: I('<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H16a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h7.5"/>'),
-  qr: I('<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/>'),
-  clock: I('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
-  store: I('<path d="M4 10v10h16V10M3 10l2-6h14l2 6zM9 20v-6h6v6"/>'),
-  compass: I('<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>'),
-  grid: I('<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>'),
-  card: I('<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/>'),
+  qr: I(D('<rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/>') + '<rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><path d="M14 14h2.2v2.2M20 14v.1M14 20h.1M17.8 17.8H20V20h-2.2z"/>'),
+  clock: I(D('<circle cx="12" cy="12" r="9"/>') + '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+  store: I(D('<path d="M4.5 10.5V20h15v-9.5z"/>') + '<path d="M4.5 10.5V20h15v-9.5M3.5 7.2L5 4h14l1.5 3.2a2.6 2.6 0 0 1-4.3 2.4 2.6 2.6 0 0 1-4.2 0 2.6 2.6 0 0 1-4.2 0 2.6 2.6 0 0 1-4.3-2.4zM10 20v-5h4v5"/>'),
+  compass: I(D('<circle cx="12" cy="12" r="9"/>') + '<circle cx="12" cy="12" r="9"/><path d="M15.6 8.4l-2.2 5-5 2.2 2.2-5z" fill="currentColor" fill-opacity=".9"/>'),
+  grid: I(D('<rect x="4" y="4" width="7" height="7" rx="2.2"/><rect x="13" y="13" width="7" height="7" rx="2.2"/>') + '<rect x="4" y="4" width="7" height="7" rx="2.2"/><rect x="13" y="4" width="7" height="7" rx="2.2"/><rect x="4" y="13" width="7" height="7" rx="2.2"/><rect x="13" y="13" width="7" height="7" rx="2.2"/>'),
+  card: I(D('<rect x="3" y="5.5" width="18" height="13" rx="3"/>') + '<rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M3 10h18M7 14.5h4"/>'),
   eye: I('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>'),
   receipt: I('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'),
   box: I('<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>'),
   chart: I('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
-  gear: I('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/>'),
+  gear: I(D('<circle cx="12" cy="12" r="7"/>') + '<path d="M12 2.8v2.4M12 18.8v2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M2.8 12h2.4M18.8 12h2.4M4.9 19.1l1.7-1.7M17.4 6.6l1.7-1.7"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2.4"/>'),
   plus: I('<path d="M12 5v14M5 12h14"/>'), minus: I('<path d="M5 12h14"/>'),
   trash: I('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'),
   swap: I('<path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>'),
   share: I('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>'),
   save: I('<path d="M6 3h10l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M8 3v5h7M8 21v-7h8v7"/>'),
   refresh: I('<path d="M20 11a8 8 0 0 0-14.6-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.6 4.5L20 16M20 20v-4h-4"/>'),
-  logout: I('<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 16l-4-4 4-4M6 12h10"/>'),
+  logout: I('<path d="M14.5 4H18a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3.5M10 16l-4-4 4-4M6 12h10"/>'),
   rotate: I('<path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/>'),
-  lock: I('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
+  lock: I(D('<rect x="5" y="11" width="14" height="10" rx="2.4"/>') + '<rect x="5" y="11" width="14" height="10" rx="2.4"/><path d="M8 11V8a4 4 0 0 1 8 0v3M12 15v2"/>'),
   unlock: I('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/>'),
   menu: I('<path d="M4 7h16M4 12h16M4 17h16"/>'),
-  bell: I('<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>'),
+  bell: I(D('<path d="M18 15.6V11a6 6 0 0 0-12 0v4.6L4.6 18h14.8z"/>') + '<path d="M18 15.6V11a6 6 0 0 0-12 0v4.6L4.6 18h14.8z"/><path d="M10 20.4a2.2 2.2 0 0 0 4 0M12 3v2"/>'),
   play: I('<path d="M7 5v14l12-7z"/>'),
   alert: I('<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17v.5"/>'),
-  edit: I('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'),
-  trophy: I('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/>'),
+  edit: I(D('<path d="M4 20l1-4.2L15.6 5.2a2.1 2.1 0 0 1 3 3L8.2 18.8z"/>') + '<path d="M4 20l1-4.2L15.6 5.2a2.1 2.1 0 0 1 3 3L8.2 18.8zM13.8 7l3.2 3.2"/>'),
+  trophy: I(D('<path d="M7 4h10v5a5 5 0 0 1-10 0z"/>') + '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/>'),
   crown: I('<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z"/>'),
-  flash: I('<path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/>'),
-  flame: I('<path d="M12 22c-4.4 0-7-2.9-7-6.6 0-3.5 2.3-5.6 3.6-8.1.4 1.6 1.2 2.7 2.4 3.4C11 7 12.6 4.3 15 2c.4 3.7 4 6.6 4 11.6C19 18.6 16.4 22 12 22z"/><path d="M12 22c-1.7 0-3-1.2-3-3 0-1.9 1.6-2.8 2.4-4.4.9 1.2 3.6 2.2 3.6 4.4 0 1.8-1.3 3-3 3z"/>'),
-  shield: I('<path d="M12 3l8 3v6c0 4.6-3.4 8.2-8 9-4.6-.8-8-4.4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>'),
+  flash: I(D('<path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/>') + '<path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/>'),
+  flame: I(D('<path d="M12 22c-4.4 0-7-2.9-7-6.6 0-3.5 2.3-5.6 3.6-8.1.4 1.6 1.2 2.7 2.4 3.4C11 7 12.6 4.3 15 2c.4 3.7 4 6.6 4 11.6C19 18.6 16.4 22 12 22z"/>') + '<path d="M12 22c-4.4 0-7-2.9-7-6.6 0-3.5 2.3-5.6 3.6-8.1.4 1.6 1.2 2.7 2.4 3.4C11 7 12.6 4.3 15 2c.4 3.7 4 6.6 4 11.6C19 18.6 16.4 22 12 22z"/><path d="M12 22c-1.7 0-3-1.2-3-3 0-1.9 1.6-2.8 2.4-4.4.9 1.2 3.6 2.2 3.6 4.4 0 1.8-1.3 3-3 3z"/>'),
+  shield: I(D('<path d="M12 3l8 3v6c0 4.6-3.4 8.2-8 9-4.6-.8-8-4.4-8-9V6z"/>') + '<path d="M12 3l8 3v6c0 4.6-3.4 8.2-8 9-4.6-.8-8-4.4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>'),
   sword: I('<path d="M14.5 3H21v6.5L10 20.5 3.5 14z"/><path d="M6 15.5l-3 3 2.5 2.5 3-3M13 8l3 3"/>'),
-  help: I('<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.8M12 17.2v.3"/>'),
-  mail: I('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7.5l8.5 6 8.5-6"/>'),
+  help: I(D('<circle cx="12" cy="12" r="9"/>') + '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.8M12 17.2v.3"/>'),
+  mail: I(D('<rect x="3" y="5" width="18" height="14" rx="2.8"/>') + '<rect x="3" y="5" width="18" height="14" rx="2.8"/><path d="M3.5 7.5l8.5 6 8.5-6"/>'),
   medal: I('<circle cx="12" cy="15" r="5"/><path d="M8.5 11.5L6 3h4l2 5 2-5h4l-2.5 8.5M12 13v4"/>'),
-  camera: I('<path d="M4 8h3.2l1.8-2.6h6l1.8 2.6H20v11H4z"/><circle cx="12" cy="13.2" r="3.6"/>'),
+  camera: I(D('<path d="M4 8.6A1.6 1.6 0 0 1 5.6 7h2.1l1.6-2.1h5.4L16.3 7h2.1A1.6 1.6 0 0 1 20 8.6v9a1.6 1.6 0 0 1-1.6 1.6H5.6A1.6 1.6 0 0 1 4 17.6z"/>') + '<path d="M4 8.6A1.6 1.6 0 0 1 5.6 7h2.1l1.6-2.1h5.4L16.3 7h2.1A1.6 1.6 0 0 1 20 8.6v9a1.6 1.6 0 0 1-1.6 1.6H5.6A1.6 1.6 0 0 1 4 17.6z"/><circle cx="12" cy="13" r="3.4"/>'),
   list: I('<path d="M9 6h11M9 12h11M9 18h11M4 6h.5M4 12h.5M4 18h.5"/>'),
   kanban: I('<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="10" rx="1.5"/><rect x="17" y="4" width="4" height="13" rx="1.5"/>'),
   table: I('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 10v10"/>'),
   euro: I('<path d="M17 6.5A7 7 0 0 0 6.5 12 7 7 0 0 0 17 17.5M4 10.5h9M4 13.5h9"/>'),
   repeat: I('<path d="M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4"/>'),
-  tag: I('<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.6"/>'),
+  tag: I(D('<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/>') + '<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.6"/>'),
   /* Navigation · eigene Icon-Familie: Kontur + Füllflächen (.ic-f Akzent, .ic-f2 Gold), die nur im aktiven Reiter leuchten (app.css „Nav-Icons“) */
   navFind: I('<circle cx="11.4" cy="12.6" r="8.6"/><path d="M11.4 5.4v1.5M11.4 18.3v1.5M4.2 12.6h1.5M17.1 12.6h1.5" stroke-width="1.5"/><g class="ic-nd"><path class="ic-f" d="M15.3 8.7 12.75 13.95 10.05 11.25z" stroke-width="1.5"/><path d="M15.3 8.7 12.75 13.95 7.5 16.5 10.05 11.25z" stroke-width="1.6"/></g><circle cx="11.4" cy="12.6" r=".7" fill="currentColor" stroke="none"/><path class="ic-g" d="M20.6 1.4c.3 1.3.8 1.8 2.1 2.1-1.3.3-1.8.8-2.1 2.1-.3-1.3-.8-1.8-2.1-2.1 1.3-.3 1.8-.8 2.1-2.1z" stroke-width="1.1"/>'),
   navShelf: I('<path d="M4 21V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16"/><path d="M2.5 21h19M4 12h16"/><g class="ic-it" stroke-width="1.6"><rect class="ic-f" x="7" y="6" width="3.4" height="6" rx=".9"/><path class="ic-f2" d="M13.6 12V9.2l.9-1.3V5.8h1.6v2.1l.9 1.3V12z"/></g><g class="ic-it ic-it2" stroke-width="1.6"><path class="ic-f2" d="M7 21l.5-5.4h5l.5 5.4"/><path d="M7.5 15.6l.8-1 .8 1 .9-1 .8 1 .9-1 .8 1" stroke-width="1.1"/><circle class="ic-f" cx="16.4" cy="18.4" r="2.2"/></g>'),
   navFire: I('<path class="ic-f ic-fl" d="M12 22c-4.4 0-7-2.9-7-6.6 0-3.5 2.3-5.6 3.6-8.1.4 1.6 1.2 2.7 2.4 3.4C11 7 12.6 4.3 15 2c.4 3.7 4 6.6 4 11.6C19 18.6 16.4 22 12 22z"/><path class="ic-f2 ic-fl2" d="M12 22c-1.7 0-3-1.2-3-3 0-1.9 1.6-2.8 2.4-4.4.9 1.2 3.6 2.2 3.6 4.4 0 1.8-1.3 3-3 3z" stroke-width="1.6"/>'),
   navMe: I('<circle class="ic-f2" cx="12" cy="8" r="4"/><path class="ic-f" d="M4 21c1.2-4 4.3-6 8-6s6.8 2 8 6z"/><path class="ic-g ic-me" d="M19.2 2.2c.25 1 .65 1.4 1.65 1.65-1 .25-1.4.65-1.65 1.65-.25-1-.65-1.4-1.65-1.65 1-.25 1.4-.65 1.65-1.65z" stroke-width="1"/>'),
-  cal: I('<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>')
+  cal: I(D('<rect x="3.5" y="5" width="17" height="15" rx="2"/>') + '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>')
 };
 const PIN = '<svg viewBox="0 0 48 56" aria-hidden="true"><path d="M24 54s20-17.6 20-32A20 20 0 0 0 4 22c0 14.4 20 32 20 32z" fill="#D91E3A" stroke="#220E18" stroke-width="2.6"/><circle cx="24" cy="22" r="9" fill="#FFF8EC" stroke="#220E18" stroke-width="2.2"/><path d="M24 15.5l1.9 4.2 4.6.5-3.4 3.1 1 4.5-4.1-2.4-4.1 2.4 1-4.5-3.4-3.1 4.6-.5z" fill="#D91E3A"/></svg>';
+/* IA · jedes SVG kennt seinen Namen → icon-eigene Animationen per svg[data-ic] */
+for (const k in ICON) ICON[k] = ICON[k].replace('<svg ', `<svg data-ic="${k}" `);
 function icons(root = document) {
   $$('[data-i]', root).forEach((el) => {
     if (el.dataset.iDone) return; const ic = ICON[el.dataset.i]; if (!ic) return; el.dataset.iDone = 1;
@@ -176,7 +191,7 @@ const base = (id) => ALLP.find((p) => p.id === id);
 const SEED_STOCK = { 'melon-soda': 24, 'honey-butter-chips': 6, 'korean-strawberry-soda': 9, 'wasabi-crunch': 7, 'sour-apple-cubes': 8 };
 const SKU_C = { candy: 'CA', drinks: 'DR', snacks: 'SN', vape: 'VP' };
 function defaultSettings() {
-  return { name: 'Sömmerda Drinks', address: 'Lange Straße 64, 99610 Sömmerda', hours: 'Mo–Sa 12–20 Uhr', open: 720, close: 1200, stampMin: 1000, stampsReq: 5, rewardMax: 200, coins: false, mkt: true, welc: 3, welcHi: 2000, ref: true, refMax: 5, chWait: true, vMin: 1000, vDays: 14, cbDays: 21, cap: 30000, margin: 35, goalRev: 50000, goalPick: 28, chBudget: 25000, supportMail: 'hallo@soemmerda-drinks.example' };
+  return { name: 'Sömmerda Drinks', address: 'Lange Straße 64, 99610 Sömmerda', hours: 'Mo–Sa 12–20 Uhr', open: 720, close: 1200, stampMin: 1000, stampsReq: 6, rewardMax: 300, coins: false, mkt: true, welc: 3, welcHi: 2000, ref: true, refMax: 5, chWait: true, vMin: 1000, vDays: 14, cbDays: 21, cap: 30000, margin: 35, goalRev: 50000, goalPick: 28, chBudget: 25000, supportMail: 'hallo@soemmerda-drinks.example', fxTiers: [1000, 2500, 4000], fxSound: false };
 }
 /* Uhrzeit "17:30" für heute in Europe/Berlin (Demo-Zeitstempel) */
 let BERLIN_F = null;
@@ -227,7 +242,7 @@ const NAMED = [
 ];
 function defaults() {
   /* Migrations-Merker nur im frischen Zustand (nicht in defaultSettings: validate mischt die Standards ein) */
-  const set = Object.assign(defaultSettings(), { rw2: 1, cv: 2, c2: 1 });
+  const set = Object.assign(defaultSettings(), { rw2: 1, cv: 2, c2: 1, c3: 1 });
   return {
     v: VERSION, settings: set, prod: {}, custom: [], favs: ['melon-soda', 'peach-rings'],
     orders: seedBuys(), cust: NAMED.map((c) => Object.assign({ rewards: 0, log: [] }, c, { favs: c.favs.slice() })), cadj: {},
@@ -248,12 +263,16 @@ function validate(s) {
   /* WK1: Abholrabatt, Schwelle und Vorbereitungszeit gibt es nicht mehr */
   ['pct', 'threshold', 'prep'].forEach((k) => delete st[k]); delete o.cart; delete o.reward;
   st.stampMin = clamp(int(st.stampMin, 1000), 100, 100000);
-  st.stampsReq = clamp(int(st.stampsReq, 5), 2, 12); st.rewardMax = clamp(int(st.rewardMax, 200), 0, 5000); if (!st.rw2) { st.rewardMax = 200; st.rw2 = 1; } /* Probemonat: volle Karte = 2-€-Gutschein (einmalig umgestellt) */ st.chBudget = clamp(int(st.chBudget, 25000), 0, 500000); if (typeof st.supportMail !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(st.supportMail)) st.supportMail = 'hallo@soemmerda-drinks.example';
-  /* §75 2-€-Club (einmalig je Gerät): 1 Stempel pro 10 €, 5 Stempel = 2 €, Coins aus, Marketing-Paket an.
+  st.stampsReq = clamp(int(st.stampsReq, 6), 2, 12); st.rewardMax = clamp(int(st.rewardMax, 300), 0, 5000); st.rw2 = 1; st.chBudget = clamp(int(st.chBudget, 25000), 0, 500000); if (typeof st.supportMail !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(st.supportMail)) st.supportMail = 'hallo@soemmerda-drinks.example';
+  /* §75 2-€-Club (einmalig je Gerät): 1 Stempel pro 10 €, 5 Stempel = 2 €, Coins aus, Marketing-Paket an.
      Gesammelte Stempel bleiben (höchstens 4, damit niemand eine Karte geschenkt bekommt), offene Gutscheine bleiben gültig. */
   let c2cap = false;
   if (raw0.c2 !== 1) { st.stampMin = 1000; st.stampsReq = 5; st.rewardMax = 200; st.coins = false; st.mkt = true; st.c2 = 1; st.cv = 2; c2cap = true; }
+  /* Stempel-Regel des Ladens (einmalig je Gerät, nach dem 2-€-Club): 1 Stempel pro Tag ab 10 €, 6 Stempel = Gratis-Snack (bis 3 €, ohne Mindesteinkauf) */
+  if (raw0.c3 !== 1) { st.stampMin = 1000; st.stampsReq = 6; st.rewardMax = 300; st.c3 = 1; }
   st.coins = st.coins === true; st.mkt = st.mkt !== false;
+  /* Feier-Stufen an der Theke (Cent, aufsteigend) und Ton */
+  { const t = Array.isArray(st.fxTiers) ? st.fxTiers.map((x) => clamp(int(x, 0), 100, 100000)) : []; st.fxTiers = t.length === 3 && t[0] < t[1] && t[1] < t[2] && t.join() !== '1000,2000,4000' ? t : [1000, 2500, 4000]; st.fxSound = st.fxSound === true; }
   st.ref = st.ref !== false; st.refMax = clamp(int(st.refMax, 5), 1, 20);
   st.chWait = st.chWait !== false; delete st.chGoal; delete st.chWaitN;
   st.welc = clamp(int(st.welc, 3), 0, 5); st.welcHi = clamp(int(st.welcHi, 2000), 0, 100000); st.vMin = clamp(int(st.vMin, 1000), 0, 100000);
@@ -276,7 +295,7 @@ function validate(s) {
   o.vouchers.forEach((v) => { if (v.status === 'reserved') { v.status = 'available'; v.order = null; } });
   /* Aktionen: nur gültige, nie für Vapes (18+) */
   o.promos = o.promos.filter((x) => promoOk(x, base(x && x.pid) || o.custom.find((c) => c && c.id === x.pid))).slice(0, 40);
-  o.favs = o.favs.filter((x) => typeof x === 'string');
+  o.favs = o.favs.filter((x, i, a) => typeof x === 'string' && a.indexOf(x) === i); delete o.favQ; delete o.favChk;
   if (!o.cust.some((c) => c.id === o.me)) o.me = 'c-darius';
   if (!o.cust.length) o.cust = d.cust;
   o.seq = Math.max(int(o.seq, 5841), 5841);
@@ -322,12 +341,13 @@ function wkInit(s) {
   const k = s.wk && typeof s.wk === 'object' && !Array.isArray(s.wk) ? s.wk : {};
   s.wk = { led: Array.isArray(k.led) ? k.led.filter((e) => e && Number.isFinite(e.p) && Number.isFinite(e.t)) : [], ch: k.ch && typeof k.ch === 'object' ? k.ch : {}, bell: k.bell && typeof k.bell === 'object' ? k.bell : {},
     inv: Array.isArray(k.inv) ? k.inv.filter((x) => x && typeof x.n === 'string') : [], rec: k.rec && typeof k.rec === 'object' ? k.rec : {}, tab: typeof k.tab === 'string' ? k.tab : 'saison', init: !!k.init, seen: Number.isFinite(k.seen) ? k.seen : 0, aka: !!k.aka,
+    red: Array.isArray(k.red) ? k.red.filter((x) => x && Number.isFinite(x.p) && Number.isFinite(x.t) && typeof x.vid === 'string').slice(-200) : [],
     bud: Array.isArray(k.bud) ? k.bud.filter((x) => x && Number.isFinite(x.c) && Number.isFinite(x.t)).slice(-400) : [],
     dt2: !!k.dt2, dtb: !!k.dtb, wl: k.wl && typeof k.wl === 'object' && Number.isFinite(k.wl.t) ? { t: k.wl.t, fav: Array.isArray(k.wl.fav) ? k.wl.fav.filter((x) => typeof x === 'string').slice(0, 8) : [] } : null, tm: Array.isArray(k.tm) ? k.tm.filter((x) => x && typeof x.id === 'string' && typeof x.f === 'string' && /^\d{4}-\d\d-\d\d$/.test(x.d)).slice(-60).map(dtMig).filter(Boolean) : [] };
   if (!s.wk.init) {
-    /* Startstand aus den vorhandenen (Demo-)Einkäufen: je Tag mit Stempel +10 Punkte, volle Karten +50 */
+    /* Startstand aus den vorhandenen (Demo-)Einkäufen: je Einkaufstag 20/200/400 Punkte nach Warenwert, volle Karten +50 */
     const mine = (s.orders || []).filter((o) => o.cust === s.me && o.status === 'done' && o.totals && o.totals.eligible > 0), days = new Set();
-    mine.forEach((o) => { const d = berlin(new Date(o.createdAt)).date; if (days.has(d)) return; days.add(d); s.wk.led.push({ id: 'w-' + o.id, t: o.createdAt, p: 10, why: 'Einkauf ' + o.code, k: 'buy', ref: o.id }); });
+    mine.forEach((o) => { const d = berlin(new Date(o.createdAt)).date; if (days.has(d)) return; days.add(d); const e = o.totals.eligible; s.wk.led.push({ id: 'w-' + o.id, t: o.createdAt, p: e >= 4000 ? 400 : e >= 2500 ? 200 : 20, why: 'Einkauf ' + o.code, k: 'buy', ref: o.id }); });
     s.wk.init = true;
   }
 }
@@ -342,7 +362,9 @@ function migrate() {
 }
 let sandbox = false;
 let S = (() => { const raw = Store.get(KEY); return raw ? validate(raw) : migrate(); })();
-const save = () => { if (!sandbox) Store.set(KEY, S); };
+/* syncIn: während Daten aus einem anderen Tab übernommen werden, nicht zurückschreiben (sonst Ping-Pong zwischen Tabs) */
+let syncIn = false;
+const save = () => { if (!sandbox && !syncIn) Store.set(KEY, S); };
 /* Rückgängig: kompletten Zustand aus Schnappschuss wiederherstellen (Objekt-Identität von S bleibt) */
 function restoreState(json) { const o = JSON.parse(json); Object.keys(S).forEach((k) => delete S[k]); Object.assign(S, o); save(); }
 const user = () => S.users.find((u) => u.id === S.session) || null;
@@ -390,8 +412,14 @@ function price(lines) {
   return { sub, dep, total: sub + dep, eligible: sub - ex, items, ex };
 }
 
-/* ---------- Favoriten (Merkliste, ersetzt die Tüte) ---------- */
-function toggleFav(id) { const i = S.favs.indexOf(id); if (i > -1) S.favs.splice(i, 1); else S.favs.push(id); commit('favs'); return i < 0; }
+/* ---------- Favoriten (Herz / Like) ----------
+   Nur liken, nichts bestellen, keine Menge, kein Bestand. Gekauft wird im Laden. */
+function favDrop(id) { const i = S.favs.indexOf(id); if (i > -1) S.favs.splice(i, 1); }
+function toggleFav(id) { const had = S.favs.includes(id); if (had) favDrop(id); else S.favs.unshift(id); commit('favs'); return !had; }
+const addFav = (id) => { if (!S.favs.includes(id)) { S.favs.unshift(id); commit('favs'); return true; } return false; };
+/* Aktive Favoriten, neueste zuerst; FAV_ORDER für die Kategorie-Filter */
+const FAV_ORDER = ['drinks', 'candy', 'snacks', 'vape'];
+const favList = () => S.favs.map(prod).filter((p) => p && p.active);
 
 /* ==========================================================================
    CLUB · Stempel nur für einen an der Theke gebuchten Einkauf, höchstens einer pro Tag
@@ -405,7 +433,7 @@ const meName = () => { const u = user(); return u ? first(u.name) : me().name; }
 const vVal = (v) => (v && Number.isFinite(v.val) ? v.val : S.settings.rewardMax);
 const vMinOf = (v) => (v && Number.isFinite(v.min) ? v.min : S.settings.vMin);
 const vOk = (v, t = Date.now()) => !!v && v.status === 'available' && (!v.exp || v.exp > t);
-const vName = (v) => eNum(vVal(v)) + '\u2011€\u2011Gutschein';
+const vName = (v) => v && typeof v.nm === 'string' && v.nm ? v.nm : v && v.kind === 'card' ? 'Gratis-Snack' : eNum(vVal(v)) + (v && v.kind === 'pts' ? '\u2011€\u2011Punkte-Rabatt' : '\u2011€\u2011Gutschein');
 const vDaysLeft = (v, t = Date.now()) => (v && v.exp ? Math.max(0, Math.ceil((v.exp - t) / DAY)) : null);
 const vouchersOf = (cid) => S.vouchers.filter((v) => v.cust === cid);
 /* gültige Gutscheine, der bald ablaufende zuerst */
@@ -415,13 +443,13 @@ const vId = () => 'RW-' + Date.now().toString(36).toUpperCase() + Math.random().
 /* Monat (Europe/Berlin) eines Zeitstempels als „2026-12“ */
 const monthOf = (t) => berlin(new Date(t)).date.slice(0, 7);
 /* Deckel: Aktions-Gutscheine (Willkommen, Comeback, Geburtstag) im laufenden Monat – Wert in Cent */
-const promoSpent = (t = Date.now()) => { const m = monthOf(t); return S.vouchers.filter((v) => v.kind !== 'card' && v.at && monthOf(v.at) === m).reduce((a, v) => a + vVal(v), 0); };
+const promoSpent = (t = Date.now()) => { const m = monthOf(t); return S.vouchers.filter((v) => V_PROMO(v.kind) && v.at && monthOf(v.at) === m).reduce((a, v) => a + vVal(v), 0); };
 /* Erzeugt höchstens einen Gutschein je Quelle – idempotent. o: { kind, val, min, days, step } */
 function issueVoucher(cid, src, o = {}) {
   if (S.vouchers.some((v) => v.src === src && v.cust === cid)) return null;
-  const st = S.settings, kind = VKIND[o.kind] ? o.kind : 'card', val = int(o.val, st.rewardMax), now = Date.now();
-  if (kind !== 'card' && promoSpent(now) + val > st.cap) { addLog('Aktions-Gutschein (' + VKIND[kind] + ') nicht ausgegeben: Monatsdeckel ' + eur(st.cap) + ' erreicht', 'System'); return null; }
-  const v = { id: vId(), cust: cid, src, kind, val, min: int(o.min, st.vMin), at: now, exp: now + int(o.days, st.vDays) * DAY, step: o.step || 0, status: 'available', item: null, order: null, celebrated: kind !== 'card' || cid !== S.me };
+  const st = S.settings, kind = VKIND[o.kind] ? o.kind : 'card', val = int(o.val, kind === 'card' ? st.rewardMax : PROMO_VAL), now = Date.now();
+  if (V_PROMO(kind) && promoSpent(now) + val > st.cap) { addLog('Aktions-Gutschein (' + VKIND[kind] + ') nicht ausgegeben: Monatsdeckel ' + eur(st.cap) + ' erreicht', 'System'); return null; }
+  const v = { id: vId(), cust: cid, src, kind, val, min: int(o.min, kind === 'card' ? 0 : st.vMin), at: now, exp: now + int(o.days, st.vDays) * DAY, step: o.step || 0, status: 'available', item: null, order: null, celebrated: kind !== 'card' || cid !== S.me };
   S.vouchers.push(v); if (kind === 'card') wkOnCard(v);
   addLog(VKIND[kind] + '-Gutschein ' + v.id + ' (' + eur(val) + ' ab ' + eur(v.min) + ') für ' + ((S.cust.find((c) => c.id === cid) || {}).name || cid) + ' erzeugt', 'System');
   return v;
@@ -437,7 +465,7 @@ const visitsBefore = (cid, o) => { const c = cust(cid); return (c && c.hist ? c.
 const celebrationDue = () => S.vouchers.find((v) => v.cust === S.me && v.kind === 'card' && vOk(v) && !v.celebrated) || null;
 function rewardState() {
   const m = me(), req = S.settings.stampsReq, v = openVoucher();
-  return { full: !!v, voucher: v, stamps: m.stamps, req, opts: rewardOptions().filter((p) => p.active && avail(p.id) > 0) };
+  return { full: !!v, voucher: v, stamps: m.stamps, req, opts: rewardOptions().filter((p) => p.active) };
 }
 /* Wunsch-Snacks für den Gutschein: Wertgutschein (rewardMax) wird angerechnet, Rest zahlt der Kunde */
 function rewardOptions() { return REWARDS.map(prod).filter(Boolean); }
@@ -466,6 +494,22 @@ function notify(txt, sub, ic = 'receipt', k, id) { S.notifs.unshift({ id: id || 
    Vape-/Pfand-Anteil (ex) zählt nie.
    ========================================================================== */
 const order = (id) => S.orders.find((o) => o.id === id || o.code === id);
+/* Feier-Stufe eines Einkaufs nach dem Warenwert, der zählt (ohne Vape/Pfand): 0 Basis · 1 Kirsch-Kick · 2 Lila-Welle · 3 Gold-Krone */
+const FX_TIER = ['Basis', 'Kirsch-Kick', 'Lila-Welle', 'Gold-Krone'];
+const fxTier = (cents) => { const t = S.settings.fxTiers || [1000, 2500, 4000]; return cents >= t[2] ? 3 : cents >= t[1] ? 2 : cents >= t[0] ? 1 : 0; };
+/* Punkte-Treppe (Wand-Rang) je Einkaufstag – dieselben Schwellen wie die Feier, damit es eine einzige Treppe gibt:
+   unter 25 € +20 · ab 25 € +200 · ab 40 € +400. Zählt der beste Einkauf des Tages (zweiter Einkauf stockt auf, nie doppelt). */
+const BUY_PTS = [20, 20, 200, 400];
+const buyPts = (cents) => cents > 0 ? BUY_PTS[fxTier(cents)] : 0;
+const eurK = (c) => (c % 100 ? eur(c) : c / 100 + '\u00a0€');
+/* Nächstes lohnendes Ziel für einen Warenwert: erst der Stempel, dann der Punkte-Sprung. null = ganz oben */
+function nextGoal(cents, noStamp) {
+  const t = S.settings.fxTiers, min = S.settings.stampMin;
+  if (!noStamp && cents < min) return { k: 'stamp', gap: min - cents, at: min };
+  for (const i of [1, 2]) if (cents < t[i]) return { k: 'pts', gap: t[i] - cents, at: t[i], from: buyPts(cents), to: BUY_PTS[i + 1] };
+  return null;
+}
+const goalTxt = (g) => !g ? '' : g.k === 'stamp' ? `Noch <b>${eur(g.gap)}</b> bis ${eurK(g.at)} – dann gibt’s <b>einen Stempel</b>` : `Noch <b>${eur(g.gap)}</b> bis ${eurK(g.at)} – dann <b>${g.to} statt ${g.from} Punkte</b>`;
 const buys = () => S.orders;
 function newCode() { let c; do { S.seq += 1; c = 'EK-' + S.seq; } while (S.orders.some((o) => o.code === c)); return c; }
 const sameDay = (a, b) => berlin(new Date(a)).date === berlin(new Date(b)).date;
@@ -496,20 +540,27 @@ function complete(o) {
   o.completed = true;
   const c = custRef(o.cust), st = S.settings, paid = o.totals.eligible - (o.totals.vou || 0); let stamped = 0;
   if (c) {
-    const nPrev = visitsBefore(o.cust, o), n = o.stamp ? 0 : stampsFor(paid);
+    /* Stempel-Regel: 1 Stempel pro Tag ab Mindestwert (bezahlter Warenwert ohne Vape/Pfand) */
+    const nPrev = visitsBefore(o.cust, o), n = !o.stamp && paid >= st.stampMin && !stampedToday(o.cust, o.createdAt) ? 1 : 0;
     if (n > 0) {
       const v = addStamps(c, n, o.id); o.stamp = true; o.stamps = n; stamped = n; if (v) o.card = v.id;
       if (c.id === S.me) S.pending = (S.pending || 0) + n;
     }
     /* Willkommen: jeder der ersten Besuche bringt 2 € fürs nächste Mal (ab 20 € Einkauf: 4 € ab 20 €) */
     if (st.welc > 0 && nPrev < st.welc && o.totals.eligible > 0) {
-      const hi = st.welcHi > 0 && o.totals.eligible >= st.welcHi, w = issueVoucher(o.cust, 'welc-' + o.id, { kind: 'welc', val: hi ? st.rewardMax * 2 : st.rewardMax, min: hi ? st.welcHi : st.vMin, step: nPrev + 1 });
+      const hi = st.welcHi > 0 && o.totals.eligible >= st.welcHi, w = issueVoucher(o.cust, 'welc-' + o.id, { kind: 'welc', val: hi ? PROMO_VAL * 2 : PROMO_VAL, min: hi ? st.welcHi : st.vMin, step: nPrev + 1 });
       if (w) { o.welc = w.id; if (o.cust === S.me) inboxAdd('🎟 Willkommen ' + w.step + '/' + st.welc + ': ' + vName(w) + ' fürs nächste Mal', 'gift', { big: eTag(vVal(w)), kick: 'ab ' + eur(vMinOf(w)) + ' · ' + st.vDays + ' Tage gültig' }); }
     }
-    if (o.card && o.cust === S.me) inboxAdd('Karte voll! Dein ' + rwG() + ' liegt bereit', 'gift', { big: eTag(st.rewardMax), kick: 'ab ' + eur(st.vMin) + ' · ' + st.vDays + ' Tage gültig' });
+    if (o.card && o.cust === S.me) inboxAdd('Karte voll! Dein Gratis-Snack liegt bereit', 'gift', { big: 'GRATIS', kick: 'Snack bis ' + eur(st.rewardMax) + ' · ohne Mindesteinkauf · ' + st.vDays + ' Tage gültig' });
     c.last = Date.now();
   }
-  if (o.cust === S.me) { kkOrder(o); wkOnBuy(o); }
+  if (o.cust === S.me) {
+    const coins = kkOrder(o), pts = wkOnBuy(o) || 0;
+    /* Ankunft auf dem Kunden-Handy: Kapsel oben, Konfetti der Stufe, Coins fliegen in den Zähler */
+    const full = !!o.card, tier = full ? 3 : fxTier(o.totals.eligible);
+    S.ui.arr = { t: Date.now(), code: o.code, tier, full, stamp: stamped, coins, pts, cents: o.totals.total };
+    notify((full ? 'Karte voll · Gratis-Snack bereit' : stamped ? '+1 Stempel' : 'Einkauf gebucht') + ' · ' + eur(o.totals.total), (tier ? FX_TIER[tier] + '-Einkauf · ' : '') + [COINS() ? '+' + coins + ' Coins' : '', pts ? '+' + pts + ' Punkte' : ''].filter(Boolean).join(' · '), full ? 'gift' : 'star', 'buy', 'buy-' + o.id);
+  }
   return stamped;
 }
 /* Club-Takt beim Start und stündlich (nur für das eigene Konto, nur Postfach in der App – keine SMS):
