@@ -5246,47 +5246,51 @@ html.rm .shop-top.stuck .tools, html.rm .shop-top.stuck .tools::before, html.rm 
 /* PERF: ausgeblendete Sprungleiste auf „Entdecken“ animiert nicht */
 .hj-w:not(.on) *, .hj-w:not(.on) *::before, .hj-w:not(.on) *::after { animation: none !important; }
 
-/* Vorteile 6.0 – Lila: Lichtstrahlen, lila Aurora, Glas-Karten, Gratis als große Kacheln */
-.p-kk { --li: rgb(190, 150, 255); --li-2: rgb(142, 92, 255); --li-3: rgb(232, 206, 255);
-  --pg-bg: radial-gradient(90% 34% at 50% 0%, rgba(176, 122, 255, .75), transparent 74%), radial-gradient(70% 34% at 0% 46%, rgba(214, 92, 255, .34), transparent 72%), radial-gradient(80% 40% at 100% 78%, rgba(112, 82, 255, .5), transparent 72%), linear-gradient(180deg, rgb(92, 44, 200) 0%, rgb(58, 24, 142) 38%, rgb(33, 13, 88) 74%, rgb(24, 9, 62) 100%); }
-#pg-punkte > .pg::before { background: rgba(206, 150, 255, .7); }
-#pg-punkte > .pg::after { background: rgba(196, 70, 255, .6); }
-#wandBody::before { background: rgba(120, 90, 255, .75); }
-#pg-punkte .pg-head::after { content: ''; position: absolute; z-index: -1; top: -190px; left: 50%; width: 760px; height: 760px; margin-left: -380px; border-radius: 50%; pointer-events: none; background: repeating-conic-gradient(rgba(232, 206, 255, .2) 0 8deg, transparent 8deg 20deg); -webkit-mask-image: radial-gradient(circle, black 8%, transparent 66%); mask-image: radial-gradient(circle, black 8%, transparent 66%); animation: psRays 90s linear infinite; }
+/* Vorteile 7.0 – Kirschrot, Schwarz, Gold: Lichtstrahlen, warme Glut, Glas-Karten, Gratis als große Kacheln */
+.p-kk { --li: rgb(255, 176, 92); --li-2: rgb(245, 184, 46); --li-3: rgb(255, 230, 170);
+  --pg-bg: radial-gradient(95% 36% at 50% 0%, rgba(236, 44, 72, .8), transparent 74%), radial-gradient(70% 32% at 0% 48%, rgba(255, 150, 40, .16), transparent 72%), radial-gradient(80% 38% at 100% 80%, rgba(217, 30, 58, .38), transparent 72%), linear-gradient(180deg, rgb(142, 14, 38) 0%, rgb(74, 9, 25) 36%, rgb(34, 8, 16) 72%, rgb(20, 6, 11) 100%); }
+#pg-punkte > .pg::before { background: rgba(255, 170, 60, .5); }
+#pg-punkte > .pg::after { background: rgba(236, 44, 72, .55); }
+#wandBody::before { background: rgba(217, 30, 58, .6); }
+#pg-punkte .pg-head::after { content: ''; position: absolute; z-index: -1; top: -190px; left: 50%; width: 760px; height: 760px; margin-left: -380px; border-radius: 50%; pointer-events: none; background: repeating-conic-gradient(rgba(255, 230, 170, .2) 0 8deg, transparent 8deg 20deg); -webkit-mask-image: radial-gradient(circle, black 8%, transparent 66%); mask-image: radial-gradient(circle, black 8%, transparent 66%); animation: psRays 90s linear infinite; }
 @keyframes psRays { to { transform: rotate(360deg); } }
-#pg-punkte .pg-head .pg-h { text-shadow: 0 6px 30px rgba(24, 9, 62, .55); }
-#pg-punkte .pg-h em { font-style: normal; color: var(--yellow); text-shadow: 0 0 26px rgba(255, 220, 69, .45), 0 6px 24px rgba(24, 9, 62, .5); }
+#pg-punkte .pg-head .pg-h { text-shadow: 0 6px 30px rgba(30, 6, 14, .55); }
+#pg-punkte .pg-h em { font-style: normal; color: var(--yellow); text-shadow: 0 0 26px rgba(255, 220, 69, .45), 0 6px 24px rgba(30, 6, 14, .5); }
 /* Kopfkarte */
-.p-kk .pt-hero { background: radial-gradient(80% 90% at 100% 0%, rgba(232, 206, 255, .5), transparent 62%), radial-gradient(80% 80% at 0% 100%, rgba(214, 92, 255, .42), transparent 64%), linear-gradient(150deg, rgb(126, 74, 246), rgb(70, 30, 170)); box-shadow: 0 26px 50px -22px rgba(14, 4, 44, .95), 0 0 44px -10px rgba(190, 150, 255, .75), inset 0 1px 0 rgba(255, 255, 255, .28); }
-.p-kk .pt-box::before { background: conic-gradient(from var(--tga), rgba(232, 206, 255, .2) 0 30%, rgba(232, 206, 255, .95) 44%, rgba(255, 255, 255, 1) 48%, rgba(232, 206, 255, .2) 56% 80%, rgba(232, 206, 255, .95) 94%, rgba(255, 255, 255, 1) 98%, rgba(232, 206, 255, .2) 100%); }
+.p-kk .pt-hero { background: radial-gradient(80% 90% at 100% 0%, rgba(255, 200, 90, .42), transparent 62%), radial-gradient(80% 80% at 0% 100%, rgba(255, 90, 60, .34), transparent 64%), linear-gradient(150deg, rgb(206, 26, 54), rgb(92, 10, 30)); box-shadow: 0 26px 50px -22px rgba(12, 2, 6, .95), 0 0 44px -10px rgba(255, 190, 110, .75), inset 0 1px 0 rgba(255, 255, 255, .28); }
+.p-kk .pt-box::before { background: conic-gradient(from var(--tga), rgba(255, 230, 170, .2) 0 30%, rgba(255, 230, 170, .95) 44%, rgba(255, 255, 255, 1) 48%, rgba(255, 230, 170, .2) 56% 80%, rgba(255, 230, 170, .95) 94%, rgba(255, 255, 255, 1) 98%, rgba(255, 230, 170, .2) 100%); }
 .p-kk .pt-hero .pt-bt > span, .p-kk .pt-hero .pt-goal { color: rgba(255, 248, 236, .88); }
-.p-kk .pt-hero .pt-ring::before { content: ''; position: absolute; inset: 9px; border-radius: 50%; background: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, .24), rgba(33, 13, 88, .5)); }
-.p-kk .pt-rb { stroke: rgba(33, 13, 88, .55); }
+.p-kk .pt-hero .pt-ring::before { content: ''; position: absolute; inset: 9px; border-radius: 50%; background: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, .24), rgba(30, 6, 14, .5)); }
+.p-kk .pt-rb { stroke: rgba(30, 6, 14, .55); }
 /* Überschriften */
-.p-kk .ps-h h3 svg { color: var(--li-3); filter: drop-shadow(0 0 7px rgba(190, 150, 255, .9)); }
-.p-kk .ps-h::after { background: linear-gradient(90deg, var(--li), rgba(190, 150, 255, .14) 62%, transparent); }
+.p-kk .ps-h h3 svg { color: var(--li-3); filter: drop-shadow(0 0 7px rgba(255, 190, 110, .9)); }
+.p-kk .ps-h::after { background: linear-gradient(90deg, var(--li), rgba(255, 190, 110, .14) 62%, transparent); }
 /* Gratis: 2 × 2 Kacheln */
 .p-kk .ps-free { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .p-kk .ps-f { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; justify-items: center; align-items: start; gap: 8px; padding: 16px 12px 18px; border-radius: 24px; text-align: center; }
-.p-kk .ps-fe { width: 76px; height: 76px; border-radius: 50%; font-size: 2.7rem; background: radial-gradient(circle at 50% 38%, rgba(255, 255, 255, .34), rgba(190, 150, 255, .16) 58%, transparent 72%); }
+.p-kk .ps-fe { width: 76px; height: 76px; border-radius: 50%; font-size: 2.7rem; background: radial-gradient(circle at 50% 38%, rgba(255, 255, 255, .34), rgba(255, 190, 110, .16) 58%, transparent 72%); }
 .p-kk .ps-ft { justify-items: center; }
 .p-kk .ps-ft b { font-size: 1.05rem; line-height: 1.15; }
 .p-kk .ps-ft small { line-height: 1.3; text-wrap: balance; color: rgba(255, 248, 236, .82); }
 .p-kk .ps-fp { justify-items: center; gap: 5px; text-align: center; }
 .p-kk .ps-fp b { font-size: 1.6rem; }
 .p-kk .ps-fp small { color: rgba(255, 248, 236, .85); }
-.p-kk .ps-f:not(.ok) { background: linear-gradient(165deg, rgba(190, 150, 255, .34), rgba(112, 66, 224, .2) 60%, rgba(33, 13, 88, .3)); border: 1px solid rgba(232, 206, 255, .34); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 16px 30px -20px rgba(14, 4, 44, .95); }
-.p-kk .ps-f:not(.ok) .ps-fe { background: radial-gradient(circle at 50% 38%, rgba(255, 255, 255, .26), rgba(190, 150, 255, .16) 58%, transparent 72%); }
-.p-kk .ps-f > i { height: 5px; opacity: 1; background: linear-gradient(90deg, var(--li-2), var(--li-3)); box-shadow: 0 0 12px rgba(190, 150, 255, .9); }
+.p-kk .ps-f:not(.ok) { background: linear-gradient(165deg, rgba(255, 120, 120, .24), rgba(150, 20, 44, .26) 60%, rgba(30, 6, 14, .3)); border: 1px solid rgba(255, 230, 170, .34); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 16px 30px -20px rgba(12, 2, 6, .95); }
+.p-kk .ps-f:not(.ok) .ps-fe { background: radial-gradient(circle at 50% 38%, rgba(255, 255, 255, .26), rgba(255, 190, 110, .16) 58%, transparent 72%); }
+.p-kk .ps-f > i { height: 5px; opacity: 1; background: linear-gradient(90deg, var(--li-2), var(--li-3)); box-shadow: 0 0 12px rgba(255, 190, 110, .9); }
 .p-kk .ps-f.ok .ps-ft small { color: rgba(34, 14, 24, .78); }
-.p-kk .ps-f.ok .ps-fp small { padding: 6px 18px; font-size: .82rem; color: var(--cream); background: linear-gradient(150deg, rgb(126, 74, 246), rgb(70, 30, 170)); }
+.p-kk .ps-f.ok .ps-fp small { padding: 6px 18px; font-size: .82rem; color: var(--cream); background: linear-gradient(150deg, rgb(206, 26, 54), rgb(140, 14, 38)); }
 /* Rabatt, Codes, Aufklapper */
-.p-kk .ps-sec .pt-ts .pt-t:not(.ok) { background: linear-gradient(165deg, rgba(190, 150, 255, .28), rgba(112, 66, 224, .14)); border: 1.5px dashed rgba(232, 206, 255, .45); }
-.p-kk .ps-c { background: linear-gradient(135deg, rgba(190, 150, 255, .36), rgba(112, 66, 224, .2)); }
-.p-kk .ps-faq, .p-kk .ps-faq[open] { background: linear-gradient(135deg, rgba(190, 150, 255, .22), rgba(112, 66, 224, .12)); border-color: rgba(232, 206, 255, .26); }
+.p-kk .ps-sec .pt-ts .pt-t:not(.ok) { background: linear-gradient(165deg, rgba(255, 120, 120, .2), rgba(150, 20, 44, .16)); border: 1.5px dashed rgba(255, 230, 170, .45); }
+.p-kk .ps-c { background: linear-gradient(135deg, rgba(255, 190, 90, .28), rgba(150, 20, 44, .24)); }
+.p-kk .ps-faq, .p-kk .ps-faq[open] { background: linear-gradient(135deg, rgba(255, 120, 120, .16), rgba(150, 20, 44, .12)); border-color: rgba(255, 230, 170, .26); }
 .p-kk .ps-faq summary svg, .p-kk .ps-ways li > svg, .p-kk .pt-how svg { color: var(--li-3); }
 @media (max-width: 359px) { .p-kk .ps-free { gap: 9px; } .p-kk .ps-f { padding: 13px 8px 16px; } .p-kk .ps-fe { width: 64px; height: 64px; font-size: 2.2rem; } }
 @media (min-width: 700px) { .p-kk .ps-free { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (prefers-reduced-motion: reduce) { #pg-punkte .pg-head::after { animation: none; } }
 .rm #pg-punkte .pg-head::after { animation: none; }
 @media (max-width: 359px) { .p-kk .pt-hero .pt-hd { gap: 8px; } .p-kk .pt-ring { width: 84px; height: 84px; } .p-kk .pt-ring small { font-size: .62rem; } .p-kk .pt-hero .pt-goal { white-space: normal; letter-spacing: .02em; line-height: 1.35; } }
+/* Vorteile-Karten auf Entdecken und Ich in denselben Farben */
+.hm-vt { background: radial-gradient(90% 70% at 100% 0%, rgba(255, 200, 90, .34), transparent 65%), linear-gradient(155deg, rgb(196, 24, 50), rgb(74, 9, 25) 70%, rgb(34, 8, 16)); box-shadow: var(--sh-1), 0 18px 36px -18px rgba(74, 9, 25, .9); }
+.ps-mini, .ps-join { background: radial-gradient(80% 90% at 100% 0%, rgba(255, 200, 90, .28), transparent 65%), linear-gradient(150deg, rgb(196, 24, 50), rgb(74, 9, 25)); }
+@media (max-width: 359px) { .p-kk .pt-hero .pt-goal { display: block; } }
