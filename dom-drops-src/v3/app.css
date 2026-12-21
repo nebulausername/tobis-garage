@@ -2624,15 +2624,36 @@ html.gated #app { content-visibility: hidden; }
 @media (max-width: 899px) { .home > .swipe-me { margin-top: 14px; } }
 
 /* §52: Kunden-Dashboard – Schnellnavigation */
-.me-jump { position: sticky; top: 6px; z-index: 6; display: flex; gap: 4px; margin: 0 0 12px; padding: 4px; overflow-x: auto; scrollbar-width: none; border-radius: var(--r-pill); background: rgba(255, 255, 255, .86); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); border: 1px solid var(--line); box-shadow: 0 10px 24px -18px rgba(34, 14, 24, .45); }
-.me-jump::-webkit-scrollbar { display: none; }
-.me-jump button { flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 40px; padding: 0 11px; border-radius: var(--r-pill); font-size: .78rem; font-weight: 800; color: var(--muted); white-space: nowrap; transition: background var(--d-btn) var(--ease), color var(--d-btn) var(--ease); }
-.me-jump button svg { width: 16px; height: 16px; }
-.me-jump button[aria-current] { background: var(--ink); color: var(--cream); }
-.me-jump button:focus-visible { outline: 2px solid var(--cherry); outline-offset: 1px; }
-@media (max-width: 460px) { .me-jump button { padding: 0 6px; } .me-jump button svg { display: none; } }
-@media (max-width: 340px) { .me-jump button { font-size: .7rem; padding: 0 4px; } }
-#meCardZ, #meWallet, #meProg, #meOrd, #meSup { scroll-margin-top: 66px; }
+/* §78: Kunden-Dashboard – Tab-Leiste 2.0: dunkles Glas, gleitender Leucht-Indikator (Feder), nur Symbole, Name nur am aktiven Tab */
+.me-jump { --i: 0; --pd: 5px; position: sticky; top: 6px; z-index: 6; display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); width: min(100%, 460px); margin: 0 auto 14px; padding: var(--pd); isolation: isolate; border-radius: var(--r-pill); color: var(--c-on-dark); background: linear-gradient(180deg, rgba(58, 26, 42, .9), rgba(34, 14, 24, .92)); -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5); border: 1px solid var(--line-d2); box-shadow: inset 0 1px 0 rgba(255, 248, 236, .14), 0 14px 30px -16px rgba(34, 14, 24, .7), 0 0 0 1px rgb(var(--glow-v) / .12); }
+/* Leucht-Indikator: eine Pille, die per --i zum aktiven Tab federt; beim Wechsel kurz gestreckt (Klasse mj-go) */
+.mj-ind { position: absolute; z-index: -1; top: var(--pd); bottom: var(--pd); left: var(--pd); width: calc((100% - 2 * var(--pd)) / var(--n, 5)); transform: translateX(calc(var(--i) * 100%)); transition: transform 560ms var(--spring); pointer-events: none; }
+.mj-ind::before { content: ''; position: absolute; inset: 0; border-radius: var(--r-pill); background: linear-gradient(135deg, var(--cherry) 0%, var(--purple) 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 6px 18px -4px rgb(var(--glow-r) / var(--glow-o)), 0 0 22px rgb(var(--glow-v) / .5); }
+.mj-ind::after { content: ''; position: absolute; left: 18%; right: 18%; bottom: -10px; height: 16px; border-radius: 50%; background: rgb(var(--glow-r) / .7); filter: blur(10px); opacity: .85; animation: mjPulse var(--d-glow-pulse) ease-in-out infinite; }
+.mj-ind > i { position: absolute; inset: 0; overflow: hidden; border-radius: var(--r-pill); }
+.mj-ind > i::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, .45) 50%, transparent 70%); transform: translateX(-120%); animation: mjShine 3.6s var(--ease) 1s infinite; }
+.me-jump.mj-go .mj-ind::before { animation: mjSquash 560ms var(--ease); }
+@keyframes mjSquash { 0% { transform: scaleX(1); } 35% { transform: scaleX(1.28) scaleY(.86); } 70% { transform: scaleX(.96) scaleY(1.04); } 100% { transform: none; } }
+@keyframes mjShine { 0%, 55% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+@keyframes mjPulse { 0%, 100% { opacity: .55; transform: scaleX(.85); } 50% { opacity: 1; transform: scaleX(1.05); } }
+.me-jump button { position: relative; display: grid; place-items: center; min-width: 0; min-height: 52px; padding: 0 2px; border-radius: var(--r-pill); color: rgba(255, 248, 236, .62); -webkit-tap-highlight-color: transparent; transition: color var(--d-btn) var(--ease), transform var(--d-press) var(--ease); }
+.me-jump button > i { display: grid; place-items: center; width: 24px; height: 24px; transition: transform 460ms var(--spring), filter var(--d-btn) var(--ease); }
+.me-jump button > span { position: absolute; left: 0; right: 0; bottom: 6px; overflow: hidden; font-size: .66rem; font-weight: 800; line-height: 1; letter-spacing: .02em; text-align: center; white-space: nowrap; text-overflow: ellipsis; opacity: 0; transform: translateY(6px) scale(.8); transition: opacity var(--d-btn) var(--ease), transform 420ms var(--spring); }
+.me-jump button:hover { color: var(--cream); }
+.me-jump button:active { transform: scale(.9); }
+.me-jump button[aria-current] { color: var(--white); }
+.me-jump button[aria-current] > i { transform: translateY(-7px) scale(1.05); filter: drop-shadow(0 0 6px rgba(255, 255, 255, .55)); animation: mjPop 520ms var(--spring); }
+.me-jump button[aria-current] > span { opacity: 1; transform: none; transition-delay: 80ms; }
+/* Symbol */
+.me-jump button > i svg { width: 22px; height: 22px; }
+@keyframes mjPop { 0% { scale: .6; rotate: -12deg; } 60% { scale: 1.18; rotate: 6deg; } 100% { scale: 1; rotate: 0deg; } }
+.me-jump button:focus-visible { outline: 2px solid var(--yellow); outline-offset: -2px; }
+@media (hover: hover) { .me-jump button:hover > i, .me-jump button:focus-visible > i { transform: translateY(-7px); } .me-jump button:hover > span, .me-jump button:focus-visible > span { opacity: .85; transform: none; } }
+@media (max-width: 340px) { .me-jump button > span { font-size: .6rem; } .me-jump button > i svg { width: 20px; height: 20px; } }
+@media (prefers-reduced-motion: reduce) { .mj-ind, .me-jump button > i, .me-jump button > span { transition: none; } .mj-ind::after, .mj-ind > i::after, .me-jump.mj-go .mj-ind::before, .me-jump button[aria-current] > i { animation: none; } }
+html.rm .mj-ind, html.rm .me-jump button > i, html.rm .me-jump button > span { transition: none; }
+html.rm .mj-ind::after, html.rm .mj-ind > i::after, html.rm .me-jump.mj-go .mj-ind::before, html.rm .me-jump button[aria-current] > i { animation: none; }
+#meCardZ, #meWallet, #meProg, #meOrd, #meSup { scroll-margin-top: 80px; }
 /* Prämien-Kacheln: „noch X“ am Balken statt umbrechend im Knopf */
 .kk-rbw { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
 .kk-rbw small { font-size: .72rem; font-weight: 800; color: var(--muted); white-space: nowrap; }

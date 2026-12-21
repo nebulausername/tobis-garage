@@ -26,6 +26,7 @@ Alte Links `/DOM-DROPS-3` und `/DOM-DROPS-2` leiten auf `/` weiter.
 **Neu in v3.7 (Startseite):**
 - Profilbild oben rechts: antippen öffnet das Profil (bzw. die Anmeldung). Im Profil Foto hochladen (wird lokal auf 320 px zugeschnitten) oder Sticker wählen.
 - Kunden-Dashboard: Hero mit Stempel-Ring, Stufen (Starter → Stammgast → Legende), Schnellaktionen und **Smart-Picks**. Die Empfehlungen werden lokal aus Favoriten und Bestellungen berechnet, ohne Server und ohne KI-Dienst. Vapes bleiben aus den Empfehlungen heraus.
+- Kunden-Dashboard Tab-Leiste 2.0: dunkle Glas-Leiste oben mit 5 Tabs (Karte, Wallet, Erfolge, Einkäufe, Hilfe), nur Symbole; der Name steht nur am aktiven Tab. Eine leuchtende Pille (Kirschrot → Lila) federt zum aktiven Tab, streckt sich dabei kurz und hat einen Glanz-Schimmer. Weniger Text oben: Scan-Knopf ohne Untertitel, Karten-Hinweis „Tippen = dein Club-Code“. Bei „Weniger Bewegung“ ohne Animation.
 - Vapes sind im Shop wieder sichtbar (Kategorie „Vape 18+“ und „Alle“). Die Altersabfrage kommt beim Hinzufügen zur Tüte.
 - Händlerbereich: neue Benachrichtigungszentrale. Ungelesene sind markiert, „Alle gelesen“, ein Klick öffnet die Bestellung, Esc schließt. Dazu die Karte „Assistent“ mit Bestseller, Reichweite knapper Artikel, Stoßzeit und Umsatztrend. Alles wird lokal aus den Demodaten berechnet.
 - Header-Fix für schmale Displays (Logo nicht mehr gestaucht). Dazu ein Ripple-Effekt und Druck-Feedback auf Buttons.

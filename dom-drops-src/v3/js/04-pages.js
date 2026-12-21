@@ -637,7 +637,7 @@ function renderMe() {
 }
 
 
-/* §52: Schnellnavigation im Kunden-Dashboard – markiert beim Scrollen den Bereich, in dem man gerade ist */
+/* §52/§78: Tab-Leiste im Kunden-Dashboard – markiert beim Scrollen den Bereich, in dem man gerade ist; --i schiebt den Leucht-Indikator */
 function meJumpInit() {
   const pg = $('#pg-profil'), nav = $('#meJump'); if (!pg || !nav || nav.dataset.on) return; nav.dataset.on = '1';
   const bs = $$('[data-me-to]', nav); let rq = 0, curK = '', lockK = '', lockT = 0;
@@ -647,8 +647,10 @@ function meJumpInit() {
     if (pg.scrollTop + pg.clientHeight >= pg.scrollHeight - 4) k = bs[bs.length - 1].dataset.meTo;
     if (performance.now() < lockT) k = lockK;
     if (k === curK) return; curK = k;
-    bs.forEach((b) => { const on = b.dataset.meTo === k; b.toggleAttribute('aria-current', on); if (on && nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: b.offsetLeft - 12, behavior: RM() ? 'auto' : 'smooth' }); }); };
+    bs.forEach((b, i) => { const on = b.dataset.meTo === k; b.toggleAttribute('aria-current', on); if (on) nav.style.setProperty('--i', i); });
+    /* §78: Leucht-Indikator federt hin und streckt sich dabei kurz (Animation neu starten) */
+    if (!RM()) { nav.classList.remove('mj-go'); void nav.offsetWidth; nav.classList.add('mj-go'); } };
   /* nach einem Tipp bleibt der gewählte Bereich markiert, bis das sanfte Scrollen fertig ist */
-  nav.addEventListener('click', (e) => { const b = e.target.closest('[data-me-to]'); if (b) { lockK = b.dataset.meTo; lockT = performance.now() + 1200; spy(); } });
+  nav.addEventListener('click', (e) => { const b = e.target.closest('[data-me-to]'); if (b) { lockK = b.dataset.meTo; lockT = performance.now() + 1200; if (b.dataset.meTo !== curK) buzz(8); spy(); } });
   pg.addEventListener('scroll', () => { if (!rq) rq = requestAnimationFrame(spy); }, { passive: true });
 }
