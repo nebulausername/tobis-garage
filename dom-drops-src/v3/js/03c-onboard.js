@@ -128,7 +128,7 @@ const TOUR0 = [
   ['card', 'Deine Club-Karte', 'Zeig sie an der Theke – dann gibt’s Stempel und Punkte. Hinten ist dein Club-Code.', 'Tipp auf die Karte'],
   ['stamp', 'Stempel & Punkte', '1 Stempel pro Tag ab 10 € – 6 Stempel = Gratis-Snack. Jeder Einkauf bringt Punkte, die du gegen Rabatt tauschst.', 'Füll die Karte voll'],
   ['coin', 'Coins & Prämien', 'Jeder Einkauf bringt Coins. Tausch sie unter „Ich“ gegen Prämien.', 'Tipp auf die Dose'],
-  ['wall', 'Punkte-Shop', 'Jeder Einkauf bringt Punkte. Tausch sie gegen Rabatte, Gratis-Snacks und Drinks – und steig von Starter bis Legende auf.', 'Höhere Liga = mehr Rabatt'],
+  ['wall', 'Deine Vorteile', 'Jeder Einkauf bringt Punkte. Hol dir dafür Gratis-Snacks, Drinks und Rabatte – und steig von Starter bis Legende auf.', 'Höhere Liga = mehr Vorteile'],
   ['done', 'Du bist startklar!', 'Fragen oder ein Anliegen? Alles findest du jederzeit unter „Ich“ → Hilfe & Support.', '']
 ];
 /* §73 ohne Coins: Schritt 3 erklärt die Freitags-Challenges statt der Coin-Dose */

@@ -29,29 +29,42 @@ function ptsNext(bal = ptsBal()) {
   const k = PTS_TAUSCH.findIndex((t) => bal < t[0]);
   return k < 0 ? null : { k, need: PTS_TAUSCH[k][0] - bal, f: clamp(bal / PTS_TAUSCH[k][0], 0, 1) };
 }
-function ptsBoxHTML() {
+/* Liga-Vorteile: was jede Liga freischaltet (Rabatt-Bonus aus PTS_BONUS, Mystery-Tüte ab Boss) */
+const LIGA_VT = ['Rabatte zum Basis-Kurs', 'Jeder Rabatt +10 % mehr wert', 'Jeder Rabatt +20 % mehr wert', 'Jeder Rabatt +30 % mehr wert · Mystery-Tüte frei', 'Jeder Rabatt +50 % mehr wert · Mystery-Tüte · goldenes Wappen'];
+/* Alle Angebote (Rabatt-Stufen + Gratis-Sachen) für „Jetzt drin“ und das nächste Ziel */
+function ptsOffers(L = wkLiga()) {
+  const r = PTS_TAUSCH.map((t, k) => ({ p: t[0], n: eTag(ptsVal(k, L.i)) + ' Rabatt' }));
+  const f = (typeof PTS_FREE !== 'undefined' ? PTS_FREE : []).filter((x) => !x.lg || L.i >= x.lg).map((x) => ({ p: x.p, n: x.n }));
+  return r.concat(f).sort((a, b) => a.p - b.p);
+}
+/* Kopf: Stand, Liga, was gerade drin ist, nächstes Ziel */
+function ptsBoxHTML(chips = '') {
   if (!S.wk || !cust(S.me)) return '';
-  const bal = ptsBal(), L = wkLiga(), b = ptsBonus(L.i), nx = ptsNext(bal), col = L.l[3];
-  const tiles = PTS_TAUSCH.map((t, k) => {
+  const bal = ptsBal(), L = wkLiga(), b = ptsBonus(L.i), col = L.l[3], of = ptsOffers(L), can = of.filter((o) => bal >= o.p), nx = of.find((o) => bal < o.p);
+  return `<section class="pt-box" aria-labelledby="ptH" style="--lc:${col}">
+    <div class="pt-hd"><span class="pt-ic" aria-hidden="true">${IC_RUHM}</span><div class="pt-bt"><small id="ptH">Deine Punkte</small><b class="pt-bal" data-to="${bal}">${num(bal)}</b><span>${can.length ? `<b class="pt-can">${can.length} Vorteile</b> jetzt drin` : 'Sammel weiter – bald ist was drin'}</span></div>
+      <span class="pt-lg" style="--c:${col}">${wkEmblem(L.i, 'pt-lge')}<small>Liga</small><b>${esc(L.l[1])}</b><em>${b ? '+' + b + ' % Rabatt' : 'Basis-Kurs'}</em></span></div>
+    <p class="pt-nx">${nx ? `Nächstes Ziel: <b>${esc(nx.n)}</b> · noch <b>${num(nx.p - bal)} Punkte</b>` : `<b>Alles drin!</b> Hol dir, was du magst.`}<i style="--f:${(nx ? clamp(bal / nx.p, 0, 1) : 1).toFixed(3)}" aria-hidden="true"></i></p>
+    ${chips}
+  </section>`;
+}
+/* Rabatt-Stufen (mit Liga-Bonus) */
+function ptsRabattHTML() {
+  const bal = ptsBal(), L = wkLiga(), b = ptsBonus(L.i);
+  return PTS_TAUSCH.map((t, k) => {
     const ok = bal >= t[0], v = ptsVal(k, L.i);
     return `<button type="button" class="pt-t${ok ? ' ok' : ''}" data-pts-swap="${k}"${ok ? '' : ' aria-disabled="true"'} style="--k:${k}"><span class="pt-tp">${num(t[0])} P</span><b>−${eTag(v)}</b><small>${ok ? 'Jetzt tauschen' : 'noch ' + num(t[0] - bal)}</small>${b && v > t[1] ? `<i class="pt-tb">+${b} %</i>` : ''}</button>`;
   }).join('');
+}
+/* Liga-Leiter + was die aktuelle und die nächste Liga bringt */
+function ptsLigaHTML() {
+  const L = wkLiga();
   const perks = WK_LIGEN.map((l, i) => `<li class="${i === L.i ? 'on' : i < L.i ? 'done' : ''}" style="--c:${l[3]}"${i === L.i ? ' aria-current="step"' : ''}>${wkEmblem(i, 'pt-le')}<b>${esc(l[1])}</b><small>${i ? '+' + PTS_BONUS[i] + ' %' : 'Basis'}</small></li>`).join('');
   const lf = ((L.i + (L.nx ? L.f : 0)) / (WK_LIGEN.length - 1) * 100).toFixed(1);
-  const lnx = L.nx ? `Noch <b>${num(L.nx[2] - L.r)} Punkte</b> bis <b>${esc(L.nx[1])}</b> · dann +${PTS_BONUS[L.i + 1]} % auf jeden Tausch` : `<b>Legende!</b> Höchster Bonus: +${PTS_BONUS[L.i]} % auf jeden Tausch`;
-  return `<section class="pt-box" aria-labelledby="ptH" style="--lc:${col}">
-    <div class="pt-hd"><span class="pt-ic" aria-hidden="true">${IC_RUHM}</span><div class="pt-bt"><small id="ptH">Punkte-Konto</small><b class="pt-bal" data-to="${bal}">${num(bal)}</b><span>Punkte zum Eintauschen</span></div>
-      <span class="pt-lg" style="--c:${col}">${wkEmblem(L.i, 'pt-lge')}<small>Liga</small><b>${esc(L.l[1])}</b><em>${b ? '+' + b + ' % Rabatt' : 'Basis-Kurs'}</em></span></div>
-    <p class="pt-nx">${nx ? `Noch <b>${num(nx.need)} Punkte</b> bis <b>${eTag(ptsVal(nx.k, L.i))} Rabatt</b>` : `<b>Alle Stufen frei!</b> Tausch dir deinen Rabatt.`}<i style="--f:${(nx ? nx.f : 1).toFixed(3)}" aria-hidden="true"></i></p>
-    <div class="pt-ts">${tiles}</div>
-    <div class="pt-lad"><p class="pt-lad-h">${ICON.trophy}<span>Deine Liga-Leiter</span></p>
-      <div class="pt-lad-r"><i class="pt-lad-t" style="--lf:${lf}%" aria-hidden="true"></i><ol class="pt-lgs" aria-label="Liga-Leiter, deine Liga: ${esc(L.l[1])}">${perks}</ol></div>
-      <p class="pt-lad-nx">${lnx}</p></div>
-    <details class="pt-more"><summary>${ICON.help}<span>So funktioniert’s</span>${ICON.chevD}</summary>
-      <ul class="pt-how"><li>${ICON.store}<span><b>Sammeln:</b> ${wkBuyTxt()}${MKT() ? ' · Challenges · Crew' : ''}</span></li>
-        <li>${ICON.trophy}<span><b>Rang bleibt:</b> Liga und Wand zählen alle gesammelten Punkte – Tauschen senkt sie nie.</span></li>
-        <li>${ICON.gift}<span><b>Einlösen:</b> Rabatt-Code an der Theke zeigen · ab ${eur(PTS_MIN)} Einkauf · ${PTS_DAYS} Tage gültig. Nicht genutzt? Punkte kommen zurück.</span></li></ul></details>
-  </section>`;
+  const card = (i, now) => `<div class="pt-lv${now ? ' now' : ''}" style="--c:${WK_LIGEN[i][3]}">${wkEmblem(i, 'pt-lve')}<span><small>${now ? 'Deine Liga' : 'Nächste Liga · ab ' + num(WK_LIGEN[i][2]) + ' Punkten'}</small><b>${esc(WK_LIGEN[i][1])}</b><em>${esc(LIGA_VT[i])}</em></span></div>`;
+  return `<div class="pt-lad"><div class="pt-lad-r"><i class="pt-lad-t" style="--lf:${lf}%" aria-hidden="true"></i><ol class="pt-lgs" aria-label="Liga-Leiter, deine Liga: ${esc(L.l[1])}">${perks}</ol></div>
+    <div class="pt-lvs">${card(L.i, true)}${L.nx ? card(L.i + 1, false) : ''}</div>
+    <p class="pt-lad-nx">${L.nx ? `Noch <b>${num(L.nx[2] - L.r)} Punkte</b> bis <b>${esc(L.nx[1])}</b> – deine Liga sinkt nie, auch nicht beim Tauschen.` : `<b>Legende!</b> Höchste Liga, alle Vorteile frei.`}</p></div>`;
 }
 async function ptsAsk(k) {
   const t = PTS_TAUSCH[k]; if (!t) return;

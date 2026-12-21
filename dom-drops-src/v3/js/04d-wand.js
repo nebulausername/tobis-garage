@@ -303,7 +303,7 @@ function wkStepsHTML(open) {
     <div class="wk-how-b"><button type="button" class="btn btn-sm btn-k" data-howgo="wand">${ICON.help}Alles erklärt</button><button type="button" class="btn btn-sm btn-g" data-wkscene>${ICON.play}Saisonende ansehen (Demo)</button></div>
     <p class="kk-note">Vapes und Pfand zählen nie. Niemand muss etwas essen – Antreten zählt schon. Nur Spitznamen, Austreten jederzeit.</p></details>`;
 }
-/* Alte Wand-Seite (nicht mehr aufgerufen – Seite 2 ist jetzt der Punkte-Shop, siehe 04j-shop.js) */
+/* Alte Wand-Seite (nicht mehr aufgerufen – Seite 2 ist jetzt „Vorteile“, siehe 04j-shop.js) */
 function wkRenderBoard() {
   const B = $('#wandBody'); if (!B || !S.wk) return;
   const tab = S.wk.tab || 'saison', L = wkLiga(), sn = wkSeason(), end = wkSeasonEnd(sn), st = wkStats(), C = 2 * Math.PI * 52;

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   PUNKTE-SHOP · Seite 2 (ersetzt die Wand, Backup: dom-drops-src/backup/wand-2026-12-21)
+   VORTEILE · Seite 2 (ersetzt die Wand, Backup: dom-drops-src/backup/wand-2026-12-21)
    - Punkte sammeln wie bisher (Einkauf, Challenges, volle Stempelkarte, Freunde).
    - Tauschen gegen Rabatt-Codes (PTS_TAUSCH, mit Liga-Bonus) oder Gratis-Sachen.
    - Gratis-Sachen sind Gutscheine der Art „pts“ mit Wert = Höchstpreis und ohne
@@ -34,7 +34,7 @@ async function ptsFreeAsk(id) {
   if (a !== 'y') return;
   const v = ptsFreeSwap(id); if (!v) { toast('Tauschen gerade nicht möglich.', 'alert'); return; }
   buzz([10, 30, 14]); announce(f.n + ' geholt.');
-  toast(f.n + ' liegt in deiner Gutschein-Tasche', 'gift', null, { big: f.e, kick: 'Punkte-Shop', noInbox: true });
+  toast(f.n + ' liegt in deiner Gutschein-Tasche', 'gift', null, { big: f.e, kick: 'Neuer Vorteil', noInbox: true });
   setTimeout(() => zcCode(v.id), 260);
 }
 /* Verlauf: gesammelte und getauschte Punkte, neueste zuerst */
@@ -60,19 +60,27 @@ function renderWand() {
   const codes = mine.length ? `<section class="ps-sec"><div class="ps-h"><h3>${ICON.qr}Deine Codes</h3><small>Antippen und an der Theke zeigen</small></div><div class="ps-codes">${mine.map((v) => { const f = v.gift && psFree(v.gift), d = vDaysLeft(v); return `<button type="button" class="ps-c" data-zc-code="${esc(v.id)}"><span aria-hidden="true">${f ? f.e : '🏷️'}</span><span><b>${esc(vName(v))}</b><small>${v.min ? 'ab ' + eur(v.min) + ' · ' : ''}${d != null ? (d <= 1 ? 'läuft morgen ab' : 'noch ' + d + ' Tage') : ''}</small></span>${ICON.chevR}</button>`; }).join('')}</div></section>` : '';
   const ways = [[ICON.store, 'Einkaufen', wkBuyTxt()], [ICON.star, 'Stempelkarte voll', '+' + WK_RUHM.card + ' Punkte extra']];
   if (MKT()) ways.push([ICON.flame, 'Challenges', 'Antreten und gewinnen bringt Punkte']);
-  const log = psLog();
-  B.innerHTML = `<div class="ps">${ptsBoxHTML()}
-    <section class="ps-sec"><div class="ps-h"><h3>${ICON.gift}Gratis-Sachen</h3><small>Kein Mindesteinkauf · ${PTS_DAYS} Tage gültig</small></div><div class="ps-free">${free}</div></section>
-    ${codes}
-    <section class="ps-sec"><div class="ps-h"><h3>${ICON.sparkle}So sammelst du Punkte</h3></div><ul class="ps-ways">${ways.map((w) => `<li>${w[0]}<span><b>${w[1]}</b><small>${w[2]}</small></span></li>`).join('')}</ul></section>
-    ${log.length ? `<section class="ps-sec"><div class="ps-h"><h3>${ICON.clock}Verlauf</h3></div><ol class="ps-log">${log.map((x) => `<li class="${x.p > 0 ? 'in' : x.back ? 'back' : 'out'}"><span>${esc(x.w)}<small>${new Date(x.t).toLocaleDateString('de-DE', { day: 'numeric', month: 'numeric' })}</small></span><b>${x.p > 0 ? '+' : '−'}${num(Math.abs(x.p))}</b></li>`).join('')}</ol></section>` : ''}
-    <p class="kk-note">Vapes und Pfand bringen keine Punkte. Tauschen senkt nie deine Liga.</p></div>`;
+  const log = psLog(), b = ptsBonus(L.i);
+  const chips = `<nav class="ps-jump" aria-label="Springe zu">${[['vtGratis', ICON.gift, 'Gratis'], ['vtRabatt', ICON.tag || ICON.star, 'Rabatte'], ['vtLiga', ICON.trophy, 'Liga']].concat(mine.length ? [['vtCodes', ICON.qr, 'Codes · ' + mine.length]] : []).map((c) => `<button type="button" data-ps-jump="${c[0]}">${c[1]}${c[2]}</button>`).join('')}</nav>`;
+  const sec = (id, ic, h, sub, body) => `<section class="ps-sec" id="${id}"><div class="ps-h"><h3>${ic}${h}</h3>${sub ? `<small>${sub}</small>` : ''}</div>${body}</section>`;
+  B.innerHTML = `<div class="ps">${ptsBoxHTML(chips)}
+    ${codes ? codes.replace('<section class="ps-sec">', '<section class="ps-sec" id="vtCodes">') : ''}
+    ${sec('vtGratis', ICON.gift, 'Gratis-Sachen', 'Kein Mindesteinkauf · ' + PTS_DAYS + ' Tage gültig', `<div class="ps-free">${free}</div>`)}
+    ${sec('vtRabatt', ICON.tag || ICON.star, 'Rabatte', 'Ab ' + eur(PTS_MIN) + ' Einkauf' + (b ? ' · Liga-Bonus +' + b + ' % drin' : ''), `<div class="pt-ts">${ptsRabattHTML()}</div>`)}
+    ${sec('vtLiga', ICON.trophy, 'Liga-Vorteile', 'Starter bis Legende', ptsLigaHTML())}
+    ${sec('vtSammeln', ICON.sparkle, 'So sammelst du Punkte', '', `<ul class="ps-ways">${ways.map((w) => `<li>${w[0]}<span><b>${w[1]}</b><small>${w[2]}</small></span></li>`).join('')}</ul>`)}
+    ${log.length ? sec('vtLog', ICON.clock, 'Verlauf', '', `<ol class="ps-log">${log.map((x) => `<li class="${x.p > 0 ? 'in' : x.back ? 'back' : 'out'}"><span>${esc(x.w)}<small>${new Date(x.t).toLocaleDateString('de-DE', { day: 'numeric', month: 'numeric' })}</small></span><b>${x.p > 0 ? '+' : '−'}${num(Math.abs(x.p))}</b></li>`).join('')}</ol>`) : ''}
+    <details class="ps-faq"><summary>${ICON.help}<span>Fragen zu Vorteilen</span>${ICON.chevD}</summary><ul class="pt-how">
+      <li>${ICON.gift}<span><b>Einlösen:</b> Code an der Theke zeigen, 1 Code pro Einkauf, ${PTS_DAYS} Tage gültig.</span></li>
+      <li>${ICON.repeat || ICON.clock}<span><b>Nicht genutzt?</b> Läuft ein Code ungenutzt ab, bekommst du die Punkte zurück.</span></li>
+      <li>${ICON.trophy}<span><b>Liga bleibt:</b> Die Liga zählt alle jemals gesammelten Punkte – Tauschen senkt sie nie.</span></li>
+      <li>${ICON.alert || ICON.help}<span><b>Ausgenommen:</b> Vapes, Alkohol, Energy und Pfand – dafür gibt’s auch keine Punkte.</span></li></ul></details></div>`;
   const bx = $('.pt-bal', B); if (bx && bx.dataset.to && typeof countUp === 'function') { bx.dataset.v = B._ptsLast != null ? B._ptsLast : bx.dataset.to; countUp(bx, +bx.dataset.to); B._ptsLast = +bx.dataset.to; }
 }
 /* Ich-Seite: kompakte Karte statt des ganzen Punkte-Kontos */
 function ptsMiniHTML() {
   if (!S.wk || !cust(S.me)) return '';
   const b = ptsBal(), L = wkLiga(), nx = ptsNext(b);
-  return `<button type="button" class="ps-mini" data-go="punkte" style="--c:${L.l[3]}">${wkEmblem(L.i, 'ps-me')}<span><small>Punkte-Shop · Liga ${esc(L.l[1])}</small><b>${num(b)} Punkte</b><em>${nx ? 'noch ' + num(nx.need) + ' bis ' + eTag(ptsVal(nx.k)) + ' Rabatt' : 'Jetzt Rabatt oder Gratis-Sachen holen'}</em></span>${ICON.chevR}</button>`;
+  return `<button type="button" class="ps-mini" data-go="vorteile" style="--c:${L.l[3]}">${wkEmblem(L.i, 'ps-me')}<span><small>Deine Vorteile · Liga ${esc(L.l[1])}</small><b>${num(b)} Punkte</b><em>${nx ? 'noch ' + num(nx.need) + ' bis ' + eTag(ptsVal(nx.k)) + ' Rabatt' : 'Jetzt Gratis-Sachen oder Rabatt holen'}</em></span>${ICON.chevR}</button>`;
 }
-document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-ps-free]'); if (!b) return; e.preventDefault(); ptsFreeAsk(b.dataset.psFree); });
+document.addEventListener('click', (e) => { const j = e.target.closest && e.target.closest('[data-ps-jump]'); if (j) { const t = document.getElementById(j.dataset.psJump); if (t) t.scrollIntoView({ block: 'start', behavior: RM() ? 'auto' : 'smooth' }); return; } const b = e.target.closest && e.target.closest('[data-ps-free]'); if (!b) return; e.preventDefault(); ptsFreeAsk(b.dataset.psFree); });

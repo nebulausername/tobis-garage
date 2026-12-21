@@ -37,9 +37,9 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const int = (v, d = 0) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? n : d; };
 const MAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const CATL = { candy: 'Candy', drinks: 'Drinks', snacks: 'Snacks', vape: 'Vape · 18+' };
-const PAGES = ['entdecken', 'sortiment', 'punkte', 'challenges', 'ich'];
+const PAGES = ['entdecken', 'sortiment', 'vorteile', 'challenges', 'ich'];
 /* Alte Adressen bleiben gültig: #shop → Sortiment, #punkte → Wand, #club/#profil → Ich (dort liegt jetzt die Club-Karte) */
-const PAGE_ALIAS = { shop: 'sortiment', wand: 'punkte', kronkorken: 'punkte', shop2: 'punkte', club: 'ich', profil: 'ich', karte: 'ich' };
+const PAGE_ALIAS = { shop: 'sortiment', wand: 'vorteile', punkte: 'vorteile', kronkorken: 'vorteile', shop2: 'vorteile', club: 'ich', profil: 'ich', karte: 'ich' };
 /* Späte Styles (build.mjs: <style id="cssLate" media="not all">) einschalten – idempotent, vor dem ersten Zeichnen von Wand, Challenges, Ich und jedem Dialog */
 let lateP = 0, lateBad = false;
 function lateLoad() {
