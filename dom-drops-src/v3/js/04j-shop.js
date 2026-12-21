@@ -75,6 +75,13 @@ function renderWand() {
     ${log.length ? fold(ICON.clock, 'Verlauf', `<ol class="ps-log">${log.map((x) => `<li class="${x.p > 0 ? 'in' : x.back ? 'back' : 'out'}"><span>${esc(x.w)}<small>${new Date(x.t).toLocaleDateString('de-DE', { day: 'numeric', month: 'numeric' })}</small></span><b>${x.p > 0 ? '+' : '−'}${num(Math.abs(x.p))}</b></li>`).join('')}</ol>`, log.length) : ''}</div></div>`;
   const bx = $('.pt-bal', B); if (bx && bx.dataset.to && typeof countUp === 'function') { bx.dataset.v = B._ptsLast != null ? B._ptsLast : bx.dataset.to; countUp(bx, +bx.dataset.to); B._ptsLast = +bx.dataset.to; }
 }
+/* Startseite: Vorteile-Karte – 4 Gratis-Sachen mit Fortschritt, ein Tipp führt zu „Vorteile“ */
+function ptsHomeHTML() {
+  if (!S.wk || !cust(S.me)) return '';
+  const b = ptsBal(), can = PTS_FREE.filter((f) => b >= f.p).length, nx = PTS_FREE.find((f) => b < f.p);
+  const tiles = PTS_FREE.map((f, k) => { const ok = b >= f.p, fr = clamp(b / f.p, 0, 1); return `<span class="hv-t${ok ? ' ok' : ''}" style="--f:${fr.toFixed(3)};--k:${k}"><i aria-hidden="true">${f.e}</i><b>${esc(f.n)}</b><small>${ok ? 'Holbar' : num(f.p) + ' P'}</small><u aria-hidden="true"></u></span>`; }).join('');
+  return `<button type="button" class="hm-card hm-vt" data-go="vorteile" aria-label="Deine Vorteile: ${num(b)} Punkte${can ? ', ' + can + ' Gratis-Sachen holbar' : ''}"><span class="hv-hd"><span class="eb">${IC_RUHM}Deine Vorteile</span><em>${num(b)} P</em></span><b class="hv-h">Punkte rein, <span>Gratis raus.</span></b><span class="hv-ts">${tiles}</span><span class="hv-ft"><small>${can ? can + ' Gratis-Sache' + (can > 1 ? 'n' : '') + ' holbar' : nx ? 'Noch ' + num(nx.p - b) + ' Punkte bis ' + esc(nx.n) : ''}</small><span class="hm-go">Ansehen ${ICON.arrow}</span></span></button>`;
+}
 /* Ich-Seite: kompakte Karte statt des ganzen Punkte-Kontos */
 function ptsMiniHTML() {
   if (!S.wk || !cust(S.me)) return '';

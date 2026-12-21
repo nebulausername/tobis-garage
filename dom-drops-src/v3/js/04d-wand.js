@@ -292,7 +292,7 @@ function wkPlayHTML(home) {
     <div class="wk-plh"><span><small>${ICON.cal}Jeden Freitag · 17–19 Uhr im Laden</small><${H} id="${hid}">${home ? 'Spiel um bis zu ' + mx / 100 + '\u00a0€' : '4 Challenges. Dein Gutschein.'}</${H}></span><span class="wk-plv" aria-hidden="true"><small>bis</small><b>${mx / 100}</b><i>€</i></span></div>
     <ul class="wk-plc" aria-label="Die 4 Challenges und ihr höchster Gewinn">${L.map((F, i) => `<li style="--c:${F.c};--i:${i}"><span class="wk-ple" aria-hidden="true">${F.e}</span><b>${esc(F.n)}</b><em>bis ${dtE(F.wv[2])}</em></li>`).join('')}</ul>
     <p class="wk-pls">${st}</p>
-    <div class="wk-plb"><button type="button" class="btn btn-y wk-plgo" data-wkplay>${lock || blk ? ICON.info + 'So kommst du rein' : ICON.flame + (up.length ? 'Meine Anmeldung' : 'Jetzt mitspielen')}</button>${home ? `<button type="button" class="btn btn-k wk-plw" data-go="wand">${ICON.sword}Zur Wand</button>` : ''}<span>Mitmachen gratis · +${WK_RUHM.try} Punkte, egal wie’s ausgeht</span></div>
+    <div class="wk-plb"><button type="button" class="btn btn-y wk-plgo" data-wkplay>${lock || blk ? ICON.info + 'So kommst du rein' : ICON.flame + (up.length ? 'Meine Anmeldung' : 'Jetzt mitspielen')}</button>${home ? `<button type="button" class="btn btn-k wk-plw" data-go="vorteile">${ICON.gift}Punkte einlösen</button>` : ''}<span>Mitmachen gratis · +${WK_RUHM.try} Punkte, egal wie’s ausgeht</span></div>
     <p class="wk-plf">Gutschein bis ${dtE(mx)} mit Video, ohne Video bis ${dtE(DT_WO[2])}. Nicht für Vapes, Alkohol oder Energy-Drinks. Demo-Werte · der Laden legt sie fest.</p></section>`;
 }
 function wkStepsHTML(open) {

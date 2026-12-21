@@ -59,7 +59,6 @@ function zcHomeHTML() {
   const v = openVoucher(), L = validVs(S.me).length, w = zcWelcome();
   return `<section class="hm-card zc-hc${v ? ' has' : ''}" aria-label="Deine Stempelkarte">${zcHTML({ home: true })}
     ${v ? `<div class="zc-hv">${zcTicket(v)}${L > 1 ? `<button type="button" class="link zc-more" data-go="ich">+${L - 1} weitere</button>` : ''}</div>` : w ? `<p class="zc-hw">🎟 <b>Willkommen ${w.n + 1}/${w.of}:</b> Einkaufen, Karte zeigen – ${eTag(PROMO_VAL)} fürs nächste Mal.</p>` : ''}
-    ${S.wk && cust(S.me) ? (() => { const b = ptsBal(), nx = ptsNext(b); return `<button type="button" class="zc-pt" data-go="vorteile"><span aria-hidden="true">${IC_RUHM}</span><span><b>${num(b)} Punkte</b><small>${nx ? 'noch ' + num(nx.need) + ' bis ' + eTag(ptsVal(nx.k)) + ' Rabatt' : 'Rabatt jetzt tauschen'}</small></span><i style="--f:${(nx ? nx.f : 1).toFixed(3)}" aria-hidden="true"></i></button>`; })() : ''}
     <button type="button" class="btn btn-sm btn-k zc-go" data-go="ich">Zur Karte ${ICON.arrow}</button></section>`;
 }
 /* „Schon gesehen“-Stand für die Stempel-Animation (pro Gerät) */

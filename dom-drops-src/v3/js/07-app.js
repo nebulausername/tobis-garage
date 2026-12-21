@@ -771,12 +771,13 @@ function selfTest() {
     { const m0 = S.settings.mkt; S.settings.mkt = true; const a = storyChapters(); S.settings.mkt = false; const b = storyChapters(); S.settings.mkt = m0;
       ok('Story „So läuft’s“: Freunde werben statt Challenges, Vorteile statt Wand, nie Vapes', !a.concat(b).some((x) => x.k === 'ch' || x.k === 'wand') && a.some((x) => x.k === 'vt') && b.some((x) => x.k === 'vt') && !/Wand|Liga|Gutschein, einlösbar/.test(JSON.stringify(a.concat(b))) && (S.settings.ref === false || a.some((x) => x.k === 'ref')) && !/vape|e-zig/i.test(JSON.stringify(a.concat(b))));
       ok('Story: Club-Kapitel nennt die eingestellten Werte', new RegExp(S.settings.stampsReq + ' Stempel').test(a[2].p) && a[2].h.includes(eNum(S.settings.stampMin))); }
-    { const R = (x) => homeOrder(x).join(' '), T = ' mix ref kk how loc';
-      ok('Karten: 2-€-Karte immer oben, dann Spiel um 25 €', R({ rw: 'prog' }) === 'rw play cats rail wk' + T && R({ rw: 'ready' }) === 'rw play cats rail wk' + T);
-      ok('Karten: Aktionen und Saison vor Kategorien', R({ rw: 'prog', promo: true, xmas: true }) === 'rw play promo xmas cats rail wk' + T);
-      ok('Karten: alles aktiv → volle Reihenfolge', R({ rw: 'near', promo: true, xmas: true, pwa: true }) === 'rw play promo xmas cats rail wk pwa' + T);
+    { const R = (x) => homeOrder(x).join(' '), T = ' mix ref how';
+      ok('Karten: 2-€-Karte immer oben, dann Spiel um 25 €', R({ rw: 'prog' }) === 'rw vt play cats rail wk' + T + ' loc' && R({ rw: 'ready' }) === 'rw vt play cats rail wk' + T + ' loc');
+      ok('Startseite: Vorteile-Karte mit 4 Gratis-Sachen, ohne Wand', (() => { const h = ptsHomeHTML(); if (!S.wk || !cust(S.me)) return h === ''; return /hm-vt/.test(h) && (h.match(/class="hv-t[ "]/g) || []).length === 4 && /data-go="vorteile"/.test(h) && !/Wand|Liga/.test(h); })());
+      ok('Karten: Aktionen und Saison vor Kategorien', R({ rw: 'prog', promo: true, xmas: true }) === 'rw vt play promo xmas cats rail wk' + T + ' loc');
+      ok('Karten: alles aktiv → volle Reihenfolge', R({ rw: 'near', promo: true, xmas: true, pwa: true }) === 'rw vt play promo xmas cats rail wk' + T + ' pwa loc');
       { const m0 = S.settings.mkt, c0 = S.settings.coins; S.settings.mkt = false; S.settings.coins = false;
-        ok('Marketing-Paket aus: keine Challenge-/Wand-Karten auf der Startseite', R({ rw: 'prog', promo: true }) === 'rw promo cats rail mix ref how loc');
+        ok('Marketing-Paket aus: keine Challenge-Karten, Vorteile bleiben auf der Startseite', R({ rw: 'prog', promo: true }) === 'rw vt promo cats rail mix ref how loc');
         ok('Marketing-Paket aus: Jetzt-Karte ohne Challenges', !/Challenge|Wand/.test(JSON.stringify(meNow())), meNow().t);
         S.settings.mkt = m0; S.settings.coins = c0; }
       { const h = zcHTML(), hh = zcHomeHTML(); if ($('#homeMore') && !$('#homeMore [data-open]')) { try { dirty(); renderHomeMore(); } catch (e) { /* Startseite noch nicht bereit */ } }
