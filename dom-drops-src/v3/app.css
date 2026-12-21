@@ -2654,6 +2654,39 @@ html.gated #app { content-visibility: hidden; }
 html.rm .mj-ind, html.rm .me-jump button > i, html.rm .me-jump button > span { transition: none; }
 html.rm .mj-ind::after, html.rm .mj-ind > i::after, html.rm .me-jump.mj-go .mj-ind::before, html.rm .me-jump button[aria-current] > i { animation: none; }
 #meCardZ, #meWallet, #meProg, #meOrd, #meSup { scroll-margin-top: 80px; }
+/* §79: schlanke Leiste beim Scrollen (nur Symbole, 44 px) – Pille, Glühen und Feder bleiben */
+.me-jump button { transition: color var(--d-btn) var(--ease), transform var(--d-press) var(--ease), min-height 320ms var(--ease); }
+.me-jump.mj-mini { --pd: 4px; }
+.me-jump.mj-mini button { min-height: 40px; }
+.me-jump.mj-mini button[aria-current] > i { transform: scale(1.08); }
+.me-jump.mj-mini button > span { opacity: 0; transform: translateY(6px) scale(.8); }
+@media (hover: hover) { .me-jump.mj-mini button:hover > i { transform: none; } .me-jump.mj-mini button:hover > span { opacity: 0; } }
+/* §79: Zahl am Symbol, wenn dort etwas wartet – gelb leuchtend, pulsiert sanft */
+.mj-dot { position: absolute; top: 5px; left: calc(50% + 6px); min-width: 17px; height: 17px; padding: 0 4px; border-radius: var(--r-pill); display: grid; place-items: center; font-style: normal; font-size: .62rem; font-weight: 850; line-height: 1; color: var(--ink); background: var(--yellow); box-shadow: 0 0 0 2px var(--nav-bg), 0 0 12px rgb(var(--glow-y) / .8); animation: mjDot var(--d-glow-pulse) ease-in-out infinite; transition: top 320ms var(--ease); }
+.me-jump.mj-mini .mj-dot { top: 2px; }
+.me-jump button[aria-current] .mj-dot { box-shadow: 0 0 0 2px var(--purple), 0 0 12px rgb(var(--glow-y) / .8); }
+@keyframes mjDot { 0%, 100% { scale: 1; } 50% { scale: 1.14; } }
+@media (prefers-reduced-motion: reduce) { .mj-dot { animation: none; } }
+html.rm .mj-dot { animation: none; }
+/* §79: Bereiche im Dashboard gleiten beim Scrollen herein (nur opacity/translate, Scroll-Timeline ohne JS) */
+@supports (animation-timeline: view()) {
+  .me-grid > div > :is(section, details) { animation: hmRv linear both; animation-timeline: view(); animation-range: entry 0% entry 40%; }
+}
+.me-grid > div > :is(:focus-visible, :has(:focus-visible)) { animation: none; }
+html.rm .me-grid > div > *, html.q-rm .me-grid > div > * { animation: none; }
+@media (prefers-reduced-motion: reduce) { .me-grid > div > * { animation: none; } }
+/* §79: Wallet – Fortschrittsring als echter Kreis, Regeln zum Aufklappen */
+.kks-ring::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, var(--cherry), var(--purple) calc(var(--p, 0) * 1turn), rgba(34, 14, 24, .1) 0); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px)); mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px)); filter: drop-shadow(0 0 4px rgb(var(--glow-r) / .5)); }
+.kks-row b { font-size: 1.05rem; }
+.kks-how { border-radius: 16px; background: rgba(34, 14, 24, .04); }
+.kks-how > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; padding: 0 14px; font-size: .88rem; font-weight: 800; cursor: pointer; list-style: none; }
+.kks-how > summary::-webkit-details-marker { display: none; }
+.kks-how > summary svg { width: 18px; height: 18px; transition: transform var(--d-btn) var(--ease); }
+.kks-how[open] > summary svg { transform: rotate(180deg); }
+.kks-how > summary:focus-visible { outline: 2px solid var(--cherry); outline-offset: 2px; border-radius: 16px; }
+.kks-how .kks-steps { padding: 0 14px 6px; }
+.kks-no { margin: 0; padding: 4px 14px 14px; font-size: .74rem; color: var(--muted); }
+
 /* Prämien-Kacheln: „noch X“ am Balken statt umbrechend im Knopf */
 .kk-rbw { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
 .kk-rbw small { font-size: .72rem; font-weight: 800; color: var(--muted); white-space: nowrap; }

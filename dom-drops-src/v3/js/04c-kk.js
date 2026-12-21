@@ -199,8 +199,10 @@ function kkAvHTML(r) {
 function kkSimpleHTML() {
   const st = S.settings, m = me(), req = st.stampsReq, n = clamp(m ? m.stamps : 0, 0, req - 1);
   const steps = [['Karte zeigen', 'bei jedem Einkauf an der Theke'], ['1 Stempel pro ' + eur(st.stampMin), 'höchstens ' + req + ' pro Einkauf · ' + eur(st.stampMin * req) + ' = Karte voll'], [req + ' Stempel = ' + eTag(st.rewardMax), 'ab ' + eur(st.vMin) + ' einlösbar, ' + st.vDays + ' Tage gültig'], ['Extra-2-€', 'Willkommen, Comeback nach ' + st.cbDays + ' Tagen, Geburtstag' + (st.ref ? ', Freunde werben' : '')]];
-  return `<div class="kk-simple"><div class="kks-row"><span class="kks-ring" role="img" aria-label="${n} von ${req} Stempeln"><b>${n}<small>/${req}</small></b></span><span><b>So läuft der 2‑€‑Club</b><small>„Bei uns gibt’s immer 2 €.“ Vapes, Alkohol, Energy-Drinks und Pfand zählen nicht.</small></span></div>
-      <ol class="kks-steps">${steps.map(([a, b], i) => `<li><i>${i + 1}</i><span><b>${a}</b><small>${b}</small></span></li>`).join('')}</ol>
+  const left = req - n;
+  /* §79: oben nur der Fortschritt (Ring + eine Zeile); die Regeln klappen auf Wunsch auf */
+  return `<div class="kk-simple"><div class="kks-row"><span class="kks-ring" style="--p:${(n / req).toFixed(3)}" role="img" aria-label="${n} von ${req} Stempeln"><b>${n}<small>/${req}</small></b></span><span><b>Noch ${left} Stempel bis ${eTag(st.rewardMax)}</b><small>1 Stempel pro ${eur(st.stampMin)} Einkauf</small></span></div>
+      <details class="kks-how"><summary>So läuft der 2‑€‑Club${ICON.chevD}</summary><ol class="kks-steps">${steps.map(([a, b], i) => `<li><i>${i + 1}</i><span><b>${a}</b><small>${b}</small></span></li>`).join('')}</ol><p class="kks-no">„Bei uns gibt’s immer 2 €.“ Vapes, Alkohol, Energy-Drinks und Pfand zählen nicht.</p></details>
       ${MKT() ? `<button type="button" class="kks-fri" data-wkplay><span aria-hidden="true">🎯</span><span><b>Freitags: Spiel um bis zu ${Math.max(...WK_DT.map((F) => F.wv[2])) / 100}&nbsp;€</b><small>Challenge im Laden · Mitmachen gratis</small></span>${ICON.chevR}</button>` : ''}</div>`;
 }
 function renderKK() {

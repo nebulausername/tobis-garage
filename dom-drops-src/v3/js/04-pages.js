@@ -562,7 +562,7 @@ function meToday() {
   return `<div class="me-today" role="group" aria-label="Heute auf einen Blick">`
     + `<button type="button" class="mt-t${sk ? ' on' : ''}" data-me-to="hCard"><i aria-hidden="true">${ICON.flame}</i><b>${sk ? sk + (sk === 1 ? ' Woche' : ' Wochen') : 'Serie'}</b><small>${sk ? 'in Folge' : 'Diese Woche starten'}</small></button>`
     + (COINS() ? `<button type="button" class="mt-t" data-me-to="meWallet"><i aria-hidden="true">${ICON.gift}</i><b>${tg ? 'noch ' + (tg.p - bal) : 'Alles frei'}</b><small>${tg ? (tg === g ? 'Ziel: ' : '') + esc(tg.t) : 'Prämien einlösbar'}</small><span class="mt-bar" aria-hidden="true"><i style="width:${pc}%"></i></span></button>`
-      : (() => { const rq = S.settings.stampsReq, have = Math.min(rq, me().stamps), sl = rq - have; return `<button type="button" class="mt-t" data-me-to="meWallet"><i aria-hidden="true">${ICON.gift}</i><b>${sl ? 'noch ' + sl + ' Stempel' : 'Gutschein da'}</b><small>bis ${eTag(S.settings.rewardMax)}</small><span class="mt-bar" aria-hidden="true"><i style="width:${Math.round(have / rq * 100)}%"></i></span></button>`; })())
+      : (() => { const rq = S.settings.stampsReq, have = Math.min(rq, me().stamps), sl = rq - have; return `<button type="button" class="mt-t" data-me-to="meWallet"><i aria-hidden="true">${ICON.gift}</i><b>${sl ? 'noch ' + sl : 'Gutschein da'}</b><small>${sl ? 'Stempel → ' + eTag(S.settings.rewardMax) : 'in deiner Wallet'}</small><span class="mt-bar" aria-hidden="true"><i style="width:${Math.round(have / rq * 100)}%"></i></span></button>`; })())
     + (dn ? `<button type="button" class="mt-t on" data-go="challenges"><i aria-hidden="true">${ICON.cal}</i><b>Fr ${dtDay(dn.b.d)}</b><small>${dn.b.fa ? dn.F.e + ' ' + esc(dn.F.n) : dn.b.p.map((f) => dtF(f).e).join('')} · ${dn.b.st === 'zugesagt' ? 'zugesagt' : dn.b.st === 'neu_waehlen' ? 'neu wählen' : 'angefragt'}</small></button></div>`
       : MKT() ? `<button type="button" class="mt-t" data-wkplay><i aria-hidden="true">${ICON.cal}</i><b>bis ${Math.max(...WK_DT.map((F) => F.wv[2])) / 100} €</b><small>Freitag 17–19</small></button></div>`
       : (() => { const n = validVs().length; return `<button type="button" class="mt-t${n ? ' on' : ''}" data-me-to="meWallet"><i aria-hidden="true">${ICON.gift}</i><b>${n ? n + (n === 1 ? ' Gutschein' : ' Gutscheine') : 'Gutscheine'}</b><small>${n ? 'in deiner Tasche' : 'noch keiner offen'}</small></button></div>`; })());
@@ -602,11 +602,11 @@ function renderMe() {
         <section class="card me-ord" id="meOrd" aria-labelledby="hOrd"><h2 id="hOrd">${ICON.receipt}Deine Einkäufe <span>${mine.length}</span></h2>${mine.length ? `<ol class="me-tl">${mine.slice(0, 3).map(ord).join('')}</ol>${mine.length > 3 ? `<details class="me-more"><summary>Ältere Einkäufe (${Math.min(mine.length, 12) - 3})${ICON.chevD}</summary><ol class="me-tl">${mine.slice(3, 12).map(ord).join('')}</ol></details>` : ''}` : '<div class="emp">Noch keine Einkäufe. Zeig deine Club-Karte beim nächsten Einkauf an der Theke.</div>'}</section>
         <section class="card me-ib" aria-labelledby="hIb"><div class="me-ibh"><h2 id="hIb">Benachrichtigungen</h2><button type="button" class="me-iball" data-ib-open>Alle ansehen</button></div><div id="meIb"></div></section>
         <section class="card me-sup" id="meSup" aria-labelledby="hSup"><div class="me-supg" aria-hidden="true"></div>
-          <span class="me-supk">Hilfe &amp; Support</span><h2 id="hSup">Fragen? Wir helfen dir.</h2>
-          <p>Die meisten Antworten findest du sofort in der FAQ. Klappt etwas nicht, kontaktier uns – per E-Mail oder direkt an der Theke.</p>
+          <span class="me-supk">Hilfe &amp; Support</span><h2 id="hSup">Fragen?</h2>
+          <p>Antwort in Sekunden – oder schreib uns.</p>
           <div class="me-supq">${[['stempel', 'Wie bekomme ich Stempel?'], ['gutschein', 'Wo ist mein Gutschein?'], ['fair', 'Was kostet eine Challenge?']].map(([k, t]) => `<button type="button" class="me-supc" data-faq="${k}">${t}</button>`).join('')}</div>
           <div class="me-supa"><button type="button" class="btn btn-y" data-faq="">${ICON.help}FAQ öffnen</button><button type="button" class="btn btn-k" data-contact>${ICON.mail}Uns kontaktieren</button></div>
-          <small class="me-supm">${esc(set.supportMail)}${/\.example$/.test(set.supportMail) ? ' · Demo-Adresse, der Laden trägt die echte in den Einstellungen ein' : ''}</small></section>
+          <small class="me-supm">${esc(set.supportMail)}${/\.example$/.test(set.supportMail) ? ' · Demo-Adresse' : ''}</small></section>
         <section class="card" aria-labelledby="hBen"><h2 id="hBen">Mehr</h2>
           <div class="mlist">
           <button class="mrow2" type="button" data-av-edit><i>${ICON.camera}</i><span><b>Krieger-Avatar</b><small>Motiv, Rahmen – oder Foto</small></span>${ICON.chevR}</button>
@@ -633,7 +633,16 @@ function renderMe() {
       </div>
     </div>
     <p class="demo-tag me-foot">${ICON.info}${REAL ? 'Konto und Club-Nummer: echt, auf dem Server (EU) · ' + CLUB_GETS() + ': in dieser Version auf diesem Gerät' : 'Demo · auf diesem Gerät · keine echte Anmeldung, kein Server'}</p>`;
-  renderMeTop(); renderKK(); renderMeInbox();
+  renderMeTop(); renderKK(); renderMeInbox(); meJumpBadges();
+}
+/* §79: Tab-Leiste zeigt, wo etwas wartet – Wallet: offene Gutscheine, Erfolge: bereite Challenges (leuchtende Zahl am Symbol) */
+function meJumpBadges() {
+  const nav = $('#meJump'); if (!nav) return; const st = MKT() ? wkStats() : null;
+  const n = { meWallet: validVs().length, meProg: st ? WK_CH.filter((c) => { const x = wkState(c, st); return x === 'frei' || x === 'lost'; }).length : 0 };
+  $$('[data-me-to]', nav).forEach((b) => { const k = n[b.dataset.meTo] || 0; let d = $('.mj-dot', b);
+    if (!k) { if (d) d.remove(); b.removeAttribute('aria-description'); return; }
+    if (!d) { d = document.createElement('em'); d.className = 'mj-dot'; d.setAttribute('aria-hidden', 'true'); b.append(d); }
+    d.textContent = k > 9 ? '9+' : k; b.setAttribute('aria-description', k + (b.dataset.meTo === 'meWallet' ? (k === 1 ? ' Gutschein' : ' Gutscheine') : ' bereit')); });
 }
 
 
@@ -652,5 +661,7 @@ function meJumpInit() {
     if (!RM()) { nav.classList.remove('mj-go'); void nav.offsetWidth; nav.classList.add('mj-go'); } };
   /* nach einem Tipp bleibt der gewählte Bereich markiert, bis das sanfte Scrollen fertig ist */
   nav.addEventListener('click', (e) => { const b = e.target.closest('[data-me-to]'); if (b) { lockK = b.dataset.meTo; lockT = performance.now() + 1200; if (b.dataset.meTo !== curK) buzz(8); spy(); } });
-  pg.addEventListener('scroll', () => { if (!rq) rq = requestAnimationFrame(spy); }, { passive: true });
+  /* §79: beim Runterscrollen wird die Leiste schlank (nur Symbole), oben wieder groß */
+  const mini = () => nav.classList.toggle('mj-mini', pg.scrollTop > 140);
+  pg.addEventListener('scroll', () => { if (!rq) rq = requestAnimationFrame(() => { mini(); spy(); }); }, { passive: true });
 }
