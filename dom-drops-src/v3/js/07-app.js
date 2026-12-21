@@ -706,7 +706,7 @@ function selfTest() {
       ok('Tagesabschluss: CSV-Zeilen ergeben dieselbe Summe', csv.charCodeAt(0) === 0xFEFF && i > 0 && sum(ab, (x) => cents(x[5])) === r.rev && ab.length === r.done, ab.length + ' Zeilen'); }
     /* Startseiten-Karten (H3): Reihenfolge nach Nutzen; keine Vapes in irgendeiner Karte */
     { const m0 = S.settings.mkt; S.settings.mkt = true; const a = storyChapters(); S.settings.mkt = false; const b = storyChapters(); S.settings.mkt = m0;
-      ok('Story „So läuft’s“: 6 Kapitel mit Marketing-Paket, 4 ohne (keine Challenges/Wand), nie Vapes', a.length === 6 && b.length === 4 && !b.some((x) => x.k === 'ch' || x.k === 'wand') && !/vape|e-zig/i.test(JSON.stringify(a.concat(b))));
+      ok('Story „So läuft’s“: Freunde werben statt Challenges, Wand nur mit Marketing-Paket, nie Vapes', !a.concat(b).some((x) => x.k === 'ch') && a.some((x) => x.k === 'wand') === true && !b.some((x) => x.k === 'wand') && (S.settings.ref === false || a.some((x) => x.k === 'ref')) && !/vape|e-zig/i.test(JSON.stringify(a.concat(b))));
       ok('Story: Club-Kapitel nennt die eingestellten Werte', new RegExp(S.settings.stampsReq + ' Stempel').test(a[2].p) && a[2].h.includes(eNum(S.settings.stampMin))); }
     { const R = (x) => homeOrder(x).join(' '), T = ' mix ref kk how loc';
       ok('Karten: 2-€-Karte immer oben, dann Spiel um 25 €', R({ rw: 'prog' }) === 'rw play cats rail wk' + T && R({ rw: 'ready' }) === 'rw play cats rail wk' + T);

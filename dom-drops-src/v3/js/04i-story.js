@@ -13,11 +13,10 @@ function storyChapters() {
     { k: 'shop', c: 'yellow', n: 'Sortiment', h: 'Japan.<br>Korea. <em>USA.</em>', p: 'Drinks und Snacks, die es sonst nirgends in Sömmerda gibt. Live-Bestand in der App.', b: 'Sortiment ansehen', go: 'sortiment', fx: '<span class="st-chip">🇯🇵 Japan</span><span class="st-chip">🇰🇷 Korea</span><span class="st-chip">🇺🇸 USA</span>' },
     { k: 'card', c: 'purple', n: 'Club-Karte', h: eNum(st.stampMin) + ' € = <em>1 Stempel</em>', p: st.stampsReq + ' Stempel = ' + eTag(st.rewardMax) + '-Gutschein, einlösbar ab ' + eur(st.vMin) + '. Einfach Karte an der Theke zeigen.', b: 'Meine Karte', go: 'ich', fx: '<span class="st-stamps" aria-hidden="true">' + Array.from({ length: st.stampsReq }, (_, i) => `<i style="--i:${i}">${i === st.stampsReq - 1 ? ICON.gift : '★'}</i>`).join('') + '</span>' },
   ];
-  if (mk) L.push(
-    { k: 'ch', c: 'violet', n: 'Challenges', h: 'Freitags<br>um bis zu <em>25 €.</em>', p: 'Vom Kronkorken-Werfen bis zur Schärfe-Leiter. Jede Challenge hat ihren eigenen Gutschein.', b: 'Challenges', go: 'challenges', fx: '<span class="st-chip">🎯 Geschick</span><span class="st-chip">🌶️ Mut</span><span class="st-chip">🧠 Kopf</span>' },
-    { k: 'wand', c: 'wine', n: 'Die Wand', h: 'Sammeln.<br>Aufsteigen.<br><em>Siegen.</em>', p: 'Jeder Sieg bringt Ruhm. Liga für Liga bis an die Wand der Sömmerdaer Krieger.', b: 'Zur Wand', go: 'wand', fx: '' },
-    { k: 'fair', c: 'green', n: 'Fair Play', h: 'Alles<br><em>freiwillig.</em>', p: 'Abbruch jederzeit, kein Wetttrinken, Allergie-Check vorher. Mitmachen im Probemonat gratis.', b: 'So geht’s', go: 'so-gehts', fx: '' });
-  else L.push({ k: 'extra', c: 'green', n: 'Extra-2-€', h: 'Noch mehr<br><em>2 €.</em>', p: 'Zur Begrüßung, zum Geburtstag und wenn du länger nicht da warst. Automatisch auf deiner Karte.', b: 'So geht’s', go: 'so-gehts', fx: '' });
+  const rf = st.ref !== false;
+  if (rf) L.push({ k: 'ref', c: 'green', n: 'Freunde werben', h: '2 € für dich.<br><em>2 € für ihn.</em>', p: 'Teil deinen Code. Kauft dein Freund zum ersten Mal ab ' + eur(st.vMin) + ', bekommt ihr beide ' + eTag(st.rewardMax) + '.', b: 'Code teilen', attr: 'data-rf-share', fx: '<span class="st-chip">💬 WhatsApp</span><span class="st-chip">✉️ SMS</span><span class="st-chip">🔗 Link</span>' });
+  if (mk) L.push({ k: 'wand', c: 'wine', n: 'Die Wand', h: 'Sammeln.<br>Aufsteigen.<br><em>Siegen.</em>', p: 'Jeder Sieg bringt Ruhm. Liga für Liga bis an die Wand der Sömmerdaer Krieger.', b: 'Zur Wand', go: 'wand', fx: '' });
+  if (!mk) L.push({ k: 'extra', c: 'green', n: 'Extra-2-€', h: 'Noch mehr<br><em>2 €.</em>', p: 'Zur Begrüßung, zum Geburtstag und wenn du länger nicht da warst. Automatisch auf deiner Karte.', b: 'So geht’s', go: 'so-gehts', fx: '' });
   return L;
 }
 function storyHTML() {
@@ -29,7 +28,8 @@ function storyHTML() {
       <span class="st-n">${String(i + 1).padStart(2, '0')} · ${esc(x.n)}</span>
       <h3 class="st-h">${x.h}</h3>${x.fx ? `<div class="st-fx">${x.fx}</div>` : ''}
       <p>${esc(x.p)}</p>
-      <button type="button" class="btn btn-sm st-go" data-go="${x.go}">${esc(x.b)} ${ICON.arrow}</button></article>`).join('')}</div>
+      <button type="button" class="btn btn-sm st-go" ${x.attr || `data-go="${x.go}"`}>${esc(x.b)} ${ICON.arrow}</button></article>`).join('')}</div>
+    <button type="button" class="st-film" data-film><span class="st-fi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10-6.5a1 1 0 0 0 0-1.8l-10-6.5A1 1 0 0 0 8 5.5z"/></svg></span><span><b>Film ab</b><small>Die App in 40 Sekunden</small></span></button>
     <div class="st-nav"><button type="button" class="st-ar" data-stgo="-1" aria-label="Voriges Kapitel">${ICON.arrowL}</button><span class="st-cnt" aria-live="polite">1 / ${L.length}</span><button type="button" class="st-ar r" data-stgo="1" aria-label="Nächstes Kapitel">${ICON.arrow}</button></div></section>`;
 }
 /* Ablauf: aktives Kapitel aus der Scroll-Position, Balken füllen per CSS-Variable, Autoplay nur sichtbar */
