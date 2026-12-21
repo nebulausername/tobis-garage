@@ -4115,3 +4115,22 @@ html.rm .ver-ban { transition: opacity var(--d-btn) linear; } html.rm .vb-ic svg
 .kks-empty i svg { width: 20px; height: 20px; }
 @media (prefers-reduced-motion: reduce) { .me-chip.c-sk.on svg { animation: none; } }
 html.rm .me-chip.c-sk.on svg { animation: none; }
+
+/* §84: Entdecken – Glow-Tab-Leiste (gleiches System wie im Kunden-Dashboard), gleitet erst unter dem Hero herein */
+.hj-w { position: sticky; top: 6px; z-index: 7; height: 0; pointer-events: none; }
+html.xm .hj-w { top: 18px; }
+.hj-w .hm-jump { position: absolute; left: 0; right: 0; top: 0; margin: 0 auto; transform: translateY(-140%) scale(.94); opacity: 0; transition: transform 520ms var(--spring), opacity var(--d-btn) var(--ease); }
+.hj-w.on { pointer-events: auto; }
+.hj-w.on .hm-jump { transform: none; opacity: 1; }
+.hm-jump button { min-height: 50px; }
+.hm-jump button > span { font-size: .7rem; }
+[data-hk] { scroll-margin-top: 84px; }
+@media (prefers-reduced-motion: reduce) { .hj-w .hm-jump { transition: opacity var(--d-btn) linear; transform: none; } }
+html.rm .hj-w .hm-jump { transition: opacity var(--d-btn) linear; transform: none; }
+/* Freitags-Spiel: Bedingungen klappen auf, statt drei Zeilen Kleingedrucktes */
+.wk-plfd > summary { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; font-size: .8rem; font-weight: 800; color: rgba(255, 248, 236, .7); cursor: pointer; list-style: none; }
+.wk-plfd > summary::-webkit-details-marker { display: none; }
+.wk-plfd > summary svg { width: 16px; height: 16px; transition: transform var(--d-btn) var(--ease); }
+.wk-plfd[open] > summary svg { transform: rotate(180deg); }
+.wk-plfd > summary:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; border-radius: 8px; }
+.wk-plfd .wk-plf { margin-top: 0; }
