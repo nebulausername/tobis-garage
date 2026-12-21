@@ -580,6 +580,28 @@ function selfTest() {
     ok('Coins: 5 pro € Warenwert', kkPts({ totals: price([{ qty: 1, price: 2000, dep: 25 }]) }) === 100);
     ok('Coins: Vape und Pfand bringen 0', kkPts({ totals: price([{ qty: 2, price: 1999, dep: 0, ex: true }, { qty: 1, price: 0, dep: 25 }]) }) === 0);
     ok('Coins: Willkommensbonus genau einmal', S.kk.led.filter((e) => e.id === 'k-welcome').length === 1 && (kkInit(S), S.kk.led.filter((e) => e.id === 'k-welcome').length === 1));
+    const BM = typeof Biz !== 'undefined' && Biz.msg;
+    if (BM) {
+      const sg = BM.smsSeg, bad = (k, t) => BM.lint(k, t, 'Betreff').some((x) => x[0] === 'bad');
+      ok('SMS-Zähler: 160 GSM-Zeichen = 1 Teil, 161 = 2, € zählt doppelt', sg('a'.repeat(160)).parts === 1 && sg('a'.repeat(161)).parts === 2 && sg('€').n === 2);
+      ok('SMS-Zähler: Emoji schaltet auf 70 Zeichen', sg('🎂' + 'a'.repeat(60)).uni && sg('🎂' + 'a'.repeat(69)).parts === 2);
+      ok('Text-Check: Vapes und unbekannte Platzhalter sperren den Test', bad('winback', 'Neue Vapes da, {name}!') && bad('winback', 'Hi {kunde}') && !bad('winback', 'Hi {name}, Sömmerda Drinks'));
+    }
+    const BTd = typeof Biz !== 'undefined' && Biz.today;
+    if (BTd && BM) { const BT = BTd;
+      const keep = JSON.stringify({ t: S.settings.today || null, m: S.settings.msg || null });
+      try {
+        const L = BT.tasks();
+        ok('Heute-Inbox: Aufgaben nach Dringlichkeit sortiert, jede mit genau einem Haupt-Knopf', L.every((x, i) => !i || L[i - 1].p <= x.p) && L.every((x) => x.b && x.a));
+        const t = BT._st(); t.done = {}; t.snz = {}; const n0 = BT.count(); if (L[0]) t.done[L[0].id] = todayISO();
+        ok('Heute-Inbox: „Erledigt“ blendet die Aufgabe für heute aus', !L[0] || BT.count() === n0 - 1);
+        t.done = { alt: '2000-01-01' }; t.snz = { x: Date.now() - 1 }; BT._st();
+        ok('Heute-Inbox: Erledigt von gestern und abgelaufenes „Später“ werden aufgeräumt', !t.done.alt && !('x' in t.snz));
+        t.ol = [{ id: 'p1', n: 3 }]; ok('Bestell-Liste: Text für den Lieferanten mit Menge und Adresse', /3× /.test(BT.shareText()) && BT.shareText().includes(S.settings.address));
+        const q0 = BM.queued(), n = BM.enqueue('vch_exp', { name: 'Testa', code: 'SD-TEST', datum: 'Mo 01.01.' }), last = S.settings.msg.log[0];
+        ok('Gutschein-Erinnerung: echte Daten eingesetzt, nur Warteschlange', n === 0 ? BM.queued() === q0 : BM.queued() === q0 + n && /Testa/.test(last.t) && /SD-TEST/.test(last.t));
+      } finally { const k = JSON.parse(keep); if (k.t) S.settings.today = k.t; else delete S.settings.today; if (k.m) S.settings.msg = k.m; else delete S.settings.msg; save(); }
+    }
     ok('Ziehung deterministisch (gleicher Zufallswert → gleicher Gewinn)', kkPick('a1b2c3d4ff', ['A', 'B', 'C', 'D']) === kkPick('a1b2c3d4ff', ['A', 'B', 'C', 'D']));
     /* Phase 4: Prognose per Backtest, Abwanderung und Auffälligkeiten mit festen Beispielen, Befehlszeile mit 31 Sätzen */
     const BT = products().filter((p) => !p.adult).map((p) => backtest(p.id)).filter(Boolean), avg = (k) => BT.reduce((a, x) => a + x[k], 0) / BT.length;
