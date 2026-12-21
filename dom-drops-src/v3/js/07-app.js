@@ -267,7 +267,9 @@ function wireClicks() {
   $('#dlgAuth').addEventListener('close', () => Liq.stop());
   addEventListener('resize', () => { if ($('#dlgAuth').open) Liq.redraw(); }, { passive: true });
   /* Sticky-Toolbar im Shop */
-  const sp = $('#pg-shop'); sp.addEventListener('scroll', () => $('#shopTop').classList.toggle('stuck', sp.scrollTop > 90), { passive: true });
+  /* §87: „stuck“ genau dann, wenn die Leiste oben andockt (nicht ab fester Pixelzahl) – rAF-gebündelt */
+  const sp = $('#pg-shop'), stT = $('#shopTop'); let stQ = 0;
+  sp.addEventListener('scroll', () => { if (stQ) return; stQ = requestAnimationFrame(() => { stQ = 0; const on = sp.scrollTop > 40 && stT.getBoundingClientRect().top - sp.getBoundingClientRect().top <= parseFloat(getComputedStyle(stT).top) + 2; if (on !== stT.classList.contains('stuck')) { stT.classList.toggle('stuck', on); if (on) buzz(6); } }); }, { passive: true });
 }
 function applySearch(q) {
   q = String(q || '').trim(); remember(q); F.q = q;
