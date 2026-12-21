@@ -596,26 +596,27 @@ function renderMe() {
           <h3 class="me-h3">Vitrine <span>${bdg.length}/${nB}</span></h3>
           <div class="vit${S.ui.vitAll ? ' all' : ''}" id="vitG">${vord.map((k, i) => { const [e, n] = WK_BADGES[k], on = bdg.includes(k); return `<button type="button" class="vit-b ${on ? 'on' : 'off'}" style="--i:${i % 6}" data-vit="${k}" aria-label="${esc(n)} – ${on ? 'erhalten, so hast du es geschafft' : 'noch nicht erhalten: ' + esc(wkTip(k)) + ' – so schaltest du es frei'}"><span class="wk-q2" aria-hidden="true">?</span>${wkMedal(k, on)}<small>${esc(n)}</small></button>`; void e; }).join('')}</div>
           ${nB > 6 ? `<button type="button" class="vit-more" data-vit-all aria-expanded="${!!S.ui.vitAll}" aria-controls="vitG"><span>${S.ui.vitAll ? 'Weniger zeigen' : 'Alle ' + nB + ' Abzeichen ansehen'}</span>${ICON.chevR}</button>` : ''}
-          <p class="vit-lk">${lock ? `Noch ${lock} offen – tipp ein Abzeichen an, um zu sehen, wie du es bekommst.` : 'Alle Abzeichen gesammelt!'}</p></section>
+          <p class="vit-lk">${lock ? `${lock} offen · antippen für den Weg` : 'Alle Abzeichen gesammelt!'}</p></section>
       </div>
       <div style="display:grid;gap:14px;align-content:start">
         <section class="card me-ord" id="meOrd" aria-labelledby="hOrd"><h2 id="hOrd">${ICON.receipt}Deine Einkäufe <span>${mine.length}</span></h2>${mine.length ? `<ol class="me-tl">${mine.slice(0, 3).map(ord).join('')}</ol>${mine.length > 3 ? `<details class="me-more"><summary>Ältere Einkäufe (${Math.min(mine.length, 12) - 3})${ICON.chevD}</summary><ol class="me-tl">${mine.slice(3, 12).map(ord).join('')}</ol></details>` : ''}` : '<div class="emp">Noch keine Einkäufe. Zeig deine Club-Karte beim nächsten Einkauf an der Theke.</div>'}</section>
-        <section class="card me-ib" aria-labelledby="hIb"><div class="me-ibh"><h2 id="hIb">Benachrichtigungen</h2><button type="button" class="me-iball" data-ib-open>Alle ansehen</button></div><div id="meIb"></div></section>
+        <section class="card me-ib" aria-labelledby="hIb"><div class="me-ibh"><h2 id="hIb">Neu für dich</h2><button type="button" class="me-iball" data-ib-open>Alle ansehen</button></div><div id="meIb"></div></section>
         <section class="card me-sup" id="meSup" aria-labelledby="hSup"><div class="me-supg" aria-hidden="true"></div>
           <span class="me-supk">Hilfe &amp; Support</span><h2 id="hSup">Fragen?</h2>
           <p>Antwort in Sekunden – oder schreib uns.</p>
           <div class="me-supq">${[['stempel', 'Wie bekomme ich Stempel?'], ['gutschein', 'Wo ist mein Gutschein?'], ['fair', 'Was kostet eine Challenge?']].map(([k, t]) => `<button type="button" class="me-supc" data-faq="${k}">${t}</button>`).join('')}</div>
           <div class="me-supa"><button type="button" class="btn btn-y" data-faq="">${ICON.help}FAQ öffnen</button><button type="button" class="btn btn-k" data-contact>${ICON.mail}Uns kontaktieren</button></div>
           <small class="me-supm">${esc(set.supportMail)}${/\.example$/.test(set.supportMail) ? ' · Demo-Adresse' : ''}</small></section>
-        <section class="card" aria-labelledby="hBen"><h2 id="hBen">Mehr</h2>
-          <div class="mlist">
-          <button class="mrow2" type="button" data-av-edit><i>${ICON.camera}</i><span><b>Krieger-Avatar</b><small>Motiv, Rahmen – oder Foto</small></span>${ICON.chevR}</button>
-          <button class="mrow2" type="button" id="meFavs"><i>${ICON.heart}</i><span><b>Merkliste</b><small>${S.favs.length ? S.favs.length + ' gemerkt' : 'Herz im Sortiment tippen'}</small></span>${ICON.chevR}</button>
-          <button class="mrow2" type="button" data-go="mix"><i>${ICON.save}</i><span><b>Mix Studio</b><small>${S.mixes.length ? S.mixes.map((x) => esc(x.name)).slice(0, 2).join(', ') : 'Mix vorschlagen lassen'}</small></span>${ICON.chevR}</button>
-          <button class="mrow2" type="button" data-go="so-gehts"><i>${ICON.help}</i><span><b>So funktioniert’s</b><small>Anmelden, Stempel, Punkte, Challenges</small></span>${ICON.chevR}</button>
-          <button class="mrow2" type="button" data-tour><i>${ICON.flash}</i><span><b>Kurze Tour (30 s)</b><small>Die 5 wichtigsten Dinge – überspringbar</small></span>${ICON.chevR}</button>
-          <button class="mrow2" type="button" data-open-loc><i>${ICON.pin}</i><span><b>Standort &amp; Infos</b><small>${esc(set.address)}</small></span>${ICON.chevR}</button></div></section>
-        <details class="card me-set" id="meSet"><summary><i>${ICON.gear}</i><span><b>${REAL ? 'Einstellungen &amp; Konto' : 'Einstellungen &amp; Händler'}</b><small>${REAL ? 'App, Winterzauber, Bewegung, Abmelden, Konto löschen' : 'App, Winterzauber, Bewegung, Konto, Demo'}</small></span>${ICON.chevD}</summary>
+        <section class="card me-more2" aria-labelledby="hBen"><h2 id="hBen">Mehr</h2>
+          <div class="me-tiles">${[
+            ['data-av-edit', 'camera', 'Avatar', 'Krieger-Avatar: Motiv, Rahmen oder Foto'],
+            ['id="meFavs"', 'heart', 'Merkliste', 'Merkliste' + (S.favs.length ? ', ' + S.favs.length + ' gemerkt' : ''), S.favs.length],
+            ['data-go="mix"', 'save', 'Mix Studio', 'Mix Studio' + (S.mixes.length ? ', ' + S.mixes.length + ' gespeichert' : '')],
+            ['data-go="so-gehts"', 'help', 'So geht’s', 'So funktioniert’s: Anmelden, Stempel, Punkte, Challenges'],
+            ['data-tour', 'flash', 'Tour 30 s', 'Kurze Tour, 30 Sekunden'],
+            ['data-open-loc', 'pin', 'Standort', 'Standort und Infos: ' + set.address]
+          ].map(([a, ic, t, lb, n], i) => `<button type="button" class="me-tile" ${a} style="--i:${i}" aria-label="${esc(lb)}"><i aria-hidden="true">${ICON[ic]}${n ? `<em>${n > 9 ? '9+' : n}</em>` : ''}</i><span aria-hidden="true">${t}</span></button>`).join('')}</div></section>
+        <details class="card me-set" id="meSet"><summary><i>${ICON.gear}</i><span><b>${REAL ? 'Einstellungen &amp; Konto' : 'Einstellungen &amp; Händler'}</b><small>${REAL ? 'App, Bewegung, Konto' : 'App, Bewegung, Konto, Demo'}</small></span>${ICON.chevD}</summary>
           <h2 class="sr" id="hSet">Einstellungen</h2><div class="mlist">
           ${PWA.row()}
           ${XMAS.row()}

@@ -4041,3 +4041,45 @@ html.q-rm .fm * { animation-duration: 1ms !important; animation-delay: 0ms !impo
 .chx-launch em + em { animation-delay: 2.3s; }
 @keyframes wlRing { 0% { transform: scale(.6); opacity: .8; } 100% { transform: scale(1.6); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .chx-launch i, .chx-launch b, .chx-launch em, .chx-launch .chx-rk::after { display: none; } .chx-launch .chx-rk, #chBody .chx-jr .wl-rk { animation: none; } }
+
+/* §81: Kunden-Dashboard – Rest im Stil der Tab-Leiste: weniger Text, Kacheln, Leuchten, Bewegung */
+/* Werben: drei Schritte als leuchtende Kette statt drei Textkästen */
+.rf-flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; position: relative; }
+.rf-flow::before { content: ''; position: absolute; left: 16%; right: 16%; top: 23px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, var(--cherry), var(--purple), var(--gold)); background-size: 200% 100%; opacity: .55; animation: rfFlow 3s linear infinite; }
+.rf-flow li { position: relative; display: grid; justify-items: center; gap: 6px; text-align: center; font-size: .76rem; font-weight: 800; line-height: 1.2; color: var(--ink-2); }
+.rf-flow i { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 16px; color: var(--cream); background: linear-gradient(140deg, var(--cherry), var(--purple)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 8px 18px -8px rgb(var(--glow-v) / .8); animation: rfPop 2.4s var(--ease) calc(var(--i) * .8s) infinite; }
+.rf-flow li:last-child i { color: var(--ink); background: linear-gradient(140deg, var(--gold-l), var(--gold)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 8px 20px -6px rgb(var(--glow-gold) / .9); }
+.rf-flow i svg { width: 22px; height: 22px; }
+@keyframes rfFlow { to { background-position: -200% 0; } }
+@keyframes rfPop { 0%, 30%, 100% { transform: none; } 12% { transform: translateY(-4px) scale(1.08); } }
+.rf-fine { font-size: .8rem; }
+.rf-fine > summary { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; font-weight: 800; color: var(--muted); cursor: pointer; list-style: none; }
+.rf-fine > summary::-webkit-details-marker { display: none; }
+.rf-fine > summary svg { width: 16px; height: 16px; transition: transform var(--d-btn) var(--ease); }
+.rf-fine[open] > summary svg { transform: rotate(180deg); }
+.rf-fine > summary:focus-visible { outline: 2px solid var(--cherry); outline-offset: 2px; border-radius: 8px; }
+.rf-fine .kk-note { margin: 0; }
+/* Mehr: Kachel-Raster statt Liste – Symbol im Leucht-Quadrat, ein Wort darunter */
+.me-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.me-tile { position: relative; display: grid; justify-items: center; align-content: center; gap: 8px; min-height: 96px; padding: 12px 6px; border-radius: 20px; background: rgba(34, 14, 24, .04); border: 1px solid var(--line); font-size: .8rem; font-weight: 800; color: var(--ink); text-align: center; transition: transform var(--d-press) var(--ease), background var(--d-btn) var(--ease), box-shadow var(--d-btn) var(--ease); }
+.me-tile > i { position: relative; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 15px; color: var(--cream); background: linear-gradient(140deg, var(--ink-2), var(--ink)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 8px 16px -10px rgba(34, 14, 24, .8); transition: transform 420ms var(--spring), background var(--d-btn) var(--ease), box-shadow var(--d-btn) var(--ease); }
+.me-tile > i svg { width: 22px; height: 22px; }
+.me-tile > i em { position: absolute; top: -6px; right: -8px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: var(--r-pill); display: grid; place-items: center; font-style: normal; font-size: .64rem; font-weight: 850; color: var(--ink); background: var(--yellow); box-shadow: 0 0 0 2px var(--cream), 0 0 10px rgb(var(--glow-y) / .8); }
+.me-tile > span { line-height: 1.15; }
+.me-tile:active { transform: scale(.94); }
+@media (hover: hover) { .me-tile:hover { background: var(--white); box-shadow: var(--sh-2); } .me-tile:hover > i { transform: translateY(-3px) rotate(-6deg); background: linear-gradient(140deg, var(--cherry), var(--purple)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 10px 22px -8px rgb(var(--glow-v) / .9); } }
+.me-tile:focus-visible { outline: 2px solid var(--cherry); outline-offset: 2px; }
+.me-more2 h2 { margin-bottom: 12px; }
+/* Kacheln tauchen gestaffelt auf, wenn der Bereich ins Bild kommt */
+@supports (animation-timeline: view()) {
+  .me-tile { animation: hmRv linear both; animation-timeline: view(); animation-range: entry calc(var(--i) * 6%) entry calc(40% + var(--i) * 6%); }
+}
+/* Vitrine: verdiente Abzeichen leuchten golden */
+.vit-b.on { box-shadow: 0 0 0 1.5px rgb(var(--glow-gold) / .55), 0 10px 24px -12px rgb(var(--glow-gold) / .9); }
+/* Alle Karten-Knöpfe im Dashboard geben beim Drücken nach */
+.me-grid .card :is(.btn, .mrow2, .vit-b, .me-tour1):active { scale: .97; }
+.me-grid .card :is(.btn, .mrow2, .vit-b, .me-tour1) { transition: scale var(--d-press) var(--ease); }
+@media (prefers-reduced-motion: reduce) { .rf-flow::before, .rf-flow i, .me-tile { animation: none; } .me-tile, .me-tile > i { transition: none; } }
+html.rm .rf-flow::before, html.rm .rf-flow i, html.rm .me-tile, html.q-rm .me-tile { animation: none; }
+html.rm .me-tile, html.rm .me-tile > i, html.rm .me-grid .card :is(.btn, .mrow2, .vit-b, .me-tour1) { transition: none; scale: none; }
+@media (max-width: 340px) { .me-tiles { gap: 6px; } .me-tile { min-height: 84px; font-size: .72rem; } .rf-flow li { font-size: .68rem; } }
