@@ -5100,3 +5100,31 @@ html.rm .hj-w .hm-jump { transition: opacity var(--d-btn) linear; transform: non
 .ps-faq[open] { border-color: rgba(255, 220, 69, .3); background: linear-gradient(135deg, rgba(255, 248, 236, .11), rgba(255, 248, 236, .03)); }
 @media (prefers-reduced-motion: reduce) { #wandBody::before, #pg-punkte .pg-head::before { animation: none; } }
 .rm #wandBody::before, .rm #pg-punkte .pg-head::before { animation: none; }
+
+/* §86: Tab-Leiste rot-schwarz wie die Seite – tiefschwarzes Glas, umlaufender roter Lichtrand, Kirsch-Pille mit rotem Leuchten */
+@property --mjA { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.me-jump { border: 0; background: radial-gradient(90% 130% at 50% 135%, rgb(var(--glow-r) / .32), transparent 62%), linear-gradient(180deg, rgba(34, 14, 24, .96), rgba(14, 4, 9, .98)); box-shadow: inset 0 1px 0 rgba(255, 248, 236, .1), 0 18px 34px -16px rgba(14, 4, 9, .85), 0 0 28px -10px rgb(var(--glow-r) / .7); }
+.me-jump::before { content: ''; position: absolute; inset: 0; z-index: -2; padding: 1.5px; border-radius: inherit; pointer-events: none; background: conic-gradient(from var(--mjA), rgb(var(--glow-r) / .18) 0 18%, rgb(var(--glow-r) / .95) 30%, rgba(255, 248, 236, .95) 33%, rgb(var(--glow-r) / .95) 36%, rgb(var(--glow-r) / .18) 48% 68%, rgb(var(--glow-r) / .85) 82%, rgb(var(--glow-r) / .18) 92%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); animation: mjRing 7s linear infinite; }
+@keyframes mjRing { to { --mjA: 360deg; } }
+.mj-ind::before { background: radial-gradient(80% 60% at 50% 0%, rgba(255, 248, 236, .28), transparent 70%), linear-gradient(170deg, var(--cherry) 0%, var(--cherry) 45%, var(--cherry-d) 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), inset 0 0 0 1px rgba(255, 248, 236, .16), 0 8px 20px -6px rgb(var(--glow-r) / .95), 0 0 26px rgb(var(--glow-r) / .6); }
+.mj-ind::after { background: rgb(var(--glow-r) / .9); }
+.me-jump button { color: rgba(255, 248, 236, .58); }
+.me-jump button:hover { color: var(--cream); }
+.me-jump button:not([aria-current]):hover > i { transform: translateY(-2px); filter: drop-shadow(0 0 6px rgb(var(--glow-r) / .8)); }
+.me-jump button[aria-current] > i { filter: drop-shadow(0 0 7px rgba(255, 248, 236, .6)); }
+.me-jump.mj-mini { background: linear-gradient(180deg, rgba(34, 14, 24, .98), rgba(14, 4, 9, .99)); box-shadow: 0 12px 26px -12px rgba(14, 4, 9, .9), 0 0 22px -6px rgb(var(--glow-r) / .7); }
+.mj-dot { box-shadow: 0 0 0 2px var(--ink), 0 0 10px rgb(var(--glow-y) / .8); }
+.me-jump button[aria-current] .mj-dot { box-shadow: 0 0 0 2px var(--cherry-d), 0 0 12px rgb(var(--glow-y) / .8); }
+@media (prefers-reduced-motion: reduce) { .me-jump::before { animation: none; } }
+html.rm .me-jump::before, html.q-rm .me-jump::before { animation: none; }
+/* §86b: Animation beim Wechsel – roter Schockring + gelbe Funken springen vom neuen Tab ab, Symbol hüpft */
+.me-jump button[aria-current]::after { content: ''; position: absolute; inset: 4px 8%; z-index: -1; border-radius: var(--r-pill); border: 2px solid rgb(var(--glow-r) / .95); box-shadow: 0 0 14px rgb(var(--glow-r) / .8); pointer-events: none; animation: mjBurst 700ms var(--ease) both; }
+.me-jump button[aria-current]::before { content: ''; position: absolute; left: 50%; top: 42%; width: 4px; height: 4px; margin: -2px; border-radius: 50%; pointer-events: none; color: rgb(var(--glow-y)); box-shadow: 0 -20px 0 0, 17px -10px 0 0, 17px 10px 0 0, 0 20px 0 -1px, -17px 10px 0 0, -17px -10px 0 0, 26px 0 0 -1px rgb(var(--glow-r)), -26px 0 0 -1px rgb(var(--glow-r)); animation: mjSpark 650ms var(--ease) both; }
+@keyframes mjBurst { from { opacity: 1; transform: scale(.72); } to { opacity: 0; transform: scale(1.3, 1.5); } }
+@keyframes mjSpark { 0% { opacity: 0; transform: scale(.3); } 20% { opacity: 1; } 100% { opacity: 0; transform: scale(1.6) rotate(25deg); } }
+.me-jump button[aria-current] > i { animation: mjHop 620ms var(--spring); }
+@keyframes mjHop { 0% { transform: scale(.8); } 35% { transform: translateY(-5px) scale(1.18) rotate(-8deg); } 65% { transform: translateY(1px) scale(1.04) rotate(3deg); } 100% { transform: scale(1.08); } }
+.me-jump.mj-mini button[aria-current]::before { display: none; }
+@media (prefers-reduced-motion: reduce) { .me-jump button[aria-current]::before, .me-jump button[aria-current]::after { display: none; } .me-jump button[aria-current] > i { animation: none; } }
+html.rm .me-jump button[aria-current]::before, html.rm .me-jump button[aria-current]::after, html.q-rm .me-jump button[aria-current]::before, html.q-rm .me-jump button[aria-current]::after { display: none; }
+html.rm .me-jump button[aria-current] > i { animation: none; }
