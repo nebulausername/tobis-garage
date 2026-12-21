@@ -2,6 +2,14 @@
 
 Als Seite mit Gewinnrechner: `plaene/automaten.html`.
 
+> **Update: Es gibt keine Theke.** Eingelöst wird deshalb direkt am Automaten, nicht im Laden:
+> 1. **Am Automaten** als Guthaben oder Gratis-Code, wenn das Bezahlsystem das kann (vollautomatisch).
+> 2. **Belohnungs-Box** mit Code-Schloss neben dem Automaten: Die App zeigt einen Einmal-Code (10 Min.), der genau ein Fach öffnet; die Box wird beim normalen Auffüllen mitgefüllt.
+> 3. **Digitale Extras** ohne Warenwert (Wunsch-Fach-Stimme, Gewinnspiel-Los, Name auf einem Fach).
+>
+> Der Gewinnhebel ist damit nicht „Automat → Laden“, sondern **Wiederkäufe** (Punkte holen Kunden zurück an die eigenen Automaten) und **Combo-Bonus** (2 Artikel in 5 Min. = doppelte Punkte). Überall unten, wo „nur im Laden“ oder „Theke“ steht, gilt dieser Abschnitt. Schutz bei Weg 2: Code nur vom Server, gilt einmal, 10 Minuten, ein Fach.
+
+
 **Zuerst entscheiden: Weg A (Automat hat Kartenleser mit Verkaufsliste → Abgleich, kein Video, du prüfst nur Stichproben) oder Weg B (ohne Kartenleser → 8-s-Video mit Einmal-Code).** Weg A ist sicherer und macht fast keine Arbeit.
 
 Ziel: Käufe am **Automaten** bringen Punkte, aber nur so, dass
