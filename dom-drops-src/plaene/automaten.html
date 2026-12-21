@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Automaten-Punkte Plan</title>
+<meta name="claude:search" content="Ein Geschäftsplan für ein Punkteprogramm an Snack- und Getränkeautomaten: Kundschaft scannt einen QR-Aufkleber und filmt den Kauf kurz, der Inhaber prüft und gibt Punkte, die nur im Laden einlösbar sind. Mit Gewinnrechner zum Verschieben, Ablauf, Punkte-Regeln, Belohnungen, Betrugsschutz, Recht und Pilot mit Stopp-Regeln. Rot-schwarzer Look mit gezeichnetem Automaten. Auch: Loyalty-Konzept, Bonusprogramm, Business-Plan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8ec,#170a10);--ink:light-dark(#220e18,#fff8ec);--mut:light-dark(#6b5560,#c9b6bf);--card:light-dark(#ffffff,#24121b);--line:light-dark(#ecdcd0,#3a2430);--red:#d91e3a;--redd:#a8122a;--yel:#ffdc45;--blk:#170a10}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:clamp(40px,7vw,64px)}
+h2{font-size:clamp(30px,4.5vw,44px);margin-bottom:14px}
+h3{margin:0 0 4px;font-size:18px}
+p{margin:0 0 12px;max-width:68ch}
+.band{padding-block:clamp(32px,5vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1180px;margin:0 auto}
+.dark{background:var(--blk);color:#fff8ec;--mut:#c9b6bf;--card:#24121b;--line:#3a2430}
+.red{background:var(--red);color:#fff8ec;--mut:#ffd9e0}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero svg{width:100%;height:auto;max-height:520px}
+.lead{font-size:clamp(18px,2.2vw,22px);font-weight:600;margin:16px 0 20px}
+.kpis{display:flex;flex-wrap:wrap;gap:10px 28px}
+.kpis b{display:block;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:34px;line-height:1;color:var(--yel)}
+.kpis span{font-size:14px;color:var(--mut)}
+nav.scroll{position:sticky;top:0;z-index:5;display:flex;gap:6px;padding:10px max(5vw,16px);background:color-mix(in srgb,var(--blk) 94%,transparent);backdrop-filter:blur(10px)}
+nav.scroll a{flex:none;color:#fff8ec;text-decoration:none;font-weight:600;font-size:14px;padding:8px 14px;border-radius:99px;background:#ffffff14}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--red);outline:none}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px}
+.card.best{border:2px solid var(--red);box-shadow:0 14px 36px -18px #d91e3a99}
+.tag{display:inline-block;font-size:13px;font-weight:800;padding:3px 10px;border-radius:99px;background:var(--yel);color:#220e18;margin-bottom:10px}
+.steps{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.steps li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start}
+.steps i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;font-style:normal;font-weight:800}
+.steps small{display:block;color:var(--mut);font-size:14px}
+/* Rechner */
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(16px,3vw,40px)}
+.f{display:grid;gap:4px;margin-bottom:14px}
+.f label{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:15px}
+.f output{font-weight:800;color:var(--red)}
+.dark .f output{color:var(--yel)}
+input[type=range]{width:100%;height:44px;accent-color:var(--red);font-size:16px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.seg button{flex:1 1 140px;min-height:44px;border-radius:14px;border:1.5px solid var(--line);background:transparent;color:inherit;font:600 15px Inter,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.seg button:focus-visible,input:focus-visible{outline:2px solid var(--yel);outline-offset:2px}
+.res{display:grid;gap:14px;align-content:start}
+.big{font-family:Anton,Impact,sans-serif;font-size:clamp(44px,7vw,72px);line-height:1}
+.big.neg{color:#ff8fa3}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:150px minmax(0,1fr) 84px;gap:10px;align-items:center;font-size:14px}
+.bar div{height:18px;border-radius:9px;background:#ffffff14;overflow:hidden}
+.bar div span{display:block;height:100%;border-radius:9px;background:var(--yel);transition:width .3s}
+.bar.cost div span{background:#ff8fa3}
+.bar b{text-align:right}
+.note{font-size:14px;color:var(--mut)}
+.cap{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:#ffffff10;font-size:15px}
+.cap b{font-size:20px}
+.ok{color:#7be3a2}.warn{color:#ff8fa3}
+/* Tabellen */
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mut);font-weight:600}
+td b{white-space:nowrap}
+.rw{display:grid;gap:10px}
+.rw div{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:14px;align-items:center;padding:14px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.rw small{display:block;color:var(--mut);font-size:14px}
+.rw em{font-style:normal;font-weight:800;font-size:13px;text-align:center;padding:6px 8px;border-radius:99px;background:var(--yel);color:#220e18}
+.rw em.m{background:#ffd9e0}.rw em.h{background:var(--red);color:#fff}
+.new{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.new .card{background:#ffffff12;border-color:#ffffff22}
+.new h3{font-size:20px}
+.gate{display:grid;gap:8px}
+.gate div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.gate b.g{color:#1f8f55}.gate b.r{color:var(--red)}
+.qs{counter-reset:q;list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.qs li{counter-increment:q;display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px}
+.qs li::before{content:counter(q);display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:var(--yel);color:#220e18;font-weight:800}
+footer{font-size:14px}
+@media(max-width:760px){.hero,.calc{grid-template-columns:minmax(0,1fr)}.hero svg{max-height:360px}.bar{grid-template-columns:110px minmax(0,1fr) 72px}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.rec{animation:rec 1.4s ease-in-out infinite}
+@keyframes rec{50%{opacity:.35}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band dark">
+  <div class="in hero">
+    <div>
+      <h1>Automaten-Punkte, die sich rechnen</h1>
+      <p class="lead">Wer am Automaten kauft, sammelt Punkte – eingelöst wird nur im Laden. Mit Kartenleser läuft die Prüfung fast von allein, ohne Kartenleser prüfst du kurze Videos per Wisch.</p>
+      <div class="kpis">
+        <div><b>≈ 0,10 €</b><span>Kosten pro Freigabe</span></div>
+        <div><b>1 von 15</b><span>Zusatzkäufe für Break-even</span></div>
+        <div><b>3 %</b><span>Kosten-Deckel vom Umsatz</span></div>
+      </div>
+    </div>
+    <svg viewBox="0 0 420 460" role="img" aria-label="Gezeichneter roter Automat mit QR-Aufkleber, davor ein Handy, das den Kauf filmt">
+      <ellipse cx="200" cy="440" rx="170" ry="14" fill="#000" opacity=".35"/>
+      <rect x="60" y="20" width="250" height="415" rx="18" fill="#a8122a"/>
+      <rect x="60" y="20" width="236" height="415" rx="18" fill="#d91e3a"/>
+      <rect x="74" y="34" width="208" height="28" rx="8" fill="#170a10"/>
+      <text x="178" y="54" text-anchor="middle" font-family="Anton,Impact" font-size="17" fill="#ffdc45">SÖMMERDA DRINKS</text>
+      <rect x="78" y="74" width="150" height="250" rx="10" fill="#2a1320"/>
+      <rect x="78" y="74" width="150" height="250" rx="10" fill="url(#gl)"/>
+      <g id="rows"></g>
+      <rect x="240" y="74" width="40" height="120" rx="8" fill="#170a10"/>
+      <rect x="246" y="82" width="28" height="18" rx="3" fill="#7be3a2"/>
+      <text x="260" y="95" text-anchor="middle" font-family="Inter" font-weight="800" font-size="10" fill="#0b3b22">2,80</text>
+      <g fill="#3a2430"><circle cx="252" cy="114" r="5"/><circle cx="268" cy="114" r="5"/><circle cx="252" cy="130" r="5"/><circle cx="268" cy="130" r="5"/><circle cx="252" cy="146" r="5"/><circle cx="268" cy="146" r="5"/></g>
+      <rect x="246" y="160" width="28" height="26" rx="4" fill="#3a2430"/>
+      <path d="M252 168h16M252 174h10" stroke="#9e8f96" stroke-width="2"/>
+      <rect x="238" y="206" width="44" height="54" rx="6" fill="#fff8ec"/>
+      <g fill="#170a10"><rect x="243" y="211" width="12" height="12"/><rect x="265" y="211" width="12" height="12"/><rect x="243" y="233" width="12" height="12"/><rect x="259" y="229" width="5" height="5"/><rect x="266" y="236" width="5" height="9"/><rect x="272" y="230" width="5" height="5"/></g>
+      <text x="260" y="256" text-anchor="middle" font-family="Inter" font-weight="800" font-size="7" fill="#d91e3a">SCANNEN</text>
+      <rect x="92" y="342" width="122" height="54" rx="10" fill="#170a10"/>
+      <rect x="100" y="350" width="106" height="16" rx="4" fill="#3a2430"/>
+      <rect x="296" y="20" width="14" height="415" rx="7" fill="#7d0d1f"/>
+      <g transform="translate(250 250) rotate(-8)">
+        <rect x="0" y="0" width="112" height="190" rx="18" fill="#170a10"/>
+        <rect x="7" y="8" width="98" height="174" rx="13" fill="#3a1a2a"/>
+        <rect x="7" y="8" width="98" height="174" rx="13" fill="url(#ph)"/>
+        <rect x="20" y="34" width="72" height="96" rx="6" fill="none" stroke="#fff8ec" stroke-width="2" stroke-dasharray="10 6"/>
+        <rect x="26" y="140" width="60" height="22" rx="11" fill="#ffdc45"/>
+        <text x="56" y="155" text-anchor="middle" font-family="Inter" font-weight="800" font-size="11" fill="#220e18">7 · K · 4</text>
+        <circle class="rec" cx="88" cy="22" r="6" fill="#ff3b55"/>
+        <text x="20" y="26" font-family="Inter" font-weight="800" font-size="10" fill="#fff8ec">0:06</text>
+      </g>
+      <defs>
+        <linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        <linearGradient id="ph" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d91e3a" stop-opacity=".35"/><stop offset="1" stop-color="#170a10" stop-opacity=".2"/></linearGradient>
+      </defs>
+    </svg>
+  </div>
+</header>
+
+<nav class="scroll" aria-label="Abschnitte"><a href="#weg">Welcher Weg</a><a href="#rechner">Rechner</a><a href="#ablauf">Ablauf</a><a href="#punkte">Punkte</a><a href="#extras">Belohnungen</a><a href="#ideen">Neue Ideen</a><a href="#schutz">Sicherheit</a><a href="#recht">Recht</a><a href="#pilot">Pilot</a><a href="#fragen">Fragen</a></nav>
+
+<section class="band" id="weg">
+  <div class="in">
+    <h2>Erst klären: Hat der Automat einen Kartenleser mit Verkaufsliste?</h2>
+    <p>Davon hängt fast alles ab – Sicherheit, Arbeit und Kosten. Beide Wege enden gleich: Punkte nur im Laden einlösbar.</p>
+    <div class="two">
+      <div class="card best"><span class="tag">Empfohlen</span><h3>Weg A · mit Kartenleser</h3><p class="note">Der Server gleicht jeden Antrag mit der Verkaufsliste ab (Zeit ± 2 Min., Automat, Betrag). Jeder Verkauf zählt nur einmal.</p>
+        <ol class="steps"><li><i>1</i><span>QR scannen<small>beweist: steht davor</small></span></li><li><i>2</i><span>Mit Karte zahlen<small>kein Video nötig</small></span></li><li><i>3</i><span>Punkte nach 2–5 Min.<small>automatisch, du prüfst nur Stichproben</small></span></li></ol></div>
+      <div class="card"><span class="tag">Ohne Kartenleser</span><h3>Weg B · mit Video</h3><p class="note">8 Sekunden filmen mit Einmal-Code im Bild. Neue Leute prüfst du jedes Mal, bewährte nur jedes 5. Video.</p>
+        <ol class="steps"><li><i>1</i><span>QR scannen<small>holt Einmal-Code vom Server</small></span></li><li><i>2</i><span>8 s filmen<small>Fach, Display, Ausgabe – keine Gesichter</small></span></li><li><i>3</i><span>Du wischst<small>rechts = Punkte, links = ablehnen</small></span></li></ol></div>
+    </div>
+  </div>
+</section>
+
+<section class="band dark" id="rechner">
+  <div class="in">
+    <h2>Gewinnrechner</h2>
+    <p class="note">Beispielwerte zum Verschieben – trag deine echten Zahlen ein.</p>
+    <div class="calc">
+      <div>
+        <div class="seg" role="group" aria-label="Weg"><button type="button" id="wA" aria-pressed="true">Weg A · Kartenleser</button><button type="button" id="wB" aria-pressed="false">Weg B · Video</button></div>
+        <div id="fields"></div>
+      </div>
+      <div class="res" aria-live="polite">
+        <div><span class="note">Mehr Gewinn pro Monat</span><div class="big" id="gain">–</div></div>
+        <div class="bars" id="bars"></div>
+        <div class="cap" id="cap"></div>
+        <p class="note" id="be"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="ablauf">
+  <div class="in two">
+    <div><h2>So erlebt es die Kundschaft</h2>
+      <ol class="steps"><li><i>1</i><span>„Am Automaten gekauft?“<small>Knopf auf Ich und im Club-Pass</small></span></li><li><i>2</i><span>QR-Aufkleber scannen<small>Einmal-Code vom Server, 60 s gültig</small></span></li><li><i>3</i><span>Kaufen (Weg A) oder 8 s filmen (Weg B)<small>nur Live-Aufnahme, keine Galerie</small></span></li><li><i>4</i><span>Status-Karte<small>hochgeladen → in Prüfung → bestätigt</small></span></li><li><i>5</i><span>Push: „+15 Punkte“<small>Einlösen nur im Laden mit Club-Karte</small></span></li></ol></div>
+    <div><h2>So prüfst du – unter 5 Sekunden</h2>
+      <ol class="steps"><li><i>1</i><span>Automat-Check im Händlerbereich<small>Zahl am Symbol zeigt, was offen ist</small></span></li><li><i>2</i><span>Grüne Häkchen vom Server<small>QR, Code, Länge, Uhrzeit, Abgleich, Vertrauensstufe</small></span></li><li><i>3</i><span>Video 2× schnell, wischen<small>rechts Punkte, links Schnellgrund</small></span></li><li><i>4</i><span>„Alle Grünen freigeben“<small>ein Tipp für die sauberen</small></span></li><li><i>5</i><span>Protokoll<small>wer hat was freigegeben – keine Selbstfreigabe</small></span></li></ol></div>
+  </div>
+</section>
+
+<section class="band red" id="punkte">
+  <div class="in">
+    <h2>Punkte-Regeln</h2>
+    <div class="scroll"><table class="stack"><thead><tr><th>Was</th><th>Punkte</th><th>Warum</th></tr></thead><tbody>
+      <tr><td>Bestätigter Kauf ab 2,50 €</td><td><b>+15</b></td><td>Mini-Käufe lohnen sich nicht</td></tr>
+      <tr><td>Bonus-Fach (du wählst)</td><td><b>×2</b></td><td>bewegt Marge, Ladenhüter, MHD-Ware</td></tr>
+      <tr><td>Erster Kauf an neuem Automaten</td><td><b>+25</b></td><td>lockt zu weiteren Standorten</td></tr>
+      <tr><td>Neu im Club über den Automaten</td><td><b>+100</b></td><td>holt Nacht- und Laufkundschaft in die App</td></tr>
+      <tr><td>„Fach leer“ gemeldet, stimmt</td><td><b>+5</b></td><td>du füllst schneller nach, weniger verpasste Verkäufe</td></tr>
+      <tr><td>Grenzen</td><td><b>2/Tag · 8/Woche</b></td><td>1 Antrag pro Verkauf</td></tr>
+    </tbody></table></div>
+    <p class="note" style="margin-top:12px">Nie Punkte für Vapes, Alkohol, Energy-Drinks und Pfand – diese Fächer sperrt der Server. Punkte verfallen nach 12 Monaten ohne Kauf.</p>
+  </div>
+</section>
+
+<section class="band" id="extras">
+  <div class="in">
+    <h2>Belohnungen, sortiert nach Gewinn-Wirkung</h2>
+    <div class="rw" id="rw"></div>
+  </div>
+</section>
+
+<section class="band dark" id="ideen">
+  <div class="in">
+    <h2>Neu: Der Automat arbeitet für den Laden</h2>
+    <div class="new">
+      <div class="card"><h3>Neukunden-Magnet</h3><p>QR am Automaten öffnet die App mit „+100 Punkte für deinen ersten Automatenkauf“. Nachtkundschaft, die nie im Laden war, landet im Club – und die 100 Punkte löst sie nur im Laden ein.</p></div>
+      <div class="card"><h3>Fach-leer-Meldung</h3><p>Kundschaft meldet leere Fächer mit einem Tipp. Stimmt es (du siehst es beim Nachfüllen), gibt es +5 Punkte. Leere Fächer kosten jeden Tag Umsatz – das spart Kontrollfahrten.</p></div>
+      <div class="card"><h3>„Frisch aufgefüllt“</h3><p>Ein Tipp nach dem Nachfüllen schickt einen Push an alle, die dem Automaten folgen. Verkäufe kommen genau dann, wenn Ware da ist.</p></div>
+      <div class="card"><h3>Wunsch-Fach</h3><p>Abstimmen kostet 50 Punkte und zeigt, was wirklich gekauft würde. Weniger tote Fächer, weniger Ausschuss – kostet dich 0 €.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="schutz">
+  <div class="in">
+    <h2>Sicherheit: Betrug lohnt sich nicht</h2>
+    <p>Punkte bucht nur der Server. Die App kann keine Punkte schreiben, und eingelöst wird nur im Laden, wo das Personal die Person sieht.</p>
+    <div class="scroll"><table class="stack"><thead><tr><th>Trick</th><th>Schutz</th></tr></thead><tbody id="sec"></tbody></table></div>
+    <h3 style="margin-top:24px">Vertrauensstufen</h3>
+    <div class="gate">
+      <div><b class="g">Neu</b><span>Die ersten 5 Anträge prüfst du alle.</span></div>
+      <div><b class="g">Bewährt</b><span>Nur jedes 5. als Stichprobe, der Rest geht nach 30 Min. durch.</span></div>
+      <div><b class="r">Erwischt</b><span>Zurück auf Neu, Punkte der letzten 7 Tage werden zurückgebucht.</span></div>
+      <div><b class="r">Gesperrt</b><span>Nach 2 Betrugsfällen – freischalten nur persönlich im Laden.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band dark" id="recht">
+  <div class="in">
+    <h2>Recht: vorher von einer Fachperson prüfen lassen</h2>
+    <div class="two">
+      <div class="card"><h3>Jugendschutz</h3><p>Keine Punkte, keine Werbung, keine Preise für Ware mit Altersgrenze. Das Programm führt nie zu Vapes oder Alkohol hin.</p></div>
+      <div class="card"><h3>Glücksrad</h3><p>Ohne Einsatz, ohne Geldpreise, Wahrscheinlichkeiten offen. Gibt es kein Okay: feste Sammelleiste („jede 5. Freigabe = Extra“).</p></div>
+      <div class="card"><h3>Datenschutz</h3><p>Einwilligung vor dem ersten Video, keine Gesichter, Speicherung in der EU, Löschen nach Entscheidung, spätestens nach 7 Tagen. Standort nur im Moment des Scans.</p></div>
+      <div class="card"><h3>Club-Bedingungen</h3><p>Verfall, kein Auszahlen, Rückbuchung bei Betrug und „nur im Laden einlösbar“ schriftlich festhalten.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="pilot">
+  <div class="in">
+    <h2>Pilot: 4 Wochen, 1 Automat, klare Stopp-Regeln</h2>
+    <p>Vorher 2 Wochen normalen Umsatz messen. Dann nur der sichere Start: QR, Weg A oder B, Server-Punkte mit Grenzen, Prüfbildschirm.</p>
+    <div class="gate">
+      <div><b class="g">Weiter</b><span>Automaten-Umsatz +5 % oder mehr – oder mindestens 25 % der Teilnehmenden kommen in den Laden – und die Kosten bleiben unter 3 %.</span></div>
+      <div><b class="r">Stopp</b><span>Betrug über 5 %, Prüfzeit über 30 Min. pro Woche, oder Kosten-Deckel 2 Wochen hintereinander erreicht.</span></div>
+    </div>
+    <h3 style="margin-top:24px">Stufen danach</h3>
+    <div class="rw" id="st"></div>
+  </div>
+</section>
+
+<section class="band red" id="fragen">
+  <div class="in">
+    <h2>Das musst du vorher entscheiden</h2>
+    <ol class="qs">
+      <li>Hat der Automat einen Kartenleser mit Verkaufsliste (Export oder Schnittstelle)?</li>
+      <li>Echte Zahlen: Verkäufe pro Tag, Ø Kauf, Wareneinsatz – dann stimmt der Rechner.</li>
+      <li>Welche Fächer haben Ware mit Altersgrenze oder ohne Punkte?</li>
+      <li>Wer prüft, wer darf freigeben?</li>
+      <li>Wer macht den Rechtscheck für Glücksrad und Datenschutz-Text?</li>
+    </ol>
+  </div>
+</section>
+
+<footer class="band dark"><div class="in note">Plan, noch nicht gebaut. Alle Zahlen im Rechner sind Beispielwerte.</div></footer>
+
+<script>
+{
+const $ = (i) => document.getElementById(i);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const eur = (n) => (n < 0 ? '−' : '') + Math.abs(n).toLocaleString('de-DE', { minimumFractionDigits: 0, maximumFractionDigits: 0 }) + ' €';
+
+/* Automaten-Fächer im Bild */
+const cols = ['#ffdc45', '#7be3a2', '#ff8fa3', '#8fb8ff', '#ffb36b'];
+let g = '';
+for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+  const x = 86 + c * 35, y = 84 + r * 58, col = cols[(r * 4 + c) % 5];
+  g += `<rect x="${x}" y="${y}" width="24" height="38" rx="5" fill="${col}"/><rect x="${x + 4}" y="${y + 6}" width="16" height="8" rx="2" fill="#ffffff" opacity=".55"/><path d="M${x - 2} ${y + 46} h28" stroke="#9e8f96" stroke-width="3"/>`;
+}
+$('rows').innerHTML = g;
+
+/* Rechner */
+const F = [
+  ['v', 'Verkäufe am Automaten pro Tag', 5, 150, 1, 40, ''],
+  ['bon', 'Ø Kauf', 1, 6, 0.1, 2.8, ' €'],
+  ['wes', 'Wareneinsatz', 25, 75, 1, 45, ' %'],
+  ['quote', 'Anteil Käufe mit Punkte-Antrag', 5, 60, 1, 25, ' %'],
+  ['plus', 'Mehrverkauf am Automaten', 0, 25, 1, 6, ' %'],
+  ['tn', 'Teilnehmende pro Monat', 5, 400, 5, 60, ''],
+  ['laden', 'davon zusätzlich in den Laden', 0, 60, 1, 25, ' %'],
+  ['lbon', 'Ø Bon im Laden', 3, 25, 0.5, 9, ' €']
+];
+let way = 'A';
+$('fields').innerHTML = F.map(([id, l, mi, ma, st, v, u]) => `<div class="f"><label for="${id}">${l}<output id="${id}o"></output></label><input type="range" id="${id}" min="${mi}" max="${ma}" step="${st}" value="${v}"></div>`).join('');
+const val = (id) => +$(id).value;
+const fmt = (id) => { const f = F.find((x) => x[0] === id); const n = val(id); return (f[6] === ' €' ? n.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : String(n)) + f[6]; };
+function calc() {
+  F.forEach(([id]) => { $(id + 'o').textContent = fmt(id); });
+  const sales = val('v') * 30, bon = val('bon'), m = 1 - val('wes') / 100;
+  const claims = sales * val('quote') / 100;
+  const review = way === 'A' ? 1 : 3; /* Sekunden pro Antrag im Schnitt (A: nur Stichproben) */
+  const per = 0.03 + 0.04 + review * 20 / 3600;
+  const cost = claims * per;
+  const extra = sales * val('plus') / 100 * bon * m;
+  const shop = val('tn') * val('laden') / 100 * val('lbon') * m;
+  const gain = extra + shop - cost;
+  const umsatz = sales * bon, pct = umsatz ? cost / umsatz * 100 : 0;
+  $('gain').textContent = (gain > 0 ? '+' : '') + eur(gain);
+  $('gain').classList.toggle('neg', gain < 0);
+  const mx = Math.max(extra, shop, cost, 1);
+  $('bars').innerHTML = [['Mehr Rohertrag Automat', extra, ''], ['Mehr Rohertrag Laden', shop, ''], ['Kosten Programm', cost, 'cost']]
+    .map(([l, n, c]) => `<div class="bar ${c}"><span>${l}</span><div><span style="width:${(n / mx * 100).toFixed(1)}%"></span></div><b>${eur(n)}</b></div>`).join('');
+  $('cap').innerHTML = `<b class="${pct <= 3 ? 'ok' : 'warn'}">${pct.toLocaleString('de-DE', { maximumFractionDigits: 1 })} %</b><span>vom Automaten-Umsatz (${eur(umsatz)}) · Deckel 3 % ${pct <= 3 ? 'eingehalten' : 'überschritten – Glücksrad pausiert'}</span>`;
+  const need = Math.ceil(cost / (bon * m));
+  $('be').textContent = `${Math.round(claims)} Anträge im Monat, ≈ ${per.toLocaleString('de-DE', { maximumFractionDigits: 2 })} € pro Antrag. Break-even schon bei ${need} zusätzlichen Automatenkäufen im Monat – ohne den Laden mitzuzählen.`;
+}
+document.addEventListener('input', (e) => { if (e.target.type === 'range') calc(); });
+const setWay = (w) => { way = w; $('wA').setAttribute('aria-pressed', w === 'A'); $('wB').setAttribute('aria-pressed', w === 'B'); calc(); };
+$('wA').addEventListener('click', () => setWay('A'));
+$('wB').addEventListener('click', () => setWay('B'));
+calc();
+
+/* Belohnungen */
+const RW = [
+  ['Laden-Gutschein', '500 Punkte = 1 € Rabatt, nur im Laden einlösbar – holt Leute rein.', 'Hoch', 'h'],
+  ['Bonus-Fach', 'Doppelte Punkte nur auf Fächer, die raus müssen.', 'Hoch', 'h'],
+  ['Neukunden-Bonus', '+100 Punkte für den ersten Automatenkauf in der App.', 'Hoch', 'h'],
+  ['Wunsch-Fach', 'Abstimmen mit Punkten – echte Nachfrage-Daten.', 'Mittel', 'm'],
+  ['Sammelalbum', 'Volle Reihe = Gratis-Snack im Laden (kostet nur den Einkaufspreis).', 'Mittel', 'm'],
+  ['Glücksrad oder Sammelleiste', 'Spaß und Wiederkommen, Kosten gedeckelt.', 'Spaß', ''],
+  ['Fach-Taufe', 'Monats-Bester benennt ein Fach – ein Aufkleber, viel Stolz.', 'Spaß', '']
+];
+$('rw').innerHTML = RW.map(([t, d, w, c]) => `<div><span><b>${esc(t)}</b><small>${esc(d)}</small></span><em class="${c}">${w}</em></div>`).join('');
+
+const SEC = [
+  ['Altes oder fremdes Video', 'Einmal-Code vom Server im Bild (60 s), nur Live-Aufnahme'],
+  ['Fremden Kauf beanspruchen', 'Abgleich mit Verkaufsliste, jeder Verkauf nur einmal'],
+  ['QR-Foto zu Hause', 'Grober Standort beim Scan (±150 m, nicht gespeichert), QR jederzeit neu druckbar'],
+  ['Viele Konten', '1 Konto pro Telefonnummer, Einlösen nur im Laden mit Club-Karte'],
+  ['Mini-Käufe farmen', 'Mindestkauf 2,50 €, Tages- und Wochen-Grenzen'],
+  ['Personal gibt Freunden Punkte', 'Protokoll, keine Selbstfreigabe, Tageslimit pro Prüfer'],
+  ['Gefälschte Anfragen', 'Punkte nur per Server-Funktion, Zeilenrechte sperren Schreiben, signierte Uploads, Rate-Limits']
+];
+$('sec').innerHTML = SEC.map(([a, b]) => `<tr><td><b>${esc(a)}</b></td><td>${esc(b)}</td></tr>`).join('');
+
+const ST = [
+  ['1 · Sicherer Start', 'QR + Einmal-Code, Weg A oder B, Server-Punkte, Prüfbildschirm mit Protokoll, Datenschutz-Text', '3–4 Tage'],
+  ['2 · Weniger Arbeit', 'Vertrauensstufen, Kennzahlen, Kosten-Deckel automatisch', '2 Tage'],
+  ['3 · Mehr Umsatz', 'Bonus-Fächer, Neukunden-Bonus, Fach-leer, „Frisch aufgefüllt“, Wunsch-Fach', '3 Tage'],
+  ['4 · Spaß', 'Glücksrad oder Sammelleiste, Sammelalbum, Fach-Taufe', '2 Tage']
+];
+$('st').innerHTML = ST.map(([t, d, a]) => `<div><span><b>${esc(t)}</b><small>${esc(d)}</small></span><em>${a}</em></div>`).join('');
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

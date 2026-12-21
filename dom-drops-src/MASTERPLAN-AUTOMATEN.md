@@ -1,4 +1,8 @@
-# Masterplan · Automaten-Punkte v2 – profitabel & sicher
+# Masterplan · Automaten-Punkte v3 – profitabel & sicher
+
+Als Seite mit Gewinnrechner: `plaene/automaten.html`.
+
+**Zuerst entscheiden: Weg A (Automat hat Kartenleser mit Verkaufsliste → Abgleich, kein Video, du prüfst nur Stichproben) oder Weg B (ohne Kartenleser → 8-s-Video mit Einmal-Code).** Weg A ist sicherer und macht fast keine Arbeit.
 
 Ziel: Käufe am **Automaten** bringen Punkte, aber nur so, dass
 1. **jeder Punkt sich rechnet**: das Programm kostet weniger, als es an Mehrverkauf bringt, und lenkt Leute in den Laden (dort ist der Bon größer);
@@ -75,6 +79,7 @@ Wird bei einer Stichprobe ein Betrug gefunden, fällt die Person auf **Neu** zur
 - Mit Abgleich braucht es das Video eigentlich nur noch bei Barzahlung. Kartenzahlung geht automatisch durch, das spart am meisten Prüfzeit.
 
 ### 3.3 · Prüfbildschirm (Händlerbereich)
+- Ohne Kartenleser (Weg B): Video max. **8 s**.
 - Video in doppelter Geschwindigkeit, rechts wischen = freigeben, links = ablehnen mit Schnellgrund.
 - Grüne Häkchen vom Server: QR, Einmal-Code, Länge, Uhrzeit, Abgleich-Treffer, Vertrauensstufe.
 - **Protokoll:** Jede Freigabe speichert, **wer** sie gegeben hat. Mitarbeitende können sich selbst und ihren Freunden nichts freigeben, und es gibt ein Tageslimit pro Prüfer. Auffällige Häufungen meldet die App dem Inhaber.
@@ -89,6 +94,8 @@ Wird bei einer Stichprobe ein Betrug gefunden, fällt die Person auf **Neu** zur
 | Bonus-Fach (vom Inhaber gewählt) | **×2** |
 | Nachtschicht 22–6 Uhr | **+10** (nur wenn der Kosten-Deckel noch Luft hat) |
 | Erster Kauf an einem neuen Automaten | **+25** |
+| Neu im Club über den Automaten (Neukunden-Magnet) | **+100**, nur im Laden einlösbar |
+| „Fach leer“ gemeldet und es stimmt | **+5** (du füllst schneller nach) |
 | Obergrenze | 2 Videos pro Tag · 8 pro Woche · 1 Video pro Verkauf |
 
 - **Nie Punkte** für Vapes, Alkohol, Energy-Drinks und Pfand, genau wie im Laden. Solche Fächer sind beim Server gesperrt und werden auch ohne Prüfer abgelehnt.
@@ -106,6 +113,8 @@ Wird bei einer Stichprobe ein Betrug gefunden, fällt die Person auf **Neu** zur
 | **Glücksrad** (1 Dreh pro Freigabe) | Spaß, Wiederkommen | gedeckelt (Abschnitt 1.4) |
 | **Fach-Taufe** (Monats-Bester benennt ein Fach) | Stolz, Mundpropaganda | ein Aufkleber |
 | **„Frisch aufgefüllt“-Push** | Verkauf genau dann, wenn Ware da ist | 0 € |
+| **Neukunden-Magnet** (QR am Automaten öffnet die App, +100 für den ersten Kauf) | Nacht- und Laufkundschaft landet im Club und muss zum Einlösen in den Laden | 0,20 € pro Neukunde |
+| **Fach-leer-Meldung** (+5 wenn es stimmt) | weniger leere Fächer = weniger verpasster Umsatz, weniger Kontrollfahrten | sehr gering |
 
 **Glücksrad, sicher gebaut:** keine Einsätze, keine Geldpreise, keine Preise mit Altersgrenze, Wahrscheinlichkeiten offen in der App, Gewinne nur im Laden einlösbar. Gibt der Rechtscheck (Abschnitt 6.3) kein Okay, wird es durch eine feste **Sammelleiste** ersetzt („jede 5. Freigabe = Extra“). Die hat denselben Spaß, ist aber kein Zufall.
 
