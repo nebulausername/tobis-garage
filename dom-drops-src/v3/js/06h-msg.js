@@ -22,7 +22,6 @@ const BizMsg = (() => {
     ['winback', 'kunde', 'mk', 'Wir vermissen dich', 'Nach 30 Tagen ohne Besuch, höchstens 1× im Quartal.', { app: 1, mail: 0, sms: 0 }, 'Lange nicht gesehen, {name}! Neue Challenges warten auf dich. Sömmerda Drinks, Lange Str. 64', 'Lange nicht gesehen'],
     ['bday', 'kunde', 'mk', 'Geburtstag', 'Am Geburtstag, nur wenn das Datum hinterlegt ist.', { app: 1, mail: 1, sms: 0 }, 'Alles Gute zum Geburtstag, {name}! 🎂 Dein {wert}-Gutschein ({code}) wartet an der Theke. Sömmerda Drinks', 'Alles Gute, {name}!'],
     ['req', 'team', 'tx', 'Neue Challenge-Anfrage', 'Sobald jemand antreten will.', { app: 1, mail: 0, sms: 1 }, 'Neue Anfrage: {name} will {challenge}, Wunschtermin {datum}.', 'Neue Challenge-Anfrage'],
-    ['low', 'team', 'tx', 'Lager wird knapp', 'Wenn ein Produkt unter den Mindestbestand fällt.', { app: 1, mail: 1, sms: 0 }, 'Lager: {produkt} nur noch {menge} Stück. Vorschlag: {vorschlag} nachbestellen.', 'Nachbestellen: {produkt}'],
     ['day', 'team', 'tx', 'Tagesabschluss', 'Täglich 15 Minuten nach Ladenschluss.', { app: 0, mail: 1, sms: 0 }, 'Tagesabschluss {datum}: {umsatz} Umsatz, {einkaeufe} Einkäufe.', 'Tagesabschluss {datum}'],
     ['anom', 'team', 'tx', 'Ungewöhnlicher Umsatz', 'Wenn der Umsatz stark vom Üblichen abweicht.', { app: 1, mail: 0, sms: 1 }, 'Achtung: Umsatz heute {umsatz}, ungewöhnlich {richtung}.', 'Umsatz-Hinweis'],
   ];
@@ -47,7 +46,7 @@ const BizMsg = (() => {
   /* SMS-Länge: GSM-7 (160 Zeichen, mehrteilig 153) oder Unicode (70, mehrteilig 67). € und [ ] { } ~ ^ | \ zählen doppelt. */
   const GSM = '@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !"#¤%&\'()*+,-./0123456789:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà', GSX = '^{}\\[~]|€';
   function smsSeg(t) {
-    const s = Array.from(String(t)); let n = 0, uni = false;
+    const s = Array.from(String(t).replace(/[\u00a0\u202f]/g, " ")); let n = 0, uni = false;
     for (const ch of s) { if (GSM.includes(ch)) n++; else if (GSX.includes(ch)) n += 2; else { uni = true; break; } }
     if (uni) n = s.reduce((a, ch) => a + (ch.codePointAt(0) > 0xFFFF ? 2 : 1), 0);
     const one = uni ? 70 : 160, multi = uni ? 67 : 153;

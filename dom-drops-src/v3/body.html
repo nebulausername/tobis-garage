@@ -205,7 +205,7 @@
           <div class="mx-card mx-moods"><div class="mx-step"><b><i data-i="sparkle"></i></b>Schnellstart<small>Ein Tipp, fertiger Mix</small></div><div class="mood-grid" id="mxMood" role="group" aria-label="Stimmungen"></div></div>
           <div class="mx-card"><div class="mx-step"><b>1</b>Geschmack<small id="mxFlN">Mehrfachauswahl</small></div><div class="fl-grid" id="mxFlavor" role="group" aria-label="Geschmacksrichtungen"></div></div>
           <div class="mx-card budget"><div class="mx-step"><b>2</b>Budget</div>
-            <div class="bud-top"><output class="bud-val" id="budVal" for="budRange">15,00 €</output><span class="bud-est"><span id="budEst"></span><small>inkl. Pfand</small></span></div>
+            <div class="bud-top"><output class="bud-val" id="budVal" for="budRange">15,00 €</output><span class="bud-est"><span id="budEst"></span><small>inkl. Pfand</small></span></div>
             <label class="sr" for="budRange">Budget</label><input class="range" id="budRange" type="range" min="500" max="3000" step="50" value="1500" data-noswipe>
             <div class="bud-q" id="budQ" data-noswipe></div>
             <button class="btn btn-y mx-go" type="button" id="mxGo"><i data-i="sparkle"></i>Mix erstellen</button>
@@ -248,8 +248,9 @@
       <nav class="bz-nav" id="bzNav">
         <button type="button" data-bp="overview"><i data-i="chart"></i>Übersicht</button>
         <button type="button" data-bp="orders"><i data-i="receipt"></i>Theke<span class="n" id="bzOrdN" hidden></span></button>
-        <button type="button" data-bp="products"><i data-i="box"></i>Produkte &amp; Lager<span class="n" id="bzLowN" hidden></span></button>
+        <button type="button" data-bp="products"><i data-i="box"></i>Sortiment<span class="n" id="bzLowN" hidden></span></button>
         <button type="button" data-bp="customers"><i data-i="users"></i>Kundenclub</button>
+        <button type="button" data-bp="wait"><i data-i="flash"></i>Warteliste<span class="n" id="bzWlN" hidden></span></button>
         <button type="button" data-bp="report"><i data-i="list"></i>Tagesabschluss</button>
         <button type="button" data-bp="msgs"><i data-i="mail"></i>Nachrichten</button>
         <button type="button" data-bp="settings"><i data-i="gear"></i>Einstellungen</button>
@@ -275,7 +276,7 @@
     <nav class="biz-bnav" id="bizBnav" aria-label="Schnellzugriff">
       <button type="button" data-bp="overview"><i data-i="chart"></i>Übersicht</button>
       <button type="button" data-bp="orders"><i data-i="receipt"></i>Theke</button>
-      <button type="button" data-bp="products"><i data-i="box"></i>Lager</button>
+      <button type="button" data-bp="products"><i data-i="box"></i>Sortiment</button>
       <button type="button" data-bp="customers"><i data-i="users"></i>Kunden</button>
       <button type="button" data-bp="settings"><i data-i="gear"></i>Mehr</button>
     </nav>

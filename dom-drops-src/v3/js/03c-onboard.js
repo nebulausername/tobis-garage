@@ -132,8 +132,8 @@ const TOUR0 = [
   ['done', 'Du bist startklar!', 'Fragen oder ein Anliegen? Alles findest du jederzeit unter „Ich“ → Hilfe & Support.', '']
 ];
 /* §73 ohne Coins: Schritt 3 erklärt die Freitags-Challenges statt der Coin-Dose */
-const TOUR_FRI = ['fri', 'Freitags um bis zu 25 €', 'Jeden Freitag 17–19 Uhr: Challenge im Laden, Gutschein gewinnen. Mitmachen gratis, ab 1 Stempel.', 'Ab 1 Stempel dabei'];
-const TOUR = new Proxy(TOUR0, { get: (t, k) => { const v = t[k]; if (Array.isArray(v) && v[0] === 'coin' && !COINS()) return TOUR_FRI; if (Array.isArray(v) && v[0] === 'card' && !COINS()) return [v[0], v[1], v[2].replace('Stempel und Coins', 'Stempel und Gutscheine'), v[3]]; if (Array.isArray(v) && v[0] === 'wall' && !MKT()) return ['wall', 'Comeback & Geburtstag', 'Warst du ' + S.settings.cbDays + ' Tage nicht da, wartet ein 2-€-Comeback-Gutschein. Zum Geburtstag gibt’s auch 2 €.', 'Extra-2-€']; return v; } });
+const TOUR_FRI = ['fri', 'Freitags um bis zu 25 €', 'Jeden Freitag 17–19 Uhr: Challenge im Laden, Gutschein gewinnen. Mitmachen gratis, ab 1 Stempel.', 'Ab 1 Stempel dabei'];
+const TOUR = new Proxy(TOUR0, { get: (t, k) => { const v = t[k]; if (Array.isArray(v) && v[0] === 'coin' && !COINS()) return TOUR_FRI; if (Array.isArray(v) && v[0] === 'card' && !COINS()) return [v[0], v[1], v[2].replace('Stempel und Coins', 'Stempel und Gutscheine'), v[3]]; if (Array.isArray(v) && v[0] === 'wall' && !MKT()) return ['wall', 'Comeback & Geburtstag', 'Warst du ' + S.settings.cbDays + ' Tage nicht da, wartet ein 2-€-Comeback-Gutschein. Zum Geburtstag gibt’s auch 2 €.', 'Extra-2-€']; return v; } });
 const TOUR_C = ['var(--pink)', 'var(--yellow)', 'var(--yellow)', 'var(--cherry)', 'var(--mint)'];
 let tourI = 0;
 function tourArt(k) {
@@ -224,7 +224,7 @@ function tourAuto() { if (!S.tour) setTimeout(tourOpen, RM() ? 0 : 420); }
 function exPreviewHTML() {
   const m = me(); if (!m || m.stamps > 0 || myOrders().length || S.ui.exOff) return '';
   return `<section class="ex-pv" aria-labelledby="hEx"><div class="ex-h"><span class="ex-tag">Beispiel</span><b id="hEx">So sieht dein Club nach ein paar Einkäufen aus</b></div>
-    <div class="ex-row"><span><b>4<small>/6</small></b><small>Stempel</small></span>${COINS() ? '<span><b>180</b><small>Coins</small></span>' : '<span><b>25 €</b><small>Freitag</small></span>'}<span><b>#12</b><small>Wand</small></span><span><b>3</b><small>Abzeichen</small></span></div>
+    <div class="ex-row"><span><b>4<small>/6</small></b><small>Stempel</small></span>${COINS() ? '<span><b>180</b><small>Coins</small></span>' : '<span><b>25 €</b><small>Freitag</small></span>'}<span><b>#12</b><small>Wand</small></span><span><b>3</b><small>Abzeichen</small></span></div>
     <p class="ex-f">Deine echten Werte stehen darunter. Das Beispiel verschwindet nach deinem ersten Stempel. <button type="button" data-ex-off>Ausblenden</button></p></section>`;
 }
 

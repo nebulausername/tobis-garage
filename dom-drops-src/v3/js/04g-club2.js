@@ -1,6 +1,6 @@
 /* ==========================================================================
    §75 · 2-€-CLUB · Kundenansicht
-   „Bei uns gibt’s immer 2 €.“ – 2-€-Münze mit Stempelplätzen, Willkommens-Tickets,
+   „Bei uns gibt’s immer 2 €.“ – 2-€-Münze mit Stempelplätzen, Willkommens-Tickets,
    Gutschein-Tasche mit Ablauf-Ring. Nur Anzeige: Stempel und Gutscheine entstehen
    ausschließlich in complete()/issueVoucher() (01-core.js).
    ========================================================================== */
@@ -97,7 +97,7 @@ async function zcCode(id) {
   const d = vDaysLeft(v);
   await confirmDlg({ title: vName(v), html: `<div class="rw-code rw-code-big">${QR.svg('SD RW ' + v.id, 'Gutschein-Code ' + v.id)}<span><small>An der Theke zeigen</small><b>${esc(v.id)}</b><em>${esc(v.gift ? 'Vorteil · bis ' + eur(vVal(v)) : ZC_KIND[v.kind] || 'Gutschein')} · ${vMinOf(v) ? 'ab ' + eur(vMinOf(v)) + ' Einkauf' : 'kein Mindesteinkauf'}${d != null ? ' · noch ' + d + (d === 1 ? ' Tag' : ' Tage') : ''}</em></span></div><p class="kk-note">1 Gutschein pro Einkauf. Mindesteinkauf ohne Vapes, Alkohol, Energy-Drinks und Pfand. Demo · auf diesem Gerät.</p>`, actions: [{ k: 'n', label: 'Fertig', cls: 'btn-k' }] });
 }
-/* Einkaufs-Hinweis (Mix Studio, Vorschau): „Noch 3,20 € bis zum 2. Stempel“ */
+/* Einkaufs-Hinweis (Mix Studio, Vorschau): „Noch 3,20 € bis zum 2. Stempel“ */
 function zcNextHint(cents) {
   const st = S.settings; if (cents >= st.stampMin) return '1 Stempel drin';
   return 'Noch ' + eur(st.stampMin - Math.max(0, cents)) + ' bis zum Stempel';

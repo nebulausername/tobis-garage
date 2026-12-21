@@ -141,6 +141,7 @@ function wireClicks() {
     if ((b = c('#logoTop'))) { e.preventDefault(); goPage('entdecken'); return; }
     if (kkClick(e)) return;
     if (wkClick(e)) return;
+    if (wlClick(e)) return;
     if (dtClick(e)) return;
     if (c('[data-me-join]')) { openAuth('reg', () => Pager.go(4)); return; }
     if ((b = c('[data-kktab-go]'))) S.ui.kkTab = b.dataset.kktabGo;
@@ -188,6 +189,8 @@ function wireClicks() {
     if ((b = c('[data-rf-copy]'))) { refCopy(b); return; }
     if (c('[data-rf-share]')) { refShare(); return; }
     if (c('[data-rf-qr]')) { refQr(); return; }
+    if ((b = c('[data-rf-copytxt]'))) { refCopyText(b); return; }
+    if (c('[data-rf-native]')) { refShareNative(); return; }
     if ((b = c('[data-vit]'))) { wkBadgeInfo(b.dataset.vit); return; }
     if ((b = c('[data-vit-all]'))) { S.ui.vitAll = !S.ui.vitAll; const g = $('#vitG'); if (g) g.classList.toggle('all', S.ui.vitAll); b.setAttribute('aria-expanded', String(S.ui.vitAll)); $('span', b).textContent = S.ui.vitAll ? 'Weniger zeigen' : 'Alle ' + Object.keys(WK_BADGES).length + ' Abzeichen ansehen'; if (S.ui.vitAll) { const n = $('#vitG .vit-b:nth-child(7)'); if (n) n.focus({ preventScroll: true }); } return; }
     if ((b = c('[data-hcat]'))) { F.q = ''; F.cat = b.dataset.hcat; renderCats(); gridSig = ''; renderGrid(true); Pager.go(1); return; }
@@ -413,7 +416,6 @@ function selfTest() {
       ok('Favoriten: Herz aus', toggleFav('melon-soda') === false && !S.favs.includes('melon-soda'));
       ok('Favoriten: doppeltes Liken bleibt ein Eintrag', addFav('melon-soda') && !addFav('melon-soda') && S.favs.filter((x) => x === 'melon-soda').length === 1);
       addFav('peach-rings'); ok('Favoriten: neueste zuerst', S.favs[0] === 'peach-rings' && favList().length === 2);
-      const st0 = prod('melon-soda').stock; ok('Favoriten buchen keinen Bestand und reservieren nichts', prod('melon-soda').stock === st0 && !S.orders.some((o) => o.status !== 'done'));
       ok('Favoriten: kein Mengenwähler mehr', !('favQ' in S) && !/data-pdq|qstep/.test(pdBuyHTML(prod('melon-soda'))));
       { const ib0 = S.inbox.slice(), n0 = S.inbox.length;
         ok('Glocke: gleiche Meldung mit Schlüssel nur einmal', inboxAdd('Test A', 'heart', { key: 'tk1' }) === true && inboxAdd('Test B', 'heart', { key: 'tk1' }) === false && S.inbox.length === n0 + 1);
@@ -421,16 +423,16 @@ function selfTest() {
         ok('Glocke: Tages-Gruppen', ibDay(Date.now()) === 'Heute' && ibDay(Date.now() - 864e5 * 10) === 'Früher');
         S.inbox = ib0; }
       ok('Kunden-Karte zeigt keinen Bestand',!/Nur noch|Ausverkauft|verfügbar/.test(card(prod('melon-soda'), 0))); }
-    ok('Verfügbar = Bestand (keine Reservierung)', avail('melon-soda') === prod('melon-soda').stock);
+    ok('§79 Ohne Lager: aktives Produkt ist verfügbar, „Gerade weg“ nicht', (() => { const m0 = S.prod['melon-soda'] ? Object.assign({}, S.prod['melon-soda']) : null, a = avail('melon-soda') > 0; setProd('melon-soda', { out: true }); const b = avail('melon-soda') === 0 && !!prod('melon-soda').active; setProd('melon-soda', { out: false, active: false }); const c = avail('melon-soda') === 0; if (m0) S.prod['melon-soda'] = m0; else delete S.prod['melon-soda']; dirty(); return a && b && c; })());
     ok('Migration: alte offene Abholung fällt weg, reservierter Gutschein wird frei', (() => { const x = validate(Object.assign(defaults(), { cart: [{ id: 'melon-soda', qty: 2 }], reward: 'peach-rings', orders: [{ id: 'SD-1', code: 'SD-1', lines: [], status: 'ready', totals: {} }, order('EK-4830')], vouchers: [{ id: 'RW-1', cust: 'c-mia', status: 'reserved', order: 'SD-1' }] })); return x.orders.length === 1 && x.vouchers[0].status === 'available' && !('cart' in x) && !('reward' in x); })());
-    const s0 = prod('peach-rings').stock, st0 = S.cust.find((c) => c.id === 'c-max').stamps;
+    const s0 = JSON.stringify(S.prod), st0 = S.cust.find((c) => c.id === 'c-max').stamps;
     S.orders.forEach((o) => { o.createdAt -= 2 * 864e5; });
     const b1 = bookBuy({ custId: 'c-max', lines: [{ id: 'peach-rings', qty: 2 }, { id: 'sour-ribbons', qty: 3 }] });
-    ok('Einkauf mit Positionen bucht Bestand ab', prod('peach-rings').stock === s0 - 2);
+    ok('§79 Einkauf ändert das Sortiment nicht (kein Bestand)', JSON.stringify(S.prod) === s0);
     ok('Einkauf ≥ Mindestwert: genau 1 Stempel', b1.stamped && S.cust.find((c) => c.id === 'c-max').stamps === st0 + 1);
     const b2 = bookBuy({ custId: 'c-max', amount: 2500 });
     ok('1 Stempel pro Tag: zweiter Einkauf am selben Tag ohne Stempel', !b2.stamped && !b2.order.stamp, b2.stamped);
-    ok('Erneutes Verbuchen ohne Wirkung', !complete(b1.order) && prod('peach-rings').stock === s0 - 2);
+    ok('Erneutes Verbuchen ohne Wirkung', !complete(b1.order) && JSON.stringify(S.prod) === s0);
     const l0 = S.cust.find((c) => c.id === 'c-leon').stamps; const b3 = bookBuy({ custId: 'c-leon', amount: 999 });
     ok('Kein Stempel unter 10 € Warenwert', !b3.stamped && S.cust.find((c) => c.id === 'c-leon').stamps === l0);
     const b4 = bookBuy({ custId: 'c-leon', amount: 3000, ex: 2500 });
@@ -455,9 +457,9 @@ function selfTest() {
       S.wk = JSON.parse(sv);
       ok('Punkte: bester Einkauf des Tages zählt (20, dann +180 aufgestockt, dann 0)', a1 === 20 && a2 === 180 && a3 === 0); }
     ok('Feier fällig, bis gespeichert', celebrationDue() && (celebrationDue().celebrated = true, !celebrationDue()));
-    ok('Wunsch-Snack am Gutschein (keine Reservierung)', wishReward('peach-rings') && vs()[0].wish === 'peach-rings' && avail('peach-rings') === prod('peach-rings').stock);
-    const pr0 = prod('peach-rings').stock, rd = redeemVoucher(vs()[0].id, 'peach-rings');
-    ok('Einlösen an der Theke: Bestand −1, Stempel bleiben', rd.ok && prod('peach-rings').stock === pr0 - 1 && dz.stamps === b5.stamped - 1 && vs()[0].status === 'redeemed');
+    ok('Wunsch-Snack am Gutschein (keine Reservierung)', wishReward('peach-rings') && vs()[0].wish === 'peach-rings' && avail('peach-rings') > 0);
+    const pr0 = JSON.stringify(S.prod), rd = redeemVoucher(vs()[0].id, 'peach-rings');
+    ok('Einlösen an der Theke: Stempel bleiben, Sortiment unverändert', rd.ok && JSON.stringify(S.prod) === pr0 && dz.stamps === b5.stamped - 1 && vs()[0].status === 'redeemed');
     ok('Eingelöster Gutschein nicht erneut einlösbar', !redeemVoucher(vs()[0].id, 'peach-rings').ok);
     /* §75 2-€-Club */
     { const st = S.settings, lz = custRef('c-leon'), o0 = new Set(S.orders); lz.stamps = 0;
@@ -469,9 +471,9 @@ function selfTest() {
       S.cust.push({ id: 'c-zz', name: 'Neu', no: '4711 9999', stamps: 0, rewards: 0, log: [], favs: [] }); invalidateCust();
       const zv = () => S.vouchers.filter((v) => v.cust === 'c-zz' && v.kind === 'welc');
       const w1 = bookBuy({ custId: 'c-zz', amount: 500 });
-      ok('Willkommen 1/3: jeder Einkauf → 2 € ab 10 € fürs nächste Mal', w1.welc && zv().length === 1 && zv()[0].val === 200 && zv()[0].min === 1000 && zv()[0].step === 1 && w1.stamped === 0, JSON.stringify(zv()[0] || {}).slice(0, 90));
+      ok('Willkommen 1/3: jeder Einkauf → 2 € ab 10 € fürs nächste Mal', w1.welc && zv().length === 1 && zv()[0].val === 200 && zv()[0].min === 1000 && zv()[0].step === 1 && w1.stamped === 0, JSON.stringify(zv()[0] || {}).slice(0, 90));
       let thM = ''; try { bookBuy({ custId: 'c-zz', amount: 900, vid: zv()[0].id }); } catch (e) { thM = e.message; }
-      ok('Gutschein: unter Mindesteinkauf (9 € < 10 €) abgelehnt', thM === 'min' && vOk(zv()[0]), thM);
+      ok('Gutschein: unter Mindesteinkauf (9 € < 10 €) abgelehnt', thM === 'min' && vOk(zv()[0]), thM);
       const w2 = bookBuy({ custId: 'c-zz', amount: 2500, vid: zv()[0].id });
       ok('Gutschein eingelöst: Kunde zahlt 23 €, 1 Stempel', w2.pay === 2300 && zv()[0].status === 'redeemed' && zv()[0].order === w2.order.id && w2.stamped === 1, w2.pay + '/' + w2.stamped);
       ok('Willkommen 2/3 ab 20 €: 4 € ab 20 €', zv().length === 2 && zv()[1].val === 400 && zv()[1].min === 2000 && zv()[1].step === 2);
@@ -483,7 +485,7 @@ function selfTest() {
       const wc = bookBuy({ custId: 'c-zy', amount: 800 }); ok('Monatsdeckel: keine Aktions-Gutscheine mehr, wenn erreicht', !wc.welc && !S.vouchers.some((v) => v.cust === 'c-zy')); st.cap = cap0;
       const mo = S.orders.filter((o) => o.cust === S.me), mt = mo.map((o) => o.createdAt); mo.forEach((o) => { o.createdAt = Date.now() - 22 * DAY; });
       const cb1 = clubTick(), cb2 = clubTick(), cbv = cb1.find((v) => v.kind === 'cb');
-      ok('Comeback nach 21 Tagen: 2 € für 7 Tage, nur einmal', cbv && cbv.val === 200 && vDaysLeft(cbv) === 7 && !cb2.some((v) => v.kind === 'cb'), cb1.map((v) => v.kind).join());
+      ok('Comeback nach 21 Tagen: 2 € für 7 Tage, nur einmal', cbv && cbv.val === 200 && vDaysLeft(cbv) === 7 && !cb2.some((v) => v.kind === 'cb'), cb1.map((v) => v.kind).join());
       mo.forEach((o, i) => { o.createdAt = mt[i]; });
       const bd0 = me().bday; me().bday = todayISO().slice(5); const bt = clubTick(), bt2 = clubTick();
       ok('Geburtstag: 2-€-Gutschein, einmal pro Jahr', bt.some((v) => v.kind === 'bday') && !bt2.some((v) => v.kind === 'bday')); me().bday = bd0;
@@ -503,13 +505,15 @@ function selfTest() {
       ok('Empfehlung: eigener Code und unbekannter Code abgelehnt', refCheck(code, 'c-r1', 2000).why === 'self' && refCheck('SD-NIX999', 'c-r2', 2000).why === 'unknown');
       ok('Empfehlung: Bestandskunde abgelehnt (nur erster Einkauf)', refCheck(code, 'c-leon', 2000).why === 'old');
       const lo = bookBuy({ custId: 'c-r2', amount: 1500, ex: 700, ref: code });
-      ok('Empfehlung: unter 10 € (ohne Vapes) kein Gutschein', lo.ref && lo.ref.why === 'min' && !S.vouchers.some((v) => v.kind === 'ref' && (v.cust === 'c-r2' || v.cust === 'c-r1')));
+      ok('Empfehlung: unter 10 € (ohne Vapes) kein Gutschein', lo.ref && lo.ref.why === 'min' && !S.vouchers.some((v) => v.kind === 'ref' && (v.cust === 'c-r2' || v.cust === 'c-r1')));
       const rr = bookBuy({ custId: 'c-r3', amount: 1200, ref: code }), vr = (cid) => S.vouchers.filter((v) => v.cust === cid && v.kind === 'ref');
       ok('Empfehlung: erster Einkauf ab 10 € → beide 2 € ab 10 €', rr.ref && rr.ref.ok && vr('c-r3').length === 1 && vr('c-r1').length === 1 && vVal(vr('c-r1')[0]) === PROMO_VAL && vMinOf(vr('c-r3')[0]) === st.vMin && custRef('c-r3').refBy === 'c-r1');
       ok('Empfehlung: zählt nur einmal pro Neukund:in', refCheck(code, 'c-r3', 2000).why === 'old');
       st.refMax = 1; ok('Empfehlung: höchstens refMax pro Monat', refCheck(code, 'c-x9', 2000).why === 'max'); st.refMax = m0;
+      ok('Empfehlung: Ziele 1/3/5/10 ohne Geld', refGoal(0).next[0] === 1 && refGoal(2).title[1] === 'Erster Freund' && refGoal(2).next[0] === 3 && refGoal(10).next === null);
+      ok('Empfehlung: Teilen-Text nennt Code, Mindesteinkauf und „beide 2 €“', (() => { const t = refText('SD-X123'); return t.includes('SD-X123') && t.includes(eur(st.vMin)) && /beide 2 €/.test(t); })());
       st.ref = false; ok('Empfehlung: abschaltbar', refCheck(code, 'c-x9', 2000).why === 'off'); st.ref = true;
-      ok('Empfehlung: Gewinn je Gutschein ≥ 1,50 € (gilt ab ' + eur(st.vMin) + ')', vMinOf(vr('c-r1')[0]) * st.margin / 100 - vVal(vr('c-r1')[0]) >= 150);
+      ok('Empfehlung: Gewinn je Gutschein ≥ 1,50 € (gilt ab ' + eur(st.vMin) + ')', vMinOf(vr('c-r1')[0]) * st.margin / 100 - vVal(vr('c-r1')[0]) >= 150);
       S.cust = S.cust.filter((c) => !/^c-r[123]$/.test(c.id)); S.orders = S.orders.filter((o) => o0.has(o)); S.vouchers = S.vouchers.filter((v) => v0.has(v)); st.cap = cap0; invalidateCust(); }
     /* Wand der Krieger */
     ok('Ligen: Grenzen 0/300/800/1500/3000', [0, 299, 300, 799, 800, 1500, 2999, 3000].map((r) => wkLiga(r).l[0]).join() === 'rookie,rookie,kaempfer,kaempfer,krieger,held,held,legende');
@@ -525,10 +529,10 @@ function selfTest() {
     ok('Freischaltung ODER: 2 Einladungen statt Stempel, 1 reicht nicht', wkUnlock(C('box'), ST({ inv: 2 })).ok && !wkUnlock(C('box'), ST({ inv: 1 })).ok);
     ok('Abzeichen Akademie-Absolvent nur nach bestandenem Quiz', !!WK_BADGES.aka && (() => { const o = S.wk.aka; S.wk.aka = 0; const a1 = wkBadges().includes('aka'); S.wk.aka = 1; const a2 = wkBadges().includes('aka'); S.wk.aka = o; return !a1 && a2; })());
     ok('3 Wege je Challenge: Stempel, Einkaufswert, 2 Einladungen', WK_CH.every((c) => c.un.length === 3 && c.un.map((p) => p[0][0]).join() === 'stamps,spend,inv' && c.un[2][0][1] === 2 && c.k));
-    ok('Freischaltung Betrag: ab 5 € Einkaufswert', !wkUnlock(C('chip'), ST({ spend: 499 })).ok && wkUnlock(C('chip'), ST({ spend: 500 })).ok);
-    ok('Schaffbar: höchstens 8 Stempel, 50 € Einkauf, 5 € Einsatz', WK_CH.every((c) => c.un[0][0][1] <= 8 && c.un[1][0][1] <= 5000 && c.ein <= 500));
+    ok('Freischaltung Betrag: ab 5 € Einkaufswert', !wkUnlock(C('chip'), ST({ spend: 499 })).ok && wkUnlock(C('chip'), ST({ spend: 500 })).ok);
+    ok('Schaffbar: höchstens 8 Stempel, 50 € Einkauf, 5 € Einsatz', WK_CH.every((c) => c.un[0][0][1] <= 8 && c.un[1][0][1] <= 5000 && c.ein <= 500));
     S.wk.ch = {}; S.wk.bud = []; S.wk.led = S.wk.led.filter((e) => e.k !== 'try'); S.cust.find((c) => c.id === 'c-darius').stamps = 2;
-    ok('Preis: freigeschaltet → 0 €, gesperrt → nicht anfragbar', (() => { const a = wkPrice(C('duell'), ST({ stamps: 1 })), b = wkPrice(C('duell'), ST()); return a.now === 0 && a.kind === 'club' && a.ok && !b.ok; })());
+    ok('Preis: freigeschaltet → 0 €, gesperrt → nicht anfragbar', (() => { const a = wkPrice(C('duell'), ST({ stamps: 1 })), b = wkPrice(C('duell'), ST()); return a.now === 0 && a.kind === 'club' && a.ok && !b.ok; })());
     ok('Anfrage nur wenn frei, nicht doppelt', wkRequest('duell') && !wkRequest('duell') && (() => { const c = C('fisch'), u0 = c.un; c.un = [[['stamps', 99]], [['spend', 999999]], [['inv', 99]]]; const r = !wkRequest('fisch'); c.un = u0; return r; })());
     const r1 = wkRuhm(); wkResult('duell', true, 5);
     ok('Sieg: +20 Antreten, +100 Stufe 1, Rekord +150', wkRuhm() - r1 === 270 && S.wk.ch.duell.st === 'won' && wkRecord(C('duell')).me, wkRuhm() - r1);
@@ -536,7 +540,7 @@ function selfTest() {
     wkRequest('box'); const r2 = wkRuhm(); wkResult('box', false);
     ok('Nicht geschafft: trotzdem +20 Punkte, erneut anfragbar', wkRuhm() - r2 === 20 && wkState(C('box'), wkStats()) === 'lost' && wkRequest('box'));
     ok('Sieg → eigener Gewinn, Topf trägt Gewinnwert, keine Gebühr kassiert', S.kk.rw.some((v) => v.r === 'ch3' && /^5-€-Gutschein.*Sauer oder normal/.test(v.title)) && wkBud().cost === C('duell').w && !S.wk.bud.some((x) => x.k === 'fee' && x.c));
-    ok('Gewinne: jede Challenge eigener Gutschein, 5–20 €', new Set(WK_CH.map((c) => c.wt)).size === WK_CH.length && WK_CH.every((c) => c.w >= 500 && c.w <= 2000 && /Gutschein/.test(c.wt)));
+    ok('Gewinne: jede Challenge eigener Gutschein, 5–20 €', new Set(WK_CH.map((c) => c.wt)).size === WK_CH.length && WK_CH.every((c) => c.w >= 500 && c.w <= 2000 && /Gutschein/.test(c.wt)));
     ok('Nicht geschafft: nichts zu zahlen', wkBud().inc === 0 && wkBud().losses === 1);
     { const me0 = S.cust.find((c) => c.id === S.me), s0 = me0.stamps; S.wk.ch.chip = { st: 'req', n: 1, t: 0, film: false }; wkResult('chip', true, NaN, 'Test', { pz: 'st', film: true });
       ok('Fair-Deal: Sieg mit Stempel, Filmen ohne Einwilligung bringt nichts', me0.stamps === Math.min(S.settings.stampsReq, s0 + 1) && !S.wk.led.some((e) => e.k === 'film')); }
@@ -558,6 +562,7 @@ function selfTest() {
     const iv = wkRuhm(); [1, 2, 3, 4, 5, 6].forEach((i) => wkInvite('Freund ' + i));
     ok('Einladungen: höchstens 5 pro Monat bringen Punkte', wkRuhm() - iv === 300 && wkStats().inv === 6);
     S.wk.ch = {}; S.cust.find((c) => c.id === 'c-darius').stamps = 0; S.orders = S.orders.filter((o) => o.cust !== 'c-darius'); S.vouchers = S.vouchers.filter((v) => v.cust !== 'c-darius'); S.wk.inv = [];
+    const cw0 = S.settings.chWait; S.settings.chWait = false;
     renderChallenges(); const chb = $('#chBody').textContent;
     ok('Geheime Challenges: ohne Stempel keine Namen im DOM', WK_SOON.every((x) => !chb.includes(x[0])) && $$('#chBody .wk-soon.q').length === 20);
     custRef('c-darius').stamps = 1; renderChallenges();
@@ -566,7 +571,7 @@ function selfTest() {
     ok('Wand: Gestern-Stand ergibt ▲▼ ohne Lücken', (() => { const r = wkMoves(wkBoard('saison')); return r.every((x) => Number.isInteger(x.mv)) && r.reduce((a, x) => a + x.mv, 0) === 0 || !!S.kk.opt; })());
     /* §66–§68 Drehtage (Freitag 17–19 Uhr, 3 Challenges nach Priorität, 3 Absagen = gesperrt) */
     ok('Drehtage: 4 Challenges, alle freitags 17 Uhr, ohne Vapes, Extrem-Chili, Alkohol oder Energy', WK_DT.length === 4 && WK_DT.every((F) => F.wd === 4 && F.h === 1020) && WK_DT.every((F) => !/vape|nikotin|liquid|one chip|alkohol|\bbier|energy/i.test(F.n + F.k + F.r.join() + F.lv.flat().join())) && /kein Extrem-Chili/.test(dtF('chip').r.join()));
-    ok('Drehtage: Gutscheine mit Video bis 25 € (Box 20 €, Chip 10 €, Mittel meist 10 €), ohne Video bis 5 € (Schnitt 3 €)', Math.max(...WK_DT.flatMap((F) => F.wv)) === 2500 && WK_DT.filter((F) => F.wv[1] === 1000).length >= 2 && dtF('box').wv[2] === 2000 && dtF('chip').wv[2] === 1000 && DT_WO.join() === '200,300,500' && Math.round(DT_WO.reduce((a, b) => a + b) / 3) === 333 && WK_DT.every((F) => F.wv[0] < F.wv[1] && F.wv[1] < F.wv[2]));
+    ok('Drehtage: Gutscheine mit Video bis 25 € (Box 20 €, Chip 10 €, Mittel meist 10 €), ohne Video bis 5 € (Schnitt 3 €)', Math.max(...WK_DT.flatMap((F) => F.wv)) === 2500 && WK_DT.filter((F) => F.wv[1] === 1000).length >= 2 && dtF('box').wv[2] === 2000 && dtF('chip').wv[2] === 1000 && DT_WO.join() === '200,300,500' && Math.round(DT_WO.reduce((a, b) => a + b) / 3) === 333 && WK_DT.every((F) => F.wv[0] < F.wv[1] && F.wv[1] < F.wv[2]));
     { const fr = dtFridays(); ok('Drehtage: Vorschläge = diese, nächste, übernächste Woche Freitag; Feiertage gesperrt', fr.length === 3 && fr.every((d) => new Date(d + 'T12:00:00Z').getUTCDay() === 5) && dtAdd(fr[0], 7) === fr[1] && dtAdd(fr[1], 7) === fr[2] && fr[0] >= berlin().date && fr[0] <= dtAdd(berlin().date, 7) && /Weihnachtstag/.test(dtDayWhy('2026-12-25')) && !!dtDayWhy(dtAdd(fr[0], 1)), fr.join()); }
     { const tm0 = S.wk.tm.slice(), n0 = S.notifs.slice(), i0 = S.inbox.slice(), d20 = S.wk.dt2, b0 = S.wk.dtb, V = dtFridays().filter((d) => !DT_OFF[d.slice(5)]), V0 = V[0];
       S.wk.tm = []; S.wk.dt2 = false; S.wk.dtb = false;
@@ -576,7 +581,7 @@ function selfTest() {
       ok('Drehtage: genau 3 verschiedene Challenges + gültiger Freitag nötig', !dtReserve(['box', 'chip'], V0).ok && !dtReserve(['box', 'box', 'chip'], V0).ok && !dtReserve(['box', 'chip', 'vape'], V0).ok && !dtReserve(['box', 'chip', 'fisch'], dtAdd(V0, 1)).ok && /Weihnachtstag/.test(dtReserve(['box', 'chip', 'fisch'], '2026-12-25').why || 'x Weihnachtstag'));
       ok('Drehtage: alte Einträge – offene Wunschtermine fallen weg, Ergebnisse bleiben', dtMig({ id: 'a', f: 'box', d: '2026-01-05', p: ['2026-01-05', '2026-01-12', '2026-01-19'], st: 'angefragt', film: true }) === null && dtMig({ id: 'a', f: 'box', d: '2026-01-05', st: 'da', film: 'ja' }).fa === 'box' && dtMig({ id: 'a', f: 'box', d: '2026-01-05', st: 'da', film: 'ja' }).p.length === 3 && dtMig({ id: 'b', f: 'fisch', d: V0, p: ['fisch', 'box', 'chip'], st: 'angefragt', film: true, stufe: 2 }).p.join() === 'fisch,box,chip');
       const r1 = V0 && dtReserve(['fisch', 'chip', 'box'], V0, { film: true, stufe: 2 });
-      ok('Drehtage: Anfrage = 3 Prioritäten + Freitag + Stufe, Wert erst nach Zuteilung, eine je Freitag', !V0 || (r1.ok && r1.b.p.join() === 'fisch,chip,box' && r1.b.d === V0 && r1.b.fa === null && r1.b.wert === 0 && dtSpan(r1.b.p, true, 2) === '10–25 €' && /schon eine Anfrage/.test(dtReserve(['box', 'chip', 'duell'], V0).why || '')), r1 && r1.why);
+      ok('Drehtage: Anfrage = 3 Prioritäten + Freitag + Stufe, Wert erst nach Zuteilung, eine je Freitag', !V0 || (r1.ok && r1.b.p.join() === 'fisch,chip,box' && r1.b.d === V0 && r1.b.fa === null && r1.b.wert === 0 && dtSpan(r1.b.p, true, 2) === '10–25 €' && /schon eine Anfrage/.test(dtReserve(['box', 'chip', 'duell'], V0).why || '')), r1 && r1.why);
       if (V.length >= 3) { const a2 = dtReserve(['box', 'chip', 'duell'], V[1]), a3 = dtReserve(['box', 'chip', 'duell'], V[2]); ok('Drehtage: höchstens 2 offene Anfragen', a2.ok && !a3.ok && /2 offene/.test(a3.why), a3.why); dtCancel(a2.b && a2.b.id); }
       const t0 = dtTreueLocal(); ok('Drehtage: Treue = Stempel×10 + Karten×60 (+15 je Teilnahme)', t0.score === t0.stamps * 10 + t0.cards * 60 + t0.da * 15 - t0.nicht_da * 30, JSON.stringify(t0));
       if (r1 && r1.ok) {
@@ -603,9 +608,23 @@ function selfTest() {
         }
         S.kk.rw = S.kk.rw.slice(S.kk.rw.length - rw0); S.wk.bud = S.wk.bud.filter((x) => !String(x.ref || '').startsWith('dt:')); S.wk.led = S.wk.led.filter((e) => !String(e.ref || '').startsWith('dt:'));
       }
-      S.wk.tm = []; S.wk.dtb = false; renderChallenges(); ok('Drehtage: Seite zeigt Freitag 17–19 Uhr, 3 Freitage, 4 Challenges, Treue und „Jetzt mitmachen“', $$('#chBody .wk-dts').length === 4 && $$('#chBody .wk-dtfr li').length === 3 && /17–19 Uhr/.test($('#chBody .wk-dtinfo').textContent) && /10–25 Min/.test($('#chBody .wk-dtinfo').textContent) && !!$('#chBody [data-dttreue]') && !!$('#chBody .wk-dtgo') && /3 Challenges nach Priorität/.test($('#chBody .wk-dtt').textContent));
+      S.wk.tm = []; S.wk.dtb = false; renderChallenges(); ok('Drehtage: Seite zeigt Freitag 17–19 Uhr, 4 Kacheln, 3 Freitage, Treue und „Jetzt mitmachen“ (Details aufklappbar)', $$('#chBody .chx-t').length === 4 && $$('#chBody .wk-dts').length === 4 && $$('#chBody .wk-dtfr li').length === 3 && /17–19 Uhr/.test($('#chBody .chx-facts').textContent) && !!$('#chBody [data-dttreue]') && !!$('#chBody .wk-dtgo') && /kommt zuerst dran/.test($('#chBody .wk-dtt').textContent) && $$('#chBody details.chx-more').length === 4);
       renderWand(); { const W0 = $('#wandBody'); ok('Vorteile statt Wand: Kopf, 4 Gratis-Sachen, 3 Rabatte, ohne Liga, keine Bestenliste', !!W0 && !!$('.pt-box', W0) && $$('#vtGratis [data-ps-free]', W0).length === 4 && $$('#vtRabatt [data-pts-swap]', W0).length === 3 && !$('#vtLiga', W0) && !/Liga/.test(W0.textContent) && !$('.wk-arena', W0) && PAGES[2] === 'vorteile' && pageIdx('wand') === 2 && pageIdx('punkte') === 2); }
       S.wk.tm = tm0; S.notifs = n0; S.inbox = i0; S.wk.dt2 = d20; S.wk.dtb = b0; renderChallenges(); }
+    { /* §77b Warteliste */ const wl0 = S.wk.wl, rf0 = S.settings.ref; S.settings.chWait = true; S.wk.wl = null; renderChallenges();
+      ok('Warteliste: Button nur „Auf die Warteliste“ (ohne Kleingedrucktes), keine Personenzahl und alle 4 Challenges, keine Buchung', $('#chBody [data-wl-join]').textContent.trim() === 'Auf die Warteliste' && !$('#chBody .chx-meter') && !/Leute|von \d+ dabei/.test($('#chBody').textContent) && $$('#chBody .chx-t').length === WK_DT.length && !$('#chBody [data-dtb]') && !$('#chBody .wk-dts'));
+      S.wk.wl = { t: Date.now(), fav: ['box', 'nope'] }; renderChallenges();
+      ok('Warteliste: eingetragen, keine Platznummer, Favorit markiert, unbekannte Favoriten fallen weg', /Warteliste/.test($('#chBody .chx-in').textContent) && !/Platz/.test($('#chBody').textContent) && wlFavs().join() === 'box' && !!$('#chBody .chx-t[data-dti="box"] .fav'));
+      S.settings.ref = false; renderChallenges(); ok('Warteliste: ohne Freunde-werben kein „Freunde holen“', !$('#chBody .chx-wla [data-rf-share]'));
+      { const d = wlDemoData(), th = document.createElement('div'); th.innerHTML = wlPageHTML({ wq: '', wf: '' });
+        ok('Warteliste-Seite (Demo): Beispieldaten markiert, eigener Eintrag dabei, Favoriten gezählt, 14-Tage-Kurve', /Beispieldaten/.test(th.textContent) && d.rows[0].fav.join() === 'box' && d.rows[0].me && d.total === d.rows.length && th.querySelectorAll('.wlp-fb').length === WK_DT.length && th.querySelectorAll('.wlp-ch i').length === 14 && th.querySelectorAll('.wlp-l li').length === Math.min(40, d.total) && (d.favs.box | 0) >= 1);
+        const tf = document.createElement('div'); tf.innerHTML = wlPageHTML({ wq: '', wf: 'box' });
+        ok('Warteliste-Seite: Filter nach Lieblings-Challenge zeigt nur passende Einträge', tf.querySelectorAll('.wlp-l li').length === d.rows.filter((r) => r.fav.includes('box')).length && /Filter aufheben/.test(tf.textContent));
+        const tq = document.createElement('div'); tq.innerHTML = wlPageHTML({ wq: 'zzzqqq', wf: '' });
+        ok('Warteliste-Seite: Suche ohne Treffer sagt es freundlich', !tq.querySelector('.wlp-l') && /Niemand passt/.test(tq.textContent));
+        ok('Warteliste: Hinweis sagt ehrlich, wo der Eintrag liegt', /Demo: Gespeichert auf diesem Gerät/.test(wlWhere()) && !wlLive()); }
+      S.wk.wl = wl0; S.settings.ref = rf0; }
+    S.settings.chWait = cw0; renderChallenges();
     ok('Liga-Wappen: 5 verschiedene Formen', new Set(WK_LIGEN.map((l, i) => wkEmblem(i))).size === 5);
     MX.fl = ['sour']; MX.budget = 1000; MX.lines = []; buildMix(); ok('Mix bleibt im Budget (10 €)', mixLines().length > 0 && mixTot().total <= 1000, eur(mixTot().total));
     MX.fl = ['surprise']; MX.budget = 3000; MX.lines = []; buildMix(); ok('Mix bleibt im Budget (30 €)', mixTot().total <= 3000, eur(mixTot().total));
@@ -640,14 +659,10 @@ function selfTest() {
       } finally { const k = JSON.parse(keep); if (k.t) S.settings.today = k.t; else delete S.settings.today; if (k.m) S.settings.msg = k.m; else delete S.settings.msg; save(); }
     }
     ok('Ziehung deterministisch (gleicher Zufallswert → gleicher Gewinn)', kkPick('a1b2c3d4ff', ['A', 'B', 'C', 'D']) === kkPick('a1b2c3d4ff', ['A', 'B', 'C', 'D']));
-    /* Phase 4: Prognose per Backtest, Abwanderung und Auffälligkeiten mit festen Beispielen, Befehlszeile mit 31 Sätzen */
+    /* Phase 4: Prognose per Backtest, Abwanderung und Auffälligkeiten mit festen Beispielen, Befehlszeile mit Beispielsätzen */
     const BT = products().filter((p) => !p.adult).map((p) => backtest(p.id)).filter(Boolean), avg = (k) => BT.reduce((a, x) => a + x[k], 0) / BT.length;
     ok('Prognose: Backtest schlägt den 28-Tage-Schnitt (MAE ' + avg('mae').toFixed(2) + ' < ' + avg('maeFlat').toFixed(2) + ')', BT.length >= 20 && avg('mae') < avg('maeFlat'));
     ok('Prognose: Wochenabweichung im Mittel unter 35 % (' + Math.round(avg('mape') * 100) + ' %)', avg('mape') < .35);
-    const f0 = forecast('melon-soda', 0), f1 = forecast('melon-soda', 1e6);
-    ok('Prognose: ohne Bestand reicht es höchstens bis zum nächsten Öffnungstag, Bestellvorschlag > 0', f0.days !== null && f0.days <= 1 && f0.order > 0);   /* Sonntag: heute 0 Nachfrage → leer ab Montag = 1 */
-    ok('Prognose: riesiger Bestand → keine Bestellung', f1.order === 0 && f1.days === null);
-    ok('Prognose: Sonntag (geschlossen) zählt 0', f0.sf[0] === 0 && f0.next.every((v, i) => wdAgo(-i) !== 0 || v === 0));
     const D0 = Date.UTC(2026, 0, 31, 12), dd = (n) => D0 - n * DAY;
     const cA = churnScore([dd(40), dd(33), dd(26), dd(19)], D0), cB = churnScore([dd(21), dd(14), dd(7), dd(2)], D0), cC = churnScore([dd(10), dd(3)], D0), cD = churnScore([dd(9), dd(8), dd(7), dd(6)], D0);
     ok('Abwanderung: 19 Tage weg bei 7-Tage-Rhythmus → Risiko', cA && cA.risk && cA.med === 7 && cA.since === 19);
@@ -666,12 +681,11 @@ function selfTest() {
       ['Preis Chips −10 %', (r) => r.k === 'pricePct' && r.pct === -10 && r.p.category === 'snacks' && r.alt.length >= 1],
       ['preis grape pop +5%', (r) => r.k === 'pricePct' && r.p.id === 'grape-pop' && r.pct === 5],
       ['Preis Melon Sodaa 2,79', (r) => r.k === 'price' && r.p.id === 'melon-soda'],
-      ['Bestand Sour Cubes +24', (r) => r.k === 'stockRel' && r.p.id === 'sour-apple-cubes' && r.d === 24],
-      ['wareneingang lemon fizz +12 stück', (r) => r.k === 'stockRel' && r.p.id === 'lemon-fizz' && r.d === 12],
-      ['Lager Corn Bites -3', (r) => r.k === 'stockRel' && r.p.id === 'corn-bites' && r.d === -3],
-      ['Mango Splash +6 Stück', (r) => r.k === 'stockRel' && r.p.id === 'mango-splash' && r.d === 6],
-      ['Bestand Grape Pop auf 40', (r) => r.k === 'stockAbs' && r.p.id === 'grape-pop' && r.v === 40],
-      ['bestand wasabi crunch 15', (r) => r.k === 'stockAbs' && r.p.id === 'wasabi-crunch' && r.v === 15],
+      ['Melon Soda weg', (r) => r.k === 'out' && r.p.id === 'melon-soda' && r.on === true],
+      ['corn bites ist ausverkauft', (r) => r.k === 'out' && r.p.id === 'corn-bites' && r.on === true],
+      ['Grape Pop ist wieder da', (r) => r.k === 'out' && r.p.id === 'grape-pop' && r.on === false],
+      ['mango splash wieder da', (r) => r.k === 'out' && r.p.id === 'mango-splash' && r.on === false],
+      ['Sortiment', (r) => r.k === 'go' && r.page === 'products'],
       ['Theke', (r) => r.k === 'go' && r.page === 'orders'],
       ['geh zu Einkäufe', (r) => r.k === 'go' && r.page === 'orders'],
       ['Kasse', (r) => r.k === 'go' && r.page === 'orders'],
@@ -754,12 +768,15 @@ function selfTest() {
       ok('Punkte-Kopf: Stand, Ring, nächstes Ziel, ohne Liga; 3 Rabatt-Stufen', (() => { const h = ptsBoxHTML(); return (ptsRabattHTML().match(/data-pts-swap=/g) || []).length === 3 && /Deine Punkte/.test(h) && /pt-ring/.test(h) && !/Liga/.test(h); })());
       S.wk.led = led0; S.wk.red = red0; S.inbox = ib0; S.notifs = nt0; S.ui.arr = null; S.vouchers = S.vouchers.filter((x) => v0.has(x)); S.orders = S.orders.filter((o) => o0.has(o)); m.stamps = st0; invalidateCust(); }
     /* Startseiten-Karten (H3): Reihenfolge nach Nutzen; keine Vapes in irgendeiner Karte */
-    { const R = (x) => homeOrder(x).join(' '), T = ' mix kk how loc';
-      ok('Karten: 2-€-Karte immer oben, dann Spiel um 25 €', R({ rw: 'prog' }) === 'rw play cats rail wk' + T && R({ rw: 'ready' }) === 'rw play cats rail wk' + T);
+    { const m0 = S.settings.mkt; S.settings.mkt = true; const a = storyChapters(); S.settings.mkt = false; const b = storyChapters(); S.settings.mkt = m0;
+      ok('Story „So läuft’s“: Freunde werben statt Challenges, Vorteile statt Wand, nie Vapes', !a.concat(b).some((x) => x.k === 'ch' || x.k === 'wand') && a.some((x) => x.k === 'vt') && b.some((x) => x.k === 'vt') && !/Wand|Liga|Gutschein, einlösbar/.test(JSON.stringify(a.concat(b))) && (S.settings.ref === false || a.some((x) => x.k === 'ref')) && !/vape|e-zig/i.test(JSON.stringify(a.concat(b))));
+      ok('Story: Club-Kapitel nennt die eingestellten Werte', new RegExp(S.settings.stampsReq + ' Stempel').test(a[2].p) && a[2].h.includes(eNum(S.settings.stampMin))); }
+    { const R = (x) => homeOrder(x).join(' '), T = ' mix ref kk how loc';
+      ok('Karten: 2-€-Karte immer oben, dann Spiel um 25 €', R({ rw: 'prog' }) === 'rw play cats rail wk' + T && R({ rw: 'ready' }) === 'rw play cats rail wk' + T);
       ok('Karten: Aktionen und Saison vor Kategorien', R({ rw: 'prog', promo: true, xmas: true }) === 'rw play promo xmas cats rail wk' + T);
       ok('Karten: alles aktiv → volle Reihenfolge', R({ rw: 'near', promo: true, xmas: true, pwa: true }) === 'rw play promo xmas cats rail wk pwa' + T);
       { const m0 = S.settings.mkt, c0 = S.settings.coins; S.settings.mkt = false; S.settings.coins = false;
-        ok('Marketing-Paket aus: keine Challenge-/Wand-Karten auf der Startseite', R({ rw: 'prog', promo: true }) === 'rw promo cats rail mix how loc');
+        ok('Marketing-Paket aus: keine Challenge-/Wand-Karten auf der Startseite', R({ rw: 'prog', promo: true }) === 'rw promo cats rail mix ref how loc');
         ok('Marketing-Paket aus: Jetzt-Karte ohne Challenges', !/Challenge|Wand/.test(JSON.stringify(meNow())), meNow().t);
         S.settings.mkt = m0; S.settings.coins = c0; }
       { const h = zcHTML(), hh = zcHomeHTML(); if ($('#homeMore') && !$('#homeMore [data-open]')) { try { dirty(); renderHomeMore(); } catch (e) { /* Startseite noch nicht bereit */ } }
@@ -790,7 +807,7 @@ function selfTest() {
       ok('Stempel-Nachrichten: neue Runde beginnt nicht mit der letzten', nx !== A[A.length - 1]);
       ok('Stempel-Nachrichten: Platzhalter vollständig', Scan.MSG.concat(Scan.FULL).every((m) => m.includes('{n}') && !/\{[^nkqr]\}/.test(m)));
       try { if (keep === null) localStorage.removeItem('sd-stmsg'); else localStorage.setItem('sd-stmsg', keep); } catch (e) { /* privat */ } }
-  } catch (e) { ok('Ausnahme: ' + e.message, false); }
+  } catch (e) { ok('Ausnahme: ' + e.message, false, String(e.stack || '').split('\n').slice(1, 3).join(' | ')); }
   finally { S = JSON.parse(snap); Object.assign(MX, JSON.parse(mxSnap)); sandbox = wasSb; dirty(); invalidateCust(); }
   return res;
 }
@@ -851,7 +868,7 @@ function init() {
   /* Statuszeile (Öffnungszeit) regelmäßig nachführen */
   setInterval(renderHeroLive, 30000);
   /* §75 2-€-Club: Comeback, Geburtstag, Ablauf-Erinnerung – beim Start (nach dem ersten Bild) und stündlich, nur App-Postfach */
-  const tick = () => { if (clubTick().length) emit('club'); };
+  const tick = () => { if (clubTick().length) emit('club'); refCelebrate(); };
   setTimeout(tick, 2500); setInterval(tick, 3600000);
   refFromUrl();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) renderHeroLive(); });
@@ -901,6 +918,6 @@ function init() {
   setTimeout(() => Reward.checkDue(), 1800);
   if (!Store.ok()) setTimeout(() => toast('Speicher nicht verfügbar – die Demo läuft nur in diesem Tab.', 'info'), 900);
   save();
-  window.DD = { pts: { bal: ptsBal, swap: ptsSwap, val: ptsVal, add: (n) => { wkAdd(n, 'Demo', 'demo', 'demo-' + Date.now()); commit('club'); } }, ref: { code: refCode, check: refCheck, find: refFind }, zc: { commit: () => { invalidateCust(); commit('orders', 'club', 'user', 'stock'); }, tick: clubTick, mkt: (on) => { S.settings.mkt = !!on; save(); applyMkt(); } }, toast, dayReport, reportCSV, ai: { forecast, backtest, parseCmd, churnScore, churnOf, anomaly, revenueCheck, matchProd }, get S() { return S; }, price, products, prod, avail, lowList, bookBuy, redeemVoucher, wk: { ruhm: wkRuhm, liga: wkLiga, stats: wkStats, board: wkBoard, request: wkRequest, result: wkResult, CH: WK_CH, SOON: WK_SOON }, go: (i, o) => Pager.go(i, o), page: () => Pager.cur(), pos: () => Pager.pos(), busy: () => Pager.busy(), selfTest, kpis: (p, c) => kpis(range(p, c)), codeInfo: (c) => Biz.codeInfo(c), reset: resetDemo, scenario: runScenario, get biz() { if (!BizX) { loadBiz().catch(() => {}); return undefined; } return Biz; }, loadBiz: () => loadBiz().then(() => true), version: VERSION, storage: () => Store.ok(), reward: Reward, quality: () => FX.tier(), rewardState, vouchers: () => S.vouchers.slice(), endDemo, lazyDirty: () => [...LZ.dirty], xmas: XMAS, kkBal: () => kkBal(), hero: { status: (d, s) => shopStatus(d, s), render: () => renderHeroLive(), more: () => { dirty(); renderHomeMore(); } } };
+  window.DD = { pts: { bal: ptsBal, swap: ptsSwap, val: ptsVal, add: (n) => { wkAdd(n, 'Demo', 'demo', 'demo-' + Date.now()); commit('club'); } }, ref: { code: refCode, check: refCheck, find: refFind }, zc: { commit: () => { invalidateCust(); commit('orders', 'club', 'user', 'stock'); }, tick: clubTick, mkt: (on) => { S.settings.mkt = !!on; save(); applyMkt(); } }, toast, dayReport, reportCSV, ai: { backtest, parseCmd, churnScore, churnOf, anomaly, revenueCheck, matchProd }, get S() { return S; }, price, products, prod, avail, bookBuy, redeemVoucher, wk: { ruhm: wkRuhm, liga: wkLiga, stats: wkStats, board: wkBoard, request: wkRequest, result: wkResult, CH: WK_CH, SOON: WK_SOON }, go: (i, o) => Pager.go(i, o), page: () => Pager.cur(), pos: () => Pager.pos(), busy: () => Pager.busy(), selfTest, kpis: (p, c) => kpis(range(p, c)), codeInfo: (c) => Biz.codeInfo(c), reset: resetDemo, scenario: runScenario, get biz() { if (!BizX) { loadBiz().catch(() => {}); return undefined; } return Biz; }, loadBiz: () => loadBiz().then(() => true), version: VERSION, storage: () => Store.ok(), reward: Reward, quality: () => FX.tier(), rewardState, vouchers: () => S.vouchers.slice(), endDemo, lazyDirty: () => [...LZ.dirty], xmas: XMAS, kkBal: () => kkBal(), hero: { status: (d, s) => shopStatus(d, s), render: () => renderHeroLive(), more: () => { dirty(); renderHomeMore(); } } };
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

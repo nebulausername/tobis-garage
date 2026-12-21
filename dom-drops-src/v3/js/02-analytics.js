@@ -56,7 +56,7 @@ function custs() {
   H.mem.forEach((m) => {
     if (m.named) return;
     const hs = byC[m.id] || []; let st = 0, rw = 0;
-    /* §75: 1 Stempel pro volle 10 €, volle Karte → Gutschein, Rest läuft weiter */
+    /* §75: 1 Stempel pro volle 10 €, volle Karte → Gutschein, Rest läuft weiter */
     const rq = S.settings.stampsReq, sm = Math.max(100, S.settings.stampMin);
     hs.forEach((o) => { if (o.stamp) { st += Math.min(rq, Math.max(1, Math.floor((o.sub - (o.ex || 0)) / sm))); if (st >= rq) { st -= rq; rw++; } } });
     const adj = S.cadj[m.id] || {};
@@ -125,7 +125,7 @@ function dayReport(ago = 0) {
   const canc = S.orders.filter((o) => o.status === 'cancelled' && agoOf(o.createdAt) === ago), kk = ((S.kk && S.kk.led) || []).filter((e) => agoOf(e.t) === ago);
   const sum = (k) => done.reduce((a, o) => a + o[k], 0), n = rs.length + canc.length;
   return { ago, date: new Date(dayStart(ago)).toISOString().slice(0, 10), rows: rs, canc, done: done.length, open: rs.length - done.length, rev: sum('total'), disc: sum('disc'), dep: sum('dep'),
-    storno: n ? canc.length / n : 0, top: breakdown(R).top.slice(0, 5), low: ago ? [] : lowList(), kkOut: kk.reduce((a, e) => a + Math.max(0, e.p), 0), kkIn: kk.reduce((a, e) => a - Math.min(0, e.p), 0) };
+    storno: n ? canc.length / n : 0, top: breakdown(R).top.slice(0, 5), kkOut: kk.reduce((a, e) => a + Math.max(0, e.p), 0), kkIn: kk.reduce((a, e) => a - Math.min(0, e.p), 0) };
 }
 /* CSV für Tabellenprogramme (Semikolon, Dezimalkomma, UTF-8 mit BOM) – entsteht nur auf diesem Gerät */
 const csvC = (v) => { const s = String(v); return /[;"\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
@@ -134,7 +134,7 @@ function reportCSV(r) {
   const nm = (id) => (prod(id) || base(id) || { name: id }).name, items = (L) => L.reduce((a, l) => a + l[1], 0);
   const L = [['Tagesabschluss', r.date, 'Demo: Beispieldaten + Einkäufe dieser Demo'], [], ['Kennzahl', 'Wert'], ['Umsatz (EUR)', csvE(r.rev)], ['Einkäufe', r.done],
     ['Pfand (EUR)', csvE(r.dep)], ['Coins ausgegeben', r.kkOut], ['Coins eingelöst', r.kkIn], [],
-    ['Top-Produkt', 'Menge', 'Umsatz (EUR)'], ...r.top.map((t) => [nm(t.id), t.q, csvE(t.rev)]), [], ['Lagerwarnung', 'Verfügbar', 'Mindestbestand'], ...r.low.map((p) => [p.name, avail(p.id), p.min]), [],
+    ['Top-Produkt', 'Menge', 'Umsatz (EUR)'], ...r.top.map((t) => [nm(t.id), t.q, csvE(t.rev)]), [],
     ['Uhrzeit', 'Beleg', 'Club', 'Artikel', 'Pfand (EUR)', 'Summe (EUR)'],
     ...r.rows.map((o) => [hm(berlin(new Date(o.t)).min), o.code || 'Beispiel', o.c ? 'ja' : 'nein', items(o.L), csvE(o.dep), csvE(o.total)])];
   return '\uFEFF' + L.map((x) => x.map(csvC).join(';')).join('\r\n') + '\r\n';

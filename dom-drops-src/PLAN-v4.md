@@ -1689,3 +1689,39 @@ Ohne Video je 2 / 3 / 5 €. **Teilnahme gratis** im Probemonat. Begründung: Bo
 - **Kunde (Ich → „Freunde werben“, auch in der Schnellnavigation):** Code mit Kopieren-Knopf, „Code teilen“ (Teilen-Menü oder Zwischenablage, mit Link `?ref=CODE`), QR-Code, 3 Schritte, Monatszähler, Liste der Geworbenen. Neue Mitglieder ohne Einkauf können einen Code vormerken; der Link `?ref=` merkt ihn automatisch.
 - **Theke:** Option „Neues Mitglied – erster Einkauf“ (Vorname), Feld „Empfehlungscode“ (vorgemerkter Code wird vorausgefüllt), Live-Prüfung mit Grund (unbekannt, eigener Code, kein erster Einkauf, unter 10 €, Monatslimit). Die alte Checkbox „eingeladen von“ entfällt; Empfehlungen zählen bei eingeschaltetem Marketing-Paket weiter als verifizierte Einladung (Punkte).
 - Postfach-Meldung für beide (nur App, keine SMS). Demo: alles auf diesem Gerät.
+
+## §76b Freunde werben – Ausbau (Dez. 2026)
+- **Teilen-Menü:** fertige Nachricht als Vorschau-Blase, Knöpfe WhatsApp (wa.me-Link), SMS (sms:-Link), Kopieren, „Mehr …“ (Systemmenü) bzw. QR-Code. Hinweis: Die Nachricht verschickt der Kunde selbst, die App sendet nichts.
+- **Startseite:** Karte „2 € für dich, 2 € für deinen Freund“ mit Code, ein Tipp öffnet das Teilen-Menü (nach Mix Studio).
+- **Ziele ohne Geld:** 1 „Erster Freund“, 3 „Crew“, 5 „Club-Botschafter:in“, 10 „Legende“ mit Fortschrittsbalken – kostet den Laden nichts.
+- **Feier-Moment beim Werber:** Sobald jemand mit dem Code eingekauft hat (direkt nach der Buchung bzw. beim nächsten Öffnen von „Ich“): Münz-Explosion „+2 €“, Name, neuer Titel, Knopf „Noch jemanden einladen“. Einmal pro Empfehlung, mit „Weniger Bewegung“ ohne Animation.
+- **Willkommen für Freunde:** Wer den Link `?ref=CODE` öffnet, sieht „Mia schenkt dir 2 €“ mit Code und 3 Schritten; der Code ist schon gemerkt.
+
+## §77 Challenges einfach + Warteliste (Dez. 2026)
+- **Weniger lesen:** Die Challenges-Seite zeigt oben nur das Wichtigste: 3 Fakten (Freitag 17–19 Uhr · Gratis im Probemonat · bis 25 € Gutschein), 4 Kacheln (Emoji, Name, „bis X €“, Stufe, ab 16) und 3 Schritte. Alles andere (Freitage & Plätze, Fortschritt, Fair Play, geheime Challenges) steckt in aufklappbaren Abschnitten; ob offen, merkt sich das Gerät.
+- Gemessen (390 px, Demo): vorher 862 Wörter / 5626 px Höhe.
+- **Warteliste statt Start (Standard):** Cockpit-Schalter „Challenges: erst Warteliste“ (an). Kund:innen sehen alles, der einzige Knopf ist „Auf die Warteliste“ (goldener Knopf mit Rakete, auch im Regel-Fenster einer Kachel). Keine Buchung, keine Platznummer, keine Personenzahl – nur „Startet bald · sobald genug dabei sind, geht’s los“.
+- Beim Eintragen: optional Favoriten antippen → Raketen-Start-Animation, „Wir sagen dir Bescheid, sobald es losgeht“, Knopf „Freunde holen“ (Empfehlungscode, §76). Eingetragen: grüne Karte „Du bist auf der Warteliste“, Favoriten-Herzen auf den Kacheln, „Favoriten ändern“ / „Von der Liste runter“, Nachricht in der Glocke.
+- **Ehrlich:** Der Eintrag liegt nur auf diesem Gerät – es wird nichts gesendet; das steht im Fenster. Eine echte Server-Warteliste (damit der Laden sieht, wer dabei ist) wäre der nächste Schritt.
+- Haken weg im Cockpit = Challenges starten wie bisher (Drehtage, Anfragen).
+- **Animation:** Rakete am Knopf schwebt; beim Tippen hebt sie ab (0,4 s), dann öffnet sich die Auswahl. Feier: Start mit Wackeln, Rauchwolken und Abgasstrahl, Warp-Sterne, Funken-Burst, danach schwebt sie mit goldenen Druckwellen. Bei „Bewegung reduzieren“ alles still.
+
+## §78 Challenges-Warteliste auf dem Server (Dez. 2026)
+- **Server (Supabase):** Tabelle `sd_wait` (ein Eintrag pro Mitglied, Favoriten, seit), RLS an, kein direkter Zugriff. Funktionen: `sd_wait_join(fav)` (eintragen/Favoriten ändern, nur bekannte Challenges), `sd_wait_leave()`, `sd_wait_mine()` (nur eigener Eintrag), `sd_wait_admin()` (nur Inhaber-Konto: Anzahl, neu in 7 Tagen, Favoriten-Zählung, Liste mit Club-Name, Kartennummer, Favoriten). SQL: `supabase/sd_wait.sql`.
+- **App:** Angemeldet (ohne ?demo) geht der Eintrag an den Server; beim Öffnen der Seite wird er abgeglichen (höchstens alle 60 s). Nicht angemeldet: Eintrag bleibt auf dem Gerät, Hinweis „Melde dich im Club an, damit der Laden dich auf der Liste sieht“. Fehlt die Server-Funktion, fällt die App auf das Gerät zurück und sagt das.
+- **Theke:** Karte „Challenges-Warteliste“ über den Drehtagen: Anzahl, neu in 7 Tagen, Lieblings-Challenges als Balken, alle Einträge aufklappbar. Ohne Inhaber-Konto nur Hinweis. Demo: Beispieldaten + eigener Eintrag, markiert.
+- Die Kundschaft sieht weiterhin keine Personenzahl.
+
+## §79 Lager raus, Sortiment neu + Admin-Masterplan 2.0 (Dez. 2026)
+- Kein Lagerbestand mehr: Bestand, Mindestbestand, Wareneingang, Prognose, Nachbestell-Vorschlag, Lager-Benachrichtigungen und Lagerwarnungen im Tagesabschluss sind entfernt. Einkäufe und Gutscheine buchen nichts mehr ab.
+- Händlerbereich „Produkte & Lager“ heißt jetzt **Sortiment**: pro Produkt ein Status **Da · Gerade weg · Ausgeblendet** (Schalter in der Liste, 3er-Auswahl im Detail), Filter mit Zahlen, Hinweisleiste „X Produkte gerade weg. Wieder da?“, Marge in der Tabelle, Mehrfachauswahl Da/Gerade weg/Ausblenden.
+- Shop: „Im Laden verfügbar“ oder „Gerade weg“, kein „Nur noch N da“. „Gerade weg“ fehlt in Vorschlägen, Mix und Prämien.
+- Befehlszeile: „Melon Soda weg“, „… ist wieder da“, „Sortiment“.
+- Plan für die nächsten Schritte: `MASTERPLAN-ADMIN-2.md`.
+
+
+## §80 Warteliste als eigene Seite im Händlerbereich (Dez. 2026)
+- Neuer Menüpunkt **Warteliste** (Seitenleiste, Zahl = neue Einträge seit dem letzten Blick). Die Theke zeigt nur noch eine kurze Karte, die zur Seite führt; „Jetzt erledigen“ meldet neue Anmeldungen.
+- Seite: Kennzahlen (auf der Liste, neu in 7 Tagen, beliebteste Challenge), Anmeldungen der letzten 14 Tage als Balken, Lieblings-Challenges als Filter, Suche nach Name/Karte, Liste mit Initialen, Karte, „vor X Tagen“, Neu-Markierung und Favoriten, „Namen kopieren“, CSV-Export.
+- „Challenges starten“ mit Rückfrage (schaltet `chWait` aus) und „Zurück zur Warteliste“. Im Live-Modus ehrlicher Hinweis: gilt in dieser Version nur auf diesem Gerät.
+- Echt: Daten aus `sd_wait_admin` (nur Inhaber-Konto). Migration `sd_wait_challenges_waitlist` ist am 21.12.2026 eingespielt; getestet in zurückgerollten Transaktionen (Eintragen filtert unbekannte Favoriten, Nicht-Inhaber bekommt „forbidden“, Inhaber sieht Name/Karte/Favoriten, anon darf nicht ausführen). Demo: 15 Beispiel-Einträge + eigener Eintrag, klar als Beispieldaten markiert (auch in der CSV).

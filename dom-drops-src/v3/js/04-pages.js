@@ -22,7 +22,7 @@ let heroSig = '';
 function renderHeroLive() {
   const el = $('#homeStat'); if (!el) return;
   const s = shopStatus(), u = user(), m = me(), req = S.settings.stampsReq, left = Math.max(0, req - m.stamps);
-  const ov = openVoucher(), sub = u ? 'Hey ' + first(u.name) + ' – ' + (ov ? 'dein ' + vName(ov) + ' wartet auf dich.' : `noch ${left} Stempel bis zum ${rwG()}.`) : MKT() ? 'Drinks & Snacks aus aller Welt – bei uns gibt’s immer 2 €. Und freitags Challenges um bis zu 25 €.' : 'Drinks & Snacks aus aller Welt – bei uns gibt’s immer 2 €.';
+  const ov = openVoucher(), sub = u ? 'Hey ' + first(u.name) + ' – ' + (ov ? 'dein ' + vName(ov) + ' wartet auf dich.' : `noch ${left} Stempel bis zum ${rwG()}.`) : MKT() ? 'Drinks & Snacks aus aller Welt – bei uns gibt’s immer 2 €. Und freitags Challenges um bis zu 25 €.' : 'Drinks & Snacks aus aller Welt – bei uns gibt’s immer 2 €.';
   const tod = heroTod(), stp = stampPill();
   const sig = [s.st, s.txt, sub, tod, stp].join('|'); if (sig === heroSig) return; heroSig = sig;
   $('#scene').dataset.tod = tod; const sb = $('#homeStp'); sb.innerHTML = stp; sb.hidden = !stp; mainLight();
@@ -262,7 +262,7 @@ function pdHTML(p) {
         <div class="pd-qty" id="pdQty">${pdBuyHTML(p)}</div>
         <p class="pd-howbuy">${ICON.store}<span>Gekauft wird im Laden. Zeig an der Theke deine Club-Karte – dann gibt’s ${p.adult ? 'den Kauf nach Ausweiskontrolle (ohne Punkte)' : CLUB_GETS()}.</span></p>
       </div>
-      <span class="demo-tag">${ICON.info}Beispieldaten · Preise sind Demo-Werte</span>
+      <span class="demo-tag">${ICON.info}Beispieldaten · Preis ist ein Demo-Wert</span>
       <div class="pd-rel"><h3>Passt dazu</h3><div class="pd-rel-row">${related(p).map((r) => `<button class="rel" type="button" data-rel="${r.id}" style="--bg:${r.color}">${ART.product(r, { plain: true })}${esc(r.name)}<small>${eur(r.priceInCents)}</small></button>`).join('')}</div></div>
     </div></div>`;
 }
@@ -402,7 +402,7 @@ function renderMixCtl() {
   $('#mxMood').innerHTML = MOODS.map((m) => `<button class="mood" type="button" data-mood="${m.id}" aria-pressed="${MX.mood === m.id}" style="--fc:${m.c}"><i><svg viewBox="-16 -16 32 32" aria-hidden="true">${ART.motif(m.m, 0, 0, 1)}</svg></i><span><b>${m.label}</b><small>${eur(m.budget).replace(',00', '')}</small></span></button>`).join('');
   $('#mxFlavor').innerHTML = FLV.map((f) => `<button class="fl" type="button" data-fl="${f.id}" aria-pressed="${MX.fl.includes(f.id)}" style="--fc:${f.c}"><i><svg viewBox="-16 -16 32 32" aria-hidden="true">${ART.motif(f.m, 0, 0, 1)}</svg></i><span>${f.label}</span></button>`).join('');
   $('#mxFlN').textContent = MX.fl.includes('surprise') ? 'Alles erlaubt' : MX.fl.length ? MX.fl.length + ' gewählt' : 'Mehrfachauswahl';
-  $('#budQ').innerHTML = [1000, 1500, 2000, 2500, 3000].map((v) => `<button type="button" data-bq="${v}" aria-pressed="${MX.budget === v}">${v / 100} €</button>`).join('');
+  $('#budQ').innerHTML = [1000, 1500, 2000, 2500, 3000].map((v) => `<button type="button" data-bq="${v}" aria-pressed="${MX.budget === v}">${v / 100} €</button>`).join('');
   const r = $('#budRange'); r.value = MX.budget; r.style.setProperty('--v', ((MX.budget - 500) / 2500 * 100).toFixed(1) + '%');
   tween($('#budVal'), MX.budget, eur);
   const n = mixEstimate(); $('#budEst').innerHTML = n ? `≈ <b>${n}</b> Teile drin` : 'Wähl einen Geschmack';
@@ -735,7 +735,7 @@ function meToday() {
     + (COINS() ? `<button type="button" class="mt-t" data-me-to="meWallet"><i aria-hidden="true">${ICON.gift}</i><b>${tg ? 'noch ' + (tg.p - bal) : 'Alles frei'}</b><small>${tg ? (tg === g ? 'Ziel: ' : '') + esc(tg.t) : 'Prämien einlösbar'}</small><span class="mt-bar" aria-hidden="true"><i style="width:${pc}%"></i></span></button>`
       : (() => { const rq = S.settings.stampsReq, have = Math.min(rq, me().stamps), sl = rq - have; return `<button type="button" class="mt-t" data-me-to="meWallet"><i aria-hidden="true">${ICON.gift}</i><b>${sl ? 'noch ' + sl + ' Stempel' : 'Gutschein da'}</b><small>bis ${eTag(S.settings.rewardMax)}</small><span class="mt-bar" aria-hidden="true"><i style="width:${Math.round(have / rq * 100)}%"></i></span></button>`; })())
     + (dn ? `<button type="button" class="mt-t on" data-go="challenges"><i aria-hidden="true">${ICON.cal}</i><b>Fr ${dtDay(dn.b.d)}</b><small>${dn.b.fa ? dn.F.e + ' ' + esc(dn.F.n) : dn.b.p.map((f) => dtF(f).e).join('')} · ${dn.b.st === 'zugesagt' ? 'zugesagt' : dn.b.st === 'neu_waehlen' ? 'neu wählen' : 'angefragt'}</small></button></div>`
-      : MKT() ? `<button type="button" class="mt-t" data-wkplay><i aria-hidden="true">${ICON.cal}</i><b>bis ${Math.max(...WK_DT.map((F) => F.wv[2])) / 100} €</b><small>Freitag 17–19</small></button></div>`
+      : MKT() ? `<button type="button" class="mt-t" data-wkplay><i aria-hidden="true">${ICON.cal}</i><b>bis ${Math.max(...WK_DT.map((F) => F.wv[2])) / 100} €</b><small>Freitag 17–19</small></button></div>`
       : (() => { const n = validVs().length; return `<button type="button" class="mt-t${n ? ' on' : ''}" data-me-to="meWallet"><i aria-hidden="true">${ICON.gift}</i><b>${n ? n + (n === 1 ? ' Gutschein' : ' Gutscheine') : 'Gutscheine'}</b><small>${n ? 'in deiner Tasche' : 'noch keiner offen'}</small></button></div>`; })());
 }
 function renderMeTop() {
@@ -753,7 +753,7 @@ function renderMe() {
   const MON = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
   const ord = (o, i) => { const d = new Date(o.createdAt), th = o.lines.slice(0, 4).map((l) => { const p = prod(l.id) || base(l.id); return p ? `<span>${ART.product(p, { plain: true })}</span>` : ''; }).join(''), more = o.lines.length - 4;
     return `<li class="me-tl-i" style="--i:${i}"><span class="me-tl-d"><b>${d.getDate()}</b><small>${MON[d.getMonth()]}</small></span><span class="me-tl-m"><span class="me-tl-h"><b>${esc(o.code)}</b><b class="me-tl-s">${eur(o.totals.total)}</b></span>${o.lines.length ? `<span class="ord-th">${th}${more > 0 ? `<em>+${more}</em>` : ''}</span>` : '<span class="ord-amt">Betrag an der Theke</span>'}<span class="me-tl-r">${o.stamp ? `<span>${IC_STAMP}+${o.stamps || 1} Stempel</span>` : ''}${o.vou ? `<span>${ICON.gift}−${eur(o.totals.vou || 0)}</span>` : ''}${COINS() ? `<span>${capSVG('ic-cur')}+${kkPts(o)}</span>` : ''}</span></span></li>`; };
-  meJumpInit();
+  meJumpInit(); setTimeout(() => refCelebrate(), 700);
   $('#meBody').innerHTML = exPreviewHTML() + `
     <section class="me-now k-${now.k}" aria-labelledby="hNow"><i>${ICON[now.ic]}</i><span><small class="eb">Jetzt dran</small><b id="hNow">${esc(now.t)}</b><small>${esc(now.s)}</small></span><button type="button" class="btn btn-sm btn-y" ${now.a}>${esc(now.b)}${ICON.arrow}</button>${meToday()}</section>
     <div class="me-grid">
@@ -798,7 +798,7 @@ function renderMe() {
           </div>
           ${u && REAL ? `<button class="mrow2" type="button" id="meDel"><i>${ICON.trash || ICON.x}</i><span><b>Konto löschen</b><small>Club-Konto auf dem Server endgültig löschen</small></span>${ICON.chevR}</button>` : ''}
           ${REAL ? '' : `<h2 class="me-h3" id="hAdm">Für Händler</h2><div class="mlist">
-          <button class="mrow2" type="button" data-biz-open><i>${ICON.store}</i><span><b>Händlerbereich öffnen</b><small>Theke, Lager, Kundenclub · auch über /#admin</small></span>${ICON.chevR}</button>
+          <button class="mrow2" type="button" data-biz-open><i>${ICON.store}</i><span><b>Händlerbereich öffnen</b><small>Theke, Sortiment, Kundenclub · auch über /#admin</small></span>${ICON.chevR}</button>
           <button class="mrow2" type="button" data-pres><i>${ICON.play}</i><span><b>Live-Demo starten</b><small>Szenarien automatisch vorgeführt</small></span>${ICON.chevR}</button>
           <button class="mrow2" type="button" data-reset><i>${ICON.refresh}</i><span><b>Demo zurücksetzen</b><small>Alle Beispieldaten neu anlegen</small></span>${ICON.chevR}</button></div>`}</details>
       </div>

@@ -6,8 +6,8 @@ import * as eslintScope from 'eslint-scope';
 const D = new URL('.', import.meta.url).pathname;
 const r = (p) => readFileSync(D + p, 'utf8');
 const b64 = (p) => readFileSync(p).toString('base64');
-const anton = b64(D + 'fonts/anton-sub2-nh.woff2');
-const inter = b64(D + 'fonts/bricolage-sub.woff2');
+const anton = b64(D + 'fonts/anton-sub3.woff2');
+const inter = b64(D + 'fonts/bricolage-sub2.woff2');
 const fonts = `@font-face{font-family:'Anton';src:url(data:font/woff2;base64,${anton}) format('woff2');font-weight:400;font-style:normal;font-display:block}
 @font-face{font-family:'Bricolage';src:url(data:font/woff2;base64,${inter}) format('woff2');font-weight:400 800;font-style:normal;font-display:block}`;
 /* W0 · Händlerbereich (nur für den Laden) als eigene Datei /biz.js, lädt erst bei Bedarf (v3/js/05c-bizload.js) */
@@ -119,7 +119,7 @@ const cssAll = minCss(cssMain), bizCss = minCss(cssBiz);
    Kronkorken, „So funktioniert’s“, Avatar, Anmeldung, Produktdetail, Feier-Effekte), stehen in einem eigenen <style media="not all">.
    Der Browser parst sie, gleicht sie aber beim ersten Bild nicht ab. lateCss() in der App schaltet sie vor dem ersten Zeichnen
    einer dieser Seiten, beim ersten Antippen/Tastendruck oder im Leerlauf ein. Eine Regel wandert nur, wenn ALLE ihre Selektoren spät sind. */
-const LATE = /^(?:\.(?:wk|kk|me|how|avs|rwfx|auth|pd|vit|mw|ch|ib|faq|tour|tv|ex|pe|cp|crp|pm|fv|sms|pt|ps)-|\.(?:p-kk|p-club|p-me|vit|how|wk-ch|tour)(?![\w-])|#(?:dlgTour)(?![\w-])|#(?:dlgFaq|dlgInbox|dlgHow|dlgAv|dlgAuth|dlgPm|dlgScan|dlgFav|pg-punkte|pg-club|pg-profil|wandBody|kkBody|chBody|meBody)(?![\w-]))/;
+const LATE = /^(?:\.(?:wk|kk|me|how|avs|rwfx|auth|pd|vit|mw|ch|ib|faq|tour|tv|ex|pe|cp|crp|pm|fv|sms|pt|ps|fm)-|\.(?:p-kk|p-club|p-me|vit|how|wk-ch|tour|fm)(?![\w-])|#(?:dlgTour)(?![\w-])|#(?:dlgFaq|dlgInbox|dlgHow|dlgAv|dlgAuth|dlgPm|dlgScan|dlgFav|pg-punkte|pg-club|pg-profil|wandBody|kkBody|chBody|meBody)(?![\w-]))/;
 const LATE_KEEP = /\.wk-pl|\.kk-n(?![\w-])|\.kk-fly|\.nav-cap|\.me-av(?![\w-])/;
 function splitLate(src) {
   const crit = [], late = []; let i = 0;
