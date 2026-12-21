@@ -782,7 +782,6 @@ function renderMe() {
           <div class="mlist">
           <button class="mrow2" type="button" data-av-edit><i>${ICON.camera}</i><span><b>Krieger-Avatar</b><small>Motiv, Rahmen – oder Foto</small></span>${ICON.chevR}</button>
           <button class="mrow2" type="button" id="meFavs"><i>${ICON.heart}</i><span><b>Favoriten</b><small>${S.favs.length ? S.favs.length + (S.favs.length === 1 ? ' Like' : ' Likes') : 'Herz im Sortiment tippen'}</small></span>${ICON.chevR}</button>
-          <button class="mrow2" type="button" data-go="mix"><i>${ICON.save}</i><span><b>Mix Studio</b><small>${S.mixes.length ? S.mixes.map((x) => esc(x.name)).slice(0, 2).join(', ') : 'Mix vorschlagen lassen'}</small></span>${ICON.chevR}</button>
           <button class="mrow2" type="button" data-go="so-gehts"><i>${ICON.help}</i><span><b>So funktioniert’s</b><small>Anmelden, Stempel, Punkte, Challenges</small></span>${ICON.chevR}</button>
           <button class="mrow2" type="button" data-tour><i>${ICON.flash}</i><span><b>Kurze Tour (30 s)</b><small>Die 5 wichtigsten Dinge – überspringbar</small></span>${ICON.chevR}</button>
           <button class="mrow2" type="button" data-open-loc><i>${ICON.pin}</i><span><b>Standort &amp; Infos</b><small>${esc(set.address)}</small></span>${ICON.chevR}</button></div></section>

@@ -4972,3 +4972,6 @@ html.q-rm .fm * { animation-duration: 1ms !important; animation-delay: 0ms !impo
 @media (max-width: 359px) { .hv-ts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hv-h { font-size: 1.5rem; } }
 @media (prefers-reduced-motion: reduce) { .hm-vt::before, .hv-t { animation: none; } }
 .rm .hm-vt::before, .rm .hv-t { animation: none; }
+
+/* Ohne Mix Studio: ein großer Haupt-Knopf im Hero */
+.home-cta { grid-template-columns: 1fr; }

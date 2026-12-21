@@ -260,7 +260,7 @@ function homeOrder(x) {
   const hot = x.rw === 'ready' || x.rw === 'near';
   /* Stempelkarte immer oben, direkt darunter die Vorteile (Punkte gegen Gratis-Sachen); Challenges nur mit Marketing-Paket */
   const mk = MKT();
-  return ['rw', 'vt', mk && 'play', x.promo && 'promo', x.xmas && 'xmas', 'cats', 'rail', mk && 'wk', 'mix', S.settings.ref && 'ref', COINS() && 'kk', 'how', x.pwa && 'pwa', 'loc'].filter(Boolean);
+  return ['rw', 'vt', mk && 'play', x.promo && 'promo', x.xmas && 'xmas', 'cats', 'rail', mk && 'wk', S.settings.ref && 'ref', COINS() && 'kk', 'how', x.pwa && 'pwa', 'loc'].filter(Boolean);
 }
 const HM_CATS = ['drinks', 'candy', 'snacks', 'japan', 'usa', 'sour', 'spicy', 'new'];
 function renderHomeMore() {
