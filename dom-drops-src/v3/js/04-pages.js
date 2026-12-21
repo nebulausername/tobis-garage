@@ -744,8 +744,7 @@ function renderMeTop() {
   if (COINS()) countUp($('#meKk'), bal);
 }
 function renderMe() {
-  const u = user(), mine = myOrders(), set = S.settings, now = meNow(), T = wkTurnier(), bdg = wkBadges(), vch = validVs(S.me);
-  const nB = Object.keys(WK_BADGES).length, lock = nB - bdg.length, vord = [...bdg, ...Object.keys(WK_BADGES).filter((k) => !bdg.includes(k))], tc = T.findIndex((x) => !x.ok), cur = T[tc < 0 ? 2 : tc];
+  const u = user(), mine = myOrders(), set = S.settings, now = meNow(), vch = validVs(S.me);
   const MON = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
   const ord = (o, i) => { const d = new Date(o.createdAt), th = o.lines.slice(0, 4).map((l) => { const p = prod(l.id) || base(l.id); return p ? `<span>${ART.product(p, { plain: true })}</span>` : ''; }).join(''), more = o.lines.length - 4;
     return `<li class="me-tl-i" style="--i:${i}"><span class="me-tl-d"><b>${d.getDate()}</b><small>${MON[d.getMonth()]}</small></span><span class="me-tl-m"><span class="me-tl-h"><b>${esc(o.code)}</b><b class="me-tl-s">${eur(o.totals.total)}</b></span>${o.lines.length ? `<span class="ord-th">${th}${more > 0 ? `<em>+${more}</em>` : ''}</span>` : '<span class="ord-amt">Betrag an der Theke</span>'}<span class="me-tl-r">${o.stamp ? `<span>${IC_STAMP}+${o.stamps || 1} Stempel</span>` : ''}${o.vou ? `<span>${ICON.gift}−${eur(o.totals.vou || 0)}</span>` : ''}${COINS() ? `<span>${capSVG('ic-cur')}+${kkPts(o)}</span>` : ''}</span></span></li>`; };
@@ -758,12 +757,6 @@ function renderMe() {
           ${vch.map((v) => { const d = vDaysLeft(v); return `<div class="mw-row mw-v"><span class="mw-ic">${ICON.gift}</span><span><b>${vName(v)} · ab ${eur(vMinOf(v))}</b><small>${esc(v.id)}${d != null ? ' · noch ' + d + (d === 1 ? ' Tag' : ' Tage') : ''}</small></span><button type="button" class="btn btn-sm btn-y" data-zc-code="${esc(v.id)}">Code zeigen</button></div>`; }).join('')}
           <div id="kkBody"></div></section>
         ${refHTML()}
-        <section class="card me-prog" id="meProg" aria-labelledby="hProg"><h2 id="hProg">${ICON.medal}Fortschritt</h2>
-          <button type="button" class="me-tour1" data-go="challenges"><span class="me-td" aria-hidden="true">${T.map((x, i) => `<i class="${x.ok ? 'ok' : i === tc ? 'cur' : ''}"></i>`).join('')}</span><span><b>Turnierweg · ${esc(cur.n)}</b><small>${cur.secret ? 'Die Krieger-Kiste · Inhalt geheim' : cur.h + ' von ' + cur.z + ' · ' + esc(cur.s)}</small></span>${ICON.chevR}</button>
-          <h3 class="me-h3">Vitrine <span>${bdg.length}/${nB}</span></h3>
-          <div class="vit${S.ui.vitAll ? ' all' : ''}" id="vitG">${vord.map((k, i) => { const [e, n] = WK_BADGES[k], on = bdg.includes(k); return `<button type="button" class="vit-b ${on ? 'on' : 'off'}" style="--i:${i % 6}" data-vit="${k}" aria-label="${esc(n)} – ${on ? 'erhalten, so hast du es geschafft' : 'noch nicht erhalten: ' + esc(wkTip(k)) + ' – so schaltest du es frei'}"><span class="wk-q2" aria-hidden="true">?</span>${wkMedal(k, on)}<small>${esc(n)}</small></button>`; void e; }).join('')}</div>
-          ${nB > 6 ? `<button type="button" class="vit-more" data-vit-all aria-expanded="${!!S.ui.vitAll}" aria-controls="vitG"><span>${S.ui.vitAll ? 'Weniger zeigen' : 'Alle ' + nB + ' Abzeichen ansehen'}</span>${ICON.chevR}</button>` : ''}
-          <p class="vit-lk">${lock ? `${lock} offen · antippen für den Weg` : 'Alle Abzeichen gesammelt!'}</p></section>
       </div>
       <div style="display:grid;gap:14px;align-content:start">
         <section class="card me-ord" id="meOrd" aria-labelledby="hOrd"><h2 id="hOrd">${ICON.receipt}Deine Einkäufe <span>${mine.length}</span></h2>${mine.length ? `<ol class="me-tl">${mine.slice(0, 3).map(ord).join('')}</ol>${mine.length > 3 ? `<details class="me-more"><summary>Ältere Einkäufe (${Math.min(mine.length, 12) - 3})${ICON.chevD}</summary><ol class="me-tl">${mine.slice(3, 12).map(ord).join('')}</ol></details>` : ''}` : '<div class="emp">Noch keine Einkäufe. Zeig deine Club-Karte beim nächsten Einkauf an der Theke.</div>'}</section>
@@ -803,10 +796,10 @@ function renderMe() {
     <p class="demo-tag me-foot">${ICON.info}${REAL ? 'Konto und Club-Nummer: echt, auf dem Server (EU) · ' + CLUB_GETS() + ': in dieser Version auf diesem Gerät' : 'Demo · auf diesem Gerät · keine echte Anmeldung, kein Server'}</p>`;
   renderMeTop(); renderKK(); renderMeInbox(); meJumpBadges();
 }
-/* §79: Tab-Leiste zeigt, wo etwas wartet – Wallet: offene Gutscheine, Erfolge: bereite Challenges (leuchtende Zahl am Symbol) */
+/* §79: Tab-Leiste zeigt, wo etwas wartet – Wallet: offene Gutscheine (leuchtende Zahl am Symbol) */
 function meJumpBadges() {
-  const nav = $('#meJump'); if (!nav) return; const st = MKT() ? wkStats() : null;
-  const n = { meWallet: validVs().length, meProg: st ? WK_CH.filter((c) => { const x = wkState(c, st); return x === 'frei' || x === 'lost'; }).length : 0 };
+  const nav = $('#meJump'); if (!nav) return;
+  const n = { meWallet: validVs().length };
   $$('[data-me-to]', nav).forEach((b) => { const k = n[b.dataset.meTo] || 0; let d = $('.mj-dot', b);
     if (!k) { if (d) d.remove(); b.removeAttribute('aria-description'); return; }
     if (!d) { d = document.createElement('em'); d.className = 'mj-dot'; d.setAttribute('aria-hidden', 'true'); b.append(d); }
