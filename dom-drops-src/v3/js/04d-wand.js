@@ -293,7 +293,7 @@ function wkPlayHTML(home) {
     <ul class="wk-plc" aria-label="Die 4 Challenges und ihr höchster Gewinn">${L.map((F, i) => `<li style="--c:${F.c};--i:${i}"><span class="wk-ple" aria-hidden="true">${F.e}</span><b>${esc(F.n)}</b><em>bis ${dtE(F.wv[2])}</em></li>`).join('')}</ul>
     <p class="wk-pls">${st}</p>
     <div class="wk-plb"><button type="button" class="btn btn-y wk-plgo" data-wkplay>${lock || blk ? ICON.info + 'So kommst du rein' : ICON.flame + (up.length ? 'Meine Anmeldung' : 'Jetzt mitspielen')}</button>${home ? `<button type="button" class="btn btn-k wk-plw" data-go="vorteile">${ICON.gift}Punkte einlösen</button>` : ''}<span>Mitmachen gratis · +${WK_RUHM.try} Punkte, egal wie’s ausgeht</span></div>
-    <p class="wk-plf">Gutschein bis ${dtE(mx)} mit Video, ohne Video bis ${dtE(DT_WO[2])}. Nicht für Vapes, Alkohol oder Energy-Drinks. Demo-Werte · der Laden legt sie fest.</p></section>`;
+    ${home ? `<details class="wk-plfd"><summary>Bedingungen${ICON.chevD}</summary><p class="wk-plf">Gutschein bis ${dtE(mx)} mit Video, ohne Video bis ${dtE(DT_WO[2])}. Nicht für Vapes, Alkohol oder Energy-Drinks. Demo-Werte · der Laden legt sie fest.</p></details>` : `<p class="wk-plf">Gutschein bis ${dtE(mx)} mit Video, ohne Video bis ${dtE(DT_WO[2])}. Nicht für Vapes, Alkohol oder Energy-Drinks. Demo-Werte · der Laden legt sie fest.</p>`}</section>`;
 }
 function wkStepsHTML(open) {
   const S3 = [[IC_RUHM, 'Punkte holen', `Einkauf +${WK_RUHM.buy} pro Tag · Challenge +${WK_RUHM.try} bis +${WK_STUFE[6][1]} · Freund einladen +${WK_RUHM.inv}`],
@@ -494,7 +494,7 @@ function wkWeekCard() {
     <div class="hm-wk-main"><span class="hm-wk-e" aria-hidden="true">${c.e}</span><span><span class="hm-wk-st">Stufe ${c.st} · ${S6[0]}${c.age ? ' · ab ' + c.age : ''}</span><b class="d" id="hmWkH">${esc(c.n)}</b><small>${esc(c.k)}</small></span></div>
     <div class="hm-wk-facts"><span>${ICON.gift}<b>+${S6[1]}</b> Punkte bei Sieg</span>${rec ? `<span>${ICON.trophy}Rekord <b>${rec.v}</b> · ${esc(rec.who)}${rec.me ? ' (du)' : ''}</span>` : ''}<span class="hm-wk-tag ${tag[1]}">${tag[0]}</span></div>
     <div class="hm-wk-cta"><button type="button" class="btn btn-y" data-chgo="${c.id}">${s === 'gesperrt' ? ICON.lock + 'So schaltest du sie frei' : s === 'won' ? ICON.trophy + 'Rekord jagen' : ICON.flame + 'Antreten'}</button><button type="button" class="btn btn-k" data-go="challenges">Alle ${WK_CH.length}</button></div>
-    <small class="hm-wk-fair">Fair-Play: Niemand muss etwas essen – ${c.ein ? 'Grundgebühr ' + eur(c.ein) + ', mit Video gratis' : 'Teilnahme im Probemonat gratis'}.</small></section>`;
+    <small class="hm-wk-fair">Fair-Play: niemand muss essen · ${c.ein ? 'Grundgebühr ' + eur(c.ein) + ', mit Video gratis' : 'gratis im Probemonat'}</small></section>`;
 }
 /* Interaktion */
 function wkClick(e) {

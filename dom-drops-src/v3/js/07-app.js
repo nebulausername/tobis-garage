@@ -267,7 +267,9 @@ function wireClicks() {
   $('#dlgAuth').addEventListener('close', () => Liq.stop());
   addEventListener('resize', () => { if ($('#dlgAuth').open) Liq.redraw(); }, { passive: true });
   /* Sticky-Toolbar im Shop */
-  const sp = $('#pg-shop'); sp.addEventListener('scroll', () => $('#shopTop').classList.toggle('stuck', sp.scrollTop > 90), { passive: true });
+  /* §87: „stuck“ genau dann, wenn die Leiste oben andockt (nicht ab fester Pixelzahl) – rAF-gebündelt */
+  const sp = $('#pg-shop'), stT = $('#shopTop'); let stQ = 0;
+  sp.addEventListener('scroll', () => { if (stQ) return; stQ = requestAnimationFrame(() => { stQ = 0; const on = sp.scrollTop > 40 && stT.getBoundingClientRect().top - sp.getBoundingClientRect().top <= parseFloat(getComputedStyle(stT).top) + 2; if (on !== stT.classList.contains('stuck')) { stT.classList.toggle('stuck', on); if (on) buzz(6); } }); }, { passive: true });
 }
 function applySearch(q) {
   q = String(q || '').trim(); remember(q); F.q = q;
@@ -712,7 +714,7 @@ function selfTest() {
       const b1 = kkBal(), o1 = bookBuy({ custId: S.me, lines: [{ id: 'melon-soda', qty: 2 }] }).order;
       ok('Einfach-Modus: Einkauf schreibt keine Coins gut', kkBal() === b1 && o1.stamp >= 0, kkBal() - b1);
       ok('Einfach-Modus: Club-Text ohne Coins', !/Coins/.test(CLUB_GETS()));
-      { let h = ''; try { h = kkSimpleHTML(); } catch (e) { h = 'ERR ' + e.message; } ok('Einfach-Modus: Wallet zeigt Stempel + Freitag', /kks-ring/.test(h) && /data-wkplay/.test(h), h.slice(0, 60)); }
+      { let h = ''; try { h = kkSimpleHTML(); } catch (e) { h = 'ERR ' + e.message; } ok('Einfach-Modus: Wallet erklärt den Club + Freitag (Stempel nur auf Karte, §83)', /kks-how/.test(h) && /data-wkplay/.test(h) && !/kks-ring/.test(h), h.slice(0, 60)); }
       S.settings.coins = true;
       const b0 = kkBal(), o = bookBuy({ custId: S.me, lines: [{ id: 'melon-soda', qty: 6 }] }).order;
       ok('Einkauf schreibt Coins gut (einmalig)', kkBal() - b0 === kkPts(o) && kkPts(o) > 0 && (kkOrder(o), kkBal() - b0 === kkPts(o)), kkBal() - b0);
@@ -921,6 +923,6 @@ function init() {
   setTimeout(() => Reward.checkDue(), 1800);
   if (!Store.ok()) setTimeout(() => toast('Speicher nicht verfügbar – die Demo läuft nur in diesem Tab.', 'info'), 900);
   save();
-  window.DD = { pts: { bal: ptsBal, swap: ptsSwap, val: ptsVal, add: (n) => { wkAdd(n, 'Demo', 'demo', 'demo-' + Date.now()); commit('club'); } }, ref: { code: refCode, check: refCheck, find: refFind }, zc: { commit: () => { invalidateCust(); commit('orders', 'club', 'user', 'stock'); }, tick: clubTick, mkt: (on) => { S.settings.mkt = !!on; save(); applyMkt(); } }, toast, dayReport, reportCSV, ai: { backtest, parseCmd, churnScore, churnOf, anomaly, revenueCheck, matchProd }, get S() { return S; }, price, products, prod, avail, bookBuy, redeemVoucher, wk: { ruhm: wkRuhm, liga: wkLiga, stats: wkStats, board: wkBoard, request: wkRequest, result: wkResult, CH: WK_CH, SOON: WK_SOON }, go: (i, o) => Pager.go(i, o), page: () => Pager.cur(), pos: () => Pager.pos(), busy: () => Pager.busy(), selfTest, kpis: (p, c) => kpis(range(p, c)), codeInfo: (c) => Biz.codeInfo(c), reset: resetDemo, scenario: runScenario, get biz() { if (!BizX) { loadBiz().catch(() => {}); return undefined; } return Biz; }, loadBiz: () => loadBiz().then(() => true), version: VERSION, storage: () => Store.ok(), reward: Reward, quality: () => FX.tier(), rewardState, vouchers: () => S.vouchers.slice(), endDemo, lazyDirty: () => [...LZ.dirty], xmas: XMAS, kkBal: () => kkBal(), hero: { status: (d, s) => shopStatus(d, s), render: () => renderHeroLive(), more: () => { dirty(); renderHomeMore(); } } };
+  window.DD = { ver: VER, pts: { bal: ptsBal, swap: ptsSwap, val: ptsVal, add: (n) => { wkAdd(n, 'Demo', 'demo', 'demo-' + Date.now()); commit('club'); } }, ref: { code: refCode, check: refCheck, find: refFind }, zc: { commit: () => { invalidateCust(); commit('orders', 'club', 'user', 'stock'); }, tick: clubTick, mkt: (on) => { S.settings.mkt = !!on; save(); applyMkt(); } }, toast, dayReport, reportCSV, ai: { backtest, parseCmd, churnScore, churnOf, anomaly, revenueCheck, matchProd }, get S() { return S; }, price, products, prod, avail, bookBuy, redeemVoucher, wk: { ruhm: wkRuhm, liga: wkLiga, stats: wkStats, board: wkBoard, request: wkRequest, result: wkResult, CH: WK_CH, SOON: WK_SOON }, go: (i, o) => Pager.go(i, o), page: () => Pager.cur(), pos: () => Pager.pos(), busy: () => Pager.busy(), selfTest, kpis: (p, c) => kpis(range(p, c)), codeInfo: (c) => Biz.codeInfo(c), reset: resetDemo, scenario: runScenario, get biz() { if (!BizX) { loadBiz().catch(() => {}); return undefined; } return Biz; }, loadBiz: () => loadBiz().then(() => true), version: VERSION, storage: () => Store.ok(), reward: Reward, quality: () => FX.tier(), rewardState, vouchers: () => S.vouchers.slice(), endDemo, lazyDirty: () => [...LZ.dirty], xmas: XMAS, kkBal: () => kkBal(), hero: { status: (d, s) => shopStatus(d, s), render: () => renderHeroLive(), more: () => { dirty(); renderHomeMore(); } } };
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

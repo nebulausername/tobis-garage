@@ -313,7 +313,7 @@ function celebrate(kind, fromEl, next, nm) {
   const name = nm || meName(), m = me();
   const T = {
     login: ['Erfolgreich angemeldet', 'Willkommen zurück' + (name ? ', ' + name : '') + '!', 'Deine Stempelkarte steht bei ' + m.stamps + ' von ' + S.settings.stampsReq + '.', 'Zu meinem Bereich'],
-    reg: ['Club-Karte erstellt', 'Willkommen, Krieger' + (name ? ' ' + name : '') + '!', 'Deine Karte liegt unter „Ich“. Zeig sie an der Theke – deine ersten ' + S.settings.welc + ' Einkäufe bringen je ' + eTag(S.settings.rewardMax) + ' fürs nächste Mal.', 'Zu meiner Karte']
+    reg: ['Club-Karte erstellt', 'Willkommen, Krieger' + (name ? ' ' + name : '') + '!', 'Deine Karte liegt unter „Ich“. Zeig sie an der Theke – deine ersten ' + S.settings.welc + ' Einkäufe bringen je ' + eTag(PROMO_VAL) + ' fürs nächste Mal.', 'Zu meiner Karte']
   }[kind];
   $('#celeKick').textContent = T[0]; $('#celeH').textContent = T[1]; $('#celeP').textContent = T[2]; $('#celeGo span').textContent = T[3]; celeExtras(kind);
   c.hidden = false; void c.offsetWidth; c.classList.add('on');
