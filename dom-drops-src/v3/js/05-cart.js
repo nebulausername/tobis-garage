@@ -263,32 +263,41 @@ function confetti(cv) {
 /* Konfetti nach Feier-Stufe (0 Basis · 1 Kirsch-Kick · 2 Lila-Welle · 3 Gold-Krone) für Theke und Kunden-Handy.
    Ein Canvas, ein rAF, endet von selbst. at = Startpunkt als Anteil der Fläche, k = Teilchen-Faktor (Handy kleiner) */
 const FX_PAL = [['#D91E3A', '#FFBDD5', '#FFF8EC', '#FF5C7A'], ['#D91E3A', '#FFBDD5', '#FFDC45', '#FFF8EC', '#6236E8', '#FF5C7A'], ['#6236E8', '#9C7BFF', '#FFDC45', '#FFF8EC', '#FFBDD5', '#BDF5D0'], ['#FFE58A', '#F5A623', '#FFF6C9', '#B97A12', '#FFFFFF', '#FFDC45']];
-function fxBurst(cv, tier, at, k = 1) {
+/* Rückseite des Papiers etwas dunkler: Konfetti wirkt beim Drehen wie echtes, zweiseitiges Papier */
+const fxDark = (h) => { const n = parseInt(h.slice(1), 16); return `rgb(${(n >> 16) * .62 | 0},${(n >> 8 & 255) * .62 | 0},${(n & 255) * .62 | 0})`; };
+function fxBurst(cv, tier, at, k = 1, opt = {}) {
   if (RM() || !cv || !cv.getContext) return;
   const ctx = cv.getContext('2d'), dpr = Math.min(2, devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
   cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const low = (navigator.hardwareConcurrency || 8) <= 4 ? .5 : 1, N = Math.round([28, 90, 160, 260][tier] * k * low), col = FX_PAL[tier], P = [];
+  const low = (navigator.hardwareConcurrency || 8) <= 4 ? .5 : 1, N = Math.round([28, 90, 160, 260][tier] * k * low), col = FX_PAL[tier], dk = col.map(fxDark), P = [];
   const cx = (at ? at.x : .5) * W, cy = (at ? at.y : .42) * H, sp = Math.max(.6, Math.min(1.4, Math.max(W, H) / 700));
-  const mk = (x, y, ang, v, sh) => P.push({ x, y, vx: Math.cos(ang) * v * sp, vy: Math.sin(ang) * v * sp, r: Math.random() * 6.28, vr: (Math.random() - .5) * .35, w: 5 + Math.random() * 7, h: 3 + Math.random() * 5, c: col[(Math.random() * col.length) | 0], s: sh[(Math.random() * sh.length) | 0], o: 1, t: Math.random() * 6.28 });
-  const T = [];
-  if (tier === 0) for (let i = 0; i < N; i++) mk(cx, cy, (i / N) * 6.28, 3 + Math.random() * 3.5, ['dot', 'star']);
+  /* z = Tiefe (Größe, Fallgeschwindigkeit, Pendeln) – vorne große, schnelle Schnipsel, hinten kleine, langsame */
+  const mk = (x, y, ang, v, sh) => { const z = .55 + Math.random() * .75, ci = (Math.random() * col.length) | 0; P.push({ x, y, vx: Math.cos(ang) * v * sp, vy: Math.sin(ang) * v * sp, r: Math.random() * 6.28, vr: (Math.random() - .5) * .3, w: (5 + Math.random() * 7) * z, h: (3 + Math.random() * 5) * z, z, c: col[ci], d: dk[ci], s: sh[(Math.random() * sh.length) | 0], o: 1, t: Math.random() * 6.28, ph: Math.random() * 6.28, sw: .6 + Math.random() * .9 }); };
+  const T = [], paper = { rect: 1, ribbon: 1, star: 1, spark: 1 };
+  if (tier === 0) for (let i = 0; i < N; i++) mk(cx, cy, (i / N) * 6.28, 3 + Math.random() * 3.5, ['dot', 'star', 'spark']);
   if (tier >= 1) { const n = tier === 1 ? N : Math.round(N * .4); for (let i = 0; i < n; i++) mk(cx, cy, -Math.PI / 2 + (Math.random() - .5) * 2.3, 7 + Math.random() * 11, ['rect', 'rect', 'ribbon', 'dot']); }
   if (tier >= 2) T.push(setTimeout(() => { const n = Math.round(N * .35); for (let i = 0; i < n; i++) { const L = i % 2 === 0; mk(L ? 0 : W, H * .85, -Math.PI / 2 + (L ? .55 : -.55) + (Math.random() - .5) * .5, 12 + Math.random() * 9, ['rect', 'star', 'ribbon']); } }, 180));
   if (tier === 3) T.push(setTimeout(() => { const n = Math.round(N * .3); for (let i = 0; i < n; i++) mk(Math.random() * W, -20 - Math.random() * H * .4, Math.PI / 2, 1 + Math.random() * 2, ['spark', 'spark', 'star', 'ribbon']); }, 520));
-  const t0 = performance.now(), fade = 1600 + tier * 300;
+  /* Kunden-Handy: sanfter Regen über die ganze Breite, je Stufe dichter – fühlt sich an wie „für mich“ */
+  if (opt.rain && tier >= 1) T.push(setTimeout(() => { const n = Math.round([0, 26, 46, 70][tier] * low); for (let i = 0; i < n; i++) mk(Math.random() * W, -12 - Math.random() * H * .5, Math.PI / 2, .5 + Math.random() * 1.5, tier === 3 ? ['spark', 'star', 'rect', 'ribbon'] : ['rect', 'rect', 'ribbon', 'star']); }, 380));
+  const t0 = performance.now(), fade = 1600 + tier * 300 + (opt.rain ? 1400 : 0);
   (function f(now) {
     if (!cv.isConnected) { T.forEach(clearTimeout); return; }
     const e = now - t0; ctx.clearRect(0, 0, W, H); let any = false;
     for (const p of P) {
-      p.vy += .26 * sp; p.vx *= .985; p.vy *= .985; p.x += p.vx; p.y += p.vy; p.r += p.vr; p.t += .12;
+      p.vy += .26 * sp; p.vx *= .985; p.vy *= .985; p.t += .12; p.r += p.vr;
+      /* Papier: nach dem Scheitel Luftwiderstand (Endgeschwindigkeit je Tiefe) und seitliches Pendeln */
+      if (paper[p.s] && p.vy > 0) { p.vy = Math.min(p.vy, (1.1 + p.z * 1.6) * sp); p.vx += Math.sin(p.t * .45 + p.ph) * .09 * p.sw; p.vr *= .99; }
+      p.x += p.vx; p.y += p.vy;
       if (e > fade) p.o = Math.max(0, p.o - .02);
       if (p.o <= 0 || p.y > H + 40) continue; any = true;
-      ctx.save(); ctx.globalAlpha = p.o; ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c;
-      if (p.s === 'rect') { ctx.scale(1, Math.cos(p.t) || .01); ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); }
+      const fl = Math.cos(p.t);
+      ctx.save(); ctx.globalAlpha = p.o; ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = fl < 0 ? p.d : p.c;
+      if (p.s === 'rect') { ctx.scale(1, fl || .01); ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); }
       else if (p.s === 'dot') { ctx.beginPath(); ctx.arc(0, 0, p.h * .6, 0, 6.28); ctx.fill(); }
-      else if (p.s === 'ribbon') { ctx.strokeStyle = p.c; ctx.lineWidth = 2.4; ctx.beginPath(); for (let j = 0; j < 5; j++) ctx.lineTo(j * 4 - 8, Math.sin(p.t + j) * 4); ctx.stroke(); }
-      else if (p.s === 'star') { ctx.beginPath(); for (let j = 0; j < 10; j++) { const rr = j % 2 ? p.w * .38 : p.w * .9, a = j * Math.PI / 5; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); ctx.fill(); }
-      else { const q = p.w * .75 * (.7 + .3 * Math.sin(p.t * 2)); ctx.beginPath(); ctx.moveTo(0, -q); ctx.quadraticCurveTo(0, 0, q * .42, 0); ctx.quadraticCurveTo(0, 0, 0, q); ctx.quadraticCurveTo(0, 0, -q * .42, 0); ctx.quadraticCurveTo(0, 0, 0, -q); ctx.fill(); }   /* Funkeln (4-zackig) */
+      else if (p.s === 'ribbon') { ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = 2.4 * p.z; ctx.lineCap = 'round'; ctx.beginPath(); for (let j = 0; j < 5; j++) ctx.lineTo((j * 4 - 8) * p.z, Math.sin(p.t + j) * 4 * p.z); ctx.stroke(); }
+      else if (p.s === 'star') { ctx.scale(fl * .4 + .6, 1); ctx.beginPath(); for (let j = 0; j < 10; j++) { const rr = j % 2 ? p.w * .38 : p.w * .9, a = j * Math.PI / 5; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); ctx.fill(); }
+      else { const q = p.w * .75 * (.7 + .3 * Math.sin(p.t * 2)); ctx.fillStyle = p.c; ctx.beginPath(); ctx.moveTo(0, -q); ctx.quadraticCurveTo(0, 0, q * .42, 0); ctx.quadraticCurveTo(0, 0, 0, q); ctx.quadraticCurveTo(0, 0, -q * .42, 0); ctx.quadraticCurveTo(0, 0, 0, -q); ctx.fill(); }   /* Funkeln (4-zackig) */
       ctx.restore();
     }
     if (any || e < 1200) requestAnimationFrame(f); else ctx.clearRect(0, 0, W, H);

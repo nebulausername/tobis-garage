@@ -136,3 +136,11 @@ Sobald der Einkauf ankommt (Sync oder beim nächsten Öffnen):
 **Getroffene Standards (änderbar):** Höhere Stufe = größere Feier, keine Extra-Coins · 5 Coins pro Euro · max. 1 Stempel pro Tag ab Mindestbetrag.
 
 **Barrierefreiheit/Leistung:** reduzierte Bewegung → keine Partikel/Wackeln, Feier bleibt lesbar; schwache Geräte bekommen halbe Partikelzahl.
+
+## Update: Punkte-Treppe & Ziel-Hinweis
+
+- **Eine Treppe für alles:** 10 € = Stempel + Kirsch-Kick · **25 € = Lila-Welle + 200 Punkte** · 40 € = Gold-Krone + 400 Punkte. Darunter 20 Punkte pro Einkaufstag.
+- **Fair:** Pro Tag zählt der beste Einkauf. Wer später am Tag mehr kauft, bekommt die Differenz aufgestockt – nie doppelt.
+- **„Noch X € fehlen“:** an der Theke live beim Tippen (zum Weitersagen), in der Feier („Diesmal fehlten nur 0,50 € bis 25 € – dann 200 statt 20 Punkte“) und für Kund:innen im Snack-Mix.
+- **Eingabe:** Belohnungs-Kacheln (Feier · Stempel · Coins · Punkte), Ziffern rollen wie ein Zählwerk ein, Leiste mit Symbolen je Schwelle.
+- **Konfetti:** zweiseitiges Papier mit Flattern und Pendeln, Tiefe; auf dem Kunden-Handy zusätzlich ein Konfetti-Regen je Stufe.

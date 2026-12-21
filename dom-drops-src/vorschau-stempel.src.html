@@ -264,7 +264,7 @@ body.rm .rays, body.rm .spot, body.rm .shock { display: none; }
     <span class="lb">Direkt abspielen</span>
     <button class="chip" type="button" data-run="450" style="--c:var(--cream)"><i></i>Basis · 4,50 €</button>
     <button class="chip" type="button" data-run="1290" style="--c:var(--cherry)"><i></i>Kirsch-Kick · 12,90 €</button>
-    <button class="chip" type="button" data-run="2450" style="--c:var(--purple)"><i></i>Lila-Welle · 24,50 €</button>
+    <button class="chip" type="button" data-run="2790" style="--c:var(--purple)"><i></i>Lila-Welle · 27,90 €</button>
     <button class="chip" type="button" data-run="4800" style="--c:var(--gold)"><i></i>Gold-Krone · 48,00 €</button>
     <button class="chip" type="button" data-run="1500" data-full style="--c:var(--mint)"><i></i>Karte voll</button>
     <span class="sep"></span>
@@ -319,7 +319,7 @@ body.rm .rays, body.rm .spot, body.rm .shock { display: none; }
 <section class="notes" aria-label="Die Stufen">
   <div class="note" style="--c:var(--cream)"><h3><i></i>Basis · unter 10 €</h3><p>Coins werden gebucht, kleiner Funkenkranz. Stempel gibt’s erst ab 10 €, also sagt die Feier ehrlich: <b>„diesmal fehlten nur 5,50 €“</b>.</p></div>
   <div class="note" style="--c:var(--cherry)"><h3><i></i>Kirsch-Kick · ab 10 €</h3><p>Tinte spritzt, Schockwelle, <b>eine Konfetti-Kanone</b>, Coins zählen hoch.</p></div>
-  <div class="note" style="--c:var(--purple)"><h3><i></i>Lila-Welle · ab 20 €</h3><p>Bühne wird dunkel-lila, <b>Lichtstrahlen drehen sich</b>, zwei Seitenkanonen mit Sternen, leichter Ruck.</p></div>
+  <div class="note" style="--c:var(--purple)"><h3><i></i>Lila-Welle · ab 25 € · 200 Punkte</h3><p>Bühne wird dunkel-lila, <b>Lichtstrahlen drehen sich</b>, zwei Seitenkanonen mit Sternen, leichter Ruck.</p></div>
   <div class="note" style="--c:var(--gold)"><h3><i></i>Gold-Krone · ab 40 €</h3><p>Scheinwerfer schwenkt, die <b>Krone</b> landet auf der Goldkarte, Goldglanz zieht darüber, drei Konfetti-Wellen mit Funkel-Regen.</p></div>
 </section>
 
@@ -333,10 +333,10 @@ body.rm .rays, body.rm .spot, body.rm .shock { display: none; }
   const TIERS = [
     { k: 'Basis', min: 0, c: 'var(--cherry)', c2: 'var(--pink)' },
     { k: 'Kirsch-Kick', min: 1000, c: 'var(--cherry)', c2: 'var(--pink)' },
-    { k: 'Lila-Welle', min: 2000, c: 'var(--purple)', c2: '#9C7BFF' },
+    { k: 'Lila-Welle', min: 2500, c: 'var(--purple)', c2: '#9C7BFF' },
     { k: 'Gold-Krone', min: 4000, c: 'var(--gold)', c2: 'var(--gold-l)' }
   ];
-  const tierOf = (c) => (c >= 4000 ? 3 : c >= 2000 ? 2 : c >= 1000 ? 1 : 0);
+  const tierOf = (c) => (c >= 4000 ? 3 : c >= 2500 ? 2 : c >= 1000 ? 1 : 0);
   const eur = (c) => (c / 100).toFixed(2).replace('.', ',');
   const coinsOf = (c) => Math.floor(c * KK_PER_EURO / 100);
   const vib = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) { /* egal */ } };
@@ -367,9 +367,9 @@ body.rm .rays, body.rm .spot, body.rm .shock { display: none; }
   })();
 
   /* ---------- Sheet aufbauen ---------- */
-  const POS = (c) => { const e = c / 100; return Math.min(1, e <= 10 ? e / 10 * .25 : e <= 20 ? .25 + (e - 10) / 10 * .25 : e <= 40 ? .5 + (e - 20) / 20 * .35 : .85 + Math.min(1, (e - 40) / 20) * .15); };
-  $('#marks').innerHTML = [[1000, '10 €'], [2000, '20 €'], [4000, '40 €']].map(([c, t]) => `<span data-m="${c}" style="left:${POS(c) * 100}%">${t}</span>`).join('');
-  $('#quick').innerHTML = [500, 1000, 2000, 4000].map((c) => `<button type="button" data-q="${c}" data-t="${tierOf(c)}">${c / 100} €</button>`).join('');
+  const POS = (c) => { const e = c / 100; return Math.min(1, e <= 10 ? e / 10 * .25 : e <= 25 ? .25 + (e - 10) / 15 * .25 : e <= 40 ? .5 + (e - 25) / 15 * .35 : .85 + Math.min(1, (e - 40) / 20) * .15); };
+  $('#marks').innerHTML = [[1000, '10 €'], [2500, '25 €'], [4000, '40 €']].map(([c, t]) => `<span data-m="${c}" style="left:${POS(c) * 100}%">${t}</span>`).join('');
+  $('#quick').innerHTML = [500, 1000, 2500, 4000].map((c) => `<button type="button" data-q="${c}" data-t="${tierOf(c)}">${c / 100} €</button>`).join('');
   $('#pad').innerHTML = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '00', '0', 'del'].map((k) => `<button type="button" data-k="${k}" aria-label="${k === 'del' ? 'Löschen' : k}">${k === 'del' ? ICO.back : k}</button>`).join('');
   $('#pillCap').innerHTML = CAP();
   let lastTier = 0;

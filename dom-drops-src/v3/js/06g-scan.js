@@ -104,7 +104,8 @@ const Scan = (() => {
     b.insertAdjacentHTML('beforeend', `<div class="sa" id="bzSa" role="group" aria-labelledby="bzSaN">
       <div class="sa-h"><span class="sa-av" aria-hidden="true">${esc((first(c.name) || '?')[0].toUpperCase())}</span><span class="sa-n"><b id="bzSaN">${esc(c.name)}</b><small>Nr. ${esc(c.no)}<span class="sa-st"> · ${k}/${q} Stempel</span>${cid === S.me ? ' · ' + kkBal() + ' Coins' : ''}</small></span><span class="sa-dots" aria-hidden="true">${Array.from({ length: q }, (_, i) => `<i${i < k ? ' class="on"' : ''}></i>`).join('')}</span><button class="bz-ib" type="button" data-sa-x aria-label="Zurück zum Scanner">${ICON.x}</button></div>
       <div class="sa-v"><button type="button" class="sa-f on" data-sa-f="amt" aria-pressed="true"><small>Betrag</small><b><span id="bzSaA">0,00</span>\u00a0€</b></button><button type="button" class="sa-f sa-fx" data-sa-f="ex" aria-pressed="false"><small>davon Vape/Pfand</small><b><span id="bzSaE">0,00</span>\u00a0€</b></button></div>
-      <div class="sa-bar" aria-hidden="true"><span class="sa-trk"><i></i><b></b></span>${T.map((t) => `<em style="left:${(pos(t) * 100).toFixed(1)}%" data-m="${t}">${eurS(t)}</em>`).join('')}</div>
+      <div class="sa-bar" aria-hidden="true"><span class="sa-trk"><i></i><b></b></span>${T.map((t, i) => `<em style="left:${(pos(t) * 100).toFixed(1)}%" data-m="${t}">${[ICON.star, IC_RUHM, ICON.crown][i]}${eurS(t)}</em>`).join('')}</div>
+      <div class="sa-rw" aria-hidden="true"><span class="sa-t sa-tf"><i id="bzSaTi"></i><b id="bzSaTn">Basis</b><small>Feier</small></span><span class="sa-t sa-ts"><i>${ICON.star}</i><b id="bzSaS">–</b><small>Stempel</small></span><span class="sa-t sa-tc"><i>${capSVG('')}</i><b id="bzSaC">0</b><small>Coins</small></span><span class="sa-t sa-tp"><i>${IC_RUHM}</i><b id="bzSaP">0</b><small>Punkte</small></span></div>
       <p class="sa-pv" id="bzSaPv" aria-live="polite"></p>
       <div class="sa-q">${[500].concat(T).map((x) => `<button type="button" data-sa-q="${x}" class="t${fxTier(x)}">${eurS(x)}</button>`).join('')}</div>
       <div class="sa-pad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '00', '0', 'del'].map((x) => `<button type="button" data-sa-k="${x}"${x === 'del' ? ' aria-label="Ziffer löschen"' : ''}>${x === 'del' ? BACK : x}</button>`).join('')}</div>
@@ -122,16 +123,30 @@ const Scan = (() => {
     const s = $('#bzSa'); if (!s || !A) return;
     const v = Math.max(0, A.amt - A.ex), t = fxTier(v), bad = A.ex > A.amt, min = S.settings.stampMin, cr = custRef(A.cid), q = S.settings.stampsReq, today = stampedToday(A.cid);
     const stamp = v >= min && !today, full = stamp && cr && cr.stamps + 1 >= q, coins = Math.floor(v * KK_PER_EURO / 100);
-    $('#bzSaA').textContent = eurN(A.amt); $('#bzSaE').textContent = eurN(A.ex);
+    roll($('#bzSaA'), eurN(A.amt)); $('#bzSaE').textContent = eurN(A.ex);
+    const pts = buyPts(v), g = !A.amt || bad ? null : nextGoal(v, today), set = (id, x) => { const n = $(id); if (n && n.textContent !== String(x)) { n.textContent = x; if (pop && !RM()) { const t0 = n.closest('.sa-t'); t0.classList.remove('up'); void t0.offsetWidth; t0.classList.add('up'); } } };
+    set('#bzSaTn', full ? 'Karte voll' : FX_TIER[t]); $('#bzSaTi').innerHTML = full ? ICON.gift : [ICON.check, ICON.star, ICON.flash, ICON.crown][t];
+    set('#bzSaS', stamp ? '+1' : today ? '✓' : '–'); set('#bzSaC', '+' + coins); set('#bzSaP', '+' + pts);
+    s.querySelector('.sa-ts').classList.toggle('on', stamp); s.querySelector('.sa-tp').classList.toggle('on', pts > BUY_PTS[0]);
     s.style.setProperty('--p', pos(v).toFixed(3)); s.dataset.t = full ? 3 : t; s.classList.toggle('zero', !A.amt);
     s.querySelectorAll('.sa-bar em').forEach((m) => m.classList.toggle('on', v >= +m.dataset.m));
-    $('#bzSaPv').innerHTML = !A.amt ? 'Betrag tippen · Stempel ab ' + eur(min) : bad ? '<span class="w">Vape/Pfand ist größer als der Betrag.</span>'
-      : `<span class="sa-tb${pop && t !== A.tier ? ' pop' : ''}">${full ? ICON.gift + 'Karte voll' : (t === 3 ? ICON.crown : '') + FX_TIER[t]}</span>${stamp ? `<b class="ok">+1 Stempel</b>` : `<span>${v < min ? 'Stempel ab ' + eur(min) + ' · noch ' + eur(min - v) : 'heute schon gestempelt'}</span>`}<span>+${coins} Coins</span>`;
+    /* Ziel-Hinweis: zum Weitersagen an der Theke („Noch 5,50 € bis 25 € – dann 200 statt 20 Punkte“) */
+    const pv = $('#bzSaPv'), gf = g ? (() => { const lo = Math.max(...[0, min, ...S.settings.fxTiers].filter((m) => m <= v && m < g.at)); return clamp((v - lo) / Math.max(1, g.at - lo), 0, 1); })() : 1;
+    pv.className = 'sa-pv' + (g ? ' sa-nx' : A.amt && !bad ? ' top' : '');
+    pv.innerHTML = !A.amt ? 'Betrag tippen · Stempel ab ' + eurK(min) + ' · ' + BUY_PTS[2] + ' Punkte ab ' + eurK(S.settings.fxTiers[1]) : bad ? '<span class="w">Vape/Pfand ist größer als der Betrag.</span>'
+      : g ? `${ICON.arrow}<span>${goalTxt(g)}</span><i class="sa-nxb" style="--f:${gf.toFixed(3)}" aria-hidden="true"></i>` : `${ICON.crown}<span>Höchste Stufe: <b>Gold-Krone + ${pts} Punkte</b>${stamp ? ' + Stempel' : ''}</span>`;
+    s.setAttribute('aria-description', (full ? 'Karte voll' : FX_TIER[t]) + ', ' + (stamp ? '1 Stempel, ' : '') + coins + ' Coins, ' + pts + ' Punkte');
     if (pop && t > A.tier) hap(t === 3 ? [12, 30, 12] : 10);
     A.tier = t;
     const go = s.querySelector('[data-sa-go]'); go.disabled = !A.amt || bad; go.innerHTML = ICON.check + 'Buchen · ' + eur(A.amt);
   }
-  function saBump() { const n = $(A.f === 'amt' ? '#bzSaA' : '#bzSaE'); if (!n || RM()) return; n.classList.remove('bump'); requestAnimationFrame(() => n.classList.add('bump')); }
+  /* Betrag wie ein Zählwerk: nur die geänderten Ziffern rollen von unten ein (von rechts verglichen, weil Beträge links wachsen) */
+  function roll(n, s) {
+    if (!n) return; const old = n.dataset.v || ''; n.dataset.v = s;
+    if (RM() || old === s) { if (n.textContent !== s) n.textContent = s; return; }
+    const off = s.length - old.length; n.innerHTML = [...s].map((ch, i) => `<i${old[i - off] !== ch ? ' class="in"' : ''}>${ch}</i>`).join('');
+  }
+  function saBump() { if (A.f === 'amt') return; const n = $('#bzSaE'); if (!n || RM()) return; n.classList.remove('bump'); requestAnimationFrame(() => n.classList.add('bump')); }
   function saKey(k) {
     if (!A) return; let v = A[A.f];
     if (k === 'del') v = Math.floor(v / 10); else { const t = String(v || '') + k; if (t.replace(/^0+/, '').length > 5) return; v = parseInt(t, 10) || 0; }
@@ -226,8 +241,11 @@ const Scan = (() => {
     const v = o.totals.eligible, tier = full ? 3 : fxTier(v), coins = kkPts(o), min = S.settings.stampMin, dur = DUR[tier];
     const fill = (t) => t.replace(/\{n\}/g, n).replace(/\{k\}/g, k).replace(/\{q\}/g, q).replace(/\{r\}/g, q - k);
     const txt = full ? fill(pick(true)) : tier ? TXT[tier](n) : st ? fill(pick(false)) : 'Danke, ' + n + '!';   /* Coins stehen gleich darunter – nicht doppelt */
-    const sub = full ? 'Prämie freigeschaltet – einlösbar beim nächsten Besuch an der Theke.' : st ? 'Noch ' + (q - k) + ' Stempel bis zum Gratis-Snack.' : v < min ? 'Stempel gibt’s ab ' + eur(min) + ' – diesmal fehlten nur ' + eur(min - v) + '.' : 'Heute schon gestempelt – die Coins gibt’s trotzdem.';
+    const sub = full ? 'Prämie freigeschaltet – einlösbar beim nächsten Besuch an der Theke.' : st ? 'Noch ' + (q - k) + ' Stempel bis zum Gratis-Snack.' : v < min && !stampedToday(o.cust) ? 'Stempel gibt’s ab ' + eur(min) + ' – diesmal fehlten nur ' + eur(min - v) + '.' : 'Heute schon gestempelt – die Coins gibt’s trotzdem.';
     const kick = full ? ICON.gift + 'Karte voll' : tier ? (tier === 3 ? ICON.crown : tier === 2 ? ICON.flash : ICON.star) + FX_TIER[tier] : st ? ICON.star + 'Stempel ' + k + ' von ' + q : ICON.check + 'Coins gebucht';
+    /* Punkte, die dieser Einkauf wirklich gebracht hat (Wand-Konto), und der Tipp fürs nächste Mal */
+    const pts = S.wk && o.cust === S.me ? S.wk.led.filter((e) => e.k === 'buy' && e.ref === o.id).reduce((a, e) => a + e.p, 0) : 0;
+    const g = !full && v >= min ? nextGoal(v, true) : null, tip = g && g.gap <= 1500 ? `<p class="stp-nx">${ICON.arrow}<span>Diesmal fehlten nur <b>${eur(g.gap)}</b> bis ${eurK(g.at)} – dann <b>${g.to} statt ${g.from} Punkte</b>.</span></p>` : '';
     const nw = st ? k - 1 : -1;
     const slots = Array.from({ length: q }, (_, i) => `<span class="stp-s${i < k && i !== nw ? ' on' : i === nw ? ' new' : ''}">${i < k ? MARK(((i * 37) % 21) - 10) : '<i>' + (i + 1) + '</i>'}${i === nw && !RM() ? TOOL + '<b class="stp-ink"></b>' : ''}</span>`).join('');
     fxRet = document.activeElement; fxUndo = typeof undo === 'function' ? undo : null;
@@ -236,8 +254,8 @@ const Scan = (() => {
       <p class="stp-kick">${kick}</p>
       <div class="stp-card"><div class="stp-top"><b>Sömmerda Drinks · Club</b><span>${esc(o.name)}</span></div><div class="stp-g" style="--n:${q}">${slots}</div><i class="stp-shock" aria-hidden="true"></i>${tier === 3 ? `<i class="stp-crown" aria-hidden="true">${ICON.crown}</i><i class="stp-sheen" aria-hidden="true"></i>` : ''}</div>
       <h2 id="bzStH">${esc(txt)}</h2>
-      <span class="stp-coins">${capSVG('stp-cap')}+<b>${RM() ? coins : 0}</b> Coins</span>
-      <p class="stp-p" id="bzStP">${sub}</p>
+      <div class="stp-pills"><span class="stp-coins">${capSVG('stp-cap')}+<b>${RM() ? coins : 0}</b> Coins</span>${pts ? `<span class="stp-coins stp-pts">${IC_RUHM}+<b data-to="${pts}">${RM() ? pts : 0}</b> Punkte</span>` : ''}</div>
+      <p class="stp-p" id="bzStP">${sub}</p>${tip}
       <button class="bbtn pri stp-go" type="button" data-stp-x>${isOpen() ? 'Nächsten Code scannen' : 'Weiter'}</button>
       <small class="stp-f">${eur(o.totals.total)} · ${esc(o.code)}</small><i class="stp-bar" style="animation-duration:${dur}ms" aria-hidden="true"></i></div>
       ${fxUndo ? `<button class="stp-undo" type="button" data-stp-undo>${ICON.refresh}Rückgängig<small>nur Theke</small></button>` : ''}`;
@@ -251,6 +269,7 @@ const Scan = (() => {
       if (cv && s0) { const a = s0.getBoundingClientRect(), R = cv.getBoundingClientRect(); fxBurst(cv, tier, { x: (a.left + a.width / 2 - R.left) / R.width, y: (a.top + a.height / 2 - R.top) / R.height }); }
     }, hit);
     setTimeout(() => { if (fxOn()) countUp(host.querySelector('.stp-coins b'), coins, 900); }, hit + 500);
+    setTimeout(() => { const n = host.querySelector('.stp-pts b'); if (fxOn() && n) countUp(n, pts, 900); }, hit + 750);
     if (fxUndo) { clearTimeout(fxUT); fxUT = setTimeout(() => { const u = host.querySelector('[data-stp-undo]'); if (u) u.classList.add('off'); }, 6000); }
     setTimeout(() => { const b = host.querySelector('[data-stp-x]'); if (b && fxOn()) b.focus({ preventScroll: true }); }, RM() ? 30 : hit + 300);
     clearTimeout(fxT); fxT = setTimeout(() => fxClose(true), dur);

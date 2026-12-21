@@ -173,7 +173,7 @@ const base = (id) => ALLP.find((p) => p.id === id);
 const SEED_STOCK = { 'melon-soda': 24, 'honey-butter-chips': 6, 'korean-strawberry-soda': 9, 'wasabi-crunch': 7, 'sour-apple-cubes': 8 };
 const SKU_C = { candy: 'CA', drinks: 'DR', snacks: 'SN', vape: 'VP' };
 function defaultSettings() {
-  return { name: 'Sömmerda Drinks', address: 'Lange Straße 64, 99610 Sömmerda', hours: 'Mo–Sa 12–20 Uhr', open: 720, close: 1200, stampMin: 1000, stampsReq: 6, rewardMax: 300, goalRev: 50000, goalPick: 28, chBudget: 25000, supportMail: 'hallo@soemmerda-drinks.example', fxTiers: [1000, 2000, 4000], fxSound: false };
+  return { name: 'Sömmerda Drinks', address: 'Lange Straße 64, 99610 Sömmerda', hours: 'Mo–Sa 12–20 Uhr', open: 720, close: 1200, stampMin: 1000, stampsReq: 6, rewardMax: 300, goalRev: 50000, goalPick: 28, chBudget: 25000, supportMail: 'hallo@soemmerda-drinks.example', fxTiers: [1000, 2500, 4000], fxSound: false };
 }
 /* Uhrzeit "17:30" für heute in Europe/Berlin (Demo-Zeitstempel) */
 let BERLIN_F = null;
@@ -246,7 +246,7 @@ function validate(s) {
   st.stampMin = clamp(int(st.stampMin, 1000), 0, 100000);
   st.stampsReq = clamp(int(st.stampsReq, 6), 2, 12); st.rewardMax = clamp(int(st.rewardMax, 300), 0, 5000); st.chBudget = clamp(int(st.chBudget, 25000), 0, 500000); if (typeof st.supportMail !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(st.supportMail)) st.supportMail = 'hallo@soemmerda-drinks.example';
   /* Feier-Stufen an der Theke (Cent, aufsteigend) und Ton */
-  { const t = Array.isArray(st.fxTiers) ? st.fxTiers.map((x) => clamp(int(x, 0), 100, 100000)) : []; st.fxTiers = t.length === 3 && t[0] < t[1] && t[1] < t[2] ? t : [1000, 2000, 4000]; st.fxSound = st.fxSound === true; }
+  { const t = Array.isArray(st.fxTiers) ? st.fxTiers.map((x) => clamp(int(x, 0), 100, 100000)) : []; st.fxTiers = t.length === 3 && t[0] < t[1] && t[1] < t[2] && t.join() !== '1000,2000,4000' ? t : [1000, 2500, 4000];   /* alter Standard 10/20/40 → eine Treppe 10/25/40 für Feier und Punkte */ st.fxSound = st.fxSound === true; }
   st.goalRev = clamp(int(st.goalRev, 50000), 1000, 1000000); st.goalPick = clamp(int(st.goalPick, 28), 1, 500);
   st.open = clamp(int(st.open, 720), 0, 1410); st.close = clamp(int(st.close, 1200), st.open + 30, 1439);
   ['prod', 'cadj', 'votes', 'ui', 'plog', 'mute', 'wb'].forEach((k) => { if (!o[k] || typeof o[k] !== 'object' || Array.isArray(o[k])) o[k] = d[k]; });
@@ -294,9 +294,9 @@ function wkInit(s) {
     inv: Array.isArray(k.inv) ? k.inv.filter((x) => x && typeof x.n === 'string') : [], rec: k.rec && typeof k.rec === 'object' ? k.rec : {}, tab: typeof k.tab === 'string' ? k.tab : 'saison', init: !!k.init, seen: Number.isFinite(k.seen) ? k.seen : 0, aka: !!k.aka,
     bud: Array.isArray(k.bud) ? k.bud.filter((x) => x && Number.isFinite(x.c) && Number.isFinite(x.t)).slice(-400) : [] };
   if (!s.wk.init) {
-    /* Startstand aus den vorhandenen (Demo-)Einkäufen: je Tag mit Stempel +10 Punkte, volle Karten +50 */
+    /* Startstand aus den vorhandenen (Demo-)Einkäufen: je Einkaufstag 20/200/400 Punkte nach Warenwert, volle Karten +50 */
     const mine = (s.orders || []).filter((o) => o.cust === s.me && o.status === 'done' && o.totals && o.totals.eligible > 0), days = new Set();
-    mine.forEach((o) => { const d = berlin(new Date(o.createdAt)).date; if (days.has(d)) return; days.add(d); s.wk.led.push({ id: 'w-' + o.id, t: o.createdAt, p: 10, why: 'Einkauf ' + o.code, k: 'buy', ref: o.id }); });
+    mine.forEach((o) => { const d = berlin(new Date(o.createdAt)).date; if (days.has(d)) return; days.add(d); const e = o.totals.eligible; s.wk.led.push({ id: 'w-' + o.id, t: o.createdAt, p: e >= 4000 ? 400 : e >= 2500 ? 200 : 20, why: 'Einkauf ' + o.code, k: 'buy', ref: o.id }); });
     s.wk.init = true;
   }
 }
@@ -420,7 +420,20 @@ function notify(txt, sub, ic = 'receipt', k, id) { S.notifs.unshift({ id: id || 
 const order = (id) => S.orders.find((o) => o.id === id || o.code === id);
 /* Feier-Stufe eines Einkaufs nach dem Warenwert, der zählt (ohne Vape/Pfand): 0 Basis · 1 Kirsch-Kick · 2 Lila-Welle · 3 Gold-Krone */
 const FX_TIER = ['Basis', 'Kirsch-Kick', 'Lila-Welle', 'Gold-Krone'];
-const fxTier = (cents) => { const t = S.settings.fxTiers || [1000, 2000, 4000]; return cents >= t[2] ? 3 : cents >= t[1] ? 2 : cents >= t[0] ? 1 : 0; };
+const fxTier = (cents) => { const t = S.settings.fxTiers || [1000, 2500, 4000]; return cents >= t[2] ? 3 : cents >= t[1] ? 2 : cents >= t[0] ? 1 : 0; };
+/* Punkte-Treppe (Wand-Rang) je Einkaufstag – dieselben Schwellen wie die Feier, damit es eine einzige Treppe gibt:
+   unter 25 € +20 · ab 25 € +200 · ab 40 € +400. Zählt der beste Einkauf des Tages (zweiter Einkauf stockt auf, nie doppelt). */
+const BUY_PTS = [20, 20, 200, 400];
+const buyPts = (cents) => cents > 0 ? BUY_PTS[fxTier(cents)] : 0;
+const eurK = (c) => (c % 100 ? eur(c) : c / 100 + '\u00a0€');
+/* Nächstes lohnendes Ziel für einen Warenwert: erst der Stempel, dann der Punkte-Sprung. null = ganz oben */
+function nextGoal(cents, noStamp) {
+  const t = S.settings.fxTiers, min = S.settings.stampMin;
+  if (!noStamp && cents < min) return { k: 'stamp', gap: min - cents, at: min };
+  for (const i of [1, 2]) if (cents < t[i]) return { k: 'pts', gap: t[i] - cents, at: t[i], from: buyPts(cents), to: BUY_PTS[i + 1] };
+  return null;
+}
+const goalTxt = (g) => !g ? '' : g.k === 'stamp' ? `Noch <b>${eur(g.gap)}</b> bis ${eurK(g.at)} – dann gibt’s <b>einen Stempel</b>` : `Noch <b>${eur(g.gap)}</b> bis ${eurK(g.at)} – dann <b>${g.to} statt ${g.from} Punkte</b>`;
 const buys = () => S.orders;
 function newCode() { let c; do { S.seq += 1; c = 'EK-' + S.seq; } while (S.orders.some((o) => o.code === c)); return c; }
 const sameDay = (a, b) => berlin(new Date(a)).date === berlin(new Date(b)).date;
@@ -457,11 +470,11 @@ function complete(o) {
     c.last = Date.now();
   }
   if (o.cust === S.me) {
-    const coins = kkOrder(o); wkOnBuy(o);
+    const coins = kkOrder(o), pts = wkOnBuy(o) || 0;
     /* Ankunft auf dem Kunden-Handy: Kapsel oben, Konfetti der Stufe, Coins fliegen in den Zähler */
     const full = stamped && c && c.stamps >= S.settings.stampsReq, tier = full ? 3 : fxTier(o.totals.eligible);
-    S.ui.arr = { t: Date.now(), code: o.code, tier, full, stamp: stamped, coins, cents: o.totals.total };
-    notify((full ? 'Karte voll · Gratis-Snack bereit' : stamped ? '+1 Stempel' : 'Einkauf gebucht') + ' · ' + eur(o.totals.total), (tier ? FX_TIER[tier] + '-Einkauf · ' : '') + '+' + coins + ' Coins', full ? 'gift' : 'star', 'buy', 'buy-' + o.id);
+    S.ui.arr = { t: Date.now(), code: o.code, tier, full, stamp: stamped, coins, pts, cents: o.totals.total };
+    notify((full ? 'Karte voll · Gratis-Snack bereit' : stamped ? '+1 Stempel' : 'Einkauf gebucht') + ' · ' + eur(o.totals.total), (tier ? FX_TIER[tier] + '-Einkauf · ' : '') + '+' + coins + ' Coins' + (pts ? ' · +' + pts + ' Punkte' : ''), full ? 'gift' : 'star', 'buy', 'buy-' + o.id);
   }
   checkLow(o.lines.map((l) => l.id));
   return stamped;

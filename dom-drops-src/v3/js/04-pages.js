@@ -418,7 +418,8 @@ function renderMix(quiet) {
   res.innerHTML = `<div class="mx-stage"><div class="bv" id="mxBag"></div><div class="mx-title"><small>${esc(MX.sub)}</small><b>${esc(MX.name)}</b><span class="mx-total" id="mxTotal">${eur(t.total)}</span><div class="bbar" aria-hidden="true"><i style="width:${Math.min(100, t.total / MX.budget * 100).toFixed(1)}%"></i></div><small style="letter-spacing:0;text-transform:none;font-size:.78rem">Endbetrag inkl. Pfand · Rest ${eur(left)} von ${eur(MX.budget)}</small></div></div>
     <div class="mx-prof" aria-label="Geschmacksprofil">${pr.fl.map(({ f, v }) => `<div class="mp"><span>${f.label}</span><span class="mp-bar"><i style="--w:${(v * 100).toFixed(0)}%;--fc:${f.c}"></i></span><b>${Math.round(v * 100)}%</b></div>`).join('')}</div>
     <div class="mx-ctr"><small>Herkunft</small>${pr.ctr.map(([c, q]) => `<span>${esc(c)} <b>${q}</b></span>`).join('')}</div>
-    <div class="mx-calc"><div><small>Warenwert</small><b>${eur(t.sub)}</b></div><div><small>Coins</small><b>+${Math.floor(t.eligible * KK_PER_EURO / 100)}</b></div><div><small>Pfand</small><b>${eur(t.dep)}</b></div></div>
+    <div class="mx-calc"><div><small>Warenwert</small><b>${eur(t.sub)}</b></div><div><small>Coins</small><b>+${Math.floor(t.eligible * KK_PER_EURO / 100)}</b></div><div><small>Punkte</small><b>+${buyPts(t.eligible)}</b></div><div><small>Pfand</small><b>${eur(t.dep)}</b></div></div>
+    ${(() => { const g = nextGoal(t.eligible); return t.eligible > 0 ? `<p class="mx-nx${g ? '' : ' top'}">${g ? ICON.arrow : ICON.crown}<span>${g ? goalTxt(g) : 'Top: <b>Gold-Krone + ' + buyPts(t.eligible) + ' Punkte</b> drin'}</span>${g ? `<i style="--f:${clamp(1 - g.gap / g.at, 0, 1).toFixed(3)}" aria-hidden="true"></i>` : ''}</p>` : ''; })()}
     <ul class="mx-list${anim ? ' build' : ''}">${L.map((l, i) => { const p = prod(l.id); return `<li class="mrow${l.lock ? ' lock' : ''}" style="--i:${i}"><span class="ma" style="--bg:${p.color}">${ART.product(p, { plain: true })}</span><span class="mt"><b>${esc(p.name)}</b><small>${eur(p.priceInCents)}${p.depositInCents ? ' + Pfand' : ''} · ${esc(p.country)}${l.lock ? ' · fixiert' : ''}</small></span>
       <span class="mact"><span class="qty" role="group" aria-label="Menge ${esc(p.name)}"><button type="button" data-mx="dec|${i}" aria-label="Weniger ${esc(p.name)}">${ICON.minus}</button><output>${l.qty}</output><button type="button" data-mx="inc|${i}" aria-label="Mehr ${esc(p.name)}">${ICON.plus}</button></span>
       <button class="mini-b" type="button" data-mx="lock|${i}" aria-pressed="${!!l.lock}" aria-label="${esc(p.name)} ${l.lock ? 'lösen' : 'fixieren'}">${l.lock ? ICON.lock : ICON.unlock}</button><button class="mini-b" type="button" data-mx="swap|${i}" aria-label="${esc(p.name)} tauschen">${ICON.swap}</button><button class="mini-b" type="button" data-mx="rm|${i}" aria-label="${esc(p.name)} entfernen">${ICON.trash}</button></span></li>`; }).join('')}</ul>
@@ -463,7 +464,7 @@ function renderClub() {
   const pend = S.pending && Pager.cur() !== 4 ? Math.min(S.pending, m.stamps) : 0;
   let shown = m.stamps - pend; if (celebrationDue() && !Reward.isOpen()) shown = Math.min(shown, req - 1);
   $('#mcFront').innerHTML = cardFront(shown !== m.stamps ? Object.assign({}, m, { stamps: shown }) : m); $('#mcBack').innerHTML = cardBack(m);
-  $('#cprog').innerHTML = `<b>${left ? 'Noch ' + left + ' Stempel bis zu deinem Gratis-Snack.' : 'Dein Gratis-Snack ist bereit!'}</b><div class="dots" aria-hidden="true">${Array.from({ length: req }, (_, i) => `<i class="${i < m.stamps ? 'on' : ''}"></i>`).join('')}</div><span style="font-size:.78rem;opacity:.7">Stempel gibt’s an der Theke: Karte zeigen, ab ${eur(S.settings.stampMin)} Einkauf, höchstens einer pro Tag.</span>`;
+  $('#cprog').innerHTML = `<b>${left ? 'Noch ' + left + ' Stempel bis zu deinem Gratis-Snack.' : 'Dein Gratis-Snack ist bereit!'}</b><div class="dots" aria-hidden="true">${Array.from({ length: req }, (_, i) => `<i class="${i < m.stamps ? 'on' : ''}"></i>`).join('')}</div><span style="font-size:.78rem;opacity:.7">Stempel gibt’s an der Theke: Karte zeigen, ab ${eurK(S.settings.stampMin)} Einkauf, höchstens einer pro Tag · Punkte: +${BUY_PTS[0]}, ab ${eurK(S.settings.fxTiers[1])} +${BUY_PTS[2]}, ab ${eurK(S.settings.fxTiers[2])} +${BUY_PTS[3]}.</span>`;
   const rs = rewardState(), rw = $('#reward');
   rw.hidden = !rs.full;
   if (rs.full) rw.innerHTML = `<div class="rwt"><span class="rwt-eb">${SPARK4}Wartet auf dich</span><div class="rwt-v" id="rwWait"><span class="rwt-g" aria-hidden="true"></span><div class="voucher vc-club"><div class="vc-l"><span class="vc-k">Sömmerda Drinks Reward · ${esc(rs.voucher.id)}</span><b>Gratis-Snack bereit</b><small>bis ${eur(S.settings.rewardMax)} · im Laden einlösen</small></div><div class="vc-r" aria-hidden="true">${SPARK4}<span>${req}/${req}</span></div></div></div>
@@ -496,7 +497,7 @@ function arrivalCheck() {
   if (anyOpen() || Pager.busy() || document.visibilityState !== 'visible' || Reward.running() || Reward.isOpen()) return;
   arrBusy = true; S.ui.arr = null; if (S.kk) S.kk.pop = 0; save();
   const t = clamp(int(a.tier, 0), 0, 3), ic = a.full ? ICON.gift : t === 3 ? ICON.crown : a.stamp ? ICON.star : ICON.check;
-  const head = a.full ? 'Karte voll! Gratis-Snack' : (a.stamp ? '+1 Stempel · ' + Math.min(S.settings.stampsReq, int(me().stamps, 0)) + '/' + S.settings.stampsReq : 'Einkauf gebucht · ' + eur(a.cents)), sub = (t ? FX_TIER[t] + ' · ' : '') + '+' + a.coins + ' Coins';
+  const head = a.full ? 'Karte voll! Gratis-Snack' : (a.stamp ? '+1 Stempel · ' + Math.min(S.settings.stampsReq, int(me().stamps, 0)) + '/' + S.settings.stampsReq : 'Einkauf gebucht · ' + eur(a.cents)), sub = '+' + a.coins + ' Coins' + (a.pts ? ' · +' + a.pts + ' Punkte' : '') + (t && !a.pts ? ' · ' + FX_TIER[t] : '');
   const q = S.settings.stampsReq, k = Math.min(q, int(me().stamps, 0)), dots = a.stamp || a.full ? `<span class="arr-dots" aria-hidden="true">${Array.from({ length: q }, (_, i) => `<i class="${i < k - 1 ? 'on' : i === k - 1 ? 'on new' : ''}"></i>`).join('')}</span>` : '';
   const el = document.createElement('button'); el.type = 'button'; el.className = 'arr t' + t;
   el.innerHTML = `<span class="arr-ic" aria-hidden="true">${ic}</span><span class="arr-tx"><b>${esc(head)}</b><small>${esc(sub)}</small>${dots}</span>${ICON.chevR}`;
@@ -509,10 +510,10 @@ function arrivalCheck() {
   el.addEventListener('click', () => { done(); if (Pager.cur() !== 4) Pager.go(4); });
   setTimeout(() => {
     if (gone) return; buzz([[12], [10, 40, 26], [10, 40, 26, 60, 30], [14, 30, 14, 30, 60, 90, 120]][t]);
-    const r = el.getBoundingClientRect(); fxBurst(cv, t, { x: (r.left + r.width / 2) / innerWidth, y: (r.top + r.height) / innerHeight }, .6);
+    const r = el.getBoundingClientRect(); fxBurst(cv, t, { x: (r.left + r.width / 2) / innerWidth, y: (r.top + r.height) / innerHeight }, .6, { rain: true });
     arrCoins(r, t, a.coins);
   }, RM() ? 0 : 650);
-  setTimeout(done, RM() ? 4000 : 4800);
+  setTimeout(done, RM() ? 4000 : 4800 + t * 600);
 }
 function arrCoins(from, t, coins) {
   const b = $('#kkBtn'), bump = () => { if (!b || RM()) return; b.classList.remove('kk-pop'); void b.offsetWidth; b.classList.add('kk-pop'); };
