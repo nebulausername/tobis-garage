@@ -54,8 +54,9 @@ async function wlCelebrate() {
   const m = wlMe(); if (!m) return;
   const hero = $('#chBody .chx-join, #chBody .chx-in');
   if (hero && !RM()) sparks(hero, 14); buzz([10, 40, 20]);
+  if (!RM()) setTimeout(() => { const l = $('#cfmBody .chx-launch'); if (l) sparks(l, 16); }, 900);
   const acts = S.settings.ref ? [{ k: 'f', label: 'Freunde holen', cls: 'btn-p' }, { k: 'n', label: 'Super!', cls: 'btn-g' }] : [{ k: 'n', label: 'Super!', cls: 'btn-p' }];
-  const k = await confirmDlg({ title: 'Du bist dabei!', html: `<div class="wk-sheet chx-cel"><div class="chx-launch" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i>${WL_ROCKET}</div>
+  const k = await confirmDlg({ title: 'Du bist dabei!', html: `<div class="wk-sheet chx-cel"><div class="chx-launch" aria-hidden="true">${'<i></i>'.repeat(8)}<em></em><em></em><b></b><b></b><b></b><span class="chx-rk">${WL_ROCKET}</span></div>
     <p class="chx-cl">Wir sagen dir Bescheid, sobald es losgeht.</p>
     ${S.settings.ref ? `<p class="chx-tip">${ICON.users}<span><b>Schneller starten?</b> Hol Freunde dazu – mit deinem Code bekommt ihr beide ${eur(S.settings.rewardMax)}.</span></p>` : ''}</div>`, actions: acts });
   if (k === 'f') refShare();
@@ -63,7 +64,8 @@ async function wlCelebrate() {
 function wlClick(e) {
   if (wlPickClick(e)) return true;
   const c = (s) => e.target.closest(s); let b;
-  if (c('[data-wl-join]') || c('[data-wl-edit]')) { wlJoin(); return true; }
+  if ((b = c('[data-wl-join]'))) { if (RM() || b.classList.contains('go')) { wlJoin(); return true; } b.classList.add('go'); buzz(12); setTimeout(() => { b.classList.remove('go'); wlJoin(); }, 420); return true; }
+  if (c('[data-wl-edit]')) { wlJoin(); return true; }
   if (!chWait()) return false;
   if ((b = c('#chBody [data-dtb], #chBody [data-chopen]'))) { wlJoin(b.dataset.dtb || ''); return true; }
   if ((b = c('[data-dti]'))) {

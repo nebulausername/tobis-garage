@@ -1704,3 +1704,4 @@ Ohne Video je 2 / 3 / 5 €. **Teilnahme gratis** im Probemonat. Begründung: Bo
 - Beim Eintragen: optional Favoriten antippen → Raketen-Start-Animation, „Wir sagen dir Bescheid, sobald es losgeht“, Knopf „Freunde holen“ (Empfehlungscode, §76). Eingetragen: grüne Karte „Du bist auf der Warteliste“, Favoriten-Herzen auf den Kacheln, „Favoriten ändern“ / „Von der Liste runter“, Nachricht in der Glocke.
 - **Ehrlich:** Der Eintrag liegt nur auf diesem Gerät – es wird nichts gesendet; das steht im Fenster. Eine echte Server-Warteliste (damit der Laden sieht, wer dabei ist) wäre der nächste Schritt.
 - Haken weg im Cockpit = Challenges starten wie bisher (Drehtage, Anfragen).
+- **Animation:** Rakete am Knopf schwebt; beim Tippen hebt sie ab (0,4 s), dann öffnet sich die Auswahl. Feier: Start mit Wackeln, Rauchwolken und Abgasstrahl, Warp-Sterne, Funken-Burst, danach schwebt sie mit goldenen Druckwellen. Bei „Bewegung reduzieren“ alles still.
