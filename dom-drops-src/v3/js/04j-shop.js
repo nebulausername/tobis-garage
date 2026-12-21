@@ -60,19 +60,17 @@ function renderWand() {
   const ways = [[ICON.store, 'Einkaufen', wkBuyTxt()], [ICON.star, 'Stempelkarte voll', '+' + WK_RUHM.card + ' Punkte extra']];
   if (MKT()) ways.push([ICON.flame, 'Challenges', 'Antreten und gewinnen bringt Punkte']);
   const log = psLog();
-  const chips = `<nav class="ps-jump" aria-label="Springe zu">${[['vtGratis', ICON.gift, 'Gratis'], ['vtRabatt', ICON.tag || ICON.star, 'Rabatte']].concat(mine.length ? [['vtCodes', ICON.qr, 'Codes · ' + mine.length]] : []).map((c) => `<button type="button" data-ps-jump="${c[0]}">${c[1]}${c[2]}</button>`).join('')}</nav>`;
   const sec = (id, ic, h, sub, body) => `<section class="ps-sec" id="${id}"><div class="ps-h"><h3>${ic}${h}</h3>${sub ? `<small>${sub}</small>` : ''}</div>${body}</section>`;
-  B.innerHTML = `<div class="ps">${ptsBoxHTML(chips)}
+  const fold = (ic, h, body) => `<details class="ps-faq"><summary>${ic}<span>${h}</span>${ICON.chevD}</summary>${body}</details>`;
+  B.innerHTML = `<div class="ps">${ptsBoxHTML()}
     ${codes ? codes.replace('<section class="ps-sec">', '<section class="ps-sec" id="vtCodes">') : ''}
-    ${sec('vtGratis', ICON.gift, 'Gratis-Sachen', 'Kein Mindesteinkauf · ' + PTS_DAYS + ' Tage gültig', `<div class="ps-free">${free}</div>`)}
-    ${sec('vtRabatt', ICON.tag || ICON.star, 'Rabatte', 'Ab ' + eur(PTS_MIN) + ' Einkauf · ' + PTS_DAYS + ' Tage gültig', `<div class="pt-ts">${ptsRabattHTML()}</div>`)}
-    ${sec('vtSammeln', ICON.sparkle, 'So sammelst du Punkte', '', `<ul class="ps-ways">${ways.map((w) => `<li>${w[0]}<span><b>${w[1]}</b><small>${w[2]}</small></span></li>`).join('')}</ul>`)}
-    ${log.length ? sec('vtLog', ICON.clock, 'Verlauf', '', `<ol class="ps-log">${log.map((x) => `<li class="${x.p > 0 ? 'in' : x.back ? 'back' : 'out'}"><span>${esc(x.w)}<small>${new Date(x.t).toLocaleDateString('de-DE', { day: 'numeric', month: 'numeric' })}</small></span><b>${x.p > 0 ? '+' : '−'}${num(Math.abs(x.p))}</b></li>`).join('')}</ol>`) : ''}
-    <details class="ps-faq"><summary>${ICON.help}<span>Fragen zu Vorteilen</span>${ICON.chevD}</summary><ul class="pt-how">
-      <li>${ICON.gift}<span><b>Einlösen:</b> Code an der Theke zeigen, 1 Code pro Einkauf, ${PTS_DAYS} Tage gültig.</span></li>
-      <li>${ICON.repeat || ICON.clock}<span><b>Nicht genutzt?</b> Läuft ein Code ungenutzt ab, bekommst du die Punkte zurück.</span></li>
-      <li>${ICON.star}<span><b>Gleicher Kurs:</b> Für alle gelten dieselben Preise – keine Stufen, kein Kleingedrucktes.</span></li>
-      <li>${ICON.alert || ICON.help}<span><b>Ausgenommen:</b> Vapes, Alkohol, Energy und Pfand – dafür gibt’s auch keine Punkte.</span></li></ul></details></div>`;
+    ${sec('vtGratis', ICON.gift, 'Gratis', 'Kein Mindesteinkauf', `<div class="ps-free">${free}</div>`)}
+    ${sec('vtRabatt', ICON.tag || ICON.star, 'Rabatt', 'Ab ' + eur(PTS_MIN) + ' Einkauf', `<div class="pt-ts">${ptsRabattHTML()}</div>`)}
+    <div class="ps-folds">${fold(ICON.help, 'So funktioniert’s', `<ul class="ps-ways">${ways.map((w) => `<li>${w[0]}<span><b>${w[1]}</b><small>${w[2]}</small></span></li>`).join('')}</ul><ul class="pt-how">
+      <li>${ICON.gift}<span>Code an der Theke zeigen · 1 Code pro Einkauf · ${PTS_DAYS} Tage gültig</span></li>
+      <li>${ICON.repeat || ICON.clock}<span>Nicht genutzt? Dann bekommst du die Punkte zurück.</span></li>
+      <li>${ICON.alert || ICON.help}<span>Vapes, Alkohol, Energy und Pfand sind ausgenommen.</span></li></ul>`)}
+    ${log.length ? fold(ICON.clock, 'Verlauf', `<ol class="ps-log">${log.map((x) => `<li class="${x.p > 0 ? 'in' : x.back ? 'back' : 'out'}"><span>${esc(x.w)}<small>${new Date(x.t).toLocaleDateString('de-DE', { day: 'numeric', month: 'numeric' })}</small></span><b>${x.p > 0 ? '+' : '−'}${num(Math.abs(x.p))}</b></li>`).join('')}</ol>`) : ''}</div></div>`;
   const bx = $('.pt-bal', B); if (bx && bx.dataset.to && typeof countUp === 'function') { bx.dataset.v = B._ptsLast != null ? B._ptsLast : bx.dataset.to; countUp(bx, +bx.dataset.to); B._ptsLast = +bx.dataset.to; }
 }
 /* Ich-Seite: kompakte Karte statt des ganzen Punkte-Kontos */

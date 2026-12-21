@@ -4525,3 +4525,29 @@ div.ib-empty small { max-width: 30ch; color: var(--muted); font-size: .86rem; li
 .rm .pt-rf, .rm .pt-ring i, .rm .pt-nc { animation: none; }
 .pt-hero .pt-nowr { margin: 0; padding: 2px 2px 6px; }
 @media (max-width: 359px) { .pt-hero .pt-nowr { margin: 0; padding: 2px 2px 6px; } }
+/* Vorteile 4.0 – schlichter Aufbau, satter Hintergrund mit schwebenden Lichtern */
+.p-kk { --pg-bg: radial-gradient(55% 32% at 88% 4%, rgba(255, 220, 69, .24), transparent 70%), radial-gradient(70% 40% at 0% 28%, rgba(217, 30, 58, .38), transparent 70%), radial-gradient(80% 45% at 100% 72%, rgba(98, 54, 232, .4), transparent 70%), linear-gradient(180deg, #2C0B3E 0%, #1B0A2B 55%, var(--nav-bg) 100%); }
+#pg-punkte > .pg { position: relative; isolation: isolate; }
+#pg-punkte > .pg::before, #pg-punkte > .pg::after { content: ''; position: absolute; z-index: -1; border-radius: 50%; pointer-events: none; filter: blur(46px); opacity: .55; will-change: transform; }
+#pg-punkte > .pg::before { top: 40px; right: -60px; width: 220px; height: 220px; background: rgba(255, 220, 69, .55); animation: psOrb1 16s ease-in-out infinite alternate; }
+#pg-punkte > .pg::after { top: 420px; left: -80px; width: 260px; height: 260px; background: rgba(217, 30, 58, .6); animation: psOrb2 20s ease-in-out infinite alternate; }
+@keyframes psOrb1 { to { transform: translate(-70px, 120px) scale(1.15); } }
+@keyframes psOrb2 { to { transform: translate(90px, -80px) scale(.9); } }
+#pg-punkte .pg-head .eb { letter-spacing: .14em; text-shadow: 0 0 14px rgba(255, 220, 69, .55); }
+#pg-punkte .pg-head .pg-h { text-shadow: 0 6px 30px rgba(217, 30, 58, .45); }
+.ps { gap: 22px; }
+.pt-hero { box-shadow: var(--sh-1), 0 24px 48px -20px rgba(10, 2, 20, .9), 0 0 0 1px rgba(255, 220, 69, .18) inset; }
+.pt-goal { display: block; margin-top: 4px; font-size: .76rem; color: rgba(255, 248, 236, .7); }
+.pt-goal b { color: var(--cream); }
+.ps-h h3 { font-size: 1.55rem; }
+.ps-h h3 svg { filter: drop-shadow(0 0 6px rgba(255, 220, 69, .7)); }
+.ps-f:not(.ok) { background: linear-gradient(135deg, rgba(255, 248, 236, .11), rgba(255, 248, 236, .03)); border: 1px solid rgba(255, 248, 236, .14); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 10px 24px -18px rgba(0, 0, 0, .8); }
+.ps-f:not(.ok) .ps-fe { background: rgba(255, 248, 236, .09); }
+.ps-sec .pt-ts .pt-t:not(.ok) { background: linear-gradient(135deg, rgba(255, 248, 236, .1), rgba(255, 248, 236, .03)); border: 1px solid rgba(255, 248, 236, .14); }
+.ps-folds { display: grid; gap: 8px; }
+.ps-faq { background: linear-gradient(135deg, rgba(255, 248, 236, .08), rgba(255, 248, 236, .02)); border: 1px solid rgba(255, 248, 236, .1); }
+.ps-faq .ps-ways { padding-top: 4px; }
+.ps-faq .ps-log { margin-bottom: 10px; }
+.ps-c { background: linear-gradient(135deg, rgba(255, 220, 69, .16), rgba(255, 220, 69, .05)); }
+@media (prefers-reduced-motion: reduce) { #pg-punkte > .pg::before, #pg-punkte > .pg::after { animation: none; } }
+.rm #pg-punkte > .pg::before, .rm #pg-punkte > .pg::after { animation: none; }

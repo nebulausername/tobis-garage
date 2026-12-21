@@ -39,10 +39,9 @@ function ptsBoxHTML(chips = '') {
   if (!S.wk || !cust(S.me)) return '';
   const bal = ptsBal(), of = ptsOffers(), can = of.filter((o) => bal >= o.p).sort((a, b) => b.p - a.p), nx = of.find((o) => bal < o.p), f = nx ? clamp(bal / nx.p, 0, 1) : 1;
   return `<section class="pt-box pt-hero" aria-labelledby="ptH">
-    <div class="pt-hd"><div class="pt-bt"><small id="ptH">${IC_RUHM}Deine Punkte</small><b class="pt-bal" data-to="${bal}">${num(bal)}</b><span>${can.length ? `<b class="pt-can">${can.length} ${can.length === 1 ? 'Vorteil' : 'Vorteile'}</b> jetzt drin` : 'Sammel weiter – bald ist was drin'}</span></div>
+    <div class="pt-hd"><div class="pt-bt"><small id="ptH">${IC_RUHM}Deine Punkte</small><b class="pt-bal" data-to="${bal}">${num(bal)}</b><span>${can.length ? `<b class="pt-can">${can.length} ${can.length === 1 ? 'Vorteil' : 'Vorteile'}</b> jetzt drin` : 'Sammel weiter – bald ist was drin'}</span>${nx ? `<small class="pt-goal">Nächstes Ziel: <b>${nx.e} ${esc(nx.n)}</b></small>` : ''}</div>
       <span class="pt-ring" style="--f:${f.toFixed(3)}" role="img" aria-label="${nx ? 'Noch ' + num(nx.p - bal) + ' Punkte bis ' + esc(nx.n) : 'Alles drin'}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="pt-rb" cx="50" cy="50" r="44"/><circle class="pt-rf" cx="50" cy="50" r="44" pathLength="100" stroke-dasharray="${(f * 100).toFixed(1)} 100"/></svg><span><i>${nx ? nx.e : '🎉'}</i><small>${nx ? 'noch ' + num(nx.p - bal) : 'alles drin'}</small></span></span></div>
     ${can.length ? `<div class="pt-now"><small>Jetzt holen</small><div class="pt-nowr">${can.map((o) => `<button type="button" class="pt-nc" ${o.a}><span aria-hidden="true">${o.e}</span>${esc(o.n)}</button>`).join('')}</div></div>` : ''}
-    <p class="pt-nx">${nx ? `Nächstes Ziel: <b>${esc(nx.n)}</b> · noch <b>${num(nx.p - bal)} Punkte</b>` : `<b>Alles drin!</b> Hol dir, was du magst.`}<i style="--f:${f.toFixed(3)}" aria-hidden="true"></i></p>
     ${chips}
   </section>`;
 }
