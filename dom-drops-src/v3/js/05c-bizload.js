@@ -14,7 +14,7 @@ function loadBiz() {
     document.head.append(s);
   }));
 }
-const openBiz = (...a) => loadBiz().then((B) => B.open(...a), () => toast('Der Händlerbereich konnte nicht geladen werden. Prüf die Verbindung und versuch es noch einmal.', 'alert'));
+const openBiz = (...a) => (lateCss(), loadBiz()).then((B) => B.open(...a), () => { document.documentElement.classList.remove('adm-boot'); toast('Der Händlerbereich konnte nicht geladen werden. Prüf die Verbindung und versuch es noch einmal.', 'alert'); });
 document.addEventListener('pointerdown', (e) => { if (!bizP && e.target.closest && e.target.closest('[data-biz-open], #demoAdmin')) loadBiz().catch(() => {}); }, { passive: true, capture: true });
 /* K0 · Scanner-Kern (/scan-core.js, gebaut aus v3/scan-core.js) lädt erst, wenn ein Scanner aufgeht.
    Händler- und Kunden-Scanner nutzen denselben Kern (Kamera, Erkennung, Licht, Fehlertexte). */

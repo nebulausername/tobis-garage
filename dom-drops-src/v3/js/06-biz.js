@@ -19,11 +19,16 @@ const Biz = (() => {
   /* ---------- Öffnen/Schließen mit sauberer History ---------- */
   function open(fromRoute) {
     if (isOpen()) return;
+    /* Direktaufruf (/admin, #admin): Die Dialog-Stile (/late.js) können noch unterwegs sein. Erst dann aufbauen –
+       sonst startet das Füllen der Übersicht vor dem Öffnen, bricht ab und alle Karten bleiben leer */
+    if (!lateReady()) { lateCss(); lateLoad().then(() => { if (!fromRoute || location.hash === '#admin') open(fromRoute); else document.documentElement.classList.remove('adm-boot'); }); return; }
     V.pushed = !fromRoute; if (!fromRoute) history.pushState({ admin: 1 }, '', '#admin');
     V.ov = V.ov || (wide() ? 'table' : 'cards');
     /* Kunden-App liegt komplett verdeckt darunter: vorher ausblenden, dann zählt sie bei Stil/Layout/Malen nicht mit */
     document.documentElement.classList.add('biz-on');
-    V.stage = V.page === 'overview'; render(); openDlg($('#dlgBiz'));
+    /* Nach dem Neuladen (auch Live-Update) dort weitermachen, wo man war */
+    if (fromRoute) { let p = null; try { p = sessionStorage.getItem('sd-bp'); } catch (e) { /* privat */ } if (p && Object.hasOwn(TITLES, p)) V.page = p; }
+    V.stage = V.page === 'overview'; render(); openDlg($('#dlgBiz')); document.documentElement.classList.remove('adm-boot');
     /* Fokus erst nach dem ersten Bild: focus() erzwingt sonst Layout im Öffnen-Task */
     const bb = $('#bizBody'), ae = document.activeElement; bb.setAttribute('tabindex', '-1'); requestAnimationFrame(() => { if (isOpen() && document.activeElement === ae) bb.focus({ preventScroll: true }); });
   }
@@ -31,6 +36,7 @@ const Biz = (() => {
     if (!isOpen()) return;
     closeDrawer(); side(false); $('#bzNotif').hidden = true; cmdClose(true);
     if (!fromPop && V.pushed && location.hash === '#admin') { V.pushed = false; history.back(); return; }
+    try { sessionStorage.removeItem('sd-bp'); } catch (e) { /* privat */ }
     document.documentElement.classList.remove('biz-on'); closeDlg($('#dlgBiz'));
     if (location.hash === '#admin') history.replaceState({ p: Pager.cur() }, '', '#' + PAGES[Pager.cur()]);
     V.pushed = false;
@@ -54,17 +60,25 @@ const Biz = (() => {
   function render() {
     if (!$('#bzLogo').innerHTML) $('#bzLogo').innerHTML = wordmark({ fg: '#FFF8EC', acc: '#FFDC45', label: 'Sömmerda Drinks Business' }) + '<small>BUSINESS</small>';
     if (V.page === 'wait' && S.wk) { S.ui.wlSeen = Date.now(); save(); }
+    try { sessionStorage.setItem('sd-bp', V.page); } catch (e) { /* privat */ }
     chrome(); stg++;
     /* Beim Öffnen: Übersicht in Etappen – erst das Gerüst (sofort bedienbar), dann je Abschnitt ein eigener Task */
     const staged = V.page === 'overview' && V.stage; V.stage = false;
     const R = { overview, orders, products, customers, wait: () => wlPageHTML(V), settings, report: BizX.report, msgs: BizMsg.page }[V.page];
     const keep = keepUI();
-    amRun(() => { body().innerHTML = '<div class="bz-wrap' + (V.enter ? ' enter' : '') + '">' + (staged ? overview(true) : R()) + '</div>'; }); V.enter = false; keep();
+    amRun(() => { body().innerHTML = '<div class="bz-wrap' + (V.enter ? ' enter' : '') + '">' + (staged ? overview(true) : safe(R)) + '</div>'; }); V.enter = false; keep();
     if (V.page === 'overview') { if (staged) fillStaged(stg); else wireChart(); }
     fillRest(stg);
     body().onscroll = null;
     if (V.drawer) drawer(V.drawer.type, V.drawer.id, true);
     BizX.sync();
+  }
+  /* Ein Fehler in einem Abschnitt darf nie die ganze Seite leer lassen: Hinweis statt weißer Karte, der Rest läuft weiter */
+  function safe(f) {
+    try { return f(); } catch (e) {
+      console.error('Händlerbereich:', e);
+      return `<section class="bcard bz-err" role="alert"><i>${ICON.alert || ICON.info}</i><div><b>Dieser Bereich lädt gerade nicht</b><small>Deine Daten sind nicht betroffen.</small></div><button type="button" class="bbtn" data-bz-retry>Neu laden</button></section>`;
+    }
   }
   /* Neu zeichnen, ohne dass Leisten zurückspringen oder der Tastatur-Fokus verloren geht */
   function keepUI() {
@@ -77,7 +91,7 @@ const Biz = (() => {
   function renderEval() {
     const h = $('.ov-h', body()); if (!h || $('[data-ovs]', body())) return render();
     const keep = keepUI(), w = h.parentElement; while (h.nextSibling) h.nextSibling.remove(); h.remove();
-    amRun(() => w.insertAdjacentHTML('beforeend', ['kpi', 'charts', 'more', 'roi'].map(ovSec).join(''))); keep(); wireChart();
+    amRun(() => w.insertAdjacentHTML('beforeend', ['kpi', 'charts', 'more', 'roi'].map((k) => safe(() => ovSec(k))).join(''))); keep(); wireChart();
   }
   /* Suche: das Eingabefeld bleibt dasselbe Element (Tastatur, Diktat und Wortvorschläge laufen weiter), nur die Treffer wechseln */
   function renderFind(inp) {
@@ -99,7 +113,7 @@ const Biz = (() => {
     const next = () => {
       if (tok !== stg || !isOpen()) return;
       const k = ks.shift(), ph = body().querySelector('[data-ovs="' + k + '"]');
-      if (ph) { amRun(() => ph.insertAdjacentHTML('afterend', ovSec(k))); ph.remove(); }
+      if (ph) { amRun(() => ph.insertAdjacentHTML('afterend', safe(() => ovSec(k)))); ph.remove(); }
       if (k === 'charts') wireChart();
       if (ks.length) setTimeout(next, 0); else body().firstElementChild.removeAttribute('aria-busy');
     };
@@ -112,7 +126,7 @@ const Biz = (() => {
      ========================================================================== */
   const OVS = ['today', 'todo', 'kpi', 'charts', 'more', 'roi'], OVH = { today: 520, todo: 560, kpi: 460, charts: 620, more: 720, roi: 80 };
   function overview(staged) {
-    return OVS.map((k) => (staged ? `<div class="bz-ph" data-ovs="${k}" style="min-height:${OVH[k]}px" aria-hidden="true"></div>` : ovSec(k))).join('');
+    return OVS.map((k) => (staged ? `<div class="bz-ph" data-ovs="${k}" style="min-height:${OVH[k]}px" aria-hidden="true"><i></i><i></i><i></i></div>` : safe(() => ovSec(k)))).join('');
   }
   function ovSec(key) {
     const R = range(V.period, V.custom), P = prevRange(R);
@@ -141,7 +155,7 @@ const Biz = (() => {
     if (key === 'charts') {
       const catMax = Math.max(1, ...Object.values(b.cat)), s = series(R);
       return `<div class="bgrid two">
-        <section class="bcard"><h3>Umsatzverlauf <small>${R.label} · ${R.hourly ? 'pro Stunde' : 'pro Tag'}</small></h3>
+        <section class="bcard"><h3>Umsatzverlauf <small>${R.label} · ${R.hourly ? 'pro Stunde' : 'pro Öffnungstag'}</small></h3>
           <div class="legend" style="margin:-4px 0 8px"><span><i></i>${R.label}</span>${V.cmp ? '<span><i class="c"></i>Vorperiode</span>' : ''}<label class="sw" style="margin-left:auto">Vergleich<button class="tgl" type="button" role="switch" id="bzCmp" aria-checked="${V.cmp}" aria-label="Mit Vorperiode vergleichen"></button></label></div>
           <div class="chart" id="bzChart" tabindex="0" role="img" aria-roledescription="Diagramm" aria-label="Umsatzverlauf ${esc(R.label)}, ${s.length} Datenpunkte, Summe ${eur(s.reduce((a, x) => a + x.v, 0))}. Pfeiltasten zeigen einzelne Werte, Plus und Minus zoomen."><canvas id="bzCv" aria-hidden="true"></canvas><div class="tip" id="bzTip" hidden></div><button type="button" class="cz-reset" id="bzZoomR" hidden>${ICON.refresh || ''}Ganzer Zeitraum</button></div>
           <p class="cz-hint">Finger auf die Kurve: Wert ablesen · zwei Finger: Zeitraum zoomen</p></section>
@@ -216,7 +230,9 @@ const Biz = (() => {
     const Y = (v) => T + (1 - v / max) * (H - T - B);
     function draw() {
       raf = 0; const [a, b] = vis();
-      max = 1; for (let i = a; i <= b; i++) { max = Math.max(max, s[i].v, c && c[i] ? c[i].v : 0); } max *= 1.1;
+      max = 1; for (let i = a; i <= b; i++) { max = Math.max(max, s[i].v, c && c[i] ? c[i].v : 0); }
+      /* runde Achsenwerte (0 · 250 · 500 …) statt krummer Viertel */
+      { const q = max * 1.04 / 4, e = Math.pow(10, Math.floor(Math.log10(q))); max = 4 * e * [1, 1.5, 2, 2.5, 3, 4, 5, 7.5, 10].find((k) => k * e >= q); }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
       ctx.font = '600 11px ' + (getComputedStyle(document.body).getPropertyValue('--f-t') || 'system-ui'); ctx.textBaseline = 'middle';
       ctx.strokeStyle = '#EFE4D8'; ctx.lineWidth = 1; ctx.fillStyle = MUT; ctx.textAlign = 'right';
@@ -224,7 +240,7 @@ const Biz = (() => {
       ctx.textBaseline = 'alphabetic';
       if (b > a) [a, Math.round((a + b) / 2), b].forEach((i, k) => { ctx.textAlign = k === 0 ? 'left' : k === 2 ? 'right' : 'center'; ctx.fillText(s[i].l, clamp(X(i), L, W - Rr), H - 6); });
       ctx.save(); ctx.beginPath(); ctx.rect(L, 0, (W - L - Rr) * anim + 1, H); ctx.clip();
-      const path = (arr) => { ctx.beginPath(); for (let i = a; i <= b; i++) { const x = X(i), y = Y(arr[i].v); i === a ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } };
+      const path = (arr) => { ctx.beginPath(); for (let i = a; i <= Math.min(b, arr.length - 1); i++) { const x = X(i), y = Y(arr[i].v); i === a ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } };
       if (c && b > a) { path(c); ctx.setLineDash([5, 5]); ctx.strokeStyle = '#B9A79C'; ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]); }
       if (b > a) {
         path(s); ctx.lineTo(X(b), H - B); ctx.lineTo(X(a), H - B); ctx.closePath();
@@ -898,6 +914,7 @@ const Biz = (() => {
       if ((b = c('[data-per]'))) { V.period = b.dataset.per; if (V.period === 'custom' && !V.custom) V.custom = { a: 0, b: 13 }; return renderEval(); }
       if (c('#bzCmp')) { V.cmp = !V.cmp; return renderEval(); }
       if ((b = c('[data-nx]'))) { const k = b.dataset.nx; if (k === 'low') { V.page = 'products'; V.pf = 'all'; closeDrawer(); render(); body().scrollTop = 0; return; } closeDrawer(); go('orders'); return; }
+      if (c('[data-bz-retry]')) { location.reload(); return; }
       if (c('[data-bz-undo]')) { const f = bzAct; bzAct = null; $('#bzToast').classList.remove('on'); if (f) f(); return; }
       if ((b = c('[data-dtk]'))) { const [id, a, d] = b.dataset.dtk.split('|'), live = dtLive(), snap = live ? null : JSON.stringify(S); b.disabled = true; dtThekeAct(id, a, d).then((m) => { if (!m) return render(); invalidateCust(); commit('club', 'user'); render(); bzToast('Drehtag · ' + m, a === 'gewonnen' ? 'trophy' : 'check', live ? null : undoAct(snap, 'Eintrag')); }); return; }
       if ((b = c('[data-dtauto]'))) { const d = b.dataset.dtauto, live = dtLive(), snap = live ? null : JSON.stringify(S); b.disabled = true; dtThekeAuto(d).then((m) => { invalidateCust(); commit('club', 'user'); render(); bzToast('Drehtag · ' + m, 'check', live ? null : undoAct(snap, 'Vergabe')); }); return; }

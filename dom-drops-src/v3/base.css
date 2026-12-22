@@ -83,3 +83,12 @@ p, small, li { text-wrap: pretty; }
 /* H6: auf dunklen Flächen ist Lila zu schwach (gemessen 1,4–2,7 : 1) → Gelb für Elemente IN diesen Flächen; die Flächen selbst (Ring außen auf hellem Grund) bleiben Lila */
 :is(.nav, .hm-tk, .hm-kk, .xm-card, .pwa-card) :focus-visible { --focus: var(--yellow); }
 .nav :focus-visible { outline-offset: -3px; } /* Ring innen: außen ragte er über den Rand der Leiste auf hellen Inhalt */
+
+/* Direktaufruf /admin: Startbild fürs Dashboard statt kurzem Aufblitzen der Kunden-App */
+.adm-b { display: none; }
+.adm-boot .adm-b { position: fixed; inset: 0; z-index: 9999; display: grid; place-content: center; justify-items: center; gap: 6px; color: var(--cream); background: radial-gradient(90% 60% at 0% 0%, rgba(217, 30, 58, .8), transparent 65%), var(--nav-bg); }
+.adm-b b { font-family: var(--f-d); font-weight: 400; font-size: 2rem; text-transform: uppercase; }
+.adm-b span { font-size: .9rem; opacity: .8; }
+.adm-b i { width: 120px; height: 4px; margin-top: 14px; border-radius: 4px; background: linear-gradient(90deg, transparent, var(--yellow), transparent) 0 0 / 60% 100% no-repeat rgba(255, 248, 236, .16); animation: admB 1s ease-in-out infinite alternate; }
+@keyframes admB { to { background-position: 100% 0; } }
+@media (prefers-reduced-motion: reduce) { .adm-b i { animation: none; } }

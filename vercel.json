@@ -94,6 +94,16 @@
   ],
   "redirects": [
     {
+      "source": "/admin",
+      "destination": "/#admin",
+      "permanent": false
+    },
+    {
+      "source": "/admin.html",
+      "destination": "/#admin",
+      "permanent": false
+    },
+    {
       "source": "/DOM-DROPS-3",
       "destination": "/",
       "permanent": false

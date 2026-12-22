@@ -1598,3 +1598,29 @@ html:is(.rm, .q-rm) .tk-cv { transition: none; }
   .c2-sum dd { font-size: .8rem; }
 }
 .tk-dttr small svg { display: none; }
+
+/* §84 · Übersicht: Ladegerüst, Fehlerkarte, Öffnungsstatus, Prognose, kompaktere Aufgaben */
+.bz-ph { position: relative; overflow: hidden; display: grid; align-content: start; gap: 12px; padding: 20px 18px; background: #fff; border: 1.5px solid var(--b-line); }
+.bz-ph i { height: 16px; width: 42%; border-radius: 8px; background: linear-gradient(90deg, #F5EBE0 30%, #FCF6EE 50%, #F5EBE0 70%) 100% 0 / 300% 100%; animation: phSh 1.2s linear infinite; }
+.bz-ph i:nth-child(2) { width: 70%; height: 44px; } .bz-ph i:nth-child(3) { width: 100%; height: 90px; border-radius: 16px; }
+@keyframes phSh { to { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .bz-ph i { animation: none; } }
+.bz-err { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.bz-err > i { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 14px; background: #FDECEE; color: var(--cherry); } .bz-err > i svg { width: 20px; height: 20px; }
+.bz-err > div { flex: 1 1 180px; display: grid; } .bz-err small { color: var(--b-mut); }
+.hq-b { flex: none; display: grid; justify-items: end; gap: 6px; }
+.hq-st { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 99px; background: rgba(255, 248, 236, .14); font-size: .72rem; font-weight: 800; white-space: nowrap; }
+.hq-st i { width: 8px; height: 8px; border-radius: 50%; background: #7BE8B0; } .hq-st.soon i { background: var(--yellow); } .hq-st.closed i { background: #FFB3BE; }
+.hq-demo { background: none; padding: 0 4px; opacity: .75; }
+.hq-f { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 16px; background: rgba(255, 220, 69, .13); font-size: .84rem; line-height: 1.35; }
+.hq-f svg { width: 18px; height: 18px; flex: none; color: var(--yellow); } .hq-f.ok svg { color: #7BE8B0; }
+.td-ib { background: #fff; border: 1.5px solid var(--b-line); border-radius: 50%; }
+.td-ib[data-tddone] { color: var(--b-ok); }
+.bgrid.three > .bcard { display: flex; flex-direction: column; } .bgrid.three .vbars { flex: 1 1 auto; }
+@media (min-width: 1024px) { .hq-f { grid-column: 1 / -1; } }
+@media (max-width: 560px) {
+  .td-card { padding: 12px; gap: 8px 10px; } .td-tx b { text-wrap: wrap; } .td-ac { gap: 8px; }
+  #bzSet .bform > label:has(input[name="address"]), #bzSet .bform > label:has(input[name="name"]) { grid-column: 1 / -1; }
+}
+.td-ib { flex: none; }
+@media (max-width: 350px) { .hq-k li { gap: 0 4px; padding: 10px 8px; } .hq-k small { white-space: nowrap; } .hq-k b { font-size: 1.05rem; } .td-ac .bbtn { padding-inline: 10px; font-size: .76rem; } }

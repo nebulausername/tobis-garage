@@ -2,16 +2,16 @@
 
 | Link | Inhalt |
 |---|---|
-| `/` | **Sömmerda Drinks** – Kunden-App mit Shop, Mix Studio, Club. Händlerbereich: Laden-Symbol oben rechts, Profil → „Händlerbereich öffnen“ oder direkt **https://tobis-garage.vercel.app/#admin** |
+| `/` | **Sömmerda Drinks** – Kunden-App mit Shop, Mix Studio, Club. Händlerbereich: Laden-Symbol oben rechts, Profil → „Händlerbereich öffnen“ oder direkt **https://tobis-garage.vercel.app/admin** (leitet auf `/#admin`) |
 | `/soemmerda` | Sömmerda Drinks Abholpilot (Masterprompt V6), Kundenansicht |
 | `/soemmerda/team` | Teambereich des Abholpilots |
-| `/vape-am-dom` | Älterer Prototyp „Vape am Dom“ (Erfurt): Kundenkonto über das Personen-Symbol oben, Admin-Login unten im Footer bzw. `/admin` (erste Einrichtung mit einmaligem Code) |
+| `/vape-am-dom` | Älterer Prototyp „Vape am Dom“ (Erfurt): Kundenkonto über das Personen-Symbol oben, Admin-Login unten im Footer bzw. `/vape-am-dom-admin` (erste Einrichtung mit einmaligem Code) |
 
 Alte Links `/DOM-DROPS-3` und `/DOM-DROPS-2` leiten auf `/` weiter.
 
 **Demo-Logins (ohne Passwort, nur Beispieldaten im Browser):**
 - Startseite `/`: Profil → „Mit Konto anmelden“ → **Demo-Kunde** oder **Demo-Admin** (öffnet den Händlerbereich).
-- `/vape-am-dom`: Personen-Symbol → **Demo-Kunde** oder **Demo-Admin**; auf `/admin` zusätzlich „Als Demo-Admin anmelden“. Im Demo-Modus läuft alles über einen lokalen Ersatz im Browser (`vad-demo-v1`), die echte Supabase-Datenbank wird nicht angefragt. Ein gelbes Schild „Demo · …“ zeigt den Modus und beendet ihn.
+- `/vape-am-dom`: Personen-Symbol → **Demo-Kunde** oder **Demo-Admin**; auf `/vape-am-dom-admin` zusätzlich „Als Demo-Admin anmelden“. Im Demo-Modus läuft alles über einen lokalen Ersatz im Browser (`vad-demo-v1`), die echte Supabase-Datenbank wird nicht angefragt. Ein gelbes Schild „Demo · …“ zeigt den Modus und beendet ihn.
 
 **Icons 2.0 (Entdecken & Sortiment):**
 - Neue Nav-Icon-Familie: Kompass mit Nadel (Entdecken), Ladenregal (Sortiment), Flamme (Challenges) und Person (Ich). Im aktiven Reiter füllen sie sich in Akzent und Gold und machen eine kurze Geste. Bei reduzierter Bewegung gibt es keine Animation.
@@ -95,9 +95,9 @@ Alte Links `/DOM-DROPS-3` und `/DOM-DROPS-2` leiten auf `/` weiter.
   Sonderzeiten: `CONFIG.special['JJJJ-MM-TT'] = { open: '10:00', close: '14:00', note: 'Heiligabend' }` bzw. `{ closed: true, note: '…' }`.
 - Echte Fotos: in `CONFIG.photos` Pfade eintragen (z. B. `img/aussen.jpg`, Dateien in den Ordner `img/` legen) – sie ersetzen die Illustrationen automatisch, inkl. Lightbox. `img-src 'self'` ist in `vercel.json` bereits erlaubt.
 - Google-Bewertungen: `CONFIG.rating` und `CONFIG.reviews` nur mit echten, geprüften Einträgen füllen (Text wird sicher als Text gerendert). Solange beides leer ist, zeigt der Bereich einen Platzhalter mit Link zum Google-Profil.
-- **Sortiment & Vorbestellung:** Artikel und Preise legt der Admin unter `/admin` an (nichts ist vorbelegt). Abholrabatt, Vorlaufzeit und Shop-Schalter stehen in den Einstellungen. Preise und Rabatt werden serverseitig berechnet (`place_order`). Altersbeschränkte Artikel sind standardmäßig **nicht** online sichtbar/bestellbar und nie rabattiert; der Schalter bleibt aus, bis die rechtliche Prüfung vorliegt.
+- **Sortiment & Vorbestellung:** Artikel und Preise legt der Admin unter `/vape-am-dom-admin` an (nichts ist vorbelegt). Abholrabatt, Vorlaufzeit und Shop-Schalter stehen in den Einstellungen. Preise und Rabatt werden serverseitig berechnet (`place_order`). Altersbeschränkte Artikel sind standardmäßig **nicht** online sichtbar/bestellbar und nie rabattiert; der Schalter bleibt aus, bis die rechtliche Prüfung vorliegt.
 - **Konto:** Registrierung mit Name, E-Mail, Telefon, Passwort (E-Mail-Bestätigung ist im Prototyp aus – vor Livegang eigenen SMTP-Dienst einrichten und Bestätigung aktivieren).
-- **Admin (`/admin`):** Bestellungen freigeben/ablehnen/bereit melden, Kunden, Produkte, Nachrichten, Einstellungen. Bei jeder Statusänderung werden E-Mail- und SMS-Texte automatisch vorbereitet; die Edge Function `send-messages` sendet sie, sobald Secrets gesetzt sind (`RESEND_API_KEY`+`MAIL_FROM`, `TWILIO_SID`+`TWILIO_TOKEN`+`TWILIO_FROM`). Ohne Secrets: Versand per Ein-Klick-Link (mailto/sms) und „Erledigt“.
+- **Admin (`/vape-am-dom-admin`):** Bestellungen freigeben/ablehnen/bereit melden, Kunden, Produkte, Nachrichten, Einstellungen. Bei jeder Statusänderung werden E-Mail- und SMS-Texte automatisch vorbereitet; die Edge Function `send-messages` sendet sie, sobald Secrets gesetzt sind (`RESEND_API_KEY`+`MAIL_FROM`, `TWILIO_SID`+`TWILIO_TOKEN`+`TWILIO_FROM`). Ohne Secrets: Versand per Ein-Klick-Link (mailto/sms) und „Erledigt“.
 - Backend-Quellen: `supabase/schema.sql` (Tabellen, RLS, Funktionen) und `supabase/functions/send-messages/index.ts`.
 - Testhilfen per URL: `?intro` (Intro erzwingen), `?lite` / `?full` (Performance-Modus erzwingen).
 
