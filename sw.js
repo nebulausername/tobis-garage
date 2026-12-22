@@ -3,7 +3,7 @@
    aktualisiert. Hat sich die Seite geändert (ETag/Last-Modified), bekommt das offene Fenster die
    Nachricht „sd-update“ und zeigt „Neue Version · Neu laden“. Erster Besuch: direkt aus dem Netz.
    Icons, Logo, Manifest, Schnee-, Ladebildschirm- und QR-Worker (dieser erst nach dem ersten Scannen) und der
-   Händlerbereich /biz.js (erst nach dem ersten Öffnen) und Ladebildschirm /spl-ui.js (nur als App) und Scanner-Kern /scan-core.js (erst beim ersten Scannen) und späte Styles /late.js (nach dem Laden; alle vier Adressen tragen eine Prüfsumme ?v=…, also nie alt zu neu): aus dem Zwischenspeicher, im Hintergrund aktualisiert.
+   Händlerbereich /biz.js (erst nach dem ersten Öffnen) und Ladebildschirm /spl-ui.js (einmal je Sitzung) und Scanner-Kern /scan-core.js (erst beim ersten Scannen) und späte Styles /late.js (nach dem Laden; alle vier Adressen tragen eine Prüfsumme ?v=…, also nie alt zu neu): aus dem Zwischenspeicher, im Hintergrund aktualisiert.
    Andere Seiten und fremde Adressen (z. B. Supabase) bleiben unberührt. */
 const V = 'sd-v3';
 const SHELL = ['/', '/manifest.webmanifest', '/xm-snow.js', '/spl.js', '/app-icons/logo-disc.webp', '/app-icons/icon-192.png', '/app-icons/apple-touch-icon.png', '/app-icons/favicon-48.png'];

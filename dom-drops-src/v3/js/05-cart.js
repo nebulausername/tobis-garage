@@ -309,7 +309,8 @@ function celebrate(kind, fromEl, next, nm) {
   const c = $('#cele'), host = [$('#dlgAuth')].find((d) => d.open) || document.body;
   host.appendChild(c);
   const r = fromEl ? fromEl.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 };
-  c.style.setProperty('--cx', ((r.left + r.width / 2) / innerWidth * 100).toFixed(1) + '%'); c.style.setProperty('--cy', ((r.top + r.height / 2) / innerHeight * 100).toFixed(1) + '%');
+  const pc = (v, m) => Math.max(0, Math.min(100, v / m * 100)).toFixed(1) + '%'; /* Knopf kann unter dem Bildrand liegen – der Kreis muss trotzdem alles aufdecken */
+  c.style.setProperty('--cx', pc(r.left + r.width / 2, innerWidth)); c.style.setProperty('--cy', pc(r.top + r.height / 2, innerHeight));
   const name = nm || meName(), m = me();
   const T = {
     login: ['Erfolgreich angemeldet', 'Willkommen zurück' + (name ? ', ' + name : '') + '!', 'Deine Stempelkarte steht bei ' + m.stamps + ' von ' + S.settings.stampsReq + '.', 'Zu meinem Bereich'],

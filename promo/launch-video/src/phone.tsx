@@ -1,0 +1,41 @@
+import React from 'react';import {interpolate,useCurrentFrame} from 'remotion';import {C} from './config';import {A,B,Arrow,Heart,IC,Logo,P,Prod,Svg,lerp,sp} from './lib';
+const W=390,H=844;
+/** Handy mit echter Dicke: gestapelte Ebenen in 3D */
+export const Phone:React.FC<{s:number;rx?:number;ry?:number;rz?:number;children:React.ReactNode;glare?:number;over?:React.ReactNode}>=({s,rx=0,ry=0,rz=0,children,glare=0,over})=>
+ <div style={{width:(W+24)*s,height:(H+24)*s,perspective:2400*s}}><div style={{width:W+24,height:H+24,zoom:s,position:'relative',transformStyle:'preserve-3d',transform:`rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg)`} as any}>
+  {Array.from({length:9},(_,i)=><div key={i} style={{position:'absolute',inset:0,borderRadius:66,transform:`translateZ(${-i*4}px)`,background:i===0?'#0B0609':i%8===0?'#1a1016':'linear-gradient(90deg,#8d7f87,#4a3f46 30%,#3a3036 70%,#a3969d)',boxShadow:i===8?'0 60px 90px rgba(10,2,8,.55)':undefined}}/>)}
+  <div style={{position:'absolute',inset:2,transform:'translateZ(1.500px)',borderRadius:64,border:'2px solid rgba(255,255,255,.22)'}}/>
+  <div style={{position:'absolute',left:12,top:12,width:W,height:H,transform:'translateZ(3px)',borderRadius:54,overflow:'hidden',background:C.cream}}>{children}
+   <div style={{position:'absolute',left:'50%',top:11,width:112,height:32,marginLeft:-56,borderRadius:20,background:'#000'}}/>
+   <div style={{position:'absolute',inset:0,background:'linear-gradient(115deg,transparent 38%,rgba(255,255,255,.34) 48%,rgba(255,255,255,.05) 56%,transparent 60%)',transform:`translateX(${interpolate(glare,[0,1],[-110,110])}%)`}}/></div>
+  {over&&<div style={{position:'absolute',left:12,top:12,transform:'translateZ(46px)'}}>{over}</div>}
+ </div></div>;
+const icon=(k:string,s:number,c:string)=><Svg h={IC[k]} w={s} style={{color:c}}/>;
+export const Nav:React.FC<{on:number}>=({on})=>{const it=[['navFind','Entdecken'],['navShelf','Sortiment'],['',''],['navFire','Challenges'],['navMe','Ich']];
+ return <div style={{position:'absolute',left:14,right:14,bottom:16,height:72,borderRadius:28,background:'#2A0F1C',display:'flex',alignItems:'center',boxShadow:'0 12px 30px rgba(34,14,24,.4)'}}>
+ {it.map(([k,l],i)=>i===2?<div key={i} style={{flex:1,position:'relative',height:72}}><Svg h={IC.crest} w={66} style={{position:'absolute',left:'50%',marginLeft:-33,top:-22,filter:'drop-shadow(0 0 12px rgba(245,184,46,.7))'}}/><div style={{position:'absolute',bottom:9,width:'100%',textAlign:'center',fontSize:10.5,fontWeight:600,color:'rgba(255,248,236,.7)'}}>Vorteile</div></div>:
+ <div key={i} style={{flex:1,textAlign:'center',color:on===i?'#fff':'rgba(255,248,236,.62)',fontSize:10.5,fontWeight:on===i?800:600,display:'grid',justifyItems:'center',gap:4}}>{icon(k,25,on===i?C.yellow:'rgba(255,248,236,.62)')}{l}</div>)}</div>};
+const Hdr=()=><div style={{position:'absolute',left:0,right:0,top:0,height:104,padding:'54px 18px 0',display:'flex',justifyContent:'space-between',alignItems:'center'}}><Logo w={158} dark/><div style={{display:'flex',gap:10,alignItems:'center'}}><div style={{width:38,height:38,borderRadius:99,background:'#FFD9E6',display:'grid',placeItems:'center'}}><Heart s={20} on/></div><div style={{width:38,height:38,borderRadius:99,background:C.ink,border:`2.5px solid ${C.gold}`,color:C.yellow,fontFamily:A,display:'grid',placeItems:'center',fontSize:18}}>D</div></div></div>;
+export const Home:React.FC<{tap?:number;at?:number}>=({tap=1e9,at=0})=>{const f=useCurrentFrame();const pr=lerp(f,[tap-4,tap,tap+6],[1,.94,1]);const ids=['melon-soda','peach-rings','chili-crunch','japanese-peach-soda'];const k=Math.max(0,(f-at)/34);const i=Math.floor(k)%4,t=k%1;
+ return <div style={{position:'absolute',inset:0,background:`linear-gradient(180deg,#FFE9E6,${C.cream} 40%,#FFE3D9)`,fontFamily:B,color:C.ink}}>
+  <Hdr/>
+  <div style={{position:'absolute',left:20,top:122,fontFamily:A,fontSize:80,lineHeight:1.06,whiteSpace:'nowrap'}}>DEIN MIX.<br/><span style={{color:C.cherry}}>DEIN DRINK.</span></div>
+  <div style={{position:'absolute',left:20,top:306,fontWeight:700,fontSize:16.5,lineHeight:1.35,width:190}}>Noch 2 Stempel bis zum Gratis-Snack.</div>
+  <div style={{position:'absolute',right:18,top:306,background:'#fff',borderRadius:99,padding:'11px 16px',fontWeight:700,fontSize:14.5,display:'flex',gap:9,alignItems:'center',boxShadow:'0 6px 18px rgba(34,14,24,.16)'}}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" strokeWidth="4"><circle cx="12" cy="12" r="9.500" stroke="#FFD9E6"/><circle cx="12" cy="12" r="9.500" stroke={C.cherry} strokeDasharray={`${59.700*.667} 60`} transform="rotate(-90 12 12)"/></svg>4/6 Stempel</div>
+  <div style={{position:'absolute',left:'50%',top:374,width:228,height:228,marginLeft:-114,borderRadius:'50%',background:'radial-gradient(circle at 35% 25%,#fff,#CDBBFF 45%,#8B6BFF)',boxShadow:'0 24px 50px -18px rgba(98,54,232,.7)'}}/>
+  <div style={{position:'absolute',left:'50%',top:362,width:252,height:252,marginLeft:-126,borderRadius:'50%',border:'2px dashed rgba(34,14,24,.25)',transform:`rotate(${f*.4}deg)`}}/>
+  {[0,1].map(j=>{const e=lerp(t,[.62,1],[0,1]);const x=j===0?-e*330:330-e*330;return <div key={j} style={{position:'absolute',left:'50%',top:382,marginLeft:-82,transform:`translateX(${x}px) rotate(${x*.06+Math.sin(f/22)*3}deg)`}}><Prod id={ids[(i+j)%4]} w={164}/></div>})}
+  <div style={{position:'absolute',left:18,right:18,top:640,display:'flex',gap:10}}><div style={{flex:1.45,height:62,borderRadius:99,background:C.cherry,border:`2.5px solid ${C.ink}`,color:'#fff',fontWeight:800,fontSize:18,display:'flex',alignItems:'center',justifyContent:'center',gap:10,transform:`scale(${pr})`,boxShadow:'0 12px 24px -8px rgba(217,30,58,.8)'}}>Jetzt entdecken <Arrow s={20}/></div><div style={{flex:1,height:62,borderRadius:99,background:C.cream,border:`2.5px solid ${C.ink}`,fontWeight:800,fontSize:17,display:'grid',placeItems:'center'}}>Eigenen Mix</div></div>
+  <Nav on={0}/></div>};
+export const GRID=['japanese-peach-soda','sour-ribbons','peach-rings','melon-soda','blue-raspberry-gummies','chili-crunch','rainbow-candy','grape-pop','honey-butter-chips','strawberry-twists'];
+export const PCard:React.FC<{id:string;heart?:number}>=({id,heart=0})=><div style={{width:171,height:270,borderRadius:22,background:P[id].color,position:'relative',padding:'0 13px',boxShadow:'0 12px 24px -16px rgba(34,14,24,.5)'}}><div style={{display:'grid',placeItems:'center',paddingTop:14}}><Prod id={id} w={122}/></div>
+ <div style={{position:'absolute',right:12,top:12,transform:`scale(${1+Math.sin(Math.min(1,heart)*Math.PI)*.55})`}}><Heart s={25} on={heart>0.2}/></div>
+ <div style={{fontSize:11.5,opacity:.7,marginTop:5,fontWeight:500}}>{P[id].country} · {P[id].weight}</div><div style={{fontSize:15,fontWeight:800,lineHeight:1.12,whiteSpace:'nowrap',overflow:'hidden'}}>{P[id].name}</div><div style={{fontSize:17,fontWeight:800,marginTop:6}}>{P[id].price}</div></div>;
+export const Shop:React.FC<{scroll:number;tap?:number;tapId?:string}>=({scroll,tap=1e9,tapId})=>{const f=useCurrentFrame();
+ return <div style={{position:'absolute',inset:0,background:C.cream,fontFamily:B,color:C.ink}}>
+  <div style={{position:'absolute',left:18,right:18,top:0,transform:`translateY(${-scroll}px)`}}>
+   <div style={{marginTop:122,fontFamily:A,fontSize:47,lineHeight:1.02}}>FINDE DEINEN<br/>GESCHMACK.</div>
+   <div style={{marginTop:16,height:50,borderRadius:16,background:'#fff',border:'1.5px solid rgba(34,14,24,.2)',display:'flex',alignItems:'center',paddingLeft:16,fontSize:15.500,color:'rgba(34,14,24,.6)'}}>Suche: Melone, sauer, Japan …</div>
+   <div style={{display:'flex',gap:8,margin:'14px 0 18px'}}>{['Alle','Candy','Drinks','Snacks'].map((t,i)=><div key={t} style={{padding:'10px 17px',borderRadius:99,background:i?'#fff':C.cherry,color:i?C.ink:'#fff',fontWeight:700,fontSize:14.500,border:'1.5px solid rgba(34,14,24,.14)'}}>{t}</div>)}</div>
+   <div style={{display:'grid',gridTemplateColumns:'171px 171px',gap:12}}>{GRID.map((id,i)=><div key={id} style={{transform:`translateY(${(1-sp(f,4+i*3))*90}px)`}}><PCard id={id} heart={id===tapId?lerp(f,[tap,tap+16],[0,1]):0}/></div>)}</div></div>
+  <div style={{position:'absolute',left:0,right:0,top:0,height:104,background:'linear-gradient(180deg,#FFF1CB 80%,rgba(255,241,203,0))'}}/><Hdr/><Nav on={1}/></div>};

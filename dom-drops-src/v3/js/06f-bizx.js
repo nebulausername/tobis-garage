@@ -20,19 +20,21 @@ const BizX = (() => {
     let streak = 0; for (let a = 1; a < GEN.days; a++) { const d = T[a]; if (!d) continue; if (d.rev >= st.goalRev) streak++; else break; }
     const h = Math.floor(now / 60), f = st.goalRev ? r.rev / st.goalRev : 0, done = f >= 1, C = 2 * Math.PI * 42;
     const dl = lwRev ? Math.round((r.rev - lwRev) / lwRev * 100) : null;
+    const sh = shopStatus(), fc = dayForecast(r.rev);
     const H = series(range('today')), mx = Math.max(1, ...H.map((x) => x.v));
-    const k = (ic, l, v, sub) => `<li><small>${ICON[ic]}${l}</small><b>${v}</b>${sub ? `<em>${sub}</em>` : ''}</li>`;
+    const k = (ic, l, v, sub, to) => `<li><button type="button" data-bp="${to}"><small>${ICON[ic]}${l}</small><b>${v}</b>${sub ? `<em>${sub}</em>` : ''}</button></li>`;
     const q = (at, ic, l) => `<button type="button" ${at}><i>${ICON[ic]}</i><span>${l}</span></button>`;
     return `<section class="hq" aria-labelledby="hqH">
       <div class="hq-t"><div><p class="hq-d">${new Date().toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin', weekday: 'long', day: 'numeric', month: 'long' })}</p>
-        <h2 id="hqH">${h < 11 ? 'Guten Morgen' : h < 18 ? 'Guten Tag' : 'Guten Abend'}, Sömmerda.</h2></div><span class="hq-demo">Demodaten</span></div>
+        <h2 id="hqH">${h < 11 ? 'Guten Morgen' : h < 18 ? 'Guten Tag' : 'Guten Abend'}, Sömmerda.</h2></div><div class="hq-b"><span class="hq-st ${sh.st}"><i></i>${esc(sh.txt)}</span><span class="hq-demo">Demodaten</span></div></div>
       <div class="hq-m"><div class="hq-r"><small>Umsatz heute</small><b class="hq-v">${eur(r.rev)}</b>
           <p>${dl == null ? 'Vorwoche: keine Daten' : `<span class="hq-dl ${dl >= 0 ? 'up' : 'dn'}">${dl >= 0 ? '▲' : '▼'} ${Math.abs(dl)} %</span> zur Vorwoche bis ${hm(now)} Uhr`}</p></div>
         <button type="button" class="hq-g${done ? ' ok' : ''}" data-bp="settings" aria-label="Tagesziel ${eur(st.goalRev)}, ${Math.round(f * 100)} % erreicht. Ziele ändern">
           <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42"/><circle class="p" cx="50" cy="50" r="42" style="--c:${C.toFixed(1)}" stroke-dasharray="${(C * clamp(f, 0, 1)).toFixed(1)} ${C.toFixed(1)}"/></svg>
           <span><b>${Math.round(f * 100)} %</b><small>von ${eur(st.goalRev).replace(',00', '')}</small></span></button></div>
-      <div class="hq-h" role="img" aria-label="Umsatz je Stunde heute: ${H.map((x) => x.l + ' ' + eur(x.v)).join(', ')}">${H.map((x, i) => `<div class="${12 + i === h ? 'now' : 12 + i > h ? 'soon' : ''}" data-v="${esc(x.l + ' · ' + eur(x.v))}"><span><i style="height:${(x.v / mx * 100).toFixed(1)}%"></i></span><small>${12 + i}</small></div>`).join('')}</div>
-      <ul class="hq-k">${k('receipt', 'Einkäufe', r.done, 'Ziel ' + st.goalPick)}${k('bag', 'Ø Bon', t.orders ? eur(t.avg) : '–')}${k('star', 'Stempel', t.stamps)}${k('users', 'Neu im Club', t.fresh)}</ul>
+      <div class="hq-h" role="group" aria-label="Umsatz je Stunde heute: ${H.map((x) => x.l + ' ' + eur(x.v)).join(', ')}">${H.map((x, i) => `<div class="${12 + i === h ? 'now' : 12 + i > h ? 'soon' : ''}" data-v="${esc(x.l + ' · ' + eur(x.v))}" tabindex="0" role="img" aria-label="${esc(x.l + ': ' + eur(x.v))}"><span><i style="height:${(x.v / mx * 100).toFixed(1)}%"></i></span><small>${12 + i}</small></div>`).join('')}</div>
+      <ul class="hq-k">${k('receipt', 'Einkäufe', r.done, 'Ziel ' + st.goalPick, 'orders')}${k('bag', 'Ø Bon', t.orders ? eur(t.avg) : '–', '', 'report')}${k('star', 'Stempel', t.stamps, '', 'customers')}${k('users', 'Neu im Club', t.fresh, '', 'customers')}</ul>
+      ${fc ? `<p class="hq-f${fc >= st.goalRev ? ' ok' : ''}">${ICON.chart}<span>Prognose bis ${hm(st.close)} Uhr: <b>ca. ${Math.round(fc / 1000) * 10}\u00a0€</b>${done ? '' : fc >= st.goalRev ? ' · Tagesziel in Reichweite' : ` · noch ${eur(st.goalRev - r.rev)} bis zum Ziel`}</span></p>` : ''}
       ${done || streak ? `<p class="hq-s">${ICON.trophy}<span>${done ? '<b>Tagesziel geschafft.</b> ' : ''}${streak ? `<b>${streak} ${streak > 1 ? 'Tage' : 'Tag'} in Folge</b> Umsatzziel erreicht` : ''}</span></p>` : ''}
     </section>
     <div class="hq-qa" role="group" aria-label="Schnellzugriff">${q('data-bp="orders"', 'receipt', 'Einkauf buchen')}${q('data-scan', 'qr', 'Karte scannen')}${q('data-bp="products"', 'box', 'Sortiment')}${q('data-report', 'list', 'Abschluss')}</div>`;

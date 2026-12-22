@@ -144,7 +144,7 @@ function gateOpen() {
   g.innerHTML = gateHTML(); g.classList.remove('open', 'gone'); g.hidden = false; gateOn = true;
   document.documentElement.classList.add('gated');
   ['#app', '#nav', '#hdr', '#vp'].forEach((s) => { const el = $(s); if (el) el.inert = true; });
-  const show = () => { g.classList.remove('gt-wait'); gateStamps(g); const b = $('.gt-go', g); if (b && !g.hidden && !matchMedia('(pointer: coarse)').matches) b.focus({ preventScroll: true }); };
+  const show = () => { g.classList.remove('gt-wait'); (window.__splAfter || ((f) => f()))(() => { /* erst wenn der Ladescreen weg ist */ gateStamps(g); const b = $('.gt-go', g); if (b && !g.hidden && !matchMedia('(pointer: coarse)').matches) b.focus({ preventScroll: true }); }); };
   // Inhalt erst zeigen, wenn Anton und Bricolage dekodiert sind: sonst bricht die Überschrift mit der Ersatzschrift anders um und springt (CLS)
   const F = document.fonts;
   if (F && F.status !== 'loaded' && F.load) {
@@ -154,7 +154,7 @@ function gateOpen() {
 }
 function gateClose() {
   const g = $('#gate'); document.documentElement.classList.remove('gated');
-  Pager.measure(); Laden.measure(); AnimGate.scan();
+  Pager.measure(); Laden.measure(); AnimGate.scan(); AnimGate.settle(1400);
   ['#app', '#nav', '#hdr', '#vp'].forEach((s) => { const el = $(s); if (el) el.inert = false; });
   gateOn = false; if (!g) return;
   if (RM()) { g.hidden = true; return; }

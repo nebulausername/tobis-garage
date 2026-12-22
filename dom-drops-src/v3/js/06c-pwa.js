@@ -15,7 +15,7 @@ const PWA = (() => {
     if (!('serviceWorker' in navigator) || !(location.protocol === 'https:' || location.hostname === 'localhost')) return;
     navigator.serviceWorker.register('/sw.js', { scope: '/' }).then(() => {
       /* Als App: Ladebildschirm dieser Version vorhalten, damit er beim nächsten Start auch offline erscheint (nur App-Nutzer laden ihn) */
-      if (app() && window.__splUrl) setTimeout(() => fetch(window.__splUrl).catch(() => {}), 4000);
+      if (window.__splUrl && !window.__splOn) setTimeout(() => fetch(window.__splUrl).catch(() => {}), 4000);
     }).catch(() => {});
   }
   /* Service Worker liefert die Startseite aus dem Zwischenspeicher und prüft im Hintergrund:

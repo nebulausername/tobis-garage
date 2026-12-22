@@ -62,7 +62,7 @@ const BizToday = (() => {
     const tot = L.length + dn, pc = tot ? Math.round(dn / tot * 100) : 100;
     return `<section class="bcard next td" id="bzToday"><h3>Jetzt erledigen <span class="td-n${L.length ? '' : ' z'}" aria-live="polite">${L.length ? L.length + ' offen' : 'alles erledigt'}</span>
         <small class="td-prog" title="Heute erledigt"><span class="td-ring" style="--p:${pc}" aria-hidden="true"></span>${dn} erledigt</small></h3>
-      ${L.length ? `<p class="td-hint">Wischen: nach rechts erledigt, nach links später. Oder die Knöpfe rechts.</p><ol class="td-list">${(Biz.V.tdAll ? L : L.slice(0, MAXV)).map(row).join('')}</ol>${L.length > MAXV ? `<button type="button" class="lnk td-more" data-tdall aria-expanded="${!!Biz.V.tdAll}">${Biz.V.tdAll ? 'Weniger zeigen' : 'Alle ' + L.length + ' zeigen (' + (L.length - MAXV) + ' weitere)'}</button>` : ''}`
+      ${L.length ? `<p class="td-hint">Wischen: rechts erledigt · links später</p><ol class="td-list">${(Biz.V.tdAll ? L : L.slice(0, MAXV)).map(row).join('')}</ol>${L.length > MAXV ? `<button type="button" class="lnk td-more" data-tdall aria-expanded="${!!Biz.V.tdAll}">${Biz.V.tdAll ? 'Weniger zeigen' : 'Alle ' + L.length + ' zeigen (' + (L.length - MAXV) + ' weitere)'}</button>` : ''}`
         : `<div class="td-empty"><span class="td-party" aria-hidden="true">🎉</span><b>Alles erledigt.</b><small>${dn ? dn + ' Aufgabe' + (dn > 1 ? 'n' : '') + ' heute geschafft.' : 'Gerade ist nichts offen.'} Neues taucht hier automatisch auf.</small></div>`}
       ${sn ? `<p class="td-sn">${ICON.clock}${sn} auf später gelegt <button type="button" class="lnk" data-tdunsnz>Zurückholen</button></p>` : ''}
       ${olHTML(t)}</section>`;

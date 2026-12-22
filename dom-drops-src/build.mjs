@@ -91,12 +91,12 @@ const miniCss = (x) => x.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, '
 const splash = r('v3/splash.html').replace(/<style>([\s\S]*?)<\/style>/, (m, c) => '<style>' + miniCss(c) + '</style>').replace(/<script>([\s\S]*?)<\/script>/, (m, c) => '<script>' + c.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s+/gm, '') + '</script>').replace(/^\s+/gm, '').replace('%%SPLENGINE%%', () => splEng);
 if (/<\/script/i.test(splEng)) throw new Error('script close tag in splash engine');
 /* Ladebildschirm ausgelagert: /spl-ui.js (Prüfsumme in der Adresse) schreibt Stil, Markup und Skript per document.write.
-   index.html enthält nur einen Starter: Er lädt die Datei ausschließlich beim App-Start (display-mode: standalone, einmal je Sitzung)
-   oder mit ?splash. Browser-Besucher laden und parsen den Splash also nie (−10,7 KB gzip auf jeder Seite). */
+   index.html enthält nur einen Starter: Er lädt die Datei einmal je Sitzung – in der installierten App und auf der Website –
+   oder mit ?splash. Nicht im Browser bei Händler-Links (#admin), Suchmaschinen und Datensparen. window.__splOn entscheidet auch für splash.html. */
 const splUi = `/* Sömmerda Drinks · Ladebildschirm (generiert von dom-drops-src/build.mjs aus v3/splash.html; lädt nur beim App-Start) */\ndocument.write(${JSON.stringify(splash)});\n`;
 new Function(splUi.replace('document.write', 'String'));
 const SPLUI_URL = '/spl-ui.js?v=' + createHash('sha256').update(splUi).digest('hex').slice(0, 10);
-const splStub = `<script>window.__splUrl='${SPLUI_URL}';window.__sdReady=function(){};window.__splAfter=function(f){f()};(function(){var a=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true,s=false;try{s=sessionStorage.getItem('sd.spl')==='1'}catch(e){}if(/[?&]splash\\b/.test(location.search)||(a&&!s))document.write('<script src="${SPLUI_URL}"><\\/script>')})()</script>`;
+const splStub = `<script>window.__splUrl='${SPLUI_URL}';window.__sdReady=function(){};window.__splAfter=function(f){f()};(function(){var a=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true,s=false;try{s=sessionStorage.getItem('sd.spl')==='1'}catch(e){}var w=a||!(/^#\\/?admin/.test(location.hash)||/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent)||(navigator.connection&&navigator.connection.saveData));if(window.__splOn=/[?&]splash\\b/.test(location.search)||(w&&!s))document.write('<style id="splPre">body{background:radial-gradient(110% 70% at 50% 8%,#1E3B69 0%,#0F2242 40%,#081429 72%,#040A18 100%) fixed!important}</style><script src="${SPLUI_URL}" onerror="document.getElementById(\\'splPre\\').remove()"><\\/script>')})()</script>`;
 const cssMain = ['v3/base.css', 'v3/components.css', 'v3/app.css'].map(r).join('\n'), cssBiz = r('v3/biz.css');
 const cssSrc = cssMain + '\n' + cssBiz; /* Wächter prüft beide */
 /* vorsichtige Verkleinerung: Kommentare und Leerraum um { } ; (Strings/URLs bleiben unberührt, siehe Prüfung) */

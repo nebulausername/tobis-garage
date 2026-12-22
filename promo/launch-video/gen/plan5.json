@@ -1,0 +1,6 @@
+{"model_id":"music_v1","composition_plan":{"positive_global_styles":["120 bpm","4/4","hard bass house","aggressive rolling bassline","distorted reese bass","chopped synth stabs","punchy clipped kick","festival energy","swagger","tight modern club mix","instrumental"],"negative_global_styles":["lyrics","singing","cheesy","soft","acoustic","sad","lo-fi","slow","fade out","cinematic orchestra"],
+"sections":[
+{"section_name":"Drop A","positive_local_styles":["instant full-energy drop on the very first beat","huge bass riff","four on the floor kick"],"negative_local_styles":["intro","build-up","ambient"],"duration_ms":8000,"lines":[]},
+{"section_name":"Drop B","positive_local_styles":["bass riff variation","extra percussion","call and response stabs"],"negative_local_styles":["breakdown","ambient"],"duration_ms":8000,"lines":[]},
+{"section_name":"Break","positive_local_styles":["half-time breakdown","dark filtered pad","pluck arpeggio","tension riser"],"negative_local_styles":["full drums"],"duration_ms":8000,"lines":[]},
+{"section_name":"Drop C","positive_local_styles":["biggest drop on the first beat","maximum bass","claps and rides","hard final hit"],"negative_local_styles":["breakdown","fade out"],"duration_ms":10000,"lines":[]}]}}

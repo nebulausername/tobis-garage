@@ -1,0 +1,5 @@
+{"model_id":"music_v1","composition_plan":{"positive_global_styles":["120 bpm","4/4","dark aggressive phonk","distorted 808 bass","cowbell melody","hard clipped kick","boss fight energy","underground arena challenge","tight modern mix","instrumental"],"negative_global_styles":["lyrics","singing","soft","happy","acoustic","lo-fi hiss","slow","fade out"],
+"sections":[
+{"section_name":"Intro","positive_local_styles":["ominous low drone","ticking clock percussion","sparse cowbell","rising tension"],"negative_local_styles":["full drop"],"duration_ms":8000,"lines":[]},
+{"section_name":"Drop A","positive_local_styles":["immediate brutal drop on the first beat","cowbell riff","slamming kick","distorted sliding 808"],"negative_local_styles":["build-up","ambient"],"duration_ms":12000,"lines":[]},
+{"section_name":"Drop B","positive_local_styles":["variation with extra hi-hats","higher cowbell lead","maximum energy","hard final hit"],"negative_local_styles":["breakdown","ambient"],"duration_ms":12000,"lines":[]}]}}

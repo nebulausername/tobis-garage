@@ -839,7 +839,10 @@ const AnimGate = (() => {
   /* Blätter außerhalb dieser Behälter; das Produktraster (#grid, ≈ 2.300 Elemente, keine Endlos-Animationen) bleibt außen vor */
   const FIX = '#hdr, #gate, .page > :not(.pg), .page > .pg > :not(' + ROOTS + ', #grid), .home';
   const skip = (e) => e.matches(DEEPC);
-  let io = null, mo = null, held = false, q = 0;
+  let io = null, mo = null, held = false, q = 0, wt = 0;
+  /* Seite gleitet gerade: Umschalten kostet Stil-Neuberechnung mitten in der Bewegung – sammeln und danach in einem Rutsch */
+  const wait = new Set();
+  function flushWait() { wt = 0; if (Pager.moving()) { wt = setTimeout(flushWait, 90); return; } wait.forEach((e) => { if (e.isConnected) set(e, held || !vis.has(e)); }); wait.clear(); }
   const vis = new Set();
   const set = (el, off) => { if (el.classList.contains('aoff') !== off) el.classList.toggle('aoff', off); };
   function scan() {
@@ -851,7 +854,7 @@ const AnimGate = (() => {
   const later = () => { if (!q) q = setTimeout(scan, 120); };
   function init() {
     if (!('IntersectionObserver' in window) || io) return;
-    io = new IntersectionObserver((es) => { for (const x of es) { const e = x.target; if (x.isIntersecting) vis.add(e); else vis.delete(e); set(e, held || !x.isIntersecting); } }, { rootMargin: '80px 0px' });
+    io = new IntersectionObserver((es) => { for (const x of es) { const e = x.target; if (x.isIntersecting) vis.add(e); else vis.delete(e); if (Pager.moving()) { wait.add(e); if (!wt) wt = setTimeout(flushWait, 90); } else { wait.delete(e); set(e, held || !x.isIntersecting); } } }, { rootMargin: '80px 0px' });
     mo = new MutationObserver(later);
     $$(ROOTS).forEach((r) => mo.observe(r, { childList: true, subtree: true }));
     $$('.page > .pg').forEach((r) => mo.observe(r, { childList: true }));
@@ -861,7 +864,12 @@ const AnimGate = (() => {
   }
   /* Dialog offen: alles Sichtbare ruht (unter dem Weichzeichner des Hintergrunds kostet jede Bewegung doppelt) */
   function hold(on) { if (held === on) return; held = on; for (const e of vis) if (e.isConnected) set(e, on); }
-  return { init, scan: later, hold };
+  /* §85 · Animationen „setzen“: Was unter unsichtbaren Eltern (App noch verborgen, Kulisse beim Einblenden, Ladescreen) startet,
+     bleibt in Chrome im Hauptthread hängen, bis die Animationszustände einmal abgefragt werden. Ein getAnimations() danach
+     bringt sie auf die Grafikkarte – gemessen auf Entdecken 558 → 61 ms/s Leerlauf. Jeder Anlass hat seinen eigenen Zeitpunkt
+     (nicht bündeln: ein früher Anlass darf einen späteren nicht ersetzen). */
+  function settle(ms = 1200) { if (document.getAnimations) setTimeout(() => document.getAnimations(), ms); }
+  return { init, scan: later, hold, settle };
 })();
 
 /* ==========================================================================
@@ -922,7 +930,7 @@ function init() {
     setTimeout(() => { if (!LZ.warm) warm(); }, 4000); }
   /* H4 · CLS: #app ist bis „ready“ unsichtbar (app.css). Erst wenn die eingebetteten Schriften dekodiert sind (max. 400 ms)
      und die fertig gebaute Seite gelayoutet ist, wird sie gezeigt → kein Sprung von Logo, Icons, Headline und Szene im ersten Frame. */
-  Promise.race([document.fonts ? document.fonts.ready : 0, new Promise((r) => setTimeout(r, 400))]).then(() => requestAnimationFrame(() => requestAnimationFrame(() => { $('#app').classList.add('ready'); (window.__splAfter || ((f) => f()))(() => { Hint.init(); heroSheen(); }); if (window.__sdReady) window.__sdReady(); })));
+  Promise.race([document.fonts ? document.fonts.ready : 0, new Promise((r) => setTimeout(r, 400))]).then(() => requestAnimationFrame(() => requestAnimationFrame(() => { $('#app').classList.add('ready'); AnimGate.settle(); (window.__splAfter || ((f) => f()))(() => { Hint.init(); heroSheen(); AnimGate.settle(1500); }); if (window.__sdReady) window.__sdReady(); })));
   if (document.readyState === 'complete') ric(PWA.reg); else addEventListener('load', () => ric(PWA.reg), { once: true });
   /* PERF: späte Styles + Lernseite im Leerlauf vorladen (2 s nach dem Start) – der erste Wechsel zu Wand/Challenges/Ich und der erste Dialog
      warten dann nicht mehr aufs Netz. Bei „Datensparen“ bleibt es beim Laden auf die erste Eingabe hin. */

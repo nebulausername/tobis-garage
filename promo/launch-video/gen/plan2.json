@@ -1,0 +1,6 @@
+{"model_id":"music_v1","composition_plan":{"positive_global_styles":["120 bpm","4/4","hard-hitting bass house","punchy kick","deep sliding 808 bass","crisp snappy claps","catchy vocal-chop style synth hook","young street energy","sneaker and energy drink commercial","tight modern club mix","instrumental"],"negative_global_styles":["lyrics","singing","acoustic","lo-fi","soft","slow","cheesy","corporate ukulele","fade out"],
+"sections":[
+{"section_name":"Intro groove","positive_local_styles":["dark plucky riff","finger snaps","filtered kick pulse","sub bass hits","suspense"],"negative_local_styles":["full drop"],"duration_ms":8000,"lines":[]},
+{"section_name":"Drop A","positive_local_styles":["immediate massive drop on the first beat","four on the floor kick","wobbling bassline","bold synth stab hook"],"negative_local_styles":["build-up","ambient"],"duration_ms":16000,"lines":[]},
+{"section_name":"Break","positive_local_styles":["drums cut out","rising snare roll","tension riser"],"negative_local_styles":["kick"],"duration_ms":4000,"lines":[]},
+{"section_name":"Drop B","positive_local_styles":["even bigger drop","extra percussion","euphoric lead on top of heavy bass","maximum energy"],"negative_local_styles":["ambient","breakdown"],"duration_ms":16000,"lines":[]}]}}

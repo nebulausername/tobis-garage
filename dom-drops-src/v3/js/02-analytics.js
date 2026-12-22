@@ -120,11 +120,19 @@ function series0(R) {
   const rs = rows(R).filter((o) => !o.live || o.done);
   if (R.hourly) { const s = Array(9).fill(0); rs.forEach((o) => { if (o.h >= 12 && o.h <= 20) s[o.h - 12] += o.total; }); return s.map((v, i) => ({ v, l: (12 + i) + ' Uhr' })); }
   const n = R.b - R.a + 1, s = Array(n).fill(0); rs.forEach((o) => { s[R.b - o.ago] += o.total; });
-  return s.map((v, i) => { const d = new Date(dayStart(R.b - i)); return { v, l: d.toLocaleDateString('de-DE', { timeZone: 'UTC', weekday: 'short', day: '2-digit', month: '2-digit' }) }; });
+  /* Ruhetag (Sonntag) ohne Umsatz ist kein Einbruch: gar nicht erst als 0 €-Punkt zeichnen */
+  return s.map((v, i) => { const d = new Date(dayStart(R.b - i)); return { v, shut: !v && d.getUTCDay() === 0, l: d.toLocaleDateString('de-DE', { timeZone: 'UTC', weekday: 'short', day: '2-digit', month: '2-digit' }) }; }).filter((x) => !x.shut);
 }
 function prodStats(id, R = range('30')) {
   let q = 0, rev = 0; rows(R).forEach((o) => o.L.forEach((l) => { if (l[0] === id) { q += l[1]; rev += l[1] * l[2]; } }));
   return { q, rev };
+}
+
+/* Tagesprognose: heutiger Umsatz + mittlerer Rest-Umsatz ab dieser Uhrzeit an den letzten 6 gleichen Wochentagen. Nur während der Öffnung. */
+function dayForecast(rev) {
+  const now = berlin().min, st = S.settings; if (shopStatus().st === 'closed' || now - st.open < 60) return null;
+  const L = [7, 14, 21, 28, 35, 42].map((a) => rows({ a, b: a }).filter((o) => (!o.live || o.done) && berlin(new Date(o.t)).min > now).reduce((s, o) => s + o.total, 0)).sort((a, b) => a - b);
+  return rev + Math.round((L[2] + L[3]) / 2);
 }
 
 /* ---------- Tagesabschluss (P5.4): dieselben Zeilen wie die Übersicht, Einkäufe dieser Demo ---------- */

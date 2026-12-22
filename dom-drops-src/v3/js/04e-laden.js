@@ -79,6 +79,8 @@ const Laden = (() => {
     /* Auftritt: die Kamera fährt einmal in den Laden hinein */
     intro = still() ? 0 : 1; t0 = performance.now();
     requestAnimationFrame(() => { el.classList.add('in'); frame(); });
+    /* §85 · Lampen/Funken erst nach dem Einblenden starten (siehe .ld:not(.live) in app.css) – sonst laufen sie im Hauptthread */
+    setTimeout(() => { el.classList.add('live'); AnimGate.settle(120); }, still() ? 0 : 950);
   }
   function measure() {
     if (!el || document.documentElement.classList.contains('gated')) return;

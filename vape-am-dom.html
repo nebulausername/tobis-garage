@@ -1517,7 +1517,7 @@ body { font-feature-settings: 'cv11', 'ss01', 'calt'; letter-spacing: -.006em; b
     <div class="proto"><b>Prototyp · nicht veröffentlicht</b>Dies ist ein Entwurf zur Abstimmung mit dem Inhaber. Bilder sind gestaltete Illustrationen, keine Originalfotos. Impressum, Datenschutz und Öffnungszeiten sind vor einer Veröffentlichung zu ergänzen bzw. zu prüfen.</div>
     <div class="foot-bar">
       <p class="small muted">© <span data-year>2026</span> Vape am Dom</p>
-      <div class="links"><a class="lnk" href="/admin">Admin-Login</a> · <a class="lnk" href="#start" data-top>Zurück nach oben ↑</a></div>
+      <div class="links"><a class="lnk" href="/vape-am-dom-admin">Admin-Login</a> · <a class="lnk" href="#start" data-top>Zurück nach oben ↑</a></div>
     </div>
   </div>
 </footer>
@@ -3216,7 +3216,7 @@ const Shop = (() => {
     h += `<div class="cd-stats"><div class="cd-stat"><b>${act.length}</b><span>Offen</span></div><div class="cd-stat gold"><b>${eur(saved)}</b><span>Gespart mit Abholrabatt</span></div><div class="cd-stat"><b>${cnt}</b><span>Bestellungen</span></div></div>`;
     if (!cur) h += `<div class="cd-card"><b class="big">${cnt ? 'Lust auf mehr?' : 'Bereit für die erste Bestellung?'}</b><p class="cd-muted">Online vorbestellen, im Laden abholen, bar oder mit Karte vor Ort bezahlen${pct() > 0 ? ' – mit ' + pctTxt() + ' Abholrabatt (ausgenommen altersbeschränkte Artikel)' : ''}.</p></div>`;
     h += `<div class="cd-actions"><button class="btn-xl" type="button" data-go="sortiment" data-press><span>Zum Sortiment</span></button>${cc ? `<button class="btn-xl ghost" type="button" data-go="cart" data-press><span>Warenkorb (${cc})</span></button>` : `<button class="btn-xl ghost" type="button" data-cv-go="orders" data-press><span>Bestellungen</span></button>`}</div>`;
-    if (isAdmin) h += '<a class="btn-xl ghost" href="/admin" data-press><span>Admin-Dashboard öffnen</span></a>';
+    if (isAdmin) h += '<a class="btn-xl ghost" href="/vape-am-dom-admin" data-press><span>Admin-Dashboard öffnen</span></a>';
     lastOrder = false;
     return h;
   }
@@ -3273,7 +3273,7 @@ const Shop = (() => {
     $$('[data-switch]').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.switch, true)));
     document.addEventListener('click', async (e) => {
       const b = e.target.closest('[data-demo]'); if (!b) return;
-      if (b.dataset.demo === 'admin') { VADB.demoLogin('admin'); location.href = '/admin'; return; }
+      if (b.dataset.demo === 'admin') { VADB.demoLogin('admin'); location.href = '/vape-am-dom-admin'; return; }
       VADB.demoLogin('kunde'); await loadCatalog(); celebrate('login', b, null, 'Demo');
     });
     $('#formLogin').addEventListener('submit', doLogin); $('#formReg').addEventListener('submit', doReg);
