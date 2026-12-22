@@ -54,22 +54,28 @@ function heroSheen() { setTimeout(() => { const g = $('#pg-entdecken .glow.l3');
 function kkSync() { kkCheck(); renderKKNav(); renderMeK(); renderWandK(); renderHomeMore(); }
 
 /* ---------- Abos auf den Event-Bus ---------- */
+/* Solange der Händlerbereich offen ist, ist die Kunden-App unsichtbar: ihre Bausteine werden nur vorgemerkt und beim Schließen einmal gezeichnet */
+const appLate = new Set();
+const appR = (f) => () => { if (Biz.isOpen()) appLate.add(f); else f(); };
+function appFlush() { if (!appLate.size || Biz.isOpen()) return; const L = [...appLate]; appLate.clear(); L.forEach((f) => { try { f(); } catch (e) { console.error(e); } }); }
 function wireBus() {
-  const bizR = () => { if (Biz.isOpen()) Biz.render(); };
+  document.addEventListener('close', appFlush, true);
+  const bizR = () => { if (Biz.isOpen()) Biz.sync(); };
   on('favs', () => { renderHeader(); syncCards(); pdBuySync(); inboxFavSales(); if ($('#dlgFav').open) renderFav(); if ($('#dlgSearch').open) renderSearch(); renderMeK(); });
-  on('orders', () => { renderGrid(); renderMeK(); renderChK(); });
+  on('orders', appR(() => { renderGrid(); renderMeK(); renderChK(); }));
   on('orders', bizR);
-  on('stock', () => { dirty(); renderGrid(); if (MX.made) renderMix(); });
+  on('stock', dirty); on('stock', appR(() => { renderGrid(); if (MX.made) renderMix(); }));
   on('stock', bizR);
-  on('products', () => { dirty(); gridSig = ''; renderGrid(); renderHome(); });
+  on('products', dirty); on('products', appR(() => { gridSig = ''; renderCats(); renderGrid(); renderHome(); }));
   on('settings', () => { renderSticker(); renderMeK(); renderChK(); if (MX.made) renderMix(); });
   on('settings', bizR);
   on('club', () => { renderMeK(); renderChK(); setTimeout(() => Reward.checkDue(), 140); });
   on('club', bizR);
   on('user', () => { renderMeK(); renderChK(); renderHdrAv(); if (user() && gateOn) gateClose(); });
+  const heroLate = appR(renderHeroLive), moreLate = appR(renderHomeMore);
   ['orders', 'club', 'user', 'favs'].forEach((ev) => on(ev, kkSync));
-  ['settings', 'club', 'user', 'orders'].forEach((ev) => on(ev, renderHeroLive));
-  ['products', 'stock', 'settings'].forEach((ev) => on(ev, renderHomeMore));
+  ['settings', 'club', 'user', 'orders'].forEach((ev) => on(ev, heroLate));
+  ['products', 'stock', 'settings'].forEach((ev) => on(ev, moreLate));
   /* H4 · Haptik: kurzer Tick beim Antippen einer Karte (nur mit Haptik-Schalter und ohne „Weniger Bewegung“, siehe buzz) */
   document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('button.hm-card, .hm-p, .s-cat, .promo-ban button, .pc [data-open]')) buzz(6); }, { passive: true });
   /* Touch-Ripple: kurzer Lichtkreis an der Druckstelle */

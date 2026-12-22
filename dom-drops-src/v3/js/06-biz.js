@@ -58,18 +58,48 @@ const Biz = (() => {
     /* Beim Öffnen: Übersicht in Etappen – erst das Gerüst (sofort bedienbar), dann je Abschnitt ein eigener Task */
     const staged = V.page === 'overview' && V.stage; V.stage = false;
     const R = { overview, orders, products, customers, wait: () => wlPageHTML(V), settings, report: BizX.report, msgs: BizMsg.page }[V.page];
-    body().innerHTML = '<div class="bz-wrap' + (V.enter ? ' enter' : '') + '">' + (staged ? overview(true) : R()) + '</div>'; V.enter = false;
+    const keep = keepUI();
+    amRun(() => { body().innerHTML = '<div class="bz-wrap' + (V.enter ? ' enter' : '') + '">' + (staged ? overview(true) : R()) + '</div>'; }); V.enter = false; keep();
     if (V.page === 'overview') { if (staged) fillStaged(stg); else wireChart(); }
+    fillRest(stg);
     body().onscroll = null;
     if (V.drawer) drawer(V.drawer.type, V.drawer.id, true);
     BizX.sync();
   }
+  /* Neu zeichnen, ohne dass Leisten zurückspringen oder der Tastatur-Fokus verloren geht */
+  function keepUI() {
+    if (V.enter) return () => {};
+    const X = '.periods, .ftabs, .set-nav', sl = $$(X, body()).map((n) => n.scrollLeft), ae = document.activeElement;
+    let q = ''; if (ae && body().contains(ae) && ae.matches('button')) { if (ae.id) q = '#' + ae.id; else for (const k of ['per', 'pf', 'cfl', 'wlf']) if (k in ae.dataset) q = `[data-${k}="${ae.dataset[k]}"]`; }
+    return () => { if (sl.some(Boolean)) $$(X, body()).forEach((n, i) => { if (sl[i]) n.scrollLeft = sl[i]; }); if (q) { const n = $(q, body()); if (n) n.focus({ preventScroll: true }); } };
+  }
+  /* Zeitraum/Vergleich: nur die Auswertung austauschen, Kopfkarte und Aufgaben bleiben stehen */
+  function renderEval() {
+    const h = $('.ov-h', body()); if (!h || $('[data-ovs]', body())) return render();
+    const keep = keepUI(), w = h.parentElement; while (h.nextSibling) h.nextSibling.remove(); h.remove();
+    amRun(() => w.insertAdjacentHTML('beforeend', ['kpi', 'charts', 'more', 'roi'].map(ovSec).join(''))); keep(); wireChart();
+  }
+  /* Suche: das Eingabefeld bleibt dasselbe Element (Tastatur, Diktat und Wortvorschläge laufen weiter), nur die Treffer wechseln */
+  function renderFind(inp) {
+    const R = { products, customers, wait: () => wlPageHTML(V) }[V.page], bar = inp.closest('.bz-bar, .wlp-tb'); if (!R || !bar) return render();
+    stg++; const t = document.createElement('div'); amRun(() => { t.innerHTML = R(); }); const nb = $('#' + inp.id, t).closest('.bz-bar, .wlp-tb');
+    while (bar.nextSibling) bar.nextSibling.remove(); while (nb.nextSibling) bar.parentElement.append(nb.nextSibling);
+    body().firstElementChild.classList.add('still');
+  }
+  /* Lange Liste: beim Betreten erst die sichtbaren Zeilen, der Rest gleich nach dem ersten Bild */
+  let rest = null;
+  function fillRest(tok) {
+    if (!rest) return; const f = rest; rest = null;
+    requestAnimationFrame(() => setTimeout(() => { const b = tok === stg && isOpen() && $('#pRest'); if (b) b.insertAdjacentHTML('beforeend', f()); }, 0));
+  }
+  /* Nach einer Änderung, die schon direkt in der Zeile steht, nur Zähler auffrischen statt alles neu zu bauen */
+  function sync() { const L = V.hold; V.hold = null; if (L && L.every(pPatch)) { chrome(); BizX.sync(); return; } render(); }
   function fillStaged(tok) {
     const ks = OVS.slice(); body().firstElementChild.setAttribute('aria-busy', 'true');
     const next = () => {
       if (tok !== stg || !isOpen()) return;
       const k = ks.shift(), ph = body().querySelector('[data-ovs="' + k + '"]');
-      if (ph) { ph.insertAdjacentHTML('afterend', ovSec(k)); ph.remove(); }
+      if (ph) { amRun(() => ph.insertAdjacentHTML('afterend', ovSec(k))); ph.remove(); }
       if (k === 'charts') wireChart();
       if (ks.length) setTimeout(next, 0); else body().firstElementChild.removeAttribute('aria-busy');
     };
@@ -285,13 +315,13 @@ const Biz = (() => {
             <small class="tk-note">Vapes, Alkohol, Energy-Drinks und Pfand zählen nie für Stempel oder den Mindesteinkauf eines Gutscheins.</small>
           </form></section>
         <section class="bcard tk-ch"><h3>Challenge-Anfragen <small>${R.length} offen</small></h3>${topf()}
-          ${R.length ? R.map(({ ch, r }) => { const gsOk = wkBud().left + wkDue(ch, r, false) >= ch.w, due = wkDue(ch, r, false); return `<article class="tk-req"><div class="tk-rh"><span class="tk-e" aria-hidden="true">${ch.e}</span><span class="tk-rt"><b>${esc(ch.n)}</b><small>${esc(kkMeName())} · Stufe ${ch.st} · ${ago(r.t)}</small></span></div>
+          ${R.length ? R.map(({ ch, r }) => { const gsOk = wkBud().left + wkDue(ch, r, false) >= ch.w, due = wkDue(ch, r, false); return `<article class="tk-req"><div class="tk-rh"><span class="tk-e" aria-hidden="true">${VI(ch.id)}</span><span class="tk-rt"><b>${esc(ch.n)}</b><small>${esc(kkMeName())} · Stufe ${ch.st} · ${ago(r.t)}</small></span></div>
             <p class="tk-deal"><span>${due ? `Kassieren: <b>${eur(due)}</b> ${r.kind === 'direkt' ? 'Direkt-Preis' : 'Club-Preis'} (${esc(ch.ew)})${r.vid ? ' · <b>0 €, wenn gefilmt</b> (Gratis-Video)' : ''} · vor dem Start, kein Nachzahlen` : `<b>Nichts kassieren</b> – Teilnahme gratis (Probemonat) · Material: ${esc(ch.ew)}`}</span><span class="tk-film${r.film ? ' ok' : ''}">${ICON.camera}${r.film ? 'Filmen erlaubt – nur Laden-Handy' : 'Nicht filmen'}</span></p>
             ${r.film ? `<label class="tk-fl"><input type="checkbox" data-wkfilm="${ch.id}"><span>Wurde vom Personal gefilmt (+${WK_RUHM.film} Punkte${r.vid ? ', dann 0 €' : ''})</span></label>` : ''}
             ${ch.rec ? `<label class="tk-rec"><span>Ergebnis für die Rekordliste (optional, Rekord: ${esc(String(wkRecord(ch).v))})</span><input class="b-inp" data-wkrec="${ch.id}" inputmode="decimal" placeholder="z. B. ${esc(String(wkRecord(ch).v))}"></label>` : ''}
             <div class="oc-a tk-res"><button class="bbtn ok" type="button" data-wkres="${ch.id}|1|gs"${gsOk ? '' : ' disabled title="Topf reicht nicht für einen Gutschein"'}>${ICON.trophy}Gewonnen · ${esc(ch.wt)}</button><button class="bbtn ok" type="button" data-wkres="${ch.id}|1|st">${ICON.trophy}Gewonnen · +1 Stempel</button><button class="bbtn" type="button" data-wkres="${ch.id}|0">Nicht geschafft</button></div></article>`; }).join('')
             : '<p class="nx-empty">Keine offenen Anfragen. Kundschaft fragt in der App unter „Challenges“ an.</p>'}
-          <p class="tk-note">${ICON.shield}Fair Play: Alter und Allergien vor dem Antreten prüfen. Niemand muss etwas essen oder trinken, Abbrechen ist jederzeit okay.</p></section>
+          ${hlp(ICON.shield, 'Fair Play', `Alter und Allergien vor dem Antreten prüfen. Niemand muss etwas essen oder trinken, Abbrechen ist jederzeit okay.`)}</section>
       </div>
       ${wlThekeHTML()}
       ${dtThekeHTML()}
@@ -376,7 +406,7 @@ const Biz = (() => {
     const b = wkBud(), f = b.total ? Math.min(1, b.cost / b.total) : 1;
     return `<div class="tk-topf${b.left < 800 ? ' low' : ''}"><div><b>Challenge-Topf ${KK_MON[+kkMonth().slice(5) - 1]}</b><span>${eur(b.left)} von ${eur(b.total)} übrig</span></div><i style="--f:${f.toFixed(3)}" aria-hidden="true"></i>
       <small>${b.wins} Sieg${b.wins === 1 ? '' : 'e'} kosten ${eur(b.cost)} · ${b.fees} Grundgebühr${b.fees === 1 ? '' : 'en'}: ${eur(b.inc)} · ${b.vids} gratis mit Video · Bilanz ${b.inc - b.cost >= 0 ? '+' : '−'}${eur(Math.abs(b.inc - b.cost))}</small>
-      <small>Grundgebühren füllen den Topf wieder auf. Kosten je Sieg: Wert des Gewinns bzw. 0,50 € (Stempel, Annahme). Reicht der Topf nicht, wird der Sieg ein Stempel – antreten geht immer. Budget unter Einstellungen.</small></div>`;
+      ${hlp(ICON.info, 'So funktioniert der Topf', `Grundgebühren füllen den Topf wieder auf. Kosten je Sieg: Wert des Gewinns bzw. 0,50 € (Stempel, Annahme). Reicht der Topf nicht, wird der Sieg ein Stempel – antreten geht immer. Budget unter Einstellungen.`)}</div>`;
   }
   /* Gescannter Code (Kamera, Demo oder eingetippt) → was ist das? */
   function codeInfo(raw) {
@@ -408,8 +438,21 @@ const Biz = (() => {
   /* Schalter „im Laden da“; ausgeblendete Produkte bekommen „Einblenden“ */
   const pSw = (p) => (p.active ? `<button class="sx-sw" type="button" role="switch" aria-checked="${!p.out}" data-pout="${p.id}" aria-label="${esc(p.name)} im Laden da"><i aria-hidden="true"></i></button>` : `<button class="bbtn sx-on" type="button" data-pst="${p.id}|da" aria-label="${esc(p.name)} einblenden">Einblenden</button>`);
   const pTag = (p) => `<small class="sx-t sx-${pSt(p)}">${ST_L[pSt(p)]}</small>`;
+  /* Schalter: Zeile direkt umstellen, der Regler gleitet weich und die Liste bleibt ruhig stehen */
+  function pPatch(id) {
+    if (V.page !== 'products' || V.pf !== 'all' || V.drawer) return false;
+    const sw = $(`[data-pout="${id}"]`, body()), row = sw && sw.closest('.pcard, tr'); if (!row) return false;
+      const p = prod(id), all = products_(), n = all.filter((x) => pSt(x) === 'weg').length; if (!p || !p.active) return false;
+      const t = document.createElement('div'); t.innerHTML = pSw(p) + pTag(p); [...t.firstElementChild.attributes].forEach((a) => sw.setAttribute(a.name, a.value)); $('.sx-t', row).replaceWith(t.lastElementChild);
+      row.classList.toggle('weg', !!p.out); if (row.matches('.pcard')) { row.classList.toggle('sx-weg', !!p.out); row.classList.toggle('sx-da', !p.out); }
+      $$('.ftabs [data-pf]', body()).forEach((b) => { $('span', b).textContent = all.filter((x) => pFilter(x, b.dataset.pf)).length; });
+      const al = $('.sx-al', body()); if (n) { if (al) $('b', al).textContent = n + ' Produkt' + (n > 1 ? 'e' : '') + ' gerade weg.'; else $('.bz-bar', body()).insertAdjacentHTML('beforebegin', pAlert(n)); } else if (al) al.remove();
+    return true;
+  }
+  const pAlert = (n) => `<button class="sx-al" type="button" data-pf="weg">${ICON.box}<span><b>${n} Produkt${n > 1 ? 'e' : ''} gerade weg.</b> Wieder da?</span><em>Zeigen</em></button>`;
   function pSet(id, st) {
     const p = prod(id); if (!p || pSt(p) === st) return; const snap = JSON.stringify(S), from = ST_L[pSt(p)];
+    if (st !== 'off') (V.hold = V.hold || []).push(id);
     setProd(id, st === 'off' ? { active: false } : { active: true, out: st === 'weg' }); plog(id, from + ' → ' + ST_L[st]); addLog(p.name + ': ' + ST_L[st]);
     commit('stock', 'products'); bzToast(p.name + ' · ' + ST_L[st], st === 'da' ? 'check' : 'info', undoAct(snap, 'Status'));
   }
@@ -418,15 +461,18 @@ const Biz = (() => {
     const all = products_(), list = all.filter((p) => pFilter(p, V.pf) && (!V.pq || norm(p.name + ' ' + p.sku + ' ' + p.country).includes(norm(V.pq))));
     const sel = V.sel, allSel = list.length > 0 && list.every((p) => sel.has(p.id)), nWeg = all.filter((p) => pSt(p) === 'weg').length, wide = mq('(min-width: 900px)');
     const mgc = (p) => { const m = marg(p.list, p.cost); return `<span class="sx-mg${m < .15 ? ' bad' : ''}">${Math.round(m * 100)} %</span>`; };
-    const tbl = `<div class="tbl-wrap"><table class="tbl ptbl sx-tbl"><thead><tr><th class="sel"><input type="checkbox" data-psel-all aria-label="Alle sichtbaren Produkte auswählen"${allSel ? ' checked' : ''}></th><th><span class="sr">Foto</span></th><th>Produkt</th><th>Kategorie</th><th>Herkunft</th><th class="num">Preis</th><th class="num">EK (Bsp.)</th><th class="num">Marge</th><th>Im Laden</th></tr></thead><tbody>${list.map((p) => `<tr class="rowlink${p.active ? '' : ' off'}${p.out ? ' weg' : ''}${sel.has(p.id) ? ' on' : ''}" data-pe="${p.id}" tabindex="0"><td class="sel"><input type="checkbox" data-psel="${p.id}" aria-label="${esc(p.name)} auswählen"${sel.has(p.id) ? ' checked' : ''}></td><td>${pimgQ(p)}</td><td><b>${esc(p.name)}</b>${p.isNew ? ' <span class="sx-new">Neu</span>' : ''}<small class="sx-sku">${esc(p.sku)}</small></td><td>${CATL[p.category]}</td><td>${esc(p.country)}</td><td class="num"><button class="qp" type="button" data-qp="${p.id}" aria-label="${eur(p.list)}, Preis von ${esc(p.name)} ändern">${eur(p.list)}</button>${p.promo ? `<i class="pr-tag">−${p.promo.pct} %</i>` : ''}</td><td class="num">${eur(p.cost)}</td><td class="num">${mgc(p)}</td><td><span class="sx-cell">${pSw(p)}${pTag(p)}</span></td></tr>`).join('')}</tbody></table></div>`;
-    const cards = `<div class="pcards sx-cards">${list.map((p, k) => `<div class="pcard pq sx-c sx-${pSt(p)}" style="--i:${Math.min(k, 12)}">${pimgQ(p)}<button class="pq-o" type="button" data-pe="${p.id}"><span style="min-width:0"><b>${esc(p.name)}</b><small><span class="sx-pr">${eur(p.list)}</span>${p.promo ? ` <i class="pr-tag">−${p.promo.pct} %</i>` : ''}${p.isNew ? ' <span class="sx-new">Neu</span>' : ''}</small>${pTag(p)}</span></button><span class="r">${pSw(p)}</span></div>`).join('')}</div>`;
+    const row = (p) => `<tr class="rowlink${p.active ? '' : ' off'}${p.out ? ' weg' : ''}${sel.has(p.id) ? ' on' : ''}" data-pe="${p.id}" tabindex="0"><td class="sel"><input type="checkbox" data-psel="${p.id}" aria-label="${esc(p.name)} auswählen"${sel.has(p.id) ? ' checked' : ''}></td><td>${pimgQ(p)}</td><td><b>${esc(p.name)}</b>${p.isNew ? ' <span class="sx-new">Neu</span>' : ''}<small class="sx-sku">${esc(p.sku)}</small></td><td>${CATL[p.category]}</td><td>${esc(p.country)}</td><td class="num"><button class="qp" type="button" data-qp="${p.id}" aria-label="${eur(p.list)}, Preis von ${esc(p.name)} ändern">${eur(p.list)}</button>${p.promo ? `<i class="pr-tag">−${p.promo.pct} %</i>` : ''}</td><td class="num">${eur(p.cost)}</td><td class="num">${mgc(p)}</td><td><span class="sx-cell">${pSw(p)}${pTag(p)}</span></td></tr>`;
+    const crd = (p, k) => `<div class="pcard pq sx-c sx-${pSt(p)}" style="--i:${Math.min(k, 12)}">${pimgQ(p)}<button class="pq-o" type="button" data-pe="${p.id}"><span style="min-width:0"><b>${esc(p.name)}</b><small><span class="sx-pr">${eur(p.list)}</span>${p.promo ? ` <i class="pr-tag">−${p.promo.pct} %</i>` : ''}${p.isNew ? ' <span class="sx-new">Neu</span>' : ''}</small>${pTag(p)}</span></button><span class="r">${pSw(p)}</span></div>`;
+    const part = (f) => { if (!V.enter || list.length < 16) return list.map(f).join(''); rest = () => list.slice(10).map((p, i) => f(p, i + 10)).join(''); return list.slice(0, 10).map(f).join(''); };
+    const tbl = () => `<div class="tbl-wrap"><table class="tbl ptbl sx-tbl"><thead><tr><th class="sel"><input type="checkbox" data-psel-all aria-label="Alle sichtbaren Produkte auswählen"${allSel ? ' checked' : ''}></th><th><span class="sr">Foto</span></th><th>Produkt</th><th>Kategorie</th><th>Herkunft</th><th class="num">Preis</th><th class="num">EK (Bsp.)</th><th class="num">Marge</th><th>Im Laden</th></tr></thead><tbody id="pRest">${part(row)}</tbody></table></div>`;
+    const cards = () => `<div class="pcards sx-cards" id="pRest">${part(crd)}</div>`;
     const bulk = sel.size ? `<div class="bulk" role="region" aria-label="Mehrfachauswahl"><b>${sel.size} ausgewählt</b><form id="bzBulk" class="bulk-f"><label class="sr" for="bzBv">Preisänderung</label><input class="b-inp" id="bzBv" name="v" placeholder="z. B. −10" inputmode="decimal" autocomplete="off"><select class="b-inp" name="u" aria-label="Einheit"><option value="pct">%</option><option value="eur">€</option></select><button class="bbtn pri" type="submit">Preise ändern</button></form><button class="bbtn" type="button" data-bulk="da">Da</button><button class="bbtn" type="button" data-bulk="weg">Gerade weg</button><button class="bbtn" type="button" data-bulk="off">Ausblenden</button><button class="bbtn" type="button" data-bulk="new">Als „Neu“</button><button class="bbtn" type="button" data-bulk="clear">Auswahl aufheben</button></div>` : '';
     return `<div class="bz-h"><div><h2>Sortiment</h2><p>Schalter aus = im Shop „Gerade weg“. ${wide ? 'Preis antippen zum Ändern.' : 'Produkt antippen für Preis und Foto.'}</p></div><button class="bbtn pri" type="button" data-padd>${ICON.plus}Produkt hinzufügen</button></div>
       ${BizX.promoCard()}
-      ${nWeg && V.pf !== 'weg' ? `<button class="sx-al" type="button" data-pf="weg">${ICON.box}<span><b>${nWeg} Produkt${nWeg > 1 ? 'e' : ''} gerade weg.</b> Wieder da?</span><em>Zeigen</em></button>` : ''}
+      ${nWeg && V.pf !== 'weg' ? pAlert(nWeg) : ''}
       <div class="bz-bar"><label class="sr" for="bzPq">Produkte durchsuchen</label><input class="b-inp" id="bzPq" type="search" placeholder="Name, SKU oder Herkunft" value="${esc(V.pq)}"></div>
       <div class="ftabs" role="group" aria-label="Produkte filtern">${PF.map(([k, l]) => `<button type="button" data-pf="${k}" aria-pressed="${V.pf === k}">${l}<span>${all.filter((p) => pFilter(p, k)).length}</span></button>`).join('')}</div>
-      ${wide ? bulk : ''}${list.length ? (wide ? tbl : cards) : `<div class="bcard sx-empty">${V.pf === 'weg' ? '<b>Alles da.</b> Kein Produkt ist als „Gerade weg“ markiert.' : 'Keine Produkte in diesem Filter.'}</div>`}`;
+      ${wide ? bulk : ''}${list.length ? (wide ? tbl() : cards()) : `<div class="bcard sx-empty">${V.pf === 'weg' ? '<b>Alles da.</b> Kein Produkt ist als „Gerade weg“ markiert.' : 'Keine Produkte in diesem Filter.'}</div>`}`;
   }
   const products_ = () => products$();
   const pimgQ = (p, cls = '') => `<label class="pimg-q ${cls}" title="Foto ändern"><span class="art">${ART.product(p, { plain: true })}</span><i aria-hidden="true">${ICON.camera}</i><input type="file" accept="image/jpeg,image/png,image/webp" data-pimg="${p.id}" class="sr" aria-label="Foto für ${esc(p.name)} ${p.img ? 'ersetzen' : 'hochladen'}"></label>`;
@@ -578,11 +624,11 @@ const Biz = (() => {
     const risk = churnMap(), list = cs.filter((c) => (V.cf !== 'risk' || risk.has(c.id)) && (!V.cq || norm(c.name + ' ' + c.no).includes(norm(V.cq))));
     const card = (ic, l, v, d = '') => `<div class="bkpi"><small>${ICON[ic]}${l}</small><b>${v}</b>${d}</div>`;
     return `<div class="bz-h"><div><h2>Kundenclub</h2><p>Stempel, Prämien und Besuche deiner Club-Mitglieder (letzte 30 Tage).</p></div><span class="bz-flag">Demodaten</span></div>
-      <div class="bk">${card('users', 'Mitglieder', num(k.members))}${card('sparkle', 'Neu (30 T.)', '+' + k.fresh)}${card('repeat', 'Wiederkehrend', pct(k.returning))}${card('cal', 'Ø Besuche / Monat', k.freq.toLocaleString('de-DE', { maximumFractionDigits: 1 }))}${card('star', 'Stempel (30 T.)', num(k.stamps))}${card('card', 'Volle Karten', num(full))}${card('gift', 'Prämien (30 T.)', num(k.rewards))}</div>
+      <div class="bk k-strip">${card('users', 'Mitglieder', num(k.members))}${card('sparkle', 'Neu (30 T.)', '+' + k.fresh)}${card('repeat', 'Wiederkehrend', pct(k.returning))}${card('cal', 'Ø Besuche / Monat', k.freq.toLocaleString('de-DE', { maximumFractionDigits: 1 }))}${card('star', 'Stempel (30 T.)', num(k.stamps))}${card('card', 'Volle Karten', num(full))}${card('gift', 'Prämien (30 T.)', num(k.rewards))}</div>
       <div class="bz-bar"><label class="sr" for="bzCq">Mitglieder suchen</label><input class="b-inp" id="bzCq" type="search" placeholder="Name oder Kundennummer" value="${esc(V.cq)}"></div>
       <div class="ftabs" role="group" aria-label="Mitglieder filtern"><button type="button" data-cfl="all" aria-pressed="${V.cf !== 'risk'}">Alle<span>${cs.length}</span></button><button type="button" data-cfl="risk" aria-pressed="${V.cf === 'risk'}">Abwanderungs-Risiko<span>${risk.size}</span></button></div>
       ${V.cf === 'risk' ? `<p class="bz-note">${ICON.info}Regel: seit dem letzten Besuch mindestens ${String(AI.churnK).replace('.', ',')}× so lange wie der persönliche übliche Abstand und mindestens 7 Tage. Erst ab 3 Besuchen.</p>` : ''}
-      <div class="pcards">${list.slice(0, V.cn).map((c) => `<button class="pcard" type="button" data-cu="${c.id}"><span class="art" style="display:grid;place-items:center;border-radius:12px;background:${c.gen ? '#F1EDF5' : '#1C1622'};color:${c.gen ? '#1C1622' : '#FFDC45'};font-weight:800;font-size:1.2rem;height:44px">${esc(c.name[0])}</span><span style="min-width:0"><b>${esc(c.name)}${c.id === S.me ? ' · Demo-Profil' : ''}</b><small>Nr. ${esc(c.no)} · ${c.gen ? 'Beispielmitglied' : 'Präsentationskunde'}</small>${risk.has(c.id) ? `<small class="rk">${ICON.alert}Risiko · ${risk.get(c.id).since} T nicht da</small>` : ''}</span><span class="r"><b>${c.stamps}/${req}</b><span class="stk ${c.stamps >= req ? 'ok' : 'off'}">${c.stamps >= req ? 'Prämie bereit' : 'Stempel'}</span></span></button>`).join('')}</div>
+      <div class="pcards">${list.slice(0, V.cn).map((c) => `<button class="pcard" type="button" data-cu="${c.id}"><span class="art" style="display:grid;place-items:center;border-radius:12px;background:${c.gen ? '#F4EADF' : '#1C1622'};color:${c.gen ? '#1C1622' : '#FFDC45'};font-weight:800;font-size:1.2rem;height:44px">${esc(c.name[0])}</span><span style="min-width:0"><b>${esc(c.name)}${c.id === S.me ? ' · Demo-Profil' : ''}</b><small>Nr. ${esc(c.no)} · ${c.gen ? 'Beispielmitglied' : 'Präsentationskunde'}</small>${risk.has(c.id) ? `<small class="rk">${ICON.alert}Risiko · ${risk.get(c.id).since} T nicht da</small>` : ''}</span><span class="r"><b>${c.stamps}/${req}</b><span class="stk ${c.stamps >= req ? 'ok' : 'off'}">${c.stamps >= req ? 'Prämie bereit' : 'Stempel'}</span></span></button>`).join('')}</div>
       ${list.length ? '' : '<div class="bcard" style="text-align:center;color:var(--b-mut)">Niemand in diesem Filter.</div>'}${list.length > V.cn ? `<button class="bbtn" type="button" data-cmore>Weitere ${Math.min(40, list.length - V.cn)} von ${list.length - V.cn} anzeigen</button>` : ''}
       <section class="bcard"><h3>Änderungsprotokoll <small>lokal</small></h3><ul class="log">${S.log.slice(0, 8).map((l) => `<li><b>${fmtT(l.t)}</b> · ${esc(l.txt)}</li>`).join('') || '<li>Noch keine Einträge.</li>'}</ul></section>`;
   }
@@ -597,7 +643,7 @@ const Biz = (() => {
         <div class="oc-a"><button class="bbtn" type="button" data-cst="${c.id}|-1"${c.stamps <= 0 ? ' disabled' : ''}>${ICON.minus}Stempel</button><button class="bbtn" type="button" data-cst="${c.id}|1">${ICON.plus}Stempel</button><button class="bbtn ok" type="button" data-crd="${c.id}"${openVoucher(c.id) ? '' : ' disabled'}>${ICON.gift}Gutschein anrechnen</button><button class="bbtn pri" type="button" data-tk-for="${c.id}">${ICON.receipt}Einkauf buchen</button></div>
         <p style="font-size:.76rem;color:var(--b-mut);margin-top:8px">1 Stempel pro ${eur(S.settings.stampMin)} · ${req} Stempel = ${rwG()} · Manuelle Änderungen werden bestätigt und protokolliert.</p>
         ${validVs(c.id).length ? `<ul class="cd-vs">${validVs(c.id).map((v) => `<li><b>${eTag(vVal(v))}</b><span>${esc(VKIND[v.kind] || 'Gutschein')} · ab ${eur(vMinOf(v))}${v.exp ? ' · bis ' + new Date(v.exp).toLocaleDateString('de-DE') : ''}</span><code>${esc(v.id)}</code></li>`).join('')}</ul>` : ''}</div>
-      <div><b style="font-size:.84rem">Lieblingsprodukte</b><div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap">${st.favs.map((id) => { const p = prod(id) || base(id); return p ? `<span class="stk off" style="background:#F1EDF5;color:#1C1622">${esc(p.name)}</span>` : ''; }).join('') || '<span style="color:var(--b-mut);font-size:.84rem">Noch keine Daten.</span>'}</div></div>
+      <div><b style="font-size:.84rem">Lieblingsprodukte</b><div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap">${st.favs.map((id) => { const p = prod(id) || base(id); return p ? `<span class="stk off" style="background:#F4EADF;color:#1C1622">${esc(p.name)}</span>` : ''; }).join('') || '<span style="color:var(--b-mut);font-size:.84rem">Noch keine Daten.</span>'}</div></div>
       <div><b style="font-size:.84rem">Verlauf</b><ul class="log" style="margin-top:6px">${st.hs.slice(0, 8).map((o) => `<li><b>${new Date(o.t).toLocaleDateString('de-DE')}</b> · ${eur(o.total)}${o.live ? ' · ' + esc(o.code) : ''}</li>`).join('') || '<li>Keine Besuche.</li>'}</ul></div>
       ${(c.log || []).length ? `<div><b style="font-size:.84rem">Protokoll</b><ul class="log" style="margin-top:6px">${c.log.slice(0, 6).map((l) => `<li><b>${fmtT(l.t)}</b> · ${esc(l.txt)}</li>`).join('')}</ul></div>` : ''}`;
   }
@@ -632,12 +678,13 @@ const Biz = (() => {
     const f = (n, l, v, a = '') => `<label>${l}<input class="b-inp" name="${n}" value="${esc(v)}" ${a}></label>`;
     return `<div class="bz-h"><div><h2>Einstellungen</h2><p>Änderungen gelten sofort für neue Einkäufe an der Theke.</p></div></div>
       <button type="button" class="bcard mx-go" data-bp="msgs"><span class="mx-ti">${ICON.mail}</span><span><b>Nachrichten-Zentrale</b><small>App, E-Mail und SMS an Kundschaft und Team einstellen</small></span>${ICON.arrow}</button>
+      <div class="set-nav ftabs" role="group" aria-label="Zu einem Bereich springen">${['Geschäft', 'Theke', 'Tagesziele', 'Club', 'Feier', 'Pakete'].map((l, i) => `<button type="button" data-setgo="${i}">${l}</button>`).join('')}</div>
       <form id="bzSet" novalidate style="display:grid;gap:14px">
         <section class="bcard"><h3>Geschäft</h3><div class="bform">${f('name', 'Name', s.name, 'maxlength="40" class="b-inp full"')}${f('address', 'Adresse', s.address, 'maxlength="80"')}<label class="full">Öffnungszeiten (Beispiel)<input class="b-inp" name="hours" value="${esc(s.hours)}" maxlength="60"></label><label class="full">Support-E-Mail (erscheint bei Kunden unter „Hilfe &amp; Support“)<input class="b-inp" type="email" name="supportMail" value="${esc(s.supportMail || '')}" maxlength="80" autocomplete="off"></label></div></section>
         <section class="bcard"><h3>Theke</h3><div class="bform"><label>Geöffnet ab (Beispiel)<input class="b-inp" type="time" name="open" value="${hm(s.open)}" step="1800"></label><label>Geöffnet bis (Beispiel)<input class="b-inp" type="time" name="close" value="${hm(s.close)}" step="1800"></label></div></section>
         <section class="bcard"><h3>Tagesziele</h3><div class="bform">${f('goalRev', 'Umsatzziel pro Tag (€)', eurIn(s.goalRev), 'inputmode="decimal"')}${f('goalPick', 'Einkäufe pro Tag', s.goalPick, 'inputmode="numeric"')}</div></section>
         <section class="bcard c2-set"><h3>Club <small>1 Stempel pro Tag · volle Karte = Gratis-Snack · Punkte gegen Rabatt</small></h3>
-          <p class="c2-rule">${ICON.star}<span>1 Stempel pro Tag ab ${eur(s.stampMin)} · ${s.stampsReq} Stempel = Gratis-Snack bis ${eur(s.rewardMax)} (ohne Mindesteinkauf) · Willkommen ${s.welc}× ${eur(PROMO_VAL)} · Comeback nach ${s.cbDays} Tagen · höchstens ${eur(s.cap)} Aktions-Gutscheine im Monat · Punkte-Tausch: ${PTS_TAUSCH.map((t) => num(t[0]) + ' P = ' + eur(t[1])).join(' · ')}</span></p>
+          <dl class="c2-sum" aria-label="So läuft der Club gerade">${[['Stempel', '1 pro Tag ab ' + eur(s.stampMin)], ['Volle Karte', s.stampsReq + ' Stempel = Snack bis ' + eur(s.rewardMax)], ['Willkommen', s.welc ? s.welc + '× ' + eur(PROMO_VAL) : 'aus'], ['Comeback', s.cbDays ? 'nach ' + s.cbDays + ' Tagen' : 'aus'], ['Höchstens im Monat', eur(s.cap) + ' Gutscheine'], ['Punkte-Tausch', PTS_TAUSCH.map((t) => num(t[0]) + ' P = ' + eur(t[1])).join('<br>')]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>
           <div class="bform">${f('stampMin', 'Stempel ab Warenwert (€)', eurIn(s.stampMin), 'inputmode="decimal"')}${f('stampsReq', 'Stempel bis Gratis-Snack', s.stampsReq, 'inputmode="numeric"')}${f('rewardMax', 'Gratis-Snack bis Warenwert (€)', eurIn(s.rewardMax), 'inputmode="decimal"')}${f('vMin', 'Aktions-Gutscheine ab Einkauf (€)', eurIn(s.vMin), 'inputmode="decimal"')}${f('welc', 'Willkommens-Besuche (0 = aus)', s.welc, 'inputmode="numeric"')}${f('welcHi', 'Doppelt (' + eur(PROMO_VAL * 2) + ') ab Einkauf (€)', eurIn(s.welcHi), 'inputmode="decimal"')}${f('vDays', 'Gutschein gültig (Tage)', s.vDays, 'inputmode="numeric"')}${f('cbDays', 'Comeback nach … Tagen (0 = aus)', s.cbDays, 'inputmode="numeric"')}${f('cap', 'Monatsdeckel Aktions-Gutscheine (€)', eurIn(s.cap), 'inputmode="decimal"')}${f('margin', 'Rohmarge im Schnitt (%)', s.margin, 'inputmode="numeric"')}</div>
           <div class="bform"><label class="full bset-sw"><input type="checkbox" name="ref" ${s.ref !== false ? 'checked' : ''}><span><b>Freunde werben</b><small>Neukund:in nennt beim ersten Einkauf ab ${eur(s.vMin)} einen Empfehlungscode → beide bekommen ${eur(PROMO_VAL)}. Zählt zum Monatsdeckel.</small></span></label>${f('refMax', 'Empfehlungen pro Person und Monat', s.refMax, 'inputmode="numeric"')}</div>
           <div class="bform"><label class="full bset-sw"><input type="checkbox" name="chWait" ${s.chWait !== false ? 'checked' : ''}><span><b>Challenges: erst Warteliste</b><small>Kund:innen sehen alles, können sich aber nur vormerken. Haken weg = Challenges starten.</small></span></label></div>
@@ -648,7 +695,8 @@ const Biz = (() => {
           ${f('chBudget', 'Challenge-Topf pro Monat (€)', eurIn(s.chBudget), 'inputmode="decimal"')}
           <label class="full bset-sw"><input type="checkbox" name="coins" ${s.coins ? 'checked' : ''}><span><b>Coins-Programm (optional)</b><small>Zusätzlich ${KK_PER_EURO} Coins pro Euro, einlösbar gegen Prämien. Kostet grob 6 % vom Club-Umsatz. Standard: aus.</small></span></label></div></section>
         <p id="bzSErr" role="alert" style="color:var(--b-acc2);font-weight:700;font-size:.88rem"></p>
-        <div class="oc-a"><button class="bbtn pri" type="submit">${ICON.save}Speichern</button><button class="bbtn" type="button" data-sdiscard>Verwerfen</button><button class="bbtn warn" type="button" data-reset>Demo zurücksetzen</button></div>
+        <div class="set-save"><button class="bbtn" type="button" data-sdiscard>Verwerfen</button><button class="bbtn pri" type="submit">${ICON.save}Speichern</button></div>
+        <button class="bbtn warn set-reset" type="button" data-reset>Demo zurücksetzen</button>
       </form>`;
   }
   function saveSettings(f) {
@@ -839,6 +887,7 @@ const Biz = (() => {
       if ((b = c('[data-cfl]'))) { V.cf = b.dataset.cfl; V.cn = 40; return render(); }
       if ((b = c('[data-winback]'))) return winback(b.dataset.winback);
       if (c('#bzMore')) return side(true);
+      if ((b = c('[data-setgo]'))) { const n = $$('#bzSet > .bcard')[+b.dataset.setgo]; if (n) n.scrollIntoView({ behavior: RM() ? 'auto' : 'smooth', block: 'start' }); return; }
       if (c('[data-roi] > summary')) { V.roi = !c('[data-roi]').open; return; }
       if ((b = c('[data-bp]'))) return go(b.dataset.bp);
       if (c('[data-biz-close]')) return close();
@@ -846,8 +895,8 @@ const Biz = (() => {
       if (c('#bizScrim')) { if (drawerOpen()) closeDrawer(); side(false); return; }
       if (c('#bzDClose')) return closeDrawer();
       if (c('#bzBell')) return notifs();
-      if ((b = c('[data-per]'))) { V.period = b.dataset.per; if (V.period === 'custom' && !V.custom) V.custom = { a: 0, b: 13 }; return render(); }
-      if (c('#bzCmp')) { V.cmp = !V.cmp; return render(); }
+      if ((b = c('[data-per]'))) { V.period = b.dataset.per; if (V.period === 'custom' && !V.custom) V.custom = { a: 0, b: 13 }; return renderEval(); }
+      if (c('#bzCmp')) { V.cmp = !V.cmp; return renderEval(); }
       if ((b = c('[data-nx]'))) { const k = b.dataset.nx; if (k === 'low') { V.page = 'products'; V.pf = 'all'; closeDrawer(); render(); body().scrollTop = 0; return; } closeDrawer(); go('orders'); return; }
       if (c('[data-bz-undo]')) { const f = bzAct; bzAct = null; $('#bzToast').classList.remove('on'); if (f) f(); return; }
       if ((b = c('[data-dtk]'))) { const [id, a, d] = b.dataset.dtk.split('|'), live = dtLive(), snap = live ? null : JSON.stringify(S); b.disabled = true; dtThekeAct(id, a, d).then((m) => { if (!m) return render(); invalidateCust(); commit('club', 'user'); render(); bzToast('Drehtag · ' + m, a === 'gewonnen' ? 'trophy' : 'check', live ? null : undoAct(snap, 'Eintrag')); }); return; }
@@ -911,7 +960,7 @@ const Biz = (() => {
     });
     D.addEventListener('input', (e) => {
       const t = e.target;
-      if (t.id === 'bzOq' || t.id === 'bzPq' || t.id === 'bzCq' || t.id === 'bzWq') { V[{ bzOq: 'oq', bzPq: 'pq', bzCq: 'cq', bzWq: 'wq' }[t.id]] = t.value; const pos = t.selectionStart; render(); const n = $('#' + t.id); n.focus(); try { n.setSelectionRange(pos, pos); } catch (er) { /* egal */ } }
+      if (t.id === 'bzOq' || t.id === 'bzPq' || t.id === 'bzCq' || t.id === 'bzWq') { V[{ bzOq: 'oq', bzPq: 'pq', bzCq: 'cq', bzWq: 'wq' }[t.id]] = t.value; if (t.id === 'bzCq') V.cn = 40; renderFind(t); }
       if (t.closest('#bzPForm')) { const f = t.closest('form'), p = prod(f.dataset.id); if (p) { const fd = new FormData(f), q = pDraft(p, fd), cost = fd.get('cost') ? parseEur(fd.get('cost')) : p.cost, mg = marg(q.priceInCents, cost), el = $('#bzPMg'); $('#bzPv').innerHTML = pvHTML(q); if (el && cost >= 0) { el.className = 'full mg ' + (mg < .15 ? 'bad' : 'ok'); el.textContent = 'Marge ' + Math.round(mg * 100) + ' %' + (mg < .15 ? ' · unter 15 %' : ''); } delete f.dataset.mok; } }
       if (BizMsg.input(t)) return;
       if (t.closest('#bzPromo')) BizX.promoPv(t.closest('form'));
@@ -931,6 +980,6 @@ const Biz = (() => {
     let wasWide = wide();
     addEventListener('resize', () => { if (!isOpen()) return; if (wide() !== wasWide) { wasWide = wide(); render(); } }, { passive: true });
   }
-  return { get msg() { return BizMsg; }, get today() { return BizToday; }, open, close, render, wire, go, isOpen, drawer, closeDrawer, drawerOpen, toast: bzToast, codeInfo, book: buySubmit, buy: buyDo, wall: () => BizX.thk(true), V, U: { marg, eurIn, parseEur, undoAct, pct, reqs, openVs, hereNow, cName, churnN: () => churnMap().size } };
+  return { get msg() { return BizMsg; }, get today() { return BizToday; }, open, close, render, sync, wire, go, isOpen, drawer, closeDrawer, drawerOpen, toast: bzToast, codeInfo, book: buySubmit, buy: buyDo, wall: () => BizX.thk(true), V, U: { marg, eurIn, parseEur, undoAct, pct, reqs, openVs, hereNow, cName, churnN: () => churnMap().size } };
 })();
 const products$ = () => products();
