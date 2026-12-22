@@ -10,7 +10,7 @@ const BizX = (() => {
 
   /* ---------- Tagesziele + Serie + Vorwoche ---------- */
   function dayTotals() {
-    const m = {}; genHistory().orders.concat(liveRows()).forEach((o) => { if (o.live && !o.done) return; const e = m[o.ago] = m[o.ago] || { rev: 0, n: 0 }; e.rev += o.total; e.n++; }); return m;
+    const m = {}; allRows().forEach((o) => { if (o.live && !o.done) return; const e = m[o.ago] = m[o.ago] || { rev: 0, n: 0 }; e.rev += o.total; e.n++; }); return m;
   }
   /* Kopfkarte der Übersicht: heutiger Umsatz gegen das Ziel, Verlauf je Stunde, vier Tageswerte */
   function hero() {
@@ -138,8 +138,8 @@ const BizX = (() => {
         <ol class="wl-board" aria-label="Bestenliste ${tab === 'woche' ? 'diese Woche' : 'Saison ' + (sn + 1)}">${L.map((r) => `<li class="wl-r${r.me ? ' me' : ''}${r.rank <= 3 ? ' t' + r.rank : ''}"><span class="wl-rk">${r.rank}</span>${wkAv(r)}<b class="wl-n">${esc(r.n)}</b>${wkLgPill(r.lg)}<em>${num(r.p)} Punkte</em></li>`).join('')}</ol>
         <aside class="wl-side">
           <div class="wl-card"><small>Saison ${sn + 1}</small><b>noch ${days} Tag${days === 1 ? '' : 'e'}</b><span>Punkte gibt es für Einkäufe, volle Stempelkarten, Challenges und Rekorde.</span></div>
-          <div class="wl-card"><small>Rekorde</small>${recs.map(({ c, r }) => `<p><span>${c.e} ${esc(c.n)}</span><b>${esc(String(r.v))}</b><em>${esc(r.who)}</em></p>`).join('')}</div>
-          ${R.length ? `<div class="wl-card hot"><small>Tritt gerade an</small>${R.map((c) => `<p><span>${c.e} ${esc(c.n)}</span><em>${esc(kkMeName())}</em></p>`).join('')}</div>` : ''}
+          <div class="wl-card"><small>Rekorde</small>${recs.map(({ c, r }) => `<p><span>${VI(c.id)} ${esc(c.n)}</span><b>${esc(String(r.v))}</b><em>${esc(r.who)}</em></p>`).join('')}</div>
+          ${R.length ? `<div class="wl-card hot"><small>Tritt gerade an</small>${R.map((c) => `<p><span>${VI(c.id)} ${esc(c.n)}</span><em>${esc(kkMeName())}</em></p>`).join('')}</div>` : ''}
           <div class="thk-how"><small>So kommst du an die Wand</small><ol><li><i>1</i><span>App öffnen → <b>„Ich“</b></span></li><li><i>2</i><span><b>„Jetzt deinen QR-Code zeigen“</b> antippen</span></li><li><i>3</i><span>Beim Bezahlen scannen wir – Punkte, Stempel &amp; Coins</span></li></ol><p>Auf der Wand erscheinst du nur mit Spitznamen und Zustimmung.</p></div>
         </aside></div>
       <p class="thk-f">Demo · auf diesem Gerät · Mitspielende außer dir sind Beispiel-Krieger · Esc beendet</p>`;

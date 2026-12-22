@@ -80,8 +80,14 @@ const agoOf = (ts) => { const d = berlin(new Date(ts)).date.split('-').map(Numbe
 function liveRows() {
   return S.orders.filter((o) => o.status !== 'cancelled' && o.src !== 'seed-hist').map((o) => ({ ago: agoOf(o.createdAt), t: o.createdAt, h: Math.floor(berlin(new Date(o.createdAt)).min / 60), c: o.cust, L: o.lines.map((l) => [l.id, l.qty, l.price, l.dep, (prod(l.id) || base(l.id) || {}).category]), sub: o.totals.sub, disc: o.totals.discount || 0, dep: o.totals.dep || 0, total: o.totals.total, stamp: o.status === 'done' && o.stamp, rw: o.reward && o.status === 'done' ? o.reward.id : null, done: o.status === 'done', live: true, code: o.code }));
 }
-function rows(R) { return genHistory().orders.concat(liveRows()).filter((o) => o.ago >= R.a && o.ago <= R.b); }
-function kpis(R) {
+/* Während eines Händler-Aufbaus (amRun) gilt jede Auswertung je Zeitraum nur einmal gerechnet; danach ist der Speicher leer, Buchungen sind also nie veraltet */
+let _AM = null;
+function amRun(f) { if (_AM) return f(); _AM = new Map(); try { return f(); } finally { _AM = null; } }
+const amGet = (k, R, f) => { if (!_AM) return f(); const id = k + R.a + '-' + R.b + (R.hourly ? 'h' : ''); if (!_AM.has(id)) _AM.set(id, f()); return _AM.get(id); };
+const allRows = () => amGet('all', { a: 0, b: 0 }, () => genHistory().orders.concat(liveRows()));
+function rows(R) { return amGet('rows', R, () => allRows().filter((o) => o.ago >= R.a && o.ago <= R.b)); }
+function kpis(R) { return amGet('kpis', R, () => kpis0(R)); }
+function kpis0(R) {
   const rs = rows(R), H = genHistory();
   const done = rs.filter((o) => !o.live || o.done);
   const revenue = done.reduce((a, o) => a + o.total, 0);
@@ -100,7 +106,8 @@ function kpis(R) {
     freq: ids.length ? rs.filter((o) => o.c).length / ids.length * (30 / (R.b - R.a + 1)) : 0
   };
 }
-function breakdown(R) {
+function breakdown(R) { return amGet('breakdown', R, () => breakdown0(R)); }
+function breakdown0(R) {
   const rs = rows(R), cat = { candy: 0, drinks: 0, snacks: 0 }, hours = Array(9).fill(0), top = {};
   rs.forEach((o) => {
     if (o.h >= 12 && o.h <= 20) hours[o.h - 12]++;
@@ -108,7 +115,8 @@ function breakdown(R) {
   });
   return { cat, hours, top: Object.values(top).sort((a, b) => b.rev - a.rev) };
 }
-function series(R) {
+function series(R) { return amGet('series', R, () => series0(R)); }
+function series0(R) {
   const rs = rows(R).filter((o) => !o.live || o.done);
   if (R.hourly) { const s = Array(9).fill(0); rs.forEach((o) => { if (o.h >= 12 && o.h <= 20) s[o.h - 12] += o.total; }); return s.map((v, i) => ({ v, l: (12 + i) + ' Uhr' })); }
   const n = R.b - R.a + 1, s = Array(n).fill(0); rs.forEach((o) => { s[R.b - o.ago] += o.total; });
@@ -121,7 +129,7 @@ function prodStats(id, R = range('30')) {
 
 /* ---------- Tagesabschluss (P5.4): dieselben Zeilen wie die Übersicht, Einkäufe dieser Demo ---------- */
 function dayReport(ago = 0) {
-  const R = { a: ago, b: ago, hourly: true }, rs = rows(R).sort((x, y) => x.t - y.t), done = rs.filter((o) => !o.live || o.done);
+  const R = { a: ago, b: ago, hourly: true }, rs = rows(R).slice().sort((x, y) => x.t - y.t), done = rs.filter((o) => !o.live || o.done);
   const canc = S.orders.filter((o) => o.status === 'cancelled' && agoOf(o.createdAt) === ago), kk = ((S.kk && S.kk.led) || []).filter((e) => agoOf(e.t) === ago);
   const sum = (k) => done.reduce((a, o) => a + o[k], 0), n = rs.length + canc.length;
   return { ago, date: new Date(dayStart(ago)).toISOString().slice(0, 10), rows: rs, canc, done: done.length, open: rs.length - done.length, rev: sum('total'), disc: sum('disc'), dep: sum('dep'),
