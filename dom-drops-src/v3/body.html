@@ -295,10 +295,10 @@
     <main class="biz-body" id="bizBody"></main>
     <nav class="biz-bnav" id="bizBnav" aria-label="Schnellzugriff">
       <button type="button" data-bp="overview"><i data-i="chart"></i>Übersicht</button>
-      <button type="button" data-bp="orders"><i data-i="receipt"></i>Theke</button>
+      <button type="button" data-bp="orders"><i data-i="receipt"></i>Theke<span class="n" id="bzOrdN2" hidden></span></button>
       <button type="button" data-bp="products"><i data-i="box"></i>Sortiment</button>
       <button type="button" data-bp="customers"><i data-i="users"></i>Kunden</button>
-      <button type="button" data-bp="settings"><i data-i="gear"></i>Mehr</button>
+      <button type="button" id="bzMore" aria-expanded="false" aria-controls="bizSide"><i data-i="menu"></i>Mehr<span class="n" id="bzMoreN" hidden></span></button>
     </nav>
     <ul class="notif" id="bzNotif" hidden></ul>
     <div class="cmdk" id="bzCmd" hidden><div class="cmdk-b" role="dialog" aria-modal="true" aria-labelledby="bzCmdL"><h2 class="sr" id="bzCmdL">Befehlszeile</h2><div class="cmdk-in"><i data-i="search"></i><label class="sr" for="bzCmdIn">Befehl oder Suche</label><input id="bzCmdIn" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="Befehl oder Suche, z. B. Preis Melon Soda 2,79" aria-describedby="bzCmdOut"><kbd>Esc</kbd></div><div id="bzCmdOut" aria-live="polite"></div></div></div>
