@@ -1,0 +1,6 @@
+{"model_id":"music_v1","composition_plan":{"positive_global_styles":["120 bpm","punchy modern electro house","app launch commercial","playful candy-colored energy","tight sidechained bass","crisp claps","bright plucky synth hook","instrumental","polished mix"],"negative_global_styles":["vocals","sad","acoustic","lo-fi","slow","fade out"],
+"sections":[
+{"section_name":"Tension","positive_local_styles":["minimal muted plucks","ticking percussion","filtered bass","curious"],"negative_local_styles":["full drums"],"duration_ms":4000,"lines":[]},
+{"section_name":"Build","positive_local_styles":["rising tension","snare build","riser","stop before the drop"],"negative_local_styles":["melody lead"],"duration_ms":4000,"lines":[]},
+{"section_name":"Drop","positive_local_styles":["huge energetic drop","four on the floor kick","catchy bright synth hook","groovy bass"],"negative_local_styles":["ambient"],"duration_ms":14000,"lines":[]},
+{"section_name":"Final","positive_local_styles":["bigger euphoric final hook","layered synths","clean final hit ending"],"negative_local_styles":["fade out"],"duration_ms":8000,"lines":[]}]}}
