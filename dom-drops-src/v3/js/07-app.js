@@ -839,7 +839,10 @@ const AnimGate = (() => {
   /* Blätter außerhalb dieser Behälter; das Produktraster (#grid, ≈ 2.300 Elemente, keine Endlos-Animationen) bleibt außen vor */
   const FIX = '#hdr, #gate, .page > :not(.pg), .page > .pg > :not(' + ROOTS + ', #grid), .home';
   const skip = (e) => e.matches(DEEPC);
-  let io = null, mo = null, held = false, q = 0;
+  let io = null, mo = null, held = false, q = 0, wt = 0;
+  /* Seite gleitet gerade: Umschalten kostet Stil-Neuberechnung mitten in der Bewegung – sammeln und danach in einem Rutsch */
+  const wait = new Set();
+  function flushWait() { wt = 0; if (Pager.moving()) { wt = setTimeout(flushWait, 90); return; } wait.forEach((e) => { if (e.isConnected) set(e, held || !vis.has(e)); }); wait.clear(); }
   const vis = new Set();
   const set = (el, off) => { if (el.classList.contains('aoff') !== off) el.classList.toggle('aoff', off); };
   function scan() {
@@ -851,7 +854,7 @@ const AnimGate = (() => {
   const later = () => { if (!q) q = setTimeout(scan, 120); };
   function init() {
     if (!('IntersectionObserver' in window) || io) return;
-    io = new IntersectionObserver((es) => { for (const x of es) { const e = x.target; if (x.isIntersecting) vis.add(e); else vis.delete(e); set(e, held || !x.isIntersecting); } }, { rootMargin: '80px 0px' });
+    io = new IntersectionObserver((es) => { for (const x of es) { const e = x.target; if (x.isIntersecting) vis.add(e); else vis.delete(e); if (Pager.moving()) { wait.add(e); if (!wt) wt = setTimeout(flushWait, 90); } else { wait.delete(e); set(e, held || !x.isIntersecting); } } }, { rootMargin: '80px 0px' });
     mo = new MutationObserver(later);
     $$(ROOTS).forEach((r) => mo.observe(r, { childList: true, subtree: true }));
     $$('.page > .pg').forEach((r) => mo.observe(r, { childList: true }));
