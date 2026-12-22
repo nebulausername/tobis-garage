@@ -57,7 +57,7 @@ function wlWhere() {
 function wlHeroHTML(maxW) {
   setTimeout(() => wlSync(false), 0);
   const m = wlMe(), fav = wlFavs();
-  const facts = `<ul class="chx-facts"><li><span aria-hidden="true">📅</span><b>Freitag</b><small>17–19 Uhr</small></li><li><span aria-hidden="true">🎟️</span><b>Gratis</b><small>im Probemonat</small></li><li><span aria-hidden="true">🏆</span><b>bis ${dtE(maxW)}</b><small>Gutschein</small></li></ul>`;
+  const facts = `<ul class="chx-facts"><li><span aria-hidden="true">${VI('cal')}</span><b>Freitag</b><small>17–19 Uhr</small></li><li><span aria-hidden="true">${VI('rab')}</span><b>Gratis</b><small>im Probemonat</small></li><li><span aria-hidden="true">${VI('cup')}</span><b>bis ${dtE(maxW)}</b><small>Gutschein</small></li></ul>`;
   const act = m
     ? `<div class="chx-in"><span class="chx-ok" aria-hidden="true">${ICON.check}</span><span><b>Du bist auf der Warteliste</b><small>${fav.length ? 'Favoriten: ' + fav.map((id) => dtF(id).e).join(' ') + ' · ' : ''}Wir sagen dir Bescheid, sobald es losgeht.</small></span></div>
       <div class="chx-wla">${S.settings.ref ? `<button type="button" class="btn btn-y" data-rf-share>${ICON.users}Freunde holen = schneller Start</button>` : ''}<button type="button" class="btn btn-g" data-wl-edit>${ICON.edit || ICON.sparkle}Favoriten ändern</button></div>`
@@ -68,7 +68,7 @@ function wlHeroHTML(maxW) {
 }
 function wlPickHTML(sel) {
   return `<div class="wk-sheet chx-wlpick" data-sel="${sel.join(',')}"><p>Worauf hast du am meisten Bock? <small>(optional, mehrere gehen)</small></p>
-    <ul class="chx-wlg">${WK_DT.map((F) => { const on = sel.includes(F.id); return `<li><button type="button" data-wlp="${F.id}" aria-pressed="${on}" class="${on ? 'on' : ''}" style="--c:${F.c}"><span aria-hidden="true">${F.e}</span><b>${esc(F.n)}</b><i aria-hidden="true">${ICON.check}</i></button></li>`; }).join('')}</ul>
+    <ul class="chx-wlg">${WK_DT.map((F) => { const on = sel.includes(F.id); return `<li><button type="button" data-wlp="${F.id}" aria-pressed="${on}" class="${on ? 'on' : ''}" style="--c:${F.c}"><span aria-hidden="true">${VI(F.id)}</span><b>${esc(F.n)}</b><i aria-hidden="true">${ICON.check}</i></button></li>`; }).join('')}</ul>
     <p class="kk-note">${wlWhere()} Vor dem Start sagt dir der Laden Bescheid.</p></div>`;
 }
 function wlPickClick(e) {

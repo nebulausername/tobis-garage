@@ -3,19 +3,19 @@
    Kapitel mit großer Nummer, je eigene Farbfläche, Fortschritts-Balken oben.
    Wischen (Scroll-Snap) oder links/rechts tippen; läuft von selbst weiter, solange sichtbar.
    Stoppt bei Berührung, Fokus, verstecktem Tab und „Weniger Bewegung“.
-   Inhalte kommen aus den Club-Einstellungen; ohne Marketing-Paket keine Challenges/Wand.
+   Inhalte kommen aus den Club-Einstellungen; Vorteile immer, ohne Marketing-Paket keine Challenges.
    ========================================================================== */
 const STORY_MS = 5200;
 function storyChapters() {
   const st = S.settings, mk = MKT();
   const L = [
     { k: 'join', c: 'red', n: 'Anmelden', h: 'Rein in<br>den <em>Club.</em>', p: 'Kostenlos, mit Google oder Handynummer. Deine Karte liegt dann unter „Ich“.', b: 'Karte holen', go: 'ich', fx: '<span class="st-chip">' + ICON.check + 'Kein Passwort</span><span class="st-chip">' + ICON.check + 'Kein Formular</span>' },
-    { k: 'shop', c: 'yellow', n: 'Sortiment', h: 'Japan.<br>Korea. <em>USA.</em>', p: 'Drinks und Snacks, die es sonst nirgends in Sömmerda gibt. Was gerade weg ist, siehst du in der App.', b: 'Sortiment ansehen', go: 'sortiment', fx: '<span class="st-chip">🇯🇵 Japan</span><span class="st-chip">🇰🇷 Korea</span><span class="st-chip">🇺🇸 USA</span>' },
-    { k: 'card', c: 'purple', n: 'Club-Karte', h: 'Ab ' + eNum(st.stampMin) + ' € = <em>1 Stempel</em>', p: '1 Stempel pro Tag. ' + st.stampsReq + ' Stempel = Gratis-Snack bis ' + eTag(st.rewardMax) + ', ohne Mindesteinkauf. Einfach Karte an der Theke zeigen.', b: 'Meine Karte', go: 'ich', fx: '<span class="st-stamps" aria-hidden="true">' + Array.from({ length: st.stampsReq }, (_, i) => `<i style="--i:${i}">${i === st.stampsReq - 1 ? ICON.gift : '★'}</i>`).join('') + '</span>' },
+    { k: 'shop', c: 'yellow', n: 'Sortiment', h: 'Japan.<br>Korea. <em>USA.</em>', p: 'Drinks und Snacks, die es sonst nirgends in Sömmerda gibt. Neues siehst du zuerst in der App.', b: 'Sortiment ansehen', go: 'sortiment', fx: '<span class="st-chip">🇯🇵 Japan</span><span class="st-chip">🇰🇷 Korea</span><span class="st-chip">🇺🇸 USA</span>' },
+    { k: 'card', c: 'purple', n: 'Club-Karte', h: 'Ab ' + eNum(st.stampMin) + ' € =<br><em>1 Stempel</em>', p: '1 Stempel pro Tag ab ' + eur(st.stampMin) + '. ' + st.stampsReq + ' Stempel = Gratis-Snack bis ' + eTag(st.rewardMax) + ', ohne Mindesteinkauf. Einfach Karte an der Theke zeigen.', b: 'Meine Karte', go: 'ich', fx: '<span class="st-stamps" aria-hidden="true">' + Array.from({ length: st.stampsReq }, (_, i) => `<i style="--i:${i}">${i === st.stampsReq - 1 ? ICON.gift : '★'}</i>`).join('') + '</span>' },
   ];
   const rf = st.ref !== false;
   if (rf) L.push({ k: 'ref', c: 'green', n: 'Freunde werben', h: '2 € für dich.<br><em>2 € für ihn.</em>', p: 'Teil deinen Code. Kauft dein Freund zum ersten Mal ab ' + eur(st.vMin) + ', bekommt ihr beide ' + eTag(PROMO_VAL) + '.', b: 'Code teilen', attr: 'data-rf-share', fx: '<span class="st-chip">💬 WhatsApp</span><span class="st-chip">✉️ SMS</span><span class="st-chip">🔗 Link</span>' });
-  if (mk) L.push({ k: 'wand', c: 'wine', n: 'Die Wand', h: 'Sammeln.<br>Aufsteigen.<br><em>Siegen.</em>', p: 'Jeder Sieg bringt Ruhm. Liga für Liga bis an die Wand der Sömmerdaer Krieger.', b: 'Zur Wand', go: 'wand', fx: '' });
+  L.push({ k: 'vt', c: 'wine', n: 'Vorteile', h: 'Punkte rein.<br><em>Gratis raus.</em>', p: 'Jeder Einkauf bringt Punkte. Hol dir dafür Gratis-Snacks, Drinks und Rabatte – gleicher Kurs für alle.', b: 'Zu den Vorteilen', go: 'vorteile', fx: '<span class="st-chip">' + VI('snack') + 'Gratis-Snack</span><span class="st-chip">' + VI('drink') + 'Gratis-Drink</span><span class="st-chip">' + VI('rab') + 'Rabatt</span>' });
   if (!mk) L.push({ k: 'extra', c: 'green', n: 'Extra-2-€', h: 'Noch mehr<br><em>2 €.</em>', p: 'Zur Begrüßung, zum Geburtstag und wenn du länger nicht da warst. Automatisch auf deiner Karte.', b: 'So geht’s', go: 'so-gehts', fx: '' });
   return L;
 }

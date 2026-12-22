@@ -47,15 +47,15 @@ function refHTML() {
   return `<section class="card rf" id="meRef" aria-labelledby="hRef" tabindex="-1">
     <div class="rf-hd"><span class="rf-coins" aria-hidden="true"><i>2 €</i><b>+</b><i>2 €</i></span>
       <h2 id="hRef">Freunde werben</h2>
-      <p>Dein Freund kauft <b>zum ersten Mal ab ${eur(st.vMin)}</b> und nennt deinen Code – ihr bekommt <b>beide ${eTag(PROMO_VAL)}</b>.</p></div>
+      <p>Ihr bekommt <b>beide ${eTag(PROMO_VAL)}</b>.</p></div>
     <div class="rf-code"><span><small>Dein Code</small><b id="rfCode">${esc(code)}</b></span><button type="button" class="rf-cp" data-rf-copy aria-label="Code ${esc(code)} kopieren">${ICON.check}<span>Kopieren</span></button></div>
     <div class="rf-act"><button type="button" class="btn btn-y" data-rf-share>${ICON.share}Code teilen</button><button type="button" class="btn btn-k" data-rf-qr>${ICON.qr}QR zeigen</button></div>
-    <ol class="rf-steps"><li><b>1</b><span>Code teilen</span></li><li><b>2</b><span>Freund kauft ab ${eur(st.vMin)} und nennt ihn an der Theke</span></li><li><b>3</b><span>Ihr bekommt beide ${eTag(PROMO_VAL)}</span></li></ol>
+    <ol class="rf-flow" aria-label="So geht’s">${[[ICON.share, 'Code teilen'], [ICON.bag, 'Freund kauft ab ' + eur(st.vMin)], [ICON.gift, 'Beide +' + eTag(PROMO_VAL)]].map(([ic, t], i) => `<li style="--i:${i}"><i aria-hidden="true">${ic}</i><span>${t}</span></li>`).join('')}</ol>
     <div class="rf-st"><span class="rf-dots" role="img" aria-label="${mon} von ${st.refMax} Empfehlungen diesen Monat">${Array.from({ length: st.refMax }, (_, i) => `<i class="${i < mon ? 'on' : ''}"></i>`).join('')}</span><span><b>${mon}/${st.refMax}</b> diesen Monat · <b>${L.length}</b> geworben · <b>${eur(earned)}</b> verdient</span></div>
     ${refGoalHTML(L.length)}
-    ${L.length ? `<ul class="rf-l">${L.slice(0, 5).map((o) => `<li>${ICON.users}<span><b>${esc(first(o.name))}</b><small>${new Date(o.createdAt).toLocaleDateString('de-DE', { day: 'numeric', month: 'short' })} · erster Einkauf</small></span><em>+${eTag(PROMO_VAL)}</em></li>`).join('')}</ul>` : `<p class="rf-empty">Noch niemand geworben – schick deinen Code an Freunde, Familie oder in die Klassen-Gruppe.</p>`}
+    ${L.length ? `<ul class="rf-l">${L.slice(0, 5).map((o) => `<li>${ICON.users}<span><b>${esc(first(o.name))}</b><small>${new Date(o.createdAt).toLocaleDateString('de-DE', { day: 'numeric', month: 'short' })} · erster Einkauf</small></span><em>+${eTag(PROMO_VAL)}</em></li>`).join('')}</ul>` : ''}
     ${isNew ? `<form class="rf-in" data-rf-in novalidate><label for="rfIn">Hast du einen Code von Freunden?</label><span><input class="b-inp" id="rfIn" name="code" autocapitalize="characters" autocomplete="off" placeholder="z. B. SD-MIA123" value="${esc(pend)}"><button type="submit" class="btn btn-sm btn-k">Merken</button></span><small id="rfInMsg" aria-live="polite">${pend && refFind(pend) ? 'Gemerkt – an der Theke wird er bei deinem ersten Einkauf angerechnet.' : 'Gilt bei deinem ersten Einkauf ab ' + eur(st.vMin) + '.'}</small></form>` : ''}
-    <p class="kk-note">Nur für Neukund:innen · höchstens ${st.refMax} pro Monat · Gutschein ab ${eur(st.vMin)}, ${st.vDays} Tage gültig · nicht für Vapes, Alkohol oder Energy-Drinks. Demo: auf diesem Gerät, die Theke bestätigt den ersten Einkauf.</p>
+    <details class="rf-fine"><summary>Bedingungen${ICON.chevD}</summary><p class="kk-note">Nur für Neukund:innen · höchstens ${st.refMax} pro Monat · Gutschein ab ${eur(st.vMin)}, ${st.vDays} Tage gültig · nicht für Vapes, Alkohol oder Energy-Drinks. Demo: auf diesem Gerät, die Theke bestätigt den ersten Einkauf.</p></details>
   </section>`;
 }
 async function refCopy(btn) {

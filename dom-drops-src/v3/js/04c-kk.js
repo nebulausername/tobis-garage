@@ -194,10 +194,11 @@ function kkAvHTML(r) {
 }
 /* §75 Einfach-Modus (Coins aus): Wallet erklärt den Club in 4 Schritten; Freitags-Spiel nur mit Marketing-Paket */
 function kkSimpleHTML() {
-  const st = S.settings, m = me(), req = st.stampsReq, n = clamp(m ? m.stamps : 0, 0, req - 1);
+  const st = S.settings, req = st.stampsReq;
   const steps = [['Karte zeigen', 'bei jedem Einkauf an der Theke'], ['1 Stempel pro Tag ab ' + eur(st.stampMin), req + ' Stempel = Gratis-Snack bis ' + eTag(st.rewardMax) + ', ohne Mindesteinkauf'], ['Punkte sammeln', '+20 je Einkaufstag · ab 25 € +200 · ab 40 € +400'], ['Punkte = Rabatt', PTS_TAUSCH.map((t) => num(t[0]) + ' P → ' + eTag(t[1])).join(' · ')]];
-  return `<div class="kk-simple"><div class="kks-row"><span class="kks-ring" role="img" aria-label="${n} von ${req} Stempeln"><b>${n}<small>/${req}</small></b></span><span><b>So läuft der Club</b><small>Stempel für den Gratis-Snack, Punkte für Rabatt. Vapes, Alkohol, Energy-Drinks und Pfand zählen nicht.</small></span></div>
-      <ol class="kks-steps">${steps.map(([a, b], i) => `<li><i>${i + 1}</i><span><b>${a}</b><small>${b}</small></span></li>`).join('')}</ol>
+  /* §83: kein zweiter Stempelring (steht schon auf Karte und Stempelkarte) – Ablauf aufklappbar */
+  return `<div class="kk-simple">${validVs().length ? '' : `<p class="kks-empty"><i aria-hidden="true">${ICON.gift}</i><span>Dein nächster ${rwG()} landet hier.</span></p>`}
+      <details class="kks-how"><summary>So läuft der Club${ICON.chevD}</summary><ol class="kks-steps">${steps.map(([a, b], i) => `<li><i>${i + 1}</i><span><b>${a}</b><small>${b}</small></span></li>`).join('')}</ol><p class="kks-no">Vapes, Alkohol, Energy-Drinks und Pfand zählen nicht.</p></details>
       ${MKT() ? `<button type="button" class="kks-fri" data-wkplay><span aria-hidden="true">🎯</span><span><b>Freitags: Spiel um bis zu ${Math.max(...WK_DT.map((F) => F.wv[2])) / 100}&nbsp;€</b><small>Challenge im Laden · Mitmachen gratis</small></span>${ICON.chevR}</button>` : ''}</div>`;
 }
 function renderKK() {
@@ -258,14 +259,48 @@ function renderKK() {
    1 Prämie bereit (oder nur noch 1 Stempel) · 2 Wand der Krieger · 3 Aktionen · Saison · 4 Kategorien · Stempel-Fortschritt · 5 Neu & beliebt · App · 6 Mix, Coins, So geht’s, Standort */
 function homeOrder(x) {
   const hot = x.rw === 'ready' || x.rw === 'near';
-  /* §75: die 2-€-Karte steht immer oben; Challenges/Wand nur mit Marketing-Paket */
+  /* Stempelkarte immer oben, direkt darunter die Vorteile (Punkte gegen Gratis-Sachen); Challenges nur mit Marketing-Paket */
   const mk = MKT();
-  return ['rw', mk && 'play', x.promo && 'promo', x.xmas && 'xmas', 'cats', 'rail', mk && 'wk', x.pwa && 'pwa', 'mix', S.settings.ref && 'ref', (mk || COINS()) && 'kk', 'how', 'loc'].filter(Boolean);
+  return ['rw', 'vt', mk && 'play', x.promo && 'promo', x.xmas && 'xmas', 'cats', 'rail', mk && 'wk', S.settings.ref && 'ref', COINS() && 'kk', 'how', x.pwa && 'pwa', 'loc'].filter(Boolean);
+}
+/* §84 · Glow-Tab-Leiste auf Entdecken: erscheint erst unter dem Hero, springt zu den Blöcken, die Pille folgt beim Scrollen */
+const HJ = [['vt', 'gift', 'Vorteile'], ['play wk', 'flame', 'Spiel'], ['cats', 'grid', 'Stöbern'], ['rail', 'sparkle', 'Neu'], ['loc', 'pin', 'Laden']];
+function homeJump() {
+  const pg = $('#pg-entdecken'), w = $('#hjW'), nav = $('#hmJump'), hm = $('#homeMore'); if (!pg || !nav || !hm) return;
+  const tg = (k) => k.split(' ').map((x) => $(`[data-hk="${x}"]`, hm)).filter(Boolean); /* ein Tab kann mehrere Blöcke haben (Spiel = Freitag + Mutprobe) */
+  const tabs = HJ.filter(([k]) => tg(k).length);
+  const sig = tabs.map((t) => t[0]).join();
+  if (nav.dataset.sig !== sig) {
+    nav.dataset.sig = sig; nav.style.setProperty('--n', tabs.length);
+    $$('button', nav).forEach((b) => b.remove());
+    nav.insertAdjacentHTML('beforeend', tabs.map(([k, ic, t], i) => `<button type="button" data-hj="${k}"${i ? '' : ' aria-current="true"'}><i aria-hidden="true">${ICON[ic]}</i><span>${t}</span></button>`).join(''));
+    nav.style.setProperty('--i', 0); nav.dataset.cur = tabs.length ? tabs[0][0] : '';
+  }
+  if (nav.dataset.on) return; nav.dataset.on = '1';
+  let rq = 0, lockK = '', lockT = 0;
+  const spy = () => {
+    rq = 0; const hero = $('.home', pg), show = hero ? hero.getBoundingClientRect().bottom < 90 : pg.scrollTop > 400;
+    if (w.classList.contains('on') !== show) { w.classList.toggle('on', show); w.inert = !show; }
+    const bs = $$('[data-hj]', nav); if (!bs.length) return;
+    const lim = nav.getBoundingClientRect().bottom + 40; let k = bs[0].dataset.hj, best = -1e9;
+    bs.forEach((b) => tg(b.dataset.hj).forEach((t) => { const y = t.getBoundingClientRect().top; if (y <= lim && y > best) { best = y; k = b.dataset.hj; } }));
+    if (pg.scrollTop + pg.clientHeight >= pg.scrollHeight - 4) k = bs[bs.length - 1].dataset.hj;
+    if (performance.now() < lockT) k = lockK;
+    if (k === nav.dataset.cur) return; nav.dataset.cur = k;
+    bs.forEach((b, i) => { const on = b.dataset.hj === k; b.toggleAttribute('aria-current', on); if (on) nav.style.setProperty('--i', i); });
+    if (!RM()) { nav.classList.remove('mj-go'); void nav.offsetWidth; nav.classList.add('mj-go'); }
+  };
+  nav.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-hj]'); if (!b) return; const t = tg(b.dataset.hj)[0]; if (!t) return;
+    lockK = b.dataset.hj; lockT = performance.now() + 1200; buzz(8);
+    pg.scrollTo({ top: pg.scrollTop + t.getBoundingClientRect().top - pg.getBoundingClientRect().top - 84, behavior: RM() ? 'auto' : 'smooth' }); spy();
+  });
+  pg.addEventListener('scroll', () => { if (!rq) rq = requestAnimationFrame(spy); }, { passive: true });
 }
 const HM_CATS = ['drinks', 'candy', 'snacks', 'japan', 'usa', 'sour', 'spicy', 'new'];
 function renderHomeMore() {
   const el = $('#homeMore'); if (!el || !S.kk) return;
-  const bal = kkBal(), nx = kkNext(), wb = S.wk ? wkBoard() : [], wm = wb.find((r) => r.me);
+  const bal = kkBal(), nx = kkNext();
   const ok = (p) => !p.adult && p.category !== 'vape';
   const news = promoLive().filter((p) => p.isNew);
   const pool = (news.length >= 3 ? news : news.concat(promoLive().filter((p) => !p.isNew && p.isFeatured))).filter(ok).slice(0, 8);
@@ -277,21 +312,22 @@ function renderHomeMore() {
     rw: () => zcHomeHTML(),
     promo: () => `<section class="hm-sec"><div class="hm-h"><h2 class="eb">Aktionen</h2></div><div class="promo-ban" id="promoBan" data-noswipe>${promos.map((p, k) => `<button type="button" data-open="${p.id}">${k ? '' : '<span class="gl-s" aria-hidden="true"></span>'}<i>−${p.promo.pct} %</i><b>${esc(p.name)}</b><small>${eur(p.priceInCents)} statt ${eur(p.list)} · bis ${new Date(p.promo.to + 'T12:00:00Z').toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'UTC' })}</small></button>`).join('')}</div></section>`,
     xmas: () => xm, pwa: () => pw,
-    cats: () => `<section class="hm-sec"><div class="hm-h"><h2 class="eb">Stöbern</h2><button type="button" class="link" data-go="sortiment">Alle Produkte</button></div><div class="hm-cats">${HM_CATS.map((id) => CATS3.find((c) => c.id === id)).map((c) => [c, promoLive().filter((p) => c.test(p)).length]).filter(([, n]) => n).map(([c, n], k) => `<button type="button" class="s-cat" data-hcat="${c.id}" style="--c:${c.bg};--k:${Math.min(k, 7)}"><i>${c.svg}</i><b>${esc(c.label)}</b><small>${n} verfügbar</small></button>`).join('')}</div></section>`,
+    cats: () => `<section class="hm-sec"><div class="hm-h"><h2 class="eb">Stöbern</h2><button type="button" class="link" data-go="sortiment">Alle Produkte</button></div><div class="hm-cats">${HM_CATS.map((id) => CATS3.find((c) => c.id === id)).map((c) => [c, promoLive().filter((p) => c.test(p)).length]).filter(([, n]) => n).map(([c, n], k) => `<button type="button" class="s-cat" data-hcat="${c.id}" style="--c:${c.bg};--k:${Math.min(k, 7)}"><i>${c.svg}</i><b>${esc(c.label)}</b><small>${n} Sorte${n === 1 ? '' : 'n'}</small></button>`).join('')}</div></section>`,
     rail: () => `<section class="hm-sec"><div class="hm-h"><h2 class="eb">Neu &amp; beliebt</h2><span class="rail-n"><button type="button" class="rail-b glow l1" data-rail="-1" aria-label="Neu &amp; beliebt zurückblättern">${ICON.arrow}</button><button type="button" class="rail-b glow l1" data-rail="1" aria-label="Neu &amp; beliebt weiterblättern">${ICON.arrow}</button></span><button type="button" class="link" data-go="sortiment">Alle ansehen</button></div>
-      <div class="hm-rail" data-noswipe>${pool.map((p) => { return `<button type="button" class="hm-p" data-open="${p.id}"><span class="hm-art" style="background:${p.color}">${artDeco(p, { plain: true })}</span><b>${esc(p.name)}</b><small>${eur(p.priceInCents)} · +${Math.floor(p.priceInCents * KK_PER_EURO / 100)} ${capSVG('mini-cap')}</small></button>`; }).join('')}</div></section>`,
-    mix: () => `<button type="button" class="hm-card hm-mix" data-go="mix"><span class="eb">Mix Studio</span><b>Lass dir einen Mix vorschlagen</b><small>Geschmack und Budget wählen – dann im Laden holen.</small><span class="hm-go">Mix starten ${ICON.arrow}</span></button>`,
-    kk: () => (!MKT() ? `<button type="button" class="hm-card hm-kk" data-go="ich" data-kktab-go="rew"><span class="hm-cap">${capSVG()}</span><span class="eb">Coins</span><b class="d">${bal.toLocaleString('de-DE')}</b><small>${nx ? 'Noch ' + (nx.p - bal) + ' bis „' + esc(nx.t) + '“' : 'Alle Prämien frei'}</small><span class="hm-go">Prämien ansehen ${ICON.arrow}</span></button>` : !COINS() ? `<button type="button" class="hm-card hm-top" data-go="wand"><span class="eb">${ICON.trophy}Wand · Saison ${wkSeason() + 1}</span><ol>${wb.slice(0, 3).map((r) => `<li${r.me ? ' class="me"' : ''}><span>${r.rank}</span>${esc(r.n)}<em>${r.p}</em></li>`).join('')}</ol><small>${wm ? 'Du: Platz ' + wm.rank : 'Mit Spitznamen mitmachen'} · Punkte</small><span class="hm-go">Zur Wand ${ICON.arrow}</span></button>` : `<div class="hm-grid">
-      <button type="button" class="hm-card hm-kk" data-go="ich" data-kktab-go="rew"><span class="hm-cap">${capSVG()}</span><span class="eb">Coins</span><b class="d">${bal.toLocaleString('de-DE')}</b><small>${nx ? 'Noch ' + (nx.p - bal) + ' bis „' + esc(nx.t) + '“' : 'Alle Prämien frei'}</small><span class="hm-go">Prämien ansehen ${ICON.arrow}</span></button>
-      <button type="button" class="hm-card hm-top" data-go="wand"><span class="eb">${ICON.trophy}Wand · Saison ${wkSeason() + 1}</span><ol>${wb.slice(0, 3).map((r) => `<li${r.me ? ' class="me"' : ''}><span>${r.rank}</span>${esc(r.n)}<em>${r.p}</em></li>`).join('')}</ol><small>${wm ? 'Du: Platz ' + wm.rank : 'Mit Spitznamen mitmachen'} · Punkte</small><span class="hm-go">Zur Wand ${ICON.arrow}</span></button></div>`),
+      <div class="hm-rail" data-noswipe>${pool.map((p) => { return `<button type="button" class="hm-p" data-open="${p.id}"><span class="hm-art" style="background:${p.color}">${artDeco(p, { plain: true })}</span><b>${esc(p.name)}</b><small>${eur(p.priceInCents)}${COINS() ? ' · +' + Math.floor(p.priceInCents * KK_PER_EURO / 100) + ' ' + capSVG('mini-cap') : ''}</small></button>`; }).join('')}</div></section>`,
+    kk: () => `<button type="button" class="hm-card hm-kk" data-go="ich" data-kktab-go="rew"><span class="hm-cap">${capSVG()}</span><span class="eb">Coins</span><b class="d">${bal.toLocaleString('de-DE')}</b><small>${nx ? 'Noch ' + (nx.p - bal) + ' bis „' + esc(nx.t) + '“' : 'Alle Prämien frei'}</small><span class="hm-go">Prämien ansehen ${ICON.arrow}</span></button>`,
+    vt: () => (typeof ptsHomeHTML === 'function' ? ptsHomeHTML() : ''),
     how: () => storyHTML(),
     loc: () => routeCard(),
     ref: () => refHomeHTML(),
   };
   const order = homeOrder({ rw: v || !stL ? 'ready' : stL === 1 ? 'near' : 'prog', promo: promos.length > 0, xmas: !!xm, pwa: !!pw });
   el.dataset.order = order.join(' ');
-  el.innerHTML = order.map((k) => C[k]()).join('');
-  hmReveal(el); mainLight(); hmOnce(el); railNav(el); routeWire(el); zcArm(el); storyWire(el);
+  /* §84: jeder Block bekommt data-hk (Sprungziel der Glow-Tab-Leiste) */
+  el.innerHTML = order.map((k) => C[k]().replace(/^(\s*<[a-z]+)/, `$1 data-hk="${k}"`)).join('');
+  homeJump(); hmReveal(el); mainLight(); hmOnce(el); railNav(el); routeWire(el); zcArm(el); storyWire(el);
+  /* Nach dem Login (Start hinter der Anmeldung) ist der Hero noch leer: Tüte, Produkte und Laufband jetzt aufbauen */
+  if (!$('#sceneBag').firstElementChild) renderHome();
 }
 /* W4 · Einmal-Momente beim ersten Sichtbarwerden: Kategorie-Icons hüpfen gestaffelt; Aktionsbanner-Glanz nur 1× je Sitzung. Nie bei „Weniger Bewegung“. */
 let hmOnceIO = null;

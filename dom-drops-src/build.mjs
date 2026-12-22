@@ -8,8 +8,10 @@ const r = (p) => readFileSync(D + p, 'utf8');
 const b64 = (p) => readFileSync(p).toString('base64');
 const anton = b64(D + 'fonts/anton-sub3.woff2');
 const inter = b64(D + 'fonts/bricolage-sub2.woff2');
+const lilita = b64(D + 'fonts/lilita-sub.woff2');
 const fonts = `@font-face{font-family:'Anton';src:url(data:font/woff2;base64,${anton}) format('woff2');font-weight:400;font-style:normal;font-display:block}
-@font-face{font-family:'Bricolage';src:url(data:font/woff2;base64,${inter}) format('woff2');font-weight:400 800;font-style:normal;font-display:block}`;
+@font-face{font-family:'Bricolage';src:url(data:font/woff2;base64,${inter}) format('woff2');font-weight:400 800;font-style:normal;font-display:block}
+@font-face{font-family:'Lilita';src:url(data:font/woff2;base64,${lilita}) format('woff2');font-weight:400;font-style:normal;font-display:block}`;
 /* W0 · Händlerbereich (nur für den Laden) als eigene Datei /biz.js, lädt erst bei Bedarf (v3/js/05c-bizload.js) */
 const BIZ_FILES = ['06-biz.js', '06e-biztouch.js', '06f-bizx.js', '06g-scan.js', '06h-msg.js', '06i-today.js'];
 const v3files = readdirSync(D + 'v3/js').filter((f) => f.endsWith('.js')).sort();
@@ -119,7 +121,7 @@ const cssAll = minCss(cssMain), bizCss = minCss(cssBiz);
    Kronkorken, „So funktioniert’s“, Avatar, Anmeldung, Produktdetail, Feier-Effekte), stehen in einem eigenen <style media="not all">.
    Der Browser parst sie, gleicht sie aber beim ersten Bild nicht ab. lateCss() in der App schaltet sie vor dem ersten Zeichnen
    einer dieser Seiten, beim ersten Antippen/Tastendruck oder im Leerlauf ein. Eine Regel wandert nur, wenn ALLE ihre Selektoren spät sind. */
-const LATE = /^(?:\.(?:wk|kk|me|how|avs|rwfx|auth|pd|vit|mw|ch|ib|faq|tour|tv|ex|fm|pe|cp|crp|pm|fv|sms|pt|ps)-|\.(?:p-kk|p-club|p-me|vit|how|wk-ch|tour|fm)(?![\w-])|#(?:dlgTour)(?![\w-])|#(?:dlgFaq|dlgInbox|dlgHow|dlgAv|dlgAuth|dlgPm|dlgScan|dlgFav|pg-punkte|pg-club|pg-profil|wandBody|kkBody|chBody|meBody)(?![\w-]))/;
+const LATE = /^(?:\.(?:wk|kk|me|how|avs|rwfx|auth|pd|vit|mw|ch|ib|faq|tour|tv|ex|pe|cp|crp|pm|fv|sms|pt|ps|fm)-|\.(?:p-kk|p-club|p-me|vit|how|wk-ch|tour|fm)(?![\w-])|#(?:dlgTour)(?![\w-])|#(?:dlgFaq|dlgInbox|dlgHow|dlgAv|dlgAuth|dlgPm|dlgScan|dlgFav|pg-punkte|pg-club|pg-profil|wandBody|kkBody|chBody|meBody)(?![\w-]))/;
 const LATE_KEEP = /\.wk-pl|\.kk-n(?![\w-])|\.kk-fly|\.nav-cap|\.me-av(?![\w-])/;
 function splitLate(src) {
   const crit = [], late = []; let i = 0;
@@ -167,7 +169,7 @@ new Function(jsMin);
 const jsOut = (await minify(jsMin, terserOpt)).code;
 new Function(jsOut);
 if (/<\/script/i.test(jsOut)) throw new Error('script close tag in JS');
-const html = `<!DOCTYPE html>
+let html = `<!DOCTYPE html>
 <html lang="de">
 <head>
 <meta charset="utf-8">
@@ -209,6 +211,10 @@ ${jsOut}
 </body>
 </html>
 `;
+/* §82 Live-Update: Prüfsumme der Fassung in die App (APP_V) und in /version.json – die App vergleicht beides laufend */
+if (html.split('%%APPV%%').length !== 2) throw new Error('APP_V-Platzhalter fehlt oder doppelt');
+const APPV = createHash('sha256').update(html).digest('hex').slice(0, 12);
+html = html.replace('%%APPV%%', APPV);
 const outs = process.argv[2] ? [process.argv[2]] : ['../index.html'].map((f) => new URL(f, import.meta.url).pathname);
 /* QR-Leser für Browser ohne BarcodeDetector: jsQR (Apache-2.0) im Worker, nur beim Scannen geladen */
 const jsqr = readFileSync(D + 'node_modules/jsqr/dist/jsQR.js', 'utf8');
@@ -220,4 +226,5 @@ ${qrMin}
 self.onmessage=function(e){var m=e.data||{},r=null;try{r=jsQR(new Uint8ClampedArray(m.b),m.w,m.h,{inversionAttempts:m.inv?'attemptBoth':'dontInvert'})}catch(x){}self.postMessage({v:r?r.data:null})};
 `;
 if (!process.argv[2]) { writeFileSync(new URL('../late.js', import.meta.url).pathname, lateFile); console.log('late.js', (lateFile.length / 1024).toFixed(1) + ' KB · gzip ' + (gzipSync(lateFile).length / 1024).toFixed(1) + ' KB'); writeFileSync(new URL('../spl-ui.js', import.meta.url).pathname, splUi); console.log('spl-ui.js', (splUi.length / 1024).toFixed(1) + ' KB · gzip ' + (gzipSync(splUi).length / 1024).toFixed(1) + ' KB'); writeFileSync(new URL('../biz.js', import.meta.url).pathname, bizFile); writeFileSync(new URL('../scan-core.js', import.meta.url).pathname, scanFile); console.log('scan-core.js', (scanFile.length / 1024).toFixed(1) + ' KB · gzip ' + (gzipSync(scanFile).length / 1024).toFixed(1) + ' KB'); console.log('biz.js', (bizFile.length / 1024).toFixed(1) + ' KB · gzip ' + (gzipSync(bizFile).length / 1024).toFixed(1) + ' KB · ' + bizNeed.length + ' Kern-Namen, live: ' + bizLive.join(', ')); const wf = new URL('../xm-snow.js', import.meta.url).pathname; writeFileSync(wf, worker); console.log(wf, (worker.length / 1024).toFixed(1) + ' KB'); const sf = new URL('../spl.js', import.meta.url).pathname; writeFileSync(sf, splWorker); console.log(sf, (splWorker.length / 1024).toFixed(1) + ' KB'); const qf = new URL('../qr-scan.js', import.meta.url).pathname; writeFileSync(qf, qrWorker); console.log(qf, (qrWorker.length / 1024).toFixed(1) + ' KB · gzip ' + (gzipSync(qrWorker).length / 1024).toFixed(1) + ' KB'); }
+if (!process.argv[2]) { writeFileSync(new URL('../version.json', import.meta.url).pathname, JSON.stringify({ v: APPV }) + '\n'); console.log('version.json', APPV); }
 for (const out of outs) { writeFileSync(out, html); console.log(out, (html.length / 1024).toFixed(1) + ' KB', '· gzip ' + (gzipSync(html).length / 1024).toFixed(1) + ' KB'); }

@@ -35,17 +35,18 @@ const Biz = (() => {
     if (location.hash === '#admin') history.replaceState({ p: Pager.cur() }, '', '#' + PAGES[Pager.cur()]);
     V.pushed = false;
   }
-  function side(on) { $('#bizSide').classList.toggle('open', on); $('#bizScrim').classList.toggle('on', on); $('#bzMenu').setAttribute('aria-expanded', String(on)); }
+  function side(on) { $('#bizSide').classList.toggle('open', on); $('#bizScrim').classList.toggle('on', on); ['#bzMenu', '#bzMore'].forEach((k) => $(k).setAttribute('aria-expanded', String(on))); }
   function go(p) { if (p === 'theke') p = 'orders'; V.enter = V.page !== p; V.page = p; V.drawer = null; closeDrawer(); side(false); render(); body().scrollTop = 0; }
 
   /* ---------- Shell ---------- */
   function chrome() {
     $$('[data-bp]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.bp === V.page)));
+    $('#bzMore').setAttribute('aria-current', String(['wait', 'report', 'msgs', 'settings'].includes(V.page)));
     $('#bzTitle').innerHTML = `<span>${TITLES[V.page]}</span>`;
     const openN = reqs().length + openVs().length, lowN = products_().filter((p) => p.active && p.out).length, unread = S.notifs.filter((n) => !n.read).length;
     $('#bzOrdN').textContent = openN; $('#bzOrdN').hidden = !openN;
     $('#bzLowN').textContent = lowN; $('#bzLowN').hidden = !lowN;
-    const wlN = wlNewN(), wb = $('#bzWlN'); if (wb) { wb.textContent = wlN; wb.hidden = !wlN; }
+    const wlN = wlNewN(), wb = $('#bzWlN'); if (wb) { wb.textContent = wlN; wb.hidden = !wlN; } $('#bzMoreN').hidden = !wlN; $('#bzMoreN').textContent = wlN; $('#bzOrdN2').hidden = !openN; $('#bzOrdN2').textContent = openN;
     $('#bzBellN').textContent = unread; $('#bzBellN').hidden = !unread;
     $('#bzBell').setAttribute('aria-label', 'Benachrichtigungen' + (unread ? ', ' + unread + ' neu' : ''));
   }
@@ -79,25 +80,23 @@ const Biz = (() => {
   /* ==========================================================================
      ÜBERSICHT
      ========================================================================== */
-  const OVS = ['today', 'assist', 'kpi', 'roi', 'charts', 'more'], OVH = { today: 640, assist: 330, kpi: 300, roi: 420, charts: 620, more: 720 };
+  const OVS = ['today', 'todo', 'kpi', 'charts', 'more', 'roi'], OVH = { today: 520, todo: 560, kpi: 460, charts: 620, more: 720, roi: 80 };
   function overview(staged) {
-    const R = range(V.period, V.custom), iso = (ago) => new Date(dayStart(ago)).toISOString().slice(0, 10);
-    return `<div class="bz-h"><div><h2>Guten Tag, Sömmerda.</h2><p>Hier ist dein Geschäft im Überblick.</p></div><span class="bz-flag">${ICON.info.replace('<svg', '<svg width="14" height="14"')}Demodaten · Beispielgeschäft</span></div>
-      <div class="periods" role="group" aria-label="Zeitraum">${PERIODS.map(([id, l]) => `<button type="button" data-per="${id}" aria-pressed="${V.period === id}">${l}</button>`).join('')}</div>
-      ${V.period === 'custom' ? `<div class="custom-range"><label>Von <input class="b-inp" type="date" id="crA" min="${iso(GEN.days - 1)}" max="${iso(0)}" value="${iso(R.b)}"></label><label>Bis <input class="b-inp" type="date" id="crB" min="${iso(GEN.days - 1)}" max="${iso(0)}" value="${iso(R.a)}"></label><span style="color:var(--b-mut)">${R.b - R.a + 1} Tage · Vergleich mit den ${R.b - R.a + 1} Tagen davor</span></div>` : ''}
-      ${OVS.map((k) => (staged ? `<div class="bz-ph" data-ovs="${k}" style="min-height:${OVH[k]}px" aria-hidden="true"></div>` : ovSec(k))).join('')}`;
+    return OVS.map((k) => (staged ? `<div class="bz-ph" data-ovs="${k}" style="min-height:${OVH[k]}px" aria-hidden="true"></div>` : ovSec(k))).join('');
   }
   function ovSec(key) {
     const R = range(V.period, V.custom), P = prevRange(R);
     const card = (ic, l, v, d) => `<div class="bkpi"><small>${ICON[ic]}${l}</small><b>${v}</b>${d}</div>`;
-    const ring = (v, col, big, sub) => { const C = 2 * Math.PI * 34; return `<div class="ring"><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="34" fill="none" stroke="#EEE9F2" stroke-width="10"/><circle cx="42" cy="42" r="34" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(C * clamp(v, 0, 1)).toFixed(1)} ${C.toFixed(1)}"/></svg><div><b>${big}</b><p>${sub}</p></div></div>`; };
-    if (key === 'today') return BizToday.panel() + BizX.goals() + todayPanel();
-    if (key === 'assist') return assistant();
+    const ring = (v, col, big, sub) => { const C = 2 * Math.PI * 34; return `<div class="ring"><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="34" fill="none" stroke="#F3E8DC" stroke-width="10"/><circle cx="42" cy="42" r="34" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(C * clamp(v, 0, 1)).toFixed(1)} ${C.toFixed(1)}"/></svg><div><b>${big}</b><p>${sub}</p></div></div>`; };
+    if (key === 'today') return BizX.hero();
+    if (key === 'todo') return '<div class="bgrid ov-2">' + BizToday.panel() + assistant() + '</div>';
     const k = kpis(R);
     if (key === 'roi') return roiPanel(R, k);
     if (key === 'kpi') {
-      const p = kpis(P);
-      return `<h3 class="bz-sec">Zeitraum: ${R.label}</h3>
+      const p = kpis(P), iso = (ago) => new Date(dayStart(ago)).toISOString().slice(0, 10);
+      return `<div class="ov-h"><h2>Auswertung</h2><p>Verglichen mit ${R.b === R.a ? 'dem Tag' : 'den ' + (R.b - R.a + 1) + ' Tagen'} davor</p></div>
+      <div class="periods" role="group" aria-label="Zeitraum">${PERIODS.map(([id, l]) => `<button type="button" data-per="${id}" aria-pressed="${V.period === id}">${l}</button>`).join('')}</div>
+      ${V.period === 'custom' ? `<div class="custom-range"><label>Von <input class="b-inp" type="date" id="crA" min="${iso(GEN.days - 1)}" max="${iso(0)}" value="${iso(R.b)}"></label><label>Bis <input class="b-inp" type="date" id="crB" min="${iso(GEN.days - 1)}" max="${iso(0)}" value="${iso(R.a)}"></label><span style="color:var(--b-mut)">${R.b - R.a + 1} Tage · Vergleich mit den ${R.b - R.a + 1} Tagen davor</span></div>` : ''}
       <div class="bk">
         ${card('euro', 'Umsatz', Math.round(k.revenue / 100).toLocaleString('de-DE') + '\u00a0€', delta(k.revenue, p.revenue))}
         ${card('receipt', 'Einkäufe', num(k.orders), delta(k.orders, p.orders))}
@@ -116,7 +115,7 @@ const Biz = (() => {
           <div class="legend" style="margin:-4px 0 8px"><span><i></i>${R.label}</span>${V.cmp ? '<span><i class="c"></i>Vorperiode</span>' : ''}<label class="sw" style="margin-left:auto">Vergleich<button class="tgl" type="button" role="switch" id="bzCmp" aria-checked="${V.cmp}" aria-label="Mit Vorperiode vergleichen"></button></label></div>
           <div class="chart" id="bzChart" tabindex="0" role="img" aria-roledescription="Diagramm" aria-label="Umsatzverlauf ${esc(R.label)}, ${s.length} Datenpunkte, Summe ${eur(s.reduce((a, x) => a + x.v, 0))}. Pfeiltasten zeigen einzelne Werte, Plus und Minus zoomen."><canvas id="bzCv" aria-hidden="true"></canvas><div class="tip" id="bzTip" hidden></div><button type="button" class="cz-reset" id="bzZoomR" hidden>${ICON.refresh || ''}Ganzer Zeitraum</button></div>
           <p class="cz-hint">Finger auf die Kurve: Wert ablesen · zwei Finger: Zeitraum zoomen</p></section>
-        <section class="bcard"><h3>Umsatz nach Kategorie <small>Warenwert</small></h3><div class="hbars">${Object.entries(b.cat).map(([c, v]) => `<div><span>${CATL[c]}</span><i style="width:${(v / catMax * 100).toFixed(1)}%;background:${{ candy: '#D91E3A', drinks: '#6236E8', snacks: '#E5A800' }[c]}"></i><b>${short(v)}</b></div>`).join('')}</div>
+        <section class="bcard"><h3>Umsatz nach Kategorie <small>Warenwert</small></h3><div class="hbars">${Object.entries(b.cat).map(([c, v]) => `<div><span>${CATL[c]}</span><i style="width:${(v / catMax * 100).toFixed(1)}%;background:${{ candy: '#D91E3A', drinks: '#15935A', snacks: '#E5A800' }[c]}"></i><b>${short(v)}</b></div>`).join('')}</div>
           <div style="margin-top:18px">${ring(k.orders ? k.stamps / k.orders : 0, '#15935A', pct(k.orders ? k.stamps / k.orders : 0), 'der Einkäufe mit Stempel · ' + num(k.stamps) + ' vergeben')}</div></section>
       </div>`;
     }
@@ -124,7 +123,7 @@ const Biz = (() => {
     return `<div class="bgrid three">
         <section class="bcard"><h3>Einkäufe nach Uhrzeit <small>${num(k.orders)} gesamt</small></h3><div class="vbars">${b.hours.map((v, i) => `<div title="${12 + i} Uhr: ${v}"><i style="height:${(v / hMax * 100).toFixed(1)}%"></i><small>${12 + i}</small></div>`).join('')}</div></section>
         <section class="bcard"><h3>Top-Produkte <small>Umsatz</small></h3>${top.map((t) => { const p2 = prod(t.id) || base(t.id); return `<div class="toprow"><span class="art">${ART.product(p2, { plain: true })}</span><span><b>${esc(p2.name)}</b><small>${t.q}× verkauft</small></span><em>${short(t.rev)}</em></div>`; }).join('')}</section>
-        <section class="bcard"><h3>Kundschaft <small>${num(k.uniq)} Kund:innen</small></h3>${ring(k.returning, '#6236E8', pct(k.returning), 'kommen im Zeitraum mehrfach')}<div style="height:12px"></div>${ring(k.memOrders / Math.max(1, k.orders), '#D91E3A', pct(k.memOrders / Math.max(1, k.orders)), 'der Einkäufe von Club-Mitgliedern · ' + num(k.rewards) + ' Prämien')}</section>
+        <section class="bcard"><h3>Kundschaft <small>${num(k.uniq)} Kund:innen</small></h3>${ring(k.returning, '#15935A', pct(k.returning), 'kommen im Zeitraum mehrfach')}<div style="height:12px"></div>${ring(k.memOrders / Math.max(1, k.orders), '#D91E3A', pct(k.memOrders / Math.max(1, k.orders)), 'der Einkäufe von Club-Mitgliedern · ' + num(k.rewards) + ' Prämien')}</section>
       </div>
       <p style="font-size:.78rem;color:var(--b-mut)">Alle Kennzahlen werden live aus einem reproduzierbaren Beispieldatensatz (180 Tage) plus den Einkäufen dieser Demo berechnet. Keine echten Geschäftszahlen.</p>`;
   }
@@ -146,36 +145,27 @@ const Biz = (() => {
     /* Wiederkehr neuer Kund:innen: im Zeitraum beigetreten, mindestens 2 Besuche */
     const nw = custs().filter((c) => Number.isFinite(c.joined) && c.joined >= R.a && c.joined <= R.b), nwB = nw.filter((c) => (c.hist ? c.hist.length : 0) + S.orders.filter((o) => o.cust === c.id).length >= 2).length;
     const line = (l, c, sub2) => `<div class="roi-l"><span>${l}<small>${sub2}</small></span><b>${eur(c)}</b></div>`;
-    return `<section class="bcard roi" aria-labelledby="roiH"><h3 id="roiH">Rechnet sich der Club? <small>${esc(R.label)} · Schätzung</small></h3>
+    return `<details class="bcard roi"${V.roi ? ' open' : ''} data-roi><summary><span><b>Rechnet sich der Club?</b><small>${esc(v[1])} · ${esc(R.label)}, Schätzung</small></span><span class="roi-a ${amp[0]}">Ampel ${amp[1]}</span>${ICON.chevD}</summary>
       <div class="roi-top"><div class="roi-q"><b>${pc(qv)}</b><small>vom Club-Umsatz gehen als Gutscheine zurück</small><span class="delta ${amp[0]}">Ampel ${amp[1]} · ${pc(q)} vom Rohertrag</span></div>
         <p class="roi-be">${ICON.info}<span>Jeder eingelöste Aktions-Gutschein bringt dir <b>mindestens ${eur(per)} Gewinn</b> (${eur(s.vMin)} Einkauf × ${s.margin} % Marge − ${eur(PROMO_VAL)}). Neue Kund:innen im Zeitraum: <b>${nw.length ? pc(nwB / nw.length) : '–'}</b> kamen wieder (${nwB} von ${nw.length}).</span></p></div>
       <div class="roi-k"><div><b>${num(k.rewards + iss.length)}</b><small>Gutscheine ausgegeben</small></div><div><b>${num(nRed)}</b><small>eingelöst</small></div><div><b>${eur(promoSpent())}</b><small>Aktionen diesen Monat · Deckel ${eur(s.cap)}</small></div></div>
       <div class="roi-g"><div class="roi-l h"><span>Club-Umsatz<small>Rohertrag bei ${s.margin} % Marge: ${eur(gross)}</small></span><b>${eur(rev)}</b></div>
         ${line('Gutscheine & Punkte-Rabatte', vou, nRed + ' eingelöst · voller Wert')}${MKT() ? line('Challenge-Topf', pot, 'Marketing-Paket · höchstens ' + eur(s.chBudget) + ' pro Monat') : ''}${COINS() ? line('Coins-Prämien', coin, 'grob 6 % vom Club-Umsatz, zum Einkaufspreis') : ''}
         <div class="roi-l t"><span>Kosten gesamt</span><b>${eur(cost)}</b></div></div>
-      <p class="fine">Ampel Gutscheine: bis 3 % vom Club-Umsatz grün, bis 5 % gelb. ${per < 150 ? '<b>Achtung:</b> Gewinn je Gutschein unter 1,50 € – Mindesteinkauf erhöhen oder Wert senken. ' : ''}Demodaten (Beispiel-Historie + Buchungen auf diesem Gerät) · Werte unter Einstellungen.</p></section>`;
+      <p class="fine">Ampel Gutscheine: bis 3 % vom Club-Umsatz grün, bis 5 % gelb. ${per < 150 ? '<b>Achtung:</b> Gewinn je Gutschein unter 1,50 € – Mindesteinkauf erhöhen oder Wert senken. ' : ''}Demodaten (Beispiel-Historie + Buchungen auf diesem Gerät) · Werte unter Einstellungen.</p></details>`;
   }
   /* Assistent · Hinweise, lokal aus Demodaten berechnet (Regeln + Statistik, kein externer Dienst) */
   function assistant() {
     const R7 = range('7'), b = breakdown(R7), k = kpis(R7), kp = kpis(prevRange(R7)), out = [];
     const peak = b.hours.indexOf(Math.max(...b.hours)), top = b.top[0] && (prod(b.top[0].id) || base(b.top[0].id));
-    const nR = reqs().length; if (nR) out.push(['flame', `<b>${nR} Challenge-Anfrage${nR > 1 ? 'n' : ''}</b> warten auf ein Ergebnis.`, 'Zur Theke', 'theke']);
     const rc = revenueCheck(), wn = WDL[rc.wd], when = rc.part ? 'heute bis ' + hm(rc.cut) + ' Uhr' : 'am letzten ' + wn;
     out.push(rc.flag ? ['alert', `Umsatz ${when} ist <b>ungewöhnlich ${rc.z > 0 ? 'hoch' : 'niedrig'}</b>: ${eur(Math.round(rc.x))}. Üblich an ${wn}en: ${eur(Math.round(rc.lo))}–${eur(Math.round(rc.hi))}.`, null, null]
       : ['chart', `Umsatz ${when} im üblichen Rahmen: <b>${eur(Math.round(rc.x))}</b> (${wn}e der letzten 8 Wochen: ${eur(Math.round(rc.lo))}–${eur(Math.round(rc.hi))}).`, null, null]);
-    const nr = churnMap().size; if (nr) out.push(['users', `<b>${nr} Mitglied${nr > 1 ? 'er' : ''}</b> ${nr > 1 ? 'waren' : 'war'} deutlich länger nicht da als sonst.`, 'Ansehen', 'churn']);
     if (top) out.push(['star', `<b>${esc(top.name)}</b> ist dein Bestseller der Woche (${b.top[0].q}× verkauft).`, 'Produkt öffnen', 'pe:' + top.id]);
     out.push(['clock', `Stoßzeit: <b>${12 + peak}–${13 + peak} Uhr</b>. Plane dort eine zweite Person an der Theke ein.`, null, null]);
     const dr = kp.revenue ? (k.revenue - kp.revenue) / kp.revenue : 0;
     out.push([dr >= 0 ? 'chart' : 'repeat', dr >= 0 ? `Umsatz <b>+${Math.round(dr * 100)} %</b> zur Vorwoche. Weiter so!` : `Umsatz <b>${Math.round(dr * 100)} %</b> zur Vorwoche. Eine Stempel-Aktion kann Stammkunden zurückholen.`, dr >= 0 ? null : 'Kundenclub', dr >= 0 ? null : 'cust']);
-    return `<section class="bcard ai"><h3><span class="ai-k">${ICON.sparkle}Assistent</span><small>lokal berechnet aus Demodaten</small></h3><div class="ai-list">${out.slice(0, 6).map(([ic, t, l, k2], i) => `<div class="ai-i" style="--i:${i}"><i>${ICON[ic] || ICON.info}</i><p>${t}</p>${l ? `<button type="button" ${k2.startsWith('pe:') ? `data-pe="${esc(k2.slice(3))}"` : `${k2 === 'low' || k2 === 'theke' ? 'data-nx' : 'data-ai'}="${k2 === 'cust' ? 'customers' : k2 === 'set' ? 'settings' : k2}"`}>${l}${ICON.chevR}</button>` : ''}</div>`).join('')}</div></section>`;
-  }
-  /* Heute im Überblick + Als Nächstes zu erledigen – alles aus echten Demo-Zuständen berechnet */
-  function todayPanel() {
-    const t = kpis(range('today')), nR = reqs().length;
-    const tile = (ic, l, v, sub) => `<div class="td-k"><small>${ICON[ic]}${l}</small><b>${v}</b>${sub ? `<em>${sub}</em>` : ''}</div>`;
-    return `<section class="bcard today"><h3>Heute im Überblick <small>${new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</small></h3>
-      <div class="td-grid">${tile('euro', 'Tagesumsatz', eur(t.revenue))}${tile('receipt', 'Einkäufe', t.orders)}${tile('bag', 'Ø Bon', t.orders ? eur(t.avg) : '—')}${tile('star', 'Stempel heute', t.stamps)}${tile('users', 'Neue Club-Mitglieder', t.fresh)}${tile('flame', 'Challenge-Anfragen', nR)}</div></section>`;
+    return `<section class="bcard ai"><h3><span class="ai-k">${ICON.sparkle}Assistent</span><small>aus deinen Zahlen</small></h3><div class="ai-list">${out.slice(0, 6).map(([ic, t, l, k2], i) => `<div class="ai-i" style="--i:${i}"><i>${ICON[ic] || ICON.info}</i><p>${t}</p>${l ? `<button type="button" ${k2.startsWith('pe:') ? `data-pe="${esc(k2.slice(3))}"` : `${k2 === 'low' || k2 === 'theke' ? 'data-nx' : 'data-ai'}="${k2 === 'cust' ? 'customers' : k2 === 'set' ? 'settings' : k2}"`} aria-label="${l}"><span>${l}</span>${ICON.chevR}</button>` : ''}</div>`).join('')}</div></section>`;
   }
   /* Umsatzkurve auf Canvas: Finger-Scrubbing mit Fadenkreuz + Wert-Blase, Zwei-Finger-Zoom auf den Zeitraum,
      Tastatur (Pfeile, +/−, 0). Zeichnet nur bei Bedarf (rAF), keine DOM-Knoten pro Punkt. */
@@ -199,16 +189,16 @@ const Biz = (() => {
       max = 1; for (let i = a; i <= b; i++) { max = Math.max(max, s[i].v, c && c[i] ? c[i].v : 0); } max *= 1.1;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
       ctx.font = '600 11px ' + (getComputedStyle(document.body).getPropertyValue('--f-t') || 'system-ui'); ctx.textBaseline = 'middle';
-      ctx.strokeStyle = '#EEE9F2'; ctx.lineWidth = 1; ctx.fillStyle = MUT; ctx.textAlign = 'right';
+      ctx.strokeStyle = '#EFE4D8'; ctx.lineWidth = 1; ctx.fillStyle = MUT; ctx.textAlign = 'right';
       [0, .25, .5, .75, 1].forEach((f) => { const v = max * f, y = Math.round(Y(v)) + .5; ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(W - Rr, y); ctx.stroke(); ctx.fillText(short(Math.round(v / 100) * 100).replace('\u00a0€', ''), L - 8, y); });
       ctx.textBaseline = 'alphabetic';
       if (b > a) [a, Math.round((a + b) / 2), b].forEach((i, k) => { ctx.textAlign = k === 0 ? 'left' : k === 2 ? 'right' : 'center'; ctx.fillText(s[i].l, clamp(X(i), L, W - Rr), H - 6); });
       ctx.save(); ctx.beginPath(); ctx.rect(L, 0, (W - L - Rr) * anim + 1, H); ctx.clip();
       const path = (arr) => { ctx.beginPath(); for (let i = a; i <= b; i++) { const x = X(i), y = Y(arr[i].v); i === a ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } };
-      if (c && b > a) { path(c); ctx.setLineDash([5, 5]); ctx.strokeStyle = '#B8AEC4'; ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]); }
+      if (c && b > a) { path(c); ctx.setLineDash([5, 5]); ctx.strokeStyle = '#B9A79C'; ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]); }
       if (b > a) {
         path(s); ctx.lineTo(X(b), H - B); ctx.lineTo(X(a), H - B); ctx.closePath();
-        const g = ctx.createLinearGradient(0, T, 0, H - B); g.addColorStop(0, 'rgba(98,54,232,.28)'); g.addColorStop(1, 'rgba(98,54,232,0)'); ctx.fillStyle = g; ctx.fill();
+        const g = ctx.createLinearGradient(0, T, 0, H - B); g.addColorStop(0, 'rgba(217,30,58,.22)'); g.addColorStop(1, 'rgba(217,30,58,0)'); ctx.fillStyle = g; ctx.fill();
         path(s); ctx.strokeStyle = ACC; ctx.lineWidth = 2.5; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke();
       } else { ctx.beginPath(); ctx.arc(X(a), Y(s[a].v), 5, 0, 7); ctx.fillStyle = ACC; ctx.fill(); }
       ctx.restore();
@@ -279,7 +269,7 @@ const Biz = (() => {
     const R = reqs(), Vs = openVs(), sel = V.tk && cust(V.tk) ? V.tk : S.me, min = S.settings.stampMin, H = hereNow();
     const L = S.orders.slice().sort((a, b) => b.createdAt - a.createdAt).slice(0, 10), RO = rewardOptions().filter((p) => p.active && avail(p.id) > 0);
     return `<div class="bz-h"><div><h2>Theke</h2><p>Einkauf buchen, Stempel vergeben, Gutscheine einlösen und Challenge-Ergebnisse eintragen.</p></div><span class="bz-flag">Demo · auf diesem Gerät</span></div>
-      <div class="tk-top"><button class="bbtn pri" type="button" data-scan>${ICON.qr}Club-Karte scannen</button><button class="bbtn" type="button" data-thk>${ICON.trophy}Wand-Bildschirm</button><button class="bbtn" type="button" data-report>${ICON.receipt}Tagesabschluss</button></div>
+      <div class="tk-top"><button class="bbtn pri" type="button" data-scan>${ICON.qr}Club-Karte scannen</button><button class="bbtn" type="button" data-thk>${ICON.trophy}Wand-Bildschirm</button><button class="bbtn" type="button" data-report>${ICON.list}Tagesabschluss</button></div>
       ${H.length ? `<div class="tk-here" role="status">${ICON.pin}<span><b>An der Theke eingecheckt:</b> ${H.map((n) => esc(n.txt.replace(/^Kunde an der Theke · /, ''))).join(' · ')}</span></div>` : ''}
       <div class="bgrid two tk-g">
         <section class="bcard tk-buy"><h3>Einkauf buchen <small>1 Stempel pro ${eur(min)} · ${S.settings.stampsReq} = ${rwG()}</small></h3>
@@ -431,7 +421,7 @@ const Biz = (() => {
     const tbl = `<div class="tbl-wrap"><table class="tbl ptbl sx-tbl"><thead><tr><th class="sel"><input type="checkbox" data-psel-all aria-label="Alle sichtbaren Produkte auswählen"${allSel ? ' checked' : ''}></th><th><span class="sr">Foto</span></th><th>Produkt</th><th>Kategorie</th><th>Herkunft</th><th class="num">Preis</th><th class="num">EK (Bsp.)</th><th class="num">Marge</th><th>Im Laden</th></tr></thead><tbody>${list.map((p) => `<tr class="rowlink${p.active ? '' : ' off'}${p.out ? ' weg' : ''}${sel.has(p.id) ? ' on' : ''}" data-pe="${p.id}" tabindex="0"><td class="sel"><input type="checkbox" data-psel="${p.id}" aria-label="${esc(p.name)} auswählen"${sel.has(p.id) ? ' checked' : ''}></td><td>${pimgQ(p)}</td><td><b>${esc(p.name)}</b>${p.isNew ? ' <span class="sx-new">Neu</span>' : ''}<small class="sx-sku">${esc(p.sku)}</small></td><td>${CATL[p.category]}</td><td>${esc(p.country)}</td><td class="num"><button class="qp" type="button" data-qp="${p.id}" aria-label="${eur(p.list)}, Preis von ${esc(p.name)} ändern">${eur(p.list)}</button>${p.promo ? `<i class="pr-tag">−${p.promo.pct} %</i>` : ''}</td><td class="num">${eur(p.cost)}</td><td class="num">${mgc(p)}</td><td><span class="sx-cell">${pSw(p)}${pTag(p)}</span></td></tr>`).join('')}</tbody></table></div>`;
     const cards = `<div class="pcards sx-cards">${list.map((p, k) => `<div class="pcard pq sx-c sx-${pSt(p)}" style="--i:${Math.min(k, 12)}">${pimgQ(p)}<button class="pq-o" type="button" data-pe="${p.id}"><span style="min-width:0"><b>${esc(p.name)}</b><small><span class="sx-pr">${eur(p.list)}</span>${p.promo ? ` <i class="pr-tag">−${p.promo.pct} %</i>` : ''}${p.isNew ? ' <span class="sx-new">Neu</span>' : ''}</small>${pTag(p)}</span></button><span class="r">${pSw(p)}</span></div>`).join('')}</div>`;
     const bulk = sel.size ? `<div class="bulk" role="region" aria-label="Mehrfachauswahl"><b>${sel.size} ausgewählt</b><form id="bzBulk" class="bulk-f"><label class="sr" for="bzBv">Preisänderung</label><input class="b-inp" id="bzBv" name="v" placeholder="z. B. −10" inputmode="decimal" autocomplete="off"><select class="b-inp" name="u" aria-label="Einheit"><option value="pct">%</option><option value="eur">€</option></select><button class="bbtn pri" type="submit">Preise ändern</button></form><button class="bbtn" type="button" data-bulk="da">Da</button><button class="bbtn" type="button" data-bulk="weg">Gerade weg</button><button class="bbtn" type="button" data-bulk="off">Ausblenden</button><button class="bbtn" type="button" data-bulk="new">Als „Neu“</button><button class="bbtn" type="button" data-bulk="clear">Auswahl aufheben</button></div>` : '';
-    return `<div class="bz-h"><div><h2>Sortiment</h2><p>Etwas ausverkauft? Schalter antippen, dann steht im Shop „Gerade weg“. ${wide ? 'Preis antippen zum Ändern, mehrere Produkte per Häkchen.' : 'Für Preis, Foto und Details das Produkt antippen.'} Alles lässt sich rückgängig machen.</p></div><button class="bbtn pri" type="button" data-padd>${ICON.plus}Produkt hinzufügen</button></div>
+    return `<div class="bz-h"><div><h2>Sortiment</h2><p>Schalter aus = im Shop „Gerade weg“. ${wide ? 'Preis antippen zum Ändern.' : 'Produkt antippen für Preis und Foto.'}</p></div><button class="bbtn pri" type="button" data-padd>${ICON.plus}Produkt hinzufügen</button></div>
       ${BizX.promoCard()}
       ${nWeg && V.pf !== 'weg' ? `<button class="sx-al" type="button" data-pf="weg">${ICON.box}<span><b>${nWeg} Produkt${nWeg > 1 ? 'e' : ''} gerade weg.</b> Wieder da?</span><em>Zeigen</em></button>` : ''}
       <div class="bz-bar"><label class="sr" for="bzPq">Produkte durchsuchen</label><input class="b-inp" id="bzPq" type="search" placeholder="Name, SKU oder Herkunft" value="${esc(V.pq)}"></div>
@@ -848,6 +838,8 @@ const Biz = (() => {
       if ((b = c('[data-ai]'))) { if (b.dataset.ai === 'churn') { V.cf = 'risk'; V.cn = 40; } return go(b.dataset.ai === 'churn' ? 'customers' : b.dataset.ai); }
       if ((b = c('[data-cfl]'))) { V.cf = b.dataset.cfl; V.cn = 40; return render(); }
       if ((b = c('[data-winback]'))) return winback(b.dataset.winback);
+      if (c('#bzMore')) return side(true);
+      if (c('[data-roi] > summary')) { V.roi = !c('[data-roi]').open; return; }
       if ((b = c('[data-bp]'))) return go(b.dataset.bp);
       if (c('[data-biz-close]')) return close();
       if (c('#bzMenu')) return side(!$('#bizSide').classList.contains('open'));
