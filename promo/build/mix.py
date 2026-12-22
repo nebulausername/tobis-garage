@@ -9,8 +9,8 @@ for k,(s,d) in SC.items():
     if s: add('sfx_whoosh.mp3',max(0,s-.12),.3,1,X)
 add('sfx_squish.mp3',W['h1'][2]-.05,.5,1,X); add('sfx_squish.mp3',W['c2'][8],.5,1,X)
 for i in range(5): add('sfx_stamp.mp3',W['s4'][2]+i*.28,.55,1,X)
-for x in [W['s4'][9]-.1,W['s5'][4]+.2,W['s5'][8]+.2,W['c2'][19],W['s7'][3]+.2]: add('sfx_coin.mp3',x,.45,1,X)
-add('sfx_box.mp3',W['b2'][1]-.1,.6,1,X); add('sfx_box.mp3',W['c2'][16],.35,1,X)
+for x in [W['s4'][9]-.1,W['s5'][5]+.2,W['s5'][8]+.2,W['s5'][12],W['c2'][19],W['s7'][3]+.2]: add('sfx_coin.mp3',x,.45,1,X)
+add('sfx_box.mp3',W['b2'][3]-.1,.6,1,X); add('sfx_box.mp3',W['c2'][16],.35,1,X)
 for x in [W['s1'][6],W['s2'][1],W['s2'][3]+.3,W['s2'][5]+.3,W['s3'][6],W['c3'][7],W['e2'][1]]: add('sfx_pop.mp3',x,.5,1,X)
 n=len(I)//2; I+=['-i','music.mp3']
 F.append(f'{"".join(V)}amix={len(V)}:normalize=0,apad=whole_dur={T}[v]'); F.append(f'{"".join(X)}amix={len(X)}:normalize=0,apad=whole_dur={T}[x]')
