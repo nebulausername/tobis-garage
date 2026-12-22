@@ -324,6 +324,7 @@ const Biz = (() => {
             <label class="tk-nn" hidden>Vorname neues Mitglied<input class="b-inp" name="nn" autocomplete="off" maxlength="24" placeholder="z. B. Lina"></label>
             <div class="tk-2"><label>Betrag gesamt<input class="b-inp" name="amt" inputmode="decimal" placeholder="12,50" aria-describedby="bzBuyPv"></label>
             <label>davon Vape/Pfand<input class="b-inp" name="ex" inputmode="decimal" placeholder="0,00"></label></div>
+            <div class="tk-qk" role="group" aria-label="Betrag schnell wählen">${[5, 10, 15, 20, 30].map((n) => `<button type="button" data-tkamt="${n}">${n}\u00a0€</button>`).join('')}</div>
             <label>Gutschein anrechnen <small class="tk-vh">1 pro Einkauf</small><select class="b-inp" name="vou" data-vcid="${esc(sel)}">${vOpts(sel, V.tkv)}</select></label>
             ${S.settings.ref ? `<label class="tk-ref">Empfehlungscode <small class="tk-vh">nur beim 1. Einkauf · beide ${eTag(PROMO_VAL)}</small><input class="b-inp" name="ref" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="z. B. SD-MIA827" value="${esc((custRef(sel) || {}).refIn || '')}"></label>` : ''}
             <p class="tk-pv" id="bzBuyPv" aria-live="polite">Betrag eingeben, z. B. 12,50</p>
@@ -922,6 +923,7 @@ const Biz = (() => {
       if (c('[data-wlf],[data-wl-more],[data-wlkre],[data-wl-copy],[data-wl-csv],[data-wl-launch],[data-wl-pause]')) { wlAdmClick(e, V); return; }
       if ((b = c('[data-wkres]'))) { const [id, w, pz] = b.dataset.wkres.split('|'); return wkRes(id, w === '1', pz); }
       if ((b = c('[data-rdv]'))) return rdv(b.dataset.rdv);
+      if ((b = c('[data-tkamt]'))) { const f = $('#bzBuy'); f.elements.amt.value = b.dataset.tkamt + ',00'; f.elements.amt.dispatchEvent(new Event('input', { bubbles: true })); return; }
       if ((b = c('[data-tk-for]'))) { V.tk = b.dataset.tkFor; closeDrawer(); go('orders'); setTimeout(() => { const i = $('#bzBuy [name=amt]'); if (i) i.focus({ preventScroll: true }); }, 60); return; }
       if ((b = c('[data-od]'))) { if (c('button') && !c('[data-od]').matches('button')) return; return drawer('order', b.dataset.od); }
       if ((b = c('[data-pf]'))) { V.pf = b.dataset.pf; return render(); }

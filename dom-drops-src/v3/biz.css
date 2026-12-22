@@ -1427,7 +1427,7 @@ html:is(.rm, .q-rm) .sx-c { animation: none; }
 .hq-h > div:hover::after { opacity: 1; }
 .hq-h > div:nth-child(-n+2)::after { left: 0; transform: none; } .hq-h > div:nth-child(n+8)::after { left: auto; right: 0; transform: none; }
 .hq-k { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.hq-k li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 8px; padding: 10px 12px; border-radius: 16px; background: rgba(255, 248, 236, .09); }
+.hq-k li { display: grid; } .hq-k button { color: inherit; text-align: left; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 8px; padding: 10px 12px; border-radius: 16px; background: rgba(255, 248, 236, .09); }
 .hq-k small { display: flex; align-items: center; gap: 6px; font-size: .74rem; font-weight: 700; color: rgba(255, 248, 236, .85); }
 .hq-k small svg { width: 15px; height: 15px; flex: none; color: var(--yellow); }
 .hq-k b { font-family: var(--f-d); font-weight: 400; font-size: 1.35rem; line-height: 1.1; white-space: nowrap; }
@@ -1483,7 +1483,7 @@ html:is(.rm, .q-rm) .sx-c { animation: none; }
   .hq-t, .hq-s { grid-column: 1 / -1; } .hq h2 { font-size: 1.5rem; }
   .hq-g { width: 136px; height: 136px; } .hq-g b { font-size: 2.1rem; } .hq-g small { font-size: .78rem; }
   .hq-h span { height: 92px; } .hq-h i { width: 24px; } .hq-k { grid-column: 1 / -1; gap: 12px; }
-  .hq-k li { padding: 14px 16px; } .hq-k small { font-size: .84rem; } .hq-k b { font-size: 1.7rem; }
+  .hq-k button { padding: 14px 16px; } .hq-k small { font-size: .84rem; } .hq-k b { font-size: 1.7rem; }
   .hq-qa button { grid-template-columns: auto 1fr; justify-items: start; align-items: center; align-content: center; gap: 12px; min-height: 68px; padding: 10px 16px; font-size: .92rem; text-align: left; }
   .ov-2 { grid-template-columns: 1.15fr 1fr; }
 }
@@ -1501,7 +1501,7 @@ html:is(.rm, .q-rm) .hq-h i, html:is(.rm, .q-rm) .hq-g .p { animation: none; }
 .bcard > p + .bbtn { margin-top: 10px; }
 .tk-2 { align-items: end; } .tk-2 .b-inp { min-height: 54px; font-size: 1.2rem; font-weight: 800; }
 @media (max-width: 560px) { .ai-i button { width: 40px; padding: 0; justify-content: center; border-radius: 50%; } .ai-i button span { display: none; } .ai-i button svg { width: 18px; height: 18px; } }
-@media (max-width: 350px) { .biz .tk-top .bbtn:not(.pri) { font-size: .76rem; gap: 5px; padding-inline: 4px; } .hq-k li { padding: 10px; } .hq-k b { font-size: 1.15rem; } .hq-k small { font-size: .7rem; gap: 4px; } }
+@media (max-width: 350px) { .biz .tk-top .bbtn:not(.pri) { font-size: .76rem; gap: 5px; padding-inline: 4px; } .hq-k button { padding: 10px; } .hq-k b { font-size: 1.15rem; } .hq-k small { font-size: .7rem; gap: 4px; } }
 
 /* §82 · Händlerbereich schneller und ruhiger: klebende Suche, Sprungleiste, eigene Icons */
 .biz svg.vi.vi { width: 1.55em; height: 1.55em; vertical-align: -.42em; }
@@ -1623,4 +1623,12 @@ html:is(.rm, .q-rm) .tk-cv { transition: none; }
   #bzSet .bform > label:has(input[name="address"]), #bzSet .bform > label:has(input[name="name"]) { grid-column: 1 / -1; }
 }
 .td-ib { flex: none; }
-@media (max-width: 350px) { .hq-k li { gap: 0 4px; padding: 10px 8px; } .hq-k small { white-space: nowrap; } .hq-k b { font-size: 1.05rem; } .td-ac .bbtn { padding-inline: 10px; font-size: .76rem; } }
+@media (max-width: 350px) { .hq-k button { gap: 0 4px; padding: 10px 8px; } .hq-k small { white-space: nowrap; } .hq-k b { font-size: 1.05rem; } .td-ac .bbtn { padding-inline: 10px; font-size: .76rem; } }
+.hq-k button { transition: transform var(--d-btn) var(--ease), background-color var(--d-micro); } .hq-k button:active { transform: scale(.96); }
+@media (hover: hover) { .hq-k button:hover { background: rgba(255, 248, 236, .16); } }
+.hq-h > div { cursor: pointer; } .hq-h > div:focus { outline: none; } .hq-h > div:focus::after { opacity: 1; } .hq-h > div:focus i { background: var(--yellow); }
+.hq-h > div:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; border-radius: 6px; }
+/* Theke: häufige Beträge mit einem Tipp */
+.tk-qk { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.tk-qk button { min-height: 44px; border-radius: 14px; border: 1.5px solid var(--b-line); background: #fff; font-weight: 800; font-size: .88rem; color: var(--b-ink); transition: transform var(--d-btn) var(--ease), border-color var(--d-micro); }
+.tk-qk button:active { transform: scale(.95); border-color: var(--cherry); }

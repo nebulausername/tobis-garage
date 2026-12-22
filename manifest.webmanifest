@@ -22,6 +22,7 @@
   "shortcuts": [
     { "name": "Shop", "short_name": "Shop", "url": "/?source=app#shop", "icons": [{ "src": "/app-icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Kronkorken", "short_name": "Punkte", "url": "/?source=app#punkte", "icons": [{ "src": "/app-icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Mein Bereich", "short_name": "Profil", "url": "/?source=app#profil", "icons": [{ "src": "/app-icons/icon-192.png", "sizes": "192x192" }] }
+    { "name": "Mein Bereich", "short_name": "Profil", "url": "/?source=app#profil", "icons": [{ "src": "/app-icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Händler-Dashboard", "short_name": "Dashboard", "url": "/?source=app#admin", "icons": [{ "src": "/app-icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }
