@@ -96,7 +96,7 @@ if (/<\/script/i.test(splEng)) throw new Error('script close tag in splash engin
 const splUi = `/* Sömmerda Drinks · Ladebildschirm (generiert von dom-drops-src/build.mjs aus v3/splash.html; lädt nur beim App-Start) */\ndocument.write(${JSON.stringify(splash)});\n`;
 new Function(splUi.replace('document.write', 'String'));
 const SPLUI_URL = '/spl-ui.js?v=' + createHash('sha256').update(splUi).digest('hex').slice(0, 10);
-const splStub = `<script>window.__splUrl='${SPLUI_URL}';window.__sdReady=function(){};window.__splAfter=function(f){f()};(function(){var a=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true,s=false;try{s=sessionStorage.getItem('sd.spl')==='1'}catch(e){}if(/[?&]splash\\b/.test(location.search)||(a&&!s))document.write('<script src="${SPLUI_URL}"><\\/script>')})()</script>`;
+const splStub = `<script>window.__splUrl='${SPLUI_URL}';window.__sdReady=function(){};window.__splAfter=function(f){f()};(function(){var a=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true,s=false;try{s=sessionStorage.getItem('sd.spl')==='1'}catch(e){}if(/[?&]splash\\b/.test(location.search)||(a&&!s))document.write('<style id="splPre">body{background:radial-gradient(110% 70% at 50% 8%,#1E3B69 0%,#0F2242 40%,#081429 72%,#040A18 100%) fixed!important}</style><script src="${SPLUI_URL}" onerror="document.getElementById(\\'splPre\\').remove()"><\\/script>')})()</script>`;
 const cssMain = ['v3/base.css', 'v3/components.css', 'v3/app.css'].map(r).join('\n'), cssBiz = r('v3/biz.css');
 const cssSrc = cssMain + '\n' + cssBiz; /* Wächter prüft beide */
 /* vorsichtige Verkleinerung: Kommentare und Leerraum um { } ; (Strings/URLs bleiben unberührt, siehe Prüfung) */

@@ -16,6 +16,35 @@ function splEngine(bg, inn, mk, raf, o) {
   gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.45, 'rgba(255,255,255,.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 32, 32);
   var GL = mk(32); g = GL.getContext('2d'); gr = g.createRadialGradient(16, 16, 0, 16, 16, 16);
   gr.addColorStop(0, 'rgba(255,246,214,1)'); gr.addColorStop(.25, 'rgba(255,214,120,.85)'); gr.addColorStop(1, 'rgba(255,180,60,0)'); g.fillStyle = gr; g.fillRect(0, 0, 32, 32);
+  /* Jahreszeit: Candy = bunte Zuckerperlen und Lollis, Silvester = Feuerwerk hinter der Kugel */
+  var sea = o.sea || 'winter', candy = sea === 'candy', PC = ['255,90,110', '255,214,90', '120,230,170', '130,210,255', '255,248,236'], CS = PC.map(function (c) {
+    var m = mk(32), q = m.getContext('2d'), z = q.createRadialGradient(13, 12, 1, 16, 16, 15); z.addColorStop(0, 'rgba(255,255,255,1)'); z.addColorStop(.35, 'rgba(' + c + ',1)'); z.addColorStop(.8, 'rgba(' + c + ',.95)'); z.addColorStop(1, 'rgba(' + c + ',0)'); q.fillStyle = z; q.fillRect(0, 0, 32, 32); return m;
+  });
+  function pearl(i) { return candy ? CS[i % 5] : SP; }
+  var B = [], nextB = 500, bt = 0;
+  function fire(dt) {
+    bt += dt * 1000;
+    if (bt > nextB && B.length < (weak ? 3 : 5) && !warp) {
+      nextB = bt + 380 + R() * 420; var q = { x: W * (.1 + R() * .8), y: H * (.07 + R() * .2), l: 0, c: PC[Math.floor(R() * 4)], p: [] }, n = weak ? 22 : 34, v0 = Math.min(W, 520) * (.24 + R() * .14);
+      for (var i = 0; i < n; i++) { var a = i * PI2 / n, v = v0 * (i % 2 ? 1 : .62) * (.9 + R() * .2); q.p.push([Math.cos(a) * v, Math.sin(a) * v]); }
+      B.push(q);
+    }
+    cx.lineCap = 'round';
+    for (var b = B.length; b--;) {
+      var u = B[b]; u.l += dt / 1.5; if (u.l >= 1) { B.splice(b, 1); continue; }
+      var e1 = 1 - Math.pow(1 - u.l, 3), e0 = 1 - Math.pow(1 - Math.max(0, u.l - .09), 3), gy = H * .06 * u.l * u.l;
+      cx.globalAlpha = Math.min(1, (1 - u.l) * 1.6); cx.strokeStyle = 'rgba(' + u.c + ',1)'; cx.lineWidth = 2.2 * (1 - u.l * .5); cx.beginPath();
+      for (var k = 0; k < u.p.length; k++) { var w = u.p[k]; cx.moveTo(u.x + w[0] * e0, u.y + w[1] * e0 + gy); cx.lineTo(u.x + w[0] * e1, u.y + w[1] * e1 + gy); }
+      cx.stroke();
+      if (u.l < .2) { var fs = 90 * (1 - u.l * 5) + 10; cx.drawImage(GL, u.x - fs / 2, u.y - fs / 2, fs, fs); }
+    }
+    cx.globalAlpha = 1;
+  }
+  function lolly(c, x, base, h, r, f1, f2) {
+    c.strokeStyle = '#FFF8EC'; c.lineWidth = Math.max(2, r * .2); c.lineCap = 'round'; c.beginPath(); c.moveTo(x, base); c.lineTo(x, base - h); c.stroke();
+    for (var k = 0; k < 8; k++) { c.fillStyle = k % 2 ? f1 : f2; c.beginPath(); c.moveTo(x, base - h); c.arc(x, base - h, r, k * PI2 / 8, (k + 1) * PI2 / 8); c.closePath(); c.fill(); }
+    c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = r * .14; c.beginPath(); c.arc(x, base - h, r * .72, 3.4, 4.5); c.stroke();
+  }
   var TREE = null, TL = [];
   function tree(c, x, base, h, w) {
     /* Tanne: drei Etagen, Schneekanten, kleiner Stern */
@@ -33,6 +62,7 @@ function splEngine(bg, inn, mk, raf, o) {
   }
   function build() {
     TREE = mk(Math.max(2, Math.round(IS * DPR))); var c = TREE.getContext('2d'); c.scale(DPR, DPR); TL = [];
+    if (candy) { lolly(c, IS * .17, IS * .9, IS * .28, IS * .075, '#E8324F', '#FFF8EC'); lolly(c, IS * .84, IS * .9, IS * .24, IS * .065, '#FFC400', '#FF8FA3'); return; }
     tree(c, IS * .2, IS * .86, IS * .26, IS * .2); tree(c, IS * .82, IS * .88, IS * .2, IS * .16);
   }
   function size(w, h, is, dpr) {
@@ -72,7 +102,7 @@ function splEngine(bg, inn, mk, raf, o) {
   function heap() {
     var h = IS * .4 * hp, top = IS * 1.02 - h, c = IS / 2;
     var gg = ix.createRadialGradient(c, top, 0, c, top, IS * .62);
-    gg.addColorStop(0, '#FFFFFF'); gg.addColorStop(.38, '#EAF3FF'); gg.addColorStop(.78, '#BCD2EE'); gg.addColorStop(1, '#8FAAD2');
+    gg.addColorStop(0, '#FFFFFF'); gg.addColorStop(.38, candy ? '#FFE9E4' : '#EAF3FF'); gg.addColorStop(.78, candy ? '#FFB9C6' : '#BCD2EE'); gg.addColorStop(1, candy ? '#E88A9C' : '#8FAAD2');
     ix.fillStyle = gg; ix.beginPath(); ix.moveTo(IS * .04, IS * 1.02); ix.lineTo(IS * .04, top + h * .64); ix.ellipse(c, top + h * .64, IS * .46, h * .64, 0, Math.PI, PI2); ix.lineTo(IS * .96, IS * 1.02); ix.closePath(); ix.fill();
     var wg = ix.createRadialGradient(c, IS, 0, c, IS, IS * .4); wg.addColorStop(0, 'rgba(255,190,100,.42)'); wg.addColorStop(1, 'rgba(255,190,100,0)'); ix.fillStyle = wg; ix.fill();
     ix.strokeStyle = 'rgba(255,255,255,.85)'; ix.lineWidth = 1.2; ix.beginPath(); ix.ellipse(c, top + h * .64, IS * .46, h * .64, 0, Math.PI * 1.08, Math.PI * 1.92); ix.stroke();
@@ -90,13 +120,14 @@ function splEngine(bg, inn, mk, raf, o) {
       var x = p.x * ca - p.z * sa, z1 = p.x * sa + p.z * ca, y = p.y * cb - z1 * sb, zz = p.y * sb + z1 * cb, sc = f / (f + zz);
       var X = c + x * sc * Rp, Y = c + y * sc * Rp, rr = p.s * sc * (IS / 230);
       if (p.g) { var tw2 = .5 + .5 * Math.sin(t / 120 + p.ph); ix.globalAlpha = .4 + .6 * tw2; var dg = rr * (3 + 2 * tw2); ix.drawImage(GL, X - dg / 2, Y - dg / 2, dg, dg); }
-      else { ix.globalAlpha = .55 + .4 * (1 - (zz + 1) / 2); var d2 = rr * 2.6; ix.drawImage(SP, X - d2 / 2, Y - d2 / 2, d2, d2); }
+      else { ix.globalAlpha = .55 + .4 * (1 - (zz + 1) / 2); var d2 = rr * 2.6; ix.drawImage(pearl(i), X - d2 / 2, Y - d2 / 2, d2, d2); }
     }
     ix.globalAlpha = 1;
   }
   function drawBg(dt, t) {
     var wind = Math.sin(t / 2400) * 14;
     cx.clearRect(0, 0, W, H);
+    if (sea === 'silvester' && !rm) fire(dt);
     if (warp) { cx.strokeStyle = '#FFFFFF'; cx.lineCap = 'round'; }
     for (var j = 0; j < F.length; j++) {
       var q = F[j], px = q.x, py = q.y;
@@ -109,7 +140,7 @@ function splEngine(bg, inn, mk, raf, o) {
       }
       if (q.y > H + 6) { q.y = -6; q.x = R() * W; } if (q.x > W + 6) q.x = -6; if (q.x < -6) q.x = W + 6;
       cx.globalAlpha = q.a;
-      var dd = q.r * 2.6; cx.drawImage(SP, q.x - dd / 2, q.y - dd / 2, dd, dd);
+      var dd = q.r * 2.6; cx.drawImage(pearl(j), q.x - dd / 2, q.y - dd / 2, dd, dd);
     }
     cx.globalAlpha = 1;
   }
