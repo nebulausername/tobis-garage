@@ -1,6 +1,0 @@
-{"model_id":"music_v1","composition_plan":{"positive_global_styles":["120 bpm","4/4","cinematic electronic trailer","future bass meets tech house","punchy kick","deep sub bass","bright brass stabs","travel adventure energy","premium product launch","tight modern mix","instrumental"],"negative_global_styles":["lyrics","singing","acoustic guitar","sad","lo-fi","slow","fade out"],
-"sections":[
-{"section_name":"Intro","positive_local_styles":["ticking mechanical percussion","warm airport ambience pad","rising arpeggio","tension riser into drop"],"negative_local_styles":["full drums","drop"],"duration_ms":8000,"lines":[]},
-{"section_name":"Drop 1","positive_local_styles":["massive euphoric drop on the first beat","four on the floor kick","catchy synth brass hook"],"negative_local_styles":["build-up","ambient"],"duration_ms":9000,"lines":[]},
-{"section_name":"Break","positive_local_styles":["half-time breakdown","heavy single stomps","snare roll at the end"],"negative_local_styles":["ambient"],"duration_ms":4000,"lines":[]},
-{"section_name":"Drop 2","positive_local_styles":["bigger second drop","hook with extra layers","claps and hi-hats","hard final hit at the end"],"negative_local_styles":["breakdown","fade out"],"duration_ms":11000,"lines":[]}]}}

@@ -31,10 +31,10 @@ ffmpeg -i gen/pre2.wav -af "volume=2dB,alimiter=limit=0.84:level=false:attack=3:
 30 s, Kompositionen `Abflug169` und `Abflug916`, Ablauf: `STORYBOARD-3.md`. Szenen und Texte (`X`) stehen in `src/abflug.tsx`. Steht der Starttermin fest: `date` und `e` in `X` ändern und neu rendern.
 
 ```
-ffmpeg -i gen/music4.mp3 -ac 2 -ar 48000 -f f32le gen/m4s.raw
+ffmpeg -i gen/music5.mp3 -ac 2 -ar 48000 -f f32le gen/m5s.raw
 for i in a b; do ffmpeg -i gen/vo/$i.mp3 -af "highpass=f=280,lowpass=f=5200,acompressor=threshold=-20dB:ratio=3:makeup=2,aecho=.8:.5:55|120:.22|.12" -ac 1 -ar 48000 -f f32le gen/vo_$i.raw; done
-python3 gen/mix3.py
-ffmpeg -i gen/pre3.wav -af "volume=2dB,alimiter=limit=0.84:level=false:attack=3:release=60" -ar 48000 -t 30 public/mix3.wav
+bash gen/ton4.sh            # mischt public/mix4.wav und misst die Lautheit
+CHECK=1 python3 gen/mix4.py # Abstand der Durchsage zur Musik
 ```
 
 Die Durchsage ist eine Computerstimme (ElevenLabs). Der Globus kommt aus `gen/globe.cjs` (Landpunkte aus `world-atlas`).

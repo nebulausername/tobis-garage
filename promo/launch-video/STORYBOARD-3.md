@@ -11,3 +11,11 @@
 5. **Reisepass** 16–20 s, 960–1200: 6 Stempel, dann „GRATIS-SNACK.“
 6. **App-Wand** 20–23 s, 1200–1380: Alle Screens in Bewegung. „ALLES IN EINER APP.“
 7. **Boarding-Pass (CTA)** 23–30 s, 1380–1800: „STARTET BALD“, Boarding-Pass mit QR-Code, „Jetzt Mitglied werden“.
+
+## Version 2
+
+- Neuer Bass-House-Track mit eigener Kick, 808 auf Fis, Pumpen auf jeden Kick, Stotterern und Bandstopps vor den Drops.
+- Tafel bebt, wenn „ZU WEIT / ZU TEUER“ fällt. Unter der Weltkugel sammeln sich die 7 gelandeten Produkte.
+- Kamera taucht beim Tippen in die App (Bild 80–150 der Szene).
+- Ländernamen laufen riesig im Hintergrund, Produkte schießen von der Seite ein.
+- Siegel „MITGLIED 0 €“ knallt auf den Boarding-Pass.
