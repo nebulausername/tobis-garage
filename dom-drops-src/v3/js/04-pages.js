@@ -672,7 +672,7 @@ function pmClick(c) {
   else if (k === 'card') then(() => CScan.show()); else if (k === 'stamps') meTo('hCard'); else if (k === 'coins') meTo('meWallet');
   else if (k === 'wand') goPage('wand'); else if (k === 'ich') goPage('ich');
   else if (k === 'reg' || k === 'login') then(() => openAuth(k, () => Pager.go(4)));
-  else if (k === 'out') then(() => { if (REAL) clubLogout(); else { seenSave(); S.session = null; commit('user'); renderHdrAv(); gateOpen(); toast('Abgemeldet. Bis bald im Club!', 'logout'); } });
+  else if (k === 'out') then(() => { if (REAL) clubLogout(); else { S.session = null; commit('user'); renderHdrAv(); gateOpen(); toast('Abgemeldet. Bis bald im Club!', 'logout'); } });
   return true;
 }
 /* PE · Profil bearbeiten: Live-Vorschau oben, Reiter Bild · Rahmen · Name */

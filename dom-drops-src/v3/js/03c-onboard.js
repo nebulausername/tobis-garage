@@ -20,32 +20,20 @@ const devAcct = () => { const d = Store.get('sd.dev'); return d && typeof d.mail
 function devRemember(mail, name, pw, tel) { Store.set('sd.dev', { mail, name: name || '', pw: pw || '', tel: tel || '' }); }
 let exReg = null;
 function setVal(id, v) { const el = $('#' + id); if (el && !el.value) { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); } }
-/* §87: Echte Kundschaft bekommt leere Felder (nur das eigene Konto dieses Geräts wird eingetragen).
-   Beispieldaten gibt es dort nur noch auf Wunsch über „Nur ausprobieren?“; im Vorführmodus wie bisher sofort. */
-function authPrefill(ex) {
+function authPrefill() {
   const d = $('#dlgAuth'); if (!d) return;
-  const k = known(), dv = devAcct(), auto = !REAL || ex === 'formReg';
-  const note = (fid, t) => {
+  if (!exReg || !$('#rgMail').value) exReg = exampleProfile();
+  setVal('rgName', exReg.name); setVal('rgMail', exReg.mail); setVal('rgTel', exReg.tel); setVal('rgPw', exReg.pw);
+  if (!REAL) { const c = $('#rgPriv'); if (c) c.checked = true; }
+  const dv = devAcct(), L = REAL ? (dv ? { mail: dv.mail, pw: dv.pw } : PROBE) : DEMO_U;
+  setVal('liMail', L.mail); if (L.pw) setVal('liPw', L.pw);
+  [['formReg', REAL ? 'Beispieldaten eingetragen – du kannst alles ändern. Nur noch Alter & Speicherung bestätigen.' : 'Beispieldaten eingetragen – du kannst alles ändern.'],
+    ['formLogin', REAL ? (dv ? 'Dein Konto auf diesem Gerät ist eingetragen.' : 'Probe-Mitglied eingetragen: ein öffentliches Test-Konto zum Ausprobieren.') : 'Demo-Konto eingetragen.']].forEach(([fid, t]) => {
     const f = $('#' + fid); if (!f) return;
     let n = $('.pf-note', f); if (!n) { f.insertAdjacentHTML('afterbegin', `<p class="pf-note"><i aria-hidden="true">${ICON.flash || ''}</i><span></span><button type="button" data-pf-clear="${fid}">Felder leeren</button></p>`); n = $('.pf-note', f); }
-    $('span', n).textContent = t; n.hidden = !t;
-  };
-  if (auto) {
-    if (!exReg || !$('#rgMail').value) exReg = exampleProfile();
-    setVal('rgName', exReg.name); setVal('rgMail', exReg.mail); setVal('rgTel', exReg.tel); setVal('rgPw', exReg.pw);
-    if (!REAL) { const c = $('#rgPriv'); if (c) c.checked = true; }
-    note('formReg', REAL ? 'Beispieldaten eingetragen – du kannst alles ändern. Nur noch Alter & Speicherung bestätigen.' : 'Beispieldaten eingetragen – du kannst alles ändern.');
-  }
-  const own = k && k.mail !== DEMO_U.mail && k.mail !== PROBE.mail ? k.mail : '';
-  let L = null, t = '';
-  if (REAL) {
-    if (ex === 'formLogin') { L = PROBE; t = 'Probe-Mitglied eingetragen: ein öffentliches Test-Konto zum Ausprobieren.'; }
-    else if (dv || own) { L = { mail: own || dv.mail, pw: dv && (!own || dv.mail === own) ? dv.pw : '' }; t = L.pw ? 'Dein Konto auf diesem Gerät ist eingetragen.' : 'Deine E-Mail ist eingetragen – nur noch dein Passwort.'; }
-  } else if (own) { L = { mail: own }; t = 'Deine E-Mail ist eingetragen – nur noch dein Passwort.'; } else { L = DEMO_U; t = 'Demo-Konto eingetragen.'; }
-  if (L) { setVal('liMail', L.mail); if (L.pw && $('#liMail').value === L.mail) setVal('liPw', L.pw); note('formLogin', t); }
-  if (REAL) ['formReg', 'formLogin'].forEach((fid) => { const f = $('#' + fid); if (f && !$('.pf-try', f)) f.insertAdjacentHTML('beforeend', `<p class="pf-try">Nur ausprobieren? <button type="button" data-pf-fill="${fid}">${fid === 'formReg' ? 'Beispieldaten einsetzen' : 'Test-Konto einsetzen'}</button></p>`); });
+    $('span', n).textContent = t; n.hidden = false;
+  });
 }
-function pfFill(fid) { const f = $('#' + fid); if (!f) return; $$('input:not([type=checkbox])', f).forEach((i) => { i.value = ''; }); authPrefill(fid); if (fid === 'formReg') rgCard(); const n = $('.pf-note', f); if (n) n.scrollIntoView({ block: 'nearest', behavior: RM() ? 'auto' : 'smooth' }); }
 function pfClear(fid) {
   const f = $('#' + fid); if (!f) return;
   $$('input:not([type=checkbox])', f).forEach((i) => { i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); });
@@ -59,7 +47,6 @@ const maskTel = (t) => { const d = String(t || '').replace(/\D/g, ''); return d.
 /* §50: bestätigte Nummer 10 min merken – nach einem Netzfehler muss niemand den Code nochmal abwarten */
 let smsOk = null;
 function smsStep(tel) {
-  if (!tel) return Promise.resolve(true); /* §87: ohne Handynummer gibt es nichts zu bestätigen */
   if (smsOk && smsOk.tel === String(tel || '') && Date.now() - smsOk.t < 600000) return Promise.resolve(true);
   return new Promise((res0) => {
     const res = (v) => { if (v) smsOk = { tel: String(tel || ''), t: Date.now() }; res0(v); };
@@ -247,5 +234,5 @@ function rgCard() {
   const nm = ($('#rgName') && $('#rgName').value.trim()) || 'Dein Name';
   const f = $('.f-nm', box), a = $('.f-who .av', box);
   if (f && a) { f.textContent = nm; a.textContent = (nm[0] || 'D').toUpperCase(); return; }
-  box.innerHTML = cardPreview(nm, '•••• ••••', 0, 'Vorschau');
+  box.innerHTML = cardPreview(nm, '•••• ••••', 0, 'Deine Club-Karte · Vorschau');
 }

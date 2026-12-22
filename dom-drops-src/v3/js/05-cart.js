@@ -152,7 +152,7 @@ async function doLogin(e) {
   if (!MAIL.test(mail)) return fail(err, b, 'Bitte deine E-Mail-Adresse eingeben.', $('#liMail'));
   if (!pw) return fail(err, b, 'Bitte dein Passwort eingeben.', $('#liPw'));
   /* §48: erst Passwort prüfen, dann SMS-Code (wie echte Zwei-Schritt-Anmeldung) */
-  const smsTel = () => ''; /* §87: Anmelden ohne zweiten Schritt – SMS-Versand gibt es noch nicht, ein Schein-Code hält nur auf */
+  const smsTel = () => (mail === PROBE.mail ? PROBE.tel : (devAcct() && devAcct().mail === mail ? devAcct().tel : ''));
   if (REAL) {
     busyBtn(b, true);
     try {
@@ -309,12 +309,11 @@ function celebrate(kind, fromEl, next, nm) {
   const c = $('#cele'), host = [$('#dlgAuth')].find((d) => d.open) || document.body;
   host.appendChild(c);
   const r = fromEl ? fromEl.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 };
-  const pc = (v, m) => Math.max(0, Math.min(100, v / m * 100)).toFixed(1) + '%'; /* §87: Knopf kann unter dem Bildrand liegen – der Kreis muss trotzdem alles aufdecken */
-  c.style.setProperty('--cx', pc(r.left + r.width / 2, innerWidth)); c.style.setProperty('--cy', pc(r.top + r.height / 2, innerHeight));
+  c.style.setProperty('--cx', ((r.left + r.width / 2) / innerWidth * 100).toFixed(1) + '%'); c.style.setProperty('--cy', ((r.top + r.height / 2) / innerHeight * 100).toFixed(1) + '%');
   const name = nm || meName(), m = me();
   const T = {
-    login: ['Erfolgreich angemeldet', 'Willkommen zurück' + (name ? ', ' + name : '') + '!', openVoucher() ? 'Dein ' + vName(openVoucher()) + ' wartet auf dich.' : 'Noch ' + Math.max(0, S.settings.stampsReq - m.stamps) + ' Stempel bis zum ' + rwG() + '.', 'Weiter'],
-    reg: ['Club-Karte erstellt', 'Willkommen im Club' + (name ? ', ' + name : '') + '!', 'Deine Karte liegt unter „Ich“. Zeig sie an der Theke – deine ersten ' + S.settings.welc + ' Einkäufe bringen je ' + eTag(PROMO_VAL) + ' fürs nächste Mal.', 'Zu meiner Karte']
+    login: ['Erfolgreich angemeldet', 'Willkommen zurück' + (name ? ', ' + name : '') + '!', 'Deine Stempelkarte steht bei ' + m.stamps + ' von ' + S.settings.stampsReq + '.', 'Zu meinem Bereich'],
+    reg: ['Club-Karte erstellt', 'Willkommen, Krieger' + (name ? ' ' + name : '') + '!', 'Deine Karte liegt unter „Ich“. Zeig sie an der Theke – deine ersten ' + S.settings.welc + ' Einkäufe bringen je ' + eTag(PROMO_VAL) + ' fürs nächste Mal.', 'Zu meiner Karte']
   }[kind];
   $('#celeKick').textContent = T[0]; $('#celeH').textContent = T[1]; $('#celeP').textContent = T[2]; $('#celeGo span').textContent = T[3]; celeExtras(kind);
   c.hidden = false; void c.offsetWidth; c.classList.add('on');
@@ -329,7 +328,7 @@ function celebrate(kind, fromEl, next, nm) {
     closeDlg($('#dlgAuth')); Liq.stop(); setTimeout(cb, 260);
   };
   /* §50: Auto-Weiter sichtbar als Balken im Button; neu im Club bekommt mehr Zeit zum Staunen, Berühren hält an */
-  const auto = RM() ? 4000 : kind === 'reg' ? 9000 : 3600;
+  const auto = RM() ? 4000 : kind === 'reg' ? 9000 : 5200;
   c.style.setProperty('--auto', auto + 'ms'); c.classList.remove('auto'); void c.offsetWidth; c.classList.add('auto');
   c.onpointerdown = (e) => { if (e.target.closest('#celeGo')) return; clearTimeout(celeT); c.classList.remove('auto'); };
   celeT = setTimeout(() => celeDone && celeDone(), auto);
