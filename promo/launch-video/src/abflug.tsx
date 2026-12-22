@@ -49,7 +49,7 @@ const Globe:React.FC<{r:number;lo:number;la:number;at:number;step?:number;prod?:
 const gLo=(f:number)=>lerp(f,[0,125],[150,18])+f*.03,gLa=(f:number)=>lerp(f,[0,125],[12,34]);const PX=-470;
 export const F2=()=>{const f=useCurrentFrame(),v=useV();const R=v?430:415;const e=sp(f,0,15,90,1);
  return <AbsoluteFill><Bg base="#120829" blobs={[['rgba(98,54,232,.85)',v?50:28,v?60:50,950],['rgba(217,30,58,.4)',100,100,700]]}/><Dust n={60}/>
- <Cam k={[[0,1.250,0,0,-4],[60,1,0,0,0],[150,1.030,0,0,0],[180,1.120,v?0:PX*.4,v?90:0,0]]}>
+ <Cam k={[[0,1.250,0,0,-4],[60,1,0,0,0],[180,1.010,0,0,0]]}>
   <At x={v?0:PX} y={v?210:0} s={.6+.4*e}><Globe r={R} lo={gLo(f)} la={gLa(f)} at={14} step={11}/></At>
   <At x={v?0:455} y={v?-560:0}><div style={{display:'grid',justifyItems:v?'center':'start'}}><Head t={X.g1} at={14} size={v?230:190} color={C.cream}/><Head t={X.g2} at={26} size={v?166:140} color={Y}/></div></At>
  </Cam></AbsoluteFill>};
