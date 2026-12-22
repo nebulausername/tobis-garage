@@ -3,6 +3,11 @@
    ========================================================================== */
 /* H4 · CLS: bis die App gebaut ist (Klasse .ready) nichts malen; Notbremse nach 2 s, falls das Skript scheitert */
 .app:not(.ready) { visibility: hidden; animation: appShow 0s 2s forwards; }
+/* §85 · PERF: Animationen laufen erst los, wenn die App sichtbar ist. Startet eine Animation unter visibility:hidden bzw.
+   hinter der Club-Tür (content-visibility:hidden), stuft der Browser sie als „ohne sichtbare Änderung“ ein und rechnet sie
+   für immer im Hauptthread statt auf der Grafikkarte (gemessen: 42 Endlos-Animationen, 60 Stil-Neuberechnungen/s im Leerlauf) */
+.app:not(.ready) *, .app:not(.ready) *::before, .app:not(.ready) *::after,
+html.gated #app *, html.gated #app *::before, html.gated #app *::after { animation-play-state: paused !important; }
 @keyframes appShow { to { visibility: visible; } }
 .app { position: fixed; inset: 0; height: 100vh; height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); background: var(--ink); }
 
@@ -5071,10 +5076,12 @@ html.q-rm .fm * { animation-duration: 1ms !important; animation-delay: 0ms !impo
 #pg-entdecken .home-h { font-family: var(--f-c); font-size: clamp(3rem, 16.2vw, 6.2rem); line-height: .92; letter-spacing: .005em; }
 #pg-entdecken .home-h > span:first-child { color: var(--ink); text-shadow: 0 .045em 0 rgba(34, 14, 24, .18); }
 #pg-entdecken .home-h > span:last-child { color: var(--cherry); text-shadow: 0 .03em 0 rgb(160, 14, 40), 0 .06em 0 rgb(120, 8, 30), 0 .1em .12em rgba(120, 8, 30, .35); }
-.ready #pg-entdecken .home-h .w { animation: hJelly 760ms cubic-bezier(.3, 1.4, .5, 1) both; animation-delay: calc(var(--w) * 90ms + 60ms); transform-origin: 50% 100%; }
+.ready #pg-entdecken .home-h .w { animation: hJelly 760ms cubic-bezier(.3, 1.4, .5, 1) backwards; animation-delay: calc(var(--w) * 90ms + 60ms); transform-origin: 50% 100%; }
 @keyframes hJelly { 0% { opacity: 0; transform: translateY(-70%) scale(.85, 1.25) rotate(-4deg); } 45% { opacity: 1; transform: translateY(6%) scale(1.12, .84) rotate(1deg); } 65% { transform: translateY(-3%) scale(.95, 1.06); } 82% { transform: translateY(0) scale(1.02, .98); } 100% { opacity: 1; transform: none; } }
-.ready #pg-entdecken .home-h > span:first-child .w[style*="--w:1"] { animation: hJelly 760ms cubic-bezier(.3, 1.4, .5, 1) both 150ms, hWob 5.5s ease-in-out 3s infinite; }
-@keyframes hWob { 0%, 86%, 100% { transform: none; } 89% { transform: rotate(-5deg) scale(1.06); } 92% { transform: rotate(4deg) scale(1.04); } 95% { transform: rotate(-2deg); } }
+.ready #pg-entdecken .home-h > span:first-child .w[style*="--w:1"] { animation: hJelly 760ms cubic-bezier(.3, 1.4, .5, 1) backwards 150ms, hWob 5.5s ease-in-out 3s infinite; }
+/* §85 · PERF: hJelly endet im Ruhezustand → backwards statt both (hält nach dem Ende nichts fest); hWob nutzt rotate/scale statt
+   transform – zwei transform-Animationen auf einem Element zwangen den Browser zum Mischen im Hauptthread (60 Bilder/s im Leerlauf) */
+@keyframes hWob { 0%, 86%, 100% { rotate: 0deg; scale: 1; } 89% { rotate: -5deg; scale: 1.06; } 92% { rotate: 4deg; scale: 1.04; } 95% { rotate: -2deg; scale: 1; } }
 #pg-entdecken .hs-r b { line-height: .92; }
 #homeMore .hm-h .eb { font-family: var(--f-c); font-size: 1.5rem; font-weight: 400; letter-spacing: .01em; text-transform: none; color: var(--ink); position: relative; padding-bottom: 4px; }
 #homeMore .hm-h .eb::after { content: ''; position: absolute; left: 0; bottom: -2px; height: 5px; width: 100%; border-radius: 5px; background: repeating-linear-gradient(-45deg, var(--cherry) 0 6px, rgb(255, 120, 140) 6px 12px); transform-origin: left; transform: scaleX(var(--ul, 1)); }
@@ -5319,3 +5326,37 @@ svg.vi.vi { position: static; display: inline-block; width: 1.35em; height: 1.35
 .pt-cfv { flex-wrap: wrap; }
 .pt-cfv > span { white-space: nowrap; }
 .pt-cfv b:has(svg) { display: inline-flex; align-items: center; gap: 8px; font-size: 1.5rem; white-space: nowrap; }
+
+/* §85 · PERF Glocke: Leuchten und Lauf-Ring laufen auf der Grafikkarte.
+   Vorher: box-shadow-Animation (bellGlow) und ein über --tga gedrehter Farbverlauf (tgSpin) – beides zwang den Hauptthread
+   in jedem Bild zu Stil + Paint (gemessen 697 + 227 ms pro Sekunde bei 4× CPU). Jetzt: gleicher Schein als feste Ebene,
+   nur ihre Deckkraft pulsiert; der Ring ist ein Kreis und dreht sich als Ganzes (transform) – optisch identisch. */
+.hb-bell.has { animation: none; box-shadow: none; }
+.hb-bell.has::before { display: block; content: ""; position: absolute; inset: 0; border: 0; border-radius: 50%; pointer-events: none; box-shadow: 0 0 22px 3px rgba(217, 30, 58, .45), 0 0 0 1px rgba(217, 30, 58, .25); opacity: 0; animation: bellGlowO 2.8s ease-in-out 4; }
+@keyframes bellGlowO { 50% { opacity: 1; } }
+.hb-bell.has::after { background: conic-gradient(from 0deg, transparent 0 30%, rgba(217, 30, 58, .95) 44%, rgba(255, 189, 213, 1) 48%, transparent 56% 78%, rgba(217, 30, 58, .95) 92%, rgba(255, 189, 213, 1) 96%, transparent 100%); animation: bellRot 2.4s linear 5 both; }
+@keyframes bellRot { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .hb-bell.has::before, .hb-bell.has::after { animation: none; } }
+.rm .hb-bell.has::before, .rm .hb-bell.has::after { animation: none; }
+
+/* §85 · PERF Seiten außerhalb des Bildes: Animationen ruhen, bis die Seite sichtbar ist. Startet eine Animation in einer
+   versteckten Seite (.page.off: visibility/content-visibility hidden), läuft sie danach dauerhaft im Hauptthread – und ein
+   einziger solcher Takt zieht alle anderen Animationen der Seite in jedem Bild mit (gemessen 450–565 ms/s Leerlauf).
+   Die Abschnitte selbst pausiert AnimGate (.aoff); hier nur, was es nicht erreicht: die Leucht-Kugeln an .pg. Bewusst keine
+   Sammelregel „.page.off *“ – die ließe jeden Seitenwechsel den Stil der ganzen Seite neu rechnen (Sortiment ≈ 2.400 Elemente). */
+.page.off > .pg::before, .page.off > .pg::after { animation-play-state: paused !important; }
+
+/* §85 · Challenges: Puls-Punkt als Ebene (scale + opacity) statt box-shadow-Animation – gleicher Lichthof */
+#chBody .chx-pill i { position: relative; animation: none; box-shadow: none; }
+#chBody .chx-pill i::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: rgba(255, 220, 69, .6); animation: chxPulseO 1.8s ease-out infinite; pointer-events: none; }
+@keyframes chxPulseO { from { transform: scale(1); opacity: 1; } to { transform: scale(3.25); opacity: 0; } }
+/* §85 · Glanz über „Mitmachen“: breite Ebene verschoben (transform) statt background-position – identischer Weg (150 % → −50 %) */
+#chBody .chx-join::after { inset: 0 auto 0 0; width: 250%; background-size: 100% 100%; background-position: 0 0; animation: chxShineT 3.4s ease-in-out infinite; }
+@keyframes chxShineT { from { transform: translateX(-90%); } to { transform: translateX(30%); } }
+/* §85 · Raketen-Flamme (SVG-Inneres, nie auf der Grafikkarte): flackert beim Erscheinen 4 s, dann ruhig – kein Dauertakt */
+.wl-rk .wl-fl { animation-iteration-count: 12; }
+/* §85 · Lauf-Rahmen über @property (--tga/--mjA) laufen im Hauptthread (≈ 500 ms/s, solange sie drehen): 1 Runde als Hingucker beim Öffnen, dann ruht der Rahmen */
+/* html-Präfix: schlägt die gleichnamigen Regeln der spät geladenen Styles unabhängig von der Reihenfolge */
+html .pt-box::before, html .me-jump::before, html .shop-top.stuck .tools::before { animation-iteration-count: 1; }
+@media (prefers-reduced-motion: reduce) { #chBody .chx-pill i::after, #chBody .chx-join::after { animation: none; } }
+.rm #chBody .chx-pill i::after, .rm #chBody .chx-join::after { animation: none; }
