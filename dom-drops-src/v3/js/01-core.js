@@ -425,6 +425,8 @@ const favList = () => S.favs.map(prod).filter((p) => p && p.active);
    CLUB · Stempel nur für einen an der Theke gebuchten Einkauf, höchstens einer pro Tag
    ========================================================================== */
 const cust = (id) => custs().find((c) => c.id === id) || null;
+/* Schneller Mitglieds-Check: gespeicherte Kund:innen zuerst – erzeugt die 180-Tage-Demo-Historie nur im Ausnahmefall */
+const hasCust = (id) => !!id && (S.cust.some((c) => c.id === id) || !!cust(id));
 const me = () => S.cust.find((c) => c.id === S.me) || S.cust[0];
 const meName = () => { const u = user(); return u ? first(u.name) : me().name; };
 /* ---------- Gutscheine (§75 2-€-Club): Erzeugung, Stempelstand, Anzeige und Einlösung sind getrennt ----------

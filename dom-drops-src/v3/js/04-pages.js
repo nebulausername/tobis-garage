@@ -195,19 +195,30 @@ function renderCats() {
   /* Chips scrollen seitlich: Verlauf links/rechts zeigt, dass es weitergeht; aktiver Chip rückt in die Mitte */
   if (!el.dataset.sc) { el.dataset.sc = 1; el.addEventListener('scroll', () => catsEdge(el), { passive: true }); addEventListener('resize', () => catsEdge(el), { passive: true }); }
   const on = $('[aria-pressed="true"]', el);
-  if (on && on.dataset.cat !== 'all' && el.clientWidth) el.scrollLeft = Math.max(0, on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2);
-  catsEdge(el);
+  /* §85 · Messen erst im nächsten Bild: vorher erzwang offsetLeft/scrollWidth ein Layout der halb gebauten Seite (≈ 110 ms bei 4× CPU) */
+  requestAnimationFrame(() => { if (on && on.dataset.cat !== 'all' && el.clientWidth) el.scrollLeft = Math.max(0, on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2); catsEdge(el); });
 }
 function catsEdge(el) {
   const m = el.scrollWidth - el.clientWidth;
   el.classList.toggle('more-l', el.scrollLeft > 4); el.classList.toggle('more-r', m > 4 && el.scrollLeft < m - 4);
 }
-function card(p, i) {
-  const fav = S.favs.includes(p.id), nm = esc(p.name);
+/* §85 · Produktbilder (je ≈ 64 SVG-Elemente, zusammen ≈ 1.650 von 2.200 Elementen im Sortiment) erst nahe am Bild bauen.
+   Die Bildfläche hat eine feste Größe (aspect-ratio), es springt also nichts; die ersten Karten kommen sofort mit. */
+const ART_EAGER = () => (innerWidth >= 900 ? 15 : 8);
+let artIO = null;
+function pcArtFill(b) { const id = b.dataset.art; if (!id) return; delete b.dataset.art; const p = prod(id); if (p) b.insertAdjacentHTML('beforeend', artDeco(p)); }
+function pcArtObserve(g) {
+  const L = g.querySelectorAll('[data-art]'); if (!L.length) return;
+  if (!('IntersectionObserver' in window)) { L.forEach(pcArtFill); return; }
+  artIO = artIO || new IntersectionObserver((es) => es.forEach((x) => { if (x.isIntersecting) { artIO.unobserve(x.target); pcArtFill(x.target); } }), { rootMargin: '500px 0px' });
+  L.forEach((b) => artIO.observe(b));
+}
+function card(p, i, eager) {
+  const fav = S.favs.includes(p.id), nm = esc(p.name), lz = !eager && i >= ART_EAGER();
   return `<article class="pc${fav ? ' inbag' : ''}" data-id="${p.id}" style="--bg:${p.color};--i:${Math.min(i, 14)}">
     <div class="pc-tags">${p.adult ? '<span class="tag tag-18">18+</span>' : ''}${p.promo ? `<span class="tag tag-sale">−${p.promo.pct} %</span>` : ''}${p.isNew ? '<span class="tag tag-new">Neu</span>' : ''}</div>
     <button class="pc-fav" type="button" data-fav="${p.id}" aria-pressed="${fav}" aria-label="${nm} liken">${ICON.heart}</button>
-    <button class="pc-art" type="button" data-open="${p.id}"><span class="sr">Details zu ${nm}</span>${artDeco(p)}</button>
+    <button class="pc-art" type="button" data-open="${p.id}"${lz ? ` data-art="${p.id}"` : ''}><span class="sr">Details zu ${nm}</span>${lz ? '' : artDeco(p)}</button>
     <div class="pc-body">
       <span class="pc-meta">${esc(p.country)} · ${esc(p.weight)}</span>
       <h3 class="pc-name"><button type="button" data-open="${p.id}">${nm}</button></h3>
@@ -228,7 +239,8 @@ function renderGrid(anim) {
   if (sig === gridSig && !anim) { syncCards(); return; }
   gridSig = sig;
   g.classList.remove('anim');
-  g.innerHTML = L.length ? L.map(card).join('') : `<div class="empty">${ART.bagFront({})}<h3>Nichts gefunden</h3><p class="muted">Andere Kategorie oder weniger Filter probieren.</p><button class="btn btn-k btn-sm" type="button" data-freset>Filter zurücksetzen</button></div>`;
+  g.innerHTML = L.length ? L.map((p, i) => card(p, i)).join('') : `<div class="empty">${ART.bagFront({})}<h3>Nichts gefunden</h3><p class="muted">Andere Kategorie oder weniger Filter probieren.</p><button class="btn btn-k btn-sm" type="button" data-freset>Filter zurücksetzen</button></div>`;
+  pcArtObserve(g);
   if (anim && !RM()) { void g.offsetWidth; g.classList.add('anim'); setTimeout(() => g.classList.remove('anim'), 1100); }
 }
 /* Favoriten-Status ohne Neuaufbau (behält Fokus und Scrollposition) */

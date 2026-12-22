@@ -16,7 +16,7 @@ const ptsBal = () => (S.wk ? Math.max(0, wkRuhm() - ptsSpent()) : 0);
 const ptsBonus = () => 0;
 const ptsVal = (k) => PTS_TAUSCH[k][1];
 function ptsSwap(k) {
-  const t = PTS_TAUSCH[k]; if (!t || !S.wk || !cust(S.me) || ptsBal() < t[0]) return null;
+  const t = PTS_TAUSCH[k]; if (!t || !S.wk || !hasCust(S.me) || ptsBal() < t[0]) return null;
   const id = 'pt-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), val = ptsVal(k);
   const v = issueVoucher(S.me, id, { kind: 'pts', val, min: PTS_MIN, days: PTS_DAYS }); if (!v) return null;
   S.wk.red = S.wk.red || []; S.wk.red.push({ id, t: Date.now(), p: t[0], val, vid: v.id });
@@ -38,7 +38,7 @@ function ptsOffers() {
 }
 /* Kopf: Stand, Ring zum nächsten Ziel, „Jetzt holen“-Leiste */
 function ptsBoxHTML(chips = '') {
-  if (!S.wk || !cust(S.me)) return '';
+  if (!S.wk || !hasCust(S.me)) return '';
   const bal = ptsBal(), of = ptsOffers(), can = of.filter((o) => bal >= o.p).sort((a, b) => b.p - a.p), nx = of.find((o) => bal < o.p), f = nx ? clamp(bal / nx.p, 0, 1) : 1;
   return `<section class="pt-box pt-hero" aria-labelledby="ptH">
     <div class="pt-hd"><div class="pt-bt"><small id="ptH">${IC_RUHM}Deine Punkte</small><b class="pt-bal" data-to="${bal}">${num(bal)}</b><span>${can.length ? `<b class="pt-can">${can.length} ${can.length === 1 ? 'Vorteil' : 'Vorteile'}</b> jetzt drin` : 'Sammel weiter – bald ist was drin'}</span>${nx ? `<small class="pt-goal">Nächstes Ziel: <b>${nx.e} ${esc(nx.n)}</b></small>` : ''}</div>
@@ -58,7 +58,7 @@ function ptsRabattHTML() {
 async function ptsAsk(k) {
   const t = PTS_TAUSCH[k]; if (!t) return;
   const bal = ptsBal();
-  if (!cust(S.me)) { toast('Erst Club-Karte holen – dann sammelst du Punkte.', 'info'); return; }
+  if (!hasCust(S.me)) { toast('Erst Club-Karte holen – dann sammelst du Punkte.', 'info'); return; }
   if (bal < t[0]) { toast('Dir fehlen noch ' + num(t[0] - bal) + ' Punkte für diese Stufe.', 'info'); return; }
   const v0 = ptsVal(k);
   const a = await confirmDlg({ title: 'Punkte gegen Rabatt tauschen?', html: `<div class="pt-cf"><p class="pt-cfv"><span>${num(t[0])} Punkte</span>${ICON.arrow}<b>−${eTag(v0)}</b></p>
