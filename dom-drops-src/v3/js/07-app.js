@@ -208,6 +208,7 @@ function wireClicks() {
     if (c('[data-open-loc]')) { renderLoc(); openDlg($('#dlgLoc')); return; }
     if ((b = c('[data-uset]'))) { const k = b.dataset.uset; S.ui[k] = !S.ui[k]; save(); b.setAttribute('aria-checked', String(S.ui[k])); if (k === 'rm') document.documentElement.classList.toggle('rm', S.ui.rm); if (k === 'haptic' && S.ui.haptic && navigator.vibrate) navigator.vibrate(12); return; }
     if (c('[data-contact]')) { openContact(); return; }
+    if ((b = c('[data-pf-fill]'))) { pfFill(b.dataset.pfFill); return; }
     if ((b = c('[data-pf-clear]'))) { pfClear(b.dataset.pfClear); return; }
     if (c('[data-tour]')) { tourOpen(); return; }
     if (c('[data-ex-off]')) { S.ui.exOff = 1; save(); renderMe(); return; }
@@ -224,8 +225,9 @@ function wireClicks() {
     if (c('#meLogin')) { openAuth('login', () => Pager.go(4)); return; }
     if (c('#meLogout') && REAL) { clubLogout(); return; }
     if (c('#meDel')) { clubDelete(); return; }
+    if (gateOn && gateClick(e.target)) return;
     if ((b = c('[data-gate]'))) { openAuth(b.dataset.gate, () => Pager.go(4)); return; }
-    if (c('#meLogout')) { S.session = null; commit('user'); renderHdrAv(); $$('dialog[open]').forEach((d) => d.id !== 'dlgBiz' && closeDlg(d)); gateOpen(); toast('Abgemeldet. Bis bald im Club!', 'logout'); return; }
+    if (c('#meLogout')) { seenSave(); S.session = null; commit('user'); renderHdrAv(); $$('dialog[open]').forEach((d) => d.id !== 'dlgBiz' && closeDlg(d)); gateOpen(); toast('Abgemeldet. Bis bald im Club!', 'logout'); return; }
     /* Suche */
     if ((b = c('[data-sq]'))) { $('#sq').value = b.dataset.sq; renderSearch(); $('#sq').focus({ preventScroll: true }); return; }
     if (c('[data-sclear]')) { S.searchHist = []; save(); renderSearch(); $('#sq').focus({ preventScroll: true }); return; }
@@ -885,7 +887,10 @@ function init() {
   const tick = () => { if (clubTick().length) emit('club'); refCelebrate(); };
   setTimeout(tick, 2500); setInterval(tick, 3600000);
   refFromUrl();
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) renderHeroLive(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { seenSave(); return; } renderHeroLive(); const k = known(); /* App lag lange im Hintergrund: beim Zurückkommen wieder grüßen */ if (k && Date.now() - k.t > 3 * 3600000) { try { sessionStorage.removeItem('sd.wb'); } catch (e) { /* privat */ } welcomeBack(); } });
+  addEventListener('pagehide', seenSave);
+  /* installierte App: dort begrüßt schon der Ladebildschirm */
+  if (user() && !gateOn && !matchMedia('(display-mode: standalone)').matches && navigator.standalone !== true) setTimeout(welcomeBack, 1500);
   wireDialogs(); wireToast(); Reward.wire(); wireBus(); wireClicks(); wireSync(); wireVis();
   Pager.init(); AnimGate.init();
   { const ds = $('#dlgSearch'); if (ds) ds.addEventListener('close', () => { if (SR.rec) SR.rec.abort(); }); }
