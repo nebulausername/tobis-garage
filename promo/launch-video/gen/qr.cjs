@@ -1,0 +1,2 @@
+const Q=require('qrcode'),fs=require('fs');const url='https://tobis-garage.vercel.app/';const q=Q.create(url,{errorCorrectionLevel:'H'});const n=q.modules.size;const r=[];for(let y=0;y<n;y++)r.push([...Array(n)].map((_,x)=>q.modules.get(y,x)?'1':'0').join(''));
+fs.writeFileSync('src/qr.ts',`// erzeugt mit gen/qr.cjs\nexport const QR_URL='${url}';\nexport const QR=${JSON.stringify(r)};\n`);console.log(n)

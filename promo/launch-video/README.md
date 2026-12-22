@@ -11,5 +11,6 @@ npx remotion render src/index.ts Launch169 out/169.mp4 --crf=16
 npx remotion render src/index.ts Launch916 out/916.mp4 --crf=16
 ```
 
-Ton: `gen/music.mp3` (ElevenLabs Music, Plan in `gen/plan.json`), Effekte und Schnitt in `gen/mix.py`, fertig gemischt in `public/mix.wav`.
+Ton: `gen/music2.mp3` (ElevenLabs Music, Plan in `gen/plan2.json`), Arrangement, eigene Drums und Effekte in `gen/mix.py`, fertig gemischt in `public/mix.wav`.
+QR-Code: Ziel-Adresse in `gen/qr.cjs` ändern, `node gen/qr.cjs` ausführen, dazu `url` in `src/config.ts` anpassen.
 `src/assets.ts` enthält die Produkt- und Symbol-SVGs aus der App.

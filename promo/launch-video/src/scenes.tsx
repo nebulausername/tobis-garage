@@ -1,5 +1,6 @@
 import React from 'react';import {AbsoluteFill,useCurrentFrame} from 'remotion';import {C,CHALLENGES,T} from './config';
-import {A,Arrow,At,B,Bg,Cam,Confetti,Dust,Fade,Finger,Head,IC,Logo,Prod,Ring,Svg,de,io,lerp,outE,inE,rnd,sp,useV,Heart,P} from './lib';import {Home,PCard,Phone,Shop} from './phone';
+import {QR} from './qr';
+import {A,Arrow,At,B,Bg,Cam,Confetti,Dust,Fade,Finger,Head,IC,Logo,Prod,Ring,Svg,de,io,lerp,outE,inE,rnd,sp,beat,useV,Heart,P} from './lib';import {Home,PCard,Phone,Shop} from './phone';
 const shake=(f:number,at:number,a=14)=>f<at||f>at+24?[0,0]:[Math.sin((f-at)*1.900)*a*Math.exp(-(f-at)/7),Math.cos((f-at)*2.300)*a*Math.exp(-(f-at)/7)];
 const pill=(bg:string,c:string,s=30):React.CSSProperties=>({background:bg,color:c,borderRadius:99,padding:`${s*.42}px ${s*.85}px`,fontFamily:B,fontWeight:800,fontSize:s,whiteSpace:'nowrap'});
 /* ---------- 1 · Kassenbons ---------- */
@@ -14,7 +15,7 @@ export const S1=()=>{const f=useCurrentFrame(),v=useV();const n=lerp(f,[8,72],[1
  return <AbsoluteFill><Bg base={C.inkX} blobs={[['rgba(98,54,232,.38)',18,30,760],['rgba(217,30,58,.42)',84,74,820]]}/><Dust c="#FFD9E6"/>
  <svg width="0" height="0"><defs><linearGradient id="bonG" x1="0" x2="1" y2=".4"><stop offset="0" stopColor="#000" stopOpacity=".1"/><stop offset=".4" stopColor="#fff" stopOpacity="0"/><stop offset="1" stopColor="#000" stopOpacity=".14"/></linearGradient></defs></svg>
  <Cam k={[[0,1,0,0],[240,1.06,0,8]]}>
-  {Array.from({length:N},(_,i)=>{const at=-14+i*7,p=sp(f,at,15,110,1),sprd=v?820:1560;const x=(rnd(i*3+1)-.5)*sprd,y=(v?520:290)+rnd(i+31)*(v?330:200)-i*(v?6:3)+Math.abs(x)*(v?.12:.08);const r=(rnd(i+11)-.5)*56;
+  {Array.from({length:N},(_,i)=>{const at=-15+i*7.500,p=sp(f,at,15,110,1),sprd=v?820:1560;const x=(rnd(i*3+1)-.5)*sprd,y=(v?520:290)+rnd(i+31)*(v?330:200)-i*(v?6:3)+Math.abs(x)*(v?.12:.08);const r=(rnd(i+11)-.5)*56;
    return f<at?null:<At key={i} x={x+(1-p)*60*(rnd(i)-.5)} y={-1000+(y+1000)*p+Math.sin(f/30+i)*3} r={r+(1-p)*(rnd(i+5)-.5)*160} s={v?.98:.94}><Bon n={i}/></At>})}
   <AbsoluteFill style={{background:v?'linear-gradient(180deg,rgba(18,6,12,.92) 40%,rgba(18,6,12,0) 70%)':'linear-gradient(180deg,rgba(18,6,12,.94) 45%,rgba(18,6,12,0) 78%)'}}/>
   <At y={v?-420:-250}><div style={{display:'flex',flexDirection:v?'column':'row',alignItems:'center',gap:v?0:44}}>
@@ -25,7 +26,7 @@ export const S1=()=>{const f=useCurrentFrame(),v=useV();const n=lerp(f,[8,72],[1
 const HIT=[30,45,60,75,90];
 export const S2=()=>{const f=useCurrentFrame(),v=useV();const [sx,sy]=HIT.reduce((a,h)=>{const s=shake(f,h,9);return[a[0]+s[0],a[1]+s[1]]},[0,0]);const inn=sp(f,2,13);const g=lerp(f,[116,162],[0,1],inE);const cnt=f<120?HIT.filter(h=>f>=h).length:Math.round(lerp(f,[138,190],[5,0],outE));
  return <AbsoluteFill><Bg base="#E9C79B" blobs={[['rgba(255,239,214,.95)',50,42,900],['rgba(168,119,74,.6)',4,96,700],['rgba(217,30,58,.22)',96,10,620]]} dots="rgba(34,14,24,.09)"/>
- <Cam k={[[0,1,0,0],[100,1.1,0,20],[150,1,0,0],[240,1.03,0,0]]}>
+ <Cam bt={.008} k={[[0,1,0,0],[100,1.1,0,20],[150,1,0,0],[240,1.03,0,0]]}>
   {/* Windlinien */}
   {Array.from({length:12},(_,i)=>{const p=lerp(f,[112+i*3,146+i*3],[-1700,1700]);return f>112&&f<185?<At key={i} x={p} y={(rnd(i)-.5)*(v?1500:900)} r={-8}><div style={{width:300+rnd(i+4)*500,height:5+rnd(i)*7,borderRadius:9,background:'linear-gradient(90deg,transparent,#fff)',opacity:.75}}/></At>:null})}
   <At x={sx+g*(v?900:1350)} y={(v?90:100)+sy+(1-inn)*900-g*760} r={-4+(1-inn)*24+Math.sin(f/30)*1.200+g*210} s={(v?1:1.02)*(1-g*.35)} tf={`perspective(1600px) rotateX(${g*300}deg) rotateY(${g*200}deg)`}>
@@ -42,21 +43,21 @@ export const S2=()=>{const f=useCurrentFrame(),v=useV();const [sx,sy]=HIT.reduce
  </Cam></AbsoluteFill>};
 /* ---------- 3 · App ---------- */
 const FLOAT:[string,number,number,number,number][]=[['peach-rings',-800,-300,210,-14],['melon-soda',830,-270,230,12],['chili-crunch',-820,300,230,10],['rainbow-candy',800,310,220,-10],['grape-pop',-560,-430,130,20],['corn-bites',590,455,140,-18]];
-const Floats:React.FC<{at:number;list?:typeof FLOAT;k?:number}>=({at,list=FLOAT,k=1})=>{const f=useCurrentFrame(),v=useV();return <>{list.map(([id,x,y,w,r],i)=>{const p=sp(f,at+i*3,12,120);const X=v?Math.sign(x)*(360+(i%2)*60):x,Y=v?y*(y>0&&i<4?2.450:2):y;return <At key={id} x={X*(.25+.75*p)*k} y={Y*(.25+.75*p)*k+Math.sin(f/26+i*1.700)*12} r={r+Math.sin(f/34+i)*5+(1-p)*200} s={p}><Prod id={id} w={w} style={{filter:w<150?'blur(3px)':'drop-shadow(0 26px 26px rgba(20,4,10,.35))'}}/></At>})}</>};
-export const S3=()=>{const f=useCurrentFrame(),v=useV();const [sx,sy]=shake(f,1,20);const p=sp(f,72,15,95,1),lo=lerp(f,[62,84],[0,1],inE);const tap=206;const ry=(1-p)*-150+(v?-10:-15)+f*.045+lerp(f,[178,214],[0,v?6:11]);const ph=v?1.180:1.080;
+const Floats:React.FC<{at:number;list?:typeof FLOAT;k?:number}>=({at,list=FLOAT,k=1})=>{const f=useCurrentFrame(),v=useV();return <>{list.map(([id,x,y,w,r],i)=>{const p=sp(f,at+i*3,12,120);const X=v?Math.sign(x)*(360+(i%2)*60):x,Y=v?y*(y>0&&i<4?2.450:2):y;return <At key={id} x={X*(.25+.75*p)*k} y={Y*(.25+.75*p)*k+Math.sin(f/26+i*1.700)*12} r={r+Math.sin(f/34+i)*5+(1-p)*200+beat(f)*(i%2?5:-5)} s={p*(1+.09*beat(f))}><Prod id={id} w={w} style={{filter:w<150?'blur(3px)':'drop-shadow(0 26px 26px rgba(20,4,10,.35))'}}/></At>})}</>};
+export const S3=()=>{const f=useCurrentFrame(),v=useV();const [sx,sy]=shake(f,1,20);const p=sp(f,72,15,95,1),lo=lerp(f,[62,84],[0,1],inE);const tap=206;const ry=(1-p)*-150+(v?-10:-15)+f*.045+lerp(f,[178,214],[0,v?6:11]);const ph=v?1.330:1.080;
  return <AbsoluteFill><Bg base={C.cherryD} blobs={[['rgba(255,80,110,.95)',50,45,980],['rgba(98,54,232,.5)',5,100,700],['rgba(255,220,69,.3)',98,0,620]]} rays="rgba(255,248,236,.09)"/><Dust/>
- <Cam k={[[0,1.080,0,0],[60,1,0,0],[172,1,0,0],[214,v?1.220:1.300,v?0:210,v?360:120],[240,v?1.500:1.700,v?0:260,v?420:140]]}>
+ <Cam bt={.018} k={[[0,1.080,0,0],[60,1,0,0],[172,1,0,0],[214,v?1.220:1.300,v?0:210,v?360:120],[240,v?1.500:1.700,v?0:260,v?420:140]]}>
   <Floats at={64} list={v?FLOAT.filter((_,i)=>i!==4).map(([a,x,y,w,r],i)=>[a,x,i<2?-150+i*40:y,w,r] as typeof FLOAT[number]):FLOAT}/><Ring at={0} c={C.yellow} r={1100} w={70}/><Ring at={8} c={C.cream} r={800} w={40}/>
   <At x={sx} y={sy-lo*(v?0:0)} s={1+lo*.25} o={1-lo} r={-3}><Logo w={v?900:1240} at={0}/></At>
-  <At x={v?0:290} y={(v?285:0)+(1-p)*1100}><Phone s={ph} ry={ry} rx={6-p*4} rz={(1-p)*16+(v?0:2)} glare={lerp(f,[120,176],[0,1])} over={<Finger from={[380,860]} to={[130,672]} at={166} tap={tap} out={tap+24}/>}><Home tap={tap} at={84}/></Phone></At>
+  <At x={v?0:290} y={(v?305:0)+(1-p)*1300}><Phone s={ph} ry={ry} rx={6-p*4} rz={(1-p)*16+(v?0:2)} glare={lerp(f,[120,176],[0,1])} over={<Finger from={[380,860]} to={[130,672]} at={166} tap={tap} out={tap+24}/>}><Home tap={tap} at={84}/></Phone></At>
   <At x={v?0:-290} y={v?-650:0}><div style={{display:'grid',gap:v?6:14,justifyItems:v?'center':'start'}}><Head t={T.app1} at={78} out={182} size={v?148:140} color={C.cream}/><Head t={T.app2} at={86} out={184} size={v?148:140} color={C.yellow}/><Fade at={100} out={180}><div style={{...pill(C.ink,C.cream,v?34:27),marginTop:10}}>{T.appSub}</div></Fade></div></At>
  </Cam></AbsoluteFill>};
 /* ---------- 4 · Sortiment ---------- */
 const ORB=['japanese-peach-soda','peach-rings','chili-crunch','lemon-fizz','blue-raspberry-gummies','bbq-monster-chips','sour-ribbons','grape-pop'];
-export const S4=()=>{const f=useCurrentFrame(),v=useV();const m=lerp(f,[78,124],[0,1]);const px=v?0:-290*m,py=v?90+170*m:0;const orb=f*.026+.3;const fly=lerp(f,[84,122],[0,1],io);const tap=158;const pop=sp(f,tap+6,12,130);const s=v?1.160:1.080;
- const R=(v?430:600);
+export const S4=()=>{const f=useCurrentFrame(),v=useV();const m=lerp(f,[78,124],[0,1]);const px=v?0:-290*m,py=v?60+240*m:0;const orb=f*.026+.3;const fly=lerp(f,[84,122],[0,1],io);const tap=158;const pop=sp(f,tap+6,12,130);const s=v?1.300:1.080;
+ const R=(v?450:600);
  return <AbsoluteFill><Bg base={C.yellow} blobs={[['#FFF1A8',50,40,900],['rgba(245,140,30,.75)',100,100,800],['rgba(255,189,213,.9)',0,0,620]]} rays="rgba(255,255,255,.22)" dots="rgba(34,14,24,.07)"/>
- <Cam k={[[0,1.140,0,0],[70,1,0,0],[240,1.040,0,0]]}>
+ <Cam bt={.018} k={[[0,1.140,0,0],[70,1,0,0],[240,1.040,0,0]]}>
   {ORB.map((id,i)=>{const a=orb+i*Math.PI/4,z=Math.sin(a),k=sp(f,-6+i*3,13,110);const r=R*(k+fly*2.1);return fly>=1?null:<At key={id} x={px+Math.cos(a)*r} y={py+z*(v?210:120)-20+Math.cos(a*2)*30} z={z>0?30:1} s={(.68+.32*z)*k*1.150} r={Math.sin(f/24+i)*8}><Prod id={id} w={v?250:270} style={{filter:z>0?'drop-shadow(0 34px 24px rgba(80,40,0,.35))':undefined}}/></At>})}
   <At x={px} y={py} z={10}><Phone s={s} ry={lerp(f,[0,70,124,240],[-20,4,16,11])} rx={3} rz={lerp(f,[0,124],[-3,-1])} glare={lerp(f,[50,110],[0,1])} over={<Finger from={[70,800]} to={[342,371]} at={122} tap={tap} out={tap+22}/>}><Shop scroll={lerp(f,[14,112],[0,310])+lerp(f,[180,240],[0,14])} tap={tap} tapId="melon-soda"/></Phone></At>
   {f>=tap+6&&<At x={px+(v?300:0)+(v?0:330)*0+lerp(f,[tap+6,tap+34],[90,v?-10:262],outE)} y={py+lerp(f,[tap+6,tap+34],[-20,v?-40:300],outE)} z={40} s={.5+pop*(v?.95:.78)} r={(1-pop)*-30+7+Math.sin(f/24)*2}><div style={{fontFamily:B,color:C.ink,borderRadius:26,border:'5px solid #fff',boxShadow:'0 40px 60px -16px rgba(80,40,0,.55)',background:'#fff'}}><PCard id="melon-soda" heart={.6}/></div></At>}
@@ -67,7 +68,7 @@ export const S4=()=>{const f=useCurrentFrame(),v=useV();const m=lerp(f,[78,124],
 const Coin:React.FC<{w:number}>=({w})=><svg width={w} height={w} viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#B9780A"/><circle cx="50" cy="48" r="46" fill="#F5B82E"/><circle cx="50" cy="48" r="36" fill="#FFDC45" stroke="#B9780A" strokeWidth="3"/><path d="M50 25l6.800 14.800 16.200 1.600-12.200 10.900 3.500 15.900L50 60l-14.300 8.200 3.500-15.900L27 41.400l16.200-1.600z" fill="#D91E3A"/><path d="M20 34a34 34 0 0 1 24-18" stroke="#fff" strokeWidth="5" strokeLinecap="round" fill="none" opacity=".8"/></svg>;
 export const S5=()=>{const f=useCurrentFrame(),v=useV();const pts=lerp(f,[26,88],[0,T.points],outE),q=pts/T.points;const D=v?1920:1080;const full=sp(f,86,9,160);const R=196,L=2*Math.PI*R;const rx=v?0:335,ry=v?230:0;
  return <AbsoluteFill><Bg base={C.violetX} blobs={[['rgba(98,54,232,.95)',50,45,900],['rgba(217,30,58,.5)',0,100,700],['rgba(245,184,46,.35)',100,0,640]]}/><Dust c={C.yellow}/>
- <Cam k={[[0,1.060,0,0],[60,1,0,0],[104,1.020,0,0],[146,1,0,D],[240,1.040,0,D]]}>
+ <Cam bt={.016} k={[[0,1.060,0,0],[60,1,0,0],[104,1.020,0,0],[146,1,0,D],[240,1.040,0,D]]}>
   <At x={rx} y={ry} s={(v?1.450:1.130)*sp(f,2,13)*(1+.09*Math.sin(Math.min(1,full)*Math.PI))} r={Math.sin(f/40)*2}>
    <svg width="480" height="480" viewBox="-240 -240 480 480" style={{overflow:'visible'}}><defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#FFF0A8"/><stop offset=".5" stopColor="#FFDC45"/><stop offset="1" stopColor="#F08A1E"/></linearGradient><radialGradient id="pd"><stop offset="0" stopColor="#5A2BE0"/><stop offset="1" stopColor="#2A0F7A"/></radialGradient></defs>
     <circle r="228" fill="url(#pd)"/><circle r={R} fill="none" stroke="rgba(255,248,236,.14)" strokeWidth="34"/><circle r={R} fill="none" stroke="url(#pg)" strokeWidth="34" strokeLinecap="round" strokeDasharray={`${L*q} ${L}`} transform="rotate(-90)" style={{filter:'drop-shadow(0 0 16px rgba(255,220,69,.7))'}}/></svg>
@@ -81,7 +82,7 @@ export const S5=()=>{const f=useCurrentFrame(),v=useV();const pts=lerp(f,[26,88]
   <At y={D+(v?690:350)}><div style={{display:'flex',flexDirection:v?'column':'row',gap:16,alignItems:'center'}}><Fade at={152}><div style={{...pill(C.yellow,C.ink,v?40:32)}}>{T.chBadge}</div></Fade><Fade at={156}><div style={{fontFamily:B,fontWeight:700,fontSize:v?42:34,color:C.cream,whiteSpace:'nowrap'}}>{T.chSub}</div></Fade></div></At>
  </Cam></AbsoluteFill>};
 /* ---------- 6 · Club-Karte ---------- */
-const ST=[30,38,46,54,75,120];
+const ST=[30,45,60,75,90,120];
 const Card:React.FC<{f:number}>=({f})=>{const n=ST.filter(h=>f>=h).length;return <div style={{width:940,height:592,borderRadius:52,overflow:'hidden',position:'relative',color:C.cream,background:'linear-gradient(135deg,#7A4DFF 0%,#5126D8 45%,#2A0F7A 100%)',boxShadow:'0 70px 110px -30px rgba(0,0,0,.75),inset 0 3px 0 rgba(255,255,255,.35)'}}>
  <div style={{position:'absolute',inset:0,background:'repeating-radial-gradient(circle at 110% -10%,rgba(255,255,255,.075) 0 4px,transparent 4px 34px)'}}/>
  <div style={{position:'absolute',left:56,top:52}}><Logo w={400}/></div><div style={{position:'absolute',right:58,top:60,textAlign:'right',fontFamily:B,fontWeight:800,letterSpacing:4,fontSize:20,lineHeight:1.4,opacity:.85}}>CLUB MEMBER<br/>SÖMMERDA</div>
@@ -93,7 +94,7 @@ const Card:React.FC<{f:number}>=({f})=>{const n=ST.filter(h=>f>=h).length;return
 export const S6=()=>{const f=useCurrentFrame(),v=useV();const p=sp(f,2,14,80,1);const [a,b]=ST.reduce((q,h,i)=>{const s=shake(f,h,i===5?34:7);return[q[0]+s[0],q[1]+s[1]]},[0,0]);const m=sp(f,142,15,90,1);const sn=sp(f,150,11,110,1);const base=v?.980:1;
  return <AbsoluteFill><Bg base={C.inkX} blobs={[['rgba(98,54,232,.7)',50,50,980],['rgba(217,30,58,.45)',100,100,720]]}/>
  <AbsoluteFill style={{opacity:lerp(f,[119,126],[0,1])}}><Bg base={C.purpleD} blobs={[['rgba(140,100,255,1)',50,50,1000],['rgba(255,189,213,.55)',0,100,700],['rgba(255,220,69,.45)',100,0,700]]} rays="rgba(255,220,69,.16)"/></AbsoluteFill><Dust c={C.yellow}/>
- <Cam k={[[0,1,0,0],[86,1.030,0,0],[118,v?1.080:1.200,v?60:120,20],[150,1,0,0],[360,1.040,0,0]]}>
+ <Cam bt={f<120?.006:.02} k={[[0,1,0,0],[86,1.030,0,0],[118,v?1.080:1.200,v?60:120,20],[150,1,0,0],[300,1.040,0,0]]}>
   <At y={v?-520:-400}><Head t={T.card1} at={4} out={90} size={v?200:150} color={C.cream}/></At>
   {/* Snack hinter der Karte */}
   <At x={v?-190:-250} y={(v?-40:-30)+(1-sn)*360} s={sn*.98} r={-15+Math.sin(f/30)*2} z={2}><Prod id="chili-crunch" w={v?330:270}/></At><At x={v?190:250} y={(v?-40:-30)+(1-sn)*360} s={sn*.98} r={15+Math.cos(f/30)*2} z={2}><Prod id="sour-ribbons" w={v?330:270}/></At>
@@ -104,14 +105,27 @@ export const S6=()=>{const f=useCurrentFrame(),v=useV();const p=sp(f,2,14,80,1);
   <At y={v?-600:-392} z={8}><div style={{display:'grid',justifyItems:'center',gap:14}}><Head t={T.card2} at={156} size={v?166:180} color={C.yellow} shadow="0 8px 0 rgba(34,14,24,.9)"/></div></At>
   <At y={v?700:462} z={8}><div style={{display:'flex',flexDirection:v?'column':'row',alignItems:'center',gap:v?8:26}}><Fade at={184}><div style={pill(C.cream,C.ink,v?42:32)}>{T.cardSub}</div></Fade><Fade at={196}><div style={{fontFamily:B,fontWeight:600,fontSize:v?32:28,color:C.cream,opacity:.95,whiteSpace:'nowrap'}}>{T.cardFine}</div></Fade></div></At>
  </Cam><AbsoluteFill style={{background:'#fff',opacity:f<120?0:lerp(f,[120,134],[.75,0],outE)}}/></AbsoluteFill>};
-/* ---------- 7 · Logo + CTA ---------- */
-export const S7=()=>{const f=useCurrentFrame(),v=useV();const [a,b]=shake(f,2,14);const cta=sp(f,72,11,160);const press=lerp(f,[146,150,156],[1,.95,1]);const sh=lerp(f,[104,140],[-130,230]);
+/* ---------- 7 · Logo + CTA + QR ---------- */
+const N7=QR.length;
+/** QR-Code baut sich von der Mitte nach außen auf; danach steht er ruhig und ist scannbar */
+const QrCode:React.FC<{w:number;at:number}>=({w,at})=>{const f=useCurrentFrame();const c=(N7-1)/2,mid=4.2;
+ return <svg width={w} height={w} viewBox={`-4 -4 ${N7+8} ${N7+8}`} shapeRendering="geometricPrecision"><rect x={-4} y={-4} width={N7+8} height={N7+8} fill="#fff" rx={3}/>
+ <g fill={C.ink} stroke={C.ink} strokeWidth={.09*lerp(f,[at+40,at+50],[0,1])}>{QR.flatMap((row,y)=>[...row].map((b,x)=>{if(b!=='1'||(Math.abs(x-c)<mid&&Math.abs(y-c)<mid))return null;const d=Math.hypot(x-c,y-c);const p=sp(f,at+d*1.500+rnd(x*31+y)*5,13,240,.5);return p<=0?null:<rect key={x+'_'+y} x={x+.5-.515*p} y={y+.5-.515*p} width={1.030*p} height={1.030*p}/>}))}</g>
+ <g transform={`translate(${c+.5} ${c+.5}) scale(${sp(f,at+4,9,170,.7)*.3})`}><circle r="12.500" fill={C.cherry} stroke={C.ink} strokeWidth="1.200"/><path transform="translate(-33 -28)" d="M33 19.600l2.200 5 5.400.5-4.100 3.600 1.200 5.300-4.700-2.800-4.700 2.800 1.200-5.300-4.100-3.600 5.400-.5z" fill={C.yellow}/></g></svg>};
+export const S7=()=>{const f=useCurrentFrame(),v=useV();const [a,b]=shake(f,2,14);const cta=sp(f,84,11,160);const press=lerp(f,[236,240,247],[1,.94,1]);const m=lerp(f,[34,62],[0,1]);const q=sp(f,46,13,110,1);const Q=v?600:530;const sc=lerp(f,[98,124],[0,1]);
+ const X=v?0:-345*m,qx=v?0:425,qy=v?45:-6,cy=v?545:66;const L=v?1:1;
+ const fl=FLOAT.map(([id,x,y,w,r],i)=>[id,v?x:x*1.050,v?(y<0?-415-i*8:i<4?345:455):y,v?w*.86:w*.9,r] as typeof FLOAT[number]).filter((_,i)=>v?i!==4:i!==1);
  return <AbsoluteFill><Bg base={C.cherryD} blobs={[['rgba(255,80,110,.95)',50,42,980],['rgba(98,54,232,.6)',0,100,760],['rgba(255,220,69,.35)',100,0,680]]} rays="rgba(255,248,236,.09)"/><Dust/>
- <Cam k={[[0,1.090,0,0],[70,1,0,0],[240,1.050,0,0]]}><Floats at={6}/><Ring at={2} y={v?-330:-210} c={C.yellow} r={1200} w={70}/>
-  <At x={a} y={(v?-330:-215)+b+Math.sin(f/30)*4} r={-2}><Logo w={v?900:980} at={4}/></At>
-  <At y={v?-60:10}><div style={{display:'flex',flexDirection:v?'column':'row',gap:v?0:28,alignItems:'center'}}><Head t={T.end1} at={42} size={v?150:112} color={C.cream}/><Head t={T.end2} at={50} size={v?150:112} color={C.yellow}/></div></At>
-  <Ring at={150} y={v?260:180} c={C.yellow} r={620} w={30}/>
-  <At y={v?260:180} s={cta*press*(1+Math.sin(f/15)*.008)}><div style={{...pill(C.yellow,C.ink,v?54:48),border:`5px solid ${C.ink}`,boxShadow:`0 12px 0 ${C.ink},0 0 90px rgba(255,220,69,.5)`,display:'flex',gap:20,alignItems:'center',overflow:'hidden',position:'relative'}}>{T.cta}<div style={{transform:`translateX(${Math.sin(f/9)*4}px)`}}><Arrow s={52}/></div><div style={{position:'absolute',top:0,bottom:0,left:0,width:120,background:'linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent)',transform:`translateX(${sh*7}px) skewX(-20deg)`}}/></div></At>
-  <At y={v?430:314}><Fade at={88}><div style={{fontFamily:B,fontWeight:700,fontSize:v?38:32,color:C.cream,whiteSpace:'nowrap'}}>{T.endSub}</div></Fade></At>
-  <At y={v?530:388}><Fade at={96}><div style={{...pill('rgba(34,14,24,.55)',C.cream,v?36:28)}}>{T.addr}</div></Fade></At>
+ <Cam bt={f>240?0:.010} k={[[0,1.090,0,0],[60,1,0,0],[300,1.030,0,0]]}><Floats at={40} list={fl}/><Ring at={2} c={C.yellow} r={1200} w={70}/><Ring at={52} x={qx} y={qy} c={C.cream} r={760} w={36}/>
+  <At x={X+a} y={(v?-590*m:-232*m)+b+Math.sin(f/30)*3} r={-2} s={(v?.98:1.450)+m*((v?.92:.76)-(v?.98:1.450))}><Logo w={900} at={4}/></At>
+  <At x={X} y={v?-425:-92}><div style={{display:'flex',gap:22}}><Head t={T.end1} at={56} size={v?104:88} color={C.cream}/><Head t={T.end2} at={63} size={v?104:88} color={C.yellow}/></div></At>
+  <At x={qx} y={qy+(1-q)*900} s={Math.min(1.080,.4+.6*q)*(1+.03*Math.max(0,1-Math.abs(f-242)/7))} r={(1-q)*24} tf={`perspective(1800px) rotateY(${(1-q)*-120}deg)`} z={10}>
+   <div style={{background:C.yellow,border:`6px solid ${C.ink}`,borderRadius:48,padding:v?30:24,boxShadow:`0 16px 0 ${C.ink},0 50px 80px -10px rgba(40,0,10,.6)`,position:'relative'}}>
+    <div style={{position:'relative',width:Q,height:Q,overflow:'hidden',borderRadius:26}}><QrCode w={Q} at={58}/>{sc>0&&sc<1&&<div style={{position:'absolute',left:0,right:0,top:sc*(Q+120)-120,height:120,background:'linear-gradient(180deg,rgba(217,30,58,0),rgba(217,30,58,.45))',borderBottom:`5px solid ${C.cherry}`}}/>}</div>
+    <div style={{display:'flex',justifyContent:'center',gap:12,marginTop:v?20:14}}><Head t={T.qr1} at={74} size={v?68:60} color={C.ink}/><Head t={T.qr2} at={80} size={v?68:60} color={C.cherry}/></div>
+    <Fade at={96}><div style={{textAlign:'center',fontFamily:B,fontWeight:800,fontSize:v?36:31,color:C.ink,marginTop:2}}>{T.url}</div></Fade></div></At>
+  <Ring at={240} x={X} y={cy} c={C.yellow} r={700} w={34}/>
+  <At x={X} y={cy} s={cta*press*(1+.03*beat(f))}><div style={{...pill(C.yellow,C.ink,v?50:42),border:`5px solid ${C.ink}`,boxShadow:`0 11px 0 ${C.ink},0 0 90px rgba(255,220,69,.45)`,display:'flex',gap:18,alignItems:'center'}}>{T.cta}<div style={{transform:`translateX(${Math.sin(f/9)*4}px)`}}><Arrow s={46}/></div></div></At>
+  <At x={X} y={v?668:190}><Fade at={98}><div style={{fontFamily:B,fontWeight:700,fontSize:v?38:29,color:C.cream,whiteSpace:'nowrap'}}>{T.endSub}</div></Fade></At>
+  <At x={X} y={v?738:252}><Fade at={106}><div style={{...pill('rgba(34,14,24,.55)',C.cream,v?32:25)}}>{T.addr}</div></Fade></At>
  </Cam></AbsoluteFill>};

@@ -25,10 +25,12 @@
 - Bild: Punkte-Ring 0 → 1.200, „PUNKTE REIN. GRATIS RAUS.“ Dann vier Challenge-Karten, „TRAUST DU DICH?“, „Startet bald · bis 25 € Gutschein“.
 - Kamera: Fahrt nach unten vom Ring zu den Karten.
 
-**Szene 6 · Club-Karte (Payoff)** — 20–26 s, Frames 1200–1560
-- Bild: Club-Karte dreht sich rein, Stempel 1–5, Pause, Stempel 6 knallt auf 6/6: Schockring, Konfetti, „GRATIS-SNACK.“, Snack-Tüte springt raus.
+**Szene 6 · Club-Karte (Payoff)** — 20–25 s, Frames 1200–1500
+- Bild: Club-Karte dreht sich rein, Stempel 1–5 auf Achtelnoten, Pause, Stempel 6 knallt bei 22,0 s auf den Drop: Schockring, Konfetti, „GRATIS-SNACK.“, Snack-Tüten springen raus.
 - Kamera: Push-in bis Stempel 6, dann Rückfahrt.
 
-**Szene 7 · Logo + CTA** — 26–30 s, Frames 1560–1800
-- Bild: Logo-Aufbau, „DEIN MIX. DEIN DRINK.“, Button „Jetzt Mitglied werden“, „Kostenlos · in 30 Sekunden · ohne App-Download“, Adresse.
-- Kamera: sanfter Push-in bis zum Schluss.
+**Szene 7 · Logo + CTA + QR** — 25–30 s, Frames 1500–1800
+- Bild: Logo groß, fährt zur Seite. QR-Code zur App baut sich Modul für Modul auf, Scan-Linie, „SCANNEN & LOSLEGEN“, Button „Jetzt Mitglied werden“, Adresse. QR ab ca. 27,1 s frei lesbar bis zum Schluss.
+- Kamera: sanfter Rückzug, Schlussakzent bei 29,0 s.
+
+**Beat-Sync:** Ab dem Drop (8,0 s) kickt die Kamera auf jeden Beat, die Produkte wippen mit.

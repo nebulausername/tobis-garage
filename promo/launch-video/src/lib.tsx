@@ -10,9 +10,11 @@ export const useV=()=>{const {width,height}=useVideoConfig();return height>width
 /** zentriertes Element, x/y ab Bildmitte */
 export const At:React.FC<{x?:number;y?:number;s?:number;r?:number;o?:number;z?:number;tf?:string;style?:React.CSSProperties;children?:React.ReactNode}>=({x=0,y=0,s=1,r=0,o=1,z,tf='',style,children})=>
  o<=0||s<=0.001?null:<div style={{position:'absolute',left:'50%',top:'50%',zIndex:z,opacity:Math.min(1,o),transform:`translate(-50%,-50%) translate(${x}px,${y}px) ${tf} rotate(${r}deg) scale(${s})`,...style}}>{children}</div>;
-export const Cam:React.FC<{k:[number,number,number,number,number?][];children:React.ReactNode}>=({k,children})=>{const f=useCurrentFrame();const t=k.map(a=>a[0]);
+/** Beat-Kick: 120 BPM = alle 30 Frames, alle Szenen starten auf einem Beat */
+export const beat=(f:number)=>{const b=((f%30)+30)%30;return b<2?b/2:Math.exp(-(b-2)/6)};
+export const Cam:React.FC<{bt?:number;k:[number,number,number,number,number?][];children:React.ReactNode}>=({k,bt=0,children})=>{const f=useCurrentFrame();const t=k.map(a=>a[0]);
  const g=(i:number)=>k.length<2?(k[0][i] as number):lerp(f,t,k.map(a=>(a[i]??0) as number));
- const s=g(1)*(1+f*.00006);return <AbsoluteFill style={{transform:`scale(${s}) translate(${-g(2)+Math.sin(f/41)*3}px,${-g(3)+Math.cos(f/53)*3}px) rotate(${g(4)}deg)`}}>{children}</AbsoluteFill>};
+ const s=g(1)*(1+f*.00006)*(1+bt*beat(f));return <AbsoluteFill style={{transform:`scale(${s}) translate(${-g(2)+Math.sin(f/41)*3}px,${-g(3)+Math.cos(f/53)*3}px) rotate(${g(4)}deg)`}}>{children}</AbsoluteFill>};
 /** Buchstaben fahren maskiert von unten rein, raus nach oben (schneller) */
 export const Head:React.FC<{t:string;at:number;out?:number;size:number;color:string;stroke?:string;shadow?:string;st?:number}>=({t,at,out=1e9,size,color,shadow,st=1.6})=>{const f=useCurrentFrame();
  return <div style={{display:'flex',whiteSpace:'pre',fontFamily:A,fontSize:size,lineHeight:1,color,letterSpacing:size*.005}}>
