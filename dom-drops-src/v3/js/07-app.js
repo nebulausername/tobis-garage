@@ -919,7 +919,10 @@ function init() {
      sind groß und sollen nicht in den Start fallen. Seitenwechsel zeichnen die Zielseite ohnehin sofort (Pager.go oben). */
   if (c0 !== 0 || document.documentElement.classList.contains('spl-on')) { LZ.warm = true; setTimeout(idleLazy, 0); }
   else { const ev = ['pointerdown', 'keydown', 'touchstart'], warm = () => { ev.forEach((t) => removeEventListener(t, warm, true)); LZ.warm = true; lateLoad(); idleLazy(); };
-    ev.forEach((t) => addEventListener(t, warm, { capture: true, passive: true })); }
+    ev.forEach((t) => addEventListener(t, warm, { capture: true, passive: true }));
+    /* §85 · Erster Tipp auf „Sortiment“ kostete 430 ms (Raster mit ≈ 2.400 Elementen wurde erst beim Fingerdruck gebaut).
+       Jetzt: nach 4 s Ruhe im Leerlauf vorzeichnen – nach LCP, je Seite ein Idle-Slot, pausiert beim Scrollen (ric). */
+    setTimeout(() => { if (!LZ.warm) warm(); }, 4000); }
   /* H4 · CLS: #app ist bis „ready“ unsichtbar (app.css). Erst wenn die eingebetteten Schriften dekodiert sind (max. 400 ms)
      und die fertig gebaute Seite gelayoutet ist, wird sie gezeigt → kein Sprung von Logo, Icons, Headline und Szene im ersten Frame. */
   Promise.race([document.fonts ? document.fonts.ready : 0, new Promise((r) => setTimeout(r, 400))]).then(() => requestAnimationFrame(() => requestAnimationFrame(() => { $('#app').classList.add('ready'); (window.__splAfter || ((f) => f()))(() => { Hint.init(); heroSheen(); }); if (window.__sdReady) window.__sdReady(); })));

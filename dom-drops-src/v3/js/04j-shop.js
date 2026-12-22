@@ -14,7 +14,7 @@ const PTS_FREE = [
 ];
 const psFree = (id) => PTS_FREE.find((f) => f.id === id) || null;
 function ptsFreeSwap(id) {
-  const f = psFree(id); if (!f || !S.wk || !cust(S.me) || ptsBal() < f.p) return null;
+  const f = psFree(id); if (!f || !S.wk || !hasCust(S.me) || ptsBal() < f.p) return null;
   const sid = 'pf-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
   const v = issueVoucher(S.me, sid, { kind: 'pts', val: f.v, min: 0, days: PTS_DAYS }); if (!v) return null;
   v.nm = f.n; v.gift = f.id;
@@ -24,7 +24,7 @@ function ptsFreeSwap(id) {
 }
 async function ptsFreeAsk(id) {
   const f = psFree(id); if (!f) return;
-  if (!cust(S.me)) { toast('Erst Club-Karte holen – dann sammelst du Punkte.', 'info'); return; }
+  if (!hasCust(S.me)) { toast('Erst Club-Karte holen – dann sammelst du Punkte.', 'info'); return; }
   const bal = ptsBal(); if (bal < f.p) { toast('Dir fehlen noch ' + num(f.p - bal) + ' Punkte für: ' + f.n, 'info'); return; }
   const a = await confirmDlg({ title: f.n + ' holen?', html: `<div class="pt-cf"><p class="pt-cfv"><span>${num(f.p)} Punkte</span>${ICON.arrow}<b>${VI(f.id)} ${esc(f.n)}</b></p>
     <ul><li>${esc(f.s)} – Code an der Theke zeigen</li><li>Kein Mindesteinkauf · ${PTS_DAYS} Tage gültig</li><li>Ohne Vapes, Alkohol, Energy, Pfand</li><li>Nicht genutzt? Dann bekommst du die Punkte zurück</li></ul>
@@ -44,7 +44,7 @@ function psLog(n = 8) {
 }
 function renderWand() {
   const B = $('#wandBody'); if (!B) return;
-  if (!S.wk || !cust(S.me)) {
+  if (!S.wk || !hasCust(S.me)) {
     B.innerHTML = `<section class="ps-join"><span class="ps-join-ic" aria-hidden="true">${IC_RUHM}</span><b>Punkte sammeln, Gratis-Sachen holen</b><p>Mit der Club-Karte bringt jeder Einkauf Punkte. Die tauschst du hier gegen Rabatte, Snacks und Drinks.</p><button type="button" class="btn btn-y" data-go="ich">${ICON.gift}Club-Karte holen</button></section>`;
     return;
   }
@@ -77,14 +77,14 @@ function renderWand() {
 }
 /* Startseite: Vorteile-Karte – 4 Gratis-Sachen mit Fortschritt, ein Tipp führt zu „Vorteile“ */
 function ptsHomeHTML() {
-  if (!S.wk || !cust(S.me)) return '';
+  if (!S.wk || !hasCust(S.me)) return '';
   const b = ptsBal(), can = PTS_FREE.filter((f) => b >= f.p).length, nx = PTS_FREE.find((f) => b < f.p);
   const tiles = PTS_FREE.map((f, k) => { const ok = b >= f.p, fr = clamp(b / f.p, 0, 1); return `<span class="hv-t${ok ? ' ok' : ''}" style="--f:${fr.toFixed(3)};--k:${k}"><i aria-hidden="true">${VI(f.id)}</i><b>${esc(f.n)}</b><small>${ok ? 'Holbar' : num(f.p) + ' P'}</small><u aria-hidden="true"></u></span>`; }).join('');
   return `<button type="button" class="hm-card hm-vt" data-go="vorteile" aria-label="Deine Vorteile: ${num(b)} Punkte${can ? ', ' + can + ' Gratis-Sachen holbar' : ''}"><span class="hv-hd"><span class="eb">${IC_RUHM}Deine Vorteile</span><em>${num(b)} P</em></span><b class="hv-h">Punkte rein, <span>Gratis raus.</span></b><span class="hv-ts">${tiles}</span><span class="hv-ft"><small>${can ? can + ' Gratis-Sache' + (can > 1 ? 'n' : '') + ' holbar' : nx ? 'Noch ' + num(nx.p - b) + ' Punkte bis ' + esc(nx.n) : ''}</small><span class="hm-go">Ansehen ${ICON.arrow}</span></span></button>`;
 }
 /* Ich-Seite: kompakte Karte statt des ganzen Punkte-Kontos */
 function ptsMiniHTML() {
-  if (!S.wk || !cust(S.me)) return '';
+  if (!S.wk || !hasCust(S.me)) return '';
   const b = ptsBal(), of = ptsOffers(), can = of.filter((o) => b >= o.p).length, nx = of.find((o) => b < o.p);
   return `<button type="button" class="ps-mini" data-go="vorteile" ><span class="ps-me" aria-hidden="true">${IC_RUHM}</span><span><small>Deine Vorteile${can ? ' · ' + can + ' jetzt drin' : ''}</small><b>${num(b)} Punkte</b><em>${nx ? 'noch ' + num(nx.p - b) + ' bis ' + esc(nx.n) : 'Alles drin – hol dir was!'}</em></span>${ICON.chevR}</button>`;
 }
