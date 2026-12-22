@@ -1,12 +1,12 @@
 <style>
-/* Start-Splash der installierten App · „Schneekugel“ (Winter-Edition).
-   Läuft nur als App (display-mode: standalone) oder mit ?splash zur Vorschau.
+/* Ladescreen beim Start (App und Website, einmal je Sitzung) · „Schneekugel“ (Winter-Edition).
+   Ob er läuft, entscheidet der Starter in build.mjs (window.__splOn); ?splash zeigt ihn immer.
    Leistung: Schnee, Teilchen, Tannen und Schneehaufen zeichnet ein Worker (/spl.js, OffscreenCanvas);
    Schweben, Schütteln, Glanz und Abflug sind reine transform/opacity-Animationen (Compositor).
    So bleibt die Kugel flüssig, während der Main-Thread die App startet. */
 html.spl-on, html.spl-on body { overflow: hidden; }
 /* App unter dem Splash wird aufgebaut (Layout ist fertig zum Abflug), aber nicht gemalt */
-html.spl-hide #app { visibility: hidden; }
+html.spl-hide :is(#app, .gate) { visibility: hidden; }
 .spl { --G: min(60vw, 250px, 32vh); --cy: -4vh; --TH: max(17vh, min(20vw, 34vh)); --BH: max(14vh, 112px); --t0: .5s; --ts: 45ms; position: fixed; inset: 0; z-index: 2147483000; overflow: hidden; color: #F4F8FF; display: grid; place-items: center;
   background: radial-gradient(110% 70% at 50% 8%, #1E3B69 0%, #0F2242 40%, #081429 72%, #040A18 100%); -webkit-tap-highlight-color: transparent; touch-action: none; user-select: none; -webkit-user-select: none; }
 .spl[hidden] { display: none; }
@@ -85,9 +85,12 @@ html.spl-hide #app { visibility: hidden; }
 @media (max-height: 480px) { .spl { --BH: 60px; --cy: -7vh; } .spl-hint, .spl-fly, .spl-town, .spl-s { display: none; } .spl-foot { justify-content: flex-end; right: 20px; } }
 .spl-me strong { font: 800 1rem/1.2 var(--f-t, system-ui, sans-serif); }
 .spl-me small { font: 600 .82rem/1.2 var(--f-t, system-ui, sans-serif); color: #FFE08A; }
+.spl-msg { white-space: nowrap; }
+@media (max-width: 350px) { .spl .spl-msg { font-size: .84rem; } }
 .spl-st { display: flex; gap: 6px; }
 .spl-st i { position: relative; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 1.5px dashed rgba(226, 239, 255, .5); }
 .spl-st i.on { border: 0; background: radial-gradient(circle at 34% 28%, #FFF1C2, #F2C25A 55%, #B9832A); box-shadow: 0 0 12px rgba(255, 210, 110, .5); opacity: 0; animation: splStamp .5s cubic-bezier(.3, 1.6, .5, 1) calc(var(--t0) + .45s + var(--j) * 90ms) forwards; }
+.spl-me.new .spl-st i.on { animation-delay: calc(var(--t0) + .5s + var(--j) * 260ms); }
 .spl-st svg { width: 17px; height: 17px; fill: #7A1024; }
 .spl-st i:not(.on) svg { fill: rgba(255, 224, 138, .85); }
 /* §86 · Fortschritt als Flug: Schlitten bzw. Rakete zieht über die Stadt, darunter gehen die Fenster an (nur transform) */
@@ -210,13 +213,13 @@ html.spl-hide #app { visibility: hidden; }
             <path d="M8 10 Q100 36 192 10 L190 18 Q100 44 10 18 Z" fill="url(#splGold)"/>
             <path d="M20 56 Q100 74 180 56 L178 62 Q100 80 22 62 Z" fill="url(#splGold)" opacity=".85"/>
             <rect x="62" y="34" width="76" height="17" rx="3" fill="#1A0E05" stroke="url(#splGold)" stroke-width="1.2"/>
-            <text x="100" y="46.5" text-anchor="middle" fill="#F2C25A" id="splPl">WINTER-EDITION</text></svg></div>
+            <text x="100" y="46.5" text-anchor="middle" fill="#F2C25A" id="splPl" textLength="66" lengthAdjust="spacingAndGlyphs">WINTER-EDITION</text></svg></div>
         </div>
       </div></div></div></div>
       <div class="spl-orb" id="splOrb"></div><i class="spl-burst" id="splBurst"></i>
     </div>
     <h1 class="spl-t" aria-label="Sömmerda Drinks"></h1>
-    <p class="spl-s" id="splSub">Click &amp; Collect · Sömmerda</p>
+    <p class="spl-s" id="splSub">Snacks &amp; Drinks aus aller Welt</p>
     <div class="spl-me" id="splMe" hidden><strong></strong><span class="spl-st" aria-hidden="true"></span><small></small></div>
     <p class="spl-msg" id="splMsg" aria-hidden="true"></p>
   </div>
@@ -231,9 +234,7 @@ html.spl-hide #app { visibility: hidden; }
 (function () {
   var d = document, s = d.getElementById('splash'), q = location.search;
   var app = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
-  var force = /[?&]splash\b/.test(q), seen = false;
-  try { seen = sessionStorage.getItem('sd.spl') === '1'; } catch (e) {}
-  if (!(force || (app && !seen))) { s.parentNode.removeChild(s); window.__sdReady = function () {}; window.__splAfter = function (f) { f(); }; return; }
+  if (!window.__splOn) { s.parentNode.removeChild(s); window.__sdReady = function () {}; window.__splAfter = function (f) { f(); }; return; }
   try { sessionStorage.setItem('sd.spl', '1'); } catch (e) {}
   /* Sicherheitsnetz zuerst: egal was danach scheitert, der Splash geht spätestens nach 13 s */
   var ready = false, done = false, AQ = [], tmo = [];
@@ -244,6 +245,8 @@ html.spl-hide #app { visibility: hidden; }
   var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   /* Erster Start zeigt die ganze Show, danach kürzer (Tippen verlängert) */
   var first = true; try { first = localStorage.getItem('sd.spl.n') !== '1'; localStorage.setItem('sd.spl.n', '1'); } catch (e) {}
+  /* Wann war dieses Gerät zuletzt da? (für „Willkommen zurück“) */
+  var last = 0; try { last = +localStorage.getItem('sd.spl.t') || 0; localStorage.setItem('sd.spl.t', String(Date.now())); } catch (e) {}
   var meta = d.querySelector('meta[name="theme-color"]'), oldTheme = meta && meta.content;
   if (meta) meta.content = '#0F2242';
   /* Jahreszeit (Europe/Berlin): Winter = Advent bis Ende Februar, Silvester 27.12.–1.1., sonst Candy-Edition. Vorschau: ?splash=silvester | candy | winter */
@@ -268,21 +271,24 @@ html.spl-hide #app { visibility: hidden; }
     else if (tday === e24 || (iso[1] === 12 && iso[2] <= 26)) sub = 'Frohe Weihnachten ✨';
     if (sub) $('splSub').textContent = sub;
   } catch (e) {}
-  $('splPl').textContent = { winter: 'WINTER-EDITION', silvester: 'SILVESTER', candy: 'CANDY-EDITION' }[sea];
+  $('splPl').textContent = { winter: 'WINTER-EDITION', silvester: 'SILVESTER', candy: 'CANDY-EDITION' }[sea]; if (sea === 'silvester') $('splPl').setAttribute('textLength', '46');
   if (sea === 'candy') { var gs = s.querySelectorAll('#splG stop'); gs[0].setAttribute('stop-color', '#FFF3EC'); gs[1].setAttribute('stop-color', '#FFC2CC'); s.querySelector('.spl-bank path').setAttribute('fill', '#FF9DAE'); }
-  /* Begrüßung: Name und Stempelstand aus dem Gerätespeicher; fehlt etwas, bleibt die Karte einfach weg */
+  /* Begrüßung: Name und Stempelstand aus dem Gerätespeicher; neue und abgemeldete Gäste sehen, was die Stempelkarte bringt */
   try {
     var ST = JSON.parse(localStorage.getItem('sdrinks.v3') || 'null'), U = ST && ST.session && (ST.users || []).filter(function (u) { return u.id === ST.session; })[0];
     var C = U && (ST.cust || []).filter(function (c) { return c.id === ST.me; })[0];
+    var rq = Math.max(2, Math.min(12, ((ST || {}).settings || {}).stampsReq | 0 || 6)), me = $('splMe'), hr = new Date().getHours(), days = last ? Math.floor((Date.now() - last) / 864e5) : 0;
+    var card = function (head, sn, foot, demo) {
+      var sh = ''; for (var z = 0; z < rq; z++) sh += '<i class="' + (z < sn ? 'on' : '') + '" style="--j:' + z + '">' + (z === rq - 1 ? '<svg viewBox="0 0 24 24"><path d="M3 9h8v4H3zM13 9h8v4h-8zM4.500 14.500H11V21H4.500zM13 14.500h6.500V21H13zM12 8C9 8 6 6.500 7 4.500S11 4.500 12 8c1-3.500 4-5.500 5-3.500S15 8 12 8z"/></svg>' : z < sn ? '<svg viewBox="0 0 24 24"><path d="M12 3l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z"/></svg>' : '') + '</i>';
+      me.firstChild.textContent = head; me.children[1].innerHTML = sh; me.lastChild.textContent = foot; if (demo) me.classList.add('new'); me.hidden = false;
+    };
     if (C && U.name) {
-      var rq = Math.max(2, Math.min(12, (ST.settings || {}).stampsReq | 0 || 6)), full = (ST.vouchers || []).some(function (v) { return v.cust === C.id && v.kind === 'card' && v.status === 'available' && !(v.exp && v.exp < Date.now()); });
-      var sn = full ? rq : Math.max(0, Math.min(rq - 1, C.stamps | 0)), lf = rq - sn, me = $('splMe'), sh = '', hr = new Date().getHours();
-      for (var z = 0; z < rq; z++) sh += '<i class="' + (z < sn ? 'on' : '') + '" style="--j:' + z + '">' + (z === rq - 1 ? '<svg viewBox="0 0 24 24"><path d="M3 9h8v4H3zM13 9h8v4h-8zM4.500 14.500H11V21H4.500zM13 14.500h6.500V21H13zM12 8C9 8 6 6.500 7 4.500S11 4.500 12 8c1-3.500 4-5.500 5-3.500S15 8 12 8z"/></svg>' : z < sn ? '<svg viewBox="0 0 24 24"><path d="M12 3l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z"/></svg>' : '') + '</i>';
-      me.firstChild.textContent = (hr < 5 ? 'Hey' : hr < 11 ? 'Guten Morgen' : hr < 18 ? 'Hey' : 'Guten Abend') + ', ' + String(U.name).trim().split(/\s+/)[0].slice(0, 18) + '!';
-      me.children[1].innerHTML = sh;
-      me.lastChild.textContent = full ? 'Dein Gratis-Snack wartet auf dich' : 'Noch ' + lf + ' Stempel' + ' bis zum Gratis-Snack';
-      me.hidden = false;
-    }
+      var vo = (ST.vouchers || []).filter(function (v) { return v.cust === C.id && v.status === 'available' && !(v.exp && v.exp < Date.now()); }), full = vo.some(function (v) { return v.kind === 'card'; });
+      var sn = full ? rq : Math.max(0, Math.min(rq - 1, C.stamps | 0)), nm = String(U.name).trim().split(/\s+/)[0].slice(0, 18);
+      card(days ? 'Willkommen zurück, ' + nm + '!' : (hr < 5 ? 'Hey' : hr < 11 ? 'Guten Morgen' : hr < 18 ? 'Hey' : 'Guten Abend') + ', ' + nm + '!', sn,
+        full ? 'Dein Gratis-Snack wartet auf dich' : vo.length ? (vo.length > 1 ? vo.length + ' Gutscheine warten' : 'Ein Gutschein wartet') + ' auf dich' : 'Noch ' + (rq - sn) + ' Stempel bis zum Gratis-Snack');
+    } else if (first) card('Schön, dass du da bist!', rq, rq + ' Stempel sammeln = 1 Snack gratis', true); /* neuer Besuch: die Karte füllt sich einmal vor */
+    else card('Schön, dass du wieder da bist!', 0, rq + ' Stempel sammeln = 1 Snack gratis');
   } catch (e) {}
   /* Winterstadt am Horizont (frei gezeichnet): Häuser, Kirchturm, Rathausturm; Fenster leuchten mit dem Fortschritt auf */
   var HS = [[0, 34, 30], [30, 26, 40], [56, 30, 28], [86, 22, 46, 1], [108, 34, 32], [142, 28, 24], [170, 18, 62, 2], [188, 36, 36], [224, 26, 30], [250, 30, 44], [280, 20, 26], [300, 26, 54, 3], [326, 32, 30], [358, 42, 38]], tp = '', tw = '';
@@ -351,7 +357,7 @@ html.spl-hide #app { visibility: hidden; }
   /* ---------- Fortschritt: echte Schritte (App bereit) plus Mindestdauer ---------- */
   var ring = $('splRing'), ringG = $('splRingG'), msg = $('splMsg'), MSGS = [{ winter: 'Schnee wird geschüttelt …', silvester: 'Raketen werden gezündet …', candy: 'Zuckerperlen rieseln …' }[sea], 'Lichter in Sömmerda gehen an …', 'Drinks werden kaltgestellt …', 'Candy wird sortiert …', 'Gleich geht’s los …'], mi = -1, mt = null, pc = null, fly = $('splFly'), fv = 0;
   /* Show-Dauer: erster Start 4,6 s, danach 2,6 s; „Weniger Bewegung“ 1,2 s. Überspringen und Tippen beenden sofort. */
-  var MIN = rm ? 1200 : first ? 4600 : 2600, ext = 0, A2 = first ? 1300 : 600, a2 = false, a3 = false;
+  var MIN = rm ? 1200 : first ? (app ? 4600 : 4000) : 2600, ext = 0, A2 = first ? 1300 : 600, a2 = false, a3 = false;
   function ringTo(v) { var o = (309.4 * (1 - v)).toFixed(1); ring.style.strokeDashoffset = o; ringG.style.strokeDashoffset = o; }
   if (!first) { MSGS = [MSGS[0], MSGS[3], MSGS[4]]; s.style.setProperty('--t0', '.2s'); s.style.setProperty('--ts', '24ms'); }
   var fonts = !d.fonts; if (d.fonts) d.fonts.ready.then(function () { fonts = true; });

@@ -5329,3 +5329,7 @@ svg.vi.vi { position: static; display: inline-block; width: 1.35em; height: 1.35
 @media (prefers-reduced-motion: reduce) { .rgx > i, .hb-bell.has:not(.ring)::before { animation: none; } }
 html:is(.rm, .q-rm) :is(.rgx > i, .hb-bell.has:not(.ring)::before) { animation: none; }
 html:is(.rm, .q-rm) .hb-bell.has:not(.ring)::before { animation: none; }
+
+/* §87 · Club-Tür: bei 320 px nichts mehr rechts abgeschnitten */
+.gt-in { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 350px) { .gt-h { font-size: 2.1rem; } .gt-a .btn { padding-inline: 12px; } .gt-in2 { font-size: .9rem; } }
