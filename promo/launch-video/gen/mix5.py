@@ -1,5 +1,5 @@
 import numpy as np, wave
-# Ton fuer Video 3 (Abflug) - 30 s, 120 BPM. Version 2: Musik gen/music5.mp3 neu arrangiert, Durchsage gen/vo/*.mp3
+# Ton fuer Video 3 (Abflug) - 30 s, 120 BPM. Version 3: Musik gen/music5.mp3 neu arrangiert, Durchsage gen/vo/*.mp3
 SR=48000;N=30*SR;rng=np.random.default_rng(11)
 m=np.fromfile('gen/m5s.raw',np.float32).reshape(-1,2);out=np.zeros((N,2));fx=np.zeros((N,2));vo=np.zeros((N,2))
 def seg(at,src,dur,g=1.):
@@ -44,7 +44,7 @@ for i,f in enumerate((659,523,587,392)):put(.35+i*.27,gong(f),.13,0,vo)
 a=np.fromfile('gen/vo_a.raw',np.float32);b=np.fromfile('gen/vo_b.raw',np.float32)
 put(1.3,a/np.abs(a).max(),.62,0,vo)
 put(F(224),thud(.8),.6)
-for c in(300,960,1380):flaps(F(c-22),F(c+22),95,.5);put(F(c)-.05,thud(.7),.5)
+for c in(300,960,1290):flaps(F(c-22),F(c+22),95,.5);put(F(c)-.05,thud(.7),.5)
 # Globus
 put(5,whoosh(.8),.45)
 for i in range(7):put(F(314+i*11),whoosh(.4),.22,(-1)**i*.6);put(F(314+i*11+44),pop(420+i*60),.34,(-1)**i*.2);put(F(314+i*11+44),ping(784*2**(i/12*2),.5),.09)
@@ -63,14 +63,24 @@ for i,f in enumerate((30,45,60,75,90)):put(F(960+f+2),stampit(),1.0);put(F(960+f
 for i in range(6):put(F(1055)+i*.0625,snare(1+i*.05),.12+.04*i)
 put(F(1082),boom(1.8,150,34),1);put(F(1082),crash(),.35);put(F(1086),pop(420),.5)
 for i in range(18):put(F(1086)+i*.045,ping(1200+rng.random()*2600,.4),.07,rng.random()*1.6-.8)
-put(19.1,riser(.85),.5)
-# Wand + Boarding-Pass
-put(20,boom(1.6,150,36),.9);put(20,crash(),.35);put(F(1236),whoosh(.6),.35)
-flaps(F(1388),F(1428),55,.42);put(F(1404),whoosh(.7),.5);put(F(1440),thud(.8),.45)
-for i in range(18):put(F(1430+i*1.9),click(),.14,(i%5-2)*.25)
-put(F(1484),pop(480),.5);put(F(1492),riser(.45)*np.sin(np.pi*T(.45)/.45),.2);put(F(1518),ping(1760,.5),.28);put(F(1523),ping(2349,.6),.28)
-put(26.05,b/np.abs(b).max(),.8,0,vo)
-put(F(1710),click(),.5);put(29,boom(1,120,40),.7)
+put(18.55,riser(.9),.5)
+# Wand + Boarding-Pass + Flug + Landung
+c3=np.fromfile('gen/vo_c.raw',np.float32)
+def turbine(d):
+    """Triebwerk zieht hoch: Pfeifton plus Rauschen, wird lauter und heller"""
+    t=T(d);u=t/d;f0=170*(9**(u**1.3));p=2*np.pi*np.cumsum(f0)/SR;w=sum(np.sin(p*k)/k**1.2 for k in(1,2,3,4.02))
+    return (w*.22+noise(d,250,1600)*.45+noise(d,2200,9000)*u*.55)*u**1.6
+def flyby(d=.9):t=T(d);u=t/d;return (noise(d,150,1500)+.6*noise(d,1500,7000))*np.exp(-((u-.45)/.2)**2)+.25*np.sin(2*np.pi*np.cumsum(520-300*u)/SR)*np.exp(-((u-.45)/.22)**2)
+for f in(660,1170):put(F(f)-.42,flyby(),.5,-.3 if f==660 else .3)
+put(19.5,boom(1.6,150,36),1);put(19.5,crash(),.4);put(F(1186),whoosh(.6),.35)
+put(F(1292),whoosh(.6),.5);put(F(1318),thud(.8),.45);put(F(1336),whoosh(.2),.4);put(F(1345),thud(1.3),1);put(F(1345),boom(.8,120,44),.4);put(F(1349),ping(1568,.6),.22)
+put(F(1374),turbine(2.65),.95);put(F(1384),whoosh(.8),.7,.3)
+for i in range(4):put(F(1440+i*30),ping(1046*2**([0,3,5,7][i]/12),.4),.16,(-1)**i*.5)
+put(26,boom(1.9,170,32),1.25);put(26,crash(),.5);put(26,thud(1.2),.9);put(F(1566),pop(420),.5)
+for i in range(18):put(F(1564)+i*.045,ping(1200+rng.random()*2600,.4),.07,rng.random()*1.6-.8)
+put(F(1572),whoosh(.4),.4,.4);put(F(1594),click(),.6);put(F(1595),ping(1046,.5),.2);put(F(1601),pop(480),.5)
+put(F(1710),click(),.5);put(29,boom(1,120,40),.8)
+put(21.75,b/np.abs(b).max(),.8,0,vo);put(26.75,c3/np.abs(c3).max(),.95,0,vo)
 # ---- Musik v2: G = Versatz des Tracks zum 120er-Raster ----
 G=.022
 def tape(at,src,d,g=1.):
@@ -89,9 +99,11 @@ def lowp(a,b,f0,f1):
 seg(0,22+G,7,.8);stut(7,28,[.125]*4+[.0625]*4,.85)            # Aufbau, Stotterer, dann Stille
 seg(8,0+G,2.5);stut(10.5,2.5,[.125,.125,.0625,.0625,.0625,.0625])   # Drop 1
 seg(11,4+G,3);seg(14,8+G,1.5);tape(15.5,9.5,.5)
-seg(16,18+G,2,.75);seg(18,10+G,1.5);stut(19.5,11,[.125,.125,.0625,.0625],.95)
-lowp(0,7,350,7000);lowp(18,19.5,700,9000)
-seg(20,8+G,4);seg(24,12+G,2);seg(26,4+G,2.5);stut(28.5,6.5,[.125,.125]+[.0625]*4)
+seg(16,18+G,2,.75);seg(18,10+G,1);stut(19,11,[.125,.125,.0625,.0625],.95)     # Pass, Anlauf
+lowp(0,7,350,7000);lowp(18,19.375,700,9000)
+seg(19.5,8+G,4,1.06)                                                            # Drop 2, haerter
+seg(23.5,12+G,2,1.0);lowp(23.5,25.5,600,12000);tape(25.5,14,.3,.8)              # Anflug, dann Stille
+seg(26,4+G,2.5,.95);stut(28.5,6.5,[.125,.125]+[.0625]*4)                        # gelandet
 seg(29,30+G,1,1.15)
 def kick():t=T(.32);return np.tanh(2.2*np.sin(2*np.pi*np.cumsum(46+190*np.exp(-t*42))/SR)*np.exp(-t*9))*.8+noise(.32,2500,9000)*np.exp(-t*220)*.35
 def sub(f=46.25,d=.9):t=T(d);return np.tanh(2.4*np.sin(2*np.pi*np.cumsum(f*(1+.9*np.exp(-t*30)))/SR)*np.exp(-t*2.6))*np.minimum(1,(d-t)*30)
@@ -106,26 +118,32 @@ def groove(a0,b0,full=1):
         if q%8==4:put(t,clap(),.42,0,dr);put(t,snare(.9),.2,0,dr)
         if q%4==2:put(t,hat(1),.2,.25,dr)
         elif full:put(t,hat(),.07+.05*(q%4==3),-.3 if q%2 else .3,dr)
-for a0,b0 in((8,10.5),(11,15.5),(18,19.5),(20,28.5)):groove(a0,b0,a0!=18)
-for k2 in range(8):put(19+k2*.0625+.5*(k2>=8),snare(.9+k2*.05),.06+.03*k2,0,dr)
+for a0,b0 in((8,10.5),(11,15.5),(18,19),(19.5,23.5),(26,28.5)):groove(a0,b0,a0!=18)
+# Drop 2: Bass antwortet auf die Offbeats, Becken auf jedem Takt
+for n in range(8):put(19.75+n*.5,np.tanh(3*sub([46.25,46.25,55,46.25,46.25,61.7,55,41.2][n],.22)),.34,0,dr)
+put(21.5,crash(),.28,0,dr)
+# Anflug: Kick bleibt, Wirbel verdichtet sich
+for n in range(4):K(23.5+n*.5,.5)
+for n in range(8):put(23.5+n*.125,snare(.85+n*.02),.08+.012*n,0,dr)
+for n in range(16):put(24.5+n*.0625,snare(1+n*.03),.12+.016*n,0,dr)
+for k2 in range(8):put(18.875+k2*.0625,snare(.9+k2*.05),.06+.03*k2,0,dr)
 # 808 auf Fis passend zum Track: Drops und jeder Passstempel
-for t in(8,16.03,20,29):put(t,sub(46.25,1.4 if t!=29 else .95),.6,0,dr)
+for t in(8,16.03,19.5,26,29):put(t,sub(46.25,1.4 if t!=29 else .95),.6,0,dr)
 for i,f in enumerate((32,47,62,77,92)):put(F(960+f),sub([46.25,46.25,55,46.25,41.2][i],.24),.62,0,dr)
 for t in np.arange(1,7,1.):put(t,sub(46.25,.3),.16+.03*t,0,dr)
 # neue Bildeffekte
 for i in range(7):put(F(300+60+i*11),pop(520+i*70),.3,.3)
 put(F(558),whoosh(.5),.5);put(F(606),whoosh(.45),.5)
 for i in range(7):put(11+i*.5-.05,whoosh(.28),.32,(-1)**i*.5)
-put(F(1552),whoosh(.2),.4);put(F(1561),thud(1.3),1);put(F(1561),boom(.8,120,44),.45);put(F(1565),ping(1568,.6),.22)
 duck=np.ones(N)
-for a0,l0,d in((1.2,len(a)/SR-.35,.2),(26,len(b)/SR+.1,.5)):
+for a0,l0,d in((1.2,len(a)/SR-.35,.15),(21.7,len(b)/SR+.05,.42),(26.7,len(c3)/SR+.05,.38)):
     i,j=int(a0*SR),int((a0+l0)*SR);r=int(.12*SR);duck[i:j]=d;duck[i-r:i]=np.linspace(1,d,r);duck[j:j+r]=np.linspace(d,1,r)
-y=(out*.8*pump[:,None]+dr*.62)*duck[:,None]+fx*.55*np.where(duck<1,.5,1)[:,None];iv=np.ones(N);iv[:8*SR]=1.35;y=y*iv[:,None]+vo*1.35
+y=(out*.8*pump[:,None]+dr*.62)*duck[:,None]+fx*.55*np.where(duck<1,.5,1)[:,None];iv=np.ones(N);iv[:8*SR]=1.35;iv[8*SR:16*SR]=.94;y=y*iv[:,None]+vo*1.5
 y=np.tanh(y*1.1)/np.tanh(1.1);e=np.ones(N);k=int(.12*SR);e[-k:]=np.linspace(1,0,k);y*=e[:,None];y*=.89/np.abs(y).max()
-w=wave.open('gen/pre4.wav','wb');w.setnchannels(2);w.setsampwidth(2);w.setframerate(SR);w.writeframes((y*32767).astype('<i2').tobytes());w.close()
+w=wave.open('gen/pre5.wav','wb');w.setnchannels(2);w.setsampwidth(2);w.setframerate(SR);w.writeframes((y*32767).astype('<i2').tobytes());w.close()
 if __import__('os').environ.get('CHECK'):
     F_=lambda x:np.sqrt(np.mean(bp(x,300,4000)**2))
     bed=(out*.8*pump[:,None]+dr*.62)*duck[:,None]*iv[:,None]+fx*.55*np.where(duck<1,.5,1)[:,None]*iv[:,None]
     for a0 in np.arange(1.5,8,1):
-        i,j=int(a0*SR),int((a0+1)*SR);print('Stimme ueber Musik',a0,'s:',round(20*np.log10(F_(vo[i:j,0]*1.35)/F_(bed[i:j,0])),1),'dB')
-    i,j=int(26*SR),int(27.3*SR);print('Stimme Ende:',round(20*np.log10(F_(vo[i:j,0]*1.35)/F_(bed[i:j,0])),1),'dB')
+        i,j=int(a0*SR),int((a0+1)*SR);print('Stimme ueber Musik',a0,'s:',round(20*np.log10(F_(vo[i:j,0]*1.5)/F_(bed[i:j,0])),1),'dB')
+    for t0,t1 in((21.8,23),(26.8,28.6)):i,j=int(t0*SR),int(t1*SR);print('Stimme',t0,round(20*np.log10(F_(vo[i:j,0]*1.5)/F_(bed[i:j,0])),1),'dB')

@@ -32,9 +32,9 @@ ffmpeg -i gen/pre2.wav -af "volume=2dB,alimiter=limit=0.84:level=false:attack=3:
 
 ```
 ffmpeg -i gen/music5.mp3 -ac 2 -ar 48000 -f f32le gen/m5s.raw
-for i in a b; do ffmpeg -i gen/vo/$i.mp3 -af "highpass=f=280,lowpass=f=5200,acompressor=threshold=-20dB:ratio=3:makeup=2,aecho=.8:.5:55|120:.22|.12" -ac 1 -ar 48000 -f f32le gen/vo_$i.raw; done
-bash gen/ton4.sh            # mischt public/mix4.wav und misst die Lautheit
-CHECK=1 python3 gen/mix4.py # Abstand der Durchsage zur Musik
+for i in a b c; do ffmpeg -i gen/vo/$i.mp3 -af "highpass=f=280,lowpass=f=5200,acompressor=threshold=-20dB:ratio=3:makeup=2,aecho=.8:.5:55|120:.22|.12" -ac 1 -ar 48000 -f f32le gen/vo_$i.raw; done
+bash gen/ton5.sh            # mischt public/mix5.wav und misst die Lautheit
+CHECK=1 python3 gen/mix5.py # Abstand der Durchsage zur Musik
 ```
 
 Die Durchsage ist eine Computerstimme (ElevenLabs). Der Globus kommt aus `gen/globe.cjs` (Landpunkte aus `world-atlas`).

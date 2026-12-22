@@ -19,3 +19,15 @@
 - Kamera taucht beim Tippen in die App (Bild 80–150 der Szene).
 - Ländernamen laufen riesig im Hintergrund, Produkte schießen von der Seite ein.
 - Siegel „MITGLIED 0 €“ knallt auf den Boarding-Pass.
+
+## Version 3: Flug zu Sömmerda Drinks (`src/landung.tsx`)
+
+| Bilder | Szene | Inhalt |
+|---|---|---|
+| 960–1170 | Pass | wie v2, etwas kürzer |
+| 1170–1290 | App-Wand | Drop 2, härter als Drop 1 |
+| 1290–1410 | Boarding-Pass | Ziel „SÖMMERDA DRINKS“, Siegel, Flugzeug hebt aus dem Pass ab |
+| 1410–1560 | Anflug | „NÄCHSTER HALT:“, Landebahn im Takt, Laden kommt näher, Turbine zieht hoch, Stille |
+| 1560–1800 | Gelandet | Flugzeug wird zum App-Symbol, App öffnet sich, QR-Code, „Jetzt Mitglied werden“, Durchsage „Willkommen bei Sömmerda Drinks.“ |
+
+Dazu: „FERNWEH?“ ab Bild 0, Flugzeug fliegt durch die Schnitte 660 und 1170, weiche Vignette mit wanderndem Licht.
