@@ -120,7 +120,6 @@ function faqData() {
     ['laden', 'kaufen', 'Kann ich online bestellen?', '<b>Nein</b> – gekauft wird im Laden. Die App zeigt Sortiment, Merkliste und Mixe.'],
     ['laden', 'zeiten', 'Wann ist offen?', `Vorläufig: ${esc(st.hours)}. Verbindlich ist der Aushang im Laden.`],
     ['laden', 'merkliste', 'Wofür ist die Merkliste?', 'Herz im Sortiment tippen – so findest du Produkte im Laden schnell wieder.'],
-    ['laden', 'mix', 'Was ist das Mix Studio?', 'Drinks + Snacks zu deinem Mix kombinieren oder vorschlagen lassen. Gespeichert unter „Ich“.'],
     ['jugend', 'alter', 'Warum die Altersabfrage?', 'Manche Produkte gibt es nur ab 18. An der Theke wird der Ausweis geprüft.'],
     ['jugend', 'vapes', 'Gibt es für Vapes Stempel oder Punkte?', '<b>Nein, nie.</b> Keine Stempel oder Punkte – und kein Teil von Challenges oder Gutscheinen.'],
     ['daten', 'demo', 'Ist das eine echte App?', REAL ? 'Dein Konto ist echt (Server in der EU). ' + CLUB_GETS() + ' liegen in dieser Version noch auf deinem Gerät.' : '<b>Demo:</b> Alles bleibt auf diesem Gerät – kein Server, keine echte Anmeldung.'],

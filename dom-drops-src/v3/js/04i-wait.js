@@ -57,7 +57,7 @@ function wlWhere() {
 function wlHeroHTML(maxW) {
   setTimeout(() => wlSync(false), 0);
   const m = wlMe(), fav = wlFavs();
-  const facts = `<ul class="chx-facts"><li><span aria-hidden="true">📅</span><b>Freitag</b><small>17–19 Uhr</small></li><li><span aria-hidden="true">🎟️</span><b>Gratis</b><small>im Probemonat</small></li><li><span aria-hidden="true">🏆</span><b>bis ${dtE(maxW)}</b><small>Gutschein</small></li></ul>`;
+  const facts = `<ul class="chx-facts"><li><span aria-hidden="true">${VI('cal')}</span><b>Freitag</b><small>17–19 Uhr</small></li><li><span aria-hidden="true">${VI('rab')}</span><b>Gratis</b><small>im Probemonat</small></li><li><span aria-hidden="true">${VI('cup')}</span><b>bis ${dtE(maxW)}</b><small>Gutschein</small></li></ul>`;
   const act = m
     ? `<div class="chx-in"><span class="chx-ok" aria-hidden="true">${ICON.check}</span><span><b>Du bist auf der Warteliste</b><small>${fav.length ? 'Favoriten: ' + fav.map((id) => dtF(id).e).join(' ') + ' · ' : ''}Wir sagen dir Bescheid, sobald es losgeht.</small></span></div>
       <div class="chx-wla">${S.settings.ref ? `<button type="button" class="btn btn-y" data-rf-share>${ICON.users}Freunde holen = schneller Start</button>` : ''}<button type="button" class="btn btn-g" data-wl-edit>${ICON.edit || ICON.sparkle}Favoriten ändern</button></div>`
@@ -68,7 +68,7 @@ function wlHeroHTML(maxW) {
 }
 function wlPickHTML(sel) {
   return `<div class="wk-sheet chx-wlpick" data-sel="${sel.join(',')}"><p>Worauf hast du am meisten Bock? <small>(optional, mehrere gehen)</small></p>
-    <ul class="chx-wlg">${WK_DT.map((F) => { const on = sel.includes(F.id); return `<li><button type="button" data-wlp="${F.id}" aria-pressed="${on}" class="${on ? 'on' : ''}" style="--c:${F.c}"><span aria-hidden="true">${F.e}</span><b>${esc(F.n)}</b><i aria-hidden="true">${ICON.check}</i></button></li>`; }).join('')}</ul>
+    <ul class="chx-wlg">${WK_DT.map((F) => { const on = sel.includes(F.id); return `<li><button type="button" data-wlp="${F.id}" aria-pressed="${on}" class="${on ? 'on' : ''}" style="--c:${F.c}"><span aria-hidden="true">${VI(F.id)}</span><b>${esc(F.n)}</b><i aria-hidden="true">${ICON.check}</i></button></li>`; }).join('')}</ul>
     <p class="kk-note">${wlWhere()} Vor dem Start sagt dir der Laden Bescheid.</p></div>`;
 }
 function wlPickClick(e) {
@@ -148,7 +148,7 @@ function wlRel(t) {
   if (m < 1440) return 'vor ' + Math.round(m / 60) + ' Std.';
   const d = Math.round(m / 1440); return d === 1 ? 'gestern' : 'vor ' + d + ' Tagen';
 }
-const WL_AVC = ['var(--purple)', 'var(--cherry)', 'var(--purple-d)', 'var(--ink-2)', 'var(--cherry-d)'];
+const WL_AVC = ['var(--cherry)', 'var(--ink-2)', 'var(--cherry-d)', '#15935A', '#8A5A00'];
 function wlErrHTML(err) {
   if (err === 'forbidden') return `<p class="tk-note">${ICON.lock}Wer auf der Liste steht, sieht nur das Inhaber-Konto (Freischaltung wie bei den Drehtagen).</p>`;
   if (err === 'missing') return `<p class="tk-note">${ICON.alert}Die Server-Warteliste ist noch nicht eingerichtet. Bis dahin speichern Kund:innen ihren Eintrag nur auf dem eigenen Handy, und hier erscheint niemand.</p>`;
@@ -164,16 +164,16 @@ function wlPageHTML(V) {
   const rows = (d.rows || []).slice().sort((a, b) => wlTs(b.at) - wlTs(a.at)), tot = d.total | 0, favs = d.favs || {};
   const top = WK_DT.slice().sort((a, b) => (favs[b.id] | 0) - (favs[a.id] | 0))[0], topN = top ? favs[top.id] | 0 : 0;
   /* 14 Tage Anmeldungen */
-  const key = (t) => new Date(t).toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' }), days = Array.from({ length: 14 }, (_, i) => key(Date.now() - (13 - i) * 864e5));
-  const per = days.map((k) => rows.filter((r) => key(wlTs(r.at)) === k).length), pmx = Math.max(1, ...per), n14 = per.reduce((a, v) => a + v, 0);
+  const DF = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }), key = (t) => DF.format(new Date(t)), days = Array.from({ length: 14 }, (_, i) => key(Date.now() - (13 - i) * 864e5));
+  const cnt = {}; rows.forEach((r) => { const k = key(wlTs(r.at)); cnt[k] = (cnt[k] || 0) + 1; }); const per = days.map((k) => cnt[k] || 0), pmx = Math.max(1, ...per), n14 = per.reduce((a, v) => a + v, 0);
   const wd = (k) => new Date(k + 'T12:00:00Z').toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', timeZone: 'UTC' });
   const chart = `<div class="wlp-ch" role="img" aria-label="Anmeldungen der letzten 14 Tage: ${n14}, am meisten an einem Tag: ${pmx}">${per.map((v, i) => `<i class="${v ? '' : 'z'}${i === 13 ? ' t' : ''}" style="--h:${Math.round(v / pmx * 100)}%;--i:${i}" title="${wd(days[i])}: ${v}"><b>${v || ''}</b></i>`).join('')}</div><div class="wlp-ax"><span>${wd(days[0])}</span><span>heute</span></div>`;
   const mx = Math.max(1, ...WK_DT.map((F) => favs[F.id] | 0));
-  const fbtn = WK_DT.map((F) => { const n = favs[F.id] | 0; return `<button type="button" class="wlp-fb" data-wlf="${F.id}" aria-pressed="${V.wf === F.id}" style="--c:${F.c};--f:${(n / mx).toFixed(3)}"><span>${F.e} ${esc(F.n)}</span><b>${n}</b><i aria-hidden="true"></i></button>`; }).join('');
+  const fbtn = WK_DT.map((F) => { const n = favs[F.id] | 0; return `<button type="button" class="wlp-fb" data-wlf="${F.id}" aria-pressed="${V.wf === F.id}" style="--c:${F.c};--f:${(n / mx).toFixed(3)}"><span>${VI(F.id)} ${esc(F.n)}</span><b>${n}</b><i aria-hidden="true"></i></button>`; }).join('');
   const list = wlFilter({ rows }, V), shown = list.slice(0, V.wn || 40);
   const ini = (n) => esc((String(n || '').match(/\p{L}[\p{L}\d]*/gu) || ['?']).map((w) => w[0]).join('').slice(0, 2).toUpperCase());
   const li = (r, k) => { const isNew = Date.now() - wlTs(r.at) < 2 * 864e5, h = kkH('av:' + (r.name || '') + r.card) >>> 0;
-    return `<li class="wlp-r${isNew ? ' new' : ''}" style="--i:${Math.min(k, 12)}"><span class="wlp-av" style="--c:${WL_AVC[h % WL_AVC.length]}" aria-hidden="true">${ini(r.name)}</span><span class="wlp-n"><b>${esc(r.name || 'Mitglied')}${r.me ? ' <em>Du</em>' : ''}${isNew ? ' <em class="nw">Neu</em>' : ''}</b><small>${r.card && r.card !== '—' ? 'Karte ' + esc(r.card) + ' · ' : ''}${wlRel(r.at)}</small></span><span class="wlp-fv">${(r.fav || []).filter(dtF).map((f) => `<i title="${esc(dtF(f).n)}"><span aria-hidden="true">${dtF(f).e}</span><span class="sr">${esc(dtF(f).n)}</span></i>`).join('') || '<small>keine Favoriten</small>'}</span></li>`; };
+    return `<li class="wlp-r${isNew ? ' new' : ''}" style="--i:${Math.min(k, 12)}"><span class="wlp-av" style="--c:${WL_AVC[h % WL_AVC.length]}" aria-hidden="true">${ini(r.name)}</span><span class="wlp-n"><b>${esc(r.name || 'Mitglied')}${r.me ? ' <em>Du</em>' : ''}${isNew ? ' <em class="nw">Neu</em>' : ''}</b><small>${r.card && r.card !== '—' ? 'Karte ' + esc(r.card) + ' · ' : ''}${wlRel(r.at)}</small></span><span class="wlp-fv">${(r.fav || []).filter(dtF).map((f) => `<i title="${esc(dtF(f).n)}"><span aria-hidden="true">${VI(f)}</span><span class="sr">${esc(dtF(f).n)}</span></i>`).join('') || '<small>keine Favoriten</small>'}</span></li>`; };
   const go = chWait()
     ? `<section class="bcard wlp-go"><span class="wlp-gi" aria-hidden="true">${ICON.flash}</span><div><b>Bereit für den Start?</b><small>Schaltest du frei, können sich alle für Freitage anmelden. Sag der Liste vorher Bescheid, z. B. im Laden oder per Aushang.${live ? ' Der Schalter gilt in dieser Version nur auf diesem Gerät.' : ''}</small></div><button class="bbtn pri" type="button" data-wl-launch>${ICON.flash}Challenges starten</button></section>`
     : `<section class="bcard wlp-go on"><span class="wlp-gi" aria-hidden="true">${ICON.check}</span><div><b>Challenges laufen</b><small>Die Warteliste ist zu, alle können sich für Freitage anmelden.</small></div><button class="bbtn" type="button" data-wl-pause>Zurück zur Warteliste</button></section>`;
@@ -181,14 +181,14 @@ function wlPageHTML(V) {
     ${live ? '' : `<p class="demo-tag wlp-demo">${ICON.info}Demo · Beispieldaten${wlMe() ? ', dein eigener Eintrag steht oben' : ''}</p>`}
     <div class="wlp-k">
       <div class="bkpi wlp-kh"><small>Auf der Liste</small><b>${tot}</b><span>${d.week | 0} neu in 7 Tagen</span></div>
-      <div class="bkpi"><small>Beliebteste Challenge</small><b class="wlp-top">${top && topN ? top.e + ' ' + esc(top.n) : '–'}</b><span>${topN ? topN + '× als Favorit' : 'noch keine Favoriten'}</span></div>
+      <div class="bkpi"><small>Beliebteste Challenge</small><b class="wlp-top">${top && topN ? VI(top.id) + ' ' + esc(top.n) : '–'}</b><span>${topN ? topN + '× als Favorit' : 'noch keine Favoriten'}</span></div>
     </div>
     <section class="bcard"><h3>Anmeldungen <small>letzte 14 Tage · ${n14}</small></h3>${chart}</section>
     <section class="bcard"><h3>Lieblings-Challenges <small>antippen zum Filtern</small></h3><div class="wlp-fs">${fbtn}</div></section>
     <section class="bcard wlp-ls" aria-labelledby="wlpL"><h3 id="wlpL">Alle Einträge <small>${list.length === rows.length ? tot : list.length + ' von ' + tot}</small></h3>
       <div class="wlp-tb"><label class="sr" for="bzWq">Warteliste durchsuchen</label><input class="b-inp" id="bzWq" type="search" placeholder="Name oder Kartennummer" value="${esc(V.wq || '')}" autocomplete="off">
         <button class="bbtn" type="button" data-wl-copy>${ICON.swap}Namen kopieren</button><button class="bbtn" type="button" data-wl-csv>${ICON.list}Als CSV</button></div>
-      ${V.wf ? `<p class="wlp-fil">Filter: ${dtF(V.wf).e} ${esc(dtF(V.wf).n)} <button type="button" class="lnk" data-wlf="">Filter aufheben</button></p>` : ''}
+      ${V.wf ? `<p class="wlp-fil">Filter: ${VI(V.wf)} ${esc(dtF(V.wf).n)} <button type="button" class="lnk" data-wlf="">Filter aufheben</button></p>` : ''}
       ${shown.length ? `<ol class="wlp-l">${shown.map(li).join('')}</ol>${list.length > shown.length ? `<button class="bbtn wlp-more" type="button" data-wl-more>Weitere ${Math.min(40, list.length - shown.length)} anzeigen</button>` : ''}` : `<p class="nx-empty">${rows.length ? 'Niemand passt zu Suche oder Filter.' : 'Noch niemand auf der Liste. Tipp: QR-Code an der Theke zeigen.'}</p>`}
     </section>
     ${go}`;

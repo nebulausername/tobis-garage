@@ -19,7 +19,7 @@ function toast(msg, ic = 'check', action, o = {}) {
   if (t.classList.contains('on') && !RM()) t.animate([{ transform: 'translate(-50%,0) scale(.96)' }, { transform: 'translate(-50%,0) scale(1)' }], { duration: 180, easing: 'cubic-bezier(.22,1,.36,1)' });
   const ms = action ? 5600 : o.big ? 4600 : hot ? 3800 : 2600;
   /* Restzeit-Linie unten: zeigt, wie lange die Meldung noch steht */
-  t.insertAdjacentHTML('beforeend', '<i class="t-time" aria-hidden="true"></i>'); t.style.setProperty('--tt', ms + 'ms');
+  t.insertAdjacentHTML('beforeend', '<i class="rgx" aria-hidden="true"><i></i></i><i class="t-time" aria-hidden="true"></i>'); t.style.setProperty('--tt', ms + 'ms');
   topToast(t); t.classList.add('on'); clearTimeout(tT); tT = setTimeout(hideToast, ms);
 }
 /* Kunden-Postfach (Glocke oben): Willkommen + alle Glow-Meldungen zum Nachlesen. Demo · auf diesem Gerät */
@@ -66,7 +66,7 @@ function renderInbox() {
     <h3>Willkommen bei Sömmerda Drinks${user() ? ', ' + esc(first(meName())) : ''}! 👋</h3>
     <p>Schön, dass du da bist. Hier landen ab jetzt deine Stempel, Prämien, Punkte, Aufstiege und Angebote für deine Favoriten – damit du nichts verpasst.</p>
     <ul class="ib-steps"><li><b>1</b>Einkaufen ab ${eur(S.settings.stampMin)} = 1 Stempel pro Tag · ${S.settings.stampsReq} Stempel = Gratis-Snack</li><li><b>2</b>Jeder Einkauf bringt Punkte – ab 25 € sogar 200 statt 20</li><li><b>3</b>Punkte gegen Rabatt-Gutscheine tauschen${MKT() ? ', Challenges meistern' : ''}</li></ul>
-    <div class="ib-wa"><button type="button" class="btn btn-y" data-ib-how>So funktioniert’s</button><button type="button" class="btn btn-k" data-ib-go="2">Zur Wand</button></div>
+    <div class="ib-wa"><button type="button" class="btn btn-y" data-ib-how>So funktioniert’s</button><button type="button" class="btn btn-k" data-ib-go="2">Zu den Vorteilen</button></div>
     <button type="button" class="ib-faq" data-faq="">${ICON.help}Fragen? Zur FAQ &amp; Support</button>
     <small class="ib-t">${inboxAgo(x.t)}</small></li>`;
   const un = L.filter((x) => !x.read).length, cnt = (k) => L.filter((x) => ibCat(x) === k).length;
@@ -375,7 +375,9 @@ const Pager = (() => {
   /* Nacharbeit nach dem Einrasten: jede Teilaufgabe (inert, Akzent im Dokument, angehaltene Animationen,
      Nachbarn vorrendern) ist ein eigener kurzer Task – nie im Frame der Bewegung, pausiert während einer Geste.
      Grund (gemessen): jede dieser Änderungen berechnet den Stil einer ganzen Seite neu (1 400–2 400 Elemente). */
-  let wq = 0, booted = false, jobs = [];
+  let wq = 0, booted = false, jobs = [], kb = false;
+  function kbOn(e) { if (e.key !== 'Tab' || kb) return; kb = true; removeEventListener('keydown', kbOn, true); pages.forEach((p, k) => { p.inert = k !== cur; }); }
+  addEventListener('keydown', kbOn, true);
   function after(list, delay) {
     jobs = list; clearTimeout(wq);
     const next = () => {
@@ -395,7 +397,9 @@ const Pager = (() => {
       if (k === i || !want.has(k) === p.classList.contains('off')) return;
       L.push(() => { if (cur !== i || Math.abs(k - pos) < 1) return; if (warm.has(k)) { p.classList.remove('off'); setT(k, `translate3d(${k > pos ? W + 2 : -W - 2}px,0,0)`); } else { p.classList.add('off'); setT(k, ''); } });
     });
-    pages.forEach((p, k) => { const on = k === i; if (p.inert === on) L.push(() => { if (cur === i) p.inert = !on; }); });
+    /* PERF: inert berechnet den Stil der ganzen Seite neu (~2.000 Elemente). Es zählt nur für die Tab-Taste – Wischen und Tippen erreichen
+       die Nachbarseiten nie, Screenreader hält aria-hidden fern. Also erst setzen, wenn jemand wirklich eine Tastatur benutzt (kbOn). */
+    if (kb) pages.forEach((p, k) => { const on = k === i; if (p.inert === on) L.push(() => { if (cur === i) p.inert = !on; }); });
     /* PERF: --acc nicht mehr am Wurzelelement (vererbt sich → Stil-Neuberechnung aller ~7.700 Elemente bei jedem Seitenwechsel).
        Jede Seite trägt ihre Farbe fest (init), Kopf/Navigation setzt apply(); hier nur noch der Such-Dialog */
     L.push(() => { if (cur === i) { const sd = $('#dlgSearch'); if (sd) sd.style.setProperty('--acc', ACC[Lg(i)]); } });

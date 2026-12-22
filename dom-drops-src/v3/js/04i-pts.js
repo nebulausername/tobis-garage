@@ -16,7 +16,7 @@ const ptsBal = () => (S.wk ? Math.max(0, wkRuhm() - ptsSpent()) : 0);
 const ptsBonus = () => 0;
 const ptsVal = (k) => PTS_TAUSCH[k][1];
 function ptsSwap(k) {
-  const t = PTS_TAUSCH[k]; if (!t || !S.wk || !cust(S.me) || ptsBal() < t[0]) return null;
+  const t = PTS_TAUSCH[k]; if (!t || !S.wk || !hasCust(S.me) || ptsBal() < t[0]) return null;
   const id = 'pt-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), val = ptsVal(k);
   const v = issueVoucher(S.me, id, { kind: 'pts', val, min: PTS_MIN, days: PTS_DAYS }); if (!v) return null;
   S.wk.red = S.wk.red || []; S.wk.red.push({ id, t: Date.now(), p: t[0], val, vid: v.id });
@@ -29,18 +29,20 @@ function ptsNext(bal = ptsBal()) {
   return k < 0 ? null : { k, need: PTS_TAUSCH[k][0] - bal, f: clamp(bal / PTS_TAUSCH[k][0], 0, 1) };
 }
 /* Alle Angebote (Gratis-Sachen + Rabatt-Stufen) für „Jetzt holen“ und das nächste Ziel */
+/* Eigene Icons statt Emojis: Sprite in body.html (snack, drink, combo, myst, rab, all) */
+const VI = (k) => `<svg class="vi vi-${k}" viewBox="0 0 64 64" aria-hidden="true"><use href="#vi-${k}"/></svg>`;
 function ptsOffers() {
-  const r = PTS_TAUSCH.map((t, k) => ({ p: t[0], n: eTag(ptsVal(k)) + ' Rabatt', e: '🏷️', a: `data-pts-swap="${k}"` }));
-  const f = (typeof PTS_FREE !== 'undefined' ? PTS_FREE : []).map((x) => ({ p: x.p, n: x.n, e: x.e, a: `data-ps-free="${x.id}"` }));
+  const r = PTS_TAUSCH.map((t, k) => ({ p: t[0], n: eTag(ptsVal(k)) + ' Rabatt', e: VI('rab'), a: `data-pts-swap="${k}"` }));
+  const f = (typeof PTS_FREE !== 'undefined' ? PTS_FREE : []).map((x) => ({ p: x.p, n: x.n, e: VI(x.id), a: `data-ps-free="${x.id}"` }));
   return f.concat(r).sort((a, b) => a.p - b.p);
 }
 /* Kopf: Stand, Ring zum nächsten Ziel, „Jetzt holen“-Leiste */
 function ptsBoxHTML(chips = '') {
-  if (!S.wk || !cust(S.me)) return '';
+  if (!S.wk || !hasCust(S.me)) return '';
   const bal = ptsBal(), of = ptsOffers(), can = of.filter((o) => bal >= o.p).sort((a, b) => b.p - a.p), nx = of.find((o) => bal < o.p), f = nx ? clamp(bal / nx.p, 0, 1) : 1;
-  return `<section class="pt-box pt-hero" aria-labelledby="ptH">
+  return `<section class="pt-box pt-hero" aria-labelledby="ptH"><i class="rgx" aria-hidden="true"><i></i></i>
     <div class="pt-hd"><div class="pt-bt"><small id="ptH">${IC_RUHM}Deine Punkte</small><b class="pt-bal" data-to="${bal}">${num(bal)}</b><span>${can.length ? `<b class="pt-can">${can.length} ${can.length === 1 ? 'Vorteil' : 'Vorteile'}</b> jetzt drin` : 'Sammel weiter – bald ist was drin'}</span>${nx ? `<small class="pt-goal">Nächstes Ziel: <b>${nx.e} ${esc(nx.n)}</b></small>` : ''}</div>
-      <span class="pt-ring" style="--f:${f.toFixed(3)}" role="img" aria-label="${nx ? 'Noch ' + num(nx.p - bal) + ' Punkte bis ' + esc(nx.n) : 'Alles drin'}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="pt-rb" cx="50" cy="50" r="44"/><circle class="pt-rf" cx="50" cy="50" r="44" pathLength="100" stroke-dasharray="${(f * 100).toFixed(1)} 100"/></svg><span><i>${nx ? nx.e : '🎉'}</i><small>${nx ? 'noch ' + num(nx.p - bal) : 'alles drin'}</small></span></span></div>
+      <span class="pt-ring" style="--f:${f.toFixed(3)}" role="img" aria-label="${nx ? 'Noch ' + num(nx.p - bal) + ' Punkte bis ' + esc(nx.n) : 'Alles drin'}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="pt-rb" cx="50" cy="50" r="44"/><circle class="pt-rf" cx="50" cy="50" r="44" pathLength="100" stroke-dasharray="${(f * 100).toFixed(1)} 100"/></svg><span><i>${nx ? nx.e : VI('all')}</i><small>${nx ? 'noch ' + num(nx.p - bal) : 'alles drin'}</small></span></span></div>
     ${can.length ? `<div class="pt-now"><small>Jetzt holen</small><div class="pt-nowr">${can.map((o) => `<button type="button" class="pt-nc" ${o.a}><span aria-hidden="true">${o.e}</span>${esc(o.n)}</button>`).join('')}</div></div>` : ''}
     ${chips}
   </section>`;
@@ -56,7 +58,7 @@ function ptsRabattHTML() {
 async function ptsAsk(k) {
   const t = PTS_TAUSCH[k]; if (!t) return;
   const bal = ptsBal();
-  if (!cust(S.me)) { toast('Erst Club-Karte holen – dann sammelst du Punkte.', 'info'); return; }
+  if (!hasCust(S.me)) { toast('Erst Club-Karte holen – dann sammelst du Punkte.', 'info'); return; }
   if (bal < t[0]) { toast('Dir fehlen noch ' + num(t[0] - bal) + ' Punkte für diese Stufe.', 'info'); return; }
   const v0 = ptsVal(k);
   const a = await confirmDlg({ title: 'Punkte gegen Rabatt tauschen?', html: `<div class="pt-cf"><p class="pt-cfv"><span>${num(t[0])} Punkte</span>${ICON.arrow}<b>−${eTag(v0)}</b></p>

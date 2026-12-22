@@ -13,6 +13,7 @@
   --c-on-dark: var(--cream); --c-brand: var(--cherry); --c-accent: var(--purple); --c-hi: var(--yellow); --c-ok: var(--mint-d); --c-ok-t: #177447;
   --c-err: var(--cherry-d); --line-d: rgba(255, 248, 236, .12); --line-d2: rgba(255, 248, 236, .2);
   /* Schrift */
+  --f-c: 'Lilita', 'Anton', 'Impact', sans-serif;
   --f-d: 'Anton', 'Impact', 'Haettenschweiler', 'Arial Narrow Bold', sans-serif;
   --f-t: 'Bricolage', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; --fs-12: .75rem; --fs-14: .875rem; --fs-16: 1rem;
   --fs-18: clamp(1.05rem, 1rem + .25vw, 1.125rem); --fs-22: clamp(1.25rem, 1.1rem + .6vw, 1.375rem); --fs-28: clamp(1.5rem, 1.25rem + 1vw, 1.75rem);

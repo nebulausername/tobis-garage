@@ -14,8 +14,22 @@ function renderHome() {
     (i < 3 ? $('#sceneFront') : $('#sceneBack')).appendChild(el);
   });
   $$('[data-sp]').forEach((s) => (s.innerHTML = ART.SP));
-  renderSticker(); renderHeroLive();
+  renderSticker(); renderHeroLive(); renderTick();
   $('#swipeHint').classList.toggle('compact', !!S.ui.hintSeen);
+}
+/* Süßigkeiten-Laufband unter dem Hero: Neues und Beliebtes zieht vorbei (2× für die Endlos-Schleife), Tippen öffnet das Produkt */
+const TICK_FLAG = { Japan: '🇯🇵', USA: '🇺🇸', Korea: '🇰🇷', 'Südkorea': '🇰🇷', China: '🇨🇳', Taiwan: '🇹🇼', Thailand: '🇹🇭', Mexiko: '🇲🇽', UK: '🇬🇧', Deutschland: '🇩🇪', Italien: '🇮🇹', Kanada: '🇨🇦' };
+const TICK_CAT = { drinks: '🥤', candy: '🍬', snacks: '🍿' };
+function renderTick() {
+  const el = $('#homeTick'); if (!el) return;
+  const live = promoLive().filter((p) => !p.adult && p.category !== 'vape');
+  const L = live.filter((p) => p.isNew).concat(live.filter((p) => !p.isNew && p.isFeatured), live.filter((p) => !p.isNew && !p.isFeatured)).slice(0, 10);
+  if (L.length < 3) { el.hidden = true; el.innerHTML = ''; return; }
+  const item = (p, dup) => `<button type="button" class="ht-i" data-open="${p.id}"${dup ? ' tabindex="-1" aria-hidden="true"' : ''}><span class="ht-e" aria-hidden="true">${TICK_FLAG[p.country] || TICK_CAT[p.category] || '✨'}</span>${p.isNew ? '<em>Neu</em>' : ''}${esc(p.name)}</button><i class="ht-s" aria-hidden="true">✦</i>`;
+  const row = (dup) => `<div class="ht-g"${dup ? ' aria-hidden="true"' : ''}>${L.map((p) => item(p, dup)).join('')}</div>`;
+  el.hidden = false;
+  el.style.setProperty('--n', L.length);
+  el.innerHTML = `<div class="ht-in" role="group" aria-label="Neu und beliebt im Laden">${row(false)}${row(true)}</div>`;
 }
 /* H2 · Statuszeile und Begrüßung: nur echte Werte (Einstellungen, Uhr, Stempel) – jede Minute und bei Änderungen neu */
 let heroSig = '';
@@ -181,19 +195,30 @@ function renderCats() {
   /* Chips scrollen seitlich: Verlauf links/rechts zeigt, dass es weitergeht; aktiver Chip rückt in die Mitte */
   if (!el.dataset.sc) { el.dataset.sc = 1; el.addEventListener('scroll', () => catsEdge(el), { passive: true }); addEventListener('resize', () => catsEdge(el), { passive: true }); }
   const on = $('[aria-pressed="true"]', el);
-  if (on && on.dataset.cat !== 'all' && el.clientWidth) el.scrollLeft = Math.max(0, on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2);
-  catsEdge(el);
+  /* §85 · Messen erst im nächsten Bild: vorher erzwang offsetLeft/scrollWidth ein Layout der halb gebauten Seite (≈ 110 ms bei 4× CPU) */
+  requestAnimationFrame(() => { if (on && on.dataset.cat !== 'all' && el.clientWidth) el.scrollLeft = Math.max(0, on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2); catsEdge(el); });
 }
 function catsEdge(el) {
   const m = el.scrollWidth - el.clientWidth;
   el.classList.toggle('more-l', el.scrollLeft > 4); el.classList.toggle('more-r', m > 4 && el.scrollLeft < m - 4);
 }
-function card(p, i) {
-  const fav = S.favs.includes(p.id), nm = esc(p.name), out = avail(p.id) <= 0;
-  return `<article class="pc${fav ? ' inbag' : ''}${out ? ' out' : ''}" data-id="${p.id}" style="--bg:${p.color};--i:${Math.min(i, 14)}">
-    <div class="pc-tags">${p.adult ? '<span class="tag tag-18">18+</span>' : ''}${p.promo ? `<span class="tag tag-sale">−${p.promo.pct} %</span>` : ''}${p.isNew ? '<span class="tag tag-new">Neu</span>' : ''}${out ? '<span class="tag tag-out">Gerade weg</span>' : ''}</div>
+/* §85 · Produktbilder (je ≈ 64 SVG-Elemente, zusammen ≈ 1.650 von 2.200 Elementen im Sortiment) erst nahe am Bild bauen.
+   Die Bildfläche hat eine feste Größe (aspect-ratio), es springt also nichts; die ersten Karten kommen sofort mit. */
+const ART_EAGER = () => (innerWidth >= 900 ? 15 : 8);
+let artIO = null;
+function pcArtFill(b) { const id = b.dataset.art; if (!id) return; delete b.dataset.art; const p = prod(id); if (p) b.insertAdjacentHTML('beforeend', artDeco(p)); }
+function pcArtObserve(g) {
+  const L = g.querySelectorAll('[data-art]'); if (!L.length) return;
+  if (!('IntersectionObserver' in window)) { L.forEach(pcArtFill); return; }
+  artIO = artIO || new IntersectionObserver((es) => es.forEach((x) => { if (x.isIntersecting) { artIO.unobserve(x.target); pcArtFill(x.target); } }), { rootMargin: '500px 0px' });
+  L.forEach((b) => artIO.observe(b));
+}
+function card(p, i, eager) {
+  const fav = S.favs.includes(p.id), nm = esc(p.name), lz = !eager && i >= ART_EAGER();
+  return `<article class="pc${fav ? ' inbag' : ''}" data-id="${p.id}" style="--bg:${p.color};--i:${Math.min(i, 14)}">
+    <div class="pc-tags">${p.adult ? '<span class="tag tag-18">18+</span>' : ''}${p.promo ? `<span class="tag tag-sale">−${p.promo.pct} %</span>` : ''}${p.isNew ? '<span class="tag tag-new">Neu</span>' : ''}</div>
     <button class="pc-fav" type="button" data-fav="${p.id}" aria-pressed="${fav}" aria-label="${nm} liken">${ICON.heart}</button>
-    <button class="pc-art" type="button" data-open="${p.id}"><span class="sr">Details zu ${nm}</span>${artDeco(p)}</button>
+    <button class="pc-art" type="button" data-open="${p.id}"${lz ? ` data-art="${p.id}"` : ''}><span class="sr">Details zu ${nm}</span>${lz ? '' : artDeco(p)}</button>
     <div class="pc-body">
       <span class="pc-meta">${esc(p.country)} · ${esc(p.weight)}</span>
       <h3 class="pc-name"><button type="button" data-open="${p.id}">${nm}</button></h3>
@@ -214,7 +239,8 @@ function renderGrid(anim) {
   if (sig === gridSig && !anim) { syncCards(); return; }
   gridSig = sig;
   g.classList.remove('anim');
-  g.innerHTML = L.length ? L.map(card).join('') : `<div class="empty">${ART.bagFront({})}<h3>Nichts gefunden</h3><p class="muted">Andere Kategorie oder weniger Filter probieren.</p><button class="btn btn-k btn-sm" type="button" data-freset>Filter zurücksetzen</button></div>`;
+  g.innerHTML = L.length ? L.map((p, i) => card(p, i)).join('') : `<div class="empty">${ART.bagFront({})}<h3>Nichts gefunden</h3><p class="muted">Andere Kategorie oder weniger Filter probieren.</p><button class="btn btn-k btn-sm" type="button" data-freset>Filter zurücksetzen</button></div>`;
+  pcArtObserve(g);
   if (anim && !RM()) { void g.offsetWidth; g.classList.add('anim'); setTimeout(() => g.classList.remove('anim'), 1100); }
 }
 /* Favoriten-Status ohne Neuaufbau (behält Fokus und Scrollposition) */
@@ -262,7 +288,7 @@ function pdHTML(p) {
         <div class="pd-qty" id="pdQty">${pdBuyHTML(p)}</div>
         <p class="pd-howbuy">${ICON.store}<span>Gekauft wird im Laden. Zeig an der Theke deine Club-Karte – dann gibt’s ${p.adult ? 'den Kauf nach Ausweiskontrolle (ohne Punkte)' : CLUB_GETS()}.</span></p>
       </div>
-      <span class="demo-tag">${ICON.info}Beispieldaten · Preise sind Demo-Werte</span>
+      <span class="demo-tag">${ICON.info}Beispieldaten · Preis ist ein Demo-Wert</span>
       <div class="pd-rel"><h3>Passt dazu</h3><div class="pd-rel-row">${related(p).map((r) => `<button class="rel" type="button" data-rel="${r.id}" style="--bg:${r.color}">${ART.product(r, { plain: true })}${esc(r.name)}<small>${eur(r.priceInCents)}</small></button>`).join('')}</div></div>
     </div></div>`;
 }
@@ -715,14 +741,14 @@ function meNow() {
   if (!MKT()) return !st.stamps ? { k: 'stamp', ic: 'store', t: 'Hol dir deinen ersten Stempel', s: '1 Stempel pro ' + eur(sm) + ' Einkauf – Karte an der Theke zeigen.', b: 'So geht’s', a: 'data-go="so-gehts"' }
     : { k: 'stamp', ic: 'star', t: 'Noch ' + left + ' Stempel bis zum ' + rwG(), s: eur(sm * left) + ' Einkauf reichen auf einmal.', b: 'Karte zeigen', a: 'data-me-to="hCard"' };
   if (rw && COINS()) return { k: 'kk', ic: 'gift', t: 'Einlösbar: ' + rw.t, s: 'Für ' + rw.p + ' Coins · du hast ' + bal + '.', b: 'Zur Wallet', a: 'data-me-to="meWallet"' };
-  if (req) return { k: 'req', ic: 'clock', t: 'Angefragt: ' + req.n + ' ' + req.e, s: 'Der Laden meldet sich mit einem Termin. Bis dahin: üben!', b: 'Details', a: `data-chopen="${req.id}"` };
+  if (req) return { k: 'req', ic: 'clock', t: 'Angefragt: ' + req.n, s: 'Der Laden meldet sich mit einem Termin. Bis dahin: üben!', b: 'Details', a: `data-chopen="${req.id}"` };
   if (!st.stamps) return { k: 'stamp', ic: 'store', t: 'Hol dir deinen ersten Stempel', s: '1 Stempel pro ' + eur(sm) + ' Einkauf. Danach gehen die Challenges auf.', b: 'So geht’s', a: 'data-go="so-gehts"' };
   const free = WK_CH.find((c) => wkState(c, st) === 'frei' || wkState(c, st) === 'lost');
-  if (free) return { k: 'ch', ic: 'flame', t: 'Bereit für: ' + free.n + ' ' + free.e, s: free.prize + ' · +' + WK_STUFE[free.st][1] + ' Punkte bei Sieg · Antreten zählt schon', b: 'Antreten', a: `data-chopen="${free.id}"` };
+  if (free) return { k: 'ch', ic: 'flame', t: 'Bereit für: ' + free.n, s: free.prize + ' · +' + WK_STUFE[free.st][1] + ' Punkte bei Sieg · Antreten zählt schon', b: 'Antreten', a: `data-chopen="${free.id}"` };
   if (left && left <= 2) return { k: 'stamp', ic: 'star', t: 'Noch ' + left + ' Stempel bis zum ' + rwG(), s: eur(sm * left) + ' Einkauf reichen auf einmal.', b: 'Karte zeigen', a: 'data-me-to="hCard"' };
   const lk = WK_CH.find((c) => wkState(c, st) === 'gesperrt');
-  if (lk) { const u = wkUnlock(lk, st), p = u.ps[u.best].find((x) => !x.ok); return { k: 'lock', ic: 'lock', t: 'Als Nächstes: ' + lk.n + ' ' + lk.e, s: p ? 'Dir fehlt noch: ' + p.t[0] + ' (' + (p.k === 'spend' ? eur(p.have) : p.have) + ' von ' + (p.k === 'spend' ? eur(p.n) : p.k === 'liga' ? WK_LIGEN[p.n][1] : p.n) + ')' : '', b: 'Was fehlt?', a: `data-chhelp="${lk.id}"` }; }
-  return { k: 'done', ic: 'trophy', t: 'Alle Challenges gemeistert', s: 'Halte deine Rekorde – die Saison läuft noch.', b: 'Zur Wand', a: 'data-go="wand"' };
+  if (lk) { const u = wkUnlock(lk, st), p = u.ps[u.best].find((x) => !x.ok); return { k: 'lock', ic: 'lock', t: 'Als Nächstes: ' + lk.n, s: p ? 'Dir fehlt noch: ' + p.t[0] + ' (' + (p.k === 'spend' ? eur(p.have) : p.have) + ' von ' + (p.k === 'spend' ? eur(p.n) : p.k === 'liga' ? WK_LIGEN[p.n][1] : p.n) + ')' : '', b: 'Was fehlt?', a: `data-chhelp="${lk.id}"` }; }
+  return { k: 'done', ic: 'trophy', t: 'Alle Challenges gemeistert', s: 'Halte deine Rekorde – die Saison läuft noch.', b: 'Zu den Vorteilen', a: 'data-go="vorteile"' };
 }
 /* AD2 · Ausweis-Kopf: Begrüßung + Liga über der Karte, drei Währungs-Chips darunter (je ein Zeichen, je ein Sprungziel) */
 /* D4 · Heute auf einen Blick: Serie · Ziel · bereite Mutproben (je ein Sprungziel, ruhig gehalten) */
@@ -771,7 +797,6 @@ function renderMe() {
           <div class="me-tiles">${[
             ['data-av-edit', 'camera', 'Avatar', 'Krieger-Avatar: Motiv, Rahmen oder Foto'],
             ['id="meFavs"', 'heart', 'Favoriten', 'Favoriten' + (S.favs.length ? ', ' + S.favs.length + ' Likes' : ''), S.favs.length],
-            ['data-go="mix"', 'save', 'Mix Studio', 'Mix Studio' + (S.mixes.length ? ', ' + S.mixes.length + ' gespeichert' : '')],
             ['data-go="so-gehts"', 'help', 'So geht’s', 'So funktioniert’s: Anmelden, Stempel, Punkte, Challenges'],
             ['data-tour', 'flash', 'Tour 30 s', 'Kurze Tour, 30 Sekunden'],
             ['data-open-loc', 'pin', 'Standort', 'Standort und Infos: ' + set.address]

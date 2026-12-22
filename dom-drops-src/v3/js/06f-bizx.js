@@ -7,21 +7,35 @@ const BizX = (() => {
   const V = () => Biz.V, U = () => Biz.U, toast = (...a) => Biz.toast(...a);
   const pc = (x) => Math.round(x * 100) + ' %';
   const fmtD = (iso, o = { weekday: 'short', day: '2-digit', month: '2-digit' }) => { const [y, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('de-DE', Object.assign({ timeZone: 'UTC' }, o)); };
-  const ringX = (v, col, big, sub) => { const C = 2 * Math.PI * 34; return `<div class="ring gl"><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="34" fill="none" stroke="#EEE9F2" stroke-width="10"/><circle cx="42" cy="42" r="34" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(C * clamp(v, 0, 1)).toFixed(1)} ${C.toFixed(1)}"/></svg><div><b>${big}</b><p>${sub}</p></div></div>`; };
 
   /* ---------- Tagesziele + Serie + Vorwoche ---------- */
   function dayTotals() {
-    const m = {}; genHistory().orders.concat(liveRows()).forEach((o) => { if (o.live && !o.done) return; const e = m[o.ago] = m[o.ago] || { rev: 0, n: 0 }; e.rev += o.total; e.n++; }); return m;
+    const m = {}; allRows().forEach((o) => { if (o.live && !o.done) return; const e = m[o.ago] = m[o.ago] || { rev: 0, n: 0 }; e.rev += o.total; e.n++; }); return m;
   }
-  function goals() {
-    const st = S.settings, r = dayReport(0), now = berlin().min, T = dayTotals();
+  /* Kopfkarte der Übersicht: heutiger Umsatz gegen das Ziel, Verlauf je Stunde, vier Tageswerte */
+  function hero() {
+    const st = S.settings, r = dayReport(0), now = berlin().min, T = dayTotals(), t = kpis(range('today'));
     /* Vorwoche: gleicher Wochentag, nur bis zur jetzigen Uhrzeit */
     const lw = rows({ a: 7, b: 7 }).filter((o) => (!o.live || o.done) && berlin(new Date(o.t)).min <= now), lwRev = lw.reduce((a, o) => a + o.total, 0);
     let streak = 0; for (let a = 1; a < GEN.days; a++) { const d = T[a]; if (!d) continue; if (d.rev >= st.goalRev) streak++; else break; }
-    const cmp = (x, y, f) => (y ? `<span class="delta ${x >= y ? 'up' : 'dn'}">${x >= y ? '▲' : '▼'} ${Math.abs(Math.round((x - y) / y * 100))} %</span> zur Vorwoche (${f(y)})` : 'Vorwoche: keine Daten');
-    return `<section class="bcard goals"><h3>Tagesziele <small>bis ${hm(now)} Uhr · <button type="button" class="lnk" data-bp="settings">Ziele ändern</button></small></h3>
-      <div class="gl-row">${ringX(r.rev / st.goalRev, '#15935A', eur(r.rev), 'von ' + eur(st.goalRev) + ' Umsatz · ' + cmp(r.rev, lwRev, eur))}${ringX(r.done / st.goalPick, '#6236E8', r.done + ' / ' + st.goalPick, 'Einkäufe · ' + cmp(r.done, lw.length, String))}</div>
-      <p class="gl-st">${ICON.trophy}<span>${streak ? `<b>${streak} Öffnungstag${streak > 1 ? 'e' : ''} in Folge</b> Umsatzziel erreicht` : 'Gestern wurde das Umsatzziel nicht erreicht – heute neu starten.'}${r.rev >= st.goalRev ? ' · <b>heute schon geschafft</b>' : ''}</span></p></section>`;
+    const h = Math.floor(now / 60), f = st.goalRev ? r.rev / st.goalRev : 0, done = f >= 1, C = 2 * Math.PI * 42;
+    const dl = lwRev ? Math.round((r.rev - lwRev) / lwRev * 100) : null;
+    const H = series(range('today')), mx = Math.max(1, ...H.map((x) => x.v));
+    const k = (ic, l, v, sub) => `<li><small>${ICON[ic]}${l}</small><b>${v}</b>${sub ? `<em>${sub}</em>` : ''}</li>`;
+    const q = (at, ic, l) => `<button type="button" ${at}><i>${ICON[ic]}</i><span>${l}</span></button>`;
+    return `<section class="hq" aria-labelledby="hqH">
+      <div class="hq-t"><div><p class="hq-d">${new Date().toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin', weekday: 'long', day: 'numeric', month: 'long' })}</p>
+        <h2 id="hqH">${h < 11 ? 'Guten Morgen' : h < 18 ? 'Guten Tag' : 'Guten Abend'}, Sömmerda.</h2></div><span class="hq-demo">Demodaten</span></div>
+      <div class="hq-m"><div class="hq-r"><small>Umsatz heute</small><b class="hq-v">${eur(r.rev)}</b>
+          <p>${dl == null ? 'Vorwoche: keine Daten' : `<span class="hq-dl ${dl >= 0 ? 'up' : 'dn'}">${dl >= 0 ? '▲' : '▼'} ${Math.abs(dl)} %</span> zur Vorwoche bis ${hm(now)} Uhr`}</p></div>
+        <button type="button" class="hq-g${done ? ' ok' : ''}" data-bp="settings" aria-label="Tagesziel ${eur(st.goalRev)}, ${Math.round(f * 100)} % erreicht. Ziele ändern">
+          <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42"/><circle class="p" cx="50" cy="50" r="42" style="--c:${C.toFixed(1)}" stroke-dasharray="${(C * clamp(f, 0, 1)).toFixed(1)} ${C.toFixed(1)}"/></svg>
+          <span><b>${Math.round(f * 100)} %</b><small>von ${eur(st.goalRev).replace(',00', '')}</small></span></button></div>
+      <div class="hq-h" role="img" aria-label="Umsatz je Stunde heute: ${H.map((x) => x.l + ' ' + eur(x.v)).join(', ')}">${H.map((x, i) => `<div class="${12 + i === h ? 'now' : 12 + i > h ? 'soon' : ''}" data-v="${esc(x.l + ' · ' + eur(x.v))}"><span><i style="height:${(x.v / mx * 100).toFixed(1)}%"></i></span><small>${12 + i}</small></div>`).join('')}</div>
+      <ul class="hq-k">${k('receipt', 'Einkäufe', r.done, 'Ziel ' + st.goalPick)}${k('bag', 'Ø Bon', t.orders ? eur(t.avg) : '–')}${k('star', 'Stempel', t.stamps)}${k('users', 'Neu im Club', t.fresh)}</ul>
+      ${done || streak ? `<p class="hq-s">${ICON.trophy}<span>${done ? '<b>Tagesziel geschafft.</b> ' : ''}${streak ? `<b>${streak} ${streak > 1 ? 'Tage' : 'Tag'} in Folge</b> Umsatzziel erreicht` : ''}</span></p>` : ''}
+    </section>
+    <div class="hq-qa" role="group" aria-label="Schnellzugriff">${q('data-bp="orders"', 'receipt', 'Einkauf buchen')}${q('data-scan', 'qr', 'Karte scannen')}${q('data-bp="products"', 'box', 'Sortiment')}${q('data-report', 'list', 'Abschluss')}</div>`;
   }
 
   /* ---------- Tagesabschluss ---------- */
@@ -124,8 +138,8 @@ const BizX = (() => {
         <ol class="wl-board" aria-label="Bestenliste ${tab === 'woche' ? 'diese Woche' : 'Saison ' + (sn + 1)}">${L.map((r) => `<li class="wl-r${r.me ? ' me' : ''}${r.rank <= 3 ? ' t' + r.rank : ''}"><span class="wl-rk">${r.rank}</span>${wkAv(r)}<b class="wl-n">${esc(r.n)}</b>${wkLgPill(r.lg)}<em>${num(r.p)} Punkte</em></li>`).join('')}</ol>
         <aside class="wl-side">
           <div class="wl-card"><small>Saison ${sn + 1}</small><b>noch ${days} Tag${days === 1 ? '' : 'e'}</b><span>Punkte gibt es für Einkäufe, volle Stempelkarten, Challenges und Rekorde.</span></div>
-          <div class="wl-card"><small>Rekorde</small>${recs.map(({ c, r }) => `<p><span>${c.e} ${esc(c.n)}</span><b>${esc(String(r.v))}</b><em>${esc(r.who)}</em></p>`).join('')}</div>
-          ${R.length ? `<div class="wl-card hot"><small>Tritt gerade an</small>${R.map((c) => `<p><span>${c.e} ${esc(c.n)}</span><em>${esc(kkMeName())}</em></p>`).join('')}</div>` : ''}
+          <div class="wl-card"><small>Rekorde</small>${recs.map(({ c, r }) => `<p><span>${VI(c.id)} ${esc(c.n)}</span><b>${esc(String(r.v))}</b><em>${esc(r.who)}</em></p>`).join('')}</div>
+          ${R.length ? `<div class="wl-card hot"><small>Tritt gerade an</small>${R.map((c) => `<p><span>${VI(c.id)} ${esc(c.n)}</span><em>${esc(kkMeName())}</em></p>`).join('')}</div>` : ''}
           <div class="thk-how"><small>So kommst du an die Wand</small><ol><li><i>1</i><span>App öffnen → <b>„Ich“</b></span></li><li><i>2</i><span><b>„Jetzt deinen QR-Code zeigen“</b> antippen</span></li><li><i>3</i><span>Beim Bezahlen scannen wir – Punkte, Stempel &amp; Coins</span></li></ol><p>Auf der Wand erscheinst du nur mit Spitznamen und Zustimmung.</p></div>
         </aside></div>
       <p class="thk-f">Demo · auf diesem Gerät · Mitspielende außer dir sind Beispiel-Krieger · Esc beendet</p>`;
@@ -162,5 +176,5 @@ const BizX = (() => {
   }
   /* Nach jedem Neuaufbau des Dashboards: Wand mitziehen */
   const sync = () => { if (thkOn()) thkDraw(); };
-  return { goals, report, promoCard, promoForm, promoPv, promoErr, addPromo, fmtD, thk, scan: () => Scan.open(), click, submit, init, sync, thkOn };
+  return { hero, report, promoCard, promoForm, promoPv, promoErr, addPromo, fmtD, thk, scan: () => Scan.open(), click, submit, init, sync, thkOn };
 })();

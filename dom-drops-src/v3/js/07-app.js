@@ -54,22 +54,28 @@ function heroSheen() { setTimeout(() => { const g = $('#pg-entdecken .glow.l3');
 function kkSync() { kkCheck(); renderKKNav(); renderMeK(); renderWandK(); renderHomeMore(); }
 
 /* ---------- Abos auf den Event-Bus ---------- */
+/* Solange der Händlerbereich offen ist, ist die Kunden-App unsichtbar: ihre Bausteine werden nur vorgemerkt und beim Schließen einmal gezeichnet */
+const appLate = new Set();
+const appR = (f) => () => { if (Biz.isOpen()) appLate.add(f); else f(); };
+function appFlush() { if (!appLate.size || Biz.isOpen()) return; const L = [...appLate]; appLate.clear(); L.forEach((f) => { try { f(); } catch (e) { console.error(e); } }); }
 function wireBus() {
-  const bizR = () => { if (Biz.isOpen()) Biz.render(); };
+  document.addEventListener('close', appFlush, true);
+  const bizR = () => { if (Biz.isOpen()) Biz.sync(); };
   on('favs', () => { renderHeader(); syncCards(); pdBuySync(); inboxFavSales(); if ($('#dlgFav').open) renderFav(); if ($('#dlgSearch').open) renderSearch(); renderMeK(); });
-  on('orders', () => { renderGrid(); renderMeK(); renderChK(); });
+  on('orders', appR(() => { renderGrid(); renderMeK(); renderChK(); }));
   on('orders', bizR);
-  on('stock', () => { dirty(); renderGrid(); if (MX.made) renderMix(); });
+  on('stock', dirty); on('stock', appR(() => { renderGrid(); if (MX.made) renderMix(); }));
   on('stock', bizR);
-  on('products', () => { dirty(); gridSig = ''; renderGrid(); renderHome(); });
+  on('products', dirty); on('products', appR(() => { gridSig = ''; renderCats(); renderGrid(); renderHome(); }));
   on('settings', () => { renderSticker(); renderMeK(); renderChK(); if (MX.made) renderMix(); });
   on('settings', bizR);
   on('club', () => { renderMeK(); renderChK(); setTimeout(() => Reward.checkDue(), 140); });
   on('club', bizR);
   on('user', () => { renderMeK(); renderChK(); renderHdrAv(); if (user() && gateOn) gateClose(); });
+  const heroLate = appR(renderHeroLive), moreLate = appR(renderHomeMore);
   ['orders', 'club', 'user', 'favs'].forEach((ev) => on(ev, kkSync));
-  ['settings', 'club', 'user', 'orders'].forEach((ev) => on(ev, renderHeroLive));
-  ['products', 'stock', 'settings'].forEach((ev) => on(ev, renderHomeMore));
+  ['settings', 'club', 'user', 'orders'].forEach((ev) => on(ev, heroLate));
+  ['products', 'stock', 'settings'].forEach((ev) => on(ev, moreLate));
   /* H4 · Haptik: kurzer Tick beim Antippen einer Karte (nur mit Haptik-Schalter und ohne „Weniger Bewegung“, siehe buzz) */
   document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('button.hm-card, .hm-p, .s-cat, .promo-ban button, .pc [data-open]')) buzz(6); }, { passive: true });
   /* Touch-Ripple: kurzer Lichtkreis an der Druckstelle */
@@ -412,14 +418,12 @@ function selfTest() {
     ok('Preis: Vape zählt zum Preis, nie zu Stempel/Coins', (() => { const x = price([{ qty: 1, price: 1000, dep: 0 }, { qty: 1, price: 1999, dep: 0, ex: true }]); return x.total === 2999 && x.eligible === 1000; })());
     ok('Seed: EK-4831 = Einkauf von Max, abgeschlossen', order('EK-4831') && order('EK-4831').status === 'done' && order('EK-4831').cust === 'c-max');
     ok('Abholsystem entfernt: keine offenen Bestellungen, keine Tüte', S.orders.every((o) => o.status === 'done') && !('cart' in S) && !('reward' in S) && !$('#dlgCart'));
-    ok('§79 Ohne Lager: aktives Produkt ist verfügbar, „Gerade weg“ nicht', (() => { const m0 = S.prod['melon-soda'] ? Object.assign({}, S.prod['melon-soda']) : null, a = avail('melon-soda') > 0; setProd('melon-soda', { out: true }); const b = avail('melon-soda') === 0 && !!prod('melon-soda').active; setProd('melon-soda', { out: false, active: false }); const c = avail('melon-soda') === 0; if (m0) S.prod['melon-soda'] = m0; else delete S.prod['melon-soda']; dirty(); return a && b && c; })());
     /* Favoriten = Likes: kein Mengenwähler, keine Bestellung, kein Bestand */
     { S.favs = [];
       ok('Favoriten: Herz an', toggleFav('melon-soda') === true && S.favs.includes('melon-soda'));
       ok('Favoriten: Herz aus', toggleFav('melon-soda') === false && !S.favs.includes('melon-soda'));
       ok('Favoriten: doppeltes Liken bleibt ein Eintrag', addFav('melon-soda') && !addFav('melon-soda') && S.favs.filter((x) => x === 'melon-soda').length === 1);
       addFav('peach-rings'); ok('Favoriten: neueste zuerst', S.favs[0] === 'peach-rings' && favList().length === 2);
-      { const p0 = JSON.stringify(S.prod); ok('Favoriten ändern das Sortiment nicht und reservieren nichts', JSON.stringify(S.prod) === p0 && !S.orders.some((o) => o.status !== 'done')); }
       ok('Favoriten: kein Mengenwähler mehr', !('favQ' in S) && !/data-pdq|qstep/.test(pdBuyHTML(prod('melon-soda'))));
       { const ib0 = S.inbox.slice(), n0 = S.inbox.length;
         ok('Glocke: gleiche Meldung mit Schlüssel nur einmal', inboxAdd('Test A', 'heart', { key: 'tk1' }) === true && inboxAdd('Test B', 'heart', { key: 'tk1' }) === false && S.inbox.length === n0 + 1);
@@ -427,6 +431,7 @@ function selfTest() {
         ok('Glocke: Tages-Gruppen', ibDay(Date.now()) === 'Heute' && ibDay(Date.now() - 864e5 * 10) === 'Früher');
         S.inbox = ib0; }
       ok('Kunden-Karte zeigt keinen Bestand',!/Nur noch|Ausverkauft|verfügbar/.test(card(prod('melon-soda'), 0))); }
+    ok('§79 Ohne Lager: aktives Produkt ist verfügbar, „Gerade weg“ nicht', (() => { const m0 = S.prod['melon-soda'] ? Object.assign({}, S.prod['melon-soda']) : null, a = avail('melon-soda') > 0; setProd('melon-soda', { out: true }); const b = avail('melon-soda') === 0 && !!prod('melon-soda').active; setProd('melon-soda', { out: false, active: false }); const c = avail('melon-soda') === 0; if (m0) S.prod['melon-soda'] = m0; else delete S.prod['melon-soda']; dirty(); return a && b && c; })());
     ok('Migration: alte offene Abholung fällt weg, reservierter Gutschein wird frei', (() => { const x = validate(Object.assign(defaults(), { cart: [{ id: 'melon-soda', qty: 2 }], reward: 'peach-rings', orders: [{ id: 'SD-1', code: 'SD-1', lines: [], status: 'ready', totals: {} }, order('EK-4830')], vouchers: [{ id: 'RW-1', cust: 'c-mia', status: 'reserved', order: 'SD-1' }] })); return x.orders.length === 1 && x.vouchers[0].status === 'available' && !('cart' in x) && !('reward' in x); })());
     const s0 = JSON.stringify(S.prod), st0 = S.cust.find((c) => c.id === 'c-max').stamps;
     S.orders.forEach((o) => { o.createdAt -= 2 * 864e5; });
@@ -772,14 +777,17 @@ function selfTest() {
       S.wk.led = led0; S.wk.red = red0; S.inbox = ib0; S.notifs = nt0; S.ui.arr = null; S.vouchers = S.vouchers.filter((x) => v0.has(x)); S.orders = S.orders.filter((o) => o0.has(o)); m.stamps = st0; invalidateCust(); }
     /* Startseiten-Karten (H3): Reihenfolge nach Nutzen; keine Vapes in irgendeiner Karte */
     { const m0 = S.settings.mkt; S.settings.mkt = true; const a = storyChapters(); S.settings.mkt = false; const b = storyChapters(); S.settings.mkt = m0;
-      ok('Story „So läuft’s“: Freunde werben statt Challenges, Wand nur mit Marketing-Paket, nie Vapes', !a.concat(b).some((x) => x.k === 'ch') && a.some((x) => x.k === 'wand') === true && !b.some((x) => x.k === 'wand') && (S.settings.ref === false || a.some((x) => x.k === 'ref')) && !/vape|e-zig/i.test(JSON.stringify(a.concat(b))));
+      ok('Story „So läuft’s“: Freunde werben statt Challenges, Vorteile statt Wand, nie Vapes', !a.concat(b).some((x) => x.k === 'ch' || x.k === 'wand') && a.some((x) => x.k === 'vt') && b.some((x) => x.k === 'vt') && !/Wand|Liga|Gutschein, einlösbar/.test(JSON.stringify(a.concat(b))) && (S.settings.ref === false || a.some((x) => x.k === 'ref')) && !/vape|e-zig/i.test(JSON.stringify(a.concat(b))));
       ok('Story: Club-Kapitel nennt die eingestellten Werte', new RegExp(S.settings.stampsReq + ' Stempel').test(a[2].p) && a[2].h.includes(eNum(S.settings.stampMin))); }
-    { const R = (x) => homeOrder(x).join(' '), T = ' mix ref kk how loc';
-      ok('Karten: 2-€-Karte immer oben, dann Spiel um 25 €', R({ rw: 'prog' }) === 'rw play cats rail wk' + T && R({ rw: 'ready' }) === 'rw play cats rail wk' + T);
-      ok('Karten: Aktionen und Saison vor Kategorien', R({ rw: 'prog', promo: true, xmas: true }) === 'rw play promo xmas cats rail wk' + T);
-      ok('Karten: alles aktiv → volle Reihenfolge', R({ rw: 'near', promo: true, xmas: true, pwa: true }) === 'rw play promo xmas cats rail wk pwa' + T);
+    { const R = (x) => homeOrder(x).join(' '), T = ' ref how';
+      ok('Karten: 2-€-Karte immer oben, dann Spiel um 25 €', R({ rw: 'prog' }) === 'rw vt play cats rail wk' + T + ' loc' && R({ rw: 'ready' }) === 'rw vt play cats rail wk' + T + ' loc');
+      ok('Startseite: Vorteile-Karte mit 4 Gratis-Sachen, ohne Wand', (() => { const h = ptsHomeHTML(); if (!S.wk || !cust(S.me)) return h === ''; return /hm-vt/.test(h) && (h.match(/class="hv-t[ "]/g) || []).length === 4 && /data-go="vorteile"/.test(h) && !/Wand|Liga/.test(h); })());
+      ok('Entdecken: Hero nach dem Login gefüllt (Tüte und Produkte)', (() => { $('#sceneBag').innerHTML = $('#sceneFront').innerHTML = ''; renderHomeMore(); return !!$('#sceneBag').firstElementChild && $('#sceneFront').children.length > 0; })());
+      ok('Entdecken: Laufband mit Neuem, nie Vapes, Endlos-Kopie ohne Fokus', (() => { renderTick(); const t = $('#homeTick'); if (!t || t.hidden) return true; const g = $$('.ht-g', t), ids = $$('.ht-i', g[0]).map((x) => x.dataset.open); return g.length === 2 && ids.length >= 3 && ids.every((id) => { const p = prod(id); return p && !p.adult && p.category !== 'vape'; }) && $$('.ht-i', g[1]).every((x) => x.tabIndex === -1); })());
+      ok('Karten: Aktionen und Saison vor Kategorien', R({ rw: 'prog', promo: true, xmas: true }) === 'rw vt play promo xmas cats rail wk' + T + ' loc');
+      ok('Karten: alles aktiv → volle Reihenfolge', R({ rw: 'near', promo: true, xmas: true, pwa: true }) === 'rw vt play promo xmas cats rail wk' + T + ' pwa loc');
       { const m0 = S.settings.mkt, c0 = S.settings.coins; S.settings.mkt = false; S.settings.coins = false;
-        ok('Marketing-Paket aus: keine Challenge-/Wand-Karten auf der Startseite', R({ rw: 'prog', promo: true }) === 'rw promo cats rail mix ref how loc');
+        ok('Marketing-Paket aus: keine Challenge-Karten, Vorteile bleiben auf der Startseite', R({ rw: 'prog', promo: true }) === 'rw vt promo cats rail ref how loc');
         ok('Marketing-Paket aus: Jetzt-Karte ohne Challenges', !/Challenge|Wand/.test(JSON.stringify(meNow())), meNow().t);
         S.settings.mkt = m0; S.settings.coins = c0; }
       { const h = zcHTML(), hh = zcHomeHTML(); if ($('#homeMore') && !$('#homeMore [data-open]')) { try { dirty(); renderHomeMore(); } catch (e) { /* Startseite noch nicht bereit */ } }
@@ -831,7 +839,10 @@ const AnimGate = (() => {
   /* Blätter außerhalb dieser Behälter; das Produktraster (#grid, ≈ 2.300 Elemente, keine Endlos-Animationen) bleibt außen vor */
   const FIX = '#hdr, #gate, .page > :not(.pg), .page > .pg > :not(' + ROOTS + ', #grid), .home';
   const skip = (e) => e.matches(DEEPC);
-  let io = null, mo = null, held = false, q = 0;
+  let io = null, mo = null, held = false, q = 0, wt = 0;
+  /* Seite gleitet gerade: Umschalten kostet Stil-Neuberechnung mitten in der Bewegung – sammeln und danach in einem Rutsch */
+  const wait = new Set();
+  function flushWait() { wt = 0; if (Pager.moving()) { wt = setTimeout(flushWait, 90); return; } wait.forEach((e) => { if (e.isConnected) set(e, held || !vis.has(e)); }); wait.clear(); }
   const vis = new Set();
   const set = (el, off) => { if (el.classList.contains('aoff') !== off) el.classList.toggle('aoff', off); };
   function scan() {
@@ -843,7 +854,7 @@ const AnimGate = (() => {
   const later = () => { if (!q) q = setTimeout(scan, 120); };
   function init() {
     if (!('IntersectionObserver' in window) || io) return;
-    io = new IntersectionObserver((es) => { for (const x of es) { const e = x.target; if (x.isIntersecting) vis.add(e); else vis.delete(e); set(e, held || !x.isIntersecting); } }, { rootMargin: '80px 0px' });
+    io = new IntersectionObserver((es) => { for (const x of es) { const e = x.target; if (x.isIntersecting) vis.add(e); else vis.delete(e); if (Pager.moving()) { wait.add(e); if (!wt) wt = setTimeout(flushWait, 90); } else { wait.delete(e); set(e, held || !x.isIntersecting); } } }, { rootMargin: '80px 0px' });
     mo = new MutationObserver(later);
     $$(ROOTS).forEach((r) => mo.observe(r, { childList: true, subtree: true }));
     $$('.page > .pg').forEach((r) => mo.observe(r, { childList: true }));
@@ -908,7 +919,10 @@ function init() {
      sind groß und sollen nicht in den Start fallen. Seitenwechsel zeichnen die Zielseite ohnehin sofort (Pager.go oben). */
   if (c0 !== 0 || document.documentElement.classList.contains('spl-on')) { LZ.warm = true; setTimeout(idleLazy, 0); }
   else { const ev = ['pointerdown', 'keydown', 'touchstart'], warm = () => { ev.forEach((t) => removeEventListener(t, warm, true)); LZ.warm = true; lateLoad(); idleLazy(); };
-    ev.forEach((t) => addEventListener(t, warm, { capture: true, passive: true })); }
+    ev.forEach((t) => addEventListener(t, warm, { capture: true, passive: true }));
+    /* §85 · Erster Tipp auf „Sortiment“ kostete 430 ms (Raster mit ≈ 2.400 Elementen wurde erst beim Fingerdruck gebaut).
+       Jetzt: nach 4 s Ruhe im Leerlauf vorzeichnen – nach LCP, je Seite ein Idle-Slot, pausiert beim Scrollen (ric). */
+    setTimeout(() => { if (!LZ.warm) warm(); }, 4000); }
   /* H4 · CLS: #app ist bis „ready“ unsichtbar (app.css). Erst wenn die eingebetteten Schriften dekodiert sind (max. 400 ms)
      und die fertig gebaute Seite gelayoutet ist, wird sie gezeigt → kein Sprung von Logo, Icons, Headline und Szene im ersten Frame. */
   Promise.race([document.fonts ? document.fonts.ready : 0, new Promise((r) => setTimeout(r, 400))]).then(() => requestAnimationFrame(() => requestAnimationFrame(() => { $('#app').classList.add('ready'); (window.__splAfter || ((f) => f()))(() => { Hint.init(); heroSheen(); }); if (window.__sdReady) window.__sdReady(); })));
