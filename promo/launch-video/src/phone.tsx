@@ -4,8 +4,8 @@ const W=390,H=844;
 export const Phone:React.FC<{s:number;rx?:number;ry?:number;rz?:number;children:React.ReactNode;glare?:number;over?:React.ReactNode}>=({s,rx=0,ry=0,rz=0,children,glare=0,over})=>
  <div style={{width:(W+24)*s,height:(H+24)*s,perspective:2400*s}}><div style={{width:W+24,height:H+24,zoom:s,position:'relative',transformStyle:'preserve-3d',transform:`rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg)`} as any}>
   {Array.from({length:9},(_,i)=><div key={i} style={{position:'absolute',inset:0,borderRadius:66,transform:`translateZ(${-i*4}px)`,background:i===0?'#0B0609':i%8===0?'#1a1016':'linear-gradient(90deg,#8d7f87,#4a3f46 30%,#3a3036 70%,#a3969d)',boxShadow:i===8?'0 60px 90px rgba(10,2,8,.55)':undefined}}/>)}
-  <div style={{position:'absolute',inset:2,borderRadius:64,border:'2px solid rgba(255,255,255,.22)'}}/>
-  <div style={{position:'absolute',left:12,top:12,width:W,height:H,borderRadius:54,overflow:'hidden',background:C.cream}}>{children}
+  <div style={{position:'absolute',inset:2,transform:'translateZ(1.500px)',borderRadius:64,border:'2px solid rgba(255,255,255,.22)'}}/>
+  <div style={{position:'absolute',left:12,top:12,width:W,height:H,transform:'translateZ(3px)',borderRadius:54,overflow:'hidden',background:C.cream}}>{children}
    <div style={{position:'absolute',left:'50%',top:11,width:112,height:32,marginLeft:-56,borderRadius:20,background:'#000'}}/>
    <div style={{position:'absolute',inset:0,background:'linear-gradient(115deg,transparent 38%,rgba(255,255,255,.34) 48%,rgba(255,255,255,.05) 56%,transparent 60%)',transform:`translateX(${interpolate(glare,[0,1],[-110,110])}%)`}}/></div>
   {over&&<div style={{position:'absolute',left:12,top:12,transform:'translateZ(46px)'}}>{over}</div>}

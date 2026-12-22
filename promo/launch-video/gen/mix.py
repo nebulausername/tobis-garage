@@ -45,8 +45,8 @@ for i,h in enumerate((30,45,60,75,90)):put(F(1200+h),thud(1+.05*i),.75);put(F(12
 put(20.45,riser(1.3),.5);put(22,boom(2,150,34),1.1);put(22,thud(.7),.8)
 for i in range(22):put(22.03+i*.045,ping(1200+rng.random()*2800,.4),.07,rng.random()*1.6-.8)
 put(F(1200+146),pop(420),.45);put(F(1200+152),pop(520),.4)
-put(F(1500+4),boom(1.2),.6);put(F(1500+84),pop(480),.5);put(F(1500+48),whoosh(.6),.45)
-for i in range(18):put(F(1500+60+i*1.9),click(),.16,(i%5-2)*.25)
+put(F(1500+4),boom(1.2),.6);put(F(1500+84),pop(480),.5);put(F(1500+44),whoosh(.6),.45)
+for i in range(18):put(F(1500+44+i*1.9),click(),.16,(i%5-2)*.25)
 put(F(1500+96),riser(.5)*np.sin(np.pi*T(.5)/.5),.22);put(F(1500+124),ping(1760,.5),.3);put(F(1500+129),ping(2349,.6),.3);put(29,click(),.5)
 put(29,boom(1,120,42),.7);[put(29,ping(f,1),.12) for f in(523,784,1046,1318)]
 # --- eigene Drums auf dem Raster: Claps, Hats, Fills, damit sich der Beat steigert ---

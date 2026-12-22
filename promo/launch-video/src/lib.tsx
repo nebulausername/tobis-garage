@@ -46,7 +46,8 @@ export const Finger:React.FC<{from:[number,number];to:[number,number];at:number;
 /** Schräge Farbbahnen, komplett deckend genau am Schnitt (at) */
 export const Stripes:React.FC<{at:number;cs:string[];dir?:1|-1}>=({at,cs,dir=1})=>{const f=useCurrentFrame();if(f<at-26||f>at+32)return null;
  return <AbsoluteFill style={{overflow:'hidden'}}>{cs.map((c,i)=>{const a=lerp(f,[at-25+i*4,at-5+i*2],[-170,0],Easing.bezier(.5,0,.2,1)),b=lerp(f,[at+2+(cs.length-1-i)*4,at+20+(cs.length-1-i)*3],[0,170],Easing.bezier(.6,0,.5,1));
-  return <div key={i} style={{position:'absolute',left:'-30%',width:'160%',top:'-5%',height:'110%',background:c,transform:`translateX(${dir*(a+b)*.8}%) skewX(${-14*dir}deg)`}}/>})}</AbsoluteFill>};
+  return <div key={i} style={{position:'absolute',left:'-30%',width:'160%',top:'-5%',height:'110%',background:c,transform:`translateX(${dir*(a+b)*.8}%) skewX(${-14*dir}deg)`}}/>})}
+  <At s={lerp(f,[at-14,at-1],[0,1],outE)*lerp(f,[at+5,at+16],[1,0],inE)} r={(f-at)*9*dir}><svg width="420" height="420" viewBox="-15 -15 30 30"><circle r="13" fill={C.cherry} stroke={C.ink} strokeWidth="1.300"/><circle r="11" fill="none" stroke={C.cream} strokeWidth="1"/><path transform="translate(-33 -28)" d="M33 19.600l2.200 5 5.400.5-4.100 3.600 1.200 5.300-4.700-2.800-4.700 2.800 1.200-5.300-4.100-3.600 5.400-.5z" fill={C.yellow} stroke={C.ink} strokeWidth=".5"/></svg></At></AbsoluteFill>};
 /** Wortmarke; Teile bauen sich einzeln auf */
 export const Logo:React.FC<{w:number;at?:number;dark?:boolean;card?:boolean}>=({w,at=-999,dark})=>{const f=useCurrentFrame();const fg=dark?C.ink:C.cream,hi=dark?C.cherry:C.yellow;
  const L=(t:string,x:number,tl:number,i:number,c:string)=>{const p=sp(f,at+i,13,190,.7);return <g key={x} style={{transform:`translateY(${(1-p)*46}px)`,opacity:Math.min(1,p*2)}}><text x={x} y="41" textLength={tl} lengthAdjust="spacingAndGlyphs" fill={c}>{t}</text></g>};
