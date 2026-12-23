@@ -46,8 +46,9 @@ const Biz = (() => {
 
   /* ---------- Shell ---------- */
   function chrome() {
-    $$('[data-bp]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.bp === V.page)));
-    $('#bzMore').setAttribute('aria-current', String(['wait', 'report', 'msgs', 'settings'].includes(V.page)));
+    /* §89 · Warteliste gehört zum Kundenclub: unten leuchtet „Kunden“ */
+    $$('[data-bp]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.bp === V.page || (V.page === 'wait' && b.dataset.bp === 'customers' && !!b.closest('#bizBnav')))));
+    $('#bzMore').setAttribute('aria-current', String(['report', 'msgs', 'settings'].includes(V.page)));
     $('#bzTitle').innerHTML = `<span>${TITLES[V.page]}</span>`;
     const openN = reqs().length + openVs().length, lowN = products_().filter((p) => p.active && p.out).length, unread = S.notifs.filter((n) => !n.read).length;
     $('#bzOrdN').textContent = openN; $('#bzOrdN').hidden = !openN;
@@ -64,7 +65,7 @@ const Biz = (() => {
     chrome(); stg++;
     /* Beim Öffnen: Übersicht in Etappen – erst das Gerüst (sofort bedienbar), dann je Abschnitt ein eigener Task */
     const staged = V.page === 'overview' && V.stage; V.stage = false;
-    const R = { overview, orders, products, customers, wait: () => wlPageHTML(V), settings, report: BizX.report, msgs: BizMsg.page }[V.page];
+    const R = { overview, orders, products, customers: () => ccTabs() + customers(), wait: () => ccTabs() + wlPageHTML(V), settings, report: BizX.report, msgs: BizMsg.page }[V.page];
     const keep = keepUI();
     amRun(() => { body().innerHTML = '<div class="bz-wrap' + (V.enter ? ' enter' : '') + '">' + (staged ? overview(true) : safe(R)) + '</div>'; }); V.enter = false; keep();
     if (V.page === 'overview') { if (staged) fillStaged(stg); else wireChart(); }
@@ -130,6 +131,11 @@ const Biz = (() => {
     return OVS.map((k) => (staged ? `<div class="bz-ph" data-ovs="${k}" style="min-height:${OVH[k]}px" aria-hidden="true"><i></i><i></i><i></i></div>` : safe(() => ovSec(k)))).join('');
   }
   /* §88 · Handy: Die nächste offene Aufgabe steht ganz oben, mit ihrer Aktion – ohne erst an Kennzahlen vorbeizuscrollen */
+  /* §89 · Kundenclub und Warteliste sind ein Ort: Reiter oben, die Zahl zeigt neue Anmeldungen */
+  function ccTabs() {
+    if (!S.wk) return ''; const n = wlNewN();
+    return `<div class="ftabs cc-tabs" role="group" aria-label="Kundenclub"><button type="button" data-bp="customers" aria-pressed="${V.page === 'customers'}">${ICON.users || ''}Mitglieder</button><button type="button" data-bp="wait" aria-pressed="${V.page === 'wait'}">${ICON.zap || ICON.star || ''}Warteliste${n ? ' <span>' + n + ' neu</span>' : ''}</button></div>`;
+  }
   function nextStrip() {
     const t = BizToday._st(), L = BizToday.tasks().filter((x) => !t.done[x.id] && !t.snz[x.id]); if (!L.length) return '';
     const x = L[0];
@@ -704,10 +710,11 @@ const Biz = (() => {
     const f = (n, l, v, a = '') => `<label>${l}<input class="b-inp" name="${n}" value="${esc(v)}" ${a}></label>`;
     return `<div class="bz-h"><div><h2>Einstellungen</h2><p>Änderungen gelten sofort für neue Einkäufe an der Theke.</p></div></div>
       <button type="button" class="bcard mx-go" data-bp="msgs"><span class="mx-ti">${ICON.mail}</span><span><b>Nachrichten-Zentrale</b><small>App, E-Mail und SMS an Kundschaft und Team einstellen</small></span>${ICON.arrow}</button>
+      <label class="set-q"><span class="sr">Einstellung suchen</span>${ICON.search}<input id="bzSq" class="b-inp" type="search" autocomplete="off" enterkeyhint="search" placeholder="Einstellung suchen, z. B. Stempel" value="${esc(V.sq || '')}" aria-describedby="bzSqN"></label><p class="set-qn" id="bzSqN" aria-live="polite"></p>
       <div class="set-nav ftabs" role="group" aria-label="Zu einem Bereich springen">${['Geschäft', 'Theke', 'Tagesziele', 'Club', 'Feier', 'Pakete'].map((l, i) => `<button type="button" data-setgo="${i}">${l}</button>`).join('')}</div>
       <form id="bzSet" novalidate style="display:grid;gap:14px">
         <section class="bcard"><h3>Geschäft</h3><div class="bform">${f('name', 'Name', s.name, 'maxlength="40" class="b-inp full"')}${f('address', 'Adresse', s.address, 'maxlength="80"')}<label class="full">Öffnungszeiten (Beispiel)<input class="b-inp" name="hours" value="${esc(s.hours)}" maxlength="60"></label><label class="full">Support-E-Mail (erscheint bei Kunden unter „Hilfe &amp; Support“)<input class="b-inp" type="email" name="supportMail" value="${esc(s.supportMail || '')}" maxlength="80" autocomplete="off"></label></div></section>
-        <section class="bcard"><h3>Theke</h3><div class="bform"><label>Geöffnet ab (Beispiel)<input class="b-inp" type="time" name="open" value="${hm(s.open)}" step="1800"></label><label>Geöffnet bis (Beispiel)<input class="b-inp" type="time" name="close" value="${hm(s.close)}" step="1800"></label></div></section>
+        <section class="bcard"><h3>Theke</h3><div class="bform"><label data-k="öffnungszeiten uhrzeit">Geöffnet ab (Beispiel)<input class="b-inp" type="time" name="open" value="${hm(s.open)}" step="1800"></label><label data-k="öffnungszeiten uhrzeit">Geöffnet bis (Beispiel)<input class="b-inp" type="time" name="close" value="${hm(s.close)}" step="1800"></label></div></section>
         <section class="bcard"><h3>Tagesziele</h3><div class="bform">${f('goalRev', 'Umsatzziel pro Tag (€)', eurIn(s.goalRev), 'inputmode="decimal"')}${f('goalPick', 'Einkäufe pro Tag', s.goalPick, 'inputmode="numeric"')}</div></section>
         <section class="bcard c2-set"><h3>Club <small>1 Stempel pro Tag · volle Karte = Gratis-Snack · Punkte gegen Rabatt</small></h3>
           <dl class="c2-sum" aria-label="So läuft der Club gerade">${[['Stempel', '1 pro Tag ab ' + eur(s.stampMin)], ['Volle Karte', s.stampsReq + ' Stempel = Snack bis ' + eur(s.rewardMax)], ['Willkommen', s.welc ? s.welc + '× ' + eur(PROMO_VAL) : 'aus'], ['Comeback', s.cbDays ? 'nach ' + s.cbDays + ' Tagen' : 'aus'], ['Höchstens im Monat', eur(s.cap) + ' Gutscheine'], ['Punkte-Tausch', PTS_TAUSCH.map((t) => num(t[0]) + ' P = ' + eur(t[1])).join('<br>')]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>
@@ -732,8 +739,21 @@ const Biz = (() => {
     const n = Object.keys(ch).length; V.sdraft = n ? ch : null; f.classList.toggle('dirty', !!n);
     const el = f.querySelector('.set-n'); if (el) el.textContent = n ? n + (n === 1 ? ' ungespeicherte Änderung' : ' ungespeicherte Änderungen') : '';
   }
+  /* §89 · Suche in den Einstellungen: zeigt nur passende Felder; passt die Überschrift, bleibt der ganze Bereich sichtbar */
+  const norm = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss');
+  function setFilter() {
+    const f = $('#bzSet'); if (!f) return; const q = norm((V.sq || '').trim()), on = q.length > 0; let hits = 0;
+    f.classList.toggle('q', on); const nav = $('.set-nav'); if (nav) nav.hidden = on;
+    $$('#bzSet > .bcard').forEach((sec) => {
+      const h = sec.querySelector('h3'), headHit = on && h && norm(h.textContent).includes(q), items = [...sec.querySelectorAll('.bform > label, .c2-sum, .c2-hint')];
+      let n = 0; items.forEach((el) => { const show = !on || headHit || (el.tagName === 'LABEL' && norm(el.textContent + ' ' + (el.dataset.k || '')).includes(q)); el.hidden = !show; if (show && el.tagName === 'LABEL') n++; });
+      sec.querySelectorAll('.bform').forEach((b) => { b.hidden = on && ![...b.children].some((x) => !x.hidden); });
+      sec.hidden = on && !n; hits += on ? n : 0;
+    });
+    const out = $('#bzSqN'); if (out) out.textContent = on ? (hits ? hits + (hits === 1 ? ' Einstellung gefunden' : ' Einstellungen gefunden') : 'Nichts gefunden. Versuch z. B. „Stempel“, „Gutschein“ oder „Öffnung“.') : '';
+  }
   function setApply() {
-    const f = $('#bzSet'); if (!f) return;
+    const f = $('#bzSet'); if (!f) return; setFilter();
     if (V.sdraft) setFields(f).forEach((e) => { if (!Object.hasOwn(V.sdraft, e.name)) return; if (e.type === 'checkbox') e.checked = V.sdraft[e.name]; else e.value = V.sdraft[e.name]; });
     setDirty(f);
   }
@@ -1007,6 +1027,7 @@ const Biz = (() => {
       if (t.closest('#bzPromo')) BizX.promoPv(t.closest('form'));
       if (t.closest('#bzBuy')) buyPv(t.closest('form'));
       if (t.closest('#bzSet')) setDirty(t.closest('form'));
+      if (t.id === 'bzSq') { V.sq = t.value; setFilter(); }
     });
     D.addEventListener('change', (e) => {
       const t = e.target;

@@ -1650,3 +1650,14 @@ html:is(.rm, .q-rm) .tk-cv { transition: none; }
 /* §88 · Einstellungen: Speichern-Leiste nur bei Änderungen */
 #bzSet:not(.dirty) .set-save { display: none; }
 .set-n { grid-column: 1 / -1; font-size: .84rem; font-weight: 700; color: var(--b-mut); text-align: center; }
+
+/* §89 · Einstellungen durchsuchen */
+.set-q { position: relative; display: block; }
+.set-q svg { position: absolute; left: 14px; top: 50%; width: 18px; height: 18px; transform: translateY(-50%); color: var(--b-mut); pointer-events: none; }
+.set-q input { width: 100%; padding-left: 42px; min-height: 48px; }
+.set-qn { margin: -6px 2px 0; font-size: .84rem; font-weight: 700; color: var(--b-mut); }
+.set-qn:empty { display: none; }
+/* §89 · Kundenclub-Reiter */
+.cc-tabs { margin: 0 0 14px; }
+.cc-tabs button { min-height: 44px; font-size: .88rem; padding: 0 16px; }
+.cc-tabs button svg { width: 16px; height: 16px; }

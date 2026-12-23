@@ -108,3 +108,9 @@ Mehr                 Nachrichten · Tagesabschluss · Einstellungen · Wand-Bild
 - **Theke:** Der Buchen-Knopf bleibt beim Scrollen im Daumenbereich und zeigt, was gebucht wird („Buchen · 14,90 €“, abzüglich Gutschein). Solange Betrag oder Name fehlen, ist er blass und heißt „Einkauf buchen“.
 - **Einstellungen:** Die Speichern-Leiste erscheint erst, wenn etwas geändert ist, und nennt die Zahl der Änderungen. Alle Felder werden beim Seitenwechsel gemerkt (vorher nur Name, Adresse, Öffnungszeiten); beim Verlassen kommt ein Hinweis mit „Zurück“.
 - Geprüft bei 390 und 1280 px: Aufgabe öffnen, Sprung zur Liste, Einkauf buchen, Änderung merken → Seitenwechsel → zurück → speichern, Verwerfen. Selbsttest 252/252, keine Konsolenfehler.
+
+## 9 · §89 · Einstellungen durchsuchen, Kundenclub mit Warteliste (umgesetzt, Dezember 2026)
+
+- **Einstellungen:** Suchfeld über den Bereichen. Es zeigt nur passende Felder („Öffnung“ findet auch „Geöffnet ab/bis“). Passt die Überschrift eines Bereichs, bleibt der ganze Bereich sichtbar. Ohne Treffer kommt ein Vorschlag. Damit ist jede Einstellung mit Tippen statt Scrollen erreichbar (Phase 3, Teil Suche).
+- **Kundenclub:** Reiter „Mitglieder · Warteliste“ oben auf beiden Seiten, mit Zahl neuer Anmeldungen. Auf der Warteliste leuchtet unten „Kunden“ statt „Mehr“ (Phase 2).
+- Geprüft bei 390 und 1280 px: Suche „stempel“, „offnung“, „Gutschein“, ohne Treffer, leer; Reiterwechsel. Selbsttest 252/252, Regressionsabläufe ohne Fehler.
