@@ -101,3 +101,10 @@ Mehr                 Nachrichten · Tagesabschluss · Einstellungen · Wand-Bild
 - Selbsttest im Browser: 225/225, darunter neue Tests: aktives Produkt verfügbar, „Gerade weg“ und ausgeblendet nicht; Einkauf und Gutschein-Einlösen ändern das Sortiment nicht; Befehle „… weg“, „… ist ausverkauft“, „… ist wieder da“, „Sortiment“.
 - 8 Regressions-Abläufe ohne Fehler.
 - Sortiment-Ablauf bei 320, 390 und 1440 px: Schalter → Status „Gerade weg“, Zähler am Menü 1, Hinweisleiste, Detail-Auswahl zurück auf „Da“, Shop-Karte zeigt „Gerade weg“. axe 0 Verstöße auf Seite und Detail, keine Konsolenfehler.
+
+## 8 · §88 · Bedienung im Alltag (umgesetzt, Dezember 2026)
+
+- **Übersicht (Handy):** Ganz oben steht die nächste offene Aufgabe mit ihrer Aktion („Ansehen“) und „Alle ansehen“ springt zur Jetzt-erledigen-Liste. Auf dem Desktop bleibt die Liste neben den Kennzahlen, deshalb dort kein Streifen.
+- **Theke:** Der Buchen-Knopf bleibt beim Scrollen im Daumenbereich und zeigt, was gebucht wird („Buchen · 14,90 €“, abzüglich Gutschein). Solange Betrag oder Name fehlen, ist er blass und heißt „Einkauf buchen“.
+- **Einstellungen:** Die Speichern-Leiste erscheint erst, wenn etwas geändert ist, und nennt die Zahl der Änderungen. Alle Felder werden beim Seitenwechsel gemerkt (vorher nur Name, Adresse, Öffnungszeiten); beim Verlassen kommt ein Hinweis mit „Zurück“.
+- Geprüft bei 390 und 1280 px: Aufgabe öffnen, Sprung zur Liste, Einkauf buchen, Änderung merken → Seitenwechsel → zurück → speichern, Verwerfen. Selbsttest 252/252, keine Konsolenfehler.

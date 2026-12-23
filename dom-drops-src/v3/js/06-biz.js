@@ -42,7 +42,7 @@ const Biz = (() => {
     V.pushed = false;
   }
   function side(on) { $('#bizSide').classList.toggle('open', on); $('#bizScrim').classList.toggle('on', on); ['#bzMenu', '#bzMore'].forEach((k) => $(k).setAttribute('aria-expanded', String(on))); }
-  function go(p) { if (p === 'theke') p = 'orders'; V.enter = V.page !== p; V.page = p; V.drawer = null; closeDrawer(); side(false); render(); body().scrollTop = 0; }
+  function go(p) { if (p === 'theke') p = 'orders'; const leaveSet = V.page === 'settings' && p !== 'settings' && V.sdraft; V.enter = V.page !== p; V.page = p; V.drawer = null; closeDrawer(); side(false); render(); body().scrollTop = 0; if (leaveSet) bzToast('Einstellungen noch nicht gespeichert – gemerkt.', 'info', { label: 'Zurück', fn: () => go('settings') }); }
 
   /* ---------- Shell ---------- */
   function chrome() {
@@ -68,6 +68,7 @@ const Biz = (() => {
     const keep = keepUI();
     amRun(() => { body().innerHTML = '<div class="bz-wrap' + (V.enter ? ' enter' : '') + '">' + (staged ? overview(true) : safe(R)) + '</div>'; }); V.enter = false; keep();
     if (V.page === 'overview') { if (staged) fillStaged(stg); else wireChart(); }
+    if (V.page === 'settings') setApply();
     fillRest(stg);
     body().onscroll = null;
     if (V.drawer) drawer(V.drawer.type, V.drawer.id, true);
@@ -128,11 +129,17 @@ const Biz = (() => {
   function overview(staged) {
     return OVS.map((k) => (staged ? `<div class="bz-ph" data-ovs="${k}" style="min-height:${OVH[k]}px" aria-hidden="true"><i></i><i></i><i></i></div>` : safe(() => ovSec(k)))).join('');
   }
+  /* §88 · Handy: Die nächste offene Aufgabe steht ganz oben, mit ihrer Aktion – ohne erst an Kennzahlen vorbeizuscrollen */
+  function nextStrip() {
+    const t = BizToday._st(), L = BizToday.tasks().filter((x) => !t.done[x.id] && !t.snz[x.id]); if (!L.length) return '';
+    const x = L[0];
+    return `<div class="ov-next" role="status"><span class="ov-nn" aria-hidden="true">${L.length}</span><span class="ov-nt"><small>Als Nächstes${L.length > 1 ? ' · ' + L.length + ' offen' : ''}</small><b>${esc(x.t)}</b></span><span class="ov-na"><button type="button" class="bbtn pri" data-tda="${esc(x.a)}" data-tdfor="${esc(x.id)}">${esc(x.b)}</button>${L.length > 1 ? '<button type="button" class="ov-all" data-ovjump>Alle ansehen</button>' : ''}</span></div>`;
+  }
   function ovSec(key) {
     const R = range(V.period, V.custom), P = prevRange(R);
     const card = (ic, l, v, d) => `<div class="bkpi"><small>${ICON[ic]}${l}</small><b>${v}</b>${d}</div>`;
     const ring = (v, col, big, sub) => { const C = 2 * Math.PI * 34; return `<div class="ring"><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="34" fill="none" stroke="#F3E8DC" stroke-width="10"/><circle cx="42" cy="42" r="34" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(C * clamp(v, 0, 1)).toFixed(1)} ${C.toFixed(1)}"/></svg><div><b>${big}</b><p>${sub}</p></div></div>`; };
-    if (key === 'today') return BizX.hero();
+    if (key === 'today') return nextStrip() + BizX.hero();
     if (key === 'todo') return '<div class="bgrid ov-2">' + BizToday.panel() + assistant() + '</div>';
     const k = kpis(R);
     if (key === 'roi') return roiPanel(R, k);
@@ -328,7 +335,7 @@ const Biz = (() => {
             <label>Gutschein anrechnen <small class="tk-vh">1 pro Einkauf</small><select class="b-inp" name="vou" data-vcid="${esc(sel)}">${vOpts(sel, V.tkv)}</select></label>
             ${S.settings.ref ? `<label class="tk-ref">Empfehlungscode <small class="tk-vh">nur beim 1. Einkauf · beide ${eTag(PROMO_VAL)}</small><input class="b-inp" name="ref" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="z. B. SD-MIA827" value="${esc((custRef(sel) || {}).refIn || '')}"></label>` : ''}
             <p class="tk-pv" id="bzBuyPv" aria-live="polite">Betrag eingeben, z. B. 12,50</p>
-            <button class="bbtn pri tk-go" type="submit">${ICON.check}Einkauf buchen</button>
+            <button class="bbtn pri tk-go off" type="submit">${ICON.check}<span>Einkauf buchen</span></button>
             <small class="tk-note">Vapes, Alkohol, Energy-Drinks und Pfand zählen nie für Stempel oder den Mindesteinkauf eines Gutscheins.</small>
           </form></section>
         <section class="bcard tk-ch"><h3>Challenge-Anfragen <small>${R.length} offen</small></h3>${topf()}
@@ -360,11 +367,13 @@ const Biz = (() => {
   function buyPv(f) {
     const vs = f.elements.vou; if (vs && vs.dataset.vcid !== (buyCalc(f).cid)) { const c0 = buyCalc(f).cid; vs.dataset.vcid = c0; vs.innerHTML = vOpts(c0, ''); }
     const x = buyCalc(f), out = $('#bzBuyPv'); if (!out) return;
+    /* §88 · Der Buchen-Knopf sagt, was passiert: Betrag, den die Kundschaft zahlt – blass, solange etwas fehlt */
+    const go = f.querySelector('.tk-go'), goTxt = (s, ok) => { if (go) { go.innerHTML = ICON.check + '<span>' + s + '</span>'; go.classList.toggle('off', !ok); } };
     if (f.dataset.cid !== x.cid) { f.dataset.cid = x.cid; const nn = f.querySelector('.tk-nn'); if (nn) nn.hidden = !x.isNew; const ri = f.elements.ref; if (ri) ri.value = (custRef(x.cid) || {}).refIn || ''; if (x.isNew && f.elements.nn) f.elements.nn.focus(); }
-    if (!x.ok) { out.innerHTML = x.isNew && x.nn.length < 2 ? 'Vornamen des neuen Mitglieds eingeben.' : Number.isFinite(x.amt) && x.amt > 0 ? '<span class="w">Vape/Pfand muss zwischen 0 und dem Betrag liegen.</span>' : 'Betrag eingeben, z. B. 12,50' + (x.v ? ' · Gutschein ' + eur(vVal(x.v)) + ' gilt ab ' + eur(vMinOf(x.v)) : ''); return; }
+    if (!x.ok) { goTxt('Einkauf buchen', false); out.innerHTML = x.isNew && x.nn.length < 2 ? 'Vornamen des neuen Mitglieds eingeben.' : Number.isFinite(x.amt) && x.amt > 0 ? '<span class="w">Vape/Pfand muss zwischen 0 und dem Betrag liegen.</span>' : 'Betrag eingeben, z. B. 12,50' + (x.v ? ' · Gutschein ' + eur(vVal(x.v)) + ' gilt ab ' + eur(vMinOf(x.v)) : ''); return; }
     /* §75: Vorschau wie an der Kasse – Gutschein, Kundin zahlt, Stempel, Karte voll, Willkommen */
     const st = S.settings, el = x.amt - x.ex, c = custRef(x.cid), short = x.v && el < vMinOf(x.v);
-    const vou = x.v && !short ? Math.min(vVal(x.v), el) : 0, paid = el - vou, today = stampedToday(x.cid), n = paid >= st.stampMin && !today ? 1 : 0, have = c ? c.stamps : 0, full = have + n >= st.stampsReq;
+    const vou = x.v && !short ? Math.min(vVal(x.v), el) : 0; goTxt('Buchen · ' + eur(x.amt - vou), true); const paid = el - vou, today = stampedToday(x.cid), n = paid >= st.stampMin && !today ? 1 : 0, have = c ? c.stamps : 0, full = have + n >= st.stampsReq;
     const nPrev = visitsBefore(x.cid), welc = st.welc > 0 && nPrev < st.welc && el > 0, hi = welc && st.welcHi > 0 && el >= st.welcHi;
     const L = [];
     if (short) L.push(`<span class="w">Gutschein erst ab ${eur(vMinOf(x.v))} – es fehlen ${eur(vMinOf(x.v) - el)}.</span>`);
@@ -712,9 +721,21 @@ const Biz = (() => {
           ${f('chBudget', 'Challenge-Topf pro Monat (€)', eurIn(s.chBudget), 'inputmode="decimal"')}
           <label class="full bset-sw"><input type="checkbox" name="coins" ${s.coins ? 'checked' : ''}><span><b>Coins-Programm (optional)</b><small>Zusätzlich ${KK_PER_EURO} Coins pro Euro, einlösbar gegen Prämien. Kostet grob 6 % vom Club-Umsatz. Standard: aus.</small></span></label></div></section>
         <p id="bzSErr" role="alert" style="color:var(--b-acc2);font-weight:700;font-size:.88rem"></p>
-        <div class="set-save"><button class="bbtn" type="button" data-sdiscard>Verwerfen</button><button class="bbtn pri" type="submit">${ICON.save}Speichern</button></div>
+        <div class="set-save"><span class="set-n" aria-live="polite"></span><button class="bbtn" type="button" data-sdiscard>Verwerfen</button><button class="bbtn pri" type="submit">${ICON.save}Speichern</button></div>
         <button class="bbtn warn set-reset" type="button" data-reset>Demo zurücksetzen</button>
       </form>`;
+  }
+  /* §88 · Einstellungen: Jede Änderung wird gemerkt (auch beim Seitenwechsel), die Speichern-Leiste erscheint nur, wenn etwas geändert ist */
+  const setFields = (f) => [...f.elements].filter((e) => e.name && e.type !== 'submit' && e.type !== 'button');
+  function setDirty(f) {
+    const ch = {}; setFields(f).forEach((e) => { if (e.type === 'checkbox' ? e.checked !== e.defaultChecked : e.value !== e.defaultValue) ch[e.name] = e.type === 'checkbox' ? e.checked : e.value; });
+    const n = Object.keys(ch).length; V.sdraft = n ? ch : null; f.classList.toggle('dirty', !!n);
+    const el = f.querySelector('.set-n'); if (el) el.textContent = n ? n + (n === 1 ? ' ungespeicherte Änderung' : ' ungespeicherte Änderungen') : '';
+  }
+  function setApply() {
+    const f = $('#bzSet'); if (!f) return;
+    if (V.sdraft) setFields(f).forEach((e) => { if (!Object.hasOwn(V.sdraft, e.name)) return; if (e.type === 'checkbox') e.checked = V.sdraft[e.name]; else e.value = V.sdraft[e.name]; });
+    setDirty(f);
   }
   function saveSettings(f) {
     const fd = new FormData(f), err = $('#bzSErr'), t = (v) => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(v)); return m ? +m[1] * 60 + +m[2] : NaN; };
@@ -738,7 +759,7 @@ const Biz = (() => {
     if (n.margin < 5 || n.margin > 80) return (err.textContent = 'Rohmarge: 5–80 %.');
     if (!(n.goalRev >= 1000 && n.goalRev <= 1000000) || n.goalPick < 1 || n.goalPick > 500) return (err.textContent = 'Tagesziele: Umsatz 10–10.000 €, Einkäufe 1–500.');
     const ch = Object.keys(n).filter((k) => JSON.stringify(n[k]) !== JSON.stringify(S.settings[k]));
-    S.settings = Object.assign({}, S.settings, n); V.draft = null;
+    S.settings = Object.assign({}, S.settings, n); V.draft = null; V.sdraft = null;
     S.cust.forEach((c) => { c.stamps = Math.min(c.stamps, n.stampsReq - 1); });
     addLog('Einstellungen geändert: ' + (ch.join(', ') || 'keine Änderung'));
     invalidateCust(); commit('settings', 'club', 'products'); if (ch.includes('mkt')) applyMkt(); bzToast('Einstellungen gespeichert.');
@@ -896,6 +917,7 @@ const Biz = (() => {
       if (c('[data-nt-all]')) { S.notifs.forEach((x) => (x.read = true)); save(); chrome(); renderNotifs(); return; }
       if ((b = c('[data-ntf]'))) { V.nf = b.dataset.ntf; renderNotifs(); const n = $('#bzNotif [data-ntf="' + V.nf + '"]'); if (n) n.focus(); return; }
       if (BizMsg.click(c)) return;
+      if (c('[data-ovjump]')) { const td = $('#bzToday'); if (td) td.scrollIntoView({ behavior: RM() ? 'auto' : 'smooth', block: 'start' }); return; }
       if (BizToday.click(c)) return;
       if (BizX.click(c)) return;
       if (c('[data-nt-close]')) { notifs(false); $('#bzBell').focus(); return; }
@@ -945,7 +967,7 @@ const Biz = (() => {
       if (c('[data-cmore]')) { V.cn += 40; return render(); }
       if ((b = c('[data-cst]'))) { const [id, d] = b.dataset.cst.split('|'); return adjStamp(id, int(d)); }
       if ((b = c('[data-crd]'))) return redeem(b.dataset.crd);
-      if (c('[data-sdiscard]')) { V.draft = null; render(); bzToast('Änderungen verworfen.', 'info'); return; }
+      if (c('[data-sdiscard]')) { V.draft = null; V.sdraft = null; render(); bzToast('Änderungen verworfen.', 'info'); return; }
     });
     /* Gedrückt halten zum Bestätigen (700 ms); Tastatur löst direkt aus */
     let hT = null, hB = null;
@@ -984,10 +1006,11 @@ const Biz = (() => {
       if (BizMsg.input(t)) return;
       if (t.closest('#bzPromo')) BizX.promoPv(t.closest('form'));
       if (t.closest('#bzBuy')) buyPv(t.closest('form'));
-      if (t.closest('#bzSet')) { const fd = new FormData(t.closest('form')); V.draft = Object.assign({}, S.settings, { name: fd.get('name'), address: fd.get('address'), hours: fd.get('hours') }); }
+      if (t.closest('#bzSet')) setDirty(t.closest('form'));
     });
     D.addEventListener('change', (e) => {
       const t = e.target;
+      if (t.closest('#bzSet')) setDirty(t.closest('form'));
       if (t.matches('[data-pimg]')) { pImg(t.dataset.pimg, t.files && t.files[0]); t.value = ''; return; }
       if (t.closest('#bzPForm') && t.matches('select')) { const f = t.closest('form'), p = prod(f.dataset.id); if (p) $('#bzPv').innerHTML = pvHTML(pDraft(p, new FormData(f))); }
       if (t.id === 'crA' || t.id === 'crB') { const toAgo = (v) => { const [y, m, d] = v.split('-').map(Number); return Math.round((dayStart(0) - Date.UTC(y, m - 1, d)) / DAY); }; let a = toAgo($('#crB').value || ''), b2 = toAgo($('#crA').value || ''); if (!Number.isFinite(a) || !Number.isFinite(b2)) return; if (a > b2) [a, b2] = [b2, a]; V.custom = { a: clamp(a, 0, GEN.days - 1), b: clamp(b2, 0, GEN.days - 1) }; render(); }
