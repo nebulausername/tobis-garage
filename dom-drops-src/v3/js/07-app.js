@@ -649,7 +649,7 @@ function selfTest() {
       const sg = BM.smsSeg, bad = (k, t) => BM.lint(k, t, 'Betreff').some((x) => x[0] === 'bad');
       ok('SMS-Zähler: 160 GSM-Zeichen = 1 Teil, 161 = 2, € zählt doppelt', sg('a'.repeat(160)).parts === 1 && sg('a'.repeat(161)).parts === 2 && sg('€').n === 2);
       ok('SMS-Zähler: Emoji schaltet auf 70 Zeichen', sg('🎂' + 'a'.repeat(60)).uni && sg('🎂' + 'a'.repeat(69)).parts === 2);
-      ok('Text-Check: Vapes und unbekannte Platzhalter sperren den Test', bad('winback', 'Neue Vapes da, {name}!') && bad('winback', 'Hi {kunde}') && !bad('winback', 'Hi {name}, Sömmerda Drinks'));
+      ok('Text-Check: Vapes und unbekannte Platzhalter sperren den Test', bad('winback', 'Neue Vapes da, {name}!') && bad('winback', 'Hi {kunde}') && !bad('winback', 'Hi {name}, DEIN CANDYSHOP'));
     }
     const BTd = typeof Biz !== 'undefined' && Biz.today;
     if (BTd && BM) { const BT = BTd;

@@ -5,7 +5,7 @@
      Das Eingabefeld nutzt autocomplete="one-time-code", damit ein echter Code später automatisch eingesetzt wird.
    – Das Probe-Mitglied ist ein öffentliches Test-Konto für Vorführungen (kein Geheimnis, keine echten Daten). */
 const PROBE = { mail: 'probe@soemmerda-drinks.example', pw: 'Probe-Club-2026!', name: 'Probe Mitglied', tel: '+49 151 0000 0420' };
-const DEMO_U = { mail: 'demo@soemmerda-drinks.example', pw: 'domdrops-demo', name: 'Darius' };
+const DEMO_U = { mail: 'demo@dein-candyshop.example', pw: 'domdrops-demo', name: 'Darius' };
 const EX_FIRST = ['Mia', 'Leon', 'Emma', 'Noah', 'Lina', 'Paul', 'Mila', 'Ben', 'Lea', 'Finn', 'Ida', 'Elias'];
 const EX_LAST = ['Schulz', 'Wagner', 'Krüger', 'Becker', 'Hoffmann', 'Richter', 'Lehmann', 'Wolf', 'Neumann', 'Braun'];
 const rnd = (a) => a[Math.floor(Math.random() * a.length)];
@@ -54,7 +54,7 @@ function smsStep(tel) {
     if (!el) {
       shell.insertAdjacentHTML('beforeend', `<section class="sms" id="smsStep" role="dialog" aria-modal="false" aria-labelledby="smsH" hidden>
         <div class="sms-in">
-          <div class="sms-ph" aria-hidden="true"><div class="sms-scr"><div class="sms-bub" id="smsBub"><b>Sömmerda Drinks</b><span id="smsBubT"></span></div></div></div>
+          <div class="sms-ph" aria-hidden="true"><div class="sms-scr"><div class="sms-bub" id="smsBub"><b>DEIN CANDYSHOP</b><span id="smsBubT"></span></div></div></div>
           <span class="sms-k">Schritt 2 von 2 · Bestätigen</span>
           <h2 class="sms-h" id="smsH">Code per SMS</h2>
           <p class="sms-p" id="smsP"></p>

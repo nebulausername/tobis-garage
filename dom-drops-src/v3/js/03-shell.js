@@ -63,7 +63,7 @@ function renderInbox() {
   const box = $('#ibBody'); if (!box) return; const L = S.inbox || [];
   const welcome = (x) => x.read ? `<li class="ib-i ib-wc" data-ic="gift"><button type="button" class="ib-b" data-ib-how><span class="ib-ic" aria-hidden="true">${ICON.gift}</span><span class="ib-tx"><small class="ib-k">Willkommen</small><span>So funktioniert der 2‑€‑Club – Stempel, Gutscheine${MKT() ? ', Challenges' : ''}</span><small class="ib-t">${inboxAgo(x.t)}</small></span><span class="ib-go" aria-hidden="true">${ICON.chevR}</span></button></li>`
     : `<li class="ib-w new"><div class="ib-wg" aria-hidden="true"></div><span class="ib-wk">Neu · Willkommen</span>
-    <h3>Willkommen bei Sömmerda Drinks${user() ? ', ' + esc(first(meName())) : ''}! 👋</h3>
+    <h3>Willkommen bei DEIN CANDYSHOP${user() ? ', ' + esc(first(meName())) : ''}! 👋</h3>
     <p>Schön, dass du da bist. Hier landen ab jetzt deine Stempel, Prämien, Punkte, Aufstiege und Angebote für deine Favoriten – damit du nichts verpasst.</p>
     <ul class="ib-steps"><li><b>1</b>Einkaufen ab ${eur(S.settings.stampMin)} = 1 Stempel pro Tag · ${S.settings.stampsReq} Stempel = Gratis-Snack</li><li><b>2</b>Jeder Einkauf bringt Punkte – ab 25 € sogar 200 statt 20</li><li><b>3</b>Punkte gegen Rabatt-Gutscheine tauschen${MKT() ? ', Challenges meistern' : ''}</li></ul>
     <div class="ib-wa"><button type="button" class="btn btn-y" data-ib-how>So funktioniert’s</button><button type="button" class="btn btn-k" data-ib-go="2">Zu den Vorteilen</button></div>
@@ -85,7 +85,7 @@ function renderInbox() {
 }
 function renderMeInbox() {
   const box = $('#meIb'); if (!box) return; const L = (S.inbox || []).slice(0, 3), un = (S.inbox || []).filter((x) => !x.read).length;
-  const it = (x) => x.k === 'welcome' ? `<li class="ib-i${x.read ? '' : ' new'}" data-ic="gift"><span class="ib-ic" aria-hidden="true">${ICON.gift}</span><span class="ib-tx"><small class="ib-k">Willkommen</small><span>Willkommen bei Sömmerda Drinks! So funktioniert der Club.</span><small class="ib-t">${x.read ? '' : '<em>Neu</em> · '}${inboxAgo(x.t)}</small></span></li>`
+  const it = (x) => x.k === 'welcome' ? `<li class="ib-i${x.read ? '' : ' new'}" data-ic="gift"><span class="ib-ic" aria-hidden="true">${ICON.gift}</span><span class="ib-tx"><small class="ib-k">Willkommen</small><span>Willkommen bei DEIN CANDYSHOP! So funktioniert der Club.</span><small class="ib-t">${x.read ? '' : '<em>Neu</em> · '}${inboxAgo(x.t)}</small></span></li>`
     : `<li class="ib-i${x.read ? '' : ' new'}" data-ic="${esc(x.ic || '')}"><span class="ib-ic" aria-hidden="true">${x.big ? '<b>' + esc(x.big) + '</b>' : ICON[x.ic] || ICON.bell}</span><span class="ib-tx">${x.kick ? '<small class="ib-k">' + esc(x.kick) + '</small>' : ''}<span>${esc(x.txt)}</span><small class="ib-t">${x.read ? '' : '<em>Neu</em> · '}${inboxAgo(x.t)}</small></span></li>`;
   box.innerHTML = (un ? `<p class="me-ibn">${un} neu</p>` : '') + (L.length ? `<ul class="ib-l">${L.map(it).join('')}</ul>` : '<p class="ib-empty">Noch keine Benachrichtigungen.</p>');
 }
@@ -419,7 +419,7 @@ const Pager = (() => {
     const h = '#' + PAGES[l];
     if (push && location.hash !== h) history.pushState({ p: l }, '', h);
     else if (!push && location.hash !== h && location.hash !== '#admin') history.replaceState({ p: l }, '', h);
-    if (changed) { if (viaGesture) buzz(8); S.ui.page = l; save(); emit('page'); document.title = PAGE_L[l] + ' · Sömmerda Drinks'; }
+    if (changed) { if (viaGesture) buzz(8); S.ui.page = l; save(); emit('page'); document.title = PAGE_L[l] + ' · DEIN CANDYSHOP'; }
     /* H6: lag der Fokus in der alten Seite (z. B. Kategorie per Enter), springt er auf die Überschrift der neuen –
        sonst landet er auf <body>, wenn die alte Seite gleich inert wird. Fokus in Kopf/Navigation bleibt, wo er ist. */
     if (changed) { const a = document.activeElement, old = a && a.closest && a.closest('.page'); if (old && old !== P) { const h = P.querySelector('.pg-h, h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } } }

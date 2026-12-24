@@ -1,5 +1,5 @@
 /* ==========================================================================
-   WAND DER SÖMMERDAER KRIEGER · Punkte, Ligen, Bestenliste, Challenges, Turnier
+   WAND DER CANDY-KRIEGER · Punkte, Ligen, Bestenliste, Challenges, Turnier
    Punkte = Rang (Saison 8 Wochen) · Coins = Guthaben. Vapes und Pfand zählen nie.
    Demo · auf diesem Gerät: Mitspielende sind Beispieldaten, nichts verlässt den Browser.
    ========================================================================== */
@@ -52,7 +52,7 @@ const WK_DMIN = WK_CH.some((c) => c.dir) ? Math.min(...WK_CH.filter((c) => c.dir
 /* 20 weitere – „Demnächst“: ab 1 Stempel mit Name und Motiv sichtbar, vorher nur „?“ (keine Namen im DOM) */
 const WK_SOON = [['Salmiak-Pokerface', '🖤'], ['Stinkfrucht-Bonbon', '🍈'], ['Blind-Griff', '🫳'], ['Knister-Ohr', '👂'], ['Snack-Weltreise', '🌍'], ['Gurkenwasser-Shot', '🥒'], ['Bitter-Probe', '🍵'], ['Lebertran-Löffel', '🥄'], ['Wasabi-Erbsen-Countdown', '🟢'], ['Lakritz-Schnecke', '🌀'],
   ['Kronkorken-Turm', '🗼'], ['Dosen-Bowling', '🎳'], ['Gummibär-Detektiv', '🐻'], ['Zungenbrecher-Krieger', '👅'], ['Snack-ABC', '🔤'], ['Mix-Battle', '⚔️'], ['Kronkorken-Reflex', '⚡'], ['Brause-Zunge', '🫧'], ['Krieger-Duo', '🤝'], ['Die unbeschriftete Dose', '❔']];
-const WK_BADGES = { first: ['🔰', 'Frischling'], card: ['🃏', 'Stempel-Meister'], helm: ['🐟', 'Eiserne Nase'], flamme: ['🔥', 'Feuerzunge'], gold: ['👑', 'Probemonat-Champion'], rec: ['📏', 'Rekordbrecher'], og: ['🏛️', 'Sömmerda-OG'], r1: ['⚔️', 'Turnier-Aufsteiger'], r2: ['🛡️', 'Turnier-Veteran'], crew: ['🤝', 'Crew-Boss'], aka: ['🎓', 'Akademie-Absolvent'] };
+const WK_BADGES = { first: ['🔰', 'Frischling'], card: ['🃏', 'Stempel-Meister'], helm: ['🐟', 'Eiserne Nase'], flamme: ['🔥', 'Feuerzunge'], gold: ['👑', 'Probemonat-Champion'], rec: ['📏', 'Rekordbrecher'], og: ['🏛️', 'Candy-OG'], r1: ['⚔️', 'Turnier-Aufsteiger'], r2: ['🛡️', 'Turnier-Veteran'], crew: ['🤝', 'Crew-Boss'], aka: ['🎓', 'Akademie-Absolvent'] };
 /* So bekommst du jedes Abzeichen: Text, Fortschritt [hast, brauchst], Challenge zum Öffnen, Ziel in der Erklärseite */
 const WK_BADGE_HOW = {
   first: [() => 'Sammle deinen ersten Stempel: ein Einkauf ab ' + eur(S.settings.stampMin) + ' an der Theke, Club-Karte zeigen.', (st) => [st.stamps, 1]],
@@ -299,7 +299,7 @@ function wkStepsHTML(open) {
   const S3 = [[IC_RUHM, 'Punkte holen', `Einkauf +${WK_RUHM.buy} pro Tag · Challenge +${WK_RUHM.try} bis +${WK_STUFE[6][1]} · Freund einladen +${WK_RUHM.inv}`],
     [ICON.shield, 'Liga aufsteigen', WK_LIGEN.map((l) => l[1]).join(' → ') + '. Deine Liga behältst du.'],
     [ICON.crown, 'Oben stehen', `Alle ${WK_WEEKS} Wochen eine neue Saison. Die Top 10 laufen im Laden auf dem Wand-Bildschirm.`]];
-  return `<details class="wk-3s"${open ? ' open' : ''}><summary><span class="wk-3q" aria-hidden="true">?</span><span><b>Was ist die Wand?</b><small>Die Bestenliste von Sömmerda – in 3 Schritten erklärt</small></span>${ICON.chevD}</summary>
+  return `<details class="wk-3s"${open ? ' open' : ''}><summary><span class="wk-3q" aria-hidden="true">?</span><span><b>Was ist die Wand?</b><small>Die Bestenliste deines Candyshops – in 3 Schritten erklärt</small></span>${ICON.chevD}</summary>
     <ol>${S3.map((x, i) => `<li style="--i:${i}"><span class="wk-3i" aria-hidden="true">${x[0]}<em>${i + 1}</em></span><span><b>${x[1]}</b><small>${x[2]}</small></span></li>`).join('')}</ol>
     <div class="wk-how-b"><button type="button" class="btn btn-sm btn-k" data-howgo="wand">${ICON.help}Alles erklärt</button><button type="button" class="btn btn-sm btn-g" data-wkscene>${ICON.play}Saisonende ansehen (Demo)</button></div>
     <p class="kk-note">Vapes und Pfand zählen nie. Niemand muss etwas essen – Antreten zählt schon. Nur Spitznamen, Austreten jederzeit.</p></details>`;
@@ -529,7 +529,7 @@ function wkClick(e) {
   if ((b = c('[data-chopen]'))) { wkOpen(b.dataset.chopen); return true; }
   if ((b = c('[data-chgo]'))) { const id = b.dataset.chgo, dw = $('#dlgWkp'); if (dw && dw.open) closeDlg(dw); Pager.go(3); setTimeout(() => wkOpen(id, wkState(WK_CH.find((x) => x.id === id), wkStats()) === 'gesperrt'), RM() ? 60 : 520); return true; }
   if ((b = c('[data-chbell]'))) { const i = b.dataset.chbell; S.wk.bell[i] = !S.wk.bell[i]; if (!S.wk.bell[i]) delete S.wk.bell[i]; save(); b.setAttribute('aria-pressed', String(!!S.wk.bell[i])); toast(S.wk.bell[i] ? 'Gemerkt – du siehst es hier zuerst, sobald sie startet.' : 'Glocke aus.', 'bell'); return true; }
-  if (c('[data-wkinvite]')) { const t = 'Komm an die Wand der Sömmerdaer Krieger! Club-Karte holen, im Laden einkaufen und meinen Club-Code ' + me().no + ' nennen.'; (navigator.share ? navigator.share({ title: 'Sömmerda Drinks', text: t }) : navigator.clipboard ? navigator.clipboard.writeText(t).then(() => toast('Einladung kopiert.', 'save')) : Promise.reject()).catch((e) => { if (!e || e.name !== 'AbortError') toast(t, 'info'); }); return true; }
+  if (c('[data-wkinvite]')) { const t = 'Komm an die Wand der Candy-Krieger! Club-Karte holen, im Laden einkaufen und meinen Club-Code ' + me().no + ' nennen.'; (navigator.share ? navigator.share({ title: 'DEIN CANDYSHOP', text: t }) : navigator.clipboard ? navigator.clipboard.writeText(t).then(() => toast('Einladung kopiert.', 'save')) : Promise.reject()).catch((e) => { if (!e || e.name !== 'AbortError') toast(t, 'info'); }); return true; }
   return false;
 }
 

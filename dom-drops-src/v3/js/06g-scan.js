@@ -66,7 +66,7 @@ const Scan = (() => {
     if (!live() && !demoT) return;
     const hit = list.find((x) => CODE.test(String(x).trim()));
     if (hit) return got(hit);
-    if (list.length && !hintT) { tip(/^SD HERE/.test(list[0]) ? 'Alter Theken-Code – bitte den Club-Pass vom Handy scannen' : 'Kein Code von Sömmerda Drinks'); hintT = setTimeout(() => { hintT = 0; if (live()) tip('QR-Code in den Rahmen halten'); }, 2200); }
+    if (list.length && !hintT) { tip(/^SD HERE/.test(list[0]) ? 'Alter Theken-Code – bitte den Club-Pass vom Handy scannen' : 'Kein Code von DEIN CANDYSHOP'); hintT = setTimeout(() => { hintT = 0; if (live()) tip('QR-Code in den Rahmen halten'); }, 2200); }
   }
   /* Treffer: Rahmen rastet grün ein, kurz danach das Ergebnis */
   function got(raw) {
@@ -257,7 +257,7 @@ const Scan = (() => {
     host.classList.remove('t0', 't1', 't2', 't3'); host.classList.add('t' + tier);
     host.innerHTML = `<i class="stp-rays" aria-hidden="true"></i><i class="stp-spot" aria-hidden="true"></i><canvas class="stp-fx" id="bzStFx" aria-hidden="true"></canvas><div class="stp-b${full ? ' full' : ''}" role="dialog" aria-modal="true" aria-labelledby="bzStH" aria-describedby="bzStP">
       <p class="stp-kick">${kick}</p>
-      <div class="stp-card"><div class="stp-top"><b>Sömmerda Drinks · Club</b><span>${esc(o.name)}</span></div><div class="stp-g" style="--n:${q}">${slots}</div><i class="stp-shock" aria-hidden="true"></i>${tier === 3 ? `<i class="stp-crown" aria-hidden="true">${ICON.crown}</i><i class="stp-sheen" aria-hidden="true"></i>` : ''}</div>
+      <div class="stp-card"><div class="stp-top"><b>DEIN CANDYSHOP · Club</b><span>${esc(o.name)}</span></div><div class="stp-g" style="--n:${q}">${slots}</div><i class="stp-shock" aria-hidden="true"></i>${tier === 3 ? `<i class="stp-crown" aria-hidden="true">${ICON.crown}</i><i class="stp-sheen" aria-hidden="true"></i>` : ''}</div>
       <h2 id="bzStH">${esc(txt)}</h2>
       <div class="stp-pills">${COINS() ? `<span class="stp-coins">${capSVG('stp-cap')}+<b>${RM() ? coins : 0}</b> Coins</span>` : ''}${pts ? `<span class="stp-coins stp-pts">${IC_RUHM}+<b data-to="${pts}">${RM() ? pts : 0}</b> Punkte</span>` : ''}</div>
       <p class="stp-p" id="bzStP">${sub}</p>${tip}

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SÖMMERDA DRINKS · Kern
+   DEIN CANDYSHOP · Kern
    Hilfsfunktionen · Icons · Persistenz · zentraler State · Preise · Sortiment
    Einkäufe an der Theke · Club · Event-Bus
    ========================================================================== */
@@ -139,20 +139,18 @@ function icons(root = document) {
   $$('[data-i-after]', root).forEach((el) => { if (el.dataset.iDone) return; el.dataset.iDone = 1; el.insertAdjacentHTML('beforeend', ICON[el.dataset.iAfter] || ''); });
 }
 
-/* ---------- Wortmarke · SÖMMERDA DRINKS mit Candy-Ö und Stern ---------- */
+/* ---------- Wortmarke · DEIN CANDYSHOP mit Bonbon-O und Stern ---------- */
 function wordmark(o = {}) {
-  const fg = o.fg || '#220E18', id = ART.uid('wm');
-  return `<svg viewBox="0 0 246 46" role="img" aria-label="${o.label || 'Sömmerda Drinks'}"><defs><radialGradient id="${id}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FF8BB0"/><stop offset=".45" stop-color="#FF3F6C"/><stop offset="1" stop-color="#C0122F"/></radialGradient></defs>
-    <g font-family="Anton,Impact,sans-serif" font-size="34" fill="${fg}">
-      <text x="1" y="41" textLength="17" lengthAdjust="spacingAndGlyphs">S</text>
-      <circle cx="33" cy="28" r="12.5" fill="url(#${id})" stroke="${fg}" stroke-width="2.2"/>
-      <circle cx="27.6" cy="7.6" r="2.7"/><circle cx="38.4" cy="7.6" r="2.7"/>
-      <path d="M33 19.6l2.2 5 5.4.5-4.1 3.6 1.2 5.3-4.7-2.8-4.7 2.8 1.2-5.3-4.1-3.6 5.4-.5z" fill="#FFDC45" stroke="${fg}" stroke-width="1.2" stroke-linejoin="round"/>
-      <path d="M25.8 21.4a10.4 10.4 0 0 1 5-3.4" stroke="#fff" stroke-width="2.2" stroke-linecap="round" fill="none" opacity=".7"/>
-      <text x="48" y="41" textLength="94" lengthAdjust="spacingAndGlyphs">MMERDA</text>
-      <text x="150" y="41" textLength="80" lengthAdjust="spacingAndGlyphs" fill="${o.acc || '#D91E3A'}">DRINKS</text>
+  const fg = o.fg || '#220E18', acc = o.acc || '#D91E3A', id = ART.uid('wm');
+  return `<svg viewBox="0 0 246 46" role="img" aria-label="${o.label || 'DEIN CANDYSHOP'}"><defs><radialGradient id="${id}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FF8BB0"/><stop offset=".45" stop-color="#FF3F6C"/><stop offset="1" stop-color="#C0122F"/></radialGradient></defs>
+    <g font-family="Anton,Impact,sans-serif" fill="${fg}">
+      <text x="1" y="41" font-size="34" textLength="52" lengthAdjust="spacingAndGlyphs" fill="${acc}">DEIN</text>
+      <text x="60" y="41" font-size="34" textLength="121" lengthAdjust="spacingAndGlyphs">CANDYSH</text>
+      <circle cx="196" cy="29.5" r="11.4" fill="url(#${id})" stroke="${fg}" stroke-width="2.2"/>
+      <path d="M190 29.5a6 6 0 0 1 12 0a4.5 4.5 0 0 1-9 0a2 2 0 0 1 4 0" stroke="#FFF8EC" stroke-width="2" stroke-linecap="round" fill="none" opacity=".85"/>
+      <text x="211" y="41" font-size="34" textLength="17" lengthAdjust="spacingAndGlyphs">P</text>
     </g>
-    <path d="M237 3c.7 4.3 2.7 6.3 7 7-4.3.7-6.3 2.7-7 7-.7-4.3-2.7-6.3-7-7 4.3-.7 6.3-2.7 7-7z" fill="#FFDC45" stroke="${fg}" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
+    <path d="M235 2c.7 4.3 2.7 6.3 7 7-4.3.7-6.3 2.7-7 7-.7-4.3-2.7-6.3-7-7 4.3-.7 6.3-2.7 7-7z" fill="#FFDC45" stroke="${fg}" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
 }
 /* Candy-Swirl für den Mix-Button */
 const MIXSVG = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="#FFF8EC"/><path d="M20 20m-12 0a12 12 0 1 1 24 0 9 9 0 1 1-18 0 6 6 0 1 1 12 0 3 3 0 1 1-6 0" fill="none" stroke="#D91E3A" stroke-width="3.6" stroke-linecap="round"/><circle cx="20" cy="20" r="16" fill="none" stroke="#220E18" stroke-width="2.2"/><path d="M11 11.5a12 12 0 0 1 6-3.6" stroke="#fff" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>';
@@ -191,7 +189,7 @@ const base = (id) => ALLP.find((p) => p.id === id);
 const SEED_STOCK = { 'melon-soda': 24, 'honey-butter-chips': 6, 'korean-strawberry-soda': 9, 'wasabi-crunch': 7, 'sour-apple-cubes': 8 };
 const SKU_C = { candy: 'CA', drinks: 'DR', snacks: 'SN', vape: 'VP' };
 function defaultSettings() {
-  return { name: 'Sömmerda Drinks', address: 'Lange Straße 64, 99610 Sömmerda', hours: 'Mo–Sa 12–20 Uhr', open: 720, close: 1200, stampMin: 1000, stampsReq: 6, rewardMax: 300, coins: false, mkt: true, welc: 3, welcHi: 2000, ref: true, refMax: 5, chWait: true, vMin: 1000, vDays: 14, cbDays: 21, cap: 30000, margin: 35, goalRev: 50000, goalPick: 28, chBudget: 25000, supportMail: 'hallo@soemmerda-drinks.example', fxTiers: [1000, 2500, 4000], fxSound: false };
+  return { name: 'DEIN CANDYSHOP', address: 'Musterstraße 1, 12345 Musterstadt', hours: 'Mo–Sa 12–20 Uhr', open: 720, close: 1200, stampMin: 1000, stampsReq: 6, rewardMax: 300, coins: false, mkt: true, welc: 3, welcHi: 2000, ref: true, refMax: 5, chWait: true, vMin: 1000, vDays: 14, cbDays: 21, cap: 30000, margin: 35, goalRev: 50000, goalPick: 28, chBudget: 25000, supportMail: 'hallo@dein-candyshop.example', fxTiers: [1000, 2500, 4000], fxSound: false };
 }
 /* Uhrzeit "17:30" für heute in Europe/Berlin (Demo-Zeitstempel) */
 let BERLIN_F = null;
@@ -246,7 +244,7 @@ function defaults() {
   return {
     v: VERSION, settings: set, prod: {}, custom: [], favs: ['melon-soda', 'peach-rings'],
     orders: seedBuys(), cust: NAMED.map((c) => Object.assign({ rewards: 0, log: [] }, c, { favs: c.favs.slice() })), cadj: {},
-    me: 'c-darius', mixes: [], searchHist: [], log: [], notifs: [{ id: 'n0', t: Date.now() - 21 * 60000, ic: 'receipt', txt: 'Einkauf an der Theke · EK-4831', sub: 'Max · +1 Stempel', read: false }], inbox: [{ id: 'welcome', k: 'welcome', t: Date.now(), ic: 'gift', txt: 'Willkommen bei Sömmerda Drinks!', read: false }],
+    me: 'c-darius', mixes: [], searchHist: [], log: [], notifs: [{ id: 'n0', t: Date.now() - 21 * 60000, ic: 'receipt', txt: 'Einkauf an der Theke · EK-4831', sub: 'Max · +1 Stempel', read: false }], inbox: [{ id: 'welcome', k: 'welcome', t: Date.now(), ic: 'gift', txt: 'Willkommen bei DEIN CANDYSHOP!', read: false }],
     seq: 5841, users: [], session: null, promos: [], votes: {}, pending: 0, demo: null, plog: {}, mute: {}, wb: {},
     vouchers: [{ id: 'RW-SEED-MIA', cust: 'c-mia', src: 'seed', kind: 'card', val: 200, min: 1000, at: Date.now() - 86400000 * 3, exp: Date.now() + 86400000 * 11, status: 'available', item: null, order: null, celebrated: true }],
     ui: { hintSeen: false, page: 0, rm: false, notify: true, haptic: false, adult: false }
@@ -263,7 +261,7 @@ function validate(s) {
   /* WK1: Abholrabatt, Schwelle und Vorbereitungszeit gibt es nicht mehr */
   ['pct', 'threshold', 'prep'].forEach((k) => delete st[k]); delete o.cart; delete o.reward;
   st.stampMin = clamp(int(st.stampMin, 1000), 100, 100000);
-  st.stampsReq = clamp(int(st.stampsReq, 6), 2, 12); st.rewardMax = clamp(int(st.rewardMax, 300), 0, 5000); st.rw2 = 1; st.chBudget = clamp(int(st.chBudget, 25000), 0, 500000); if (typeof st.supportMail !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(st.supportMail)) st.supportMail = 'hallo@soemmerda-drinks.example';
+  st.stampsReq = clamp(int(st.stampsReq, 6), 2, 12); st.rewardMax = clamp(int(st.rewardMax, 300), 0, 5000); st.rw2 = 1; st.chBudget = clamp(int(st.chBudget, 25000), 0, 500000); if (typeof st.supportMail !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(st.supportMail)) st.supportMail = 'hallo@dein-candyshop.example'; /* Umbenennung: alte gespeicherte Ladendaten auf DEIN CANDYSHOP umstellen */ if (/^S(ö|oe)mmerda Drinks$/i.test(st.name || '')) st.name = 'DEIN CANDYSHOP'; if (/Lange Stra(ß|ss)e 64/i.test(st.address || '')) st.address = 'Musterstraße 1, 12345 Musterstadt'; if (/soemmerda-drinks/.test(st.supportMail)) st.supportMail = 'hallo@dein-candyshop.example';
   /* §75 2-€-Club (einmalig je Gerät): 1 Stempel pro 10 €, 5 Stempel = 2 €, Coins aus, Marketing-Paket an.
      Gesammelte Stempel bleiben (höchstens 4, damit niemand eine Karte geschenkt bekommt), offene Gutscheine bleiben gültig. */
   let c2cap = false;

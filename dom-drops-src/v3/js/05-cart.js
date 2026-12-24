@@ -33,7 +33,7 @@ function likeFx(b, on) { if (!b || RM()) return; b.classList.remove('fav-pop'); 
 /* Doppeltipp aufs Produktbild = Like (wie bei Insta), großes Herz in der Mitte */
 function likeBurst(host) { if (!host || RM()) return; const h = document.createElement('span'); h.className = 'like-burst'; h.setAttribute('aria-hidden', 'true'); h.innerHTML = ICON.heart; host.appendChild(h); setTimeout(() => h.parentNode && h.parentNode.removeChild(h), 900); }
 function favShareText() {
-  return 'Meine Favoriten bei Sömmerda Drinks ❤️\n' + favList().map((p) => '• ' + p.name + ' (' + eur(p.priceInCents) + (p.promo ? ', Aktion −' + p.promo.pct + ' %' : '') + ')').join('\n') + '\nGibt’s im Laden in Sömmerda.';
+  return 'Meine Favoriten bei DEIN CANDYSHOP ❤️\n' + favList().map((p) => '• ' + p.name + ' (' + eur(p.priceInCents) + (p.promo ? ', Aktion −' + p.promo.pct + ' %' : '') + ')').join('\n') + '\nGibt’s bei uns im Laden.';
 }
 async function shareFav() {
   const text = favShareText();
@@ -44,12 +44,12 @@ async function shareFav() {
 /* ---------- Standort ---------- */
 function renderLoc() {
   const set = S.settings;
-  $('#locBody').innerHTML = `<div class="map"><svg viewBox="0 0 480 400" role="img" aria-label="Illustration: Sömmerda Drinks, der Laden"><rect width="480" height="400" fill="#FFF8EC"/>
+  $('#locBody').innerHTML = `<div class="map"><svg viewBox="0 0 480 400" role="img" aria-label="Illustration: DEIN CANDYSHOP, der Laden"><rect width="480" height="400" fill="#FFF8EC"/>
     <path d="M0 300C80 290 120 330 200 320S330 270 480 300V400H0Z" fill="#BDF5D0"/>
     <g stroke="#220E18" stroke-width="2.4"><rect x="120" y="140" width="240" height="170" rx="14" fill="#FFD9E6"/><path d="M104 152L240 84L376 152Z" fill="#D91E3A" stroke-linejoin="round"/>
     <rect x="150" y="238" width="64" height="72" rx="8" fill="#FFF8EC"/><rect x="246" y="240" width="88" height="50" rx="8" fill="#BFE3FF"/></g>
     <rect x="146" y="190" width="188" height="34" rx="9" fill="#220E18"/>
-    <text x="240" y="215" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="20" fill="#FFF8EC" letter-spacing="1.4">SÖMMERDA DRINKS</text>
+    <text x="240" y="215" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="20" fill="#FFF8EC" letter-spacing="1.4">DEIN CANDYSHOP</text>
     <circle cx="204" cy="276" r="4" fill="#220E18"/>
     <text x="240" y="352" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="15" fill="#220E18" opacity=".7" letter-spacing="1.4">ADRESSE FOLGT</text></svg><span class="pin">${PIN}</span></div>
     <div class="facts">
@@ -231,8 +231,8 @@ function authTexts() {
   const lf = $('#formLogin', d); if (lf && !$('.pw-lost', d)) lf.insertAdjacentHTML('beforeend', '<p class="pw-lost"><button type="button" data-contact>Passwort vergessen?</button></p>');
 }
 async function demoLogin(btn) {
-  let u = S.users.find((x) => x.email === 'demo@soemmerda-drinks.example');
-  if (!u) { const salt = 'demo'; u = { id: 'u-demo', name: 'Darius', email: 'demo@soemmerda-drinks.example', phone: '', salt, hash: await hash('domdrops-demo', salt), createdAt: Date.now() - 400 * DAY }; S.users.push(u); }
+  let u = S.users.find((x) => x.email === 'demo@dein-candyshop.example');
+  if (!u) { const salt = 'demo'; u = { id: 'u-demo', name: 'Darius', email: 'demo@dein-candyshop.example', phone: '', salt, hash: await hash('domdrops-demo', salt), createdAt: Date.now() - 400 * DAY }; S.users.push(u); }
   S.session = u.id; commit('user', 'club'); celebrate('login', btn, null, 'Darius');
 }
 function pwMeter() {

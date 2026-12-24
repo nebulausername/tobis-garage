@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SÖMMERDA DRINKS BUSINESS · Händler-Dashboard
+   DEIN CANDYSHOP BUSINESS · Händler-Dashboard
    ========================================================================== */
 .biz { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; background: #F4F2F6; color: #1C1622; --b-ink: #1C1622; --b-mut: #6E6577; --b-line: #E6E1EA; --b-side: #15101B; --b-acc: var(--cherry); --b-acc2: var(--cherry); --b-ok: #15935A; --b-warn: #C27C00; font-size: 15px; }
 .biz[open] { display: block; }

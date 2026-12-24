@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SÖMMERDA DRINKS BUSINESS · Händler-Dashboard (Demo, lokal, ohne Server)
+   DEIN CANDYSHOP BUSINESS · Händler-Dashboard (Demo, lokal, ohne Server)
    ========================================================================== */
 const Biz = (() => {
   const V = { sel: new Set(), page: 'overview', period: '30', custom: null, cmp: true, ov: null, of: 'open', oq: '', pf: 'all', pq: '', cq: '', cf: 'all', cn: 40, drawer: null, hit: null, pushed: false, draft: null };
@@ -59,7 +59,7 @@ const Biz = (() => {
   }
   let stg = 0;
   function render() {
-    if (!$('#bzLogo').innerHTML) $('#bzLogo').innerHTML = wordmark({ fg: '#FFF8EC', acc: '#FFDC45', label: 'Sömmerda Drinks Business' }) + '<small>BUSINESS</small>';
+    if (!$('#bzLogo').innerHTML) $('#bzLogo').innerHTML = wordmark({ fg: '#FFF8EC', acc: '#FFDC45', label: 'DEIN CANDYSHOP Business' }) + '<small>BUSINESS</small>';
     if (V.page === 'wait' && S.wk) { S.ui.wlSeen = Date.now(); save(); }
     try { sessionStorage.setItem('sd-bp', V.page); } catch (e) { /* privat */ }
     chrome(); stg++;
@@ -448,7 +448,7 @@ const Biz = (() => {
     if ((m = u.match(/EK-? ?(\d{3,6})/))) { const o = S.orders.find((x) => x.code === 'EK-' + m[1]); return o ? { ok: true, k: 'buy', o, msg: 'Einkauf ' + o.code + ' · ' + o.name + ' · ' + eur(o.totals.total) } : { ok: false, msg: 'Kein Einkauf EK-' + m[1] + '.' }; }
     if (/^SD HERE/.test(u)) return { ok: false, msg: 'Alter Theken-Code – bitte den Club-Pass vom Handy des Kunden scannen.' };
     if (/^SD DEMO|^SD-? ?\d/.test(u)) return { ok: false, warn: true, msg: 'Abholcodes gibt es nicht mehr. Bitte die Club-Karte aus der App zeigen lassen.' };
-    return { ok: false, msg: s ? 'Kein Code von Sömmerda Drinks.' : 'Bitte einen Code eingeben.' };
+    return { ok: false, msg: s ? 'Kein Code von DEIN CANDYSHOP.' : 'Bitte einen Code eingeben.' };
   }
 
   /* ---------- Abwanderung (Formeln in 02b-ai.js) ---------- */

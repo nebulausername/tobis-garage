@@ -26,7 +26,7 @@ const BizX = (() => {
     const q = (at, ic, l) => `<button type="button" ${at}><i>${ICON[ic]}</i><span>${l}</span></button>`;
     return `<section class="hq" aria-labelledby="hqH">
       <div class="hq-t"><div><p class="hq-d">${new Date().toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin', weekday: 'long', day: 'numeric', month: 'long' })}</p>
-        <h2 id="hqH">${h < 11 ? 'Guten Morgen' : h < 18 ? 'Guten Tag' : 'Guten Abend'}, Sömmerda.</h2></div><div class="hq-b"><span class="hq-st ${sh.st}"><i></i>${esc(sh.txt)}</span><span class="hq-demo">Demodaten</span></div></div>
+        <h2 id="hqH">${h < 11 ? 'Guten Morgen' : h < 18 ? 'Guten Tag' : 'Guten Abend'}, Team.</h2></div><div class="hq-b"><span class="hq-st ${sh.st}"><i></i>${esc(sh.txt)}</span><span class="hq-demo">Demodaten</span></div></div>
       <div class="hq-m"><div class="hq-r"><small>Umsatz heute</small><b class="hq-v">${eur(r.rev)}</b>
           <p>${dl == null ? 'Vorwoche: keine Daten' : `<span class="hq-dl ${dl >= 0 ? 'up' : 'dn'}">${dl >= 0 ? '▲' : '▼'} ${Math.abs(dl)} %</span> zur Vorwoche bis ${hm(now)} Uhr`}</p></div>
         <button type="button" class="hq-g${done ? ' ok' : ''}" data-bp="settings" aria-label="Tagesziel ${eur(st.goalRev)}, ${Math.round(f * 100)} % erreicht. Ziele ändern">

@@ -82,7 +82,7 @@ const Confetti = (() => {
   return { start, stop, running: () => !!raf, count: () => parts.length };
 })();
 
-/* ---------- Goldener Sömmerda-Drinks-Stempel (SVG, eindeutige IDs) ---------- */
+/* ---------- Goldener Candyshop-Stempel (SVG, eindeutige IDs) ---------- */
 function goldStamp(uid) {
   const teeth = 28; let d = '';
   for (let i = 0; i <= teeth * 2; i++) { const r = i % 2 ? 49 : 54, a = i / (teeth * 2) * Math.PI * 2; d += (i ? 'L' : 'M') + (Math.cos(a) * r).toFixed(2) + ' ' + (Math.sin(a) * r).toFixed(2); }
@@ -90,7 +90,7 @@ function goldStamp(uid) {
     <path d="${d}Z" fill="url(#gs${uid})" stroke="#8A5E06" stroke-width="2" stroke-linejoin="round"/>
     <circle r="44.5" fill="none" stroke="#FFF2B8" stroke-width="1.6" stroke-dasharray="1.6 3.6" opacity=".9"/>
     <circle r="29" fill="none" stroke="#8A5E06" stroke-width="2"/>
-    <text font-family="Anton, Impact, sans-serif" font-size="12.5" letter-spacing="2.2" fill="#6E4703"><textPath href="#ga${uid}">SÖMMERDA · REWARD · ${S.settings.stampsReq}/${S.settings.stampsReq} · </textPath></text>
+    <text font-family="Anton, Impact, sans-serif" font-size="12.5" letter-spacing="2.2" fill="#6E4703"><textPath href="#ga${uid}">CANDYSHOP · REWARD · ${S.settings.stampsReq}/${S.settings.stampsReq} · </textPath></text>
     <path d="M0-19l5 11.6 12.6 1.2-9.5 8.3 2.8 12.4L0 7.2-10.9 13.5l2.8-12.4-9.5-8.3L-5-8.4z" fill="#FFF8DA" stroke="#8A5E06" stroke-width="2" stroke-linejoin="round"/></svg>`;
 }
 const SPARK4 = '<svg viewBox="-10 -10 20 20" aria-hidden="true"><path d="M0-10C1 -3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10z" fill="currentColor"/></svg>';
@@ -103,7 +103,7 @@ const Reward = (() => {
   const A = (el, kf, o) => { if (!el) return null; const a = el.animate(kf, Object.assign({ fill: 'both', easing: 'cubic-bezier(.22,1,.36,1)' }, o)); anims.push(a); return a; };
   function voucherHTML() {
     const set = S.settings;
-    return `<div class="voucher" id="rwVoucher"><div class="vc-l"><span class="vc-k">Sömmerda Drinks Reward</span><b>Gratis-Snack</b><small>bis ${eur(set.rewardMax)} · bei deinem nächsten Ladenbesuch</small></div><div class="vc-r" aria-hidden="true">${SPARK4}<span>${set.stampsReq}/${set.stampsReq}</span></div></div>`;
+    return `<div class="voucher" id="rwVoucher"><div class="vc-l"><span class="vc-k">DEIN CANDYSHOP Reward</span><b>Gratis-Snack</b><small>bis ${eur(set.rewardMax)} · bei deinem nächsten Ladenbesuch</small></div><div class="vc-r" aria-hidden="true">${SPARK4}<span>${set.stampsReq}/${set.stampsReq}</span></div></div>`;
   }
   function build() {
     const m = me(), req = S.settings.stampsReq;

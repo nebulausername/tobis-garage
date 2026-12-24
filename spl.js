@@ -1,4 +1,4 @@
-/* Sömmerda Drinks · Ladebildschirm-Worker (generiert von dom-drops-src/build.mjs aus v3/spl-engine.js) */
+/* DEIN CANDYSHOP · Ladebildschirm-Worker (generiert von dom-drops-src/build.mjs aus v3/spl-engine.js) */
 'use strict';
 function splEngine(bg,inn,mk,raf,o){
 var R=Math.random,PI2=6.2832,cx=bg.getContext('2d'),ix=inn.getContext('2d');

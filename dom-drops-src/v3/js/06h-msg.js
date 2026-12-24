@@ -12,15 +12,15 @@ const BizMsg = (() => {
   /* [Schlüssel, Empfänger, Art, Titel, Auslöser, Standard-Kanäle, Text, Betreff]
      Art: tx = Service-Nachricht (gehört zum Vorgang) · mk = Werbung (nur mit ausdrücklicher Einwilligung) */
   const AUTO = [
-    ['welcome', 'kunde', 'tx', 'Willkommen im Club', 'Direkt nach der Anmeldung, einmal.', { app: 1, mail: 1, sms: 0 }, 'Willkommen im Club, {name}! Ab {mindest} Einkauf gibt es 1 Stempel pro Tag, 6 Stempel = Gratis-Snack. Dazu Punkte, die du gegen Rabatt tauschst. Sömmerda Drinks', 'Willkommen im Club'],
-    ['ch_ok', 'kunde', 'tx', 'Challenge-Termin bestätigt', 'Sobald die Theke einen Termin zusagt.', { app: 1, mail: 1, sms: 0 }, 'Hey {name}, dein Termin für {challenge} steht: {datum}. Bis gleich! Sömmerda Drinks', 'Dein Challenge-Termin steht'],
-    ['dreh_ok', 'kunde', 'tx', 'Drehtag zugesagt', 'Wenn ein Drehtag-Platz zugeteilt wird.', { app: 1, mail: 1, sms: 1 }, 'Hey {name}, du bist dabei: Drehtag {format} am {datum}. Komm 10 Minuten früher. Sömmerda Drinks', 'Du bist beim Drehtag dabei'],
-    ['dreh_rem', 'kunde', 'tx', 'Drehtag-Erinnerung', '3 Stunden vor Beginn, nur bei Zusage.', { app: 1, mail: 0, sms: 1 }, '{name}, heute ist Drehtag: {datum}. Wir freuen uns! Sömmerda Drinks, Lange Str. 64', 'Heute ist Drehtag'],
+    ['welcome', 'kunde', 'tx', 'Willkommen im Club', 'Direkt nach der Anmeldung, einmal.', { app: 1, mail: 1, sms: 0 }, 'Willkommen im Club, {name}! Ab {mindest} Einkauf gibt es 1 Stempel pro Tag, 6 Stempel = Gratis-Snack. Dazu Punkte, die du gegen Rabatt tauschst. DEIN CANDYSHOP', 'Willkommen im Club'],
+    ['ch_ok', 'kunde', 'tx', 'Challenge-Termin bestätigt', 'Sobald die Theke einen Termin zusagt.', { app: 1, mail: 1, sms: 0 }, 'Hey {name}, dein Termin für {challenge} steht: {datum}. Bis gleich! DEIN CANDYSHOP', 'Dein Challenge-Termin steht'],
+    ['dreh_ok', 'kunde', 'tx', 'Drehtag zugesagt', 'Wenn ein Drehtag-Platz zugeteilt wird.', { app: 1, mail: 1, sms: 1 }, 'Hey {name}, du bist dabei: Drehtag {format} am {datum}. Komm 10 Minuten früher. DEIN CANDYSHOP', 'Du bist beim Drehtag dabei'],
+    ['dreh_rem', 'kunde', 'tx', 'Drehtag-Erinnerung', '3 Stunden vor Beginn, nur bei Zusage.', { app: 1, mail: 0, sms: 1 }, '{name}, heute ist Drehtag: {datum}. Wir freuen uns! DEIN CANDYSHOP, Musterstr. 1', 'Heute ist Drehtag'],
     ['card_full', 'kunde', 'tx', 'Stempelkarte voll', 'Beim letzten Stempel der Karte.', { app: 1, mail: 1, sms: 0 }, 'Glückwunsch {name}! Deine Stempelkarte ist voll: Gratis-Snack, Code {code}. Einfach an der Theke zeigen.', 'Dein Gratis-Snack wartet'],
-    ['vch_exp', 'kunde', 'tx', 'Gutschein läuft bald ab', '7 Tage vor Ablauf, einmal.', { app: 1, mail: 1, sms: 0 }, '{name}, dein Gutschein {code} läuft am {datum} ab. Einfach an der Theke zeigen. Sömmerda Drinks', 'Dein Gutschein läuft bald ab'],
-    ['fav_back', 'kunde', 'mk', 'Favorit wieder da', 'Wenn ein gemerktes Produkt wieder vorrätig ist.', { app: 1, mail: 0, sms: 0 }, 'Gute Nachricht, {name}: {produkt} ist wieder da! Sömmerda Drinks, Lange Str. 64', '{produkt} ist wieder da'],
-    ['winback', 'kunde', 'mk', 'Wir vermissen dich', 'Nach 30 Tagen ohne Besuch, höchstens 1× im Quartal.', { app: 1, mail: 0, sms: 0 }, 'Lange nicht gesehen, {name}! Neue Challenges warten auf dich. Sömmerda Drinks, Lange Str. 64', 'Lange nicht gesehen'],
-    ['bday', 'kunde', 'mk', 'Geburtstag', 'Am Geburtstag, nur wenn das Datum hinterlegt ist.', { app: 1, mail: 1, sms: 0 }, 'Alles Gute zum Geburtstag, {name}! 🎂 Dein {wert}-Gutschein ({code}) wartet an der Theke. Sömmerda Drinks', 'Alles Gute, {name}!'],
+    ['vch_exp', 'kunde', 'tx', 'Gutschein läuft bald ab', '7 Tage vor Ablauf, einmal.', { app: 1, mail: 1, sms: 0 }, '{name}, dein Gutschein {code} läuft am {datum} ab. Einfach an der Theke zeigen. DEIN CANDYSHOP', 'Dein Gutschein läuft bald ab'],
+    ['fav_back', 'kunde', 'mk', 'Favorit wieder da', 'Wenn ein gemerktes Produkt wieder vorrätig ist.', { app: 1, mail: 0, sms: 0 }, 'Gute Nachricht, {name}: {produkt} ist wieder da! DEIN CANDYSHOP, Musterstr. 1', '{produkt} ist wieder da'],
+    ['winback', 'kunde', 'mk', 'Wir vermissen dich', 'Nach 30 Tagen ohne Besuch, höchstens 1× im Quartal.', { app: 1, mail: 0, sms: 0 }, 'Lange nicht gesehen, {name}! Neue Challenges warten auf dich. DEIN CANDYSHOP, Musterstr. 1', 'Lange nicht gesehen'],
+    ['bday', 'kunde', 'mk', 'Geburtstag', 'Am Geburtstag, nur wenn das Datum hinterlegt ist.', { app: 1, mail: 1, sms: 0 }, 'Alles Gute zum Geburtstag, {name}! 🎂 Dein {wert}-Gutschein ({code}) wartet an der Theke. DEIN CANDYSHOP', 'Alles Gute, {name}!'],
     ['req', 'team', 'tx', 'Neue Challenge-Anfrage', 'Sobald jemand antreten will.', { app: 1, mail: 0, sms: 1 }, 'Neue Anfrage: {name} will {challenge}, Wunschtermin {datum}.', 'Neue Challenge-Anfrage'],
     ['day', 'team', 'tx', 'Tagesabschluss', 'Täglich 15 Minuten nach Ladenschluss.', { app: 0, mail: 1, sms: 0 }, 'Tagesabschluss {datum}: {umsatz} Umsatz, {einkaeufe} Einkäufe.', 'Tagesabschluss {datum}'],
     ['anom', 'team', 'tx', 'Ungewöhnlicher Umsatz', 'Wenn der Umsatz stark vom Üblichen abweicht.', { app: 1, mail: 0, sms: 1 }, 'Achtung: Umsatz heute {umsatz}, ungewöhnlich {richtung}.', 'Umsatz-Hinweis'],
@@ -80,7 +80,7 @@ const BizMsg = (() => {
     if (unk.length) out.push(['bad', 'Unbekannter Platzhalter: ' + unk.map((x) => '{' + x + '}').join(', ')]);
     if (a[1] === 'kunde') out.push(txt.includes('{name}') ? ['ok', 'Persönlich mit {name}'] : ['warn', 'Ohne {name} wirkt es unpersönlich.']);
     if (on.sms) out.push(sg.parts <= 1 ? ['ok', 'Passt in 1 SMS'] : ['warn', sg.parts + ' SMS-Teile, kostet ' + sg.parts + '× so viel. Kürzer schreiben?']);
-    if (on.sms && a[1] === 'kunde' && !/sömmerda/i.test(txt)) out.push(['warn', 'In der SMS steht nur „' + m.sender + '“: Ladenname im Text nennen.']);
+    if (on.sms && a[1] === 'kunde' && !/candyshop/i.test(txt)) out.push(['warn', 'In der SMS steht nur „' + m.sender + '“: Ladenname im Text nennen.']);
     if (on.mail && !sub.trim()) out.push(['warn', 'Ohne Betreff landet die Mail eher im Spam.']);
     if (a[2] === 'mk') out.push(['ok', 'Abmelde-Hinweis wird automatisch angehängt']);
     return out;
@@ -147,7 +147,7 @@ const BizMsg = (() => {
   function pv(k, txt, sub) {
     const a = A(k), t = esc(fill(txt)), s = esc(fill(sub)), m = cfg();
     return `<div class="mx-pvs"><figure class="mx-phone" aria-label="SMS-Vorschau"><figcaption>${esc(m.sender)}</figcaption><p class="mx-bub">${t}${a[2] === 'mk' ? '<br><small>Abmelden: STOP an diese Nummer</small>' : ''}</p></figure>
-      <figure class="mx-mail" aria-label="E-Mail-Vorschau"><figcaption><b>${s}</b><small>Sömmerda Drinks &lt;hallo@…&gt;</small></figcaption><div class="mx-mb"><span class="mx-mbr">SÖMMERDA DRINKS</span><p>${t}</p>${a[2] === 'mk' ? '<small>Du bekommst diese Mail, weil du Neuigkeiten abonniert hast. <u>Abmelden</u></small>' : '<small>Lange Straße 64 · 99610 Sömmerda</small>'}</div></figure>
+      <figure class="mx-mail" aria-label="E-Mail-Vorschau"><figcaption><b>${s}</b><small>DEIN CANDYSHOP &lt;hallo@…&gt;</small></figcaption><div class="mx-mb"><span class="mx-mbr">DEIN CANDYSHOP</span><p>${t}</p>${a[2] === 'mk' ? '<small>Du bekommst diese Mail, weil du Neuigkeiten abonniert hast. <u>Abmelden</u></small>' : '<small>Musterstraße 1 · 12345 Musterstadt</small>'}</div></figure>
       <figure class="mx-appn" aria-label="App-Vorschau"><span class="mx-ai">${ICON.bell}</span><span><b>${s}</b><small>${t}</small></span></figure></div>`;
   }
   function upd() {

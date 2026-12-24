@@ -1,4 +1,4 @@
-/* Sömmerda Drinks · Schnee-Worker (generiert von dom-drops-src/build.mjs aus v3/snow-engine.js) */
+/* DEIN CANDYSHOP · Schnee-Worker (generiert von dom-drops-src/build.mjs aus v3/snow-engine.js) */
 'use strict';
 /* ==========================================================================
    Winterzauber · Schnee-Engine

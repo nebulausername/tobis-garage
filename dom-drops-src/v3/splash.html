@@ -179,7 +179,7 @@ html.spl-hide :is(#app, .gate) { visibility: hidden; }
   .spl *, .spl *::after, .spl *::before { animation-duration: .01s !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; }
 }
 </style>
-<div class="spl" id="splash" hidden role="status" aria-live="polite" aria-label="Sömmerda Drinks wird geladen">
+<div class="spl" id="splash" hidden role="status" aria-live="polite" aria-label="DEIN CANDYSHOP wird geladen">
   <i class="spl-aur" aria-hidden="true"></i><i class="spl-aur a2" aria-hidden="true"></i>
   <i class="spl-warm" aria-hidden="true"></i>
   <div class="spl-bk" id="splBk" aria-hidden="true"></div>
@@ -218,7 +218,7 @@ html.spl-hide :is(#app, .gate) { visibility: hidden; }
       </div></div></div></div>
       <div class="spl-orb" id="splOrb"></div><i class="spl-burst" id="splBurst"></i>
     </div>
-    <h1 class="spl-t" aria-label="Sömmerda Drinks"></h1>
+    <h1 class="spl-t" aria-label="DEIN CANDYSHOP"></h1>
     <p class="spl-s" id="splSub">Snacks &amp; Drinks aus aller Welt</p>
     <div class="spl-me" id="splMe" hidden><strong></strong><span class="spl-st" aria-hidden="true"></span><small></small></div>
     <p class="spl-msg" id="splMsg" aria-hidden="true"></p>
@@ -260,8 +260,8 @@ html.spl-hide :is(#app, .gate) { visibility: hidden; }
   s.setAttribute('data-sea', sea);
   d.documentElement.classList.add('spl-on', 'spl-hide'); s.hidden = false;
   var $ = function (id) { return d.getElementById(id); }, R = Math.random, t0 = performance.now(), T0 = (performance.timeOrigin || 0) + t0;
-  $('splImg').src = '/app-icons/logo-disc.webp';
-  var ti = 0; s.querySelector('.spl-t').innerHTML = [['w1', 'SÖMMERDA'], ['w2', 'DRINKS']].map(function (w) { return '<span class="' + w[0] + '" aria-hidden="true">' + w[1].split('').map(function (c) { return '<span style="--i:' + (ti++) + '">' + c + '</span>'; }).join('') + '</span>'; }).join('');
+  $('splImg').src = '/app-icons/logo-disc.webp?v=cs1';
+  var ti = 0; s.querySelector('.spl-t').innerHTML = [['w1', 'DEIN'], ['w2', 'CANDYSHOP']].map(function (w) { return '<span class="' + w[0] + '" aria-hidden="true">' + w[1].split('').map(function (c) { return '<span style="--i:' + (ti++) + '">' + c + '</span>'; }).join('') + '</span>'; }).join('');
   /* Untertitel nach Datum (Europe/Berlin): Advent, Heiligabend, Feiertage */
   try {
     var sub = '';
@@ -355,7 +355,7 @@ html.spl-hide :is(#app, .gate) { visibility: hidden; }
   if (!rm) tmo.push(setTimeout(function () { shake(1); }, first ? 650 : 380));
 
   /* ---------- Fortschritt: echte Schritte (App bereit) plus Mindestdauer ---------- */
-  var ring = $('splRing'), ringG = $('splRingG'), msg = $('splMsg'), MSGS = [{ winter: 'Schnee wird geschüttelt …', silvester: 'Raketen werden gezündet …', candy: 'Zuckerperlen rieseln …' }[sea], 'Lichter in Sömmerda gehen an …', 'Drinks werden kaltgestellt …', 'Candy wird sortiert …', 'Gleich geht’s los …'], mi = -1, mt = null, pc = null, fly = $('splFly'), fv = 0;
+  var ring = $('splRing'), ringG = $('splRingG'), msg = $('splMsg'), MSGS = [{ winter: 'Schnee wird geschüttelt …', silvester: 'Raketen werden gezündet …', candy: 'Zuckerperlen rieseln …' }[sea], 'Lichter im Candyshop gehen an …', 'Drinks werden kaltgestellt …', 'Candy wird sortiert …', 'Gleich geht’s los …'], mi = -1, mt = null, pc = null, fly = $('splFly'), fv = 0;
   /* Show-Dauer: erster Start 4,6 s, danach 2,6 s; „Weniger Bewegung“ 1,2 s. Überspringen und Tippen beenden sofort. */
   var MIN = rm ? 1200 : first ? (app ? 4600 : 4000) : 2600, ext = 0, A2 = first ? 1300 : 600, a2 = false, a3 = false;
   function ringTo(v) { var o = (309.4 * (1 - v)).toFixed(1); ring.style.strokeDashoffset = o; ringG.style.strokeDashoffset = o; }

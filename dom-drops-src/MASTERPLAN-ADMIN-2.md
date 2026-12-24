@@ -114,3 +114,11 @@ Mehr                 Nachrichten · Tagesabschluss · Einstellungen · Wand-Bild
 - **Einstellungen:** Suchfeld über den Bereichen. Es zeigt nur passende Felder („Öffnung“ findet auch „Geöffnet ab/bis“). Passt die Überschrift eines Bereichs, bleibt der ganze Bereich sichtbar. Ohne Treffer kommt ein Vorschlag. Damit ist jede Einstellung mit Tippen statt Scrollen erreichbar (Phase 3, Teil Suche).
 - **Kundenclub:** Reiter „Mitglieder · Warteliste“ oben auf beiden Seiten, mit Zahl neuer Anmeldungen. Auf der Warteliste leuchtet unten „Kunden“ statt „Mehr“ (Phase 2).
 - Geprüft bei 390 und 1280 px: Suche „stempel“, „offnung“, „Gutschein“, ohne Treffer, leer; Reiterwechsel. Selbsttest 252/252, Regressionsabläufe ohne Fehler.
+
+## 10 · §90 · Neuer Name: DEIN CANDYSHOP (Dezember 2026)
+
+- Name überall „DEIN CANDYSHOP“ (App, Ladebildschirm, Händlerbereich, Nachrichten-Vorlagen, App-Name auf dem Handy, Produktbilder).
+- Adresse ist ein Platzhalter: „Musterstraße 1, 12345 Musterstadt“ – in den Einstellungen durch die echte ersetzen.
+- Neues Logo: Wortmarke mit Lolli-O, Rundlogo und App-Symbole mit Lolli (keine Vape mehr im Logo).
+- Alte gespeicherte Ladendaten werden beim Start automatisch umgestellt.
+- Unverändert (technisch nötig): das Server-Probe-Konto und die interne Kennung bei der Registrierung.

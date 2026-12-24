@@ -11,14 +11,14 @@ const Film = (() => {
   /* Szenen: k = Kapitel-Nummer (Einblendung), c = Farbe, pg = Seite fürs Handy, cap = Untertitel [weiß, gedimmt] */
   function scenes() {
     const st = S.settings, mk = MKT(), L = [];
-    L.push({ c: 'ink', t: 'Die <em>App.</em>', pg: 'entdecken', cap: ['Sömmerda Drinks', ' – die App für deinen Laden.'], ms: 4200, cam: 'in' });
+    L.push({ c: 'ink', t: 'Die <em>App.</em>', pg: 'entdecken', cap: ['DEIN CANDYSHOP', ' – die App für deinen Laden.'], ms: 4200, cam: 'in' });
     L.push({ k: 1, c: 'red', n: 'Club-Karte holen', t: 'Rein in<br>den <em>Club.</em>', pg: 'ich', cap: ['Eins: ', 'Kostenlos anmelden, Karte liegt unter „Ich“.'], chips: ['Kein Passwort', 'Kein Formular'], cam: 'left' });
     L.push({ k: 2, c: 'yellow', n: 'Sortiment', t: 'Japan. Korea.<br><em>USA.</em>', pg: 'sortiment', cap: ['Zwei: ', 'Drinks und Snacks aus aller Welt.'], chips: ['🇯🇵 Japan', '🇰🇷 Korea', '🇺🇸 USA'], cam: 'pan' });
     L.push({ k: 3, c: 'purple', n: 'Stempel', t: 'Ab ' + eNum(st.stampMin) + ' € =<br><em>1 Stempel.</em>', stamps: st.stampsReq, cap: ['1 Stempel pro Tag', ' · ' + st.stampsReq + ' Stempel = Gratis-Snack bis ' + eTag(st.rewardMax) + '. Einfach Karte an der Theke zeigen.'], ms: 5600 });
     let k = 4;
     if (st.ref !== false) L.push({ k: k++, c: 'green', n: 'Freunde werben', t: '2 € für dich.<br><em>2 € für ihn.</em>', duo: true, cap: ['Freunde werben: ', 'Code teilen – kauft dein Freund zum ersten Mal ab ' + eur(st.vMin) + ', bekommt ihr beide ' + eTag(PROMO_VAL) + '.'], chips: ['💬 WhatsApp', '✉️ SMS', '🔗 Link'], ms: 5800 });
     L.push({ k: k++, c: 'wine', n: 'Vorteile', t: 'Punkte rein.<br><em>Gratis raus.</em>', pg: 'vorteile', cap: ['Jeder Einkauf', ' bringt Punkte – dafür gibt’s Gratis-Snacks, Drinks und Rabatte.'], cam: 'pan' });
-    L.push({ c: 'red', end: true, t: 'Sömmerda<br><em>Drinks.</em>', cap: [st.address.split(',')[0], ' · ' + st.hours], ms: 99e9 });
+    L.push({ c: 'red', end: true, t: 'Dein<br><em>Candyshop.</em>', cap: [st.address.split(',')[0], ' · ' + st.hours], ms: 99e9 });
     return L.map((s) => Object.assign({ ms: 5200 }, s));
   }
   /* Echte Seite kopieren: alles einmal rendern, Kopie stumm schalten (keine IDs doppelt, nicht fokussierbar) */
@@ -40,7 +40,7 @@ const Film = (() => {
   }
   function build() {
     dlg = document.createElement('dialog'); dlg.className = 'fm'; dlg.id = 'dlgFilm'; dlg.setAttribute('aria-label', 'Film: So funktioniert die App');
-    dlg.innerHTML = `<div class="fm-orbs" aria-hidden="true"><i></i><i></i><i></i></div><div class="fm-mq" aria-hidden="true"><span>${'Sömmerda Drinks · Dein Mix · Dein Drink · '.repeat(3)}</span><span>${'Sömmerda Drinks · Dein Mix · Dein Drink · '.repeat(3)}</span></div><div class="fm-flash" aria-hidden="true"></div>
+    dlg.innerHTML = `<div class="fm-orbs" aria-hidden="true"><i></i><i></i><i></i></div><div class="fm-mq" aria-hidden="true"><span>${'DEIN CANDYSHOP · Dein Mix · Dein Snack · '.repeat(3)}</span><span>${'DEIN CANDYSHOP · Dein Mix · Dein Snack · '.repeat(3)}</span></div><div class="fm-flash" aria-hidden="true"></div>
       <div class="fm-bars" aria-hidden="true"></div>
       <div class="fm-top"><span class="fm-lab"></span><button type="button" class="fm-x" data-fmx aria-label="Film schließen">${ICON.x}</button></div>
       <div class="fm-stage" aria-live="polite"></div>
@@ -82,7 +82,7 @@ const Film = (() => {
     if (old) { old.classList.remove('on'); old.classList.add('out'); setTimeout(() => old.remove(), still() ? 0 : 700); }
     requestAnimationFrame(() => requestAnimationFrame(() => n.classList.add('on')));
     el.cap.innerHTML = `<b>${esc(s.cap[0])}</b>${esc(s.cap[1])}`; el.cap.parentElement.classList.remove('in'); void el.cap.offsetWidth; el.cap.parentElement.classList.add('in');
-    el.lab.textContent = s.k ? String(s.k).padStart(2, '0') + ' · ' + s.n : s.end ? 'Ende' : 'Sömmerda Drinks';
+    el.lab.textContent = s.k ? String(s.k).padStart(2, '0') + ' · ' + s.n : s.end ? 'Ende' : 'DEIN CANDYSHOP';
     dlg.dataset.c = s.c;
     const fl = dlg.querySelector('.fm-flash'); fl.classList.remove('go'); if (s.k && !still()) { void fl.offsetWidth; fl.classList.add('go'); }
   }

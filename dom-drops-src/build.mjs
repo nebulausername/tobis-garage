@@ -55,7 +55,7 @@ new Function(howBundle0);
 const howScopeSrc = `const howScope = () => ({ ${howLive.map((n) => `get ${n}() { return ${n}; }`).concat(howFix).join(', ')} });\n`;
 const js0 = (bizSrcUrl) => pre + '\n;(() => {\n\'use strict\';\n' + `const BIZ_SRC = ${JSON.stringify(bizSrcUrl)};\nconst SCAN_SRC = ${JSON.stringify(SCAN_URL)};\nconst bizScope = () => ({ ${bizLive.map((n) => `get ${n}() { return ${n}; }`).concat(bizFix).join(', ')} });\n` + howScopeSrc + snow + '\n' + v3js + '\nself.__SDH = howScope;\n})();';
 /* Worker für den Winterzauber-Schnee (OffscreenCanvas) – gleiche Engine wie der Fallback in der App */
-const worker = `/* Sömmerda Drinks · Schnee-Worker (generiert von dom-drops-src/build.mjs aus v3/snow-engine.js) */
+const worker = `/* DEIN CANDYSHOP · Schnee-Worker (generiert von dom-drops-src/build.mjs aus v3/snow-engine.js) */
 'use strict';
 ${snow}
 let E = null;
@@ -72,7 +72,7 @@ const splEng = r('v3/spl-engine.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^
   .replace(/ *([=+\-*/<>(){}\[\],;:?&|!%]) */g, '$1');
 if (/[-+][-+]/.test(splEng.replace(/\+\+|--/g, ''))) throw new Error('Splash-Engine: unsichere Operatorfolge nach Verkleinerung');
 new Function(splEng);
-const splWorker = `/* Sömmerda Drinks · Ladebildschirm-Worker (generiert von dom-drops-src/build.mjs aus v3/spl-engine.js) */
+const splWorker = `/* DEIN CANDYSHOP · Ladebildschirm-Worker (generiert von dom-drops-src/build.mjs aus v3/spl-engine.js) */
 'use strict';
 ${splEng}
 var E = null, raf = self.requestAnimationFrame ? function (f) { self.requestAnimationFrame(f); } : function (f) { setTimeout(f, 16); };
@@ -93,7 +93,7 @@ if (/<\/script/i.test(splEng)) throw new Error('script close tag in splash engin
 /* Ladebildschirm ausgelagert: /spl-ui.js (Prüfsumme in der Adresse) schreibt Stil, Markup und Skript per document.write.
    index.html enthält nur einen Starter: Er lädt die Datei einmal je Sitzung – in der installierten App und auf der Website –
    oder mit ?splash. Nicht im Browser bei Händler-Links (#admin), Suchmaschinen und Datensparen. window.__splOn entscheidet auch für splash.html. */
-const splUi = `/* Sömmerda Drinks · Ladebildschirm (generiert von dom-drops-src/build.mjs aus v3/splash.html; lädt nur beim App-Start) */\ndocument.write(${JSON.stringify(splash)});\n`;
+const splUi = `/* DEIN CANDYSHOP · Ladebildschirm (generiert von dom-drops-src/build.mjs aus v3/splash.html; lädt nur beim App-Start) */\ndocument.write(${JSON.stringify(splash)});\n`;
 new Function(splUi.replace('document.write', 'String'));
 const SPLUI_URL = '/spl-ui.js?v=' + createHash('sha256').update(splUi).digest('hex').slice(0, 10);
 const splStub = `<script>window.__splUrl='${SPLUI_URL}';window.__sdReady=function(){};window.__splAfter=function(f){f()};(function(){var a=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true,s=false;try{s=sessionStorage.getItem('sd.spl')==='1'}catch(e){}var w=a||!(/^#\\/?admin/.test(location.hash)||/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent)||(navigator.connection&&navigator.connection.saveData));if(window.__splOn=/[?&]splash\\b/.test(location.search)||(w&&!s))document.write('<style id="splPre">body{background:radial-gradient(110% 70% at 50% 8%,#1E3B69 0%,#0F2242 40%,#081429 72%,#040A18 100%) fixed!important}</style><script src="${SPLUI_URL}" onerror="document.getElementById(\\'splPre\\').remove()"><\\/script>')})()</script>`;
@@ -150,12 +150,12 @@ console.log('CSS kritisch', (css.length / 1024).toFixed(1) + ' KB · spät', (cs
 const { minify } = await import('terser');
 const bizOut = (await minify(bizBundle0.replace(JSON.stringify(bizPlaceholderCss), () => JSON.stringify(bizCss)), terserOpt)).code;
 new Function(bizOut);
-const bizFile = `/* Sömmerda Drinks · Händlerbereich (generiert von dom-drops-src/build.mjs, lädt erst bei Bedarf) */\n${bizOut}\n`;
+const bizFile = `/* DEIN CANDYSHOP · Händlerbereich (generiert von dom-drops-src/build.mjs, lädt erst bei Bedarf) */\n${bizOut}\n`;
 const BIZ_URL = '/biz.js?v=' + createHash('sha256').update(bizFile).digest('hex').slice(0, 10);
 /* K0 · Scanner-Kern als eigene Datei: Händler- und Kunden-Scanner laden ihn erst beim Öffnen */
 const scanSrc = r('v3/scan-core.js');
 if (/\b(S|Biz|ICON|\$)\b\s*[.(]/.test(scanSrc.replace(/\/\*[\s\S]*?\*\//g, '').replace(/'[^']*'/g, ''))) throw new Error('Scanner-Kern darf keine App-Namen nutzen');
-const scanFile = `/* Sömmerda Drinks · Scanner-Kern (generiert von dom-drops-src/build.mjs aus v3/scan-core.js, lädt erst beim Scannen) */\n${(await minify(scanSrc, terserOpt)).code}\n`;
+const scanFile = `/* DEIN CANDYSHOP · Scanner-Kern (generiert von dom-drops-src/build.mjs aus v3/scan-core.js, lädt erst beim Scannen) */\n${(await minify(scanSrc, terserOpt)).code}\n`;
 new Function(scanFile);
 const SCAN_URL = '/scan-core.js?v=' + createHash('sha256').update(scanFile).digest('hex').slice(0, 10);
 const js = js0(BIZ_URL);
@@ -174,17 +174,17 @@ let html = `<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Sömmerda Drinks · Dein Mix. Dein Drink. · Click &amp; Collect</title>
-<meta name="description" content="Sömmerda Drinks – Drinks, Candy und Snacks aus aller Welt. Click &amp; Collect in Sömmerda. Demo-Prototyp.">
+<title>DEIN CANDYSHOP · Dein Mix. Dein Drink. · Click &amp; Collect</title>
+<meta name="description" content="DEIN CANDYSHOP – Drinks, Candy und Snacks aus aller Welt. Click &amp; Collect im Laden. Demo-Prototyp.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#FFF8EC">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Sömmerda Drinks">
+<meta name="apple-mobile-web-app-title" content="DEIN CANDYSHOP">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="application-name" content="Sömmerda Drinks">
+<meta name="application-name" content="DEIN CANDYSHOP">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="apple-touch-icon" href="/app-icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="/app-icons/apple-touch-icon.png?v=cs1">
 <link rel="apple-touch-startup-image" media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3)" href="/app-icons/start/splash-1290x2796.png">
 <link rel="apple-touch-startup-image" media="(device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3)" href="/app-icons/start/splash-1179x2556.png">
 <link rel="apple-touch-startup-image" media="(device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3)" href="/app-icons/start/splash-1206x2622.png">
@@ -196,7 +196,7 @@ let html = `<!DOCTYPE html>
 <link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:3)" href="/app-icons/start/splash-1242x2688.png">
 <link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2)" href="/app-icons/start/splash-750x1334.png">
 <link rel="apple-touch-startup-image" media="(device-width:320px) and (device-height:568px) and (-webkit-device-pixel-ratio:2)" href="/app-icons/start/splash-640x1136.png">
-<link rel="icon" type="image/png" sizes="48x48" href="/app-icons/favicon-48.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/app-icons/favicon-48.png?v=cs1">
 <meta name="color-scheme" content="light">
 <style>${fonts}
 ${css}</style>
@@ -219,7 +219,7 @@ const outs = process.argv[2] ? [process.argv[2]] : ['../index.html'].map((f) => 
 /* QR-Leser für Browser ohne BarcodeDetector: jsQR (Apache-2.0) im Worker, nur beim Scannen geladen */
 const jsqr = readFileSync(D + 'node_modules/jsqr/dist/jsQR.js', 'utf8');
 const qrMin = (await (await import('terser')).minify(jsqr, { compress: true, mangle: !process.env.NOMANGLE, format: { comments: false } })).code;
-const qrWorker = `/* Sömmerda Drinks · QR-Worker (generiert von dom-drops-src/build.mjs)
+const qrWorker = `/* DEIN CANDYSHOP · QR-Worker (generiert von dom-drops-src/build.mjs)
    Enthält jsQR 1.4.0 · Copyright 2017 Cosmo Wolfe · Apache License 2.0 · https://github.com/cozmo/jsQR
    Liest ausschließlich Bildpunkte, die die Seite schickt; keine Netzwerkzugriffe. */
 ${qrMin}

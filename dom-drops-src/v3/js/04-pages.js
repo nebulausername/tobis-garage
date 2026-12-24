@@ -375,7 +375,7 @@ function nameMix(L) {
   if (new Set(ps.map((p) => p.country)).size >= 4) return ['Globetrotter', ps.length + ' Snacks, ' + new Set(ps.map((p) => p.country)).size + ' Länder'];
   if (c((p) => p.category === 'snacks') >= .5) return ['Crunch Club', 'Knusprig, würzig, laut'];
   if (MX.fl.length === 1 && MX.fl[0] === 'sweet') return ['Sweet Escape', 'Zuckerwatte-Laune'];
-  return ['Sömmerda Special', 'Einmal quer durchs ganze Regal'];
+  return ['Candyshop Special', 'Einmal quer durchs ganze Regal'];
 }
 /* Greedy mit Bewertung: Geschmackstreffer, Abwechslung bei Kategorie & Herkunft, etwas Zufall. */
 function buildMix() {
@@ -457,7 +457,7 @@ function renderMix(quiet) {
 }
 async function shareMix() {
   const L = mixLines(); if (!L.length) return;
-  const text = `Mein Sömmerda Drinks Mix „${MX.name}“: ${L.map((l) => l.qty + '× ' + l.name).join(', ')} – ${eur(mixTot().total)} inkl. Pfand.`;
+  const text = `Mein DEIN CANDYSHOP Mix „${MX.name}“: ${L.map((l) => l.qty + '× ' + l.name).join(', ')} – ${eur(mixTot().total)} inkl. Pfand.`;
   try {
     if (navigator.share) { await navigator.share({ title: MX.name, text }); return; }
     await navigator.clipboard.writeText(text); toast('Mix kopiert – jetzt einfügen und teilen.', 'save');
@@ -473,7 +473,7 @@ const ROTS = [-12, 8, -5, 14, -9, 6, -3, 11, -7, 4, -10, 9];
 /* §48: o = Vorschau ohne Konto (Club-Tür, Registrierung): { name, av, sub } */
 function cardFront(m, o = {}) {
   const req = S.settings.stampsReq;
-  return `<div class="f-top">${wordmark({ fg: '#FFF8EC', acc: '#FFDC45', label: 'Sömmerda Drinks Club' })}<span class="f-tag">CLUB MEMBER<br>SÖMMERDA</span></div>
+  return `<div class="f-top">${wordmark({ fg: '#FFF8EC', acc: '#FFDC45', label: 'DEIN CANDYSHOP Club' })}<span class="f-tag">CLUB MEMBER<br>CANDYSHOP</span></div>
     <div class="stamps" style="grid-template-columns:repeat(${Math.min(req, 6)},1fr)">${Array.from({ length: req }, (_, i) => { const on = i < m.stamps, last = i === req - 1; return `<span class="st${on ? ' on' : ''}${last && !on ? ' gift' : ''}" style="--rot:${ROTS[i]}deg">${ART.stampMark('#FFDC45')}${last && !on ? ICON.gift.replace('<svg', '<svg class="g"') : '<span>' + (i + 1) + '</span>'}</span>`; }).join('')}</div>
     <div class="f-bot"><div class="f-who">${o.av != null ? o.av : avHTML('av-sm')}<span><small>${o.sub != null ? o.sub : 'Mitglied'}</small><b><span class="f-nm">${esc(o.name != null ? o.name : meName())}</span> · <span class="f-no">${esc(m.no)}</span></b></span></div><span class="f-prog">${m.stamps}/${req}</span></div>`;
 }
@@ -482,7 +482,7 @@ function cardBack(m) {
   return `<div style="display:grid;gap:8px;align-content:start;position:relative;z-index:1"><span class="f-k">So funktioniert’s</span>
     <ul><li><b>Zeig diesen Code</b> an der Theke beim Bezahlen</li><li><b>1 Stempel</b> pro ${eur(set.stampMin)} Einkauf</li><li><b>${set.stampsReq} Stempel</b> = ${rwG()} ab ${eur(set.vMin)}</li><li>Status: <b>${'Aktiv · ' + m.stamps + '/' + set.stampsReq}${validVs().length ? ' · ' + validVs().length + ' Gutschein' + (validVs().length === 1 ? '' : 'e') : ''}</b></li></ul></div>
     <div class="qrbox">${QR.svg('SD CLUB ' + m.no, 'Kundencode ' + m.no)}</div>
-    <div style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:end;position:relative;z-index:1"><span class="f-k" style="color:var(--ink)">Kundencode<br><b style="font-size:.9rem;letter-spacing:.12em">${esc(m.no)}</b></span><span style="font-size:.6rem;font-weight:700;opacity:.6">${REAL ? 'Club-Karte · Sömmerda Drinks' : 'Demo-Karte · nur lokal'}</span></div>`;
+    <div style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:end;position:relative;z-index:1"><span class="f-k" style="color:var(--ink)">Kundencode<br><b style="font-size:.9rem;letter-spacing:.12em">${esc(m.no)}</b></span><span style="font-size:.6rem;font-weight:700;opacity:.6">${REAL ? 'Club-Karte · DEIN CANDYSHOP' : 'Demo-Karte · nur lokal'}</span></div>`;
 }
 let shownStamps = null;
 function renderClub() {
@@ -494,7 +494,7 @@ function renderClub() {
   const rs = rewardState(), rw = $('#reward');
   const pk = zcPocket(true), pt = ptsMiniHTML();
   rw.hidden = !rs.full && !pk && !pt;
-  if (rs.full) rw.innerHTML = `<div class="rwt"><span class="rwt-eb">${SPARK4}Wartet auf dich</span><div class="rwt-v" id="rwWait"><span class="rwt-g" aria-hidden="true"></span><div class="voucher vc-club"><div class="vc-l"><span class="vc-k">Sömmerda Drinks Reward · ${esc(rs.voucher.id)}</span><b>Gratis-Snack bereit</b><small>bis ${eur(S.settings.rewardMax)} · im Laden einlösen</small></div><div class="vc-r" aria-hidden="true">${SPARK4}<span>${req}/${req}</span></div></div></div>
+  if (rs.full) rw.innerHTML = `<div class="rwt"><span class="rwt-eb">${SPARK4}Wartet auf dich</span><div class="rwt-v" id="rwWait"><span class="rwt-g" aria-hidden="true"></span><div class="voucher vc-club"><div class="vc-l"><span class="vc-k">DEIN CANDYSHOP Reward · ${esc(rs.voucher.id)}</span><b>Gratis-Snack bereit</b><small>bis ${eur(S.settings.rewardMax)} · im Laden einlösen</small></div><div class="vc-r" aria-hidden="true">${SPARK4}<span>${req}/${req}</span></div></div></div>
     ${rs.voucher.wish && prod(rs.voucher.wish) ? `<div class="rw-chosen"><span class="rw-chosen-art">${ART.product(prod(rs.voucher.wish), { plain: true })}</span><span><b>${esc(prod(rs.voucher.wish).name)}</b><small>dein Wunsch · Code an der Theke zeigen</small></span></div>` : ''}
     <div class="rwt-a"><button class="btn btn-y" type="button" data-rw-open>${ICON.gift}Jetzt einlösen</button><button class="btn btn-k" type="button" data-rw-code>${ICON.qr}Code zeigen</button></div></div>`;
   else rw.innerHTML = '';
@@ -612,7 +612,7 @@ const AVS_PT = [['', 'Ohne'], ['dots', 'Punkte'], ['stripes', 'Streifen'], ['ray
 const avsLiga = () => (S.wk ? wkLiga().i : 0);
 const avsLocked = (e) => (AVS_LOCK[e] || 0) > avsLiga();
 /* Krieger-Rahmen: Liga-Ring immer, die anderen nach Abzeichen (aus echten Buchungen auf diesem Gerät) */
-const AV_FR = [['liga', 'Gold-Ring', null, ''], ['flamme', 'Flammen-Rahmen', '#FF5A1F', 'Schärfsten Chip besiegen'], ['helm', 'Fischkopf', '#2BB673', 'Den stinkendsten Fisch der Welt besiegen'], ['rec', 'Rekord-Rahmen', '#6236E8', 'Einen Rekord aufstellen'], ['gold', 'Gold', '#F2B500', 'Sömmerdaer Fünfkampf gewinnen']];
+const AV_FR = [['liga', 'Gold-Ring', null, ''], ['flamme', 'Flammen-Rahmen', '#FF5A1F', 'Schärfsten Chip besiegen'], ['helm', 'Fischkopf', '#2BB673', 'Den stinkendsten Fisch der Welt besiegen'], ['rec', 'Rekord-Rahmen', '#6236E8', 'Einen Rekord aufstellen'], ['gold', 'Gold', '#F2B500', 'Candy-Fünfkampf gewinnen']];
 function avFrames() { const has = S.wk ? new Set(wkBadges()) : new Set(); return AV_FR.map(([id, n, c, how]) => ({ id, n, c: id === 'liga' ? '#F2B500' : c, how, ok: id === 'liga' || has.has(id) })); }
 function avFrame() { const id = typeof S.ui.avfr === 'string' ? S.ui.avfr : ''; if (!id) return null; const f = avFrames().find((x) => x.id === id); return f && f.ok ? f : null; }
 const AV_OK = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;

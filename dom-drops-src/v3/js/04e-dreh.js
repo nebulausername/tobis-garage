@@ -236,7 +236,7 @@ function dtRemind() {
 function dtIcs(id) {
   const b = dtList().find((x) => x.id === id), F = b && dtFa(b); if (!F) return;
   const tx = (s) => String(s).replace(/[\\,;]/g, '\\$&'), d = b.d.replace(/-/g, '');
-  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Soemmerda Drinks//Drehtage//DE', 'BEGIN:VEVENT', 'UID:' + b.id + '@soemmerda-drinks', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z',
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Dein Candyshop//Drehtage//DE', 'BEGIN:VEVENT', 'UID:' + b.id + '@dein-candyshop', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z',
     'DTSTART;TZID=Europe/Berlin:' + d + 'T170000', 'DTEND;TZID=Europe/Berlin:' + d + 'T190000', 'SUMMARY:' + tx(F.e + ' ' + F.n + ' · Drehtag bei ' + S.settings.name), 'LOCATION:' + tx(S.settings.address),
     'DESCRIPTION:' + tx('Zwischen 17 und 19 Uhr – wir sagen dir Bescheid, wann du dran bist. Dreh ca. 10–25 Min. Absagen bis 16:30 Uhr in der App.'), 'BEGIN:VALARM', 'TRIGGER:-PT1H', 'ACTION:DISPLAY', 'DESCRIPTION:' + tx('Gleich ist Drehtag'), 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = 'drehtag-' + b.d + '.ics'; document.body.append(a); a.click();
