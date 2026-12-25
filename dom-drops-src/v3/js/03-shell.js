@@ -154,10 +154,17 @@ function announce(msg) { const l = $('#live'); l.textContent = ''; setTimeout(()
 /* ---------- Dialoge (Fokus-Management übernimmt <dialog>) ---------- */
 const anyOpen = () => $$('dialog').some((d) => d.open);
 let lastFocus = null;
+/* §95: kleine Ladeanzeige, wenn ein Dialog auf nachgeladene Stile wartet (langsames Netz) */
+function ldPill(on) {
+  let el = document.getElementById('ldPill');
+  if (!on) { if (el) el.hidden = true; return; }
+  if (!el) { el = document.createElement('div'); el.id = 'ldPill'; el.className = 'ldp'; el.setAttribute('role', 'status'); el.innerHTML = '<i aria-hidden="true"></i>Lädt …'; document.body.appendChild(el); }
+  el.hidden = false;
+}
 function openDlg(d) {
   if (!d || d.open) return;
   /* PERF: Dialog-Stile liegen in den späten Styles – sind sie noch unterwegs (sehr früher erster Tipp), erst laden, dann öffnen: kein ungestyltes Aufblitzen */
-  if (!lateReady()) { lateCss(); lateLoad().then(() => openDlg(d)); return; }
+  if (!lateReady()) { lateWait().then(() => openDlg(d)); return; }
   if (lateBad) lateCss();
   lateCss(); lastFocus = document.activeElement;
   d.classList.remove('closing'); d.showModal();

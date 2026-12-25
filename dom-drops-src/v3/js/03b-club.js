@@ -172,7 +172,7 @@ function guestOpen() {
   }
   const L = products().filter((p) => p.category !== 'vape' && !p.adult && p.active !== false);
   const cats = [...new Set(L.map((p) => p.category))];
-  $('.gst-body', d).innerHTML = cats.map((c) => `<section class="gst-sec"><h3>${esc(CATL[c] || c)}</h3><ul class="gst-g">${L.filter((p) => p.category === c).map((p) => `<li class="gst-c" style="--bg:${p.color}"><span class="gst-art" aria-hidden="true">${ART.product(p, { plain: true })}</span><b>${esc(p.name)}</b><small>${esc(p.country || '')}</small><em>${eur(p.priceInCents)}${p.depositInCents ? ' <small>+ Pfand</small>' : ''}</em></li>`).join('')}</ul></section>`).join('');
+  $('.gst-body', d).innerHTML = !L.length ? `<p class="gst-none"><b>Das Sortiment wird gerade gepflegt.</b> Schau im Laden vorbei – oder hol dir schon die Club-Karte.</p>` : cats.map((c) => `<section class="gst-sec"><h3>${esc(CATL[c] || c)}</h3><ul class="gst-g">${L.filter((p) => p.category === c).map((p) => `<li class="gst-c" style="--bg:${p.color}"><span class="gst-art" aria-hidden="true">${ART.product(p, { plain: true })}</span><b>${esc(p.name)}</b><small>${esc(p.country || '')}</small><em>${eur(p.priceInCents)}${p.depositInCents ? ' <small>+ Pfand</small>' : ''}</em></li>`).join('')}</ul></section>`).join('');
   openDlg(d);
 }
 function gateOpen() {

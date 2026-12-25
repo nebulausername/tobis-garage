@@ -5485,3 +5485,6 @@ html:is(.rm, .q-rm) .hb-bell.has:not(.ring)::before { animation: none; }
 .zc-why i svg { width: 16px; height: 16px; }
 .zc-why b { display: block; font-size: .86rem; line-height: 1.25; }
 .zc-why span small { display: block; font-size: .76rem; line-height: 1.3; color: var(--muted); overflow-wrap: anywhere; }
+
+.gst-none { margin: 24px 0; padding: 18px; border-radius: 16px; background: var(--white); text-align: center; line-height: 1.5; }
+.gst-none b { display: block; }

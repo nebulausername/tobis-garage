@@ -92,3 +92,10 @@ p, small, li { text-wrap: pretty; }
 .adm-b i { width: 120px; height: 4px; margin-top: 14px; border-radius: 4px; background: linear-gradient(90deg, transparent, var(--yellow), transparent) 0 0 / 60% 100% no-repeat rgba(255, 248, 236, .16); animation: admB 1s ease-in-out infinite alternate; }
 @keyframes admB { to { background-position: 100% 0; } }
 @media (prefers-reduced-motion: reduce) { .adm-b i { animation: none; } }
+
+/* §95 · Ladeanzeige, solange ein Dialog auf nachgeladene Stile wartet */
+.ldp { position: fixed; z-index: 9998; left: 50%; bottom: calc(var(--safe-b, 0px) + 96px); transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 999px; background: var(--cream); color: var(--ink); font-weight: 700; font-size: .9rem; box-shadow: 0 0 0 1px rgba(34, 14, 24, .12), 0 12px 32px -8px rgba(34, 14, 24, .55); }
+.ldp[hidden] { display: none; }
+.ldp i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(34, 14, 24, .18); border-top-color: var(--cherry); animation: ldp .8s linear infinite; }
+@keyframes ldp { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .ldp i { animation: none; border-top-color: rgba(34, 14, 24, .18); } }

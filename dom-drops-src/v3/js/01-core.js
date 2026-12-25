@@ -52,6 +52,12 @@ function lateLoad() {
   return lateP;
 }
 const lateReady = () => { const s = document.getElementById('cssLate'); return !s || !s.dataset.src || !!s.textContent || lateBad; };
+/* §95: vom Menschen ausgelöstes Warten auf die späten Stile – ab 200 ms mit kleiner Ladeanzeige */
+function lateWait() {
+  lateCss(); if (lateReady()) return Promise.resolve();
+  const t = setTimeout(() => ldPill(true), 200);
+  return lateLoad().then(() => { clearTimeout(t); ldPill(false); });
+}
 function lateCss() { const s = document.getElementById('cssLate'); if (!s) return; if (s.media !== 'all') s.media = 'all'; lateLoad(); }
 const pageIdx = (n) => PAGES.indexOf(PAGE_ALIAS[n] || n);
 const PAGE_L = ['Entdecken', 'Shop', 'Mix Studio', 'Club', 'Mein Bereich'];
@@ -173,7 +179,7 @@ const KEY = 'sdrinks.v3', VERSION = 3;
    Gleiches Format wie im Ladebildschirm. Lesen: DD.fn() */
 /* §94 Phase 3: zusätzlich ein anonymer Tageszähler auf dem Server – nur in der echten App auf der echten Adresse,
    ohne Kennung (kein Konto, keine Geräte-ID), einmal je Ereignis und Seitenaufruf, nie bei „Nicht verfolgen“ */
-const FN_SRV = ['gate_seen', 'gate_cta', 'gate_login', 'reg_open', 'reg_submit', 'sms_ok', 'reg_done', 'cele_qr', 'first_stamp', 'guest_browse'];
+const FN_SRV = ['gate_seen', 'gate_cta', 'gate_login', 'reg_open', 'reg_submit', 'sms_ok', 'reg_done', 'cele_qr', 'first_stamp', 'guest_browse', 'pwa_offer', 'pwa_tap', 'pwa_ok', 'pwa_hide'];
 const fnSent = new Set();
 function fnSend(k) {
   try {

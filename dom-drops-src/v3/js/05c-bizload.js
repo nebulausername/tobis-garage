@@ -14,7 +14,9 @@ function loadBiz() {
     document.head.append(s);
   }));
 }
-const openBiz = (...a) => (lateCss(), loadBiz()).then((B) => B.open(...a), () => { document.documentElement.classList.remove('adm-boot'); toast('Der Händlerbereich konnte nicht geladen werden. Prüf die Verbindung und versuch es noch einmal.', 'alert'); });
+/* §95: dauert das Nachladen länger als 200 ms, zeigt das vorhandene Startbild „Dashboard wird geöffnet“ – sonst passiert sichtbar nichts */
+const openBiz = (...a) => { const H = document.documentElement, slow = BizX ? 0 : setTimeout(() => H.classList.add('adm-boot'), 200);
+  return (lateCss(), loadBiz()).then((B) => { clearTimeout(slow); B.open(...a); }, () => { clearTimeout(slow); H.classList.remove('adm-boot'); toast('Der Händlerbereich konnte nicht geladen werden. Prüf die Verbindung und versuch es noch einmal.', 'alert'); }); };
 document.addEventListener('pointerdown', (e) => { if (!bizP && e.target.closest && e.target.closest('[data-biz-open], #demoAdmin')) loadBiz().catch(() => {}); }, { passive: true, capture: true });
 /* K0 · Scanner-Kern (/scan-core.js, gebaut aus v3/scan-core.js) lädt erst, wenn ein Scanner aufgeht.
    Händler- und Kunden-Scanner nutzen denselben Kern (Kamera, Erkennung, Licht, Fehlertexte). */

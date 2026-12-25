@@ -261,7 +261,8 @@ function homeOrder(x) {
   const hot = x.rw === 'ready' || x.rw === 'near';
   /* Stempelkarte immer oben, direkt darunter die Vorteile (Punkte gegen Gratis-Sachen); Challenges nur mit Marketing-Paket */
   const mk = MKT();
-  return ['rw', 'vt', mk && 'play', x.promo && 'promo', x.xmas && 'xmas', 'cats', 'rail', mk && 'wk', S.settings.ref && 'ref', COINS() && 'kk', 'how', x.pwa && 'pwa', 'loc'].filter(Boolean);
+  /* §95: x.pwa === 'top' → App-Hinweis direkt unter der Stempelkarte (nach dem ersten Einkauf); true → wie bisher weiter unten */
+  return ['rw', x.pwa === 'top' && 'pwa', 'vt', mk && 'play', x.promo && 'promo', x.xmas && 'xmas', 'cats', 'rail', mk && 'wk', S.settings.ref && 'ref', COINS() && 'kk', 'how', x.pwa === true && 'pwa', 'loc'].filter(Boolean);
 }
 /* §84 · Glow-Tab-Leiste auf Entdecken: erscheint erst unter dem Hero, springt zu den Blöcken, die Pille folgt beim Scrollen */
 const HJ = [['vt', 'gift', 'Vorteile'], ['play wk', 'flame', 'Spiel'], ['cats', 'grid', 'Stöbern'], ['rail', 'sparkle', 'Neu'], ['loc', 'pin', 'Laden']];
@@ -321,7 +322,7 @@ function renderHomeMore() {
     loc: () => routeCard(),
     ref: () => refHomeHTML(),
   };
-  const order = homeOrder({ rw: v || !stL ? 'ready' : stL === 1 ? 'near' : 'prog', promo: promos.length > 0, xmas: !!xm, pwa: !!pw });
+  const order = homeOrder({ rw: v || !stL ? 'ready' : stL === 1 ? 'near' : 'prog', promo: promos.length > 0, xmas: !!xm, pwa: pw ? 'top' : false });
   el.dataset.order = order.join(' ');
   /* §84: jeder Block bekommt data-hk (Sprungziel der Glow-Tab-Leiste) */
   el.innerHTML = order.map((k) => C[k]().replace(/^(\s*<[a-z]+)/, `$1 data-hk="${k}"`)).join('');

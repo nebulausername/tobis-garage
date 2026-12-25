@@ -79,6 +79,12 @@ Jede Zeile: Problem → Hypothese → Änderung → Messgröße → Erfolgskrite
 - Test mit dem Inhaber abstimmen: Sortiment ohne Konto ansehen, Tür erst beim Stempel (Reibung 10).
 - Rückkehr-Gründe sichtbar machen (nächster Stempel, Comeback-Bonus, Challenge-Termin), ohne Druck.
 
+### Phase 4 (§95, ergänzt nach Phase 3)
+- Wochenblick für den Inhaber: diese Woche gegen Vorwoche, 30-Tage-Verlauf, Vorschlag zur größten Absprungstelle – nur Hinweise, keine Automatik.
+- Lade-, Leer- und Fehlerzustände gezielt erzwingen (langsames Netz, Ladefehler, leere Listen, offline) und Lücken schließen.
+- „App installieren“ erst nach einem echten Erlebnis anbieten (erster Einkauf oder Stempel) und Angebot → Tipp → Installation anonym zählen.
+- Nachmessung des ganzen Neukunden-Wegs gegen die Ist-Analyse.
+
 ## 3 · Ladebildschirm-Varianten
 
 Alle drei: gleiche Logik (endet, sobald die App bereit ist, Mindestdauer kurz), Überspringen, ruhige Variante bei
@@ -210,3 +216,47 @@ mit Erzwingen je Ereignis 1 Anfrage (`gate_seen`, `gate_cta`, `reg_open`), mit G
 in 3 Kategorien, 0 Vapes, axe 0, Weiter zur Registrierung funktioniert; „Beim nächsten Besuch“ axe 0, kein Überlauf.
 SQL (zurückgerollt): anonyme Zähler zählen, unbekannte Ereignisse werden ignoriert, `sd_fn_admin` ohne Inhaber = verboten;
 Schalter schreiben als `anon` bzw. als Konto ohne Inhaber-Recht = abgewiesen (RLS).
+
+## 9 · §95 · Phase 4 umgesetzt
+
+**P4-1 · Wochenblick im Neukunden-Weg** (nur mit echten Serverzahlen, Inhaber-Konto)
+- Tabelle „Diese Woche“: Tür gesehen, „Mitglied werden“, neue Konten, erste Stempel – letzte 7 Tage gegen die 7 davor,
+  dazu Tür → Konto in Prozent und die Änderung in Prozentpunkten. Unter 20 Türaufrufen pro Woche steht der Hinweis, dass
+  Änderungen meist Zufall sind.
+- „Türaufrufe pro Tag“ über 30 Tage: eine Balkenreihe, Wert beim Darüberfahren, dieselben Zahlen als Tabelle aufklappbar.
+- „Was tun?“: zur größten Absprungstelle ein kurzer Vorschlag, der auf vorhandene Schalter zeigt (z. B. Willkommens-Gutschein,
+  Test „Sortiment ohne Konto“). Die App ändert dafür nichts von selbst.
+
+**P4-2 · Lade-, Leer- und Fehlerzustände** (erzwungen mit Playwright)
+
+| Zustand | Vorher | Nachher |
+|---|---|---|
+| Händlerbereich lädt langsam (3 s verzögert) | 3,4 s ohne sichtbare Rückmeldung | ab 200 ms Startbild „Dashboard wird geöffnet“ |
+| Dialog wartet auf nachgeladene Stile (3 s) | 3,0 s ohne Rückmeldung | ab 200 ms Anzeige „Lädt …“, danach weg |
+| Stile laden gar nicht | Meldung im Code vorhanden (vorher nicht getestet) | getestet: Meldung „FAQ konnte nicht geladen werden“, Anzeige verschwindet vorher |
+| Händlerbereich nicht ladbar | Meldung + erneuter Versuch klappt | unverändert |
+| Gast-Ansicht ohne aktive Produkte | leere Fläche | „Das Sortiment wird gerade gepflegt …“ |
+| Suche ohne Treffer, offline | getestet, vorhanden | unverändert |
+| Leere Favoriten, keine Einkäufe | im Code vorhanden (nicht erzwungen, Demo-Konto hat Beispiel-Einkauf) | unverändert |
+
+**P4-3 · „App installieren“ zum richtigen Moment**
+- Die Startseiten-Karte erscheint erst nach dem ersten Einkauf oder Stempel, dann direkt unter der Stempelkarte, mit dem Nutzen
+  „Ein Tipp aufs Logo – auch offline“. Ohne Einkauf nur die Zeile im Profil. Ausblenden bleibt möglich.
+- Neue anonyme Zähler `pwa_offer` (einmal je Gerät), `pwa_tap`, `pwa_ok`, `pwa_hide`; erlaubt auf dem Server per Migration
+  `sd_fn_pwa_events`, sichtbar unter „Daneben“ im Neukunden-Weg.
+
+**P4-4 · Nachmessung** (ist91.js, Demo-Weg, lokaler Prüfserver – keine echte Ladezeit, aber derselbe Aufbau wie in Abschnitt 1)
+
+| Messgröße | Ist-Analyse 390 / 1280 | Jetzt 390 / 1280 |
+|---|---|---|
+| „Mitglied werden“ tippbar (erster Besuch) | 5,35 s / 5,12 s | **1,29 s / 1,28 s** |
+| Ladebildschirm im neuen Tab | 3,77 s / 3,83 s | **0,71 s / 0,74 s** |
+| Absende-Knopf Registrierung (Unterkante / Bildschirm) | 1256 / 844 · 1067 / 800 (scrollen) | **784 / 844 · 707 / 800** (ohne Scrollen) |
+| Taps Tür → Stempelkarte | 9 | **7** |
+| Tour-Schritte | 5 | **3** |
+| Absenden → Erfolgsmoment | 2,9 s | 2,9 s |
+| Konsolenfehler | 0 | 0 |
+
+Rücktests: Selbsttest 253/253; axe 0 und keine Tippfläche unter 44 px auf allen 5 Seiten (390/1440); Tür, Ladebildschirm,
+Registrierung, Tour, Händlerbereich, Gast-Ansicht, Neukunden-Weg, „Beim nächsten Besuch“ – je 0 Fehler.
+Echte Zählung läuft: am 25.12. standen 2 Türaufrufe auf dem Server (echte Besuche, nicht aus Tests).

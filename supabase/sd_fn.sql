@@ -15,7 +15,7 @@ revoke all on public.sd_fn from anon, authenticated;
 create or replace function public.sd_fn_hit(p_ev text)
 returns void language plpgsql security definer set search_path = public as $$
 begin
-  if p_ev is null or p_ev not in ('spl_seen', 'gate_seen', 'gate_cta', 'gate_login', 'reg_open', 'reg_submit', 'sms_ok', 'reg_done', 'cele_qr', 'first_stamp', 'guest_browse') then
+  if p_ev is null or p_ev not in ('spl_seen', 'gate_seen', 'gate_cta', 'gate_login', 'reg_open', 'reg_submit', 'sms_ok', 'reg_done', 'cele_qr', 'first_stamp', 'guest_browse', 'pwa_offer', 'pwa_tap', 'pwa_ok', 'pwa_hide') then
     return;
   end if;
   insert into public.sd_fn (day, ev, n) values ((now() at time zone 'Europe/Berlin')::date, p_ev, 1)

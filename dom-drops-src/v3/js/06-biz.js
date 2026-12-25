@@ -1047,6 +1047,6 @@ const Biz = (() => {
     let wasWide = wide();
     addEventListener('resize', () => { if (!isOpen()) return; if (wide() !== wasWide) { wasWide = wide(); render(); } }, { passive: true });
   }
-  return { get msg() { return BizMsg; }, get today() { return BizToday; }, open, close, render, sync, wire, go, isOpen, drawer, closeDrawer, drawerOpen, toast: bzToast, codeInfo, book: buySubmit, buy: buyDo, wall: () => BizX.thk(true), V, U: { marg, eurIn, parseEur, undoAct, pct, reqs, openVs, hereNow, cName, churnN: () => churnMap().size } };
+  return { fnView: (rows) => BizFunnel.view(rows), get msg() { return BizMsg; }, get today() { return BizToday; }, open, close, render, sync, wire, go, isOpen, drawer, closeDrawer, drawerOpen, toast: bzToast, codeInfo, book: buySubmit, buy: buyDo, wall: () => BizX.thk(true), V, U: { marg, eurIn, parseEur, undoAct, pct, reqs, openVs, hereNow, cName, churnN: () => churnMap().size } };
 })();
 const products$ = () => products();

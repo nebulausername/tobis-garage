@@ -169,7 +169,7 @@ function tvBurst(cn) {
   box.innerHTML = Array.from({ length: 10 }, (_, i) => { const ang = Math.PI + (i / 9) * Math.PI, r = 60 + (i % 3) * 30; return `<i style="left:${x0}px;top:${y0}px;--sx:${Math.round(Math.cos(ang) * r)}px;--sy:${Math.round(Math.sin(ang) * r * 1.3)}px;--dx:0px;--dy:0px;--d:${i * 35}ms"></i>`; }).join('');
   (cn.closest('dialog') || document.body).appendChild(box); setTimeout(() => box.remove(), 1800);
 }
-function tourOpen() { lateCss(); lateLoad().then(tourOpen0); }
+function tourOpen() { lateWait().then(tourOpen0); }
 function tourOpen0() {
   let d = $('#dlgTour');
   if (!d) {

@@ -203,7 +203,7 @@ function wireClicks() {
     if ((b = c('[data-vote]'))) { S.votes[POLL.id] = S.votes[POLL.id] === b.dataset.vote ? undefined : b.dataset.vote; commit('vote'); renderVote(); const n = $(`[data-vote="${b.dataset.vote}"]`); if (n) n.focus({ preventScroll: true }); return; }
     if ((b = c('[data-rail]'))) { const r = b.closest('.hm-sec').querySelector('.hm-rail'); if (r) r.scrollBy({ left: +b.dataset.rail * Math.max(160, r.clientWidth * .8), behavior: RM() ? 'auto' : 'smooth' }); return; }
     if (c('[data-pwa]')) { PWA.install(); return; }
-    if (c('[data-pwa-hide]')) { S.ui.pwaHide = true; save(); renderHomeMore(); toast('Ausgeblendet. Installieren geht jederzeit im Profil.', 'info'); return; }
+    if (c('[data-pwa-hide]')) { Funnel.ev('pwa_hide'); S.ui.pwaHide = true; save(); renderHomeMore(); toast('Ausgeblendet. Installieren geht jederzeit im Profil.', 'info'); return; }
     if (c('[data-cscan]')) { if (!user()) { toast('Erst die Club-Karte holen – kostenlos anmelden.', 'info'); openAuth('login', () => CScan.show()); return; } CScan.show(); return; }
     if (c('[data-open-loc]')) { renderLoc(); openDlg($('#dlgLoc')); return; }
     if ((b = c('[data-uset]'))) { const k = b.dataset.uset; S.ui[k] = !S.ui[k]; save(); b.setAttribute('aria-checked', String(S.ui[k])); if (k === 'rm') document.documentElement.classList.toggle('rm', S.ui.rm); if (k === 'haptic' && S.ui.haptic && navigator.vibrate) navigator.vibrate(12); return; }
@@ -788,6 +788,7 @@ function selfTest() {
       ok('Entdecken: Laufband mit Neuem, nie Vapes, Endlos-Kopie ohne Fokus', (() => { renderTick(); const t = $('#homeTick'); if (!t || t.hidden) return true; const g = $$('.ht-g', t), ids = $$('.ht-i', g[0]).map((x) => x.dataset.open); return g.length === 2 && ids.length >= 3 && ids.every((id) => { const p = prod(id); return p && !p.adult && p.category !== 'vape'; }) && $$('.ht-i', g[1]).every((x) => x.tabIndex === -1); })());
       ok('Karten: Aktionen und Saison vor Kategorien', R({ rw: 'prog', promo: true, xmas: true }) === 'rw vt play promo xmas cats rail wk' + T + ' loc');
       ok('Karten: alles aktiv → volle Reihenfolge', R({ rw: 'near', promo: true, xmas: true, pwa: true }) === 'rw vt play promo xmas cats rail wk' + T + ' pwa loc');
+      ok('§95: App-Hinweis nach erstem Einkauf direkt unter der Stempelkarte', R({ rw: 'prog', promo: false, xmas: false, pwa: 'top' }).startsWith('rw pwa vt'));
       { const m0 = S.settings.mkt, c0 = S.settings.coins; S.settings.mkt = false; S.settings.coins = false;
         ok('Marketing-Paket aus: keine Challenge-Karten, Vorteile bleiben auf der Startseite', R({ rw: 'prog', promo: true }) === 'rw vt promo cats rail ref how loc');
         ok('Marketing-Paket aus: Jetzt-Karte ohne Challenges', !/Challenge|Wand/.test(JSON.stringify(meNow())), meNow().t);
@@ -927,7 +928,7 @@ function init() {
   [[2, LZF[2]], [3, LZF[3]], [4, LZF[4]]].forEach(([i, fn]) => { if (near(i)) fn(); else LZ.dirty.add(i); });
   const goRaw = Pager.go; Pager.go = (i, o) => {
     /* späte Styles noch nicht da (sehr früher Wechsel): erst laden, dann wechseln – kein ungestyltes Aufblitzen */
-    if (i >= 2 && !lateReady()) { lateCss(); lateLoad().then(() => Pager.go(i, o)); return; }
+    if (i >= 2 && !lateReady()) { lateWait().then(() => Pager.go(i, o)); return; }
     if (i >= 2 && lateBad) lateCss();
     /* nur Seiten zeichnen, die die Animation wirklich zeigt (Weg von cur bis Ziel) – Nachbarn folgen über 'page' */
     if (LZ.dirty.size && i !== Pager.cur() && LZ.dirty.delete(i) && LZF[i]) LZF[i]();

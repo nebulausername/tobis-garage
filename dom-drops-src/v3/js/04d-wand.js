@@ -539,8 +539,8 @@ function wkClick(e) {
    ========================================================================== */
 /* Lernseite: Code liegt in /late.js (v3/how.js), lädt bei Bedarf */
 let HowX = null;
-function openFaq(q) { lateCss(); lateLoad().then(() => { HowX = self.__SDH_X || null; if (HowX && HowX.faq) HowX.faq(q); else toast('Die FAQ konnte nicht geladen werden. Prüf die Verbindung.', 'alert'); }); }
-function openHow(ch) { lateCss(); lateLoad().then(() => { HowX = self.__SDH_X || null; if (HowX) HowX.open(ch); else toast('Die Erklärseite konnte nicht geladen werden. Prüf die Verbindung.', 'alert'); }); }
+function openFaq(q) { lateWait().then(() => { HowX = self.__SDH_X || null; if (HowX && HowX.faq) HowX.faq(q); else toast('Die FAQ konnte nicht geladen werden. Prüf die Verbindung.', 'alert'); }); }
+function openHow(ch) { lateWait().then(() => { HowX = self.__SDH_X || null; if (HowX) HowX.open(ch); else toast('Die Erklärseite konnte nicht geladen werden. Prüf die Verbindung.', 'alert'); }); }
 
 /* ==========================================================================
    §57 Wand 2.0: Krieger-Profil (antippen), Was-wäre-wenn, Platz-Rolle
