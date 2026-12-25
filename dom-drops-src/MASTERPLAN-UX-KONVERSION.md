@@ -309,3 +309,23 @@ Rücktests: Selbsttest 253/253; axe 0 (Tür 360/390/1440, Ladebildschirm alle Va
 alle 5 Seiten); keine Tippfläche unter 44 px; Händlerbereich, Neukunden-Weg, Gast-Ansicht, App-Hinweis, Lade-/Fehler-
 zustände – je 0 Fehler. „Bewegung reduzieren“, Suchmaschinen und Händler-Link (#admin) bekommen weiterhin keinen
 Ladebildschirm bzw. ihn ohne Animation.
+
+## 11 · §97 · Ladebildschirm mit „Wow“
+
+Choreografie (≈ 1 s, nur `transform`/`opacity`, läuft auf der Grafikkarte):
+- **Lolli** fällt von oben herein, staucht beim Aufprall und federt nach, schwebt danach leicht; der Wirbel zeichnet sich
+  und dreht dann langsam weiter, ein Glanzstreifen huscht über das Bonbon.
+- **Wortmarke**: Buchstaben springen einzeln auf (vorlesbar bleibt „DEIN CANDYSHOP“ über `aria-label`).
+- **Höhepunkt** bei 0,52 s: Licht dahinter, gelbe Druckwelle, 24 Zuckerstreusel (Stäbchen, Kugeln, Sterne) fliegen
+  heraus – feste Muster statt Zufall, damit jeder Start gleich aussieht.
+- **Karte**: Glanzstreifen über die Karte, Druckwelle und Streusel nach dem letzten Stempel.
+- **Hintergrund**: vier weiche Farbflecken (Rosa, Violett, Gelb, Mint) treiben langsam.
+- **Abgang**: Grafik fliegt auf einen zu, Text gleitet nach oben weg (0,12 s), dann blendet der Hintergrund aus.
+- „Bewegung reduzieren“: nichts davon – ruhige Grafik, kein Streusel, keine Flecken.
+- Fehler aus §96 behoben: zwei Animationen hießen gleich, die App blieb nach dem Ladebildschirm kurz bei 80 % Deckkraft.
+
+Gemessen (gedrosselt wie in Abschnitt 10, Median aus 7): Tür antippbar 1,98 s (vorher 1,97 s), Ladebildschirm ganz weg
+2,25 s (2,24 s), keine Extra-Anfrage, Verschiebung ≤ 0,0002. Der Lolli ist 0,2 s später voll da, weil er hereinfällt.
+Mindestdauer beim ersten Besuch 0,9 → 0,95 s; ungedrosselt ist „Mitglied werden“ nach 1,31–1,38 s tippbar.
++1,7 KB gzip im Dokument. Rücktests: Selbsttest 253/253, axe 0 (alle Ladebildschirm-Varianten, Tür 360/390/1440,
+Registrierung), „Bewegung reduzieren“, Suchmaschine, Händler-Link – je ohne Fehler.
