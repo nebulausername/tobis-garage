@@ -117,7 +117,7 @@ let gateOn = false;
 function gateHTML() {
   const st = S.settings;
   const perk = (ic, t, s) => `<li class="gt-c"><span class="gt-ci" aria-hidden="true">${ICON[ic] || ''}</span><b>${t}</b><small>${s}</small></li>`;
-  return `<div class="gt-bg" aria-hidden="true"><i class="gt-o1"></i><i class="gt-o2"></i><i class="gt-o3"></i><span class="gt-door gt-dl"></span><span class="gt-door gt-dr"></span><span class="gt-beam"></span></div>
+  return `<div class="gt-bg" aria-hidden="true"><i class="gt-o1"></i><i class="gt-o2"></i><i class="gt-o3"></i><span class="gt-door gt-dl"></span><span class="gt-door gt-dr"></span><span class="gt-beam"></span><span class="gt-flash"></span><span class="gt-burst"></span><span class="gt-seal"><span class="gt-sl">${ICON.lock}</span><span class="gt-su">${ICON.unlock}</span></span><b class="gt-wel">Willkommen im Club</b></div>
     <div class="gt-in">
       <div class="gt-logo" aria-hidden="true">${wordmark({ fg: '#FFF8EC', acc: '#FFDC45' })}</div>
       <p class="gt-kick"><i aria-hidden="true"></i>Nur für Mitglieder</p>
@@ -179,7 +179,7 @@ function gateOpen() {
   Funnel.ev('gate_seen'); guestLoad();
   let g = $('#gate');
   if (!g) { g = document.createElement('section'); g.id = 'gate'; g.className = 'gate'; g.setAttribute('aria-labelledby', 'gateH'); document.body.appendChild(g); }
-  g.innerHTML = gateHTML(); g.classList.remove('open', 'gone'); g.hidden = false; gateOn = true;
+  g.innerHTML = gateHTML(); g.classList.remove('open', 'gone', 'shut'); g.hidden = false; gateOn = true;
   document.documentElement.classList.add('gated');
   ['#app', '#nav', '#hdr', '#vp'].forEach((s) => { const el = $(s); if (el) el.inert = true; });
   const show = () => { g.classList.remove('gt-wait'); (window.__splAfter || ((f) => f()))(() => { /* erst wenn der Ladescreen weg ist */ gateStamps(g); const b = $('.gt-go', g); if (b && !g.hidden && !matchMedia('(pointer: coarse)').matches) b.focus({ preventScroll: true }); }); };
@@ -194,9 +194,27 @@ function gateClose() {
   const g = $('#gate'); document.documentElement.classList.remove('gated');
   Pager.measure(); Laden.measure(); AnimGate.scan(); AnimGate.settle(1400);
   ['#app', '#nav', '#hdr', '#vp'].forEach((s) => { const el = $(s); if (el) el.inert = false; });
-  gateOn = false; if (!g) return;
+  gateOn = false; if (!g || g.hidden) return;
   if (RM()) { g.hidden = true; return; }
-  g.classList.add('open'); setTimeout(() => { g.classList.add('gone'); g.hidden = true; }, 1100);
+  /* §98: Nach Registrierung/Anmeldung liegt das Erfolgsfenster darüber – bisher ging die Tür ungesehen dahinter auf.
+     Jetzt: Tür schließt sich (Flügel, Siegel) hinter dem Fenster und öffnet sich sichtbar, sobald es zugeht. */
+  const w = $('.gt-wel', g), nm = user() && first(user().name); if (w && nm) w.textContent = 'Willkommen, ' + nm + '!';
+  g.classList.add('shut'); gateBusy = true;
+  const d = $('#dlgAuth');
+  if (d && d.open) { d.addEventListener('close', () => setTimeout(() => gateReveal(g), 60), { once: true }); return; }
+  setTimeout(() => gateReveal(g), 280);
+}
+/* §98 Tür auf: Siegel entriegelt → Lichtspalt blitzt → Flügel schwingen nach hinten auf, Licht und Zuckerstreusel fallen durch */
+let gateBusy = false, gateQ = [];
+const afterGate = (f) => (gateBusy ? gateQ.push(f) : f());
+function gateFree() { gateBusy = false; const q = gateQ; gateQ = []; q.forEach((f) => f()); }
+function gateReveal(g) {
+  if (g.hidden || g.classList.contains('open')) { gateFree(); return; }
+  const bu = $('.gt-burst', g), C = ['yellow', 'pink', 'cherry', 'mint', 'cream', 'gold'];
+  if (bu) { let h = ''; for (let k = 0; k < 30; k++) h += '<i class="b' + (k % 3) + '" style="--a:' + (k * 12 + (k * 37 % 9) - 4) + 'deg;--d:' + (22 + (k * 53 % 26)) + 'vmax;--r:' + ((k % 2 ? 1 : -1) * (120 + k * 41 % 200)) + 'deg;--w:' + (7 + (k * 7 % 6)) + 'px;--c:var(--' + C[k % 6] + ');--dl:' + (k % 5 * 18) + 'ms"></i>'; bu.innerHTML = h; }
+  void g.offsetWidth; g.classList.add('open'); buzz([10, 40, 22]);
+  setTimeout(gateFree, 1250);
+  setTimeout(() => { g.classList.add('gone'); g.hidden = true; g.classList.remove('shut', 'open'); if (bu) bu.textContent = ''; }, 1750);
 }
 /* Start: Tür zeigen, wenn kein echtes Konto angemeldet ist; Sitzung im Hintergrund prüfen */
 /* Nur registrierte Kund:innen: ohne Konto bleibt die Club-Tür zu – echt (Server) wie im Vorführmodus (Gerätekonto) */

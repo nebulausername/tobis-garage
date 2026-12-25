@@ -333,7 +333,7 @@ function celebrate(kind, fromEl, next, nm) {
     setTimeout(() => { c.classList.remove('on'); c.hidden = true; document.body.appendChild(c); }, 40);
     const cb0 = next || afterAuth || (() => Pager.go(4)); afterAuth = null;
     /* §93: „QR-Code zeigen“ → Karte und Club-Pass sofort, ohne Tour (die gibt es jederzeit unter „Ich“ → Kurze Tour) */
-    const cb = mode === 'qr' ? () => { afterAuth = null; Pager.go(4); setTimeout(() => CScan.show(), RM() ? 0 : 360); } : kind === 'reg' || kind === 'login' ? () => { cb0(); tourAuto(); } : cb0; /* §48: Tour automatisch – einmal je Konto und Gerät, egal ob neu oder Mitglied */
+    const cb = mode === 'qr' ? () => { afterAuth = null; Pager.go(4); setTimeout(() => afterGate(() => CScan.show()), RM() ? 0 : 360); } : kind === 'reg' || kind === 'login' ? () => { cb0(); tourAuto(); } : cb0; /* §48: Tour automatisch – einmal je Konto und Gerät, egal ob neu oder Mitglied */
     closeDlg($('#dlgAuth')); Liq.stop(); setTimeout(cb, 260);
   };
   /* §50: Auto-Weiter sichtbar als Balken im Button; neu im Club bekommt mehr Zeit zum Staunen, Berühren hält an */

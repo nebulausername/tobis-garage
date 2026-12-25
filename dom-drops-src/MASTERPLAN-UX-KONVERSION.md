@@ -329,3 +329,24 @@ Gemessen (gedrosselt wie in Abschnitt 10, Median aus 7): Tür antippbar 1,98 s (
 Mindestdauer beim ersten Besuch 0,9 → 0,95 s; ungedrosselt ist „Mitglied werden“ nach 1,31–1,38 s tippbar.
 +1,7 KB gzip im Dokument. Rücktests: Selbsttest 253/253, axe 0 (alle Ladebildschirm-Varianten, Tür 360/390/1440,
 Registrierung), „Bewegung reduzieren“, Suchmaschine, Händler-Link – je ohne Fehler.
+
+## 12 · §98 · Die Tür geht sichtbar auf
+
+**Befund:** Nach Registrierung oder Anmeldung liegt das Erfolgsfenster (Konfetti) über allem. Die Tür öffnete sich bisher
+dahinter – ungesehen. Der Moment, auf den die Tür („Hinter dieser Tür wartet dein Club“) hinarbeitet, fehlte.
+
+**Jetzt:** Hinter dem Erfolgsfenster schließt sich die Tür (zwei Flügel mit Rahmen und Griffen, goldenes Siegel mit
+Schloss, „Willkommen, ‹Vorname›!“). Sobald das Fenster zugeht:
+- 0 s: Siegel entriegelt (Schloss → offenes Schloss, Leuchten), kurzer Haptik-Impuls
+- 0,3 s: Lichtspalt in der Mitte blitzt auf
+- 0,45 s: Flügel schwingen in 3D nach hinten auf, Licht und 30 Zuckerstreusel fallen durch den Spalt, die „Kamera“ fährt hinein
+- dahinter liegt schon die eigene Karte unter „Ich“; die Tour bzw. der Club-Pass („QR-Code zeigen“) erscheint erst,
+  wenn die Tür offen ist (≈ 1,25 s), nicht mehr darüber
+- „Bewegung reduzieren“: Tür verschwindet ohne Animation, wie bisher
+
+**Eingang:** „wartet dein Club.“ glänzt einmal auf (Lichtkante läuft durch die Verlaufsschrift).
+
+Geprüft (Playwright, Demo-Modus): Registrierung und Anmeldung bis zur offenen Tür, Tour danach, App nicht mehr gesperrt,
+keine Fehler; „Bewegung reduzieren“; Club-Pass erst nach der Tür (390/1280). Selbsttest 253/253, axe 0 (Tür 360/390/1440,
+Ladebildschirm, Registrierung, Onboarding, App-Hinweis), Neukunden-Weg, Gast-Ansicht, Wochenblick – je 0 Fehler.
++1,5 KB gzip.

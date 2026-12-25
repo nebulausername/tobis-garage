@@ -217,7 +217,7 @@ function helpSpot() {
   if (Pager.cur() !== 4) { Pager.go(4); setTimeout(show, RM() ? 60 : 720); } else show();
 }
 /* nach der ersten Registrierung automatisch, sonst über „Kurze Tour“ */
-function tourAuto() { if (!S.tour) setTimeout(tourOpen, RM() ? 0 : 420); }
+function tourAuto() { if (!S.tour) setTimeout(() => afterGate(tourOpen), RM() ? 0 : 420); } /* §98: erst wenn die Tür offen ist */
 
 /* ---------- Vorschau-Beispiele: solange noch nichts gesammelt wurde ---------- */
 function exPreviewHTML() {
