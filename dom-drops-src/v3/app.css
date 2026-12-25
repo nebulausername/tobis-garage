@@ -5372,3 +5372,54 @@ html:is(.rm, .q-rm) .hb-bell.has:not(.ring)::before { animation: none; }
 .wl-rk .wl-fl { animation-iteration-count: 12; }
 @media (prefers-reduced-motion: reduce) { #chBody .chx-pill i::after, #chBody .chx-join::after { animation: none; } }
 .rm #chBody .chx-pill i::after, .rm #chBody .chx-join::after { animation: none; }
+
+/* ============ §92 · Feinschliff mobil: Kopfzeile, Glocke 3.0, Schrift, niedrige Handys ============ */
+/* Kopfzeile: gleiche Abstände, gleiche Zähler (Kirsche, cremefarbener Ring) */
+@media (max-width: 559px) { .hdr-in { gap: 6px; } }
+@media (max-width: 389px) { .hdr-in { gap: 4px; } .hb { width: 40px; height: 40px; } .hdr-in .bagbtn { height: 40px; padding: 0 10px; } }
+.hdr-in .bagbtn .bag-n, .hdr-in .bagbtn.has .bag-n, .hdr-in .hb-bell .bell-n { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--cherry); color: var(--white);
+  font-size: .64rem; font-weight: 900; line-height: 18px; text-align: center; font-variant-numeric: tabular-nums; box-shadow: 0 0 0 2px var(--cream); }
+.hdr-in .hb-bell .bell-n { top: 1px; right: 1px; }
+.hdr-in .bagbtn .bag-n { top: -8px; right: -10px; }
+.hdr-in .hb:active, .hdr-in .bagbtn:active { transform: scale(.92); }
+/* Glocke: ruhig, solange nichts passiert */
+.hb-bell.has::after, .hb-bell.has .bell-n::after { display: none; animation: none; }
+.hb-bell.has { background: rgba(255, 220, 69, .3); color: var(--ink); }
+.hb-bell .bl-i { display: grid; place-items: center; }
+.hb-bell .bl { overflow: visible; fill: none; }
+.hb-bell .bl-f { fill: transparent; transition: fill var(--d-micro) var(--ease); }
+.hb-bell.has .bl-f { fill: var(--yellow); }
+.hb-bell .bl-b, .hb-bell .bl-c { transform-box: view-box; }
+.hb-bell .bl-b { transform-origin: 12px 3.4px; }
+.hb-bell .bl-c { transform-origin: 12px 17.6px; }
+.hb-bell .bl-w { opacity: 0; stroke-dasharray: 11; stroke-dashoffset: 11; stroke-width: 2.2; }
+/* Läuten: Körper schwingt gedämpft, Klöppel schwingt verzögert nach, Schallbögen zeichnen sich zweimal */
+.hb-bell.ring > i { animation: none; }
+.hb-bell.ring .bl-b { animation: blSwing 1.15s cubic-bezier(.36, .07, .19, .97) both; }
+.hb-bell.ring .bl-c { animation: blClap 1.15s cubic-bezier(.36, .07, .19, .97) .06s both; }
+.hb-bell.ring .bl-w { animation: blWave .6s ease-out .12s 2 both; }
+.hb-bell.ring .w2 { animation-delay: .2s; }
+.hb-bell.ring .bell-n { animation: blPop .55s cubic-bezier(.34, 1.7, .5, 1) .05s both; }
+.hb-bell.ring::before { display: block; content: ""; position: absolute; inset: 2px; border-radius: 50%; border: 2px solid rgba(217, 30, 58, .4); pointer-events: none; animation: blHalo .9s ease-out .1s both; }
+.hdr-in .hb-bell .bell-n.out { animation: blOut .22s ease-in both; }
+@keyframes blSwing { 0%, 100% { transform: rotate(0); } 12% { transform: rotate(24deg); } 26% { transform: rotate(-20deg); } 40% { transform: rotate(14deg); } 54% { transform: rotate(-9deg); } 68% { transform: rotate(5deg); } 82% { transform: rotate(-2deg); } }
+@keyframes blClap { 0%, 100% { transform: translateX(0); } 14% { transform: translateX(-2.2px); } 28% { transform: translateX(2px); } 42% { transform: translateX(-1.5px); } 56% { transform: translateX(1px); } 70% { transform: translateX(-.5px); } }
+@keyframes blWave { 0% { opacity: 0; stroke-dashoffset: 11; } 35% { opacity: 1; } 100% { opacity: 0; stroke-dashoffset: 0; } }
+@keyframes blPop { 0% { transform: scale(.3); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
+@keyframes blHalo { 0% { opacity: 1; transform: scale(.9); } 100% { opacity: 0; transform: scale(1.4); } }
+@keyframes blOut { to { transform: scale(0); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .hb-bell.ring .bl-b, .hb-bell.ring .bl-c, .hb-bell.ring .bl-w, .hb-bell.ring .bell-n, .hb-bell.ring::before, .hdr-in .hb-bell .bell-n.out { animation: none; } }
+.rm .hb-bell.ring .bl-b, .rm .hb-bell.ring .bl-c, .rm .hb-bell.ring .bl-w, .rm .hb-bell.ring::before { animation: none; }
+
+/* Schrift: ausbalancierte Zeilen, keine Einzelwörter am Ende */
+#cprog b, .cele-p, .gt-p, .sms-p { text-wrap: balance; }
+
+/* Tür auf niedrigen Handys (Safari mit Leisten): beide Knöpfe sichtbar */
+@media (max-width: 559px) and (max-height: 760px) {
+  .gt-in { gap: 11px; padding-top: calc(var(--safe-t) + 18px); }
+  .gt-logo { width: min(52vw, 210px); }
+  .gt-h { font-size: clamp(2.1rem, 9.6vw, 3.1rem); }
+  .gt-card { zoom: .78; margin: 0 0 10px; }
+  .gt-p { font-size: .94rem; line-height: 1.42; }
+  .gt-a { gap: 8px; margin-top: 2px; }
+}

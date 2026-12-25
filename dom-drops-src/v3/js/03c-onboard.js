@@ -54,7 +54,7 @@ function smsStep(tel) {
     if (!el) {
       shell.insertAdjacentHTML('beforeend', `<section class="sms" id="smsStep" role="dialog" aria-modal="false" aria-labelledby="smsH" hidden>
         <div class="sms-in">
-          <div class="sms-ph" aria-hidden="true"><div class="sms-scr"><div class="sms-bub" id="smsBub"><b>DEIN CANDYSHOP</b><span id="smsBubT"></span></div></div></div>
+          <div class="sms-note" id="smsBub" aria-hidden="true"><i class="sms-app"><img src="/app-icons/icon-192.png?v=cs1" alt="" width="40" height="40" decoding="async"></i><div class="sms-nt"><b>Nachrichten</b><small>jetzt</small><span id="smsBubT"></span></div></div>
           <span class="sms-k">Schritt 2 von 2 · Bestätigen</span>
           <h2 class="sms-h" id="smsH">Code per SMS</h2>
           <p class="sms-p" id="smsP"></p>
@@ -70,7 +70,7 @@ function smsStep(tel) {
     const paint = () => { const v = inp.value; boxes.forEach((b, i) => { b.textContent = v[i] || ''; b.classList.toggle('on', i < v.length); b.classList.toggle('cur', i === v.length); }); };
     inp.value = ''; paint(); el.classList.remove('ok'); st.textContent = '';
     $('#smsP').textContent = `Wir schicken einen Code an ${maskTel(tel)}.`;
-    $('#smsBubT').textContent = `${code.slice(0, 3)} ${code.slice(3)} ist dein Code (Vorschau)`;
+    $('#smsBubT').innerHTML = `DEIN CANDYSHOP: <b>${code.slice(0, 3)} ${code.slice(3)}</b> ist dein Code (Vorschau)`;
     el.hidden = false; void el.offsetWidth; el.classList.add('in');
     let done = false, T = [];
     const end = (ok) => { if (done) return; done = true; T.forEach(clearTimeout); el.classList.remove('in'); setTimeout(() => { el.hidden = true; }, RM() ? 0 : 320); res(ok); };

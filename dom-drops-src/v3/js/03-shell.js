@@ -31,14 +31,25 @@ function inboxAdd(txt, ic, o = {}) {
   if (S.inbox.length > 60) S.inbox.length = 60;
   save(); renderBell(true); return true;
 }
+/* §92 · Glocke 3.0: läutet bei neuer Nachricht und einmal je Sitzung beim Öffnen, wenn etwas ungelesen ist.
+   Keine Dauer-Animation; Zähler ploppt federnd auf und schrumpft beim Lesen weg. */
+let bellBoot = false, bellOutT = 0;
+function bellPlay(b) { if (RM()) return; b.classList.remove('ring'); void b.offsetWidth; b.classList.add('ring'); clearTimeout(b._rt); b._rt = setTimeout(() => b.classList.remove('ring'), 1700); }
 function renderBell(ring) {
   const b = $('#btnBell'), n = $('#bellN'); if (!b || !n) return;
   const un = (S.inbox || []).filter((x) => !x.read).length;
-  n.hidden = !un; n.textContent = un > 9 ? '9+' : String(un);
+  clearTimeout(bellOutT);
+  if (!un && !n.hidden && !RM()) { n.classList.add('out'); bellOutT = setTimeout(() => { n.hidden = true; n.classList.remove('out'); }, 220); }
+  else { n.classList.remove('out'); n.hidden = !un; }
+  if (un) n.textContent = un > 9 ? '9+' : String(un);
+  if (!ring && un && !bellBoot && !document.documentElement.classList.contains('gated')) {
+    bellBoot = true; let first = true; try { first = !sessionStorage.getItem('sd.bell'); sessionStorage.setItem('sd.bell', '1'); } catch (e) { /* privat */ }
+    if (first) (window.__splAfter || ((f) => f()))(() => setTimeout(() => bellPlay(b), 1100));
+  }
   b.setAttribute('aria-label', 'Benachrichtigungen' + (un ? ', ' + un + ' neu' : ''));
   b.classList.toggle('has', !!un);
   renderMeInbox();
-  if (ring && !RM()) { b.classList.remove('ring'); void b.offsetWidth; b.classList.add('ring'); }
+  if (ring) bellPlay(b);
 }
 function inboxAgo(t) { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'gerade eben' : m < 60 ? 'vor ' + m + ' Min.' : m < 1440 ? 'vor ' + Math.round(m / 60) + ' Std.' : 'vor ' + Math.round(m / 1440) + (Math.round(m / 1440) === 1 ? ' Tag' : ' Tagen'); }
 /* Glocke 2.0: Gruppen nach Tag, Filter, Tippen springt zum Ziel, einzeln löschen, Favoriten-Angebote */

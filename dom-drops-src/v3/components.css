@@ -712,3 +712,29 @@ html.rm .tour * { animation: none !important; transition: none !important; }
 #formReg .pw-hint { margin-top: -.3rem; }
 @media (min-width: 860px) { .auth-pane[data-pane="reg"] .rg-card { width: min(100%, 240px); margin: 0 auto 4px; } .auth-shell .auth-pane[data-pane="reg"] { padding-top: 1.3rem; padding-bottom: 1.4rem; gap: .7rem; } .auth-shell { height: min(760px, calc(100% - 2.5rem)); } }
 #formReg .err:empty, #formLogin .err:empty { display: none; }
+
+/* ============ §92 · SMS-Hinweis lesbar, Erfolgsmoment mit Luft ============ */
+.sms-note { width: min(100%, 330px); min-height: 68px; display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 20px; text-align: left;
+  background: var(--white); box-shadow: 0 20px 40px -22px rgba(34, 14, 24, .5), 0 0 0 1px rgba(34, 14, 24, .07); margin-bottom: 6px;
+  opacity: 0; transform: translate3d(0, -22px, 0) scale(.96); transition: opacity 240ms var(--ease), transform 560ms var(--spring, var(--ease-x)); }
+.sms.bub .sms-note { opacity: 1; transform: none; }
+.sms-app { flex: none; width: 40px; height: 40px; border-radius: 11px; overflow: hidden; display: block; box-shadow: 0 0 0 1px rgba(34, 14, 24, .08); }
+.sms-app img { width: 100%; height: 100%; display: block; }
+.sms-nt { flex: 1; min-width: 0; display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; font-size: .9rem; line-height: 1.32; }
+.sms-nt > b { font-size: .78rem; font-weight: 800; color: var(--muted); letter-spacing: .02em; }
+.sms-nt > small { font-size: .74rem; color: var(--muted); }
+.sms-nt > span { grid-column: 1 / -1; color: var(--ink); }
+.sms-nt > span b { font-size: 1.04rem; letter-spacing: .06em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .sms-note { transition: opacity 200ms; transform: none; } }
+.sms-h { text-wrap: balance; }
+.cele-check { margin-bottom: .55rem; }
+.cele-kick { letter-spacing: .16em; }
+.cele-p { color: var(--ink-2); } /* deckend: Konfetti scheint nicht mehr durch die Buchstaben */
+.cele-h { line-height: .94; letter-spacing: .012em; text-wrap: balance; padding-top: .04em; }
+@media (max-height: 760px) {
+  .cele-in { gap: .45rem; }
+  .cele-check { width: 70px; margin-bottom: .45rem; }
+  .cele-h { font-size: clamp(2.3rem, 10vw, 3.4rem); line-height: .96; }
+  .cele-p { font-size: .92rem; line-height: 1.38; }
+  .cele-card { width: min(74vw, 290px); }
+}

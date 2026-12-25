@@ -131,3 +131,22 @@ Nebenbei gefundener Fehler (behoben): Die Feld-Hüllen im Anmelde-Dialog heißen
 Fehlermeldungen der Registrierung stehen jetzt direkt unter dem betroffenen Feld (`aria-describedby`, Fokus, sichtbar).
 
 Rücktests: Selbsttest 252/252, Händlerbereich, Mobil-Ansicht, späte Styles (1440), Admin §88/§89 – je 0 Fehler.
+
+## 6 · §92 · Feinschliff mobil (nach Screenshot-Feedback)
+
+Geprüft auf niedrigen Handy-Höhen (390 × 664 und 375 × 667, Safari mit Leisten) sowie 390 × 844.
+
+- **Glocke 3.0**: eigene Glocke (Körper schwingt gedämpft, Klöppel schwingt verzögert nach, zwei Schallbögen,
+  Lichthof, Zähler ploppt federnd auf). Läutet bei neuer Nachricht und einmal je Sitzung beim Öffnen, wenn etwas
+  ungelesen ist; danach Ruhe (vorher: Dauer-Puls am Zähler und 5 × kreisender Ring). Beim Lesen schrumpft der Zähler
+  weg. „Bewegung reduzieren“: keine Animation. Gemessen: Läuten 1,8 s nach Start, kein zweites Läuten nach Neuladen.
+- **Kopfzeile**: gleichmäßige Abstände (6 px, unter 390 px 4 px bei 40-px-Knöpfen), kein Überlappen mit dem Logo
+  (360/375/390 px), einheitliche Zähler (Kirsche, cremefarbener Ring), Druck-Feedback.
+- **SMS-Schritt**: lesbarer Push-Hinweis (App-Symbol, „Nachrichten · jetzt“, Code groß) statt Mini-Handy mit 8-px-Schrift.
+- **Erfolgsmoment**: Abstand Haken ↔ Überschrift, Zeilenhöhe .94, ausbalancierte Zeilen, kleinere Größen bei
+  niedriger Höhe; Text deckend (Konfetti schien durch den 75-%-Text).
+- **Tür bei niedriger Höhe**: beide Knöpfe und die Vertrauenszeile sichtbar (390 × 664, 375 × 667), Karte skaliert als Ganzes.
+- **Schrift**: ausbalancierte Zeilen für Fortschritts- und Hinweistexte (kein einzelnes Wort in der letzten Zeile).
+
+Rücktests: Selbsttest 252/252, Händlerbereich, Mobil-Ansicht, späte Styles, Admin §88/§89 – je 0 Fehler; axe 0 Verstöße
+(Tür 360/390/1440, Ladebildschirm, Registrierung).
