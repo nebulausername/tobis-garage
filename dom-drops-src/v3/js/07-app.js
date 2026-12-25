@@ -942,7 +942,8 @@ function init() {
   /* Splash sichtbar (Animation läuft im Worker/Compositor): Seiten sofort im Hintergrund vorrendern, sonst nach 1,2 s */
   /* LCP/TBT: ohne Splash erst bei der ersten Eingabe (Antippen, Taste, Wischen) vorzeichnen – Sortiment, Wand, Challenges und Ich
      sind groß und sollen nicht in den Start fallen. Seitenwechsel zeichnen die Zielseite ohnehin sofort (Pager.go oben). */
-  if (c0 !== 0 || document.documentElement.classList.contains('spl-on')) { LZ.warm = true; setTimeout(idleLazy, 0); }
+  /* §96: Neue Gäste stehen an der Tür – die Seiten dahinter erst vorzeichnen, wenn sie angetippt wird (oder nach 4 s Ruhe), nicht während des Ladebildschirms */
+  if (c0 !== 0 || (document.documentElement.classList.contains('spl-on') && !gateOn)) { LZ.warm = true; setTimeout(idleLazy, 0); }
   else { const ev = ['pointerdown', 'keydown', 'touchstart'], warm = () => { ev.forEach((t) => removeEventListener(t, warm, true)); LZ.warm = true; lateLoad(); idleLazy(); };
     ev.forEach((t) => addEventListener(t, warm, { capture: true, passive: true }));
     /* §85 · Erster Tipp auf „Sortiment“ kostete 430 ms (Raster mit ≈ 2.400 Elementen wurde erst beim Fingerdruck gebaut).

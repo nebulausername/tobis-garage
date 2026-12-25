@@ -2,30 +2,43 @@
 /* Ladebildschirm 2.0 (§91) · kurzer Marken-Moment statt langer Show.
    Ob er läuft, entscheidet der Starter in build.mjs (window.__splOn, einmal je Sitzung); ?splash zeigt ihn immer.
    Regeln: endet, sobald die App bereit ist (window.__sdReady) und die kurze Mindestdauer um ist
-   (erster Besuch 1,0 s, danach 0,4 s, „Bewegung reduzieren“ 0,3 s). Kein Zeit-Fortschritt: Der Balken erscheint
+   (erster Besuch 0,9 s – §96, der Abgang dauert dafür 0,29 s –, danach 0,4 s, „Bewegung reduzieren“ 0,3 s). Kein Zeit-Fortschritt: Der Balken erscheint
    nur, wenn es nach 0,6 s noch dauert, und zeigt echte Schritte (Seite, Schriften, App).
    Varianten: puls · lolli · karte (Vorschau ?splash=puls|lolli|karte). Standard: Gäste lolli, Mitglieder karte. Nur transform/opacity-Animationen. */
 html.spl-on, html.spl-on body { overflow: hidden; }
 html.spl-hide :is(#app, .gate) { visibility: hidden; }
 .spl { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; overflow: hidden; color: var(--cream, #FFF8EC);
   background: radial-gradient(120% 80% at 50% 18%, #1E3B69 0%, #0F2242 45%, #081429 100%); -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
-  transition: opacity .22s ease, transform .22s ease; }
+  transition: opacity .22s .06s ease; }
 .spl[hidden] { display: none; }
-.spl.out { opacity: 0; transform: scale(1.04); pointer-events: none; }
-.spl-c { display: grid; justify-items: center; gap: 14px; padding: 24px; text-align: center; transform: translateY(-3vh); }
+/* §96 Abgang in zwei Takten: erst zieht sich der Inhalt zurück, dann blendet der Hintergrund aus – keine Überlagerung mit der Tür */
+.spl.out { opacity: 0; pointer-events: none; }
+.spl-c { display: grid; justify-items: center; gap: 14px; padding: 24px; text-align: center; transform: translateY(-3vh); width: 100%; max-width: 30rem; box-sizing: border-box; /* §96 feste Breite: Schriftwechsel verschiebt nichts */ transition: opacity .13s ease-in, transform .16s ease-in; }
+.spl.out .spl-c { opacity: 0; transform: translateY(-3vh) scale(.94); }
+.spl.out .spl-skip { opacity: 0; transition: opacity .12s; }
+/* Während der Ladebildschirm liegt, warten die Animationen der Tür – sie laufen erst, wenn man sie sieht (spart auch Rechenzeit) */
+html.spl-hide .gate *, html.spl-hide .gate *::before, html.spl-hide .gate *::after { animation-play-state: paused !important; }
+/* Auftritt danach: Tür-Inhalt kommt gestaffelt von unten, die App blendet weich ein */
+html.spl-in .gt-in > :is(.gt-logo, .gt-kick, .gt-h, .gt-p, .gt-a, .gt-trust, .gt-f) { animation: splIn .5s cubic-bezier(.2, .8, .2, 1) both; }
+html.spl-in .gt-in > .gt-kick { animation-delay: .04s; } html.spl-in .gt-in > .gt-h { animation-delay: .08s; } html.spl-in .gt-in > .gt-p { animation-delay: .2s; }
+html.spl-in .gt-in > .gt-a { animation-delay: .26s; } html.spl-in .gt-in > .gt-trust { animation-delay: .32s; } html.spl-in .gt-in > .gt-f { animation-delay: .36s; }
+html.spl-in #app { animation: splFade .28s ease both; }
+@keyframes splIn { from { opacity: 0; transform: translateY(14px); } }
+@keyframes splFade { from { opacity: 0; } }
 .spl-art { width: min(46vw, 190px, 26vh); aspect-ratio: 1; display: grid; place-items: center; }
 .spl-art > * { grid-area: 1 / 1; }
 .spl-t { margin: 6px 0 0; font-family: var(--f-d, Impact, sans-serif); font-weight: 400; font-size: clamp(2rem, 9.5vw, 3rem); line-height: .95; letter-spacing: .02em; text-transform: uppercase;
+  width: 100%; white-space: nowrap; /* §96: solange die Schrift noch lädt, bricht die Ersatzschrift sonst um → Grafik springt (CLS) */
   opacity: 0; animation: splUp .42s .12s cubic-bezier(.2, .8, .2, 1) forwards; }
 .spl-t b { font-weight: 400; color: var(--yellow, #FFDC45); }
-.spl-v { margin: 0; max-width: 30ch; display: grid; gap: 2px; font: 700 .98rem/1.35 var(--f-t, system-ui, sans-serif); color: rgba(244, 248, 255, .86);
+.spl-v { margin: 0; width: 100%; max-width: 18rem; display: grid; gap: 2px; font: 700 .98rem/1.35 var(--f-t, system-ui, sans-serif); color: rgba(244, 248, 255, .86);
   opacity: 0; animation: splUp .42s .24s cubic-bezier(.2, .8, .2, 1) forwards; }
 .spl-v strong { font-size: 1.06rem; color: var(--cream, #FFF8EC); }
 .spl-p { width: min(56vw, 220px); display: grid; gap: 6px; justify-items: center; opacity: 0; transition: opacity .2s; }
 .spl-p.on { opacity: 1; }
 .spl-p i { display: block; width: 100%; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .14); overflow: hidden; }
 .spl-p i b { display: block; height: 100%; width: 100%; border-radius: inherit; background: var(--yellow, #FFDC45); transform-origin: left; transform: scaleX(0); transition: transform .3s ease; }
-.spl-p small { font: 700 .78rem/1 var(--f-t, system-ui, sans-serif); color: rgba(244, 248, 255, .7); }
+.spl-p small { display: block; min-height: .78rem; font: 700 .78rem/1 var(--f-t, system-ui, sans-serif); color: rgba(244, 248, 255, .7); } /* Platz von Anfang an reserviert – sonst rückt alles hoch, wenn der Text kommt */
 .spl-skip { position: absolute; right: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); min-height: 44px; padding: 0 18px; border: 1.5px solid rgba(255, 255, 255, .28); border-radius: 999px;
   background: rgba(255, 255, 255, .08); color: var(--cream, #FFF8EC); font: 800 .88rem/1 var(--f-t, system-ui, sans-serif); cursor: pointer; }
 .spl-skip:focus-visible { outline: 3px solid var(--yellow, #FFDC45); outline-offset: 3px; }
@@ -66,7 +79,8 @@ html.spl-hide :is(#app, .gate) { visibility: hidden; }
   .spl, .spl * { animation: none !important; transition: opacity .2s !important; }
   .spl-t, .spl-v, .spl-logo, .spl-card { opacity: 1 !important; transform: none !important; }
   .spl-lolli .lc, .spl-lolli .sk { opacity: 1; transform: none; } .spl-lolli .sw { stroke-dashoffset: 0; } .spl-lolli .gl { opacity: .8; }
-  .spl-st i.on { transform: none; } .spl-ring { display: none; } .spl.out { transform: none; }
+  .spl-st i.on { transform: none; } .spl-ring { display: none; } .spl.out { transform: none; } .spl.out .spl-c { transform: translateY(-3vh); }
+  html.spl-in :is(#app, .gt-in > *) { animation: none !important; }
 }
 </style>
 <div class="spl" id="splash" hidden role="status" aria-live="polite" aria-label="DEIN CANDYSHOP wird geladen">
@@ -133,7 +147,7 @@ html.spl-hide :is(#app, .gate) { visibility: hidden; }
     art.innerHTML = '<div class="spl-card"><b>DEIN <span>CANDYSHOP</span></b><div class="spl-st">' + st + '</div><small>' + (head ? (demo ? 'Demo-Karte · ' : 'Deine Club-Karte · ') + Math.min(sn, rq) + '/' + rq : 'Beispiel-Karte · gratis im Club') + '</small></div>'; }
   /* Echter Fortschritt: nur wenn es nach 0,6 s noch dauert */
   var fonts = !d.fonts; if (d.fonts) d.fonts.ready.then(function () { fonts = true; check(); });
-  var MIN = rm ? 300 : first ? 1000 : 400, pb = $('splPb'), ps = $('splPs'), pp = $('splP');
+  var MIN = rm ? 300 : first ? 900 : 400, pb = $('splPb'), ps = $('splPs'), pp = $('splP');
   function stage() { var dom = d.readyState !== 'loading', n = (dom ? 1 : 0) + (fonts ? 1 : 0) + (ready ? 1 : 0); pb.style.transform = 'scaleX(' + (n / 3) + ')'; ps.textContent = !dom ? 'Seite wird geladen …' : !fonts ? 'Schriften werden geladen …' : !ready ? 'App startet …' : 'Fertig'; }
   tid.push(setTimeout(function () { if (!done && !ready) { stage(); pp.classList.add('on'); tid.push(setInterval(stage, 150)); } }, 600));
   tid.push(setTimeout(check, MIN));
@@ -148,8 +162,9 @@ html.spl-hide :is(#app, .gate) { visibility: hidden; }
     if (done) return; done = true;
     var ms = Math.round(performance.now() - t0); window.__splMs = ms; fn(skip ? 'spl_skip' : 'spl_done', ms);
     if (meta) meta.content = oldTheme;
-    d.documentElement.classList.remove('spl-hide'); s.classList.add('out');
-    setTimeout(cleanup, rm ? 180 : 220);
+    var H = d.documentElement; H.classList.remove('spl-hide'); s.classList.add('out');
+    if (!rm) { H.classList.add('spl-in'); setTimeout(function () { H.classList.remove('spl-in'); }, 1000); }
+    setTimeout(cleanup, rm ? 180 : 290);
   }
   $('splSkip').addEventListener('click', function (e) { e.stopPropagation(); ready = true; finish(true); });
   s.addEventListener('click', function () { if (performance.now() - t0 > 250) { ready = true; finish(true); } });

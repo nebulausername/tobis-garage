@@ -260,3 +260,52 @@ Schalter schreiben als `anon` bzw. als Konto ohne Inhaber-Recht = abgewiesen (RL
 Rücktests: Selbsttest 253/253; axe 0 und keine Tippfläche unter 44 px auf allen 5 Seiten (390/1440); Tür, Ladebildschirm,
 Registrierung, Tour, Händlerbereich, Gast-Ansicht, Neukunden-Weg, „Beim nächsten Besuch“ – je 0 Fehler.
 Echte Zählung läuft: am 25.12. standen 2 Türaufrufe auf dem Server (echte Besuche, nicht aus Tests).
+
+## 10 · §96 · Ladebildschirm, Tempo und Verständlichkeit
+
+**Gemessen wie ein Handy unterwegs** (Playwright, 4× langsamere CPU, ≈ 1,6 Mbit/s, 150 ms Latenz, erster Besuch, Median aus 7 Läufen je Stand, lokaler Prüfserver mit Brotli):
+
+| Messgröße | vorher | jetzt |
+|---|---|---|
+| Ladebildschirm sichtbar | 0,99 s | **0,79 s** |
+| Lolli/Karte zu sehen | 1,11 s | **0,91 s** |
+| Tür antippbar (Ladebildschirm geht) | 2,18 s | **1,97 s** |
+| Ladebildschirm ganz weg | 2,39 s | **2,24 s** |
+| Extra-Anfrage für den Ladebildschirm | 1 | **0** |
+| Verschiebung im Ladebildschirm (CLS, 360/390/412 px) | bis 0,028 | **0,0001** |
+
+Was geändert wurde:
+- **Ladebildschirm direkt im Dokument** statt als eigene Datei – eine Netzrunde weniger (+4 KB gzip im Dokument).
+- **Abgang in zwei Takten**: erst zieht sich der Inhalt zurück (0,13 s), dann blendet der Hintergrund aus. Vorher lagen
+  Ladebildschirm-Text und Tür-Text für einen Moment übereinander.
+- **Tür-Animationen warten**, solange der Ladebildschirm liegt, und laufen erst, wenn man sie sieht; der Tür-Inhalt baut
+  sich gestaffelt auf. „Bewegung reduzieren“ bekommt keine Animation.
+- **Keine Vorarbeit hinter der Tür**: Neue Gäste sehen nur die Tür – die Seiten dahinter werden nicht mehr während des
+  Ladebildschirms vorgezeichnet (eine Rechenaufgabe von ≈ 0,22 s fällt weg), sondern beim ersten Antippen oder nach 4 s Ruhe.
+- **Kein Springen**: feste Breiten im Ladebildschirm und reservierter Platz für die Fortschrittszeile.
+- Mindestdauer beim ersten Besuch 1,0 s → 0,9 s, weil der neue Abgang 0,29 s dauert. Ungedrosselt bleibt
+  „Mitglied werden tippbar“ damit bei 1,24–1,34 s (vorher 1,29 s).
+
+**Verständlichkeit an der Tür**
+- Statt „… auf die Wand der Krieger kommen – rein nur mit Konto“ steht jetzt der Ablauf: „**So geht’s:** Karte beim
+  Bezahlen zeigen – ab 10 € Einkauf gibt’s einen Stempel (einer pro Tag). Volle Karte = Gratis-Snack.“ Betrag und Belohnung
+  kommen aus den Einstellungen; die Regel „einer pro Tag“ entspricht der Buchungslogik.
+- Kachel „3× Willkommen · je 2 €“ → „**3× 2 € · Startbonus**“.
+- Registrierung, Schritt 3 versprach „Stempel, Coins, Punkte“, obwohl Coins im Einfach-Modus aus sind → jetzt
+  „Stempel sammeln – volle Karte = Gratis-Snack, dazu dein Startbonus“; Schritt 2 heißt „An der Kasse zeigen“.
+
+**Lighthouse** (mobil, Median aus 5, lokaler Prüfserver): Der alte Stand konnte auf dem Prüfserver die ausgelagerte
+Ladebildschirm-Datei nicht laden – das blockierte das erste Bild. Fair verglichen (beide ohne Ladebildschirm):
+Score 71 → 71, **erster Inhalt 2,8 s → 2,0 s**, LCP simuliert ≈ 6,5 s in beiden (beobachtet = erster Inhalt, ≈ 0,3 s).
+Die Gesamtblockierzeit steigt rechnerisch von 135 auf 295 ms, weil dieselben Start-Aufgaben (gleiche Dauer) jetzt
+nach dem früheren ersten Bild liegen. Mit Ladebildschirm: Score 68, CLS 0.
+
+**Nächster großer Hebel (nicht umgesetzt):** Beim Start sind ≈ 80 % der Rechenzeit native Arbeit (HTML/CSS lesen, Stil,
+Layout), JavaScript ≈ 0,15 s. Vom kritischen CSS (≈ 300 KB) trifft die Hälfte beim Start (Tür + Startseite) nichts.
+Weitere Bereiche in die späten Styles zu verschieben, spart Lese- und Stilzeit – braucht aber pro Bereich einen Test,
+dass er nie vor dem Nachladen sichtbar wird.
+
+Rücktests: Selbsttest 253/253; axe 0 (Tür 360/390/1440, Ladebildschirm alle Varianten, Registrierung, Onboarding,
+alle 5 Seiten); keine Tippfläche unter 44 px; Händlerbereich, Neukunden-Weg, Gast-Ansicht, App-Hinweis, Lade-/Fehler-
+zustände – je 0 Fehler. „Bewegung reduzieren“, Suchmaschinen und Händler-Link (#admin) bekommen weiterhin keinen
+Ladebildschirm bzw. ihn ohne Animation.

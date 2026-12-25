@@ -2558,6 +2558,7 @@ html.gated #app { content-visibility: hidden; }
 .gt-h { margin: 0; font-family: var(--f-d); font-size: clamp(2.5rem, 11vw, 4.2rem); line-height: .94; text-transform: uppercase; letter-spacing: .012em; }
 .gt-h em { display: block; font-style: normal; background: linear-gradient(100deg, var(--yellow), var(--pink) 55%, var(--cherry)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .gt-p { margin: 0; max-width: 40ch; font-size: 1rem; line-height: 1.5; opacity: .88; }
+.gt-p b { color: var(--yellow); font-weight: 800; } /* §96: „So geht’s“ als Anker – der Satz erklärt den Ablauf statt Fachwörter */
 .gt-cards { list-style: none; margin: 2px 0 0; padding: 0; width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .gt-c { display: grid; justify-items: center; align-content: start; gap: 2px; padding: 12px 6px 11px; border-radius: 18px; text-align: center; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); animation: gtCard .6s var(--ease-x) both; }
 .gt-c:nth-child(2) { animation-delay: .08s; } .gt-c:nth-child(3) { animation-delay: .16s; }
