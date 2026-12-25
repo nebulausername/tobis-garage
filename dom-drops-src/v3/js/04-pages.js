@@ -516,6 +516,7 @@ function stampWhenVisible() {
   for (let i = from; i < top; i++, k++) { const s = slots[i]; if (!s) continue; s.classList.remove('on'); setTimeout(() => { s.classList.add('on', 'press'); sparks(s, 6); }, 260 + k * 380); }
   const tEnd = 300 + k * 380; swLock = Date.now() + tEnd + 400;
   if (due) { setTimeout(() => { if (Pager.cur() === 4 && !anyOpen()) Reward.play(); }, tEnd + 140); return; }
+  if (k) Funnel.once('first_stamp', m.stamps);
   if (k) setTimeout(() => { if ($('.arr')) return; announce('Neuer Stempel! ' + m.stamps + ' von ' + req + '.'); toast('Stempel erhalten · ' + m.stamps + ' von ' + req, 'star'); }, tEnd);
 }
 /* Ankunft eines Theken-Einkaufs auf dem Handy (S.ui.arr aus complete()): Kapsel oben, Konfetti der Stufe,

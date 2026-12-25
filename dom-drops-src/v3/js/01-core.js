@@ -169,6 +169,13 @@ function stickerSVG() {
    PERSISTENZ · LocalStorage mit In-Memory-Fallback
    ========================================================================== */
 const KEY = 'sdrinks.v3', VERSION = 3;
+/* §91 · Trichter-Messpunkte: nur im Gerät (sd.fn), Zähler + erster Zeitpunkt + letzter Wert, keine personenbezogenen Daten.
+   Gleiches Format wie im Ladebildschirm. Lesen: DD.fn() */
+const Funnel = {
+  ev(k, v) { try { const o = JSON.parse(localStorage.getItem('sd.fn') || '{}'), e = o[k] || (o[k] = { n: 0, t: Date.now() }); e.n++; if (v != null) e.v = v; localStorage.setItem('sd.fn', JSON.stringify(o)); } catch (x) { /* privat/voll: ohne Messung weiter */ } },
+  once(k, v) { try { if (!(JSON.parse(localStorage.getItem('sd.fn') || '{}')[k])) Funnel.ev(k, v); } catch (x) { /* egal */ } },
+  all() { try { return JSON.parse(localStorage.getItem('sd.fn') || '{}'); } catch (x) { return {}; } }
+};
 const Store = (() => {
   let ok = true; const mem = {};
   try { const k = '__dd_t'; localStorage.setItem(k, '1'); localStorage.removeItem(k); } catch (e) { ok = false; }

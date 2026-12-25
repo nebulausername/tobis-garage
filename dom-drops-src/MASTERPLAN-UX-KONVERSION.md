@@ -1,0 +1,133 @@
+# Masterplan · UX, UI und Konversion (§91, Dezember 2026)
+
+Ziel: Mehr Besucher werden Mitglied und kommen wieder. Der Ladebildschirm fühlt sich schneller und hochwertiger an.
+Jede Änderung wird vorher und nachher gemessen. Alle Zahlen unten sind gemessen: lokal mit Playwright im
+Demo-Modus (nur Gerätespeicher, keine Server-Konten), 390 × 844 und 1280 × 800.
+
+## 1 · Ist-Analyse (vor §91, Stand 253038e)
+
+### Weg eines Neukunden
+
+| Schritt | 390 px | 1280 px | Beleg |
+|---|---|---|---|
+| Ladebildschirm bis zum tippbaren Knopf „Jetzt Mitglied werden“ (erster Besuch) | **5,35 s** | **5,12 s** | ist91.js `firstVisit.ctaUsable` |
+| Ladebildschirm in einem neuen Tab (wiederholter Besuch) | **3,77 s** | **3,83 s** | `repeatNewTab.splashGone` |
+| Neuladen im selben Tab | kein Ladebildschirm | kein Ladebildschirm | `reloadSameTab` |
+| Club-Tür: Knopf | 346 × 60 px, unten bei y = 628 | 516 × 60 px, y = 659 | über dem Rand |
+| Club-Tür: Vertrauenszeile (kostenlos …) | y = 847 (Bildschirm 844) | y = 861 (800) | **unter dem Rand** |
+| Club-Tür: Text über dem Rand | 267 Zeichen | 229 Zeichen | |
+| Registrierung öffnen | 1,0 s | 1,0 s | |
+| Registrierung: Felder | 4 Pflichtfelder (vorausgefüllt), 1 Häkchen | gleich | |
+| Registrierung: erstes Feld | **y = 708** | y = 520 | Kopfgrafik und Kartenvorschau davor |
+| Registrierung: Absende-Knopf | **y = 1256** (Bildschirm 844) | y = 1067 (800) | **scrollen nötig** |
+| Absenden → SMS-Vorschau → Erfolgsmoment | 2,9 s | 2,9 s | |
+| Tour danach | 5 Schritte | 5 Schritte | Schritt 1 zeigt dieselbe Karte wie der Erfolgsmoment |
+| Taps bis zur Stempelkarte | 9 (4 mit „Überspringen“) | 9 | |
+| Konsolenfehler | 0 | 0 | |
+
+### Ladebildschirm (Code)
+- Feste Mindestdauer: erster Besuch 4,0 s, installierte App 4,6 s, danach 2,6 s, dazu 0,98 s Flug in die Kugel.
+- Die Prozentanzeige läuft nach der Zeit, gedeckelt vom echten Stand. Die Meldungen („Drinks werden kaltgestellt …“) sind Show, kein Ladeschritt.
+- `spl-ui.js` (51,8 KB) wird synchron per `document.write` geladen und hält beim ersten Besuch den Seitenaufbau an.
+- In jeder neuen Browser-Sitzung (neuer Tab) läuft er wieder.
+
+### Lighthouse (mobil, 5 Läufe, Median, lokaler Prüfserver)
+Performance 70 · LCP 8,0 s · FCP 2,8 s · TBT 94 ms · CLS 0 · Barrierefreiheit 100.
+Hinweis: Lighthouse sieht den Ladebildschirm nicht (er ist für Prüf-Bots aus). Der Prüfserver liefert nur die
+Startseite aus, Schriften fehlen dort. Die Werte dienen nur als Vergleich vorher/nachher, nicht als echte Ladezeit.
+
+### Die 10 größten Reibungspunkte
+
+| # | Reibung | Wirkung | Aufwand | Beleg |
+|---|---|---|---|---|
+| 1 | Erst nach 5,1–5,4 s kann man „Mitglied werden“ tippen | 5 | 3 | ist91 |
+| 2 | Ladebildschirm in jeder neuen Sitzung erneut 3,8 s | 4 | 1 | ist91 |
+| 3 | Fortschritt und Meldungen nur gespielt, nicht echt | 3 | 2 | splash.html |
+| 4 | Registrierung mobil: erstes Feld bei y = 708, Absenden bei y = 1256 | 5 | 2 | tr.js, Screenshot pre-2-reg-390 |
+| 5 | Kein „Schritt 1 von 2“ im Formular (die SMS sagt „Schritt 2 von 2“) | 2 | 1 | Screenshot |
+| 6 | Vertrauenszeile an der Tür unter dem Rand | 3 | 1 | tr.js |
+| 7 | Tour mit 5 Schritten, Schritt 1 doppelt zum Erfolgsmoment | 3 | 2 | ist91 |
+| 8 | Keine Messpunkte für den Trichter | 4 | 2 | Code |
+| 9 | `spl-ui.js` blockiert beim ersten Besuch den Seitenaufbau | 3 | 2 | build.mjs |
+| 10 | Ohne Konto kein Blick ins Sortiment (Tür sperrt alles) | ? | 3 | Entscheidung des Inhabers, nur als Test vorschlagen |
+
+## 2 · Masterplan
+
+Jede Zeile: Problem → Hypothese → Änderung → Messgröße → Erfolgskriterium.
+
+### Phase 1 (dieses Paket)
+
+| | Hypothese | Änderung | Messgröße | Ziel |
+|---|---|---|---|---|
+| A1 | Wer schneller den Knopf sieht, springt seltener ab | Ladebildschirm 2.0: kurzer Marken-Moment, endet, sobald die App bereit ist | Zeit bis Knopf tippbar | ≤ 1,5 s (erster Besuch) |
+| A2 | Wiederkehrer wollen sofort zur Karte | Wiederkehrer und App: nur kurzer Logo-Moment | Dauer Ladebildschirm im neuen Tab | ≤ 0,8 s |
+| A3 | Ehrliche Anzeige schafft Vertrauen | Fortschritt nur aus echten Schritten; Balken nur, wenn es wirklich dauert | Code-Prüfung, kein Zeitfortschritt | erfüllt |
+| A4 | Der Nutzen bleibt hängen | Eine Nutzen-Zeile („6 Stempel = 1 Snack gratis“ oder persönlicher Stand) | sichtbar | erfüllt |
+| A5 | Kleiner = schneller Start | Ladebildschirm-Datei schlanker (keine Schnee-Engine) | Größe `spl-ui.js` | ≤ 15 KB |
+| B1 | Absenden ohne Scrollen hebt den Abschluss | Registrierung mobil: Kartenvorschau und Kopf kleiner, „Schritt 1 von 2“ | y Absende-Knopf | ≤ Bildschirmhöhe bei 390 px |
+| B2 | Vertrauen direkt am Knopf | Vertrauenszeile unter den Knopf; „jederzeit löschbar“ (Funktion existiert) | y Vertrauenszeile | über dem Rand |
+| M1 | Ohne Messung kein Fortschritt | Trichter-Ereignisse lokal zählen (ohne personenbezogene Daten) | Ereignisse vorhanden | alle 9 Ereignisse |
+
+### Phase 2
+- Tour auf 3 Schritte, ohne Wiederholung der Karte (Ziel: Taps bis zur Karte 9 → 7).
+- Erfolgsmoment: Knopf „Karte an der Theke zeigen“ öffnet direkt den QR-Code.
+- Einheitliche Abstände und Knopfgrößen prüfen (Tippflächen ≥ 44 px, Kontrast AA) mit axe auf allen Seiten.
+- Leere, Lade- und Fehlerzustände je Seite nachziehen.
+
+### Phase 3
+- Trichter-Ereignisse datenschutzfreundlich an den Server senden (eigene Tabelle, nur Zähler, kein Personenbezug), dann echte Abschlussraten.
+- Test mit dem Inhaber abstimmen: Sortiment ohne Konto ansehen, Tür erst beim Stempel (Reibung 10).
+- Rückkehr-Gründe sichtbar machen (nächster Stempel, Comeback-Bonus, Challenge-Termin), ohne Druck.
+
+## 3 · Ladebildschirm-Varianten
+
+Alle drei: gleiche Logik (endet, sobald die App bereit ist, Mindestdauer kurz), Überspringen, ruhige Variante bei
+„Bewegung reduzieren“, ausgeblendet ohne Layoutsprung. Vorschau: `?splash=puls`, `?splash=lolli`, `?splash=karte`.
+
+- **Puls**: Rundlogo erscheint und pulsiert einmal, Name darunter.
+- **Lolli**: Der Lolli-Wirbel dreht sich auf und zieht sich zu einer Spirale, dann der Name.
+- **Karte**: Die Club-Karte fliegt ein, die Stempel füllen sich bis zum eigenen Stand.
+
+## 4 · Messpunkte (lokal, ohne personenbezogene Daten)
+
+`spl_seen`, `spl_skip`, `gate_seen`, `gate_cta`, `reg_open`, `reg_submit`, `sms_ok`, `reg_done`, `first_stamp`.
+Gespeichert nur im Gerät (`sd.fn`: Zähler und erster Zeitpunkt), lesbar mit `DD.fn()`. Das ist kein Analytics-Ersatz.
+Echte Raten über alle Kunden gibt es erst mit Phase 3.
+Zusätzlich gezählt: `spl_done` (Ladebildschirm regulär beendet, mit Dauer in ms) und `gate_login` (Tür → Anmelden).
+
+## 5 · Phase 1 umgesetzt · Vorher/Nachher (gemessen, lokal, Playwright)
+
+Empfehlung aus dem Variantenvergleich: **neue Gäste sehen „Lolli“** (Marke, kein Versprechen), **Mitglieder „Karte“**
+mit ihrem echten Stand. „Puls“ bleibt als Vorschau. Alle drei: Knopf tippbar nach 1,31–1,33 s (390 und 1280 px),
+0 Konsolenfehler, 0 axe-Verstöße. Im Vorführmodus heißt die Karte „Demo-Karte“, die Zeile trägt „(Vorführmodus)“.
+
+| Messgröße | Vorher | Nachher | Ziel | |
+|---|---|---|---|---|
+| A1 · Knopf tippbar, erster Besuch (390 / 1280) | 5,35 s / 5,12 s | 1,29 s / 1,27 s | ≤ 1,5 s | erfüllt |
+| A2 · Ladebildschirm im neuen Tab (390 / 1280) | 3,77 s / 3,83 s | 0,71 s / 0,77 s | ≤ 0,8 s | erfüllt |
+| A2 · Mitglied mit Karte, neuer Tab | – | 0,41 s | – | |
+| A3 · Fortschritt | zeitbasiert (Mischwert) | nur echte Schritte, Balken erst nach 0,6 s | kein Zeitfortschritt | erfüllt |
+| A4 · Nutzen-Zeile | Gruß/Stand | Gruß/Stand bzw. „6 Stempel sammeln = 1 Snack gratis“ | sichtbar | erfüllt |
+| A5 · Größe `spl-ui.js` | 51,8 KB | 13,4 KB | ≤ 15 KB | erfüllt |
+| Überspringen | – | Knopf 133 × 44 px, weg nach 0,27 s | ≥ 44 px | erfüllt |
+| Bewegung reduzieren | 1,2 s + Abflug | 0,31 s | kurz | erfüllt |
+| B1 · Absende-Knopf unten, Vorführmodus (390 × 844 / 1280 × 800) | 1256 / 1067 | 784 / 707 | ≤ sichtbare Fläche | erfüllt |
+| B1 · Absende-Knopf unten, echter Modus (390 × 844 / 1280 × 800) | – | 823 / 725 (Dialogrand 778) | ≤ sichtbare Fläche | erfüllt |
+| B1 · Kleines Handy 360 × 740, echter Modus | – | 827 | ≤ 740 | **offen** |
+| B1 · Erstes Feld (390) | y 708 | y 315 | höher | erfüllt |
+| B2 · Vertrauenszeile (390 / 1280) | y 847 / 861 (unter dem Rand) | y 706–750 / 737–756 | über dem Rand | erfüllt |
+| M1 · Messpunkte | 0 | 9 von 9 ausgelöst (+ `spl_done`, `gate_login`) | alle 9 | erfüllt |
+| Taps Tür → Karte | 9 | 9 | Phase 2: 7 | unverändert |
+| Absenden → Erfolgsmoment | 2,9 s | 2,9 s | – | unverändert |
+| Lighthouse mobil, Median aus 5 (Score / LCP simuliert) | 70 / 8,0 s | 90 / 2,8 s | – | s. Hinweis |
+| Lighthouse Barrierefreiheit / CLS | 100 / 0 | 100 / 0 | – | gehalten |
+
+Hinweis Lighthouse: Prüfserver ohne Webfonts; der Ladebildschirm wird für Lighthouse nicht gezeigt. Das LCP-Element ist
+vorher wie nachher `#gate > div.gt-in`; ungedrosselt gemessen 0,41 s → 0,28 s. Den großen Sprung im simulierten Wert
+kann ich keiner einzelnen Änderung sicher zuordnen.
+
+Nebenbei gefundener Fehler (behoben): Die Feld-Hüllen im Anmelde-Dialog heißen `.fl` wie die Geschmacks-Chips in
+`app.css` und bekamen deren Polster und Rahmen (+23 px je Feld, Augen-Symbol verschoben). Rücksetzung `.auth-pane .fl`.
+Fehlermeldungen der Registrierung stehen jetzt direkt unter dem betroffenen Feld (`aria-describedby`, Fokus, sichtbar).
+
+Rücktests: Selbsttest 252/252, Händlerbereich, Mobil-Ansicht, späte Styles (1440), Admin §88/§89 – je 0 Fehler.

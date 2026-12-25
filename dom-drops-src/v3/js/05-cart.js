@@ -120,7 +120,7 @@ function flood(mid) {
 const MHEAD = { login: ['Schon dabei?', 'Schön, dich zu sehen.'], reg: ['Neu hier?', 'Ab in den Club.'] };
 let afterAuth = null;
 function applyMode(m) {
-  const sh = $('#authShell'); sh.dataset.mode = m;
+  const sh = $('#authShell'); if (m === 'reg' && (sh.dataset.mode !== 'reg' || !$('#dlgAuth').open)) Funnel.ev('reg_open'); sh.dataset.mode = m;
   $$('.auth-pane', sh).forEach((p) => (p.inert = p.dataset.pane !== m));
   $$('.liq-copy', sh).forEach((c) => (c.inert = c.dataset.for !== m));
   $('#mKick').textContent = MHEAD[m][0]; $('#mHead').textContent = MHEAD[m][1];
@@ -143,7 +143,12 @@ async function hash(pw, salt) {
 function fail(errEl, btn, msg, field) {
   errEl.textContent = msg; if (btn && !RM()) { btn.classList.remove('shake'); void btn.offsetWidth; btn.classList.add('shake'); }
   $$('[aria-invalid]', errEl.closest('form')).forEach((x) => x.removeAttribute('aria-invalid'));
-  if (field) { field.setAttribute('aria-invalid', 'true'); field.focus(); }
+  if (field) {
+    field.setAttribute('aria-invalid', 'true');
+    const box = field.closest('.fl, .check'); if (box && box.nextElementSibling !== errEl) box.after(errEl);
+    if (errEl.id) field.setAttribute('aria-describedby', errEl.id);
+    field.focus({ preventScroll: true }); field.scrollIntoView({ block: 'center', behavior: RM() ? 'auto' : 'smooth' });
+  }
 }
 const busyBtn = (b, v) => { b.disabled = v; b.classList.toggle('busy', v); };
 async function doLogin(e) {
@@ -189,7 +194,9 @@ async function doReg(e) {
   if (tel && !/^\+?[0-9][0-9 ()/.-]{5,19}$/.test(tel)) return fail(err, b, 'Die Handynummer sieht nicht gültig aus (z. B. +49 151 2345678).', $('#rgTel'));
   if (pw.length < 8) return fail(err, b, 'Das Passwort braucht mindestens 8 Zeichen.', $('#rgPw'));
   if (!$('#rgPriv').checked) return fail(err, b, REAL ? 'Bitte bestätige Alter und Speicherung deines Kontos.' : 'Bitte bestätige den Demo-Hinweis.', $('#rgPriv'));
+  Funnel.ev('reg_submit');
   if (!(await smsStep(tel))) return;
+  Funnel.ev('sms_ok');
   if (REAL) {
     busyBtn(b, true);
     try {
@@ -209,7 +216,7 @@ async function doReg(e) {
     inboxAdd('Deine Club-Nummer: ' + me().no + ' – zeig sie an der Theke.', 'card', { kick: 'Konto erstellt' });
     if (COINS()) inboxAdd('+50 Willkommens-Coins sind auf deinem Konto. Tausch sie unter „Ich“ gegen Prämien.', 'gift', { kick: 'Willkommensbonus' });
     else inboxAdd('Freitags 17–19 Uhr: Spiel im Laden um Gutscheine bis 25 €. Ab 1 Stempel bist du dabei.', 'trophy', { kick: 'Willkommen' });
-    renderAll(); renderHdrAv(); renderBell(); gateClose(); celebrate('reg', b, null, first(name)); return;
+    Funnel.ev('reg_done'); renderAll(); renderHdrAv(); renderBell(); gateClose(); celebrate('reg', b, null, first(name)); return;
   }
   if (S.users.some((u) => u.email === mail)) return fail(err, b, 'Für diese E-Mail gibt es schon ein Konto. Melde dich einfach an.', $('#rgMail'));
   busyBtn(b, true);
@@ -217,7 +224,7 @@ async function doReg(e) {
   await new Promise((r) => setTimeout(r, 400)); busyBtn(b, false);
   S.users.push(u); S.session = u.id; commit('user', 'club');
   $('#rgPw').value = ''; e.target.reset(); pwMeter();
-  celebrate('reg', b, null, first(name));
+  Funnel.ev('reg_done'); celebrate('reg', b, null, first(name));
 }
 /* Texte im Anmelde-Dialog: echtes Konto oder Vorführmodus */
 function authTexts() {

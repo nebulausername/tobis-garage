@@ -126,8 +126,8 @@ function gateHTML() {
         <button type="button" class="btn btn-y gt-go" data-gate="reg"><span>Jetzt Mitglied werden</span>${ICON.arrow || ''}</button>
         <button type="button" class="btn gt-in2" data-gate="login">Ich bin schon Mitglied · Anmelden</button>
       </div>
+      <p class="gt-trust"><span>${ICON.check}kostenlos</span><span>${ICON.check}in 30 Sekunden</span><span>${ICON.check}jederzeit löschbar</span></p>
       <ul class="gt-cards" aria-label="Das wartet im Club">${perk('gift', st.welc + '× Willkommen', 'je ' + eTag(PROMO_VAL))}${perk('card', st.stampsReq + ' Stempel', '= ' + rwG())}${MKT() ? perk('flame', 'Challenges', 'bis 25 € Gutschein') : perk('star', 'Comeback', '+ Geburtstag')}</ul>
-      <p class="gt-trust"><span>${ICON.check}kostenlos</span><span>${ICON.check}in 30 Sekunden</span><span>${ICON.check}ohne App-Download</span></p>
       <nav class="gt-f" aria-label="Infos ohne Konto"><button type="button" data-open-loc>Standort &amp; Zeiten</button><button type="button" data-faq="">FAQ</button><button type="button" data-contact>Kontakt</button></nav>
     </div>`;
 }
@@ -139,6 +139,7 @@ function gateStamps(g) {
   st.forEach((x, i) => setTimeout(() => { if (g.hidden) return; x.classList.add('on', 'press'); if (pr) pr.textContent = (i + 1) + '/' + req; }, 700 + i * 420));
 }
 function gateOpen() {
+  Funnel.ev('gate_seen');
   let g = $('#gate');
   if (!g) { g = document.createElement('section'); g.id = 'gate'; g.className = 'gate'; g.setAttribute('aria-labelledby', 'gateH'); document.body.appendChild(g); }
   g.innerHTML = gateHTML(); g.classList.remove('open', 'gone'); g.hidden = false; gateOn = true;
