@@ -3,7 +3,7 @@
    ========================================================================== */
 const Biz = (() => {
   const V = { sel: new Set(), page: 'overview', period: '30', custom: null, cmp: true, ov: null, of: 'open', oq: '', pf: 'all', pq: '', cq: '', cf: 'all', cn: 40, drawer: null, hit: null, pushed: false, draft: null };
-  const TITLES = { overview: 'Übersicht', orders: 'Theke', products: 'Sortiment', customers: 'Kundenclub', wait: 'Warteliste', settings: 'Einstellungen', report: 'Tagesabschluss', msgs: 'Nachrichten' };
+  const TITLES = { overview: 'Übersicht', orders: 'Theke', products: 'Sortiment', customers: 'Kundenclub', wait: 'Warteliste', funnel: 'Neukunden-Weg', settings: 'Einstellungen', report: 'Tagesabschluss', msgs: 'Nachrichten' };
   const body = () => $('#bizBody');
   const isOpen = () => $('#dlgBiz').open;
   let tT2 = 0;
@@ -47,7 +47,7 @@ const Biz = (() => {
   /* ---------- Shell ---------- */
   function chrome() {
     /* §89 · Warteliste gehört zum Kundenclub: unten leuchtet „Kunden“ */
-    $$('[data-bp]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.bp === V.page || (V.page === 'wait' && b.dataset.bp === 'customers' && !!b.closest('#bizBnav')))));
+    $$('[data-bp]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.bp === V.page || (V.page === 'wait' && b.dataset.bp === 'customers' && !!b.closest('#bizBnav')) || (V.page === 'funnel' && b.dataset.bp === 'customers'))));
     $('#bzMore').setAttribute('aria-current', String(['report', 'msgs', 'settings'].includes(V.page)));
     $('#bzTitle').innerHTML = `<span>${TITLES[V.page]}</span>`;
     const openN = reqs().length + openVs().length, lowN = products_().filter((p) => p.active && p.out).length, unread = S.notifs.filter((n) => !n.read).length;
@@ -65,7 +65,7 @@ const Biz = (() => {
     chrome(); stg++;
     /* Beim Öffnen: Übersicht in Etappen – erst das Gerüst (sofort bedienbar), dann je Abschnitt ein eigener Task */
     const staged = V.page === 'overview' && V.stage; V.stage = false;
-    const R = { overview, orders, products, customers: () => ccTabs() + customers(), wait: () => ccTabs() + wlPageHTML(V), settings, report: BizX.report, msgs: BizMsg.page }[V.page];
+    const R = { overview, orders, products, customers: () => ccTabs() + customers(), wait: () => ccTabs() + wlPageHTML(V), funnel: () => ccTabs() + BizFunnel.page(V), settings, report: BizX.report, msgs: BizMsg.page }[V.page];
     const keep = keepUI();
     amRun(() => { body().innerHTML = '<div class="bz-wrap' + (V.enter ? ' enter' : '') + '">' + (staged ? overview(true) : safe(R)) + '</div>'; }); V.enter = false; keep();
     if (V.page === 'overview') { if (staged) fillStaged(stg); else wireChart(); }
@@ -133,8 +133,8 @@ const Biz = (() => {
   /* §88 · Handy: Die nächste offene Aufgabe steht ganz oben, mit ihrer Aktion – ohne erst an Kennzahlen vorbeizuscrollen */
   /* §89 · Kundenclub und Warteliste sind ein Ort: Reiter oben, die Zahl zeigt neue Anmeldungen */
   function ccTabs() {
-    if (!S.wk) return ''; const n = wlNewN();
-    return `<div class="ftabs cc-tabs" role="group" aria-label="Kundenclub"><button type="button" data-bp="customers" aria-pressed="${V.page === 'customers'}">${ICON.users || ''}Mitglieder</button><button type="button" data-bp="wait" aria-pressed="${V.page === 'wait'}">${ICON.zap || ICON.star || ''}Warteliste${n ? ' <span>' + n + ' neu</span>' : ''}</button></div>`;
+    const n = S.wk ? wlNewN() : 0;
+    return `<div class="ftabs cc-tabs" role="group" aria-label="Kundenclub"><button type="button" data-bp="customers" aria-pressed="${V.page === 'customers'}">${ICON.users || ''}Mitglieder</button>${S.wk ? `<button type="button" data-bp="wait" aria-pressed="${V.page === 'wait'}">${ICON.zap || ICON.star || ''}Warteliste${n ? ' <span>' + n + ' neu</span>' : ''}</button>` : ''}<button type="button" data-bp="funnel" aria-pressed="${V.page === 'funnel'}">${ICON.chart || ICON.list || ''}Neukunden-Weg</button></div>`;
   }
   function nextStrip() {
     const t = BizToday._st(), L = BizToday.tasks().filter((x) => !t.done[x.id] && !t.snz[x.id]); if (!L.length) return '';
@@ -726,6 +726,7 @@ const Biz = (() => {
         <section class="bcard"><h3>Pakete</h3><div class="bform">
           <label class="full bset-sw"><input type="checkbox" name="mkt" ${s.mkt !== false ? 'checked' : ''}><span><b>Marketing-Paket</b><small>Challenges, Drehtage (Videos) und die Wand der Krieger. Aus = die App zeigt nur Entdecken · Sortiment · Ich, Stempel, Punkte und Gutscheine laufen weiter.</small></span></label>
           ${f('chBudget', 'Challenge-Topf pro Monat (€)', eurIn(s.chBudget), 'inputmode="decimal"')}
+          <label class="full bset-sw"><input type="checkbox" name="guest" ${s.guest === true ? 'checked' : ''}><span><b>Test: Sortiment ohne Konto</b><small>Auf der Club-Tür erscheint „Sortiment ansehen“: Gäste stöbern ohne Konto (ohne Vapes), Stempel gibt es weiter nur mit Club-Karte. Wie oft das genutzt wird, steht unter Kundenclub → Neukunden-Weg. ${dtLive() ? 'Wird auf dem Server gespeichert – nur mit Inhaber-Konto.' : 'Demo: gilt nur auf diesem Gerät.'} Standard: aus.</small></span></label>
           <label class="full bset-sw"><input type="checkbox" name="coins" ${s.coins ? 'checked' : ''}><span><b>Coins-Programm (optional)</b><small>Zusätzlich ${KK_PER_EURO} Coins pro Euro, einlösbar gegen Prämien. Kostet grob 6 % vom Club-Umsatz. Standard: aus.</small></span></label></div></section>
         <p id="bzSErr" role="alert" style="color:var(--b-acc2);font-weight:700;font-size:.88rem"></p>
         <div class="set-save"><span class="set-n" aria-live="polite"></span><button class="bbtn" type="button" data-sdiscard>Verwerfen</button><button class="bbtn pri" type="submit">${ICON.save}Speichern</button></div>
@@ -759,7 +760,7 @@ const Biz = (() => {
   }
   function saveSettings(f) {
     const fd = new FormData(f), err = $('#bzSErr'), t = (v) => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(v)); return m ? +m[1] * 60 + +m[2] : NaN; };
-    const n = { name: String(fd.get('name')).trim(), address: String(fd.get('address')).trim(), hours: String(fd.get('hours')).trim(), supportMail: String(fd.get('supportMail') || '').trim(), open: t(fd.get('open')), close: t(fd.get('close')), stampMin: parseEur(fd.get('stampMin')), stampsReq: int(fd.get('stampsReq'), -1), rewardMax: parseEur(fd.get('rewardMax')), goalRev: parseEur(fd.get('goalRev')), goalPick: int(fd.get('goalPick'), -1), chBudget: parseEur(fd.get('chBudget')), margin: int(fd.get('margin'), -1), coins: fd.get('coins') === 'on', mkt: fd.get('mkt') === 'on',
+    const n = { name: String(fd.get('name')).trim(), address: String(fd.get('address')).trim(), hours: String(fd.get('hours')).trim(), supportMail: String(fd.get('supportMail') || '').trim(), open: t(fd.get('open')), close: t(fd.get('close')), stampMin: parseEur(fd.get('stampMin')), stampsReq: int(fd.get('stampsReq'), -1), rewardMax: parseEur(fd.get('rewardMax')), goalRev: parseEur(fd.get('goalRev')), goalPick: int(fd.get('goalPick'), -1), chBudget: parseEur(fd.get('chBudget')), margin: int(fd.get('margin'), -1), coins: fd.get('coins') === 'on', mkt: fd.get('mkt') === 'on', guest: fd.get('guest') === 'on',
       vMin: parseEur(fd.get('vMin')), welc: int(fd.get('welc'), -1), welcHi: parseEur(fd.get('welcHi')), vDays: int(fd.get('vDays'), -1), cbDays: int(fd.get('cbDays'), -1), cap: parseEur(fd.get('cap')), ref: fd.get('ref') === 'on', refMax: int(fd.get('refMax'), -1), fxTiers: [parseEur(fd.get('fx1')), parseEur(fd.get('fx2')), parseEur(fd.get('fx3'))], fxSound: !!fd.get('fxSound'), chWait: fd.get('chWait') === 'on' };
     if (n.name.length < 2 || n.address.length < 5) return (err.textContent = 'Name und Adresse ausfüllen.');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(n.supportMail)) return (err.textContent = 'Support-E-Mail prüfen (z. B. hallo@laden.de).');
@@ -783,6 +784,8 @@ const Biz = (() => {
     S.cust.forEach((c) => { c.stamps = Math.min(c.stamps, n.stampsReq - 1); });
     addLog('Einstellungen geändert: ' + (ch.join(', ') || 'keine Änderung'));
     invalidateCust(); commit('settings', 'club', 'products'); if (ch.includes('mkt')) applyMkt(); bzToast('Einstellungen gespeichert.');
+    if (ch.includes('guest') && dtLive()) guestSave(n.guest).then(() => bzToast(n.guest ? 'Test „Sortiment ohne Konto“ ist an – für alle Kund:innen.' : 'Test „Sortiment ohne Konto“ ist aus.'),
+      () => { S.settings.guest = !n.guest; save(); bzToast('Der Server hat den Schalter nicht übernommen – das geht nur mit dem Inhaber-Konto.'); render(); });
   }
 
   /* ---------- Befehlszeile (Strg+K oder /): Regel-Parser aus 02b-ai.js, Vorschau vor jeder Änderung ---------- */
@@ -963,6 +966,7 @@ const Biz = (() => {
       if ((b = c('[data-dtauto]'))) { const d = b.dataset.dtauto, live = dtLive(), snap = live ? null : JSON.stringify(S); b.disabled = true; dtThekeAuto(d).then((m) => { invalidateCust(); commit('club', 'user'); render(); bzToast('Drehtag · ' + m, 'check', live ? null : undoAct(snap, 'Vergabe')); }); return; }
       if (c('[data-dtkre]')) { DT.adm = null; render(); return; }
       if (c('[data-wlf],[data-wl-more],[data-wlkre],[data-wl-copy],[data-wl-csv],[data-wl-launch],[data-wl-pause]')) { wlAdmClick(e, V); return; }
+      if (c('[data-fnd],[data-fnre]')) { BizFunnel.click(e, V); return; }
       if ((b = c('[data-wkres]'))) { const [id, w, pz] = b.dataset.wkres.split('|'); return wkRes(id, w === '1', pz); }
       if ((b = c('[data-rdv]'))) return rdv(b.dataset.rdv);
       if ((b = c('[data-tkamt]'))) { const f = $('#bzBuy'); f.elements.amt.value = b.dataset.tkamt + ',00'; f.elements.amt.dispatchEvent(new Event('input', { bubbles: true })); return; }

@@ -177,3 +177,36 @@ Rücktests: Selbsttest 252/252, Händlerbereich, Mobil-Ansicht, späte Styles, A
 
 Rücktests: Selbsttest 252/252, Händlerbereich, Mobil, späte Styles, Admin §88/§89 – je 0 Fehler; axe 0 (Tür, Ladebildschirm,
 Registrierung, Anmeldung, SMS, Erfolgsmoment, Tour 3/3, Beispielvorschau).
+
+## 8 · §94 · Phase 3 umgesetzt
+
+**P3-1 · Anonyme Zähler auf dem Server**
+- Tabelle `sd_fn` (Tag, Ereignis, Anzahl). Keine Nutzer-ID, keine IP, kein Gerät, kein Zeitstempel unter Tagesebene.
+  Schreiben nur über `sd_fn_hit(ereignis)`, mit fester Liste erlaubter Ereignisse; Lesen nur über `sd_fn_admin()` mit
+  Inhaber-Konto (`is_admin()`). Direkter Tabellenzugriff ist für `anon` und `authenticated` gesperrt (SQL: `supabase/sd_fn.sql`).
+- Die App sendet nur im echten Modus, nicht auf localhost, je Ereignis höchstens einmal pro Seitenaufruf, und gar nicht bei
+  „Nicht verfolgen“ bzw. Global Privacy Control. Im FAQ steht, was gezählt wird.
+- Händlerbereich → Kundenclub → **Neukunden-Weg**: Tür gesehen → „Mitglied werden“ → Formular → abgeschickt → Code → Konto
+  fertig → erster Stempel, je mit Anteil vom Start und vom Schritt davor; größter Absprung markiert; 7/30 Tage.
+  Im Vorführmodus: nur die Zähler dieses Geräts, deutlich als Demo gekennzeichnet.
+- **Grenze, ehrlich:** Die Zähler sind anonym aufrufbar und lassen sich daher künstlich erhöhen (Deckel 100.000 je Ereignis
+  und Tag). Sie zeigen Größenordnungen und Absprungstellen, keine geprüften Zahlen. Wer die Seite mehrfach öffnet, zählt mehrfach.
+
+**P3-2 · Test „Sortiment ohne Konto“ (Inhaber entscheidet, Standard aus)**
+- Einstellungen → Pakete → „Test: Sortiment ohne Konto“. Echt: gespeichert in `settings.guest_browse` auf dem Server
+  (lesen alle, schreiben nur das Inhaber-Konto, per RLS geprüft); Vorführung: nur auf diesem Gerät.
+- An: Auf der Club-Tür erscheint „Sortiment ansehen“. Gäste sehen das Sortiment ohne Vapes, nur zum Ansehen; Stempel, Karte und
+  Gutscheine bleiben hinter der Tür. Unten führt „Club-Karte holen“ direkt zur Registrierung.
+- Wie oft das genutzt wird, zählt `guest_browse` und steht im Neukunden-Weg. Ob der Test bleibt, entscheidet der Inhaber
+  nach den echten Zahlen. Die Tür selbst wurde nicht abgeschafft.
+
+**P3-3 · Rückkehr-Gründe, ohne Druck**
+- Startseite, Stempelkarte: „Beim nächsten Besuch“ mit höchstens drei ruhigen Zeilen aus echten Werten: heutiger Stempel schon
+  drin, Comeback-Gutschein (nur wenn er nicht schon oben als Ticket steht), zugesagter oder angefragter Freitagstermin,
+  Öffnungszeit mit Adresse aus den Einstellungen. Kein Countdown, keine Alarmfarbe, kein „nur heute“, nichts antippbar.
+
+Gemessen (Playwright, lokal): Neukunden-Weg-Seite axe 0 bei 390/1280; Sendetest mit abgefangener Anfrage: localhost 0 Anfragen,
+mit Erzwingen je Ereignis 1 Anfrage (`gate_seen`, `gate_cta`, `reg_open`), mit Global Privacy Control 0; Gast-Ansicht 24 Produkte
+in 3 Kategorien, 0 Vapes, axe 0, Weiter zur Registrierung funktioniert; „Beim nächsten Besuch“ axe 0, kein Überlauf.
+SQL (zurückgerollt): anonyme Zähler zählen, unbekannte Ereignisse werden ignoriert, `sd_fn_admin` ohne Inhaber = verboten;
+Schalter schreiben als `anon` bzw. als Konto ohne Inhaber-Recht = abgewiesen (RLS).

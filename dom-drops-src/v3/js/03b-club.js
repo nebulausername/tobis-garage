@@ -21,6 +21,7 @@ const SB = (() => {
   async function raw(path, opt = {}) {
     const h = { apikey: SB_KEY, 'Content-Type': 'application/json' };
     h.Authorization = 'Bearer ' + (opt.anon ? SB_KEY : (await token()) || SB_KEY);
+    if (opt.prefer) h.Prefer = opt.prefer;
     /* §50: mobiles Netz wackelt – Zeitlimit 15 s und bis zu 2 Wiederholungen bei Netzfehlern, danach klare Diagnose */
     let res, tries = 0;
     for (;;) {
@@ -52,6 +53,7 @@ const SB = (() => {
     async signIn(email, password) { return keep(await raw('/auth/v1/token?grant_type=password', { method: 'POST', anon: true, body: { email, password } })); },
     async signOut(local) { if (!local) { try { await raw('/auth/v1/logout', { method: 'POST' }); } catch (e) { /* lokal trotzdem abmelden */ } } save(null); },
     rpc: (fn, body = {}) => raw('/rest/v1/rpc/' + fn, { method: 'POST', body }),
+    rest: (path, opt) => raw('/rest/v1/' + path, opt || {}),
     refresh
   };
 })();
@@ -128,7 +130,7 @@ function gateHTML() {
       </div>
       <p class="gt-trust"><span>${ICON.check}kostenlos</span><span>${ICON.check}in 30 Sekunden</span><span>${ICON.check}jederzeit löschbar</span></p>
       <ul class="gt-cards" aria-label="Das wartet im Club">${perk('gift', st.welc + '× Willkommen', 'je ' + eTag(PROMO_VAL))}${perk('card', st.stampsReq + ' Stempel', '= ' + rwG())}${MKT() ? perk('flame', 'Challenges', 'bis 25 € Gutschein') : perk('star', 'Comeback', '+ Geburtstag')}</ul>
-      <nav class="gt-f" aria-label="Infos ohne Konto"><button type="button" data-open-loc>Standort &amp; Zeiten</button><button type="button" data-faq="">FAQ</button><button type="button" data-contact>Kontakt</button></nav>
+      <nav class="gt-f" aria-label="Infos ohne Konto">${guestOn() ? '<button type="button" data-guest>Sortiment ansehen</button>' : ''}<button type="button" data-open-loc>Standort &amp; Zeiten</button><button type="button" data-faq="">FAQ</button><button type="button" data-contact>Kontakt</button></nav>
     </div>`;
 }
 /* Vorschau-Karte: drei Stempel klopfen nacheinander auf die Karte */
@@ -138,8 +140,43 @@ function gateStamps(g) {
   const pr = $('.gt-card .f-prog', g), req = S.settings.stampsReq;
   st.forEach((x, i) => setTimeout(() => { if (g.hidden) return; x.classList.add('on', 'press'); if (pr) pr.textContent = (i + 1) + '/' + req; }, 700 + i * 420));
 }
+/* ---------- §94 Phase 3 · Test „Sortiment ohne Konto“ (Inhaber entscheidet, Standard aus) ----------
+   Echt: Schalter liegt auf dem Server (Tabelle settings, Schlüssel guest_browse – lesen alle, ändern nur Inhaber-Konto).
+   Vorführung: Schalter in den Einstellungen dieses Geräts. Gäste sehen nur das Sortiment (ohne Vapes), Stempel nur mit Konto. */
+let guestSrv = null;
+const guestOn = () => (REAL ? guestSrv === true : S.settings.guest === true);
+function guestLoad() {
+  if (!REAL || !SB_URL) return Promise.resolve(false);
+  return SB.rest('settings?key=eq.guest_browse&select=value', { anon: true }).then((r) => {
+    const on = !!(r && r[0] && r[0].value === true), ch = on !== guestSrv; guestSrv = on; S.settings.guest = on;
+    if (ch) { const g = $('#gate'); if (g && !g.hidden) { const nav = $('.gt-f', g), b = $('[data-guest]', g); if (on && nav && !b) nav.insertAdjacentHTML('afterbegin', '<button type="button" data-guest>Sortiment ansehen</button>'); if (!on && b) b.remove(); } }
+    return true;
+  }, () => false);
+}
+/* Inhaber schaltet den Test um (echt: Server, nur Inhaber-Konto) */
+function guestSave(on) {
+  if (!REAL) return Promise.resolve(true);
+  return SB.rest('settings?on_conflict=key', { method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal', body: [{ key: 'guest_browse', value: !!on }] }).then(() => { guestSrv = !!on; return true; });
+}
+function guestOpen() {
+  Funnel.ev('guest_browse'); lateCss();
+  let d = $('#dlgGuest');
+  if (!d) {
+    document.body.insertAdjacentHTML('beforeend', `<dialog class="gst" id="dlgGuest" aria-labelledby="gstH"><div class="gst-top"><div><small>Ohne Konto · nur ansehen</small><h2 id="gstH">Unser Sortiment</h2></div><button type="button" class="hb gst-x" data-gst-x aria-label="Schließen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="gst-body" tabindex="0" role="region" aria-label="Produkte nach Kategorie"></div>
+      <div class="gst-foot"><p>Gekauft wird im Laden. Mit Club-Karte gibt’s Stempel und ${eTag(PROMO_VAL)} Willkommens-Gutschein.</p><button type="button" class="btn btn-y btn-wide" data-gst-reg><span>Club-Karte holen – kostenlos</span>${ICON.arrow || ''}</button></div></dialog>`);
+    d = $('#dlgGuest');
+    d.addEventListener('click', (e) => {
+      if (e.target.closest('[data-gst-x]')) { closeDlg(d); return; }
+      if (e.target.closest('[data-gst-reg]')) { closeDlg(d); setTimeout(() => { const b = $('#gate .gt-go'); if (b) b.click(); }, RM() ? 0 : 200); }
+    });
+  }
+  const L = products().filter((p) => p.category !== 'vape' && !p.adult && p.active !== false);
+  const cats = [...new Set(L.map((p) => p.category))];
+  $('.gst-body', d).innerHTML = cats.map((c) => `<section class="gst-sec"><h3>${esc(CATL[c] || c)}</h3><ul class="gst-g">${L.filter((p) => p.category === c).map((p) => `<li class="gst-c" style="--bg:${p.color}"><span class="gst-art" aria-hidden="true">${ART.product(p, { plain: true })}</span><b>${esc(p.name)}</b><small>${esc(p.country || '')}</small><em>${eur(p.priceInCents)}${p.depositInCents ? ' <small>+ Pfand</small>' : ''}</em></li>`).join('')}</ul></section>`).join('');
+  openDlg(d);
+}
 function gateOpen() {
-  Funnel.ev('gate_seen');
+  Funnel.ev('gate_seen'); guestLoad();
   let g = $('#gate');
   if (!g) { g = document.createElement('section'); g.id = 'gate'; g.className = 'gate'; g.setAttribute('aria-labelledby', 'gateH'); document.body.appendChild(g); }
   g.innerHTML = gateHTML(); g.classList.remove('open', 'gone'); g.hidden = false; gateOn = true;

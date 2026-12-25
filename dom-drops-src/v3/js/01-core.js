@@ -171,8 +171,21 @@ function stickerSVG() {
 const KEY = 'sdrinks.v3', VERSION = 3;
 /* §91 · Trichter-Messpunkte: nur im Gerät (sd.fn), Zähler + erster Zeitpunkt + letzter Wert, keine personenbezogenen Daten.
    Gleiches Format wie im Ladebildschirm. Lesen: DD.fn() */
+/* §94 Phase 3: zusätzlich ein anonymer Tageszähler auf dem Server – nur in der echten App auf der echten Adresse,
+   ohne Kennung (kein Konto, keine Geräte-ID), einmal je Ereignis und Seitenaufruf, nie bei „Nicht verfolgen“ */
+const FN_SRV = ['gate_seen', 'gate_cta', 'gate_login', 'reg_open', 'reg_submit', 'sms_ok', 'reg_done', 'cele_qr', 'first_stamp', 'guest_browse'];
+const fnSent = new Set();
+function fnSend(k) {
+  try {
+    if (!FN_SRV.includes(k) || fnSent.has(k) || !REAL) return;
+    if (/^(localhost|127\.|\[::1\]|0\.0\.0\.0)/.test(location.hostname) && !self.__fnForce) return;
+    if (navigator.globalPrivacyControl || navigator.doNotTrack === '1' || window.doNotTrack === '1') return;
+    fnSent.add(k);
+    fetch(SB_URL + '/rest/v1/rpc/sd_fn_hit', { method: 'POST', keepalive: true, headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_ev: k }) }).catch(() => {});
+  } catch (x) { /* Messung darf nie stören */ }
+}
 const Funnel = {
-  ev(k, v) { try { const o = JSON.parse(localStorage.getItem('sd.fn') || '{}'), e = o[k] || (o[k] = { n: 0, t: Date.now() }); e.n++; if (v != null) e.v = v; localStorage.setItem('sd.fn', JSON.stringify(o)); } catch (x) { /* privat/voll: ohne Messung weiter */ } },
+  ev(k, v) { fnSend(k); try { const o = JSON.parse(localStorage.getItem('sd.fn') || '{}'), e = o[k] || (o[k] = { n: 0, t: Date.now() }); e.n++; if (v != null) e.v = v; localStorage.setItem('sd.fn', JSON.stringify(o)); } catch (x) { /* privat/voll: ohne Messung weiter */ } },
   once(k, v) { try { if (!(JSON.parse(localStorage.getItem('sd.fn') || '{}')[k])) Funnel.ev(k, v); } catch (x) { /* egal */ } },
   all() { try { return JSON.parse(localStorage.getItem('sd.fn') || '{}'); } catch (x) { return {}; } }
 };

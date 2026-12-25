@@ -13,7 +13,7 @@ const fonts = `@font-face{font-family:'Anton';src:url(data:font/woff2;base64,${a
 @font-face{font-family:'Bricolage';src:url(data:font/woff2;base64,${inter}) format('woff2');font-weight:400 800;font-style:normal;font-display:block}
 @font-face{font-family:'Lilita';src:url(data:font/woff2;base64,${lilita}) format('woff2');font-weight:400;font-style:normal;font-display:block}`;
 /* W0 · Händlerbereich (nur für den Laden) als eigene Datei /biz.js, lädt erst bei Bedarf (v3/js/05c-bizload.js) */
-const BIZ_FILES = ['06-biz.js', '06e-biztouch.js', '06f-bizx.js', '06g-scan.js', '06h-msg.js', '06i-today.js'];
+const BIZ_FILES = ['06-biz.js', '06e-biztouch.js', '06f-bizx.js', '06g-scan.js', '06h-msg.js', '06i-today.js', '06j-funnel.js'];
 const v3files = readdirSync(D + 'v3/js').filter((f) => f.endsWith('.js')).sort();
 const v3js = v3files.filter((f) => !BIZ_FILES.includes(f)).map((f) => r('v3/js/' + f)).join('\n');
 const bizSrc0 = BIZ_FILES.map((f) => r('v3/js/' + f)).join('\n');

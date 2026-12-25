@@ -1661,3 +1661,27 @@ html:is(.rm, .q-rm) .tk-cv { transition: none; }
 .cc-tabs { margin: 0 0 14px; }
 .cc-tabs button { min-height: 44px; font-size: .88rem; padding: 0 16px; }
 .cc-tabs button svg { width: 16px; height: 16px; }
+
+/* §94 · Neukunden-Weg (Trichter) */
+.fnl { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.fnl-r { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 14px; background: rgba(34, 14, 24, .03); }
+.fnl-r.drop { background: rgba(217, 30, 58, .07); box-shadow: inset 0 0 0 1.5px rgba(217, 30, 58, .35); }
+.fnl-n { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--b-ink); color: var(--white); font-weight: 800; font-size: .8rem; }
+.fnl-r.drop .fnl-n { background: var(--cherry); }
+.fnl-t { display: grid; gap: 3px; min-width: 0; }
+.fnl-t b { font-size: .92rem; }
+.fnl-t small { font-size: .76rem; color: var(--b-mut); }
+.fnl-r.drop .fnl-t small { color: var(--cherry-d); font-weight: 700; }
+.fnl-bar { display: block; height: 6px; border-radius: 3px; background: rgba(34, 14, 24, .08); overflow: hidden; position: relative; }
+.fnl-bar::after { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(var(--f) * 100%); border-radius: inherit; background: var(--b-ink); transform-origin: left; animation: fnlGrow .6s var(--ease) calc(var(--i) * 50ms) both; }
+.fnl-r.drop .fnl-bar::after { background: var(--cherry); }
+@keyframes fnlGrow { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .fnl-bar::after { animation: none; } }
+.fnl-v { display: grid; justify-items: end; gap: 2px; font-variant-numeric: tabular-nums; }
+.fnl-v b { font-size: 1.05rem; }
+.fnl-v small { font-size: .74rem; color: var(--b-mut); }
+.fnl-x { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
+.fnl-x li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 2px; border-bottom: 1px solid var(--b-line); font-size: .86rem; }
+.fnl-x li:last-child { border-bottom: 0; }
+.fnl-x b { font-variant-numeric: tabular-nums; }
+.periods button:disabled { opacity: .55; }

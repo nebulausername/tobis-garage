@@ -123,6 +123,7 @@ function faqData() {
     ['jugend', 'alter', 'Warum die Altersabfrage?', 'Manche Produkte gibt es nur ab 18. An der Theke wird der Ausweis geprüft.'],
     ['jugend', 'vapes', 'Gibt es für Vapes Stempel oder Punkte?', '<b>Nein, nie.</b> Keine Stempel oder Punkte – und kein Teil von Challenges oder Gutscheinen.'],
     ['daten', 'demo', 'Ist das eine echte App?', REAL ? 'Dein Konto ist echt (Server in der EU). ' + CLUB_GETS() + ' liegen in dieser Version noch auf deinem Gerät.' : '<b>Demo:</b> Alles bleibt auf diesem Gerät – kein Server, keine echte Anmeldung.'],
+    ['daten', 'zaehlen', 'Zählt die App, was ich mache?', REAL ? '<b>Nur anonym.</b> Für den Laden zählt die App, wie oft Schritte der Anmeldung erreicht werden (z. B. „Formular geöffnet“) – als Tageszahl ohne Namen, Konto, IP-Adresse oder Geräte-Kennung. Mit „Nicht verfolgen“ im Browser wird nichts gezählt.' : '<b>Demo:</b> Nein – es wird nichts an einen Server geschickt.'],
     ['daten', 'loeschen', 'Wie lösche ich meine Daten?', REAL ? '<b>„Ich“ → „Konto löschen“</b> – Konto und Gerätedaten sind dann weg.' : '<b>„Ich“ → „Einstellungen & Händler“ → „Demo zurücksetzen“.</b>'],
     ['daten', 'mail', 'Wie erreiche ich den Laden?', `Per E-Mail an <b>${esc(st.supportMail)}</b> („Uns kontaktieren“) oder direkt an der Theke.`]
   ];

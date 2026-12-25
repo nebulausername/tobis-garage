@@ -59,7 +59,22 @@ function zcHomeHTML() {
   const v = openVoucher(), L = validVs(S.me).length, w = zcWelcome();
   return `<section class="hm-card zc-hc${v ? ' has' : ''}" aria-label="Deine Stempelkarte">${zcHTML({ home: true })}
     ${v ? `<div class="zc-hv">${zcTicket(v)}${L > 1 ? `<button type="button" class="link zc-more" data-go="ich">+${L - 1} weitere</button>` : ''}</div>` : w ? `<p class="zc-hw">🎟 <b>Willkommen ${w.n + 1}/${w.of}:</b> Einkaufen, Karte zeigen – ${eTag(PROMO_VAL)} fürs nächste Mal.</p>` : ''}
-    <button type="button" class="btn btn-sm btn-k zc-go" data-go="ich">Zur Karte ${ICON.arrow}</button></section>`;
+    ${zcWhy(v)}<button type="button" class="btn btn-sm btn-k zc-go" data-go="ich">Zur Karte ${ICON.arrow}</button></section>`;
+}
+/* §94 Phase 3 · Gründe für den nächsten Besuch – nur echte Werte, ruhig: kein Countdown, keine Alarmfarbe, kein „nur heute“.
+   Höchstens drei Zeilen: heute gestempelt, Comeback-Gutschein (falls er nicht schon oben als Ticket steht), Freitagstermin, Öffnungszeit. */
+function zcWhy(shown) {
+  const m = me(); if (!m) return '';
+  const st = S.settings, req = st.stampsReq, left = Math.max(0, req - m.stamps), L = [];
+  const dd = (t) => new Date(t).toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'numeric' });
+  /* Stand der Karte steht schon in der Überschrift – hier nur, was neu ist: heute schon gestempelt */
+  if (left > 0 && stampedToday(m.id)) L.push(['check', 'Heutiger Stempel ist drin', 'Der nächste geht ab deinem nächsten Einkaufstag']);
+  const cb = validVs(m.id).find((x) => x.kind === 'cb');
+  if (cb && cb !== shown) L.push(['gift', 'Comeback-Gutschein liegt bereit', eTag(vVal(cb)) + ' ab ' + eur(vMinOf(cb)) + (cb.exp ? ' · gültig bis ' + dd(cb.exp) : '')]);
+  const dn = MKT() && typeof dtNext === 'function' ? dtNext() : null;
+  if (dn) L.push(['cal', 'Fr ' + dtDay(dn.b.d) + ': dein Termin', dn.b.st === 'zugesagt' ? 'zugesagt – wir freuen uns' : dn.b.st === 'neu_waehlen' ? 'bitte neu wählen, wenn es dir passt' : 'angefragt – du bekommst Bescheid']);
+  if (L.length < 3) { const s = shopStatus(); L.push(['clock', s.st === 'closed' ? s.txt : 'Heute geöffnet bis ' + hm(st.close), st.address]); }
+  return `<div class="zc-why" role="group" aria-labelledby="zcWhyH"><small class="eb" id="zcWhyH">Beim nächsten Besuch</small><ul>${L.slice(0, 3).map(([ic, t, s]) => `<li><i aria-hidden="true">${ICON[ic]}</i><span><b>${esc(t)}</b><small>${esc(s)}</small></span></li>`).join('')}</ul></div>`;
 }
 /* „Schon gesehen“-Stand für die Stempel-Animation (pro Gerät) */
 const zcCards = () => S.vouchers.filter((v) => v.cust === S.me && v.kind === 'card').length;

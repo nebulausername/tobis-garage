@@ -242,6 +242,7 @@ function wireClicks() {
     if ((b = c('#demoLogin'))) { demoLogin(b); return; }
     if ((b = c('#demoAdmin'))) { closeDlg($('#dlgAuth')); Liq.stop(); setTimeout(() => openBiz(), 260); return; }
     if (c('#celeGo')) { if (celeDone) celeDone(); return; }
+    if (c('[data-guest]')) { guestOpen(); return; }
     if (c('#celeQr')) { Funnel.ev('cele_qr'); if (celeDone) celeDone('qr'); return; }
   });
   document.addEventListener('input', (e) => {
