@@ -2660,6 +2660,17 @@ html.gated #app { content-visibility: hidden; }
 @keyframes gtShine { from { background-position: 100% 0; } to { background-position: 0 0; } }
 @media (prefers-reduced-motion: reduce) { .gt-h em { animation: none; background-position: 0 0; } }
 
+/* §99 Tür-Details: Karte antippbar (öffnet die Registrierung), Neigung mit der Maus, Schloss stupst einmal an */
+.gt-card { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.gt-card .mcard { transition: rotate .35s var(--ease-x); }
+.gt-card:active .mcard { scale: .97; }
+.gt-glare { position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit; opacity: 0; transition: opacity .4s; background: radial-gradient(circle at var(--gx, 30%) var(--gy, 25%), rgba(255, 255, 255, .34), rgba(255, 255, 255, .08) 32%, transparent 58%); }
+.gt-lock.nudge { animation: gtNudge .7s var(--ease-x); }
+.gt-lock.nudge svg { animation: gtShake .55s .1s ease-in-out; transform-origin: 50% 20%; }
+@keyframes gtNudge { 0% { transform: translateX(-50%); } 30% { transform: translateX(-50%) translateY(-5px) scale(1.07); box-shadow: 0 0 0 6px rgba(255, 220, 69, .25), 0 12px 26px -10px rgba(0, 0, 0, .7); } 100% { transform: translateX(-50%); } }
+@keyframes gtShake { 20% { transform: rotate(-16deg); } 45% { transform: rotate(13deg); } 70% { transform: rotate(-7deg); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .gt-lock.nudge, .gt-lock.nudge svg { animation: none; } }
+
 /* §46 Schrift: Bricolage ist etwas breiter als Inter – schmale Bestenliste bei ≤ 380 px enger setzen */
 @media (max-width: 380px) { .wk-list li { gap: 7px; padding-inline: 8px; } .wk-list li b { font-size: .84rem; letter-spacing: -.012em; } }
 /* Tür: Inhalt erst nach dem Laden der Schriften zeigen (kein Umbruch-Sprung) */

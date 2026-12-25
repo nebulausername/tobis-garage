@@ -350,3 +350,32 @@ Geprüft (Playwright, Demo-Modus): Registrierung und Anmeldung bis zur offenen T
 keine Fehler; „Bewegung reduzieren“; Club-Pass erst nach der Tür (390/1280). Selbsttest 253/253, axe 0 (Tür 360/390/1440,
 Ladebildschirm, Registrierung, Onboarding, App-Hinweis), Neukunden-Weg, Gast-Ansicht, Wochenblick – je 0 Fehler.
 +1,5 KB gzip.
+
+## 13 · §99 · Vom Ladebildschirm in die Tür – ein durchgehender Moment
+
+**Geteiltes Element statt Schnitt:** Am Ende des Ladebildschirms fliegt der Lolli im Bogen (kurzes Ausholen, Drehung,
+schrumpfen) genau in das „O“ der Wortmarke oben auf der Tür; dort poppt das Logo kurz auf und der Stern funkelt.
+Der Hintergrund des Ladebildschirms blendet währenddessen aus, die Tür baut sich darunter auf. Mitglieder (Karten-
+Variante, keine Tür) sehen ihre Karte in den Reiter „Ich“ schrumpfen – dort liegt sie. Ohne Tür fliegt der Lolli in die
+Wortmarke der Kopfzeile. „Bewegung reduzieren“, „Überspringen“ oder fehlendes Ziel: Abgang wie bisher.
+- Die Tür ist während des Flugs schon bedienbar (Ladebildschirm lässt Berührungen durch; geprüft: Klick auf „Jetzt
+  Mitglied werden“ mitten im Flug öffnet die Registrierung, 3/3).
+- Fortschrittsbalken (nur wenn es länger dauert) als laufende Zuckerstange.
+
+**Tür-Details:** Karte ist antippbar und öffnet die Registrierung (zählt im Trichter wie der Knopf als `gate_cta`);
+mit Maus/Trackpad neigt sich die Karte zum Zeiger, ein Lichtfleck wandert mit (am Handy nicht – Scrollen bleibt frei);
+nach den drei Beispiel-Stempeln stupst das Schloss „Mit Konto freischalten“ einmal an (kein Dauerblinken).
+
+**Gemessen** (Treffertest: liegt „Jetzt Mitglied werden“ obenauf und ist sichtbar):
+| | vorher (§98) | jetzt |
+|---|---|---|
+| ungedrosselt, antippbar (3 Läufe) | 1,01–1,10 s | 1,00–1,02 s |
+| gedrosselt (4× CPU, 1,6 Mbit/s), Tür frei, Median aus 7 | 2,06 s | 2,07 s |
+| gedrosselt, Ladebildschirm-Element entfernt | 2,31 s | 2,73 s (Flug läuft noch, blockiert nichts) |
+| Extra-Anfragen | 0 | 0 |
+Hinweis: Die älteren Messungen „ctaUsable“/„ctaFree“ warten aufs Entfernen des Ladebildschirms und zeigen deshalb jetzt
++0,4 s, obwohl die Tür gleich früh bedienbar ist. +1,6 KB gzip.
+
+Rücktests: Selbsttest 253/253; axe 0 (Ladebildschirm alle Varianten, Tür 360/390/1440, Registrierung, Onboarding,
+App-Hinweis, Neukunden-Weg, Gast-Ansicht, Wochenblick); Verschiebung ≤ 0,0002; Tür-Öffnen nach Registrierung/Anmeldung
+und „Bewegung reduzieren“ ohne Fehler.

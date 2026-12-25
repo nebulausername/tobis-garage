@@ -122,7 +122,7 @@ function gateHTML() {
       <div class="gt-logo" aria-hidden="true">${wordmark({ fg: '#FFF8EC', acc: '#FFDC45' })}</div>
       <p class="gt-kick"><i aria-hidden="true"></i>Nur für Mitglieder</p>
       <h1 class="gt-h" id="gateH">Hinter dieser Tür <em>wartet dein Club.</em></h1>
-      <div class="gt-card" aria-hidden="true">${cardPreview('Dein Name', '•••• ••••', 0, 'Deine Club-Karte · gratis')}<span class="gt-lock">${ICON.lock}<span>Mit Konto freischalten</span></span></div>
+      <div class="gt-card" aria-hidden="true" data-gate="reg">${cardPreview('Dein Name', '•••• ••••', 0, 'Deine Club-Karte · gratis').replace(/<\/div><\/div>$/, '<i class="gt-glare"></i></div></div>')}<span class="gt-lock">${ICON.lock}<span>Mit Konto freischalten</span></span></div>
       <p class="gt-p"><b>So geht’s:</b> Karte beim Bezahlen zeigen – ab ${eTag(st.stampMin)} Einkauf gibt’s einen Stempel (einer pro Tag). Volle Karte = ${rwG()}.</p>
       <div class="gt-a">
         <button type="button" class="btn btn-y gt-go" data-gate="reg"><span>Jetzt Mitglied werden</span>${ICON.arrow || ''}</button>
@@ -139,6 +139,19 @@ function gateStamps(g) {
   if (RM()) { st.forEach((x) => x.classList.add('on')); const pr = $('.gt-card .f-prog', g); if (pr) pr.textContent = st.length + '/' + S.settings.stampsReq; return; }
   const pr = $('.gt-card .f-prog', g), req = S.settings.stampsReq;
   st.forEach((x, i) => setTimeout(() => { if (g.hidden) return; x.classList.add('on', 'press'); if (pr) pr.textContent = (i + 1) + '/' + req; }, 700 + i * 420));
+  /* §99: danach stupst das Schloss einmal an – „hier freischalten“ (kein Dauerblinken) */
+  setTimeout(() => { const l = $('.gt-lock', g); if (l && !g.hidden) l.classList.add('nudge'); }, 700 + st.length * 420 + 350);
+}
+/* §99 Maus/Trackpad: Karte neigt sich zum Zeiger, ein Lichtfleck wandert mit (Touch: Seite scrollt normal weiter) */
+function gateTilt(g) {
+  if (RM() || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  const c = $('.gt-card', g), m = c && $('.mcard', c), gl = c && $('.gt-glare', c); if (!m) return;
+  let raf = 0, ev = null;
+  const run = () => { raf = 0; const r = c.getBoundingClientRect(), x = Math.max(-1, Math.min(1, (ev.clientX - r.left - r.width / 2) / (innerWidth / 2))), y = Math.max(-1, Math.min(1, (ev.clientY - r.top - r.height / 2) / (innerHeight / 2)));
+    const ax = -y, ay = x, an = Math.hypot(x, y) * 12; m.style.rotate = an > .3 ? ax.toFixed(3) + ' ' + ay.toFixed(3) + ' 0 ' + an.toFixed(1) + 'deg' : '';
+    if (gl) { gl.style.setProperty('--gx', (50 + x * 45).toFixed(0) + '%'); gl.style.setProperty('--gy', (40 + y * 45).toFixed(0) + '%'); gl.style.opacity = '1'; } };
+  g.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; ev = e; if (!raf) raf = requestAnimationFrame(run); }, { passive: true });
+  g.addEventListener('pointerleave', () => { m.style.rotate = ''; if (gl) gl.style.opacity = ''; });
 }
 /* ---------- §94 Phase 3 · Test „Sortiment ohne Konto“ (Inhaber entscheidet, Standard aus) ----------
    Echt: Schalter liegt auf dem Server (Tabelle settings, Schlüssel guest_browse – lesen alle, ändern nur Inhaber-Konto).
@@ -182,7 +195,7 @@ function gateOpen() {
   g.innerHTML = gateHTML(); g.classList.remove('open', 'gone', 'shut'); g.hidden = false; gateOn = true;
   document.documentElement.classList.add('gated');
   ['#app', '#nav', '#hdr', '#vp'].forEach((s) => { const el = $(s); if (el) el.inert = true; });
-  const show = () => { g.classList.remove('gt-wait'); (window.__splAfter || ((f) => f()))(() => { /* erst wenn der Ladescreen weg ist */ gateStamps(g); const b = $('.gt-go', g); if (b && !g.hidden && !matchMedia('(pointer: coarse)').matches) b.focus({ preventScroll: true }); }); };
+  const show = () => { g.classList.remove('gt-wait'); gateTilt(g); (window.__splAfter || ((f) => f()))(() => { /* erst wenn der Ladescreen weg ist */ gateStamps(g); const b = $('.gt-go', g); if (b && !g.hidden && !matchMedia('(pointer: coarse)').matches) b.focus({ preventScroll: true }); }); };
   // Inhalt erst zeigen, wenn Anton und Bricolage dekodiert sind: sonst bricht die Überschrift mit der Ersatzschrift anders um und springt (CLS)
   const F = document.fonts;
   if (F && F.status !== 'loaded' && F.load) {

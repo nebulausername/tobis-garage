@@ -8,12 +8,31 @@
 html.spl-on, html.spl-on body { overflow: hidden; }
 html.spl-hide :is(#app, .gate) { visibility: hidden; }
 .spl { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; overflow: hidden; color: var(--cream, #FFF8EC);
-  background: radial-gradient(120% 80% at 50% 18%, #1E3B69 0%, #0F2242 45%, #081429 100%); -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
   transition: opacity .22s .06s ease; }
+/* §99 Hintergrund als eigene Ebene: beim Flug blendet nur er aus, der Lolli bleibt sichtbar */
+.spl::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(120% 80% at 50% 18%, #1E3B69 0%, #0F2242 45%, #081429 100%); transition: opacity .32s .1s ease; }
 .spl[hidden] { display: none; }
 /* §96 Abgang in zwei Takten: erst zieht sich der Inhalt zurück, dann blendet der Hintergrund aus – keine Überlagerung mit der Tür */
-.spl.out { opacity: 0; pointer-events: none; }
-.spl-c { display: grid; justify-items: center; gap: 14px; padding: 24px; text-align: center; transform: translateY(-3vh); width: 100%; max-width: 30rem; box-sizing: border-box; /* §96 feste Breite: Schriftwechsel verschiebt nichts */ transition: opacity .13s ease-in, transform .16s ease-in; }
+.spl.out { pointer-events: none; }
+.spl.out:not(.fly) { opacity: 0; }
+/* §99 Flug: Lolli fliegt in das „O“ der Wortmarke auf der Tür (bzw. die Karte zum Reiter „Ich“) – geteiltes Element statt Schnitt */
+.spl.fly.out { transition: none; }
+.spl.fly.out::before, .spl.fly.out .spl-bk { opacity: 0; }
+.spl.fly.out .spl-bk { transition: opacity .25s; }
+.spl.fly.out .spl-art { animation: none; }
+.spl.fly .spl-art > :not(.spl-drop, .spl-card) { visibility: hidden; } /* Licht/Welle/Streusel laufen als Animation – Deckkraft allein würde überschrieben */
+.spl.fly .spl-lolli .sk { opacity: 0; transition: opacity .14s; }
+.spl.fly .spl-card small, .spl.fly .spl-card > b { opacity: 0; transition: opacity .15s; }
+.sp-tgt svg :is(circle, g > path), .nav-it.sp-tgt > i { opacity: 0; } /* nur das Ziel wartet auf den Lolli/die Karte */
+html.spl-flew.spl-in .gt-in > .gt-logo { animation-name: splFadeIn; }
+@keyframes splFadeIn { from { opacity: 0; } }
+.sp-land svg :is(circle, g > path) { transform-box: view-box; transform-origin: 196px 29.5px; animation: splLand .5s cubic-bezier(.2, 1.7, .4, 1); }
+.sp-land svg > path { transform-box: view-box; transform-origin: 235px 9px; animation: splTw .7s .06s ease-out; }
+.nav-it.sp-land > i { animation: splLand .5s cubic-bezier(.2, 1.7, .4, 1); }
+@keyframes splLand { from { transform: scale(1.6); } }
+@keyframes splTw { 45% { transform: scale(1.9) rotate(80deg); } }
+.spl-c { position: relative; display: grid; justify-items: center; gap: 14px; padding: 24px; text-align: center; transform: translateY(-3vh); width: 100%; max-width: 30rem; box-sizing: border-box; /* §96 feste Breite: Schriftwechsel verschiebt nichts */ transition: opacity .13s ease-in, transform .16s ease-in; }
 .spl.out .spl-art { animation: splZoom .28s cubic-bezier(.5, 0, .75, 0) forwards; }
 .spl.out :is(.spl-t, .spl-v) { animation: splOutUp .12s ease-in forwards; }
 .spl.out .spl-p { opacity: 0; }
@@ -74,8 +93,9 @@ html.spl-in #app { animation: splAppIn .28s ease both; }
 .spl-v strong { font-size: 1.06rem; color: var(--cream, #FFF8EC); }
 .spl-p { width: min(56vw, 220px); display: grid; gap: 6px; justify-items: center; opacity: 0; transition: opacity .2s; }
 .spl-p.on { opacity: 1; }
-.spl-p i { display: block; width: 100%; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .14); overflow: hidden; }
-.spl-p i b { display: block; height: 100%; width: 100%; border-radius: inherit; background: var(--yellow, #FFDC45); transform-origin: left; transform: scaleX(0); transition: transform .3s ease; }
+.spl-p i { display: block; width: 100%; height: 5px; border-radius: 4px; background: rgba(255, 255, 255, .14); overflow: hidden; }
+.spl-p i b { display: block; height: 100%; width: 100%; border-radius: inherit; background: repeating-linear-gradient(115deg, var(--yellow, #FFDC45) 0 8px, #FF8BB0 8px 16px) 0 0 / 200% 100%; transform-origin: left; transform: scaleX(0); transition: transform .3s ease; animation: splCane .7s linear infinite; } /* §99 Zuckerstange */
+@keyframes splCane { to { background-position: -18.5px 0; } }
 .spl-p small { display: block; min-height: .78rem; font: 700 .78rem/1 var(--f-t, system-ui, sans-serif); color: rgba(244, 248, 255, .7); } /* Platz von Anfang an reserviert – sonst rückt alles hoch, wenn der Text kommt */
 .spl-skip { position: absolute; right: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); min-height: 44px; padding: 0 18px; border: 1.5px solid rgba(255, 255, 255, .28); border-radius: 999px;
   background: rgba(255, 255, 255, .08); color: var(--cream, #FFF8EC); font: 800 .88rem/1 var(--f-t, system-ui, sans-serif); cursor: pointer; }
@@ -213,19 +233,46 @@ html.spl-in #app { animation: splAppIn .28s ease both; }
   tid.push(setTimeout(function () { if (!done && !ready) { stage(); pp.classList.add('on'); tid.push(setInterval(stage, 150)); } }, 600));
   tid.push(setTimeout(check, MIN));
   function check() { if (!done && ready && performance.now() - t0 >= MIN) finish(false); }
-  function cleanup() {
+  function cleanup(keep) {
     var pre = $('splPre'); if (pre) pre.parentNode.removeChild(pre);
     tid.forEach(function (x) { clearTimeout(x); clearInterval(x); });
-    d.documentElement.classList.remove('spl-on'); if (s.parentNode) s.parentNode.removeChild(s);
+    d.documentElement.classList.remove('spl-on'); if (!keep && s.parentNode) s.parentNode.removeChild(s);
     var f = AQ; AQ = null; f.forEach(function (g) { try { g(); } catch (e) {} });
   }
   function finish(skip) {
     if (done) return; done = true;
     var ms = Math.round(performance.now() - t0); window.__splMs = ms; fn(skip ? 'spl_skip' : 'spl_done', ms);
     if (meta) meta.content = oldTheme;
-    var H = d.documentElement; H.classList.remove('spl-hide'); s.classList.add('out');
+    var H = d.documentElement; H.classList.remove('spl-hide');
+    var fly = !skip && flyTo(H);
+    s.classList.add('out');
     if (!rm) { H.classList.add('spl-in'); setTimeout(function () { H.classList.remove('spl-in'); }, 1000); }
-    setTimeout(cleanup, rm ? 180 : 290);
+    setTimeout(function () { cleanup(fly); }, rm ? 180 : 290);
+  }
+  /* §99 Geteiltes Element: Der Lolli fliegt im Bogen in das „O“ der Wortmarke (Tür, sonst Kopfzeile), Mitglieder-Karte schrumpft in den Reiter „Ich“.
+     Die Tür ist dabei schon bedienbar (Ladebildschirm lässt Berührungen durch); ohne Ziel oder bei „Bewegung reduzieren“ bleibt der Zoom-Abgang. */
+  function flyTo(H) {
+    if (rm || !art.animate) return false;
+    var gate = d.getElementById('gate'), gv = gate && !gate.hidden, src, tgt, land, k, rot;
+    if (V === 'lolli') { src = art.querySelector('.lc circle'); land = d.querySelector(gv ? '#gate .gt-logo' : '#logoMark'); tgt = land && land.querySelector('svg circle'); }
+    else if (V === 'karte' && !gv) { src = art.querySelector('.spl-card'); land = d.querySelector('#nav [data-nav="4"]'); tgt = land && (land.querySelector('i') || land); }
+    if (!src || !tgt) return false;
+    var a = src.getBoundingClientRect(), b = tgt.getBoundingClientRect(), r = art.getBoundingClientRect();
+    if (!a.width || !b.width || b.bottom < 0 || b.top > innerHeight || b.right < 0 || b.left > innerWidth) return false;
+    var ax = a.left + a.width / 2, ay = a.top + a.height / 2, dx = b.left + b.width / 2 - ax, dy = b.top + b.height / 2 - ay;
+    k = V === 'lolli' ? b.width / a.width : Math.max(b.width, b.height) * 1.3 / a.width; rot = V === 'lolli' ? -360 : 8;
+    H.classList.add('spl-flew'); land.classList.add('sp-tgt'); s.classList.add('fly'); setTimeout(function () { H.classList.remove('spl-flew'); }, 1300);
+    art.style.transformOrigin = (ax - r.left).toFixed(1) + 'px ' + (ay - r.top).toFixed(1) + 'px';
+    var an = art.animate([
+      { transform: 'none' },
+      { transform: 'translate(0, 8px) scale(1.07)', offset: .14 },
+      { transform: 'translate(' + (dx * .28).toFixed(1) + 'px,' + (dy * .62).toFixed(1) + 'px) scale(' + ((1 + k) / 2.4).toFixed(3) + ') rotate(' + rot / 2 + 'deg)', offset: .55 },
+      { transform: 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px) scale(' + k.toFixed(4) + ') rotate(' + rot + 'deg)' }
+    ], { duration: 640, easing: 'cubic-bezier(.5, 0, .3, 1)', fill: 'forwards' });
+    var ok = false, end = function () { if (ok) return; ok = true; land.classList.remove('sp-tgt'); land.classList.add('sp-land'); art.style.opacity = '0';
+      setTimeout(function () { land.classList.remove('sp-land'); }, 800); if (s.parentNode) s.parentNode.removeChild(s); };
+    an.onfinish = end; setTimeout(end, 1100);
+    return true;
   }
   $('splSkip').addEventListener('click', function (e) { e.stopPropagation(); ready = true; finish(true); });
   s.addEventListener('click', function () { if (performance.now() - t0 > 250) { ready = true; finish(true); } });
