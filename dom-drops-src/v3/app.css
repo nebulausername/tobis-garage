@@ -5423,3 +5423,32 @@ html:is(.rm, .q-rm) .hb-bell.has:not(.ring)::before { animation: none; }
   .gt-p { font-size: .94rem; line-height: 1.42; }
   .gt-a { gap: 8px; margin-top: 2px; }
 }
+
+/* ============ §93 · Phase 2: Tippflächen ≥ 44 px (sichtbar gleich, wo der Platz knapp ist) ============ */
+@media (min-width: 390px) and (max-width: 559px) { .hdr-in { gap: 4px; } .hb { width: 44px; height: 44px; } .hdr-in .bagbtn { height: 44px; min-width: 44px; } }
+.wk-plfd > summary, .rf-fine > summary { min-height: 44px; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+.me-iball, .me-supc { min-height: 44px; }
+.wk-bell { width: 44px; height: 44px; right: 2px; }
+.st-ar, .pwa-x { width: 44px; height: 44px; }
+.pwa-x { top: 2px; right: 2px; }
+/* kleine Kreise behalten ihre Größe, bekommen aber eine unsichtbare 44-px-Fläche */
+.st-pp, .wk-q, .tgl { position: relative; }
+.st-pp::before, .wk-q::before { content: ""; position: absolute; inset: 50% auto auto 50%; width: 44px; height: 44px; translate: -50% -50%; border-radius: 50%; }
+.tgl::before { content: ""; position: absolute; inset: -7px -4px; border-radius: 22px; }
+/* Produktkarte: der ganze Textbereich öffnet die Details (vorher nur die Schriftzeile, 18 px hoch) */
+.pc-body { position: relative; }
+.pc-name button::after { content: ""; position: absolute; inset: 0; }
+.pc-name button:focus-visible { outline: none; }
+.pc-body:has(.pc-name button:focus-visible) { outline: 3px solid var(--focus, var(--purple)); outline-offset: 2px; border-radius: 10px; }
+.ht-i { min-height: 44px; }
+.hdr-in .logo { min-height: 44px; }
+
+/* §93 · Offline-Hinweis (Fehlerzustand), oben mittig, über allem außer Dialogen */
+.net { position: fixed; z-index: 130; left: 50%; top: calc(var(--safe-t, 0px) + 10px); display: flex; align-items: center; gap: 10px; width: max-content; max-width: min(calc(100vw - 24px), 420px); padding: 10px 14px; border-radius: 16px; background: var(--ink); color: var(--cream); box-shadow: 0 10px 30px -12px rgba(34, 14, 24, .6); transform: translate(-50%, -14px); opacity: 0; transition: transform .26s var(--ease), opacity .2s; pointer-events: none; }
+.net.on { transform: translate(-50%, 0); opacity: 1; }
+.net > i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--cherry); box-shadow: 0 0 0 4px rgba(217, 30, 58, .25); }
+.net.ok > i { background: var(--mint); box-shadow: 0 0 0 4px rgba(189, 245, 208, .25); }
+.net span { display: grid; gap: 2px; }
+.net b { font-size: .9rem; }
+.net small { font-size: .8rem; line-height: 1.35; opacity: .85; }
+.net[hidden] { display: none; }

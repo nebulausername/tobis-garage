@@ -123,18 +123,17 @@ function celeTilt(c) {
   c.addEventListener('pointerleave', () => { const mc = $('#celeCard .mcard', c); if (mc) { mc.style.setProperty('--rx', '0deg'); mc.style.setProperty('--ry', '0deg'); } });
 }
 
-/* ---------- Onboarding: 5 Schritte, jederzeit überspringbar ---------- */
+/* ---------- Onboarding: 3 Schritte (§93), jederzeit überspringbar ----------
+   Die Karte sieht man schon im Erfolgsmoment; „Deine Vorteile“ steckt im Stempel-Schritt. */
 const TOUR0 = [
-  ['card', 'Deine Club-Karte', 'Zeig sie an der Theke – dann gibt’s Stempel und Punkte. Hinten ist dein Club-Code.', 'Tipp auf die Karte'],
   ['stamp', 'Stempel & Punkte', '1 Stempel pro Tag ab 10 € – 6 Stempel = Gratis-Snack. Jeder Einkauf bringt Punkte, die du gegen Rabatt tauschst.', 'Füll die Karte voll'],
   ['coin', 'Coins & Prämien', 'Jeder Einkauf bringt Coins. Tausch sie unter „Ich“ gegen Prämien.', 'Tipp auf die Dose'],
-  ['wall', 'Deine Vorteile', 'Jeder Einkauf bringt Punkte. Hol dir dafür Gratis-Snacks, Drinks und Rabatte – gleicher Kurs für alle.', 'Punkte rein, Gratis raus'],
   ['done', 'Du bist startklar!', 'Fragen oder ein Anliegen? Alles findest du jederzeit unter „Ich“ → Hilfe & Support.', '']
 ];
 /* §73 ohne Coins: Schritt 3 erklärt die Freitags-Challenges statt der Coin-Dose */
 const TOUR_FRI = ['fri', 'Freitags um bis zu 25 €', 'Jeden Freitag 17–19 Uhr: Challenge im Laden, Gutschein gewinnen. Mitmachen gratis, ab 1 Stempel.', 'Ab 1 Stempel dabei'];
 const TOUR = new Proxy(TOUR0, { get: (t, k) => { const v = t[k]; if (Array.isArray(v) && v[0] === 'coin' && !COINS()) return TOUR_FRI; if (Array.isArray(v) && v[0] === 'card' && !COINS()) return [v[0], v[1], v[2].replace('Stempel und Coins', 'Stempel und Gutscheine'), v[3]]; if (Array.isArray(v) && v[0] === 'wall' && !MKT()) return ['wall', 'Comeback & Geburtstag', 'Warst du ' + S.settings.cbDays + ' Tage nicht da, wartet ein 2-€-Comeback-Gutschein. Zum Geburtstag gibt’s auch 2 €.', 'Extra-2-€']; return v; } });
-const TOUR_C = ['var(--pink)', 'var(--yellow)', 'var(--yellow)', 'var(--cherry)', 'var(--mint)'];
+const TOUR_C = ['var(--yellow)', 'var(--cherry)', 'var(--mint)'];
 let tourI = 0;
 function tourArt(k) {
   const m = me(), no = (m && m.no) || '0000 0000';
@@ -153,7 +152,7 @@ function tourRender(dir) {
   $('.tour-n', d).textContent = `Schritt ${tourI + 1} von ${TOUR.length}`;
   d.style.setProperty('--ta', TOUR_C[tourI]); d.dataset.step = s[0];
   const big = $('.tour-big', d); if (big) { big.textContent = '0' + (tourI + 1); big.classList.remove('in'); void big.offsetWidth; big.classList.add('in'); }
-  const h = tourI === 0 && nm ? `Hey ${nm}! <span>Deine Club-Karte</span>` : last && nm ? `${nm}, du bist <span>startklar!</span>` : s[1];
+  const h = tourI === 0 && nm ? `Hey ${nm}! <span>So sammelst du</span>` : last && nm ? `${nm}, du bist <span>startklar!</span>` : s[1];
   const b = $('.tour-body', d);
   b.innerHTML = `<div class="tour-st ${dir > 0 ? 'fw' : dir < 0 ? 'bw' : ''}"><div class="tour-art t-${s[0]}">${tourArt(s[0])}</div>${s[3] ? `<span class="tour-hint">${s[3]}</span>` : ''}<h2 class="tour-h" id="tourH">${h}</h2><p class="tour-p">${s[2]}</p></div>`;
   if (dir) buzz(6);

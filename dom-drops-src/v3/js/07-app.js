@@ -242,6 +242,7 @@ function wireClicks() {
     if ((b = c('#demoLogin'))) { demoLogin(b); return; }
     if ((b = c('#demoAdmin'))) { closeDlg($('#dlgAuth')); Liq.stop(); setTimeout(() => openBiz(), 260); return; }
     if (c('#celeGo')) { if (celeDone) celeDone(); return; }
+    if (c('#celeQr')) { Funnel.ev('cele_qr'); if (celeDone) celeDone('qr'); return; }
   });
   document.addEventListener('input', (e) => {
     const t = e.target;
@@ -875,6 +876,23 @@ const AnimGate = (() => {
 /* ==========================================================================
    START
    ========================================================================== */
+/* §93 Phase 2 · Fehlerzustand „offline“: ruhiger Hinweis oben, verschwindet von selbst, sobald das Netz zurück ist.
+   Ehrlich: Karte und QR-Code liegen auf dem Gerät; neue Stempel und Nachrichten kommen erst wieder mit Netz. */
+function wireNet() {
+  let box = null, t = 0;
+  const show = (on) => {
+    clearTimeout(t);
+    if (!box) { box = document.createElement('div'); box.className = 'net'; box.setAttribute('role', 'status'); box.setAttribute('aria-live', 'polite'); document.body.appendChild(box); }
+    box.classList.toggle('ok', !on);
+    box.innerHTML = on ? `<i aria-hidden="true"></i><span><b>Du bist offline</b><small>${user() ? 'Karte und QR-Code gehen trotzdem. Neue Stempel siehst du, sobald du wieder online bist.' : 'Anmelden geht erst wieder mit Netz.'}</small></span>`
+      : `<i aria-hidden="true"></i><span><b>Wieder online</b></span>`;
+    box.hidden = false; void box.offsetWidth; box.classList.add('on');
+    if (!on) t = setTimeout(() => { box.classList.remove('on'); setTimeout(() => { if (!box.classList.contains('on')) box.hidden = true; }, 300); }, 2200);
+  };
+  addEventListener('offline', () => show(true));
+  addEventListener('online', () => { if (box && !box.hidden) show(false); });
+  if (navigator.onLine === false) show(true);
+}
 function init() {
   liquidPress();
   document.documentElement.classList.toggle('rm', !!S.ui.rm);
@@ -891,7 +909,7 @@ function init() {
   setTimeout(tick, 2500); setInterval(tick, 3600000);
   refFromUrl();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) renderHeroLive(); });
-  wireDialogs(); wireToast(); Reward.wire(); wireBus(); wireClicks(); wireSync(); wireVis();
+  wireDialogs(); wireToast(); Reward.wire(); wireBus(); wireClicks(); wireSync(); wireVis(); wireNet();
   Pager.init(); AnimGate.init();
   { const ds = $('#dlgSearch'); if (ds) ds.addEventListener('close', () => { if (SR.rec) SR.rec.abort(); }); }
   /* Start: nur sichtbare Seite ±1 sofort zeichnen, Rest im Leerlauf – kürzerer erster Long Task */

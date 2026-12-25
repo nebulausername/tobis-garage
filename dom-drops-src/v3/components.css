@@ -738,3 +738,10 @@ html.rm .tour * { animation: none !important; transition: none !important; }
   .cele-p { font-size: .92rem; line-height: 1.38; }
   .cele-card { width: min(74vw, 290px); }
 }
+
+/* §93 · Erfolgsmoment: zwei Wege nebeneinander – Karte an der Theke zeigen oder weiter */
+.cele-acts { display: grid; grid-template-columns: auto 1fr; gap: 10px; width: min(100%, 360px); margin-top: .4rem; }
+.cele-acts .btn { margin-top: 0; min-height: 52px; }
+.cele-qr { --bg: var(--white); --fg: var(--ink); gap: 8px; padding-inline: 16px; border: 2px solid var(--ink); box-shadow: 0 4px 0 var(--ink); }
+.cele-qr i { display: grid; width: 20px; height: 20px; } .cele-qr svg { width: 100%; height: 100%; }
+@media (max-width: 359px) { .cele-acts { grid-template-columns: 1fr; } }

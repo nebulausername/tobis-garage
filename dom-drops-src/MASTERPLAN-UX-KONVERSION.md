@@ -117,7 +117,7 @@ mit ihrem echten Stand. „Puls“ bleibt als Vorschau. Alle drei: Knopf tippbar
 | B1 · Erstes Feld (390) | y 708 | y 315 | höher | erfüllt |
 | B2 · Vertrauenszeile (390 / 1280) | y 847 / 861 (unter dem Rand) | y 706–750 / 737–756 | über dem Rand | erfüllt |
 | M1 · Messpunkte | 0 | 9 von 9 ausgelöst (+ `spl_done`, `gate_login`) | alle 9 | erfüllt |
-| Taps Tür → Karte | 9 | 9 | Phase 2: 7 | unverändert |
+| Taps Tür → Karte | 9 | 9 | Phase 2: 7 | Phase 2: 7 ✔ |
 | Absenden → Erfolgsmoment | 2,9 s | 2,9 s | – | unverändert |
 | Lighthouse mobil, Median aus 5 (Score / LCP simuliert) | 70 / 8,0 s | 90 / 2,8 s | – | s. Hinweis |
 | Lighthouse Barrierefreiheit / CLS | 100 / 0 | 100 / 0 | – | gehalten |
@@ -150,3 +150,30 @@ Geprüft auf niedrigen Handy-Höhen (390 × 664 und 375 × 667, Safari mit Leist
 
 Rücktests: Selbsttest 252/252, Händlerbereich, Mobil-Ansicht, späte Styles, Admin §88/§89 – je 0 Fehler; axe 0 Verstöße
 (Tür 360/390/1440, Ladebildschirm, Registrierung).
+
+## 7 · §93 · Phase 2 umgesetzt
+
+| Punkt | vorher | nachher | gemessen |
+|---|---|---|---|
+| Taps Tür → Karte (Tour komplett) | 9 | **7** | 390 und 1280 px, je 7; Tour 3 Schritte |
+| Tür → Club-Pass mit QR-Code | über „Ich“ → Knopf | **3 Taps**: Mitglied werden → Absenden → „QR-Code zeigen“ | 0,81–0,93 s vom Tipp bis zum offenen Pass |
+| Knöpfe unter 44 px (sichtbare, alle 5 Seiten) | 390 px: 23 / 35 / 5 / 26 / 17 | **0** auf allen Seiten | 390 und 1440 px; Messung mit Treffertest ±21 px |
+| axe (WCAG 2.2 AA + Best Practice), 5 Seiten eingeloggt | 0 | 0 | 390 und 1440 px |
+| Offline-Zustand | kein Hinweis | Hinweis oben, „Wieder online“ nach Rückkehr | Pass mit QR-Code öffnet offline |
+
+- **Tour 3 Schritte**: „So sammelst du“ (Stempel), „Freitags bis 25 €“ bzw. Coins, „Startklar“ mit Hilfe-Wegweiser.
+  Die Karte entfällt, weil sie direkt davor im Erfolgsmoment groß zu sehen ist. Die Tour bleibt unter „Ich“ → „Kurze Tour“.
+- **Erfolgsmoment**: zweiter Knopf „QR-Code zeigen“ öffnet sofort den Club-Pass (ohne Tour) – für alle, die schon an der
+  Theke stehen. Ereignis `cele_qr` (lokal).
+- **Tippflächen**: Kopfzeile 44 px ab 390 px Breite (darunter 40 px, sonst stößt sie ans Logo), Story-Pfeile, Hinweis-
+  Schließen, Challenge-Glocken, „Bedingungen“, Hilfe-Chips, „Alle Benachrichtigungen“, Laufband-Produkte, Logo.
+  Kleine Kreise (Story-Pause, Schalter) behalten ihre Optik und bekommen eine unsichtbare 44-px-Fläche.
+  Produktkarte: der ganze Textbereich öffnet die Details (vorher nur die 18 px hohe Namenszeile).
+- **Gefundener Fehler**: In der unsichtbaren Überschrift „Geheime Challenges“ steckte ein „?“-Knopf, der per Tastatur
+  erreichbar, aber nicht zu sehen war – entfernt.
+- **Leere Zustände** waren schon vorhanden und wurden geprüft: Suche („Nichts gefunden“ + Vorschlag), Sortiment-Filter
+  (Zurücksetzen), Favoriten (Vorschläge), Einkäufe, Wallet, Postfach, Challenges. Neu ist nur der Offline-Zustand.
+- Hinweis Kopfzeile unter 390 px: bewusst 40 px (WCAG-AA-Mindestmaß 24 px ist erfüllt).
+
+Rücktests: Selbsttest 252/252, Händlerbereich, Mobil, späte Styles, Admin §88/§89 – je 0 Fehler; axe 0 (Tür, Ladebildschirm,
+Registrierung, Anmeldung, SMS, Erfolgsmoment, Tour 3/3, Beispielvorschau).

@@ -328,16 +328,17 @@ function celebrate(kind, fromEl, next, nm) {
   buzz([18, 60, 28]); /* H4: respektiert den Haptik-Schalter */
   setTimeout(() => confetti($('#celeFx')), RM() ? 0 : 950);
   setTimeout(() => { if (!c.hidden) $('#celeGo').focus({ preventScroll: true }); }, RM() ? 50 : 1500);
-  celeDone = () => {
+  celeDone = (mode) => {
     clearTimeout(celeT); celeDone = null; c.classList.remove('auto');
     setTimeout(() => { c.classList.remove('on'); c.hidden = true; document.body.appendChild(c); }, 40);
     const cb0 = next || afterAuth || (() => Pager.go(4)); afterAuth = null;
-    const cb = kind === 'reg' || kind === 'login' ? () => { cb0(); tourAuto(); } : cb0; /* §48: Tour automatisch – einmal je Konto und Gerät, egal ob neu oder Mitglied */
+    /* §93: „QR-Code zeigen“ → Karte und Club-Pass sofort, ohne Tour (die gibt es jederzeit unter „Ich“ → Kurze Tour) */
+    const cb = mode === 'qr' ? () => { afterAuth = null; Pager.go(4); setTimeout(() => CScan.show(), RM() ? 0 : 360); } : kind === 'reg' || kind === 'login' ? () => { cb0(); tourAuto(); } : cb0; /* §48: Tour automatisch – einmal je Konto und Gerät, egal ob neu oder Mitglied */
     closeDlg($('#dlgAuth')); Liq.stop(); setTimeout(cb, 260);
   };
   /* §50: Auto-Weiter sichtbar als Balken im Button; neu im Club bekommt mehr Zeit zum Staunen, Berühren hält an */
   const auto = RM() ? 4000 : kind === 'reg' ? 9000 : 5200;
   c.style.setProperty('--auto', auto + 'ms'); c.classList.remove('auto'); void c.offsetWidth; c.classList.add('auto');
-  c.onpointerdown = (e) => { if (e.target.closest('#celeGo')) return; clearTimeout(celeT); c.classList.remove('auto'); };
+  c.onpointerdown = (e) => { if (e.target.closest('#celeGo, #celeQr')) return; clearTimeout(celeT); c.classList.remove('auto'); };
   celeT = setTimeout(() => celeDone && celeDone(), auto);
 }
