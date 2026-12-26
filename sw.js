@@ -1,16 +1,16 @@
 /* DEIN CANDYSHOP · Service Worker (v3)
-   Startseite: stale-while-revalidate – sofort aus dem Zwischenspeicher, im Hintergrund vom Netz
-   aktualisiert. Hat sich die Seite geändert (ETag/Last-Modified), bekommt das offene Fenster die
-   Nachricht „sd-update“ und zeigt „Neue Version · Neu laden“. Erster Besuch: direkt aus dem Netz.
+   Startseite (§101): immer zuerst das Netz – auch Wiederkehrer mit gespeicherter App bekommen sofort die neueste Fassung.
+   Unverändert antwortet der Server mit 304, das kostet nur eine kurze Rückfrage. Antwortet er nicht innerhalb von 1,2 s (oder offline),
+   kommt die gespeicherte Seite; das Netz läuft weiter und meldet dem offenen Fenster „sd-update“, wenn sich etwas geändert hat.
    Icons, Logo, Manifest, Schnee-, Ladebildschirm- und QR-Worker (dieser erst nach dem ersten Scannen) und der
    Händlerbereich /biz.js (erst nach dem ersten Öffnen) und Ladebildschirm /spl-ui.js (einmal je Sitzung) und Scanner-Kern /scan-core.js (erst beim ersten Scannen) und späte Styles /late.js (nach dem Laden; alle vier Adressen tragen eine Prüfsumme ?v=…, also nie alt zu neu): aus dem Zwischenspeicher, im Hintergrund aktualisiert.
    Andere Seiten und fremde Adressen (z. B. Supabase) bleiben unberührt. */
-const V = 'sd-v5';
+const V = 'sd-v6', WAIT = 1200;
 const SHELL = ['/', '/manifest.webmanifest', '/xm-snow.js', '/app-icons/logo-disc.webp?v=cs1', '/app-icons/icon-192.png?v=cs1', '/app-icons/apple-touch-icon.png?v=cs1', '/app-icons/favicon-48.png?v=cs1'];
 const ASSET = (p) => p.startsWith('/app-icons/') || p === '/manifest.webmanifest' || p === '/xm-snow.js' || p === '/spl.js' || p === '/qr-scan.js';
 const tag = (res) => res && (res.headers.get('etag') || res.headers.get('last-modified'));
 
-self.addEventListener('install', (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
+self.addEventListener('install', (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n !== V).map((n) => caches.delete(n)))).then(() => self.clients.claim())); });
 
 /* Fenster kann beim Eintreffen der Antwort noch nicht existieren → kurz nachfragen */
@@ -30,16 +30,19 @@ self.addEventListener('fetch', (e) => {
     const id = e.resultingClientId || e.clientId;
     e.respondWith((async () => {
       const c = await caches.open(V), hit = await c.match('/');
-      const net = fetch(r).then(async (res) => {
+      let late = false, stored = null;
+      const net = fetch(r).then((res) => {
         if (res.ok && res.type === 'basic') {
           const changed = hit && tag(res) && tag(hit) && tag(res) !== tag(hit);
-          await c.put('/', res.clone());
-          if (changed) await tell(id);
+          stored = c.put('/', res.clone()).then(() => (changed && late ? tell(id) : 0)); /* nicht abwarten: die Seite darf schon laden */
         }
         return res;
       });
-      if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
-      return net.catch(() => caches.match('/'));
+      e.waitUntil(net.then(() => stored).catch(() => {}));
+      if (!hit) return net;
+      const res = await Promise.race([net.catch(() => null), new Promise((ok) => setTimeout(ok, WAIT))]);
+      if (res && res.ok) return res;
+      late = true; return hit;
     })());
     return;
   }

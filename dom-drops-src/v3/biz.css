@@ -1706,3 +1706,42 @@ html:is(.rm, .q-rm) .tk-cv { transition: none; }
 .fnt-tb summary { min-height: 44px; display: flex; align-items: center; font-weight: 700; cursor: pointer; }
 .fnl-tip p { margin: 0 0 8px; line-height: 1.5; }
 .fnl-tip { box-shadow: inset 3px 0 0 var(--b-ink); }
+
+/* ==========================================================================
+   §101 · Übersicht: live, ehrlich vergleichen, ruhiger lesen
+   ========================================================================== */
+.still, .still :is(.hbars i, .vbars i, .hq-h i, .hq-g .p, .ai-i, .td-it, .bkpi, .bcard) { animation: none !important; }
+.hq-demo { display: inline-flex; align-items: center; gap: 6px; font-size: .75rem; opacity: .9; font-variant-numeric: tabular-nums; }
+.hq-demo i { width: 7px; height: 7px; border-radius: 50%; background: #7BE8B0; }
+.hq-r p b { font-weight: 800; color: var(--cream); font-variant-numeric: tabular-nums; }
+.hq-h { grid-template-columns: repeat(var(--n, 8), minmax(0, 1fr)); }
+.hq-h small { font-size: .75rem; }
+.hq-h > div:nth-child(n)::after { left: 50%; right: auto; transform: translateX(-50%); }
+.hq-h > div:nth-child(-n+2)::after { left: 0; transform: none; } .hq-h > div:nth-last-child(-n+2)::after { left: auto; right: 0; transform: none; }
+.hq-k em { display: block; grid-column: 2; justify-self: end; font-size: .75rem; font-weight: 700; opacity: 1; color: rgba(255, 248, 236, .78); white-space: nowrap; }
+.hq-k small { grid-row: 1 / span 2; }
+.hq-k button:not(:has(em)) b { grid-row: 1 / span 2; }
+.hq-g small { font-size: .75rem; }
+.vbars { grid-template-columns: repeat(var(--n, 8), minmax(0, 1fr)); height: 156px; }
+.vbars div { grid-template-rows: auto minmax(0, 1fr) auto; }
+.vbars em { font-style: normal; font-size: .75rem; font-weight: 800; color: var(--b-mut); font-variant-numeric: tabular-nums; }
+.vbars i { align-self: end; background: rgba(217, 30, 58, .38); } .vbars .top i { background: var(--cherry); } .vbars .top em, .vbars .top small { color: var(--b-ink); }
+.vbars small { font-size: .75rem; }
+.many { column-gap: 3px; } .many > div:nth-child(even) small { visibility: hidden; } .vbars.many em { visibility: hidden; } .vbars.many .top em { visibility: visible; }
+.hbars div { grid-template-columns: 64px minmax(0, 1fr) auto; } .hbars b { display: grid; justify-items: end; line-height: 1.25; white-space: nowrap; } .hbars b small { font-size: .75rem; font-weight: 700; color: var(--b-mut); }
+.cat-r { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--b-line); }
+.toprow b { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.25; }
+.toprow em { white-space: nowrap; }
+.td-pr { font-size: .75rem; letter-spacing: .03em; }
+.legend { row-gap: 2px; } .legend .sw { min-height: 44px; }
+.ov-h { display: grid; gap: 12px; } .ov-h .periods { min-width: 0; } .periods button { min-height: 44px; }
+.delta { font-size: .78rem; }
+@media (min-width: 1024px) {
+  .ov-h { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+  .bgrid.two > .bcard { display: flex; flex-direction: column; } .cat-r { margin-top: auto; }
+  .ov-2 { align-items: stretch; } .bgrid.three .ring + div + .ring { margin-top: 12px; padding-top: 20px; border-top: 1px solid var(--b-line); }
+  .biz .ver-ban { top: 14px; }
+}
+@media (prefers-reduced-motion: no-preference) { html:not(.rm, .q-rm) .hq-v.upd { animation: hqNew 420ms var(--ease-x) both; } }
+@keyframes hqNew { from { opacity: .35; transform: translateY(6px); } }
+.hq-k b { justify-self: end; } .many > .now small { visibility: visible; } .hq-h.many > .now + div small { visibility: hidden; }

@@ -446,3 +446,24 @@ Ehrlich: Der **Start ist nicht schneller** geworden, der Unterschied liegt im Me
 | C | E-Mail-/SMS-Angebote nur mit Einwilligung und Abmeldelink | Einlösungen je Aktion |
 | D | Startzeit: Skript aufteilen (Tür zuerst, Rest danach) | Blockierzeit, erstes Bild |
 | E | Trichter um „Einladung gesehen → Konto“ erweitern | Quote geworbener Konten |
+
+## 15 · §101 Übersicht im Händlerbereich: richtig rechnen, live, immer neueste Fassung
+
+**Gefundene Fehler und Behebung**
+
+| Fehler | Behebung |
+|---|---|
+| Nach einem Update luden Wiederkehrer die alte Fassung erneut: Die App legte die neue Seite in `sd-v3`, der Service Worker las aus `sd-v5` | Alle Speicher mit Startseite werden erneuert. Der Service Worker (`sd-v6`) fragt zuerst das Netz (höchstens 1,2 s), sonst gespeicherte Seite |
+| Händlerbereich bekam nie ein Update, solange er offen war | Lädt in Ruhe neu (nichts angefangen, 6 s keine Berührung) und bleibt auf derselben Seite |
+| Umsatz „heute“ blieb auf dem Stand vom Laden der Seite | Tag wächst mit der Uhr; Übersicht prüft alle 10 s und ersetzt nur Geändertes |
+| „Heute“ wurde mit dem ganzen Vortag verglichen (auch mit dem Ruhetag: +1.155 %) | Gleicher Wochentag der Vorwoche, bis zur selben Uhrzeit |
+| Kopfkarte +13 %, Auswertung −3,2 % für denselben Tag | Beide nutzen denselben Vergleich |
+| Anteile als Prozent von Prozent (+316,7 %) | Prozentpunkte |
+| Einkäufe außerhalb 12–20 Uhr fehlten in den Balken; andere Öffnungszeiten wurden ignoriert | Stundenachse folgt den Einstellungen und den Daten |
+| Heutige Kurve stürzte für kommende Stunden auf 0 € ab | Linie endet jetzt, der Vergleichstag läuft weiter |
+| Vergleichskurve verrutschte an Ruhetagen | Ausrichtung nach Tag bzw. Stunde |
+| Eigener Zeitraum tauschte Von/Bis beim Eingeben | Das andere Datum rückt nach |
+| 180 Tage: überall „neu“ | „kein Vergleich“ |
+| Sommerzeit: Beispiel-Uhrzeiten 1 Stunde falsch | Versatz je Tag |
+
+Grenze: Buchungen liegen weiter auf dem Gerät. Live heißt gleiche Uhr, gleiche Buchungen in allen Tabs dieses Geräts, nicht zwischen zwei Geräten.

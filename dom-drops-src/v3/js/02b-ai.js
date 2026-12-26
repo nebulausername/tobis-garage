@@ -60,10 +60,9 @@ function anomaly(x, ref) {
   const md = median(ref), mad = median(ref.map((v) => Math.abs(v - md))) * 1.4826, z = mad ? (x - md) / mad : 0;
   return { x, md, mad, z, dev: md ? (x - md) / md : 0, flag: Math.abs(z) > 3, lo: Math.max(0, md - 3 * mad), hi: md + 3 * mad };
 }
-const minOfDay = (o) => (o.live ? berlin(new Date(o.t)).min : Math.round((o.t - dayStart(o.ago)) / 6e4) + 60);
 function revenueCheck() {
   const nm = berlin().min, all = genHistory().orders.concat(liveRows()).filter((o) => !o.live || o.done);
-  const day = (ago, cut) => all.reduce((x, o) => x + (o.ago === ago && minOfDay(o) <= cut ? o.total : 0), 0);
+  const day = (ago, cut) => all.reduce((x, o) => x + (o.ago === ago && o.m <= cut ? o.total : 0), 0);
   let ago = 0, cut = nm, part = true;
   if (wdAgo(0) === 0 || nm < S.settings.open + 60) { ago = 1; while (wdAgo(ago) === 0 && ago < 7) ago++; cut = 1440; part = false; }
   const ref = [1, 2, 3, 4, 5, 6, 7, 8].map((w) => day(ago + 7 * w, cut));

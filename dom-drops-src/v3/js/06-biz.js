@@ -11,7 +11,9 @@ const Biz = (() => {
   function bzToast(msg, ic = 'check', act) { const t = $('#bzToast'); bzAct = act ? act.fn : null; t.innerHTML = (ICON[ic] || '') + '<span>' + esc(msg) + '</span>' + (act ? '<button type="button" class="t-act" data-bz-undo>' + esc(act.label) + '</button><i class="t-bar"></i>' : ''); t.classList.toggle('has-act', !!act); t.classList.add('on'); clearTimeout(tT2); tT2 = setTimeout(() => { t.classList.remove('on'); bzAct = null; }, act ? 5200 : 2800); }
   const short = (c) => c >= 100000 ? (c / 100000).toLocaleString('de-DE', { maximumFractionDigits: 1 }) + ' Tsd. €' : eur(c).replace(',00', '');
   const pct = (x) => (x * 100).toLocaleString('de-DE', { maximumFractionDigits: 0 }) + ' %';
-  const delta = (a, b) => { if (!b) return '<span class="delta eq">neu</span>'; const d = (a - b) / b; const cls = Math.abs(d) < .005 ? 'eq' : d > 0 ? 'up' : 'dn'; return `<span class="delta ${cls}">${d > 0 ? '▲' : d < 0 ? '▼' : '•'} ${Math.abs(d * 100).toLocaleString('de-DE', { maximumFractionDigits: 1 })} %</span>`; };
+  const delta = (a, b, none) => { if (none) return '<span class="delta eq">kein Vergleich</span>'; if (!b) return `<span class="delta eq">${a ? 'neu' : '• 0 %'}</span>`; const d = (a - b) / b; const cls = Math.abs(d) < .005 ? 'eq' : d > 0 ? 'up' : 'dn'; return `<span class="delta ${cls}">${d > 0 ? '▲' : d < 0 ? '▼' : '•'} ${Math.abs(d * 100).toLocaleString('de-DE', { maximumFractionDigits: 1 })} %</span>`; };
+  /* Anteile (z. B. Wiederkehrende): Unterschied in Prozentpunkten, sonst wird aus 4 % → 17 % ein sinnloses „+317 %“ */
+  const deltaPt = (a, b, none) => { if (none) return delta(0, 0, true); const d = Math.round((a - b) * 1000) / 10; return `<span class="delta ${!d ? 'eq' : d > 0 ? 'up' : 'dn'}">${d > 0 ? '▲' : d < 0 ? '▼' : '•'} ${Math.abs(d).toLocaleString('de-DE')} Punkte</span>`; };
   const fmtT = (t) => new Date(t).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
   const parseEur = (v) => { const s = String(v).trim().replace(/\s|€/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'); if (!/^\d+(\.\d{1,2})?$/.test(s)) return NaN; return Math.round(parseFloat(s) * 100); };
   const eurIn = (c) => (c / 100).toFixed(2).replace('.', ',');
@@ -86,14 +88,41 @@ const Biz = (() => {
   function keepUI() {
     if (V.enter) return () => {};
     const X = '.periods, .ftabs, .set-nav', sl = $$(X, body()).map((n) => n.scrollLeft), ae = document.activeElement;
-    let q = ''; if (ae && body().contains(ae) && ae.matches('button')) { if (ae.id) q = '#' + ae.id; else for (const k of ['per', 'pf', 'cfl', 'wlf']) if (k in ae.dataset) q = `[data-${k}="${ae.dataset[k]}"]`; }
+    let q = ''; if (ae && body().contains(ae) && ae.matches('button, input')) { if (ae.id) q = '#' + ae.id; else for (const k of ['per', 'pf', 'cfl', 'wlf']) if (k in ae.dataset) q = `[data-${k}="${ae.dataset[k]}"]`; }
     return () => { if (sl.some(Boolean)) $$(X, body()).forEach((n, i) => { if (sl[i]) n.scrollLeft = sl[i]; }); if (q) { const n = $(q, body()); if (n) n.focus({ preventScroll: true }); } };
   }
   /* Zeitraum/Vergleich: nur die Auswertung austauschen, Kopfkarte und Aufgaben bleiben stehen */
-  function renderEval() {
+  function renderEval(still) {
     const h = $('.ov-h', body()); if (!h || $('[data-ovs]', body())) return render();
-    const keep = keepUI(), w = h.parentElement; while (h.nextSibling) h.nextSibling.remove(); h.remove();
-    amRun(() => w.insertAdjacentHTML('beforeend', ['kpi', 'charts', 'more', 'roi'].map((k) => safe(() => ovSec(k))).join(''))); keep(); wireChart();
+    if (V.enter) V.enter = false; const keep = keepUI(), w = h.parentElement, p0 = h.previousElementSibling; w.classList.remove('enter'); while (h.nextSibling) h.nextSibling.remove(); h.remove();
+    amRun(() => w.insertAdjacentHTML('beforeend', ['kpi', 'charts', 'more', 'roi'].map((k) => safe(() => ovSec(k))).join('')));
+    if (still) for (let n = p0.nextElementSibling; n; n = n.nextElementSibling) n.classList.add('still');
+    keep(); wireChart();
+  }
+  /* §101 · LIVE: Die Übersicht hält sich selbst aktuell. Alle 10 s (nur sichtbar) und beim Zurückkehren wird verglichen und nur ersetzt, was sich
+     wirklich geändert hat – ohne Einblend-Animation, Scroll und Fokus bleiben. Buchungen und andere Tabs melden sich zusätzlich sofort (commit, storage). */
+  let lvT = 0, lvD = '', lvP = 0;
+  const lvSig = () => { const R = range(V.period, V.custom), k = kpis(R), p = kpis(prevRange(R)); return [k.revenue, k.orders, k.stamps, k.fresh, p.revenue, p.orders].join('|'); };
+  function live() {
+    if (!isOpen() || document.hidden || V.page !== 'overview' || drawerOpen() || BizX.thkOn() || $('[data-ovs]', body())) return;
+    if (lvD && lvD !== todayISO()) { invalidateCust(); return render(); }
+    if (Date.now() - lvP < 2500) return; /* Finger ist gerade dran */
+    const L = V.lv || {}, tmp = document.createElement('div');
+    const swap = (sel, html) => {
+      const o = $(sel, body()); tmp.innerHTML = html; const n = tmp.firstElementChild; if (!n) { if (o) o.remove(); return; } n.classList.add('still');
+      if (!o) { body().firstElementChild.prepend(n); return; }
+      const F = 'button, [tabindex]', i = $$(F, o).indexOf(document.activeElement), v0 = $('.hq-v', o), v1 = $('.hq-v', n); if (v0 && v1 && v0.textContent !== v1.textContent) v1.classList.add('upd');
+      o.replaceWith(n); if (i >= 0) { const b = $$(F, n)[i]; if (b) b.focus({ preventScroll: true }); }
+    };
+    amRun(() => {
+      const nx = nextStrip(), hq = BizX.hero(), td = BizToday.sig();
+      if (nx !== L.nx) swap('.ov-next', nx);
+      if (hq !== L.hq) swap('.hq', hq);
+      if (td !== L.td) { swap('#bzToday', BizToday.panel()); chrome(); }
+      V.lv = Object.assign(L, { nx, hq, td });
+    });
+    const ae = document.activeElement; if (ae && ae.matches('.custom-range input, #bzChart')) return;
+    if (amRun(lvSig) !== L.ev) renderEval(true);
   }
   /* Suche: das Eingabefeld bleibt dasselbe Element (Tastatur, Diktat und Wortvorschläge laufen weiter), nur die Treffer wechseln */
   function renderFind(inp) {
@@ -145,42 +174,42 @@ const Biz = (() => {
     const R = range(V.period, V.custom), P = prevRange(R);
     const card = (ic, l, v, d) => `<div class="bkpi"><small>${ICON[ic]}${l}</small><b>${v}</b>${d}</div>`;
     const ring = (v, col, big, sub) => { const C = 2 * Math.PI * 34; return `<div class="ring"><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="34" fill="none" stroke="#F3E8DC" stroke-width="10"/><circle cx="42" cy="42" r="34" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(C * clamp(v, 0, 1)).toFixed(1)} ${C.toFixed(1)}"/></svg><div><b>${big}</b><p>${sub}</p></div></div>`; };
-    if (key === 'today') return nextStrip() + BizX.hero();
-    if (key === 'todo') return '<div class="bgrid ov-2">' + BizToday.panel() + assistant() + '</div>';
+    if (key === 'today') { const nx = nextStrip(), hq = BizX.hero(); V.lv = { nx, hq }; lvD = todayISO(); return nx + hq; }
+    if (key === 'todo') { V.lv = Object.assign(V.lv || {}, { td: BizToday.sig() }); } if (key === 'todo') return '<div class="bgrid ov-2">' + BizToday.panel() + assistant() + '</div>';
     const k = kpis(R);
     if (key === 'roi') return roiPanel(R, k);
     if (key === 'kpi') {
-      const p = kpis(P), iso = (ago) => new Date(dayStart(ago)).toISOString().slice(0, 10);
-      return `<div class="ov-h"><h2>Auswertung</h2><p>Verglichen mit ${R.b === R.a ? 'dem Tag' : 'den ' + (R.b - R.a + 1) + ' Tagen'} davor</p></div>
-      <div class="periods" role="group" aria-label="Zeitraum">${PERIODS.map(([id, l]) => `<button type="button" data-per="${id}" aria-pressed="${V.period === id}">${l}</button>`).join('')}</div>
-      ${V.period === 'custom' ? `<div class="custom-range"><label>Von <input class="b-inp" type="date" id="crA" min="${iso(GEN.days - 1)}" max="${iso(0)}" value="${iso(R.b)}"></label><label>Bis <input class="b-inp" type="date" id="crB" min="${iso(GEN.days - 1)}" max="${iso(0)}" value="${iso(R.a)}"></label><span style="color:var(--b-mut)">${R.b - R.a + 1} Tage · Vergleich mit den ${R.b - R.a + 1} Tagen davor</span></div>` : ''}
+      V.lv = Object.assign(V.lv || {}, { ev: lvSig() }); const p = kpis(P), no = P.none, one = R.a === R.b, iso = (ago) => new Date(dayStart(ago)).toISOString().slice(0, 10);
+      return `<div class="ov-h"><div><h2>Auswertung</h2><p>${no ? 'Für einen Vergleich reichen die Daten nicht weit genug zurück' : one ? 'Verglichen mit ' + dayLbl(P.a) + (P.cut != null && P.cut < S.settings.close ? ' bis ' + hm(P.cut) + ' Uhr' : '') : 'Verglichen mit den ' + (R.b - R.a + 1) + ' Tagen davor' + (P.cut != null && P.cut < S.settings.close ? ', bis zur gleichen Uhrzeit' : '')}</p></div>
+      <div class="periods" role="group" aria-label="Zeitraum">${PERIODS.map(([id, l]) => `<button type="button" data-per="${id}" aria-pressed="${V.period === id}">${l}</button>`).join('')}</div></div>
+      ${V.period === 'custom' ? `<div class="custom-range"><label>Von <input class="b-inp" type="date" id="crA" min="${iso(GEN.days - 1)}" max="${iso(0)}" value="${iso(R.b)}"></label><label>Bis <input class="b-inp" type="date" id="crB" min="${iso(GEN.days - 1)}" max="${iso(0)}" value="${iso(R.a)}"></label><span style="color:var(--b-mut)">${one ? '1 Tag' : R.b - R.a + 1 + ' Tage'}</span></div>` : ''}
       <div class="bk">
-        ${card('euro', 'Umsatz', Math.round(k.revenue / 100).toLocaleString('de-DE') + '\u00a0€', delta(k.revenue, p.revenue))}
-        ${card('receipt', 'Einkäufe', num(k.orders), delta(k.orders, p.orders))}
-        ${card('bag', 'Ø Warenkorb', eur(k.avg), delta(k.avg, p.avg))}
-        ${card('repeat', 'Wiederkehrende', pct(k.returning), delta(k.returning, p.returning))}
-        ${card('users', 'Club-Mitglieder', num(k.members), `<span class="delta up">+${k.fresh} neu</span>`)}
-        ${card('star', 'Vergebene Stempel', num(k.stamps), delta(k.stamps, p.stamps))}
-        ${card('gift', 'Eingelöste Prämien', num(k.rewards), delta(k.rewards, p.rewards))}
+        ${card('euro', 'Umsatz', Math.round(k.revenue / 100).toLocaleString('de-DE') + '\u00a0€', delta(k.revenue, p.revenue, no))}
+        ${card('receipt', 'Einkäufe', num(k.orders), delta(k.orders, p.orders, no))}
+        ${card('bag', 'Ø Warenkorb', eur(k.avg), delta(k.avg, p.avg, no))}
+        ${card('repeat', 'Wiederkehrende', pct(k.returning), deltaPt(k.returning, p.returning, no))}
+        ${card('users', 'Club-Mitglieder', num(k.members), `<span class="delta ${k.fresh ? 'up' : 'eq'}">${k.fresh ? '+' + k.fresh + ' neu' : 'keine neuen'}</span>`)}
+        ${card('star', 'Vergebene Stempel', num(k.stamps), delta(k.stamps, p.stamps, no))}
+        ${card('gift', 'Eingelöste Prämien', num(k.rewards), delta(k.rewards, p.rewards, no))}
       </div>`;
     }
     const b = breakdown(R);
     if (key === 'charts') {
-      const catMax = Math.max(1, ...Object.values(b.cat)), s = series(R);
+      const catMax = Math.max(1, ...Object.values(b.cat)), catS = Object.values(b.cat).reduce((x, y) => x + y, 0), s = series(R), vs = V.cmp && !P.none;
       return `<div class="bgrid two">
         <section class="bcard"><h3>Umsatzverlauf <small>${R.label} · ${R.hourly ? 'pro Stunde' : 'pro Öffnungstag'}</small></h3>
-          <div class="legend" style="margin:-4px 0 8px"><span><i></i>${R.label}</span>${V.cmp ? '<span><i class="c"></i>Vorperiode</span>' : ''}<label class="sw" style="margin-left:auto">Vergleich<button class="tgl" type="button" role="switch" id="bzCmp" aria-checked="${V.cmp}" aria-label="Mit Vorperiode vergleichen"></button></label></div>
+          <div class="legend" style="margin:-4px 0 8px"><span><i></i>${R.label}</span>${vs ? `<span><i class="c"></i>${R.a === R.b ? dayLbl(P.a) : 'Vorperiode'}</span>` : ''}<label class="sw" style="margin-left:auto">Vergleich<button class="tgl" type="button" role="switch" id="bzCmp" aria-checked="${V.cmp}" aria-label="Mit Vorperiode vergleichen"></button></label></div>
           <div class="chart" id="bzChart" tabindex="0" role="img" aria-roledescription="Diagramm" aria-label="Umsatzverlauf ${esc(R.label)}, ${s.length} Datenpunkte, Summe ${eur(s.reduce((a, x) => a + x.v, 0))}. Pfeiltasten zeigen einzelne Werte, Plus und Minus zoomen."><canvas id="bzCv" aria-hidden="true"></canvas><div class="tip" id="bzTip" hidden></div><button type="button" class="cz-reset" id="bzZoomR" hidden>${ICON.refresh || ''}Ganzer Zeitraum</button></div>
           <p class="cz-hint">Finger auf die Kurve: Wert ablesen · zwei Finger: Zeitraum zoomen</p></section>
-        <section class="bcard"><h3>Umsatz nach Kategorie <small>Warenwert</small></h3><div class="hbars">${Object.entries(b.cat).map(([c, v]) => `<div><span>${CATL[c]}</span><i style="width:${(v / catMax * 100).toFixed(1)}%;background:${{ candy: '#D91E3A', drinks: '#15935A', snacks: '#E5A800' }[c]}"></i><b>${short(v)}</b></div>`).join('')}</div>
-          <div style="margin-top:18px">${ring(k.orders ? k.stamps / k.orders : 0, '#15935A', pct(k.orders ? k.stamps / k.orders : 0), 'der Einkäufe mit Stempel · ' + num(k.stamps) + ' vergeben')}</div></section>
+        <section class="bcard"><h3>Umsatz nach Kategorie <small>Warenwert ohne Pfand</small></h3><div class="hbars">${Object.entries(b.cat).map(([c, v]) => `<div><span>${CATL[c]}</span><i style="width:${(v / catMax * 100).toFixed(1)}%;background:${{ candy: '#D91E3A', drinks: '#15935A', snacks: '#E5A800' }[c]}"></i><b>${short(v)}<small>${catS ? pct(v / catS) : '–'}</small></b></div>`).join('')}</div>
+          <div class="cat-r">${ring(k.orders ? k.stamps / k.orders : 0, '#15935A', pct(k.orders ? k.stamps / k.orders : 0), 'der Einkäufe mit Stempel · ' + num(k.stamps) + ' vergeben')}</div></section>
       </div>`;
     }
     const hMax = Math.max(1, ...b.hours), top = b.top.slice(0, 5);
     return `<div class="bgrid three">
-        <section class="bcard"><h3>Einkäufe nach Uhrzeit <small>${num(k.orders)} gesamt</small></h3><div class="vbars">${b.hours.map((v, i) => `<div title="${12 + i} Uhr: ${v}"><i style="height:${(v / hMax * 100).toFixed(1)}%"></i><small>${12 + i}</small></div>`).join('')}</div></section>
-        <section class="bcard"><h3>Top-Produkte <small>Umsatz</small></h3>${top.map((t) => { const p2 = prod(t.id) || base(t.id); return `<div class="toprow"><span class="art">${ART.product(p2, { plain: true })}</span><span><b>${esc(p2.name)}</b><small>${t.q}× verkauft</small></span><em>${short(t.rev)}</em></div>`; }).join('')}</section>
-        <section class="bcard"><h3>Kundschaft <small>${num(k.uniq)} Kund:innen</small></h3>${ring(k.returning, '#15935A', pct(k.returning), 'kommen im Zeitraum mehrfach')}<div style="height:12px"></div>${ring(k.memOrders / Math.max(1, k.orders), '#D91E3A', pct(k.memOrders / Math.max(1, k.orders)), 'der Einkäufe von Club-Mitgliedern · ' + num(k.rewards) + ' Prämien')}</section>
+        <section class="bcard"><h3>Einkäufe nach Uhrzeit <small>${num(k.orders)} gesamt</small></h3><div class="vbars${b.hours.length > 11 ? ' many' : ''}" style="--n:${b.hours.length}" role="img" aria-label="${k.orders ? 'Stärkste Stunde: ' + (b.h0 + b.hours.indexOf(hMax)) + ' Uhr mit ' + hMax + ' Einkäufen' : 'Noch keine Einkäufe'}">${b.hours.map((v, i) => `<div class="${v && v === hMax ? 'top' : ''}" title="${b.h0 + i} Uhr: ${v}"><em>${v || ''}</em><i style="height:${(v / hMax * 100).toFixed(1)}%"></i><small>${b.h0 + i}</small></div>`).join('')}</div></section>
+        <section class="bcard"><h3>Top-Produkte <small>Umsatz</small></h3>${top.map((t) => { const p2 = prod(t.id) || base(t.id); return `<div class="toprow"><span class="art">${ART.product(p2, { plain: true })}</span><span><b>${esc(p2.name)}</b><small>${t.q}× verkauft</small></span><em>${short(t.rev)}</em></div>`; }).join('') || '<p class="nx-empty">In diesem Zeitraum noch keine Verkäufe.</p>'}</section>
+        <section class="bcard"><h3>Kundschaft <small>${num(k.uniq)} Kund:innen</small></h3>${ring(k.returning, '#15935A', pct(k.returning), 'kommen im Zeitraum mehrfach')}<div style="height:12px"></div>${ring(k.memOrders / Math.max(1, k.orders), '#D91E3A', pct(k.memOrders / Math.max(1, k.orders)), 'der Einkäufe von Club-Mitgliedern · ' + num(k.rewards) + (k.rewards === 1 ? ' Prämie' : ' Prämien'))}</section>
       </div>
       <p style="font-size:.78rem;color:var(--b-mut)">Alle Kennzahlen werden live aus einem reproduzierbaren Beispieldatensatz (180 Tage) plus den Einkäufen dieser Demo berechnet. Keine echten Geschäftszahlen.</p>`;
   }
@@ -217,11 +246,11 @@ const Biz = (() => {
     const peak = b.hours.indexOf(Math.max(...b.hours)), top = b.top[0] && (prod(b.top[0].id) || base(b.top[0].id));
     const rc = revenueCheck(), wn = WDL[rc.wd], when = rc.part ? 'heute bis ' + hm(rc.cut) + ' Uhr' : 'am letzten ' + wn;
     out.push(rc.flag ? ['alert', `Umsatz ${when} ist <b>ungewöhnlich ${rc.z > 0 ? 'hoch' : 'niedrig'}</b>: ${eur(Math.round(rc.x))}. Üblich an ${wn}en: ${eur(Math.round(rc.lo))}–${eur(Math.round(rc.hi))}.`, null, null]
-      : ['chart', `Umsatz ${when} im üblichen Rahmen: <b>${eur(Math.round(rc.x))}</b> (${wn}e der letzten 8 Wochen: ${eur(Math.round(rc.lo))}–${eur(Math.round(rc.hi))}).`, null, null]);
+      : ['chart', `Umsatz ${when} im üblichen Rahmen: <b>${eur(Math.round(rc.x))}</b> (${wn}e der letzten 8 Wochen: ${eur(Math.round(rc.lo))} bis ${eur(Math.round(rc.hi))}).`, null, null]);
     if (top) out.push(['star', `<b>${esc(top.name)}</b> ist dein Bestseller der Woche (${b.top[0].q}× verkauft).`, 'Produkt öffnen', 'pe:' + top.id]);
-    out.push(['clock', `Stoßzeit: <b>${12 + peak}–${13 + peak} Uhr</b>. Plane dort eine zweite Person an der Theke ein.`, null, null]);
+    if (k.orders) out.push(['clock', `Stoßzeit: <b>${b.h0 + peak}–${b.h0 + peak + 1} Uhr</b> (letzte 7 Tage). Plane dort eine zweite Person an der Theke ein.`, null, null]);
     const dr = kp.revenue ? (k.revenue - kp.revenue) / kp.revenue : 0;
-    out.push([dr >= 0 ? 'chart' : 'repeat', dr >= 0 ? `Umsatz <b>+${Math.round(dr * 100)} %</b> zur Vorwoche. Weiter so!` : `Umsatz <b>${Math.round(dr * 100)} %</b> zur Vorwoche. Eine Stempel-Aktion kann Stammkunden zurückholen.`, dr >= 0 ? null : 'Kundenclub', dr >= 0 ? null : 'cust']);
+    out.push([dr >= 0 ? 'chart' : 'repeat', dr >= 0 ? `Umsatz <b>+${Math.round(dr * 100)} %</b> zur Vorwoche. Weiter so!` : `Umsatz <b>−${Math.abs(Math.round(dr * 100))} %</b> zur Vorwoche. Eine Stempel-Aktion kann Stammkunden zurückholen.`, dr >= 0 ? null : 'Kundenclub', dr >= 0 ? null : 'cust']);
     return `<section class="bcard ai"><h3><span class="ai-k">${ICON.sparkle}Assistent</span><small>aus deinen Zahlen</small></h3><div class="ai-list">${out.slice(0, 6).map(([ic, t, l, k2], i) => `<div class="ai-i" style="--i:${i}"><i>${ICON[ic] || ICON.info}</i><p>${t}</p>${l ? `<button type="button" ${k2.startsWith('pe:') ? `data-pe="${esc(k2.slice(3))}"` : `${k2 === 'low' || k2 === 'theke' ? 'data-nx' : 'data-ai'}="${k2 === 'cust' ? 'customers' : k2 === 'set' ? 'settings' : k2}"`} aria-label="${l}"><span>${l}</span>${ICON.chevR}</button>` : ''}</div>`).join('')}</div></section>`;
   }
   /* Umsatzkurve auf Canvas: Finger-Scrubbing mit Fadenkreuz + Wert-Blase, Zwei-Finger-Zoom auf den Zeitraum,
@@ -230,7 +259,9 @@ const Biz = (() => {
   function wireChart() {
     const box = $('#bzChart'); if (!box) return;
     const cv = $('#bzCv'), ctx = cv.getContext('2d'), tip = $('#bzTip'), zr = $('#bzZoomR');
-    const R = range(V.period, V.custom), s = series(R), c = V.cmp ? series(prevRange(R)).slice(0, s.length) : null, n = s.length;
+    const R = range(V.period, V.custom), PR = prevRange(R), s = series(R), n = s.length;
+    /* Vergleich Punkt für Punkt am selben Tag bzw. derselben Stunde ausrichten (nicht nach Reihenfolge – sonst verrutscht er an Ruhetagen); den ganzen Vergleichstag zeigen */
+    const pm = V.cmp && !PR.none ? new Map(series({ a: PR.a, b: PR.b, hourly: PR.hourly }).map((x) => [x.k, x])) : null, c = pm ? s.map((x) => pm.get(x.k) || null) : null;
     const key = V.period + '|' + JSON.stringify(V.custom) + '|' + V.cmp; const fresh = key !== chKey; chKey = key;
     if (fresh || !chZoom || chZoom.n !== n) chZoom = { a: 0, b: n - 1, n };
     const Z = chZoom; let W = 0, H = 0, dpr = 1, cur = -1, anim = fresh && !RM() ? 0 : 1, raf = 0, t0 = 0;
@@ -243,7 +274,7 @@ const Biz = (() => {
     const Y = (v) => T + (1 - v / max) * (H - T - B);
     function draw() {
       raf = 0; const [a, b] = vis();
-      max = 1; for (let i = a; i <= b; i++) { max = Math.max(max, s[i].v, c && c[i] ? c[i].v : 0); }
+      max = 2000; for (let i = a; i <= b; i++) { max = Math.max(max, s[i].v, c && c[i] ? c[i].v : 0); }
       /* runde Achsenwerte (0 · 250 · 500 …) statt krummer Viertel */
       { const q = max * 1.04 / 4, e = Math.pow(10, Math.floor(Math.log10(q))); max = 4 * e * [1, 1.5, 2, 2.5, 3, 4, 5, 7.5, 10].find((k) => k * e >= q); }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
@@ -253,19 +284,21 @@ const Biz = (() => {
       ctx.textBaseline = 'alphabetic';
       if (b > a) [a, Math.round((a + b) / 2), b].forEach((i, k) => { ctx.textAlign = k === 0 ? 'left' : k === 2 ? 'right' : 'center'; ctx.fillText(s[i].l, clamp(X(i), L, W - Rr), H - 6); });
       ctx.save(); ctx.beginPath(); ctx.rect(L, 0, (W - L - Rr) * anim + 1, H); ctx.clip();
-      const path = (arr) => { ctx.beginPath(); for (let i = a; i <= Math.min(b, arr.length - 1); i++) { const x = X(i), y = Y(arr[i].v); i === a ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } };
+      const path = (arr) => { ctx.beginPath(); let on = 0; for (let i = a; i <= Math.min(b, arr.length - 1); i++) { if (!arr[i] || arr[i].fut) continue; const x = X(i), y = Y(arr[i].v); on++ ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } };
+      let z = b; while (z >= a && s[z].fut) z--; /* heute: die Linie endet jetzt, statt auf 0 € abzustürzen */
       if (c && b > a) { path(c); ctx.setLineDash([5, 5]); ctx.strokeStyle = '#B9A79C'; ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]); }
-      if (b > a) {
-        path(s); ctx.lineTo(X(b), H - B); ctx.lineTo(X(a), H - B); ctx.closePath();
+      if (b > a && z >= a) {
+        path(s); ctx.lineTo(X(z), H - B); ctx.lineTo(X(a), H - B); ctx.closePath();
         const g = ctx.createLinearGradient(0, T, 0, H - B); g.addColorStop(0, 'rgba(217,30,58,.22)'); g.addColorStop(1, 'rgba(217,30,58,0)'); ctx.fillStyle = g; ctx.fill();
         path(s); ctx.strokeStyle = ACC; ctx.lineWidth = 2.5; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke();
-      } else { ctx.beginPath(); ctx.arc(X(a), Y(s[a].v), 5, 0, 7); ctx.fillStyle = ACC; ctx.fill(); }
+        if (z < b) { ctx.beginPath(); ctx.arc(X(z), Y(s[z].v), 4.5, 0, 7); ctx.fillStyle = ACC; ctx.fill(); }
+      } else if (b === a) { ctx.beginPath(); ctx.arc(X(a), Y(s[a].v), 5, 0, 7); ctx.fillStyle = ACC; ctx.fill(); }
       ctx.restore();
       if (cur >= a && cur <= b) {
-        const x = Math.round(X(cur)) + .5, y = Y(s[cur].v);
+        const fu = s[cur].fut, x = Math.round(X(cur)) + .5, y = Y(fu ? (c && c[cur] ? c[cur].v : 0) : s[cur].v);
         ctx.setLineDash([3, 3]); ctx.strokeStyle = INK; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, T); ctx.lineTo(x, H - B); ctx.stroke(); ctx.setLineDash([]);
         ctx.beginPath(); ctx.arc(x, y, 5, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = ACC; ctx.lineWidth = 2.5; ctx.stroke();
-        tip.hidden = false; tip.innerHTML = `${esc(s[cur].l)}<b>${eur(s[cur].v)}</b>${c && c[cur] ? '<span style="opacity:.7">Vorperiode ' + eur(c[cur].v) + '</span>' : ''}`;
+        tip.hidden = false; tip.innerHTML = `${esc(s[cur].l)}<b>${fu ? 'kommt noch' : eur(s[cur].v)}</b>${c && c[cur] ? '<span style="opacity:.75">' + (R.hourly ? esc(dayLbl(PR.a)) : esc(c[cur].l)) + ': ' + eur(c[cur].v) + '</span>' : ''}`;
         tip.style.left = clamp(x, 70, W - 70) + 'px'; tip.style.top = y + 'px';
       } else tip.hidden = true;
       zr.hidden = Z.a <= 0 && Z.b >= n - 1;
@@ -294,7 +327,7 @@ const Biz = (() => {
     box.addEventListener('wheel', (e) => { if (!e.ctrlKey) return; e.preventDefault(); rect = cv.getBoundingClientRect(); const m = Z.a + (e.clientX - rect.left - L) / (W - L - Rr) * (Z.b - Z.a), k = Math.exp(e.deltaY * .01), w = (Z.b - Z.a) * k, f = (m - Z.a) / Math.max(1e-6, Z.b - Z.a); setZ(m - w * f, m - w * f + w); }, { passive: false });
     box.addEventListener('keydown', (e) => {
       const [a, b] = vis(), w = Z.b - Z.a;
-      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); cur = clamp((cur < a ? (e.key === 'ArrowRight' ? a - 1 : b + 1) : cur) + (e.key === 'ArrowRight' ? 1 : -1), 0, n - 1); if (cur > Z.b) setZ(cur - w, cur); else if (cur < Z.a) setZ(cur, cur + w); else req(); $('#live').textContent = s[cur].l + ': ' + eur(s[cur].v); }
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); cur = clamp((cur < a ? (e.key === 'ArrowRight' ? a - 1 : b + 1) : cur) + (e.key === 'ArrowRight' ? 1 : -1), 0, n - 1); if (cur > Z.b) setZ(cur - w, cur); else if (cur < Z.a) setZ(cur, cur + w); else req(); $('#live').textContent = s[cur].l + ': ' + (s[cur].fut ? 'kommt noch' : eur(s[cur].v)); }
       else if (e.key === '+' || e.key === '=') { e.preventDefault(); const m = cur >= 0 ? cur : (Z.a + Z.b) / 2; setZ(m - w * .35, m + w * .35); }
       else if (e.key === '-') { e.preventDefault(); const m = (Z.a + Z.b) / 2; setZ(m - w * .7, m + w * .7); }
       else if (e.key === '0' || e.key === 'Escape') { if (Z.a > 0 || Z.b < n - 1) { e.preventDefault(); e.stopPropagation(); setZ(0, n - 1); } cur = -1; req(); }
@@ -1041,15 +1074,20 @@ const Biz = (() => {
       if (t.closest('#bzSet')) setDirty(t.closest('form'));
       if (t.matches('[data-pimg]')) { pImg(t.dataset.pimg, t.files && t.files[0]); t.value = ''; return; }
       if (t.closest('#bzPForm') && t.matches('select')) { const f = t.closest('form'), p = prod(f.dataset.id); if (p) $('#bzPv').innerHTML = pvHTML(pDraft(p, new FormData(f))); }
-      if (t.id === 'crA' || t.id === 'crB') { const toAgo = (v) => { const [y, m, d] = v.split('-').map(Number); return Math.round((dayStart(0) - Date.UTC(y, m - 1, d)) / DAY); }; let a = toAgo($('#crB').value || ''), b2 = toAgo($('#crA').value || ''); if (!Number.isFinite(a) || !Number.isFinite(b2)) return; if (a > b2) [a, b2] = [b2, a]; V.custom = { a: clamp(a, 0, GEN.days - 1), b: clamp(b2, 0, GEN.days - 1) }; render(); }
+      if (t.id === 'crA' || t.id === 'crB') { const toAgo = (v) => { const [y, m, d] = v.split('-').map(Number); return Math.round((dayStart(0) - Date.UTC(y, m - 1, d)) / DAY); }; let a = toAgo($('#crB').value || ''), b2 = toAgo($('#crA').value || ''); if (!Number.isFinite(a) || !Number.isFinite(b2)) return renderEval(); if (a > b2) { if (t.id === 'crA') a = b2; else b2 = a; } /* über Kreuz: das andere Datum rückt nach */ V.custom = { a: clamp(a, 0, GEN.days - 1), b: clamp(b2, 0, GEN.days - 1) }; renderEval(); }
     });
     BizTouch.init(); BizX.init(D);
+    /* §101 · Live-Takt */
+    D.addEventListener('pointerdown', () => { lvP = Date.now(); }, { passive: true, capture: true });
+    lvT = lvT || setInterval(live, 10000); document.addEventListener('visibilitychange', live); addEventListener('focus', live); addEventListener('pageshow', live);
     /* Absicht erkannt (Finger/Maus auf „Händlerbereich“): Demodatensatz schon vorher im Leerlauf aufbauen */
     let warm = false; const prewarm = (e) => { if (warm || isOpen() || !(e.target.closest && e.target.closest('[data-biz-open], #demoAdmin'))) return; warm = true; ric(() => { genHistory(); demandMatrix(); }); };
     document.addEventListener('pointerdown', prewarm, { passive: true, capture: true }); document.addEventListener('focusin', prewarm);
     let wasWide = wide();
     addEventListener('resize', () => { if (!isOpen()) return; if (wide() !== wasWide) { wasWide = wide(); render(); } }, { passive: true });
   }
-  return { fnView: (rows) => BizFunnel.view(rows), get msg() { return BizMsg; }, get today() { return BizToday; }, open, close, render, sync, wire, go, isOpen, drawer, closeDrawer, drawerOpen, toast: bzToast, codeInfo, book: buySubmit, buy: buyDo, wall: () => BizX.thk(true), V, U: { marg, eurIn, parseEur, undoAct, pct, reqs, openVs, hereNow, cName, churnN: () => churnMap().size } };
+  /* Darf ein Update den Händlerbereich gerade neu laden? Nur wenn nichts Offenes verloren geht */
+  const calm = () => !drawerOpen() && !BizX.thkOn() && !V.sdraft && !V.draft && cmdEl().hidden && $('#bzNotif').hidden && !($('#bzScan') && !$('#bzScan').hidden) && ($('#bzBuy') ? !$('#bzBuy').matches(':focus-within') : true);
+  return { live, calm, fnView: (rows) => BizFunnel.view(rows), get msg() { return BizMsg; }, get today() { return BizToday; }, open, close, render, sync, wire, go, isOpen, drawer, closeDrawer, drawerOpen, toast: bzToast, codeInfo, book: buySubmit, buy: buyDo, wall: () => BizX.thk(true), V, U: { marg, eurIn, parseEur, undoAct, pct, reqs, openVs, hereNow, cName, churnN: () => churnMap().size } };
 })();
 const products$ = () => products();

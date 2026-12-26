@@ -40,6 +40,7 @@ const BizToday = (() => {
   }
   const visible = () => { const t = st(); return tasks().filter((x) => !t.done[x.id] && !t.snz[x.id]); };
   const count = () => visible().length;
+  const sig = () => visible().map((x) => x.id + x.t + x.sub).join('|') + '#' + st().n.c;
   function badge(n) { try { if (navigator.setAppBadge) n ? navigator.setAppBadge(n) : navigator.clearAppBadge(); } catch (e) { /* nicht unterstützt */ } }
 
   function row(x, i) {
@@ -144,5 +145,5 @@ const BizToday = (() => {
   document.addEventListener('touchmove', tMove, { passive: true });
   document.addEventListener('touchend', tEnd); document.addEventListener('touchcancel', () => { if (g && g.on) { g.cd.style.transform = ''; g.it.classList.remove('sw-r', 'sw-l', 'arm'); } g = null; });
 
-  return { panel, tasks, count, click, shareText, _st: st };
+  return { sig, panel, tasks, count, click, shareText, _st: st };
 })();
