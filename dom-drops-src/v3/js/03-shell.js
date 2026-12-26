@@ -95,10 +95,11 @@ function renderInbox() {
   const h = $('#ibTitle'); if (h) h.innerHTML = 'Benachrichtigungen<small class="fl-sub">' + (un ? '<b class="ib-un">' + un + ' neu</b> Tipp drauf – du landest direkt dort' : 'Alles gelesen · Stempel, Prämien und Angebote landen hier') + '</small>';
 }
 function renderMeInbox() {
-  const box = $('#meIb'); if (!box) return; const L = (S.inbox || []).slice(0, 3), un = (S.inbox || []).filter((x) => !x.read).length;
+  const box = $('#meIb'); if (!box) return; const U = (S.inbox || []).filter((x) => !x.read), un = U.length, L = U.slice(0, 2), sec = $('#meIbS');
+  if (sec) sec.hidden = !un; /* §102 nur wenn etwas neu ist – alles andere steht in der Glocke */
   const it = (x) => x.k === 'welcome' ? `<li class="ib-i${x.read ? '' : ' new'}" data-ic="gift"><span class="ib-ic" aria-hidden="true">${ICON.gift}</span><span class="ib-tx"><small class="ib-k">Willkommen</small><span>Willkommen bei DEIN CANDYSHOP! So funktioniert der Club.</span><small class="ib-t">${x.read ? '' : '<em>Neu</em> · '}${inboxAgo(x.t)}</small></span></li>`
     : `<li class="ib-i${x.read ? '' : ' new'}" data-ic="${esc(x.ic || '')}"><span class="ib-ic" aria-hidden="true">${x.big ? '<b>' + esc(x.big) + '</b>' : ICON[x.ic] || ICON.bell}</span><span class="ib-tx">${x.kick ? '<small class="ib-k">' + esc(x.kick) + '</small>' : ''}<span>${esc(x.txt)}</span><small class="ib-t">${x.read ? '' : '<em>Neu</em> · '}${inboxAgo(x.t)}</small></span></li>`;
-  box.innerHTML = (un ? `<p class="me-ibn">${un} neu</p>` : '') + (L.length ? `<ul class="ib-l">${L.map(it).join('')}</ul>` : '<p class="ib-empty">Noch keine Benachrichtigungen.</p>');
+  box.innerHTML = (L.length ? `<ul class="ib-l">${L.map(it).join('')}</ul>` : '<p class="ib-empty">Noch keine Benachrichtigungen.</p>');
 }
 /* „Uns kontaktieren“: E-Mail (mit Club-Nummer vorausgefüllt), Adresse kopieren, im Laden fragen, FAQ */
 async function openContact() {

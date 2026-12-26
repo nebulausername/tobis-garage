@@ -30,14 +30,7 @@ function zcRing(v) {
 }
 function zcTicket(v, k = 0, tgt = false) {
   const lab = v.kind === 'welc' && v.step ? 'Willkommen ' + v.step + '/' + S.settings.welc : ZC_KIND[v.kind] || 'Gutschein';
-  return `<button type="button" class="zc-t k-${esc(v.kind || 'card')}"${tgt ? ' id="rwWait"' : ''} data-zc-code="${esc(v.id)}" style="--k:${k}"><span class="zc-tv">${v.kind === 'card' || v.gift ? `<b>GRATIS</b><small>${esc(v.gift ? vName(v).replace('Gratis-', '') : 'Snack')} bis ${eTag(vVal(v))}</small>` : `<b>${eTag(vVal(v))}</b><small>${vMinOf(v) ? 'ab ' + eTag(vMinOf(v)) : 'ohne Minimum'}</small>`}</span><span class="zc-ti"><b><i aria-hidden="true">${ZC_ICO[v.kind] || '★'}</i>${esc(lab)}</b><small>Code ${esc(v.id)} · an der Theke zeigen</small></span>${zcRing(v)}</button>`;
-}
-/* Gutschein-Tasche: alle gültigen Gutscheine, der bald ablaufende zuerst */
-function zcPocket(noCard) {
-  const L = validVs(S.me).filter((v) => !noCard || v.kind !== 'card'); if (!L.length) return '';
-  /* Ziel der „Später“-Flugbahn aus der Feier (04b): der neueste Karten-Gutschein */
-  const nw = L.filter((v) => v.kind === 'card').sort((a, b) => b.at - a.at)[0];
-  return `<div class="zc-pk"><p class="zc-pkh"><b>${L.length === 1 ? 'Dein Gutschein' : 'Deine ' + L.length + ' Gutscheine'}</b><small>1 pro Einkauf · Code an der Theke zeigen · nicht für Vapes, Alkohol, Energy-Drinks</small></p><div class="zc-pkl">${L.map((v, k) => zcTicket(v, k, nw === v)).join('')}</div></div>`;
+  return `<button type="button" class="zc-t k-${esc(v.kind || 'card')}"${tgt ? ' id="rwWait"' : ''} data-zc-code="${esc(v.id)}" style="--k:${k}"><span class="zc-tv">${v.kind === 'card' || v.gift ? `<b>GRATIS</b><small>${esc(v.gift ? vName(v).replace('Gratis-', '') : 'Snack')} bis ${eTag(vVal(v))}</small>` : `<b>${eTag(vVal(v))}</b><small>${vMinOf(v) ? 'ab ' + eTag(vMinOf(v)) : 'ohne Minimum'}</small>`}</span><span class="zc-ti"><b><i aria-hidden="true">${ZC_ICO[v.kind] || '★'}</i>${esc(lab)}</b><small>Code ${esc(v.id)}</small></span>${zcRing(v)}</button>`;
 }
 function zcWelcHTML(w) {
   const st = S.settings, hi = st.welcHi > 0;

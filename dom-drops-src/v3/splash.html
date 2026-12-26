@@ -2,7 +2,7 @@
 /* Ladebildschirm 2.0 (§91) · kurzer Marken-Moment statt langer Show.
    Ob er läuft, entscheidet der Starter in build.mjs (window.__splOn, einmal je Sitzung); ?splash zeigt ihn immer.
    Regeln: endet, sobald die App bereit ist (window.__sdReady) und die kurze Mindestdauer um ist
-   (erster Besuch 0,95 s – §97, Explosion ab 0,52 s, der Zoom-Abgang nimmt den Rest mit –, danach 0,4 s, „Bewegung reduzieren“ 0,3 s). Kein Zeit-Fortschritt: Der Balken erscheint
+   (erster Besuch 0,95 s – §97, Explosion ab 0,42 s, der Zoom-Abgang nimmt den Rest mit –, danach 0,4 s, „Bewegung reduzieren“ 0,3 s). Kein Zeit-Fortschritt: Der Balken erscheint
    nur, wenn es nach 0,6 s noch dauert, und zeigt echte Schritte (Seite, Schriften, App).
    Varianten: puls · lolli · karte (Vorschau ?splash=puls|lolli|karte). Standard: Gäste lolli, Mitglieder karte. Nur transform/opacity-Animationen. */
 html.spl-on, html.spl-on body { overflow: hidden; }
@@ -20,7 +20,7 @@ html.spl-hide :is(#app, .gate) { visibility: hidden; }
 .spl.fly.out { transition: none; }
 .spl.fly.out .spl-bk { opacity: 0; }
 .spl.fly.out .spl-art { animation: none; }
-.spl.fly .spl-art > :not(.spl-drop, .spl-card) { visibility: hidden; } /* Licht/Welle/Streusel laufen als Animation – Deckkraft allein würde überschrieben */
+.spl.fly .spl-art > :not(.spl-drop, .spl-card) { visibility: hidden; } .spl.out .spl-six { opacity: 0; transition: opacity .12s; } /* Licht/Welle/Streusel laufen als Animation – Deckkraft allein würde überschrieben */
 .spl.fly .spl-lolli .sk { opacity: 0; animation: none; transform: none; transition: opacity .14s; }
 .spl.fly .spl-card small, .spl.fly .spl-card > b { opacity: 0; transition: opacity .15s; }
 .sp-tgt svg :is(circle, g > path), .nav-it.sp-tgt > i { opacity: 0; } /* nur das Ziel wartet auf den Lolli/die Karte */
@@ -31,7 +31,7 @@ html.spl-flew.spl-in .gt-in > .gt-logo { animation-name: splFadeIn; }
 .nav-it.sp-land > i { animation: splLand .5s cubic-bezier(.2, 1.7, .4, 1); }
 @keyframes splLand { from { transform: scale(1.6); } }
 @keyframes splTw { 45% { transform: scale(1.9) rotate(80deg); } }
-.spl-c { position: relative; display: grid; justify-items: center; gap: 14px; padding: 24px; text-align: center; transform: translateY(-3vh); width: 100%; max-width: 30rem; box-sizing: border-box; /* §96 feste Breite: Schriftwechsel verschiebt nichts */ transition: opacity .13s ease-in, transform .16s ease-in; }
+.spl-c { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 14px; padding: 24px; text-align: center; transform: translateY(-1vh); width: 100%; max-width: 34rem; box-sizing: border-box; /* §96 feste Breite: Schriftwechsel verschiebt nichts */ transition: opacity .13s ease-in, transform .16s ease-in; }
 .spl.out .spl-art { animation: splZoom .28s cubic-bezier(.5, 0, .75, 0) forwards; }
 .spl.out :is(.spl-t, .spl-v) { animation: splOutUp .12s ease-in forwards; }
 .spl.out .spl-p { opacity: 0; }
@@ -47,7 +47,7 @@ html.spl-in .gt-in > .gt-a { animation-delay: .26s; } html.spl-in .gt-in > .gt-t
 html.spl-in #app { animation: splAppIn .28s ease both; }
 @keyframes splIn { from { opacity: 0; transform: translateY(14px); } }
 @keyframes splAppIn { from { opacity: 0; } }
-.spl-art { position: relative; width: min(56vw, 232px, 30vh); aspect-ratio: 1; display: grid; place-items: center; }
+.spl-art { position: relative; width: min(66vw, 300px, 36vh); aspect-ratio: 1; display: grid; place-items: center; }
 /* §97 „Wow“: alles nur transform/opacity – läuft auf der Grafikkarte, auch während die Seite noch lädt */
 .spl-bk { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--ink, #220E18); transition: opacity .3s .06s ease; } /* Farbe und Lichter blenden als EINE Ebene – die Lichter bleiben dabei stehen */
 .spl-bk i { position: absolute; border-radius: 50%; opacity: .55; }
@@ -55,6 +55,11 @@ html.spl-in #app { animation: splAppIn .28s ease both; }
 .spl-bk i:nth-child(1) { width: 60vmax; height: 60vmax; left: -20vmax; top: -22vmax; background: radial-gradient(circle, var(--cherry, #D91E3A), transparent 65%); }
 .spl-bk i:nth-child(2) { width: 50vmax; height: 50vmax; right: -18vmax; bottom: -16vmax; background: radial-gradient(circle, var(--purple, #6236E8), transparent 65%); }
 .spl-bk i:nth-child(3) { width: 34vmax; height: 34vmax; left: 30%; top: 38%; background: radial-gradient(circle, var(--pink, #FFBDD5), transparent 65%); opacity: .14; }
+/* §102 Lichtstrahlen hinter dem Bonbon: eine kleine Ebene, von der Grafikkarte groß gezogen und langsam gedreht */
+.spl-rays { position: absolute; left: 0; top: 50%; width: 100%; aspect-ratio: 1; margin-top: -50%; border-radius: 50%; opacity: 0; will-change: transform, opacity; background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(255, 220, 69, .3) 0 7deg, transparent 7deg 20deg); -webkit-mask: radial-gradient(closest-side, var(--ink, #220E18) 12%, transparent 96%); mask: radial-gradient(closest-side, var(--ink, #220E18) 12%, transparent 96%); /* nur die Deckkraft der Maske zählt */
+  transform: translateY(-10%) scale(.6) rotate(-50deg); animation: splRays .75s cubic-bezier(.23, 1, .32, 1) forwards, splRays2 14s linear infinite; animation-delay: var(--t), calc(var(--t) + .75s); }
+@keyframes splRays { to { opacity: .85; transform: translateY(-10%) scale(3) rotate(0deg); } }
+@keyframes splRays2 { from { transform: translateY(-10%) scale(3) rotate(0deg); } to { transform: translateY(-10%) scale(3) rotate(360deg); } }
 .spl-glow { width: 100%; height: 100%; border-radius: 50%; background: radial-gradient(circle at 50% 40%, rgba(255, 90, 140, .55), rgba(255, 90, 140, .16) 38%, transparent 64%);
   opacity: 0; transform: scale(.3); animation: splGlow .7s cubic-bezier(.2, .8, .2, 1) forwards, splBreath 2.6s ease-in-out infinite alternate; animation-delay: var(--t), calc(var(--t) + .7s); }
 .v-karte .spl-glow { border-radius: 30%; background: radial-gradient(circle, rgba(140, 100, 255, .6), rgba(140, 100, 255, .15) 45%, transparent 70%); }
@@ -74,20 +79,27 @@ html.spl-in #app { animation: splAppIn .28s ease both; }
 @keyframes splBurst { 0% { opacity: 1; transform: rotate(var(--a)) translateY(0) rotate(0deg) scale(.2); } 72% { opacity: 1; } 100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(var(--d) * -1)) rotate(var(--r)) scale(1); } }
 /* Lolli fällt herein, staucht beim Aufprall, schwebt danach; der Wirbel dreht sich weiter, ein Glanz huscht drüber */
 .spl-drop, .spl-fl { width: 100%; height: 100%; }
-.spl-drop { transform-origin: 50% 90%; animation: splDrop .55s cubic-bezier(.3, 1.25, .5, 1) both; }
+.spl-drop { transform-origin: 50% 90%; animation: splDrop .5s cubic-bezier(.3, 1.25, .5, 1) both; }
 .spl-fl { animation: splFloat 2.6s 1s ease-in-out infinite alternate; }
-@keyframes splDrop { 0% { opacity: 0; transform: translateY(-38vh) scale(.85, 1.15); } 45% { opacity: 1; transform: translateY(0) scale(.9, 1.1); } 62% { transform: scale(1.14, .86); } 80% { transform: scale(.97, 1.04); } 100% { transform: none; } }
+@keyframes splDrop { 0% { opacity: .35; transform: translateY(-24vh) scale(.88, 1.14); } 14% { opacity: 1; } 42% { transform: translateY(0) scale(.9, 1.1); } 60% { transform: scale(1.15, .85); } 80% { transform: scale(.97, 1.04); } 100% { transform: none; } }
 @keyframes splFloat { from { transform: translateY(0) rotate(0deg); } to { transform: translateY(-7px) rotate(3deg); } }
 .spl-art > * { grid-area: 1 / 1; }
-.spl-t { margin: 6px 0 0; font-family: var(--f-d, Impact, sans-serif); font-weight: 400; font-size: clamp(2rem, 9.5vw, 3rem); line-height: .95; letter-spacing: .02em; text-transform: uppercase;
-  width: 100%; white-space: nowrap; /* §96: solange die Schrift noch lädt, bricht die Ersatzschrift sonst um → Grafik springt (CLS) */
+.spl-six[hidden] { display: none; }
+.spl-t { margin: 6px -60% 0; font-family: var(--f-d, Impact, sans-serif); font-weight: 400; font-size: clamp(2.4rem, 13.2vw, 4.6rem); line-height: .95; letter-spacing: .012em; text-transform: uppercase;
+  justify-self: stretch; text-align: center; white-space: nowrap; /* §96: solange die Schrift noch lädt, bricht die Ersatzschrift sonst um → Grafik springt (CLS). §102: die breitere Ersatzschrift ragt links und rechts gleich weit hinaus, statt alles nach rechts zu schieben */
   }
-.spl-t .ch { display: inline-block; opacity: 0; transform: translateY(.5em) scale(.4) rotate(-12deg); animation: splCh .42s cubic-bezier(.2, 1.6, .4, 1) forwards; animation-delay: calc(.2s + var(--i) * 22ms); }
+.spl-t .ch { display: inline-block; opacity: 0; transform: translateY(.5em) scale(.4) rotate(-12deg); animation: splCh .4s cubic-bezier(.2, 1.6, .4, 1) forwards; animation-delay: calc(.1s + var(--i) * 18ms); }
 @keyframes splCh { to { opacity: 1; transform: none; } }
 .spl-t b { font-weight: 400; color: var(--yellow, #FFDC45); }
-.spl-v { margin: 0; width: 100%; max-width: 18rem; display: grid; gap: 2px; font: 700 .98rem/1.35 var(--f-t, system-ui, sans-serif); color: rgba(244, 248, 255, .86);
-  opacity: 0; animation: splUp .42s .24s cubic-bezier(.2, .8, .2, 1) forwards; }
-.spl-v strong { font-size: 1.06rem; color: var(--cream, #FFF8EC); }
+.spl-v { margin: 0; width: 100%; max-width: 21rem; display: grid; gap: 2px; font: 700 1.06rem/1.35 var(--f-t, system-ui, sans-serif); color: rgba(244, 248, 255, .86);
+  opacity: 0; animation: splUp .4s .2s cubic-bezier(.2, .8, .2, 1) forwards; }
+/* §102 Neue Gäste sehen das Prinzip statt es zu lesen: Stempel für Stempel, am Ende das Geschenk */
+.spl-six { display: flex; justify-content: center; align-items: center; gap: 8px; }
+.spl-six i { display: grid; place-items: center; flex: none; width: clamp(26px, 8.4vw, 38px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--gold-l, #FFE89A), var(--gold, #F5B82E) 60%, var(--gold-d, #B9780A)); opacity: 0; transform: scale(1.7) rotate(-30deg); animation: splUpIn .26s cubic-bezier(.23, 1, .32, 1) forwards; animation-delay: calc(.32s + var(--j) * 45ms); }
+.spl-six i.gift { width: clamp(38px, 12vw, 54px); margin-left: 4px; background: var(--cherry, #D91E3A); animation-timing-function: cubic-bezier(.2, 1.7, .4, 1); }
+.spl-six svg { width: 58%; height: 58%; fill: var(--ink, #220E18); }
+.spl-six i.gift svg { fill: var(--cream, #FFF8EC); }
+.spl-v strong { font-size: 1.5rem; line-height: 1.15; color: var(--cream, #FFF8EC); }
 .spl-p { width: min(56vw, 220px); display: grid; gap: 6px; justify-items: center; opacity: 0; transition: opacity .2s; }
 .spl-p.on { opacity: 1; }
 .spl-p i { display: block; width: 100%; height: 5px; border-radius: 4px; background: rgba(255, 255, 255, .14); overflow: hidden; }
@@ -110,13 +122,13 @@ html.spl-in #app { animation: splAppIn .28s ease both; }
 .spl-lolli { position: relative; width: 100%; height: 100%; }
 .spl-lolli > :is(.sk, .lc, .sw) { position: absolute; inset: 0; transform-origin: 50% 40%; }
 .spl-lolli svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.spl-lolli > .sk { transform-origin: 50% 66%; opacity: 0; transform: translateY(-14%); animation: splUpIn .3s .12s cubic-bezier(.23, 1, .32, 1) forwards; }
-.spl-lolli .lc { opacity: 0; transform: scale(.55); animation: splUpIn .5s .04s cubic-bezier(.2, 1.35, .4, 1) forwards; }
-.spl-lolli .sw { opacity: 0; transform: rotate(-600deg) scale(.3); animation: splUpIn .9s .06s cubic-bezier(.23, 1, .32, 1) forwards, splTwirl 9s .96s linear infinite; }
+.spl-lolli > .sk { transform-origin: 50% 66%; opacity: 0; transform: translateY(-14%); animation: splUpIn .24s .03s cubic-bezier(.23, 1, .32, 1) forwards; }
+.spl-lolli .lc { opacity: .6; transform: scale(.72); animation: splUpIn .34s cubic-bezier(.2, 1.35, .4, 1) forwards; }
+.spl-lolli .sw { opacity: 0; transform: rotate(-600deg) scale(.4); animation: splUpIn .85s cubic-bezier(.23, 1, .32, 1) forwards, splTwirl 9s .85s linear infinite; }
 .spl-lolli .shb { position: absolute; left: 21.25%; top: 11.25%; width: 57.5%; height: 57.5%; border-radius: 50%; overflow: hidden; opacity: 0; animation: splUpIn .3s .34s ease-out forwards; }
 .spl-lolli .sh { position: absolute; left: 0; top: -10%; width: 26%; height: 120%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .6), transparent); transform: translateX(-140%) skewX(-20deg); animation: splSh .5s .62s cubic-bezier(.77, 0, .175, 1) forwards; }
 /* Bodenschatten: kommt mit dem Aufprall, gibt dem Lolli Gewicht */
-.spl-shd { align-self: end; width: 46%; height: 9%; margin-bottom: 1%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, .55), transparent); opacity: 0; transform: scale(.4); animation: splUpIn .4s .22s cubic-bezier(.23, 1, .32, 1) forwards; }
+.spl-shd { align-self: end; width: 46%; height: 9%; margin-bottom: 1%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, .55), transparent); opacity: 0; transform: scale(.4); animation: splUpIn .4s .16s cubic-bezier(.23, 1, .32, 1) forwards; }
 @keyframes splUpIn { to { opacity: 1; transform: none; } }
 @keyframes splTwirl { to { transform: rotate(360deg); } }
 @keyframes splSh { to { transform: translateX(480%) skewX(-20deg); } }
@@ -125,23 +137,23 @@ html.spl-in #app { animation: splAppIn .28s ease both; }
 .spl-pop::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--yellow, #FFDC45); opacity: 0; animation: splWave .55s cubic-bezier(.23, 1, .32, 1); }
 .spl-pop .spl-burst i { animation-duration: .6s; }
 /* Variante Karte: Club-Karte fliegt ein, Stempel füllen sich */
-.v-karte .spl-art { width: min(78vw, 300px); aspect-ratio: 1.6; }
+.v-karte .spl-art { width: min(84vw, 360px); aspect-ratio: 1.6; }
 .spl-card { position: relative; width: 100%; height: 100%; border-radius: 20px; padding: 16px 16px 14px; display: grid; grid-template-rows: auto 1fr auto; text-align: left; color: var(--cream, #FFF8EC);
   background: radial-gradient(120% 90% at 0% 0%, rgba(255, 255, 255, .22), transparent 55%), linear-gradient(135deg, var(--purple, #6236E8), var(--violet-x, #1B0B33)); box-shadow: 0 26px 50px -22px rgba(98, 54, 232, .9), inset 0 0 0 1px rgba(255, 255, 255, .14);
-  opacity: 0; transform: translateY(36px) rotate(-6deg) scale(.9); animation: splCard .6s cubic-bezier(.2, .9, .25, 1.05) forwards; }
+  opacity: 0; transform: translateY(36px) rotate(-6deg) scale(.9); animation: splCard .42s cubic-bezier(.2, .9, .25, 1.05) forwards; }
 .spl-card > b { font-family: var(--f-d, Impact, sans-serif); font-weight: 400; font-size: 1.15rem; letter-spacing: .03em; }
 .spl-card > b span { color: var(--yellow, #FFDC45); }
 .spl-st { display: flex; gap: 3.5%; align-items: center; justify-content: flex-start; }
 .spl-st i { flex: none; width: 12.5%; aspect-ratio: 1; border-radius: 50%; border: 2px dashed rgba(255, 255, 255, .45); display: grid; place-items: center; }
-.spl-st i.on { border: 0; background: radial-gradient(circle at 35% 30%, var(--gold-l, #FFE89A), var(--gold, #F5B82E) 60%, var(--gold-d, #B9780A)); transform: scale(0); animation: splStamp .28s cubic-bezier(.2, 1.4, .4, 1) forwards; animation-delay: calc(.45s + var(--j) * 70ms); }
+.spl-st i.on { border: 0; background: radial-gradient(circle at 35% 30%, var(--gold-l, #FFE89A), var(--gold, #F5B82E) 60%, var(--gold-d, #B9780A)); transform: scale(0); animation: splStamp .28s cubic-bezier(.2, 1.4, .4, 1) forwards; animation-delay: calc(.2s + var(--j) * 50ms); }
 .spl-st i.gift { border-style: solid; border-color: var(--yellow, #FFDC45); }
 .spl-st svg { width: 58%; height: 58%; fill: var(--ink, #220E18); }
-.spl-st i.gift svg { fill: var(--yellow, #FFDC45); }
+.spl-st i.gift svg { fill: var(--yellow, #FFDC45); } .spl-st i.gift.on svg { fill: var(--ink, #220E18); }
 .spl-card small { font: 800 .7rem/1 var(--f-t, system-ui, sans-serif); letter-spacing: .1em; text-transform: uppercase; opacity: .75; }
 @keyframes splCard { to { opacity: 1; transform: rotate(-2deg); } }
 .spl-card { overflow: hidden; }
 .spl-card::after { content: ""; position: absolute; top: -20%; bottom: -20%; left: 0; width: 34%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .38), transparent); pointer-events: none;
-  transform: translateX(-160%) skewX(-18deg); animation: splSh2 .6s .8s ease-in-out forwards; }
+  transform: translateX(-160%) skewX(-18deg); animation: splSh2 .6s .45s ease-in-out forwards; }
 @keyframes splSh2 { to { transform: translateX(420%) skewX(-18deg); } }
 @keyframes splStamp { to { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) {
@@ -149,8 +161,8 @@ html.spl-in #app { animation: splAppIn .28s ease both; }
   .spl-t, .spl-v, .spl-logo, .spl-card { opacity: 1 !important; transform: none !important; }
   .spl-lolli :is(.lc, .sk, .sw, .shb) { opacity: 1; transform: none; } .spl-shd { opacity: 1; transform: none; } .spl-pop { display: none; }
   .spl-t .ch { opacity: 1 !important; transform: none !important; } .spl-burst, .spl-wave { display: none; } .spl-glow { opacity: .6; transform: scale(1.5); } .spl-card::after { display: none; }
-  .spl-st i.on { transform: none; } .spl-ring { display: none; } .spl.out { transform: none; } .spl.out .spl-c { transform: translateY(-3vh); }
-  html.spl-in :is(#app, .gt-in > *) { animation: none !important; }
+  .spl-st i.on { transform: none; } .spl-ring { display: none; } .spl.out { transform: none; } .spl.out .spl-c { transform: translateY(-1vh); }
+  html.spl-in :is(#app, .gt-in > *) { animation: none !important; } .spl-rays { opacity: .5; transform: scale(3); } .spl-six i { transform: none !important; opacity: 1 !important; }
 }
 </style>
 <div class="spl" id="splash" hidden role="status" aria-live="polite" aria-label="DEIN CANDYSHOP wird geladen">
@@ -158,6 +170,7 @@ html.spl-in #app { animation: splAppIn .28s ease both; }
   <div class="spl-c">
     <div class="spl-art" id="splArt" aria-hidden="true"></div>
     <h1 class="spl-t" aria-label="DEIN CANDYSHOP">DEIN <b>CANDYSHOP</b></h1>
+    <div class="spl-six" id="splSix" aria-hidden="true" hidden></div>
     <p class="spl-v" id="splV"></p>
     <div class="spl-p" id="splP" aria-hidden="true"><i><b id="splPb"></b></i><small id="splPs"></small></div>
   </div>
@@ -210,15 +223,17 @@ html.spl-in #app { animation: splAppIn .28s ease both; }
   var art = $('splArt');
   /* §97 Effekte: Licht, Druckwelle und 18 Zuckerstreusel – feste Muster statt Zufall, damit jeder Start gleich schön ist */
   function dots(n, R) { var C = ['#FFDC45', '#FF8BB0', '#FF3F6C', '#BDF5D0', '#FFF8EC', '#9B7BFF'], b = ''; /* §100 18 statt 24: weniger Ebenen, gleiche Wirkung */
-    for (var k = 0; k < n; k++) b += '<i class="b' + (k % 3) + '" style="--a:' + (k * 360 / n + (k * 37 % 11) - 5) + 'deg;--d:' + Math.round((74 + (k * 53 % 70)) * R) + 'px;--r:' + ((k % 2 ? 1 : -1) * (90 + k * 23 % 180)) + 'deg;--w:' + (6 + (k * 7 % 5)) * (R < .6 ? .7 : 1) + 'px;--c:' + C[k % 6] + ';--dl:' + (k % 4 * 16) + 'ms"></i>';
+    for (var k = 0; k < n; k++) b += '<i class="b' + (k % 3) + '" style="--a:' + (k * 360 / n + (k * 37 % 11) - 5) + 'deg;--d:' + Math.round((74 + (k * 53 % 70)) * R) + 'px;--r:' + ((k % 2 ? 1 : -1) * (90 + k * 23 % 180)) + 'deg;--w:' + (6 + (k * 7 % 5) + (R > 1.6 ? 3 : 0)) * (R < .6 ? .7 : 1) + 'px;--c:' + C[k % 6] + ';--dl:' + (k % 4 * 16) + 'ms"></i>';
     return b; }
   function fx(t, cy, dm) {
-    var h = '<i class="spl-glow" style="--t:' + Math.max(0, t - .3).toFixed(2) + 's"></i>';
+    var h = '<i class="spl-rays" style="--t:' + Math.min(.12, Math.max(0, t - .3)).toFixed(2) + 's"></i><i class="spl-glow" style="--t:' + Math.max(0, t - .3).toFixed(2) + 's"></i>';
     var b = '<i class="spl-wave" style="--t:' + t.toFixed(2) + 's"></i><div class="spl-burst" style="--t:' + t.toFixed(2) + 's;--cy:' + cy + '">' + dots(18, dm);
     return [h, b + '</div>'];
   }
   /* Lolli: Explosion, wenn der Wirbel steht; Karte: nach dem letzten Stempel */
-  var FX = V === 'karte' ? fx(Math.min(.85, .45 + Math.max(0, Math.min(sn, rq) - 1) * .07 + .22), '50%', 1.55) : fx(.52, '40%', 1);
+  /* §102 neue Gäste: Stempelreihe unter der Wortmarke */
+  if (!head) { var sx = $('splSix'), sh = ''; for (var y = 0; y < rq; y++) sh += '<i' + (y === rq - 1 ? ' class="gift"' : '') + ' style="--j:' + y + '">' + (y === rq - 1 ? GIFT : STAR) + '</i>'; sx.innerHTML = sh; sx.hidden = V === 'karte'; }
+  var FX = V === 'karte' ? fx(Math.min(.7, .2 + Math.max(0, Math.min(sn, rq) - 1) * .05 + .2), '50%', 1.9) : fx(.42, '40%', 1.7);
   if (V === 'puls') art.innerHTML = '<i class="spl-ring"></i><img class="spl-logo" src="/app-icons/logo-disc.webp?v=cs1" alt="" width="190" height="190" decoding="async">';
   else if (V === 'lolli') { var VB = ' viewBox="0 0 200 240" aria-hidden="true"'; art.innerHTML = FX[0] + '<i class="spl-shd"></i><div class="spl-drop"><div class="spl-fl"><div class="spl-lolli">'
     + '<i class="sk"><svg' + VB + '><rect x="93" y="158" width="14" height="66" rx="7" fill="#FFF8EC" stroke="#220E18" stroke-width="4"/></svg></i>'

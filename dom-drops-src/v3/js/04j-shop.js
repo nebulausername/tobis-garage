@@ -83,9 +83,4 @@ function ptsHomeHTML() {
   return `<button type="button" class="hm-card hm-vt" data-go="vorteile" aria-label="Deine Vorteile: ${num(b)} Punkte${can ? ', ' + can + ' Gratis-Sachen holbar' : ''}"><span class="hv-hd"><span class="eb">${IC_RUHM}Deine Vorteile</span><em>${num(b)} P</em></span><b class="hv-h">Punkte rein, <span>Gratis raus.</span></b><span class="hv-ts">${tiles}</span><span class="hv-ft"><small>${can ? can + ' Gratis-Sache' + (can > 1 ? 'n' : '') + ' holbar' : nx ? 'Noch ' + num(nx.p - b) + ' Punkte bis ' + esc(nx.n) : ''}</small><span class="hm-go">Ansehen ${ICON.arrow}</span></span></button>`;
 }
 /* Ich-Seite: kompakte Karte statt des ganzen Punkte-Kontos */
-function ptsMiniHTML() {
-  if (!S.wk || !hasCust(S.me)) return '';
-  const b = ptsBal(), of = ptsOffers(), can = of.filter((o) => b >= o.p).length, nx = of.find((o) => b < o.p);
-  return `<button type="button" class="ps-mini" data-go="vorteile" ><span class="ps-me" aria-hidden="true">${IC_RUHM}</span><span><small>Deine Vorteile${can ? ' · ' + can + ' jetzt drin' : ''}</small><b>${num(b)} Punkte</b><em>${nx ? 'noch ' + num(nx.p - b) + ' bis ' + esc(nx.n) : 'Alles drin – hol dir was!'}</em></span>${ICON.chevR}</button>`;
-}
 document.addEventListener('click', (e) => { const j = e.target.closest && e.target.closest('[data-ps-jump]'); if (j) { const t = document.getElementById(j.dataset.psJump); if (t) t.scrollIntoView({ block: 'start', behavior: RM() ? 'auto' : 'smooth' }); return; } const b = e.target.closest && e.target.closest('[data-ps-free]'); if (!b) return; e.preventDefault(); ptsFreeAsk(b.dataset.psFree); });

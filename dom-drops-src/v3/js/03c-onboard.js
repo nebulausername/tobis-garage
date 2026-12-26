@@ -131,9 +131,9 @@ function tourSteps() {
   return [
     ['stamp', (nm ? `Hey ${nm}! ` : '') + '<span>So sammelst du</span>', `1 Stempel pro Tag ab ${eTag(st.stampMin)} Einkauf. ${st.stampsReq} Stempel = ${rwG()}. Punkte gibt’s bei jedem Einkauf dazu.`, 'Probier’s aus: Tipp die Kreise voll', 'var(--yellow)'],
     COINS() ? ['coin', 'Coins <span>& Prämien</span>', 'Jeder Einkauf bringt Coins. Tausch sie unter „Ich“ gegen Prämien.', 'Tipp auf die Dose', 'var(--cherry)']
-      : MKT() ? ['fri', `Freitags um <span>bis zu ${dtE(mx)}</span>`, 'Jeden Freitag 17–19 Uhr im Laden: Challenge schaffen, Gutschein gewinnen. Mitmachen ist im Probemonat gratis.', 'Frei ab ' + (wkFr().length ? '1 Stempel oder über Freunde' : '1 Stempel'), 'var(--cherry)']
+      : MKT() ? ['fri', `Freitags um <span>bis zu ${dtE(mx)}</span>`, chWait() ? 'Vier Challenges im Laden, 17–19 Uhr. Schaffst du eine, gewinnst du einen Gutschein.' : 'Jeden Freitag 17–19 Uhr im Laden: Challenge schaffen, Gutschein gewinnen. Mitmachen ist im Probemonat gratis.', chWait() ? 'Startet, sobald genug dabei sind' : 'Frei ab ' + (wkFr().length ? '1 Stempel oder über Freunde' : '1 Stempel'), 'var(--cherry)']
         : ['cb', 'Extra-2-€ <span>obendrauf</span>', `Warst du ${st.cbDays} Tage nicht da, wartet ein Comeback-Gutschein. Zum Geburtstag gibt’s auch ${eTag(PROMO_VAL)}.`, '', 'var(--cherry)'],
-    ['done', (nm ? nm + ', du' : 'Du') + ' bist <span>startklar!</span>', fr ? `Kauft dein Freund zum ersten Mal ab ${eTag(st.vMin)} ein, bekommt ihr beide ${eTag(PROMO_VAL)}.` : 'Zeig deine Karte einfach beim Bezahlen.', '', 'var(--mint)']
+    ['done', (nm ? nm + ', du' : 'Du') + ' bist <span>startklar!</span>', 'Mehr musst du nicht wissen. Der Rest steht jederzeit unter „Ich“.', '', 'var(--mint)']
   ];
 }
 let tourI = 0, tourTgt = null;
@@ -141,13 +141,15 @@ function tourArt(k) {
   const q = S.settings.stampsReq;
   if (k === 'stamp') return `<div class="tv-c3"><div class="tv-ci"><div class="tv-cf"><p><b>DEIN <span>CANDYSHOP</span></b><small>Zum Ausprobieren</small></p><div class="tv-st" role="group" aria-label="Stempelkarte zum Ausprobieren" style="--c:${q % 4 ? 3 : 4}">${Array.from({ length: q }, (_, i) => `<button type="button" data-tv-st="${i}" aria-label="Stempel ${i + 1}" aria-pressed="false"><em>${i + 1}</em><span>${IC_STAMP}</span></button>`).join('')}</div></div>
       <div class="tv-cb" inert><i aria-hidden="true">${ICON.gift}</i><small>Karte voll</small><b>${rwG()}</b><span>So sieht’s aus, wenn du ${q} Stempel hast.</span><button type="button" data-tv-re>Nochmal</button></div></div><span class="sr" aria-live="polite" id="tvLive"></span></div>`;
-  if (k === 'fri') return `<ul class="tv-fri" aria-label="Die 4 Freitags-Challenges">${WK_DT.slice().sort((a, b) => b.wv[2] - a.wv[2]).map((F, i) => `<li style="--c:${F.c};--i:${i}"><span aria-hidden="true">${VI(F.id)}</span><b>bis ${dtE(F.wv[2])}</b><small>${esc(F.n)}</small></li>`).join('')}</ul>`;
+  if (k === 'fri') return `<ul class="tv-fri${chWait() ? ' mini' : ''}" aria-label="Die 4 Freitags-Challenges">${WK_DT.slice().sort((a, b) => b.wv[2] - a.wv[2]).map((F, i) => `<li style="--c:${F.c};--i:${i}"><span aria-hidden="true">${VI(F.id)}</span><b>bis ${dtE(F.wv[2])}</b><small>${esc(F.n)}</small></li>`).join('')}</ul>${chWait() ? tvWlHTML() : ''}`;
   if (k === 'coin') return `<div class="tv-coin">${Array.from({ length: 7 }, (_, i) => `<i aria-hidden="true" style="--i:${i};--x:${(i * 37) % 100 - 50}px"></i>`).join('')}<button type="button" class="tv-can" data-tv-can aria-label="Coin-Dose schütteln"><b id="tvCnt">0</b><small>Coins</small></button></div>`;
   const duo = (a, b) => `<div class="tv-duo" aria-hidden="true"><i>${eTag(PROMO_VAL)}<small>${a}</small></i><i>${eTag(PROMO_VAL)}<small>${b}</small></i>${'<s></s>'.repeat(8)}</div>`;
   if (k === 'cb') return duo('Comeback', 'Geburtstag');
   const help = `<div class="tv-end"><button type="button" data-tv-go="faq">${ICON.help}FAQ</button><button type="button" data-tv-go="mail">${ICON.mail}Support</button><button type="button" data-tv-go="spot">${ICON.user}Zeig mir, wo</button></div>`;
-  if (S.settings.ref === false) return `<div class="tv-loot" role="list" aria-label="Dein Startpaket"><span role="listitem"><i aria-hidden="true">${IC_STAMP}</i><b>${me() ? me().stamps : 0}/${q}</b><small>Stempel</small></span><span role="listitem"><i aria-hidden="true">${ICON.check}</i><b>Aktiv</b><small>Club-Karte</small></span><span role="listitem"><i aria-hidden="true">${ICON.gift}</i><b>${S.settings.welc}× ${eTag(PROMO_VAL)}</b><small>Willkommen</small></span></div>${help}`;
-  return `${duo('für dich', 'für Freunde')}${refUnHTML()}<button type="button" class="btn btn-y tv-inv" data-rf-share>${ICON.users}Freunde einladen</button>${help}`;
+  /* §102 Zum Schluss nur, was als Nächstes zu tun ist */
+  const left = Math.max(0, q - (me() ? me().stamps : 0)), rows = [[ICON.qr, 'QR-Code zeigen', 'an der Theke, bei jedem Einkauf'], [IC_STAMP, `Noch ${left} Stempel`, 'dann gibt’s den ' + rwG()]];
+  if (S.settings.ref !== false) rows.push([ICON.users, `Freund mitbringen: beide ${eTag(PROMO_VAL)}`, 'nach dem ersten Einkauf ab ' + eTag(S.settings.vMin)]);
+  return `<ol class="tv-next">${rows.map(([ic, t, d], i) => `<li style="--i:${i}"><i aria-hidden="true">${ic}</i><span><b>${t}</b><small>${d}</small></span></li>`).join('')}</ol>${S.settings.ref === false ? '' : `<button type="button" class="btn btn-y tv-inv" data-rf-share>${ICON.users}Freund einladen</button>`}${help}`;
 }
 /* Stand der Leiste → Balken, Beschriftung, Knöpfe; nur der sichtbare Schritt ist bedienbar */
 function tourSync(first) {
@@ -203,6 +205,9 @@ function tourOpen0() {
       if (c('[data-tour-next]')) { if (tourI >= $$('.tour-st', d).length - 1) { closeDlg(d); hint(); } else tourGo(tourI + 1); return; }
       if (c('[data-tour-prev]')) { tourGo(tourI - 1); return; }
       const st = c('[data-tv-st]'); if (st) { tvStamp(st, !st.classList.contains('on')); return; }
+      if (c('[data-tv-say]')) { tvWlSay(); return; }
+      const wj = c('[data-tv-wl]'); if (wj) { tvWlGo(wj); return; }
+      if (c('[data-tv-own]')) { wlJoin('', 'say'); return; }
       if (c('[data-tv-re]')) { tvFlip(c('.tv-c3'), false); return; }
       const cn = c('[data-tv-can]'); if (cn) { cn.classList.remove('shk'); void cn.offsetWidth; cn.classList.add('shk'); buzz([6, 40, 6]); if (!RM()) tvBurst(cn); return; }
       const g = c('[data-tv-go]'); if (g) { const k = g.dataset.tvGo; closeDlg(d); setTimeout(() => { if (k === 'faq') openFaq(''); else if (k === 'mail') openContact(); else helpSpot(); }, RM() ? 0 : 260); }
@@ -241,7 +246,7 @@ function tourAuto() { if (!S.tour) setTimeout(() => afterGate(tourOpen), RM() ? 
 function exPreviewHTML() {
   const m = me(); if (!m || m.stamps > 0 || myOrders().length || S.ui.exOff) return '';
   return `<section class="ex-pv" aria-labelledby="hEx"><div class="ex-h"><span class="ex-tag">Beispiel</span><b id="hEx">So sieht dein Club nach ein paar Einkäufen aus</b></div>
-    <div class="ex-row"><span><b>4<small>/6</small></b><small>Stempel</small></span>${COINS() ? '<span><b>180</b><small>Coins</small></span>' : '<span><b>25 €</b><small>Freitag</small></span>'}<span><b>#12</b><small>Wand</small></span><span><b>3</b><small>Abzeichen</small></span></div>
+    <div class="ex-row"><span><b>4<small>/6</small></b><small>Stempel</small></span>${COINS() ? '<span><b>180</b><small>Coins</small></span>' : '<span><b>140</b><small>Punkte</small></span>'}<span><b>1</b><small>Gutschein</small></span></div>
     <p class="ex-f">Deine echten Werte stehen darunter. Das Beispiel verschwindet nach deinem ersten Stempel. <button type="button" data-ex-off>Ausblenden</button></p></section>`;
 }
 

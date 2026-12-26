@@ -38,7 +38,7 @@ function flushSoon() {
 /* Leerlauf: je Idle-Slot nur eine Seite nachzeichnen – keine langen Tasks */
 function idleLazy() {
   if (LZ.idle || !LZ.dirty.size) return;
-  LZ.idle = ric((dl) => { LZ.idle = 0; const i = [...LZ.dirty][0]; LZ.dirty.delete(i); if (LZF[i]) LZF[i](); idleLazy(); });
+  LZ.idle = ric((dl) => { LZ.idle = 0; const i = [...LZ.dirty][0]; LZ.dirty.delete(i); if (LZF[i]) LZF[i](true); idleLazy(); });
 }
 const renderMeK0 = () => lateCss() || keepFocus($('#pg-profil'), () => { renderClub(); renderMe(); });
 const renderChK0 = () => lateCss() || keepFocus($('#pg-club'), () => { renderChallenges(); renderVote(); });
@@ -632,6 +632,13 @@ function selfTest() {
       ok('Warteliste: Button nur „Auf die Warteliste“ (ohne Kleingedrucktes), keine Personenzahl und alle 4 Challenges, keine Buchung', $('#chBody [data-wl-join]').textContent.trim() === 'Auf die Warteliste' && !$('#chBody .chx-meter') && !/Leute|von \d+ dabei/.test($('#chBody').textContent) && $$('#chBody .chx-t').length === WK_DT.length && !$('#chBody [data-dtb]') && !$('#chBody .wk-dts'));
       S.wk.wl = { t: Date.now(), fav: ['box', 'nope'] }; renderChallenges();
       ok('Warteliste: eingetragen, keine Platznummer, Favorit markiert, unbekannte Favoriten fallen weg', /Warteliste/.test($('#chBody .chx-in').textContent) && !/Platz/.test($('#chBody').textContent) && wlFavs().join() === 'box' && !!$('#chBody .chx-t[data-dti="box"] .fav'));
+      ok('Warteliste: ohne Spruch lädt die Seite zur Ansage ein', !!$('#chBody [data-wl-edit="say"]') && !$('#chBody .wk-an'));
+      S.wk.wl = { t: Date.now(), fav: ['box'], say: 'Nur vor Gott <b>Angst</b>', why: 'Spaß' }; renderChallenges();
+      ok('Warteliste: Ansage steht auf der Karte und wird nie als HTML gelesen', $('#chBody .wk-an-t').textContent === 'Nur vor Gott <b>Angst</b>' && !$('#chBody .wk-an-t b') && !$('#chBody .wk-an-add'));
+      ok('Warteliste: Text wird bereinigt und gekürzt', wlTxt('  a\n\tb\u200B  c ', 80) === 'a b c' && Array.from(wlTxt('😀'.repeat(200), 80)).length === 80 && wlTxt(null, 80) === '');
+      ok('Warteliste: Telefonnummern, E-Mail und Links werden abgelehnt, normale Sätze nicht', ['Ruf 0151 234 5678', 'a@b.de', 'www.x.y', 'schau auf tiktok.com'].every(wlBad) && ['Ich habe nur vor Gott Angst.', 'Ich war 2024 schon 3. bei 25 €', 'Nicht reden.Machen'].every((t) => !wlBad(t)));
+      { const k = wkInit; const t = { wk: { wl: { t: 5, fav: ['box'], say: 'S'.repeat(200), why: 7 }, init: true } }; k(t); ok('Warteliste: Ansage übersteht das Laden, falsche Typen fallen weg', t.wk.wl.say.length === 80 && t.wk.wl.why === ''); }
+      { const th = document.createElement('div'); th.innerHTML = wlPageHTML({ wq: '', wf: '', wm: true }); ok('Warteliste-Seite: Filter „Mit Nachricht“ zeigt nur Einträge mit Text', th.querySelectorAll('.wlp-l li').length > 0 && Array.from(th.querySelectorAll('.wlp-l li')).every((l) => l.querySelector('.wlp-m')) && !th.querySelector('.wlp-m b b')); }
       S.settings.ref = false; renderChallenges(); ok('Warteliste: ohne Freunde-werben kein „Freunde holen“', !$('#chBody .chx-wla [data-rf-share]'));
       { const d = wlDemoData(), th = document.createElement('div'); th.innerHTML = wlPageHTML({ wq: '', wf: '' });
         ok('Warteliste-Seite (Demo): Beispieldaten markiert, eigener Eintrag dabei, Favoriten gezählt, 14-Tage-Kurve', /Beispieldaten/.test(th.textContent) && d.rows[0].fav.join() === 'box' && d.rows[0].me && d.total === d.rows.length && th.querySelectorAll('.wlp-fb').length === WK_DT.length && th.querySelectorAll('.wlp-ch i').length === 14 && th.querySelectorAll('.wlp-l li').length === Math.min(40, d.total) && (d.favs.box | 0) >= 1);
@@ -729,7 +736,8 @@ function selfTest() {
       const b1 = kkBal(), o1 = bookBuy({ custId: S.me, lines: [{ id: 'melon-soda', qty: 2 }] }).order;
       ok('Einfach-Modus: Einkauf schreibt keine Coins gut', kkBal() === b1 && o1.stamp >= 0, kkBal() - b1);
       ok('Einfach-Modus: Club-Text ohne Coins', !/Coins/.test(CLUB_GETS()));
-      { let h = ''; try { h = kkSimpleHTML(); } catch (e) { h = 'ERR ' + e.message; } ok('Einfach-Modus: Wallet erklärt den Club + Freitag (Stempel nur auf Karte, §83)', /kks-how/.test(h) && /data-wkplay/.test(h) && !/kks-ring/.test(h), h.slice(0, 60)); }
+      { let h = ''; const w0 = S.settings.chWait; S.settings.chWait = false; try { h = kkSimpleHTML() + clubHowHTML(); } catch (e) { h = 'ERR ' + e.message; } ok('Einfach-Modus: „So sammelst du“ erklärt den Club, Freitags-Spiel nur ohne Warteliste (§102)', /kks-how/.test(h) && /data-wkplay/.test(h) && !/kks-ring/.test(h), h.slice(0, 60));
+        S.settings.chWait = true; ok('Warteliste läuft: kein „Freitags spielen“ bei den Gutscheinen und kein „Antreten“ als nächster Schritt', !/data-wkplay/.test(kkSimpleHTML()) && !/data-chopen/.test(meNow().a), meNow().t); S.settings.chWait = w0; }
       S.settings.coins = true;
       const b0 = kkBal(), o = bookBuy({ custId: S.me, lines: [{ id: 'melon-soda', qty: 6 }] }).order;
       ok('Einkauf schreibt Coins gut (einmalig)', kkBal() - b0 === kkPts(o) && kkPts(o) > 0 && (kkOrder(o), kkBal() - b0 === kkPts(o)), kkBal() - b0);
@@ -928,7 +936,7 @@ function init() {
      eigener Task direkt danach; #app ist bis „ready“ (Schriften + 2 Frames) ohnehin unsichtbar, also kein Nachrutschen */
   if (!gatedBoot) { renderHome(); setTimeout(() => { if (!$('#homeMore').firstElementChild) renderHomeMore(); }, 0); } renderHeader(); tiltCard(); sceneParallax(); tileTilt(); Laden.boot();
   /* Shop-Raster + Mix: beim Start auf Entdecken erst nach dem ersten Frame (eigener Task) */
-  LZF[1] = () => { renderCats(); renderGrid(); renderMixCtl(); renderMix(); };
+  LZF[1] = (soft) => { renderCats(); renderGrid(false, soft === true); renderMixCtl(); renderMix(); };
   /* TBT: Sortiment (≈ 2.400 Elemente) beim Start auf Entdecken erst beim Aufwärmen (erste Eingabe) oder beim Wechsel */
   if (c0 === 0) LZ.dirty.add(1); else LZF[1]();
   [[2, LZF[2]], [3, LZF[3]], [4, LZF[4]]].forEach(([i, fn]) => { if (near(i)) fn(); else LZ.dirty.add(i); });
@@ -937,7 +945,7 @@ function init() {
     if (i >= 2 && !lateReady()) { lateWait().then(() => Pager.go(i, o)); return; }
     if (i >= 2 && lateBad) lateCss();
     /* nur Seiten zeichnen, die die Animation wirklich zeigt (Weg von cur bis Ziel) – Nachbarn folgen über 'page' */
-    if (LZ.dirty.size && i !== Pager.cur() && LZ.dirty.delete(i) && LZF[i]) LZF[i]();
+    if (LZ.dirty.size && i !== Pager.cur() && LZ.dirty.delete(i) && LZF[i]) LZF[i](); else if (i === 1) gridMore(true);
     goRaw(i, o);
   };
   /* Fingerdruck auf einen Tab: Inhalt zeichnen, späte Styles holen und Seite vorwärmen, solange der Finger noch unten ist */

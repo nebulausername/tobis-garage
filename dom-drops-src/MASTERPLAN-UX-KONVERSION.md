@@ -467,3 +467,30 @@ Ehrlich: Der **Start ist nicht schneller** geworden, der Unterschied liegt im Me
 | Sommerzeit: Beispiel-Uhrzeiten 1 Stunde falsch | Versatz je Tag |
 
 Grenze: Buchungen liegen weiter auf dem Gerät. Live heißt gleiche Uhr, gleiche Buchungen in allen Tabs dieses Geräts, nicht zwischen zwei Geräten.
+
+## 16 · §102 Ladebildschirm, Warteliste mit Ansage, Onboarding, „Ich“ und Tempo
+
+**Ziel:** Die ersten 30 Sekunden zeigen das Prinzip, statt es zu erklären. Die Seite „Ich“ beantwortet drei Fragen: Was zeige ich an der Theke? Wie weit bin ich? Was mache ich als Nächstes?
+
+| Teil | Umsetzung |
+|---|---|
+| Ladebildschirm | Größerer Lolli mit Lichtstrahlen, neue Gäste sehen die Stempelreihe mit Geschenk. Mitglieder sehen ihre Karte. Mindestdauer unverändert (950/400/300 ms). Ersatzschrift schiebt das Bild nicht mehr zur Seite. |
+| Warteliste | „Deine Ansage: Warum schaffst du das?“ (80 Zeichen) und „Warum willst du dabei sein?“ (140 Zeichen), mit Vorschlägen und Live-Karte. Händlerliste und CSV zeigen beides. Server-Spalten `say` und `why` (`supabase/sd_wait.sql`). |
+| Onboarding | Schritt 2: Spruch durchtippen und direkt auf die Warteliste. Schritt 3: Checkliste mit den nächsten drei Schritten. |
+| „Ich“ | Reihenfolge: QR-Code, Karte, Dein Stand, Jetzt dran, Gutscheine, Freunde, Einkäufe, Hilfe. Ein Willkommens-Gutschein wird nicht mehr als „Gratis-Snack bereit“ angezeigt (`cardVoucher()`). |
+| Tempo | 368 CSS-Regeln ohne Treffer entfernt, weitere Bereiche in die späten Styles verschoben. Sortiment wird im Leerlauf in Portionen vorgezeichnet. Der Beispielverlauf wird für „Ich“ nur noch berechnet, wenn er gebraucht wird. |
+
+**Gemessen** (Testrechner, 4× gedrosselte CPU, Demo-Modus, je 3 Läufe × 3, alte und neue Fassung im Wechsel):
+
+| Wert | vorher | nachher |
+|---|---|---|
+| Blockierte Zeit beim Start (TBT, Median) | 445 ms | 234 ms |
+| Ladebild sichtbar (gedrosseltes Netz) | 1070 ms | 940 ms |
+| Tür bedienbar (gedrosseltes Netz) | 2609 ms | 2634 ms (gleich, Messrauschen) |
+| LCP | 2204 ms | 2204 ms (gleich) |
+| Kritisches CSS | 289 KB | 239 KB |
+| Höhe „Ich“ bei 390 / 1280 px | 3697 / 2380 px | 2801 / 1918 px |
+
+**Geprüft:** Selbsttest 265/265, axe ohne Befund auf Tür, Tour, „Ich“, Warteliste und Händlerübersicht. Dazu ein Vergleich aller berechneten Styles vor und nach dem Aufräumen auf fünf Seiten und in den wichtigsten Dialogen.
+
+**Grenzen:** Im Demo-Modus bleiben Wartelisten-Einträge auf dem Gerät. Bei echten Konten liegen sie auf dem Server und sind nur für das Inhaberkonto lesbar.

@@ -6,7 +6,7 @@
   <!-- A · Global Header -->
   <header class="hdr" id="hdr">
     <div class="hdr-in">
-      <a class="logo" href="#entdecken" id="logoTop"><span id="logoMark"></span><span class="logo-sub">Wand der<br>Krieger</span><span class="sr"> – zur Startseite</span></a>
+      <a class="logo" href="#entdecken" id="logoTop"><span id="logoMark"></span><span class="logo-sub">Stempel &amp;<br>Vorteile</span><span class="sr"> – zur Startseite</span></a>
       <button class="hb hb-biz" type="button" data-biz-open aria-label="Händlerbereich (Admin) öffnen" title="Händlerbereich" data-i="store"></button>
       <button class="hb" type="button" id="btnSearch" aria-label="Suche öffnen" aria-haspopup="dialog" data-i="search"></button>
       <button class="bagbtn" type="button" id="btnBag" aria-haspopup="dialog">
@@ -109,16 +109,18 @@
 
     <section class="page p-me off idle" id="pg-profil" data-page="4" aria-label="Ich">
       <div class="pg" data-px="lift">
-        <nav class="me-jump" id="meJump" aria-label="Schnell zu" data-noswipe style="--n:4"><span class="mj-ind" aria-hidden="true"><i></i></span><i class="rgx" aria-hidden="true"><i></i></i><button type="button" data-me-to="meCardZ" aria-current="true"><i data-i="card"></i><span>Karte</span></button><button type="button" data-me-to="meWallet"><i data-i="gift"></i><span>Wallet</span></button><button type="button" data-me-to="meOrd"><i data-i="receipt"></i><span>Einkäufe</span></button><button type="button" data-me-to="meSup"><i data-i="help"></i><span>Hilfe</span></button></nav>
+        <nav class="me-jump" id="meJump" aria-label="Schnell zu" data-noswipe style="--n:4"><span class="mj-ind" aria-hidden="true"><i></i></span><i class="rgx" aria-hidden="true"><i></i></i><button type="button" data-me-to="meCardZ" aria-current="true"><i data-i="card"></i><span>Karte</span></button><button type="button" data-me-to="meWallet"><i data-i="gift"></i><span>Gutscheine</span></button><button type="button" data-me-to="meOrd"><i data-i="receipt"></i><span>Einkäufe</span></button><button type="button" data-me-to="meSup"><i data-i="help"></i><span>Hilfe</span></button></nav>
         <div class="me-cardzone" id="meCardZ" aria-labelledby="hCard">
           <div class="me-top"><p class="me-hi2" id="meHi"></p><button class="me-gear" type="button" data-me-set aria-label="Einstellungen"><i data-i="gear"></i></button></div>
           <h2 class="sr" id="hCard">Deine Club-Karte</h2>
-          <button class="btn btn-y btn-wide me-scan" type="button" data-cscan><i data-i="qr"></i><span><b>Jetzt deinen QR-Code zeigen</b></span></button>
+          <button class="btn btn-y btn-wide me-scan" type="button" data-cscan><i data-i="qr"></i><span><b>QR-Code zeigen</b><small>An der Theke, bei jedem Einkauf</small></span></button>
           <div class="mc-wrap" data-px="card"><div class="mcard" id="mcard" role="button" tabindex="0"><div class="face front" id="mcFront"></div><div class="face back" id="mcBack" aria-hidden="true"></div><span class="sr"> – Club-Karte, zum Umdrehen tippen</span></div></div>
-          <p class="mc-hint"><i data-i="rotate"></i>Tippen = dein Club-Code</p>
-          <div class="me-chips" id="meChips"></div>
-          <div class="cprog" id="cprog"></div>
+          <p class="mc-hint"><i data-i="rotate"></i>Karte antippen zeigt deinen Club-Code</p>
           <div class="reward" id="reward" hidden></div>
+          <section class="me-st" aria-labelledby="hSt"><h2 id="hSt">Dein Stand</h2>
+            <div class="cprog" id="cprog"></div>
+            <div class="me-chips" id="meChips"></div>
+            <div id="meHow"></div></section>
         </div>
         <div id="meBody"></div>
       </div>

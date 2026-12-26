@@ -228,8 +228,14 @@ function card(p, i, eager) {
       </div>
     </div></article>`;
 }
-let gridSig = '';
-function renderGrid(anim) {
+let gridSig = '', gridRest = null;
+/* §102 · Beim Vorzeichnen im Hintergrund kommen erst die sichtbaren Karten, der Rest in kleinen Portionen im Leerlauf (vorher ein Block von ≈ 250 ms bei 4× CPU) */
+function gridMore(all) {
+  if (!gridRest) return; const g = $('#grid'), n = all ? gridRest.length : 6;
+  g.insertAdjacentHTML('beforeend', gridRest.slice(0, n).map((x) => card(x.p, x.i)).join('')); gridRest = gridRest.length > n ? gridRest.slice(n) : null; pcArtObserve(g);
+  if (gridRest) ric(() => gridMore());
+}
+function renderGrid(anim, soft) {
   const L = filtered(), g = $('#grid');
   $('#count').textContent = L.length + (L.length === 1 ? ' Produkt' : ' Produkte') + (F.q ? ' für „' + F.q + '“' : '');
   $('#shopQ').textContent = F.q || 'Suche: Melone, sauer, Japan …';
@@ -237,10 +243,11 @@ function renderGrid(anim) {
   $('#favDot').hidden = !S.favs.length;
   const sig = L.map((p) => p.id + p.priceInCents + p.name + p.isNew + (p.promo ? p.promo.pct : '')).join();
   if (sig === gridSig && !anim) { syncCards(); return; }
-  gridSig = sig;
+  gridSig = sig; gridRest = null; const n0 = soft ? ART_EAGER() : L.length;
   g.classList.remove('anim');
-  g.innerHTML = L.length ? L.map((p, i) => card(p, i)).join('') : `<div class="empty">${ART.bagFront({})}<h3>Nichts gefunden</h3><p class="muted">Andere Kategorie oder weniger Filter probieren.</p><button class="btn btn-k btn-sm" type="button" data-freset>Filter zurücksetzen</button></div>`;
+  g.innerHTML = L.length ? L.slice(0, n0).map((p, i) => card(p, i)).join('') : `<div class="empty">${ART.bagFront({})}<h3>Nichts gefunden</h3><p class="muted">Andere Kategorie oder weniger Filter probieren.</p><button class="btn btn-k btn-sm" type="button" data-freset>Filter zurücksetzen</button></div>`;
   pcArtObserve(g);
+  if (L.length > n0) { gridRest = L.slice(n0).map((p, k) => ({ p, i: n0 + k })); ric(() => gridMore()); }
   if (anim && !RM()) { void g.offsetWidth; g.classList.add('anim'); setTimeout(() => g.classList.remove('anim'), 1100); }
 }
 /* Favoriten-Status ohne Neuaufbau (behält Fokus und Scrollposition) */
@@ -490,16 +497,14 @@ function renderClub() {
   const pend = S.pending && Pager.cur() !== 4 ? Math.min(S.pending, m.stamps) : 0;
   let shown = m.stamps - pend; if (celebrationDue() && !Reward.isOpen()) shown = Math.min(shown, req - 1);
   $('#mcFront').innerHTML = cardFront(shown !== m.stamps ? Object.assign({}, m, { stamps: shown }) : m); $('#mcBack').innerHTML = cardBack(m);
-  $('#cprog').innerHTML = `<b>${left ? 'Noch ' + left + ' Stempel bis zu deinem Gratis-Snack.' : 'Dein Gratis-Snack ist bereit!'}</b><div class="dots" aria-hidden="true">${Array.from({ length: req }, (_, i) => `<i class="${i < m.stamps ? 'on' : ''}"></i>`).join('')}</div><span style="font-size:.78rem;opacity:.7">Stempel gibt’s an der Theke: Karte zeigen, ab ${eurK(S.settings.stampMin)} Einkauf, höchstens einer pro Tag · Punkte: +${BUY_PTS[0]}, ab ${eurK(S.settings.fxTiers[1])} +${BUY_PTS[2]}, ab ${eurK(S.settings.fxTiers[2])} +${BUY_PTS[3]}.</span>`;
+  /* §102 Ein Satz, ein Balken: volle Felder = Stempel, das letzte Feld ist der Gratis-Snack */
+  $('#cprog').innerHTML = `<p class="ms-l">${left ? `<b>Noch ${left} Stempel</b> bis zum Gratis-Snack` : '<b>Geschafft!</b> Dein Gratis-Snack ist bereit'}</p><div class="ms-b" role="img" aria-label="${Math.min(req, m.stamps)} von ${req} Stempeln">${Array.from({ length: req }, (_, i) => `<i class="${i < shown ? 'on' : ''}${i === req - 1 ? ' g' : ''}">${i === req - 1 ? ICON.gift : ''}</i>`).join('')}</div>`;
   const rs = rewardState(), rw = $('#reward');
-  const pk = zcPocket(true), pt = ptsMiniHTML();
-  rw.hidden = !rs.full && !pk && !pt;
-  if (rs.full) rw.innerHTML = `<div class="rwt"><span class="rwt-eb">${SPARK4}Wartet auf dich</span><div class="rwt-v" id="rwWait"><span class="rwt-g" aria-hidden="true"></span><div class="voucher vc-club"><div class="vc-l"><span class="vc-k">DEIN CANDYSHOP Reward · ${esc(rs.voucher.id)}</span><b>Gratis-Snack bereit</b><small>bis ${eur(S.settings.rewardMax)} · im Laden einlösen</small></div><div class="vc-r" aria-hidden="true">${SPARK4}<span>${req}/${req}</span></div></div></div>
+  rw.hidden = !rs.full;
+  if (rs.full) rw.innerHTML = `<div class="rwt"><span class="rwt-eb">${SPARK4}Wartet auf dich</span><div class="rwt-v" id="rwWait"><span class="rwt-g" aria-hidden="true"></span><div class="voucher vc-club"><div class="vc-l"><span class="vc-k">Code ${esc(rs.voucher.id)}</span><b>Gratis-Snack bereit</b><small>bis ${eur(S.settings.rewardMax)} · im Laden einlösen</small></div><div class="vc-r" aria-hidden="true">${SPARK4}<span>${req}/${req}</span></div></div></div>
     ${rs.voucher.wish && prod(rs.voucher.wish) ? `<div class="rw-chosen"><span class="rw-chosen-art">${ART.product(prod(rs.voucher.wish), { plain: true })}</span><span><b>${esc(prod(rs.voucher.wish).name)}</b><small>dein Wunsch · Code an der Theke zeigen</small></span></div>` : ''}
-    <div class="rwt-a"><button class="btn btn-y" type="button" data-rw-open>${ICON.gift}Jetzt einlösen</button><button class="btn btn-k" type="button" data-rw-code>${ICON.qr}Code zeigen</button></div></div>`;
+    <div class="rwt-a"><button class="btn btn-y" type="button" data-rw-code>${ICON.qr}Code zeigen</button><button class="btn btn-k" type="button" data-rw-open>${ICON.gift}Snack wählen</button></div></div>`;
   else rw.innerHTML = '';
-  if (pk) rw.insertAdjacentHTML('beforeend', pk);
-  if (pt) rw.insertAdjacentHTML('beforeend', pt);
   renderVote();
 }
 /* Stempel-Animation, sobald der Club sichtbar ist. Der Stempel, der die Karte füllt,
@@ -735,15 +740,22 @@ function avFromFile(f) {
 /* WK6/AD3 · „Jetzt-Karte“: genau EINE nächste sinnvolle Aktion (Regel, im Selbsttest geprüft).
    Gast mit Demo-Profil: ehrlich als Demo benennen (kein „Hol dir deine Club-Karte“ unter einer Karte mit Namen). */
 function meNow() {
-  const st = wkStats(), v = openVoucher(), req = WK_CH.find((c) => (S.wk.ch[c.id] || {}).st === 'req'), bal = kkBal(), rw = KK_REW.filter((r) => bal >= r.p).pop(), left = Math.max(0, S.settings.stampsReq - me().stamps);
+  const st = wkStats(), v = validVs().find((x) => x.kind !== 'card') /* der Gratis-Snack steht schon groß darüber */, req = WK_CH.find((c) => (S.wk.ch[c.id] || {}).st === 'req'), bal = kkBal(), rw = KK_REW.filter((r) => bal >= r.p).pop(), left = Math.max(0, S.settings.stampsReq - me().stamps);
   if (!user()) return { k: 'join', ic: 'user', t: 'Das ist ein Demo-Profil', s: 'Leg ein eigenes Konto an, damit ' + CLUB_GETS() + ' dir gehören. Demo · auf diesem Gerät.', b: 'Konto anlegen', a: 'data-me-join' };
   if (v) { const d = vDaysLeft(v); return { k: 'rw', ic: 'gift', t: 'Dein ' + vName(v) + ' wartet', s: 'Ab ' + eur(vMinOf(v)) + ' Einkauf' + (d != null ? ' · noch ' + d + (d === 1 ? ' Tag' : ' Tage') : '') + ' · Code an der Theke zeigen.', b: 'Code zeigen', a: `data-zc-code="${esc(v.id)}"` }; }
   const sm = S.settings.stampMin;
   if (!MKT()) return !st.stamps ? { k: 'stamp', ic: 'store', t: 'Hol dir deinen ersten Stempel', s: '1 Stempel pro Tag ab ' + eur(sm) + ' – Karte an der Theke zeigen.', b: 'So geht’s', a: 'data-go="so-gehts"' }
     : { k: 'stamp', ic: 'star', t: 'Noch ' + left + ' Stempel bis zum ' + rwG(), s: left === 1 ? 'Ein Einkauf ab ' + eur(sm) + ' reicht.' : 'Noch ' + left + ' Einkaufstage ab ' + eur(sm) + ' – 1 Stempel pro Tag.', b: 'Karte zeigen', a: 'data-me-to="hCard"' };
-  if (rw && COINS()) return { k: 'kk', ic: 'gift', t: 'Einlösbar: ' + rw.t, s: 'Für ' + rw.p + ' Coins · du hast ' + bal + '.', b: 'Zur Wallet', a: 'data-me-to="meWallet"' };
+  if (rw && COINS()) return { k: 'kk', ic: 'gift', t: 'Einlösbar: ' + rw.t, s: 'Für ' + rw.p + ' Coins · du hast ' + bal + '.', b: 'Zu den Coins', a: 'data-me-to="meWallet"' };
   if (req) return { k: 'req', ic: 'clock', t: 'Angefragt: ' + req.n, s: 'Der Laden meldet sich mit einem Termin. Bis dahin: üben!', b: 'Details', a: `data-chopen="${req.id}"` };
-  if (!st.stamps) return { k: 'stamp', ic: 'store', t: 'Hol dir deinen ersten Stempel', s: '1 Stempel pro Tag ab ' + eur(sm) + ' Einkauf. Danach gehen die Challenges auf.', b: 'So geht’s', a: 'data-go="so-gehts"' };
+  if (!st.stamps) return { k: 'stamp', ic: 'store', t: 'Hol dir deinen ersten Stempel', s: '1 Stempel pro Tag ab ' + eur(sm) + ' Einkauf.' + (chWait() ? '' : ' Danach gehen die Challenges auf.'), b: 'So geht’s', a: 'data-go="so-gehts"' };
+  /* §102 Solange die Warteliste läuft, kann niemand antreten – also Warteliste, Ansage oder Freunde statt „Antreten“ */
+  if (chWait()) {
+    if (!wlMe()) return { k: 'ch', ic: 'flame', t: 'Challenges starten bald', s: 'Freitags im Laden. Trag dich ein und sag, warum du es schaffst.', b: 'Auf die Warteliste', a: 'data-wl-join' };
+    if (!wlMsg().say) return { k: 'ch', ic: 'flame', t: 'Mach deine Ansage', s: 'Du stehst auf der Warteliste. Was ist dein stärkster Satz?', b: 'Ansage machen', a: 'data-wl-edit="say"' };
+    if (left > 2 && S.settings.ref !== false) return { k: 'fr', ic: 'users', t: 'Hol einen Freund dazu', s: 'Ihr bekommt beide ' + eTag(PROMO_VAL) + ' nach dem ersten Einkauf.', b: 'Freund einladen', a: 'data-rf-share' };
+    return { k: 'stamp', ic: 'star', t: left === 1 ? 'Nur noch 1 Stempel' : 'Noch ' + left + ' Stempel', s: left === 1 ? 'Ein Einkauf ab ' + eur(sm) + ' reicht für deinen Gratis-Snack.' : 'Komm an ' + left + ' Tagen vorbei: 1 Stempel pro Tag ab ' + eur(sm) + '.', b: 'QR-Code zeigen', a: 'data-cscan' };
+  }
   const free = WK_CH.find((c) => wkState(c, st) === 'frei' || wkState(c, st) === 'lost');
   if (free) return { k: 'ch', ic: 'flame', t: 'Bereit für: ' + free.n, s: free.prize + ' · +' + WK_STUFE[free.st][1] + ' Punkte bei Sieg · Antreten zählt schon', b: 'Antreten', a: `data-chopen="${free.id}"` };
   if (left && left <= 2) return { k: 'stamp', ic: 'star', t: 'Noch ' + left + ' Stempel bis zum ' + rwG(), s: left === 1 ? 'Ein Einkauf ab ' + eur(sm) + ' reicht.' : 'Noch ' + left + ' Einkaufstage ab ' + eur(sm) + ' – 1 Stempel pro Tag.', b: 'Karte zeigen', a: 'data-me-to="hCard"' };
@@ -763,15 +775,17 @@ function meToday() {
 function renderMeTop() {
   const L = wkLiga(), h = new Date().getHours(), hi = h < 11 ? 'Guten Morgen' : h < 18 ? 'Hallo' : 'Guten Abend', bal = kkBal(), hiEl = $('#meHi'), ch = $('#meChips');
   if (hiEl) hiEl.innerHTML = `<span>${hi},</span><b>${esc(meName())}</b>${wkLgPill(L.l)}`;
-  const sk = kkStreak();
-  if (ch) ch.innerHTML = `<button type="button" class="me-chip c-sk${sk ? ' on' : ''}" data-go="challenges" style="--i:0" aria-label="Serie: ${sk} ${sk === 1 ? 'Woche' : 'Wochen'} in Folge">${ICON.flame}<b>${sk}<small> Wo.</small></b><span>Serie</span></button>`
-    + (COINS() ? `<button type="button" class="me-chip c-kk" data-me-to="meWallet" style="--i:1">${capSVG('ic-cur')}<b id="meKk" data-v="0">0</b><span>Coins</span></button>`
-      : `<button type="button" class="me-chip c-kk" data-me-to="meWallet" style="--i:1">${ICON.gift}<b>${validVs().length}</b><span>Gutscheine</span></button>`)
-    + (MKT() ? `<button type="button" class="me-chip c-ru" data-go="wand" style="--i:2">${IC_RUHM}<b>${num(L.r)}</b><span>Punkte</span></button>` : '');
+  /* §102 Zwei Kacheln mit Klartext: Zahl, Name, was als Nächstes kommt */
+  const vn = validVs().length, of = S.wk ? ptsOffers() : [], pb = S.wk ? ptsBal() : 0, nx = of.find((o) => pb < o.p), can = of.filter((o) => pb >= o.p).length;
+  if (ch) ch.innerHTML = (MKT() && S.wk ? `<button type="button" class="me-chip c-ru" data-go="vorteile" style="--i:0"><b>${num(pb)}</b><i aria-hidden="true">${IC_RUHM}</i><span>Punkte</span><small>${can ? can + (can === 1 ? ' Vorteil' : ' Vorteile') + ' jetzt holen' : nx ? 'noch ' + num(nx.p - pb) + ' bis ' + esc(nx.n) : 'Alles drin'}</small></button>` : '')
+    + (COINS() ? `<button type="button" class="me-chip c-kk" data-me-to="meWallet" style="--i:1"><b id="meKk" data-v="0">0</b><i aria-hidden="true">${capSVG('ic-cur')}</i><span>Coins</span><small>Prämien ansehen</small></button>` : '')
+    + `<button type="button" class="me-chip c-vo${vn ? ' on' : ''}" data-me-to="meWallet" style="--i:2"><b>${vn}</b><i aria-hidden="true">${ICON.gift}</i><span>${vn === 1 ? 'Gutschein' : 'Gutscheine'}</span><small>${vn ? 'bereit – Code zeigen' : 'noch keiner offen'}</small></button>`;
+  const how = $('#meHow'), hh = clubHowHTML(); if (how && renderMeTop.h !== hh) { renderMeTop.h = hh; how.innerHTML = hh; } /* nur bei Änderung neu, sonst klappt es beim Lesen zu */
+  const wt = $('#meJump [data-me-to="meWallet"] span'); if (wt) wt.textContent = COINS() ? 'Wallet' : 'Gutscheine';
   if (COINS()) countUp($('#meKk'), bal);
 }
 function renderMe() {
-  const u = user(), mine = myOrders(), set = S.settings, now = meNow(), vch = validVs(S.me);
+  const u = user(), mine = myOrders(), set = S.settings, now = meNow(), vch = validVs(S.me), sk = kkStreak();
   const MON = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
   const ord = (o, i) => { const d = new Date(o.createdAt), th = o.lines.slice(0, 4).map((l) => { const p = prod(l.id) || base(l.id); return p ? `<span>${ART.product(p, { plain: true })}</span>` : ''; }).join(''), more = o.lines.length - 4;
     return `<li class="me-tl-i" style="--i:${i}"><span class="me-tl-d"><b>${d.getDate()}</b><small>${MON[d.getMonth()]}</small></span><span class="me-tl-m"><span class="me-tl-h"><b>${esc(o.code)}</b><b class="me-tl-s">${eur(o.totals.total)}</b></span>${o.lines.length ? `<span class="ord-th">${th}${more > 0 ? `<em>+${more}</em>` : ''}</span>` : '<span class="ord-amt">Betrag an der Theke</span>'}<span class="me-tl-r">${o.stamp ? `<span>${IC_STAMP}+${o.stamps || 1} Stempel</span>` : ''}${o.vou ? `<span>${ICON.gift}−${eur(o.totals.vou || 0)}</span>` : ''}${COINS() ? `<span>${capSVG('ic-cur')}+${kkPts(o)}</span>` : ''}</span></span></li>`; };
@@ -780,19 +794,18 @@ function renderMe() {
     <section class="me-now k-${now.k}" aria-labelledby="hNow"><i>${ICON[now.ic]}</i><span><small class="eb">Jetzt dran</small><b id="hNow">${esc(now.t)}</b><small>${esc(now.s)}</small></span><button type="button" class="btn btn-sm btn-y" ${now.a}>${esc(now.b)}${ICON.arrow}</button>${meToday()}</section>
     <div class="me-grid">
       <div style="display:grid;gap:14px;align-content:start">
-        <section class="card me-wallet" id="meWallet" aria-labelledby="hWal" tabindex="-1"><h2 id="hWal">${ICON.gift}Wallet</h2>
-          ${vch.map((v) => { const d = vDaysLeft(v); return `<div class="mw-row mw-v"><span class="mw-ic">${ICON.gift}</span><span><b>${vName(v)} · ab ${eur(vMinOf(v))}</b><small>${esc(v.id)}${d != null ? ' · noch ' + d + (d === 1 ? ' Tag' : ' Tage') : ''}</small></span><button type="button" class="btn btn-sm btn-y" data-zc-code="${esc(v.id)}">Code zeigen</button></div>`; }).join('')}
+        <section class="card me-wallet" id="meWallet" aria-labelledby="hWal" tabindex="-1"><h2 id="hWal">${ICON.gift}${COINS() ? 'Wallet' : 'Deine Gutscheine'}${vch.length ? `<span>${vch.length}</span>` : ''}</h2>
+          ${vch.length ? `<div class="zc-pkl">${vch.map((v, k) => zcTicket(v, k)).join('')}</div><p class="me-vn">Antippen, Code an der Theke zeigen. 1 pro Einkauf, nicht für Vapes, Alkohol und Energy-Drinks.</p>` : ''}
           <div id="kkBody"></div></section>
         ${refHTML()}
       </div>
       <div style="display:grid;gap:14px;align-content:start">
-        <section class="card me-ord" id="meOrd" aria-labelledby="hOrd"><h2 id="hOrd">${ICON.receipt}Deine Einkäufe <span>${mine.length}</span></h2>${mine.length ? `<ol class="me-tl">${mine.slice(0, 3).map(ord).join('')}</ol>${mine.length > 3 ? `<details class="me-more"><summary>Ältere Einkäufe (${Math.min(mine.length, 12) - 3})${ICON.chevD}</summary><ol class="me-tl">${mine.slice(3, 12).map(ord).join('')}</ol></details>` : ''}` : '<div class="emp">Noch keine Einkäufe. Zeig deine Club-Karte beim nächsten Einkauf an der Theke.</div>'}</section>
-        <section class="card me-ib" aria-labelledby="hIb"><div class="me-ibh"><h2 id="hIb">Neu für dich</h2><button type="button" class="me-iball" data-ib-open aria-label="Alle Benachrichtigungen ansehen">Alle<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div id="meIb"></div></section>
+        <section class="card me-ord" id="meOrd" aria-labelledby="hOrd"><h2 id="hOrd">${ICON.receipt}Deine Einkäufe${mine.length ? `<span>${mine.length}</span>` : ''}</h2>${sk > 1 ? `<p class="me-sk">${ICON.flame}<b>${sk} Wochen</b> in Folge dabei</p>` : ''}${mine.length ? `<ol class="me-tl">${mine.slice(0, 3).map(ord).join('')}</ol>${mine.length > 3 ? `<details class="me-more"><summary>Ältere Einkäufe (${Math.min(mine.length, 12) - 3})${ICON.chevD}</summary><ol class="me-tl">${mine.slice(3, 12).map(ord).join('')}</ol></details>` : ''}` : '<div class="emp">Noch keine Einkäufe. Zeig deine Club-Karte beim nächsten Einkauf an der Theke.</div>'}</section>
+        <section class="card me-ib" id="meIbS" aria-labelledby="hIb" hidden><div class="me-ibh"><h2 id="hIb">${ICON.bell}Neu für dich</h2><button type="button" class="me-iball" data-ib-open aria-label="Alle Benachrichtigungen ansehen">Alle<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div id="meIb"></div></section>
         <section class="card me-sup" id="meSup" aria-labelledby="hSup"><div class="me-supg" aria-hidden="true"></div>
-          <span class="me-supk">Hilfe &amp; Support</span><h2 id="hSup">Fragen?</h2>
-          <p>Antwort in Sekunden – oder schreib uns.</p>
-          <div class="me-supq">${[['stempel', 'Wie bekomme ich Stempel?'], ['gutschein', 'Wo ist mein Gutschein?'], ['fair', 'Was kostet eine Challenge?']].map(([k, t]) => `<button type="button" class="me-supc" data-faq="${k}">${t}</button>`).join('')}</div>
-          <div class="me-supa"><button type="button" class="btn btn-y" data-faq="">${ICON.help}FAQ öffnen</button><button type="button" class="btn btn-k" data-contact>${ICON.mail}Uns kontaktieren</button></div>
+          <h2 id="hSup">${ICON.help}Hilfe</h2>
+          <div class="me-supq">${[['stempel', 'Wie bekomme ich Stempel?'], ['gutschein', 'Wo ist mein Gutschein?'], ['fair', 'Was kostet eine Challenge?']].map(([k, t]) => `<button type="button" class="me-supc" data-faq="${k}"><span>${t}</span>${ICON.chevR}</button>`).join('')}</div>
+          <div class="me-supa"><button type="button" class="btn btn-y" data-faq="">Alle Fragen</button><button type="button" class="btn btn-k" data-contact>${ICON.mail}Schreib uns</button></div>
           <small class="me-supm">${esc(set.supportMail)}${/\.example$/.test(set.supportMail) ? ' · Demo-Adresse' : ''}</small></section>
         <section class="card me-more2" aria-labelledby="hBen"><h2 id="hBen">Mehr</h2>
           <div class="me-tiles">${[

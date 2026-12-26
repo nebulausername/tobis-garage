@@ -192,14 +192,18 @@ function kkAvHTML(r) {
   if (r.me) return avHTML('av-sm');
   const a = AVP[r.av] || AVP[0]; return `<span class="av av-sm" style="background:linear-gradient(135deg,${a[1]},${a[2]})"><span class="av-e">${a[0]}</span></span>`;
 }
-/* §75 Einfach-Modus (Coins aus): Wallet erklärt den Club in 4 Schritten; Freitags-Spiel nur mit Marketing-Paket */
+/* §102 „So sammelst du“: vier Sätze unter „Dein Stand“ */
+function clubHowHTML() {
+  const st = S.settings;
+  const steps = [['QR-Code zeigen', 'bei jedem Einkauf an der Theke'], ['1 Stempel pro Tag ab ' + eTag(st.stampMin), st.stampsReq + ' Stempel = Gratis-Snack bis ' + eTag(st.rewardMax)]]
+    .concat(MKT() ? [['Punkte gibt’s dazu', `${BUY_PTS[0]} je Einkaufstag · ab ${eTag(st.fxTiers[1])} ${BUY_PTS[2]} · ab ${eTag(st.fxTiers[2])} ${BUY_PTS[3]}`], ['Punkte werden Rabatt', PTS_TAUSCH.map((t) => num(t[0]) + ' = ' + eTag(t[1])).join(' · ')]] : []);
+  return `<details class="kks-how"><summary>So sammelst du${ICON.chevD}</summary><ol class="kks-steps">${steps.map(([a, b], i) => `<li><i>${i + 1}</i><span><b>${a}</b><small>${b}</small></span></li>`).join('')}</ol><p class="kks-no">Vapes, Alkohol, Energy-Drinks und Pfand zählen nicht.</p></details>`;
+}
+/* §75/§102 Einfach-Modus (Coins aus): leerer Zustand + Freitags-Spiel, sobald die Challenges laufen (vorher steht die Warteliste in „Jetzt dran“) */
 function kkSimpleHTML() {
-  const st = S.settings, req = st.stampsReq;
-  const steps = [['Karte zeigen', 'bei jedem Einkauf an der Theke'], ['1 Stempel pro Tag ab ' + eur(st.stampMin), req + ' Stempel = Gratis-Snack bis ' + eTag(st.rewardMax) + ', ohne Mindesteinkauf'], ['Punkte sammeln', '+20 je Einkaufstag · ab 25 € +200 · ab 40 € +400'], ['Punkte = Rabatt', PTS_TAUSCH.map((t) => num(t[0]) + ' P → ' + eTag(t[1])).join(' · ')]];
-  /* §83: kein zweiter Stempelring (steht schon auf Karte und Stempelkarte) – Ablauf aufklappbar */
-  return `<div class="kk-simple">${validVs().length ? '' : `<p class="kks-empty"><i aria-hidden="true">${ICON.gift}</i><span>Dein nächster ${rwG()} landet hier.</span></p>`}
-      <details class="kks-how"><summary>So läuft der Club${ICON.chevD}</summary><ol class="kks-steps">${steps.map(([a, b], i) => `<li><i>${i + 1}</i><span><b>${a}</b><small>${b}</small></span></li>`).join('')}</ol><p class="kks-no">Vapes, Alkohol, Energy-Drinks und Pfand zählen nicht.</p></details>
-      ${MKT() ? `<button type="button" class="kks-fri" data-wkplay><span aria-hidden="true">🎯</span><span><b>Freitags: Spiel um bis zu ${Math.max(...WK_DT.map((F) => F.wv[2])) / 100}&nbsp;€</b><small>Challenge im Laden · Mitmachen gratis</small></span>${ICON.chevR}</button>` : ''}</div>`;
+  const left = Math.max(0, S.settings.stampsReq - me().stamps);
+  return `<div class="kk-simple">${validVs().length ? '' : `<p class="kks-empty"><i aria-hidden="true">${ICON.gift}</i><span>${left ? `Noch ${left} Stempel, dann liegt hier dein ${rwG()}.` : `Dein nächster ${rwG()} landet hier.`}</span></p>`}
+      ${MKT() && !chWait() ? `<button type="button" class="kks-fri" data-wkplay><span aria-hidden="true">🎯</span><span><b>Freitags: Spiel um bis zu ${Math.max(...WK_DT.map((F) => F.wv[2])) / 100}&nbsp;€</b><small>Challenge im Laden · Mitmachen gratis</small></span>${ICON.chevR}</button>` : ''}</div>`;
 }
 function renderKK() {
   const B = $('#kkBody'); if (!B || !S.kk) return;

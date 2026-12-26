@@ -120,7 +120,7 @@ const Reward = (() => {
         <h2 class="rwfx-h" id="rwH">${req} von ${req}!</h2>
         <p class="rwfx-p">Dein ${rwG()} ist bereit.<small>Voll gestempelt. Gilt beim nächsten Einkauf ab ${eur(S.settings.vMin)}.</small></p>
         ${voucherHTML()}
-        <div class="rwfx-act"><button class="btn btn-y btn-wide" type="button" data-rw-pick>${ICON.gift}Jetzt einlösen</button><button class="btn btn-g-l btn-wide" type="button" data-rw-later>Code später eingeben</button></div>
+        <div class="rwfx-act"><button class="btn btn-y btn-wide" type="button" data-rw-pick>${ICON.gift}Snack aussuchen</button><button class="btn btn-g-l btn-wide" type="button" data-rw-later>Code später eingeben</button></div>
       </div>`;
   }
   /* Position des letzten Stempelfelds relativ zur Karte */
@@ -212,11 +212,11 @@ const Reward = (() => {
   /* ---------- Prämienauswahl ---------- */
   let pick = null;
   function openPicker() {
-    if (!openVoucher()) { toast('Noch keine Prämie freigeschaltet.', 'info'); return; }
-    const v = openVoucher(); pick = (v && v.wish) || null; renderPicker(); openDlg($('#dlgRw'));
+    if (!cardVoucher()) { toast('Noch keine Prämie freigeschaltet.', 'info'); return; }
+    const v = cardVoucher(); pick = (v && v.wish) || null; renderPicker(); openDlg($('#dlgRw'));
   }
   function renderPicker() {
-    const opts = rewardOptions(), v = openVoucher();
+    const opts = rewardOptions(), v = cardVoucher();
     $('#rwPickBody').innerHTML = `<p class="rw-lead">Deine volle Karte ist ein <b>${rwG()}</b> für deinen nächsten Einkauf (nicht für Vapes, Alkohol oder Energy-Drinks). Wenn du magst, merk dir hier schon einen Wunsch – an der Theke zeigst du den Gutschein-Code.</p>
       ${v ? `<div class="rw-code">${QR.svg('SD RW ' + v.id, 'Gutschein-Code ' + v.id)}<span><small>Gutschein an der Theke zeigen</small><b>${esc(v.id)}</b><em>${pick ? 'Wunsch: ' + esc((prod(pick) || {}).name || '') : 'Noch kein Wunsch gewählt'}</em></span></div>` : ''}
       <div class="rw-grid" role="radiogroup" aria-label="Gratis-Snack wählen">${opts.map((p) => { const out = !p.active; return `<button class="rwc${pick === p.id ? ' sel' : ''}" type="button" role="radio" aria-checked="${pick === p.id}" data-rwp="${p.id}"${out ? ' disabled' : ''} style="--c:${p.color}"><span class="rwc-art">${ART.product(p, { plain: true })}</span><span class="rwc-badge">Gratis</span><b>${esc(p.name)}</b><span class="rwc-pr"><s>${eur(p.priceInCents)}</s> <em>0,00 €</em></span><small>${out ? 'Gerade nicht im Angebot' : 'Gratis an der Theke'}</small><span class="rwc-chk" aria-hidden="true">${ICON.check}</span></button>`; }).join('')}</div>`;
@@ -265,13 +265,13 @@ const Reward = (() => {
   function land(t) {
     if (!t) { toast('Dein ' + rwG() + ' wartet unter „Ich“ auf dich.', 'gift'); return; }
     t.classList.remove('incoming'); t.classList.add('land'); if (!RM()) sparks(t, 10); buzz(12);
-    announce('Dein ' + rwG() + ' wartet unter deiner Stempelkarte. Jetzt einlösen oder Code zeigen.');
+    announce('Dein ' + rwG() + ' wartet unter deiner Stempelkarte. Code zeigen oder Snack aussuchen.');
     setTimeout(() => t.classList.remove('land'), 1400);
-    const b = $('#reward [data-zc-code]'); if (b) b.focus({ preventScroll: true });
+    const b = $('#reward [data-rw-code]'); if (b) b.focus({ preventScroll: true });
   }
   /* Nur den Code zeigen (für die Theke) */
   async function showCode() {
-    const v = openVoucher(); if (!v) { toast('Noch keine Prämie freigeschaltet.', 'info'); return; }
+    const v = cardVoucher(); if (!v) { toast('Noch keine Prämie freigeschaltet.', 'info'); return; }
     const k = await confirmDlg({ title: 'Dein Gutschein-Code', html: `<div class="rw-code rw-code-big">${QR.svg('SD RW ' + v.id, 'Gutschein-Code ' + v.id)}<span><small>An der Theke zeigen</small><b>${esc(v.id)}</b><em>${vName(v)} · ab ${eur(vMinOf(v))}${v.wish && prod(v.wish) ? ' · Wunsch: ' + esc(prod(v.wish).name) : ''}</em></span></div><p class="kk-note">Das Personal scannt den Code oder tippt ihn ein. Demo · auf diesem Gerät.</p>`, actions: [{ k: 'y', label: 'Snack aussuchen', cls: 'btn-y' }, { k: 'n', label: 'Fertig', cls: 'btn-k' }] });
     if (k === 'y') openPicker();
   }

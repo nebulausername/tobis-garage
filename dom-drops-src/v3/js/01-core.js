@@ -363,6 +363,8 @@ function dtMig(x) {
   delete o.w; return o;
 }
 /* Wand der Krieger: Punkte-Konto anlegen bzw. prüfen (Logik in 04d-wand.js) */
+/* §102 Text zur Warteliste: eine Zeile, ohne Steuer- und unsichtbare Zeichen, gekürzt (gleiche Regel wie sd_wait_txt auf dem Server) */
+const wlTxt = (v, n) => Array.from(typeof v === 'string' ? v.replace(/[\u200B\u200E\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g, '').replace(/[\u0000-\u001F\u007F-\u009F\s]+/g, ' ').trim() : '').slice(0, n).join('').trim();
 function wkInit(s) {
   const k = s.wk && typeof s.wk === 'object' && !Array.isArray(s.wk) ? s.wk : {};
   s.wk = { led: Array.isArray(k.led) ? k.led.filter((e) => e && Number.isFinite(e.p) && Number.isFinite(e.t)) : [], ch: k.ch && typeof k.ch === 'object' ? k.ch : {}, bell: k.bell && typeof k.bell === 'object' ? k.bell : {},
@@ -370,7 +372,7 @@ function wkInit(s) {
     red: Array.isArray(k.red) ? k.red.filter((x) => x && Number.isFinite(x.p) && Number.isFinite(x.t) && typeof x.vid === 'string').slice(-200) : [],
     bud: Array.isArray(k.bud) ? k.bud.filter((x) => x && Number.isFinite(x.c) && Number.isFinite(x.t)).slice(-400) : [],
     reg: k.reg && Number.isFinite(k.reg.n) ? { n: clamp(Math.floor(k.reg.n), 0, 99999) } : null,
-    dt2: !!k.dt2, dtb: !!k.dtb, wl: k.wl && typeof k.wl === 'object' && Number.isFinite(k.wl.t) ? { t: k.wl.t, fav: Array.isArray(k.wl.fav) ? k.wl.fav.filter((x) => typeof x === 'string').slice(0, 8) : [] } : null, tm: Array.isArray(k.tm) ? k.tm.filter((x) => x && typeof x.id === 'string' && typeof x.f === 'string' && /^\d{4}-\d\d-\d\d$/.test(x.d)).slice(-60).map(dtMig).filter(Boolean) : [] };
+    dt2: !!k.dt2, dtb: !!k.dtb, wl: k.wl && typeof k.wl === 'object' && Number.isFinite(k.wl.t) ? { t: k.wl.t, fav: Array.isArray(k.wl.fav) ? k.wl.fav.filter((x) => typeof x === 'string').slice(0, 8) : [], why: wlTxt(k.wl.why, 140), say: wlTxt(k.wl.say, 80) } : null, tm: Array.isArray(k.tm) ? k.tm.filter((x) => x && typeof x.id === 'string' && typeof x.f === 'string' && /^\d{4}-\d\d-\d\d$/.test(x.d)).slice(-60).map(dtMig).filter(Boolean) : [] };
   if (!s.wk.init) {
     /* Startstand aus den vorhandenen (Demo-)Einkäufen: je Einkaufstag 20/200/400 Punkte nach Warenwert, volle Karten +50 */
     const mine = (s.orders || []).filter((o) => o.cust === s.me && o.status === 'done' && o.totals && o.totals.eligible > 0), days = new Set();
@@ -468,6 +470,8 @@ const vouchersOf = (cid) => S.vouchers.filter((v) => v.cust === cid);
 /* gültige Gutscheine, der bald ablaufende zuerst */
 const validVs = (cid = S.me) => S.vouchers.filter((v) => v.cust === cid && vOk(v)).sort((a, b) => (a.exp || 9e15) - (b.exp || 9e15));
 const openVoucher = (cid = S.me) => validVs(cid)[0] || null;
+/* §102 „Gratis-Snack bereit“ gilt nur für die volle Karte – ein 2-€-Gutschein ist kein Snack */
+const cardVoucher = (cid = S.me) => validVs(cid).find((v) => v.kind === 'card') || null;
 const vId = () => 'RW-' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase();
 /* Monat (Europe/Berlin) eines Zeitstempels als „2026-12“ */
 const monthOf = (t) => berlin(new Date(t)).date.slice(0, 7);
@@ -490,16 +494,19 @@ function addStamps(c, n, src) {
   c.stamps = clamp(s, 0, req - 1); return v;
 }
 /* Besuche vor diesem Einkauf (Demo-Historie + Einkäufe auf diesem Gerät) */
-const visitsBefore = (cid, o) => { const c = cust(cid); return (c && c.hist ? c.hist.length : 0) + S.orders.filter((x) => x.cust === cid && x !== o).length; };
+/* §102 · Der Verlauf aus den Beispieldaten existiert nur für die benannten Demo-Kunden. Für alle anderen zählen allein die gebuchten Einkäufe –
+   sonst würde schon das erste Zeichnen von „Ich“ ein ganzes Beispieljahr berechnen (≈ 150 ms bei 4× CPU). */
+const visitsBefore = (cid, o) => { const own = S.orders.filter((x) => x.cust === cid && x !== o).length; if (S.cust.some((x) => x.id === cid) && !NAMED.some((x) => x.id === cid)) return own; const c = cust(cid); return (c && c.hist ? c.hist.length : 0) + own; };
+const visited = (cid) => S.orders.some((x) => x.cust === cid) || visitsBefore(cid) > 0;
 const celebrationDue = () => S.vouchers.find((v) => v.cust === S.me && v.kind === 'card' && vOk(v) && !v.celebrated) || null;
 function rewardState() {
-  const m = me(), req = S.settings.stampsReq, v = openVoucher();
+  const m = me(), req = S.settings.stampsReq, v = cardVoucher();
   return { full: !!v, voucher: v, stamps: m.stamps, req, opts: rewardOptions().filter((p) => p.active) };
 }
 /* Wunsch-Snacks für den Gutschein: Wertgutschein (rewardMax) wird angerechnet, Rest zahlt der Kunde */
 function rewardOptions() { return REWARDS.map(prod).filter(Boolean); }
 /* Kunde merkt sich seinen Wunsch-Snack am Gutschein (nur Anzeige für die Theke, keine Reservierung) */
-function wishReward(id) { const v = openVoucher(); if (!v || !rewardOptions().some((p) => p.id === id && p.active && avail(id) > 0)) return false; v.wish = id; commit('club'); return true; }
+function wishReward(id) { const v = cardVoucher(); if (!v || !rewardOptions().some((p) => p.id === id && p.active && avail(id) > 0)) return false; v.wish = id; commit('club'); return true; }
 /* Gutschein an der Theke einlösen (Händler-Demo): Prämie aus dem Regal, Stempelkarte startet neu */
 function redeemVoucher(vid, itemId, who, amt, oid) {
   const v = S.vouchers.find((x) => x.id === vid); if (!v || v.status !== 'available') return { ok: false, why: 'voucher' };
