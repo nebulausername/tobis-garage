@@ -222,7 +222,7 @@ async function doReg(e) {
   busyBtn(b, true);
   const salt = Math.random().toString(36).slice(2, 10), u = { id: 'u-' + Date.now().toString(36), name, email: mail, phone: tel, salt, hash: await hash(pw, salt), createdAt: Date.now() };
   await new Promise((r) => setTimeout(r, 400)); busyBtn(b, false);
-  S.users.push(u); S.session = u.id; commit('user', 'club');
+  S.users.push(u); S.session = u.id; refAttach(); commit('user', 'club');
   $('#rgPw').value = ''; e.target.reset(); pwMeter();
   Funnel.ev('reg_done'); celebrate('reg', b, null, first(name));
 }
@@ -321,7 +321,7 @@ function celebrate(kind, fromEl, next, nm) {
   const name = nm || meName(), m = me();
   const T = {
     login: ['Erfolgreich angemeldet', 'Willkommen zurück' + (name ? ', ' + name : '') + '!', 'Deine Stempelkarte steht bei ' + m.stamps + ' von ' + S.settings.stampsReq + '.', 'Zu meinem Bereich'],
-    reg: ['Club-Karte erstellt', 'Willkommen, Krieger' + (name ? ' ' + name : '') + '!', 'Deine Karte liegt unter „Ich“. Zeig sie an der Theke – deine ersten ' + S.settings.welc + ' Einkäufe bringen je ' + eTag(PROMO_VAL) + ' fürs nächste Mal.', 'Zu meiner Karte']
+    reg: ['Club-Karte erstellt', 'Willkommen' + (name ? ', ' + name : '') + '!', 'Deine Karte liegt unter „Ich“. Zeig sie an der Theke – deine ersten ' + S.settings.welc + ' Einkäufe bringen je ' + eTag(PROMO_VAL) + ' fürs nächste Mal.', 'Zu meiner Karte']
   }[kind];
   $('#celeKick').textContent = T[0]; $('#celeH').textContent = T[1]; $('#celeP').textContent = T[2]; $('#celeGo span').textContent = T[3]; celeExtras(kind);
   c.hidden = false; void c.offsetWidth; c.classList.add('on');

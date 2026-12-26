@@ -53,7 +53,7 @@ function heroTod(d = new Date(), set = S.settings) {
 function stampPill() {
   const m = me(), req = S.settings.stampsReq, n = Math.min(m.stamps, req), C2 = 2 * Math.PI * 11;
   const ov = openVoucher(); if (ov) return `${ICON.gift}<span>${vName(ov)} bereit</span>`;
-  if (!n) return `<i class="hs-ring" aria-hidden="true"><svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="11"/></svg></i><span>1 Stempel pro ${eur(S.settings.stampMin)} Einkauf</span>`;
+  if (!n) return `<i class="hs-ring" aria-hidden="true"><svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="11"/></svg></i><span>1 Stempel pro Tag ab ${eur(S.settings.stampMin)}</span>`;
   return `<i class="hs-ring" aria-hidden="true"><svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="11"/><circle class="on" cx="14" cy="14" r="11" stroke-dasharray="${(C2 * n / req).toFixed(1)} ${C2.toFixed(1)}"/></svg></i><span><b>${n}/${req}</b> Stempel</span>`;
 }
 function renderSticker() { $('#sceneSticker').innerHTML = stickerSVG(); }
@@ -739,14 +739,14 @@ function meNow() {
   if (!user()) return { k: 'join', ic: 'user', t: 'Das ist ein Demo-Profil', s: 'Leg ein eigenes Konto an, damit ' + CLUB_GETS() + ' dir gehören. Demo · auf diesem Gerät.', b: 'Konto anlegen', a: 'data-me-join' };
   if (v) { const d = vDaysLeft(v); return { k: 'rw', ic: 'gift', t: 'Dein ' + vName(v) + ' wartet', s: 'Ab ' + eur(vMinOf(v)) + ' Einkauf' + (d != null ? ' · noch ' + d + (d === 1 ? ' Tag' : ' Tage') : '') + ' · Code an der Theke zeigen.', b: 'Code zeigen', a: `data-zc-code="${esc(v.id)}"` }; }
   const sm = S.settings.stampMin;
-  if (!MKT()) return !st.stamps ? { k: 'stamp', ic: 'store', t: 'Hol dir deinen ersten Stempel', s: '1 Stempel pro ' + eur(sm) + ' Einkauf – Karte an der Theke zeigen.', b: 'So geht’s', a: 'data-go="so-gehts"' }
-    : { k: 'stamp', ic: 'star', t: 'Noch ' + left + ' Stempel bis zum ' + rwG(), s: eur(sm * left) + ' Einkauf reichen auf einmal.', b: 'Karte zeigen', a: 'data-me-to="hCard"' };
+  if (!MKT()) return !st.stamps ? { k: 'stamp', ic: 'store', t: 'Hol dir deinen ersten Stempel', s: '1 Stempel pro Tag ab ' + eur(sm) + ' – Karte an der Theke zeigen.', b: 'So geht’s', a: 'data-go="so-gehts"' }
+    : { k: 'stamp', ic: 'star', t: 'Noch ' + left + ' Stempel bis zum ' + rwG(), s: left === 1 ? 'Ein Einkauf ab ' + eur(sm) + ' reicht.' : 'Noch ' + left + ' Einkaufstage ab ' + eur(sm) + ' – 1 Stempel pro Tag.', b: 'Karte zeigen', a: 'data-me-to="hCard"' };
   if (rw && COINS()) return { k: 'kk', ic: 'gift', t: 'Einlösbar: ' + rw.t, s: 'Für ' + rw.p + ' Coins · du hast ' + bal + '.', b: 'Zur Wallet', a: 'data-me-to="meWallet"' };
   if (req) return { k: 'req', ic: 'clock', t: 'Angefragt: ' + req.n, s: 'Der Laden meldet sich mit einem Termin. Bis dahin: üben!', b: 'Details', a: `data-chopen="${req.id}"` };
-  if (!st.stamps) return { k: 'stamp', ic: 'store', t: 'Hol dir deinen ersten Stempel', s: '1 Stempel pro ' + eur(sm) + ' Einkauf. Danach gehen die Challenges auf.', b: 'So geht’s', a: 'data-go="so-gehts"' };
+  if (!st.stamps) return { k: 'stamp', ic: 'store', t: 'Hol dir deinen ersten Stempel', s: '1 Stempel pro Tag ab ' + eur(sm) + ' Einkauf. Danach gehen die Challenges auf.', b: 'So geht’s', a: 'data-go="so-gehts"' };
   const free = WK_CH.find((c) => wkState(c, st) === 'frei' || wkState(c, st) === 'lost');
   if (free) return { k: 'ch', ic: 'flame', t: 'Bereit für: ' + free.n, s: free.prize + ' · +' + WK_STUFE[free.st][1] + ' Punkte bei Sieg · Antreten zählt schon', b: 'Antreten', a: `data-chopen="${free.id}"` };
-  if (left && left <= 2) return { k: 'stamp', ic: 'star', t: 'Noch ' + left + ' Stempel bis zum ' + rwG(), s: eur(sm * left) + ' Einkauf reichen auf einmal.', b: 'Karte zeigen', a: 'data-me-to="hCard"' };
+  if (left && left <= 2) return { k: 'stamp', ic: 'star', t: 'Noch ' + left + ' Stempel bis zum ' + rwG(), s: left === 1 ? 'Ein Einkauf ab ' + eur(sm) + ' reicht.' : 'Noch ' + left + ' Einkaufstage ab ' + eur(sm) + ' – 1 Stempel pro Tag.', b: 'Karte zeigen', a: 'data-me-to="hCard"' };
   const lk = WK_CH.find((c) => wkState(c, st) === 'gesperrt');
   if (lk) { const u = wkUnlock(lk, st), p = u.ps[u.best].find((x) => !x.ok); return { k: 'lock', ic: 'lock', t: 'Als Nächstes: ' + lk.n, s: p ? 'Dir fehlt noch: ' + p.t[0] + ' (' + (p.k === 'spend' ? eur(p.have) : p.have) + ' von ' + (p.k === 'spend' ? eur(p.n) : p.k === 'liga' ? WK_LIGEN[p.n][1] : p.n) + ')' : '', b: 'Was fehlt?', a: `data-chhelp="${lk.id}"` }; }
   return { k: 'done', ic: 'trophy', t: 'Alle Challenges gemeistert', s: 'Halte deine Rekorde – die Saison läuft noch.', b: 'Zu den Vorteilen', a: 'data-go="vorteile"' };

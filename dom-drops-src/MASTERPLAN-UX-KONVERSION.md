@@ -379,3 +379,70 @@ Hinweis: Die älteren Messungen „ctaUsable“/„ctaFree“ warten aufs Entfer
 Rücktests: Selbsttest 253/253; axe 0 (Ladebildschirm alle Varianten, Tür 360/390/1440, Registrierung, Onboarding,
 App-Hinweis, Neukunden-Weg, Gast-Ansicht, Wochenblick); Verschiebung ≤ 0,0002; Tür-Öffnen nach Registrierung/Anmeldung
 und „Bewegung reduzieren“ ohne Fehler.
+
+## 14 · §100 · Freunde schalten frei, Onboarding zum Anfassen, ruhige Tür
+
+### Ziel und Leitlinien
+Ein Besucher soll in den ersten zwei Minuten drei Dinge verstehen: Was bekomme ich, was muss ich tun, wen nehme ich mit.
+- Pro Bildschirm eine Aussage und eine Hauptaktion.
+- Zeigen und ausprobieren lassen statt erklären.
+- Bewegung nur mit Zweck (Rückmeldung, Herkunft/Ziel, Erklärung, einmalige Freude), nur `transform`/`opacity`, danach Ruhe.
+- Keine künstliche Verknappung, kein Zeitdruck; Beispiele sind als Beispiel beschriftet.
+
+### Befund vor dem Umbau
+| Befund | Folge | Maßnahme |
+|---|---|---|
+| Einladungslink zeigte neuen Besuchern im echten Betrieb nichts an (Code nur auf dem Gerät des Freundes bekannt) | Einladung verpufft genau beim Neukunden | Einladung steht oben auf der Tür, der Server prüft den Code |
+| Challenges nur über eigene Stempel/Einkäufe frei | kein Grund, Freunde mitzubringen | Freunde-Regel als dritter Weg |
+| Tour Schritt 2: Beträge cremefarben auf Pastell, kaum lesbar | Hauptargument unsichtbar | dunkle Schrift, große Kacheln |
+| Tour Schritt 3: fünf gleichrangige Knöpfe | keine klare nächste Handlung | „Freunde einladen“ vorn, Hilfe als kleine Zeile |
+| Tour-Wechsel per Knopf mit Weichzeichner | Wischen folgt dem Finger nicht | native Wischleiste mit Einrasten |
+| Punkt „Nur für Mitglieder“ an der Tür blinkte endlos | 60 Stil-Neuberechnungen pro Sekunde, obwohl nichts passiert | blinkt dreimal, dann Ruhe |
+| Titel nannte „Click & Collect“ | Funktion gibt es nicht mehr | Titel und Beschreibung berichtigt |
+| „Willkommen, Krieger …“ | passt nicht zu einem Süßwarenladen | „Willkommen, ‹Vorname›!“ |
+
+### Freunde-Regel
+- Challenges sind frei ab **1 Stempel** oder ab 5 € Einkauf oder über **2 Freunde mit mindestens 1 Stempel** oder **5 angemeldete Freunde**.
+- Der Inhaber stellt beide Zahlen unter Einstellungen ein (0 = aus).
+- Fortschritt sichtbar unter „Ich“, auf der Challenges-Seite, in „So funktioniert’s“ und am Ende der Tour.
+- Server: `supabase/sd_ref.sql` – ein Code pro Konto, eigener Code gesperrt, nur in den ersten 14 Tagen, mehrdeutige Codes zählen nicht.
+  Zurück kommt nur eine Zahl, keine Namen.
+
+### Ladebildschirm
+- Gleicher Raum wie die Tür (dieselben Lichter), auch beim iPhone-Startbild: kein Farbsprung mehr zwischen den drei Bildern.
+- Lolli aus HTML-Ebenen mit Bodenschatten und Glanz, beim Landen im „O“ ein Ring mit neun Streuseln.
+- Alle Bewegungen des Ladebildschirms laufen auf der Grafikkarte (vorher sechs auf dem Hauptthread, jetzt keine).
+
+### Onboarding
+1. **Stempelkarte zum Ausprobieren:** zwei Stempel setzen sich selbst, den Rest tippt man; volle Karte dreht sich zum Gratis-Snack.
+2. **Freitags-Challenges:** vier große Kacheln mit lesbaren Beträgen und der Regel, ab wann man mitmacht.
+3. **Startklar:** zwei 2-€-Münzen stoßen an, Freunde-Fortschritt, „Freunde einladen“; FAQ, Support und „Zeig mir, wo“ darunter.
+Wischen, Knöpfe und Pfeiltasten; „Überspringen“ jederzeit; „Bewegung reduzieren“ ohne Wege und Drehungen.
+
+### Gemessen (lokal, Playwright, 4× gedrosselte CPU, alter und neuer Stand im Wechsel)
+| | vorher (§99) | jetzt |
+|---|---|---|
+| Rechenlast an der Tür in Ruhe (4 Messungen) | 250–322 ms/s | 6–9 ms/s |
+| Stil-Neuberechnungen in Ruhe | 60/s | 0/s |
+| Stil-Arbeit beim Start (3,5 s, 2 Runden je 3) | 554 / 628 ms | 489 / 566 ms |
+| Blockierzeit beim Start, Median aus 6 | 176 ms | 178 ms |
+| Erstes Bild, Median aus 7 (1,6 Mbit/s) | 0,99 s | 1,00 s |
+| index.html | 1022,1 KB (344,2 gzip) | 1021,3 KB (344,8 gzip) |
+
+Ehrlich: Der **Start ist nicht schneller** geworden, der Unterschied liegt im Messrauschen. Der Gewinn ist die Ruhe danach
+(Akku, Wärme, flüssiges Scrollen). 101 Animationsdefinitionen laden jetzt erst mit den späten Styles.
+
+### Offen, bewusst nicht behauptet
+- Anmeldungen lassen sich ohne E-Mail-Bestätigung leichter fälschen als Stempel. Schwelle anheben oder abschalten, falls das auffällt.
+- Stempel und Einkäufe liegen weiter auf dem Gerät; der Server zählt nur Anmeldungen.
+- Versand von E-Mail/SMS und Online-Bestellung sind nicht angeschlossen.
+- Schon installierte iPhone-Apps zeigen das neue Startbild erst nach erneutem Hinzufügen.
+
+### Nächste Phasen
+| Phase | Inhalt | Messpunkt |
+|---|---|---|
+| A | E-Mail-Bestätigung bei der Anmeldung | Anteil bestätigter Konten |
+| B | Stempel und Einkäufe auf den Server, Theken-Zugänge für Mitarbeiter | gleiche Zahl auf zwei Geräten |
+| C | E-Mail-/SMS-Angebote nur mit Einwilligung und Abmeldelink | Einlösungen je Aktion |
+| D | Startzeit: Skript aufteilen (Tür zuerst, Rest danach) | Blockierzeit, erstes Bild |
+| E | Trichter um „Einladung gesehen → Konto“ erweitern | Quote geworbener Konten |

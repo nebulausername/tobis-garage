@@ -9,8 +9,14 @@ const WK_RUHM = { buy: 20, card: 50, try: 20, rec: 150, inv: 60, film: 25 };
 const WK_SEASON0 = Date.UTC(2026, 10, 2); /* Montag, 2. November 2026 · Saisons à 8 Wochen */
 const WK_WEEKS = 8;
 /* Probemonat: die 4 Challenges (wie Drehtage) · Teilnahme gratis – Box und Bonbon sind (überwiegend) Zufall,
-   Einsatz + Zufall + Gewinn wäre Glücksspiel (GlüStV). Frei ab 1 Stempel, 5 € Einkauf oder 2 Einladungen (ODER). */
-const WK_UN1 = [[['stamps', 1]], [['spend', 500]], [['inv', 2]]];
+   Einsatz + Zufall + Gewinn wäre Glücksspiel (GlüStV). Frei ab 1 Stempel, 5 € Einkauf oder über Freunde (ODER, siehe wkUn). */
+const WK_UN1 = [[['stamps', 1]], [['spend', 500]]];
+/* §100 Freunde-Weg: S.settings.invBuy Freunde mit mindestens 1 Stempel ODER S.settings.invReg angemeldete Freunde (0 = aus) */
+const wkFr = () => (S.settings.ref === false ? [] : [['inv', S.settings.invBuy], ['reg', S.settings.invReg]].filter((x) => x[1] > 0));
+const wkUn = (ch) => (ch.un === WK_UN1 ? WK_UN1.concat(wkFr().map((x) => [x])) : ch.un);
+const wkFrTxt = () => wkFr().map(([k, n]) => (k === 'inv' ? n + (n === 1 ? ' Freund' : ' Freunde') + ' mit Stempel' : n + (n === 1 ? ' angemeldeter Freund' : ' angemeldete Freunde'))).join(' oder ');
+/* „1 Stempel, 5 € Einkauf oder Freunde einladen (2 mit Stempel oder 5 angemeldet)“ */
+const wkWegTxt = () => '1 Stempel' + (wkFr().length ? ', 5 € Einkauf oder ' + wkFrTxt() : ' oder 5 € Einkauf');
 const WK_CH = [
   { id: 'duell', n: 'Sauer oder normal?', e: '🍬', c: '#FFF07A', st: 1, prize: '', x: '', ein: 0, dir: 0, ew: 'Bonbons', age: 0, food: 'Saure und normale Bonbons (Zucker, Zitronensäure, Farbstoffe)', rec: 'Treffer', un: WK_UN1, k: 'Bluff-Duell · errate den Bonbon deines Gegners',
     d: 'Das Personal lost verdeckt aus: Dein Gegner bekommt einen sauren oder einen normalen Bonbon und macht Pokerface. Du tippst: sauer oder normal? Dann wird getauscht.', r: ['Beste aus 5 Runden, das Personal lost verdeckt aus', 'Wer öfter richtig tippt, gewinnt · Rekord: die meisten Treffer', 'Wasser steht bereit, Ausspucken erlaubt'] },
@@ -56,7 +62,7 @@ const WK_BADGES = { first: ['🔰', 'Frischling'], card: ['🃏', 'Stempel-Meist
 /* So bekommst du jedes Abzeichen: Text, Fortschritt [hast, brauchst], Challenge zum Öffnen, Ziel in der Erklärseite */
 const WK_BADGE_HOW = {
   first: [() => 'Sammle deinen ersten Stempel: ein Einkauf ab ' + eur(S.settings.stampMin) + ' an der Theke, Club-Karte zeigen.', (st) => [st.stamps, 1]],
-  card: [() => 'Fülle eine ganze Stempelkarte – ' + S.settings.stampsReq + ' Stempel, 1 pro ' + eur(S.settings.stampMin) + ' Einkauf.', (st) => [st.stamps, S.settings.stampsReq]],
+  card: [() => 'Fülle eine ganze Stempelkarte – ' + S.settings.stampsReq + ' Stempel, 1 pro Tag ab ' + eur(S.settings.stampMin) + '.', (st) => [st.stamps, S.settings.stampsReq]],
   helm: [() => 'Besiege „Stinkendster Fisch der Welt“ (Stufe 4, ab 16). Dazu gibt’s den Fischkopf-Rahmen fürs Profilbild.', null, 'fisch'],
   flamme: [() => 'Besiege „Schärfster Chip“ – alle 3 Stufen (Stufe 3, ab 16). Dazu gibt’s den Flammen-Rahmen fürs Profilbild.', null, 'chip'],
   gold: [() => 'Besiege alle ' + WK_CH.length + ' Challenges des Probemonats.', () => [WK_CH.filter((c) => (S.wk.ch[c.id] || {}).st === 'won').length, WK_CH.length], 'fisch'],
@@ -64,7 +70,7 @@ const WK_BADGE_HOW = {
   og: [() => 'Kauf 10-mal im Laden ein und zeig dabei deine Club-Karte – dann gehörst du zum Stamm.', (st) => [st.buys, 10]],
   r1: [() => 'Gewinne 3 Challenges aus Stufe 1 bis 3 – das ist Turnier-Runde 1.', () => [wkWins(1, 3), 3]],
   r2: [() => 'Schaffe zuerst Runde 1, dann gewinne 2 Challenges aus Stufe 3 bis 5.', () => [wkWins(3, 5), 2]],
-  crew: [() => 'Lade 3 Freunde ein, die zum ersten Mal im Laden einkaufen und deinen Club-Code nennen.', (st) => [st.inv, 3]],
+  crew: [() => 'Lade 3 Freunde ein, die zum ersten Mal ab ' + eur(S.settings.vMin) + ' einkaufen und an der Theke deinen Code nennen.', (st) => [st.inv, 3]],
   aka: [() => 'Beantworte im Quiz der Erklärseite alle 3 Fragen richtig.', null, null, 'quiz']
 };
 /* §63 · Medaillen: Sechseck in 4 Seltenheiten (Gewöhnlich · Selten · Episch · Legendär), Glyphe in der Mitte */
@@ -139,16 +145,17 @@ function wkLiga(r = wkRuhm()) { let i = 0; WK_LIGEN.forEach((l, k) => { if (r >=
 function wkStats() {
   const mine = S.orders.filter((o) => o.cust === S.me && o.status === 'done'), c = me(), req = S.settings.stampsReq;
   const cards = S.vouchers.filter((v) => v.cust === S.me).length;
-  return { stamps: Math.max(mine.filter((o) => o.stamp).length, c.stamps + cards * req), cards, inv: S.wk.inv.filter((x) => x.ok).length, spend: mine.reduce((a, o) => a + (o.totals.eligible || 0), 0), liga: wkLiga().i, buys: mine.length };
+  return { stamps: Math.max(mine.filter((o) => o.stamp).length, c.stamps + cards * req), cards, inv: S.wk.inv.filter((x) => x.ok).length, reg: refRegs(), spend: mine.reduce((a, o) => a + (o.totals.eligible || 0), 0), liga: wkLiga().i, buys: mine.length };
 }
-const WK_REQ = { stamps: (n) => [n + (n === 1 ? ' Stempel' : ' Stempel'), 'Stempel sammelst du beim Einkauf an der Theke (1 pro ' + eur(S.settings.stampMin) + ', höchstens ' + S.settings.stampsReq + ' pro Einkauf).'],
+const WK_REQ = { stamps: (n) => [n + (n === 1 ? ' Stempel' : ' Stempel'), 'Stempel sammelst du beim Einkauf an der Theke: 1 pro Tag ab ' + eur(S.settings.stampMin) + '.'],
   cards: (n) => [n + (n === 1 ? ' volle Stempelkarte' : ' volle Stempelkarten'), 'Eine Karte ist voll bei ' + S.settings.stampsReq + ' Stempeln.'],
-  inv: (n) => [n + (n === 1 ? ' verifizierte Einladung' : ' verifizierte Einladungen'), 'Verifiziert = deine eingeladene Person hat zum ersten Mal im Laden eingekauft.'],
+  inv: (n) => [n + (n === 1 ? ' Freund' : ' Freunde') + ' mit Stempel', 'Zählt, sobald dein Freund zum ersten Mal ab ' + eur(S.settings.vMin) + ' einkauft und an der Theke deinen Code nennt.'],
+  reg: (n) => [n + (n === 1 ? ' angemeldeter Freund' : ' angemeldete Freunde'), 'Zählt, sobald sich dein Freund über deinen Einladungs-Link eine Club-Karte holt.'],
   spend: (n) => [eur(n) + ' Einkaufswert', 'Summe deiner Einkäufe im Laden – ohne Pfand und ohne Vapes.'],
   liga: (n) => ['Liga ' + WK_LIGEN[n][1], 'Ligen steigen mit deinen Punkten: ' + WK_LIGEN.slice(1).map((l) => l[1] + ' ab ' + l[2]).join(', ') + '.'] };
 const wkReqVal = (st, k) => st[k];
 function wkPath(st, path) { return path.map(([k, n]) => ({ k, n, have: Math.min(wkReqVal(st, k), n), ok: wkReqVal(st, k) >= n, t: WK_REQ[k](n) })); }
-function wkUnlock(ch, st = wkStats()) { const ps = ch.un.map((p) => wkPath(st, p)); const i = ps.findIndex((p) => p.every((x) => x.ok)); return { ok: i > -1, ps, best: i > -1 ? i : ps.map((p) => p.reduce((a, x) => a + x.have / x.n, 0) / p.length).reduce((b, v, j, A) => (v > A[b] ? j : b), 0) }; }
+function wkUnlock(ch, st = wkStats()) { const ps = wkUn(ch).map((p) => wkPath(st, p)); const i = ps.findIndex((p) => p.every((x) => x.ok)); return { ok: i > -1, ps, best: i > -1 ? i : ps.map((p) => p.reduce((a, x) => a + x.have / x.n, 0) / p.length).reduce((b, v, j, A) => (v > A[b] ? j : b), 0) }; }
 function wkState(ch, st) { const r = S.wk.ch[ch.id]; if (r && (r.st === 'won' || r.st === 'lost' || r.st === 'req')) return r.st; return wkUnlock(ch, st).ok ? 'frei' : 'gesperrt'; }
 const wkWins = (lo, hi) => WK_CH.filter((c) => c.st >= lo && c.st <= hi && (S.wk.ch[c.id] || {}).st === 'won').length;
 function wkTurnier() { const r1 = wkWins(1, 3), r2 = wkWins(3, 5); return [{ n: 'Runde 1', s: '3 Siege aus Stufe 1–3', h: Math.min(3, r1), z: 3, ok: r1 >= 3 }, { n: 'Runde 2', s: '2 Siege aus Stufe 3–5', h: Math.min(2, r2), z: 2, ok: r1 >= 3 && r2 >= 2 }, { n: 'Finale', s: 'Die Krieger-Kiste · Inhalt geheim', h: 0, z: 1, ok: false, secret: true }]; }
@@ -333,8 +340,8 @@ function wkRenderBoard() {
     body = `<div class="wk-tw">${WK_CH.filter((c) => c.rec).map((c, i) => { const r = wkRecord(c); return `<button type="button" class="wk-tr${r.me ? ' me' : ''}" data-chopen="${c.id}" style="--i:${i};--c:${c.c}"><span class="wk-tr-ic" aria-hidden="true">${ICON.trophy}<i>${VI(c.id)}</i></span><b class="d">${r.v}</b><small>${esc(c.rec)}</small><span class="wk-tr-n">${esc(c.n)}</span><span class="wk-tr-who">${r.me ? avHTML('av-xs') : wkAv({ av: WK_WARRIORS.indexOf(r.who) % AVP.length }, 'av-xs')}${esc(r.who)}${r.me ? ' (du)' : ''}</span></button>`; }).join('')}</div><p class="kk-note">Rekord gebrochen = +${WK_RUHM.rec} Punkte. Wer den Rekord zum Saisonende hält, bekommt das Rekordhalter-Abzeichen.</p>`;
   } else if (tab === 'crew') {
     const inv = S.wk.inv;
-    body = `<section class="card wk-crew"><h2>Meine Crew <small>${st.inv} verifiziert</small></h2>${inv.length ? `<ul>${inv.map((x) => `<li>${ICON.check}<b>${esc(x.n)}</b><small>${new Date(x.t).toLocaleDateString('de-DE')} · +${WK_RUHM.inv} Punkte</small></li>`).join('')}</ul>` : '<p class="kk-note">Noch niemand. Lade Freundinnen und Freunde ein – verifiziert ist eine Einladung, sobald die Person zum ersten Mal im Laden einkauft und an der Theke deinen Club-Code nennt.</p>'}
-      <button type="button" class="btn btn-sm btn-y" data-wkinvite>${ICON.share}Einladung teilen</button><p class="kk-note">Höchstens 5 Einladungen pro Monat bringen Punkte. Demo · auf diesem Gerät: der Laden bestätigt Einladungen im Händlerbereich.</p></section>`;
+    body = `<section class="card wk-crew"><h2>Meine Crew <small>${st.inv} mit Stempel · ${st.reg} angemeldet</small></h2>${inv.length ? `<ul>${inv.map((x) => `<li>${ICON.check}<b>${esc(x.n)}</b><small>${new Date(x.t).toLocaleDateString('de-DE')} · +${WK_RUHM.inv} Punkte</small></li>`).join('')}</ul>` : '<p class="kk-note">Noch niemand. Lade Freundinnen und Freunde ein – „mit Stempel“ zählt, sobald die Person zum ersten Mal ab ${eur(S.settings.vMin)} einkauft und an der Theke deinen Code nennt.</p>'}
+      <button type="button" class="btn btn-sm btn-y" data-wkinvite>${ICON.share}Einladung teilen</button><p class="kk-note">Höchstens 5 Einladungen pro Monat bringen Punkte.${wkFr().length ? ' ' + wkFrTxt() + ' schalten Challenges frei.' : ''} Einkäufe bestätigt der Laden an der Theke.</p></section>`;
   } else {
     const rows = tab === 'saison' ? all : wkBoard(tab), top3 = rows.slice(0, 3);
     const pod = `<div class="kk-pod wk-pod">${[top3[1], top3[0], top3[2]].map((r, i) => r ? `<div class="kk-p p${[2, 1, 3][i]}${r.me ? ' me' : ''}">${[2, 1, 3][i] === 1 ? `<span class="kk-crown">${ICON.crown}</span>` : ''}${wkAv(r, 'av-md')}<b>${esc(r.n)}${r.me ? ' (du)' : ''}</b>${wkEmblem(wkLi(r.lg), 'wk-pe')}<span class="kk-step"><span>${[2, 1, 3][i]}</span><small>${num(r.p)}</small></span><button type="button" class="wk-rowb" data-wkp="${esc(r.id)}" data-wkv="${tab}"><span class="sr">Profil von ${esc(r.n)} öffnen, Platz ${[2, 1, 3][i]}</span></button></div>` : '').join('')}</div>`;
@@ -365,20 +372,22 @@ function wkRenderBoard() {
 }
 /* Challenges-Seite */
 const wkReqHTML = (u) => `<div class="wk-un">${u.ps.map((p, i) => `${i ? '<span class="wk-or">oder</span>' : ''}<div class="wk-path${p.every((x) => x.ok) ? ' ok' : ''}">${p.map((x) => `<span class="wk-req${x.ok ? ' ok' : ''}"><i>${x.ok ? ICON.check : ICON.lock}</i><span><b>${esc(x.t[0])}</b>${x.k === 'liga' ? '' : `<span class="kk-mb"><i style="width:${(x.have / x.n * 100).toFixed(0)}%"></i></span>`}</span><em>${x.k === 'spend' ? eur(x.have) : x.k === 'liga' ? WK_LIGEN[x.have][1] : x.have}/${x.k === 'spend' ? eur(x.n) : x.k === 'liga' ? WK_LIGEN[x.n][1] : x.n}</em></span>`).join('<span class="wk-and">und</span>')}</div>`).join('')}</div>`;
-/* 3 Wege zum Antreten (einer reicht): Stempel · Einkaufswert · 2 verifizierte Einladungen */
+/* 3 Wege zum Antreten (einer reicht): Stempel · Einkaufswert · Freunde (mit Stempel ODER angemeldet, §100 als ein Weg gezeigt) */
 const wkPct = (u) => { const p = u.ps[u.best]; return Math.round(p.reduce((a, x) => a + x.have / x.n, 0) / p.length * 100); };
 const WK_STMAX = Math.max(...WK_CH.map((c) => c.st));
 const wkPips = (n) => `<span class="wk-pips" role="img" aria-label="Schwierigkeit ${n} von ${WK_STMAX}">${Array.from({ length: WK_STMAX }, (_, k) => k + 1).map((k) => `<i${k <= n ? ' class="on"' : ''}></i>`).join('')}</span>`;
 const WK_CHF = [['alle', 'Alle'], ['frei', 'Bereit'], ['gesperrt', 'Gesperrt'], ['won', 'Besiegt']];
 const wkGrp = (s) => (s === 'frei' || s === 'lost' || s === 'req' ? 'frei' : s);
 const wkEu = (c) => (c % 100 ? eur(c) : c / 100 + '\u00a0€');
-const WK_WAYS = { stamps: ['Stempel', () => IC_STAMP], spend: ['Einkauf', () => ICON.euro], inv: ['Einladungen', () => ICON.users] };
+const WK_WAYS = { stamps: ['Stempel', () => IC_STAMP], spend: ['Einkauf', () => ICON.euro], fr: ['Freunde', () => ICON.users] };
+const wkWay = (u) => u.ps.reduce((L, p) => { const x = p[0], k = x.k === 'inv' || x.k === 'reg' ? 'fr' : x.k, w = L.find((y) => y.k === k); if (w) w.xs.push(x); else L.push({ k, xs: [x] }); return L; }, []);
 function wk3w(u) {
-  return `<div class="wk-3w"><p class="wk-3h"><b>3 Wege zum Antreten</b><small>einer reicht</small></p><ol>${u.ps.map((p, i) => { const x = p[0], w = WK_WAYS[x.k] || [x.t[0], () => ICON.lock], pc = Math.round(x.have / x.n * 100);
-    const v = x.k === 'spend' ? (x.ok ? 'ab ' + wkEu(x.n) : wkEu(x.have) + ' von ' + wkEu(x.n)) : x.have + ' von ' + x.n;
-    return `<li class="${x.ok ? 'ok' : ''}" style="--p:${Math.max(x.ok ? 100 : 3, pc)}%"><span class="wk-3n" aria-hidden="true">${i + 1}</span><i aria-hidden="true">${x.ok ? ICON.check : w[1]()}</i><b>${w[0]}</b><em>${v}</em><span class="sr">${x.ok ? ' – geschafft' : ''}</span></li>`; }).join('')}</ol></div>`;
+  const L = wkWay(u);
+  return `<div class="wk-3w"><p class="wk-3h"><b>${L.length} Wege zum Antreten</b><small>einer reicht</small></p><ol${L.length === 2 ? ' class="z"' : ''}>${L.map(({ k, xs }, i) => { const ok = xs.some((x) => x.ok), x = xs.reduce((a, b) => (b.have / b.n > a.have / a.n ? b : a)), w = WK_WAYS[k] || [x.t[0], () => ICON.lock], pc = Math.round(x.have / x.n * 100);
+    const v = k === 'spend' ? (ok ? 'ab ' + wkEu(x.n) : wkEu(x.have) + ' von ' + wkEu(x.n)) : k === 'fr' ? xs.map((y) => y.have + '/' + y.n + (y.k === 'inv' ? ' mit Stempel' : ' angemeldet')).join('<br>') : x.have + ' von ' + x.n;
+    return `<li class="${ok ? 'ok' : ''}" style="--p:${Math.max(ok ? 100 : 3, pc)}%"><span class="wk-3n" aria-hidden="true">${i + 1}</span><i aria-hidden="true">${ok ? ICON.check : w[1]()}</i><b>${w[0]}</b><em>${v}</em><span class="sr">${ok ? ' – geschafft' : ''}</span></li>`; }).join('')}</ol></div>`;
 }
-const wkVia = (u) => `<p class="wk-via">${ICON.unlock}<span><b>Freigeschaltet</b> über ${u.ps.filter((p) => p[0].ok).map((p) => (WK_WAYS[p[0].k] || [p[0].t[0]])[0]).join(' und ')}</span></p>`;
+const wkViaTxt = (u) => wkWay(u).filter((w) => w.xs.some((x) => x.ok)).map((w) => (WK_WAYS[w.k] || [w.xs[0].t[0]])[0]).join(' und ');
 const wkFast = (u) => { const x = u.ps[u.best][0]; return x.ok ? '' : 'noch ' + WK_REQ[x.k](x.n - x.have)[0].replace(' Einkaufswert', ' Einkauf'); };
 function wkCard(c, st, i) {
   const s = wkState(c, st), u = wkUnlock(c, st), S6 = WK_STUFE[c.st], rec = c.rec ? wkRecord(c) : null;
@@ -427,10 +436,13 @@ function renderChallenges() {
   const hero = wt ? wlHeroHTML(maxW) : `<section class="wk-dt chx-hero" aria-labelledby="wkDtH"><h3 id="wkDtH" class="sr">Mitmachen</h3>
       <ul class="chx-facts"><li><span aria-hidden="true">${VI('cal')}</span><b>Freitag</b><small>17–19 Uhr</small></li><li><span aria-hidden="true">${VI('rab')}</span><b>Gratis</b><small>Probemonat</small></li><li><span aria-hidden="true">${VI('cup')}</span><b>bis ${dtE(maxW)}</b><small>Gutschein</small></li></ul>
       ${P ? P.gate + P.strike + P.mine + P.go : ''}</section>`;
+  /* §100 Eintritt: einer der Wege reicht – Freunde einladen ist der Weg, der dem Laden neue Kund:innen bringt */
+  const wu = wkUnlock(WK_CH[0], st), inv = wkFr().length ? `<button type="button" class="btn btn-sm btn-k" data-rf-share>${ICON.users}Freunde einladen</button>` : '';
+  const wayBox = `<section class="chx-way${wu.ok ? ' ok' : ''}" aria-label="So darfst du mitmachen">${wu.ok ? `<p class="chx-wo"><i aria-hidden="true">${ICON.check}</i><span><b>Du darfst mitmachen</b><small>Freigeschaltet über ${wkViaTxt(wu)}</small></span></p>` : wk3w(wu)}${inv}</section>`;
   const steps = wt ? `<ol class="chx-steps" aria-label="So geht’s"><li><i>1</i><b>Eintragen</b><small>Warteliste</small></li><li><i>2</i><b>Start</b><small>wir melden uns</small></li><li><i>3</i><b>Gewinnen</b><small>Freitags im Laden</small></li></ol>`
     : `<ol class="chx-steps" aria-label="So geht’s"><li><i>1</i><b>Wählen</b><small>3 Favoriten</small></li><li><i>2</i><b>Kommen</b><small>Freitag im Laden</small></li><li><i>3</i><b>Gewinnen</b><small>Gutschein</small></li></ol>`;
   const more = (k, ic, t, sub, body) => `<details class="chx-more" data-chx="${k}"${op(k)}><summary><span class="chx-mi" aria-hidden="true">${ic}</span><span><b>${t}</b><small>${sub}</small></span>${ICON.chevD}</summary><div class="chx-mb">${body}</div></details>`;
-  B.innerHTML = hero + `<section class="chx-sec" aria-labelledby="chxH"><div class="chx-h"><h3 id="chxH">Die ${WK_DT.length} Challenges</h3><small>Tippen für Regeln</small></div><ul class="chx-grid">${tiles}</ul></section>` + steps
+  B.innerHTML = hero + `<section class="chx-sec" aria-labelledby="chxH"><div class="chx-h"><h3 id="chxH">Die ${WK_DT.length} Challenges</h3><small>Tippen für Regeln</small></div><ul class="chx-grid">${tiles}</ul></section>` + wayBox + steps
     + (wt ? '' : more('fri', VI('cal'), 'Freitage & Plätze', 'Wann ist was frei?', P ? P.treue + P.frs + `<ol class="wk-dtl">${P.list}</ol>` + P.err + P.note : '')
     + more('prog', '🏅', 'Dein Fortschritt', won + ' von ' + WK_CH.length + ' besiegt', wkSpot(L) + `<section class="wk-chnav" aria-labelledby="wkChH"><div class="wk-chh"><h3 id="wkChH">Alle Challenges nach Stufe</h3><small>${won} von ${WK_CH.length} besiegt</small>${wkQ('ch', 'Wie funktionieren Challenges?')}</div><div class="wk-chpb" role="progressbar" aria-label="Challenges besiegt" aria-valuemin="0" aria-valuemax="${WK_CH.length}" aria-valuenow="${won}"><i style="width:${Math.max(2, won / WK_CH.length * 100).toFixed(0)}%"></i></div>${lad}</section>`
       + `<div class="wk-fbar">${fil}${sf ? `<button type="button" class="wk-fx" data-chst="${sf}" aria-label="Stufenfilter ${sf} entfernen">Stufe ${sf} ${ICON.x}</button>` : ''}</div><div class="wk-chs" aria-live="polite">${live}</div>`))
@@ -444,7 +456,7 @@ function wkDeal() {
   const b = wkBud(), n = wkFree(), mon = KK_MON[+kkMonth().slice(5) - 1], f = b.total ? Math.min(1, b.left / b.total) : 0, v = wkVidLeft();
   const topf = `<div class="wk-topf${n ? '' : ' leer'}"><span><b>${n ? 'Noch ca. ' + n + ' Gutschein-Gewinne' : 'Gewinne gerade als Stempel'}</b><small>${n ? 'im Gewinn-Topf ' + mon + ' · danach gibt’s Stempel' : 'Ab dem 1. gibt’s wieder Gutscheine'}</small></span><i style="--f:${f.toFixed(3)}" aria-hidden="true"></i></div>`;
   if (WK_FREE) return `<section class="wk-deal" aria-labelledby="wkDlH"><div class="wk-dlh"><span class="wk-dli" aria-hidden="true">${ICON.shield}</span><span><small>Probemonat · Fair-Deal</small><h3 id="wkDlH">Mitmachen kostet nichts.</h3></span></div>
-    <ul class="wk-dl"><li class="w">${ICON.euro}<span><b>Teilnahme gratis</b> – im Probemonat zahlst du für keine Challenge etwas.</span></li><li class="l">${ICON.unlock}<span><b>Frei ab 1 Stempel</b> – oder 5 € Einkauf oder 2 Einladungen. Einer der Wege reicht.</span></li><li class="v">${ICON.camera}<span><b>Mit Video: +${WK_RUHM.film} Punkte.</b> Nur das Personal filmt, mit dem Laden-Handy – freiwillig.</span></li><li>${ICON.trophy}<span><b>Geschafft:</b> Gewinn bis ${wkEuS(WK_WMAX)} oder 1 Stempel. <b>Nicht geschafft:</b> +${WK_RUHM.try} Punkte.</span></li></ul>
+    <ul class="wk-dl"><li class="w">${ICON.euro}<span><b>Teilnahme gratis</b> – im Probemonat zahlst du für keine Challenge etwas.</span></li><li class="l">${ICON.unlock}<span><b>Frei ab 1 Stempel</b> – oder 5 € Einkauf${wkFr().length ? ' oder ' + wkFrTxt() : ''}. Einer der Wege reicht.${wkFr().length ? ' <button type="button" class="wk-inl" data-rf-share>Freunde einladen</button>' : ''}</span></li><li class="v">${ICON.camera}<span><b>Mit Video: +${WK_RUHM.film} Punkte.</b> Nur das Personal filmt, mit dem Laden-Handy – freiwillig.</span></li><li>${ICON.trophy}<span><b>Geschafft:</b> Gewinn bis ${wkEuS(WK_WMAX)} oder 1 Stempel. <b>Nicht geschafft:</b> +${WK_RUHM.try} Punkte.</span></li></ul>
     ${topf}</section>`;
   return `<section class="wk-deal" aria-labelledby="wkDlH"><div class="wk-dlh"><span class="wk-dli" aria-hidden="true">${ICON.shield}</span><span><small>Fair-Deal · fester Preis</small><h3 id="wkDlH">Einmal zahlen. Mit Video gratis.</h3></span></div>
     <ul class="wk-dl"><li class="w">${ICON.euro}<span><b>Grundgebühr ${wkEuS(WK_EMIN)}–${wkEuS(WK_EMAX)}</b> deckt das Material. Kein Nachzahlen – egal, wie’s ausgeht.</span></li><li class="v">${ICON.camera}<span><b>Mit Video: 0 €.</b> Das Personal filmt dich mit dem Laden-Handy, wir dürfen es posten. ${v ? '1× pro Woche – deins ist noch frei.' : 'Dein Gratis-Video diese Woche ist vergeben.'}</span></li><li class="l">${ICON.unlock}<span><b>Noch nicht freigeschaltet?</b> Du darfst trotzdem antreten: Direkt-Preis +${wkEuS(WK_DMIN).replace(' ', '\u00a0')} bis +${wkEuS(WK_DMAX).replace(' ', '\u00a0')}. Mit 1 Stempel wird’s günstiger.</span></li><li>${ICON.trophy}<span><b>Geschafft:</b> Gewinn bis ${wkEuS(WK_WMAX)} oder 1 Stempel. <b>Nicht geschafft:</b> +${WK_RUHM.try} Punkte.</span></li></ul>
@@ -457,7 +469,7 @@ async function wkOpen(id, help) {
   const html = `<div class="wk-sheet" style="--c:${c.c}"><div class="wk-cht"><span class="wk-e" aria-hidden="true">${VI(c.id)}</span><span><span class="wk-st">Stufe ${c.st} · ${WK_STUFE[c.st][0]}${c.age ? ' · ab ' + c.age : ''}</span><b>${esc(c.prize)}</b></span></div>
     <p>${esc(c.d)}</p><h3 class="wk-h">Regeln</h3><ul>${c.r.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
     <h3 class="wk-h">So schaltest du sie frei${c.dir ? ' (und zahlst weniger)' : ''}</h3>${wkReqHTML(u)}<p class="kk-note">Ein Weg reicht („oder“). Innerhalb eines Weges brauchst du alles („und“).</p>
-    ${Object.keys(WK_REQ).filter((k) => c.un.some((p) => p.some((x) => x[0] === k))).map((k) => `<p class="wk-exp"><b>${esc(WK_REQ[k](1)[0].replace(/^[\d.,]+\s*(€\s*)?/, ''))}:</b> ${esc(WK_REQ[k](1)[1])}</p>`).join('')}
+    ${Object.keys(WK_REQ).filter((k) => wkUn(c).some((p) => p.some((x) => x[0] === k))).map((k) => `<p class="wk-exp"><b>${esc(WK_REQ[k](1)[0].replace(/^[\d.,]+\s*(€\s*)?/, ''))}:</b> ${esc(WK_REQ[k](1)[1])}</p>`).join('')}
     ${c.food ? `<h3 class="wk-h">Allergie-Hinweis</h3><p class="wk-allerg">${ICON.alert}${esc(c.food)}</p>` : ''}
     ${rec ? `<p class="wk-exp"><b>Rekord:</b> ${rec.v} ${esc(c.rec)} · ${esc(rec.who)}</p>` : ''}
     <h3 class="wk-h">Was kostet das?</h3>${!c.ein && !c.dir ? `<ul class="wk-dl wk-pr"><li class="w">${ICON.euro}<span><b>Nichts – Teilnahme gratis</b> im Probemonat. Material (${esc(c.ew)}) stellt der Laden.</span></li><li class="v">${ICON.camera}<span><b>Mit Video +${WK_RUHM.film} Punkte</b> – das Personal filmt mit dem Laden-Handy, freiwillig.</span></li></ul>` : `<ul class="wk-dl wk-pr"><li class="w">${ICON.euro}<span><b>Club-Preis ${eur(c.ein)}</b> – wenn du sie freigeschaltet hast. Deckt das Material (${esc(c.ew)}).${P.kind === 'club' ? ' <em>Das zahlst du.</em>' : ''}</span></li>${c.dir ? `<li class="l">${ICON.unlock}<span><b>Direkt-Preis ${eur(c.ein + c.dir)}</b> – ohne Freischaltung, sofort antreten.${P.kind === 'direkt' ? ' <em>Das zahlst du gerade.</em>' : ''}</span></li>` : `<li class="l">${ICON.lock}<span><b>Nur mit Freischaltung</b> – die Königsklasse gibt es nicht direkt.</span></li>`}<li class="v">${ICON.camera}<span><b>Mit Video 0 €</b> – das Personal filmt dich mit dem Laden-Handy und wir dürfen es posten. 1× pro Woche.</span></li></ul>`}
@@ -529,7 +541,7 @@ function wkClick(e) {
   if ((b = c('[data-chopen]'))) { wkOpen(b.dataset.chopen); return true; }
   if ((b = c('[data-chgo]'))) { const id = b.dataset.chgo, dw = $('#dlgWkp'); if (dw && dw.open) closeDlg(dw); Pager.go(3); setTimeout(() => wkOpen(id, wkState(WK_CH.find((x) => x.id === id), wkStats()) === 'gesperrt'), RM() ? 60 : 520); return true; }
   if ((b = c('[data-chbell]'))) { const i = b.dataset.chbell; S.wk.bell[i] = !S.wk.bell[i]; if (!S.wk.bell[i]) delete S.wk.bell[i]; save(); b.setAttribute('aria-pressed', String(!!S.wk.bell[i])); toast(S.wk.bell[i] ? 'Gemerkt – du siehst es hier zuerst, sobald sie startet.' : 'Glocke aus.', 'bell'); return true; }
-  if (c('[data-wkinvite]')) { const t = 'Komm an die Wand der Candy-Krieger! Club-Karte holen, im Laden einkaufen und meinen Club-Code ' + me().no + ' nennen.'; (navigator.share ? navigator.share({ title: 'DEIN CANDYSHOP', text: t }) : navigator.clipboard ? navigator.clipboard.writeText(t).then(() => toast('Einladung kopiert.', 'save')) : Promise.reject()).catch((e) => { if (!e || e.name !== 'AbortError') toast(t, 'info'); }); return true; }
+  if (c('[data-wkinvite]')) { refShare(); return true; }
   return false;
 }
 

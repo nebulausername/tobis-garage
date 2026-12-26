@@ -215,7 +215,7 @@ const base = (id) => ALLP.find((p) => p.id === id);
 const SEED_STOCK = { 'melon-soda': 24, 'honey-butter-chips': 6, 'korean-strawberry-soda': 9, 'wasabi-crunch': 7, 'sour-apple-cubes': 8 };
 const SKU_C = { candy: 'CA', drinks: 'DR', snacks: 'SN', vape: 'VP' };
 function defaultSettings() {
-  return { name: 'DEIN CANDYSHOP', address: 'Musterstraße 1, 12345 Musterstadt', hours: 'Mo–Sa 12–20 Uhr', open: 720, close: 1200, stampMin: 1000, stampsReq: 6, rewardMax: 300, coins: false, mkt: true, welc: 3, welcHi: 2000, ref: true, refMax: 5, chWait: true, vMin: 1000, vDays: 14, cbDays: 21, cap: 30000, margin: 35, goalRev: 50000, goalPick: 28, chBudget: 25000, supportMail: 'hallo@dein-candyshop.example', fxTiers: [1000, 2500, 4000], fxSound: false };
+  return { name: 'DEIN CANDYSHOP', address: 'Musterstraße 1, 12345 Musterstadt', hours: 'Mo–Sa 12–20 Uhr', open: 720, close: 1200, stampMin: 1000, stampsReq: 6, rewardMax: 300, coins: false, mkt: true, welc: 3, welcHi: 2000, ref: true, refMax: 5, invBuy: 2, invReg: 5, chWait: true, vMin: 1000, vDays: 14, cbDays: 21, cap: 30000, margin: 35, goalRev: 50000, goalPick: 28, chBudget: 25000, supportMail: 'hallo@dein-candyshop.example', fxTiers: [1000, 2500, 4000], fxSound: false };
 }
 /* Uhrzeit "17:30" für heute in Europe/Berlin (Demo-Zeitstempel) */
 let BERLIN_F = null;
@@ -298,6 +298,8 @@ function validate(s) {
   /* Feier-Stufen an der Theke (Cent, aufsteigend) und Ton */
   { const t = Array.isArray(st.fxTiers) ? st.fxTiers.map((x) => clamp(int(x, 0), 100, 100000)) : []; st.fxTiers = t.length === 3 && t[0] < t[1] && t[1] < t[2] && t.join() !== '1000,2000,4000' ? t : [1000, 2500, 4000]; st.fxSound = st.fxSound === true; }
   st.ref = st.ref !== false; st.refMax = clamp(int(st.refMax, 5), 1, 20);
+  /* §100 Freunde-Regel für Challenges: so viele Freunde mit Stempel ODER so viele angemeldete (0 = Weg aus) */
+  st.invBuy = clamp(int(st.invBuy, 2), 0, 20); st.invReg = clamp(int(st.invReg, 5), 0, 50);
   st.chWait = st.chWait !== false; delete st.chGoal; delete st.chWaitN;
   st.welc = clamp(int(st.welc, 3), 0, 5); st.welcHi = clamp(int(st.welcHi, 2000), 0, 100000); st.vMin = clamp(int(st.vMin, 1000), 0, 100000);
   st.vDays = clamp(int(st.vDays, 14), 3, 90); st.cbDays = clamp(int(st.cbDays, 21), 0, 120); st.cap = clamp(int(st.cap, 30000), 0, 1000000); st.margin = clamp(int(st.margin, 35), 5, 80);
@@ -367,6 +369,7 @@ function wkInit(s) {
     inv: Array.isArray(k.inv) ? k.inv.filter((x) => x && typeof x.n === 'string') : [], rec: k.rec && typeof k.rec === 'object' ? k.rec : {}, tab: typeof k.tab === 'string' ? k.tab : 'saison', init: !!k.init, seen: Number.isFinite(k.seen) ? k.seen : 0, aka: !!k.aka,
     red: Array.isArray(k.red) ? k.red.filter((x) => x && Number.isFinite(x.p) && Number.isFinite(x.t) && typeof x.vid === 'string').slice(-200) : [],
     bud: Array.isArray(k.bud) ? k.bud.filter((x) => x && Number.isFinite(x.c) && Number.isFinite(x.t)).slice(-400) : [],
+    reg: k.reg && Number.isFinite(k.reg.n) ? { n: clamp(Math.floor(k.reg.n), 0, 99999) } : null,
     dt2: !!k.dt2, dtb: !!k.dtb, wl: k.wl && typeof k.wl === 'object' && Number.isFinite(k.wl.t) ? { t: k.wl.t, fav: Array.isArray(k.wl.fav) ? k.wl.fav.filter((x) => typeof x === 'string').slice(0, 8) : [] } : null, tm: Array.isArray(k.tm) ? k.tm.filter((x) => x && typeof x.id === 'string' && typeof x.f === 'string' && /^\d{4}-\d\d-\d\d$/.test(x.d)).slice(-60).map(dtMig).filter(Boolean) : [] };
   if (!s.wk.init) {
     /* Startstand aus den vorhandenen (Demo-)Einkäufen: je Einkaufstag 20/200/400 Punkte nach Warenwert, volle Karten +50 */
@@ -558,9 +561,8 @@ function bookBuy({ custId, amount, ex = 0, lines, name, src = 'theke', who, vid,
   addLog('Einkauf ' + c + ' · ' + o.name + ' · ' + eur(o.totals.total) + (o.vou ? ' · −' + eur(o.totals.vou) + ' Gutschein' : '') + (stamped ? ' · +' + stamped + ' Stempel' : ''), who);
   return { order: o, stamped, card: o.card || null, welc: o.welc || null, ref: rf, pay: o.totals.total - (o.totals.vou || 0) };
 }
-/* Einkauf verbuchen (§75 2-€-Club): 1 Stempel pro volle 10 € (stampMin),
-   höchstens eine Karte pro Einkauf; in den ersten Besuchen zusätzlich ein Willkommens-Gutschein. Liefert die Stempelzahl. */
-const stampsFor = (cents) => Math.min(S.settings.stampsReq, Math.floor(Math.max(0, cents) / Math.max(100, S.settings.stampMin)));
+/* Einkauf verbuchen (§75 2-€-Club): 1 Stempel pro Tag ab stampMin;
+   in den ersten Besuchen zusätzlich ein Willkommens-Gutschein. Liefert die Stempelzahl. */
 function complete(o) {
   if (o.completed) return 0;
   o.completed = true;

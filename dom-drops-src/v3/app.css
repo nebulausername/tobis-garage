@@ -2199,6 +2199,9 @@ html.rm :is(.wk-spot, .wk-spot::after, .wk-spr .wk-ring, .wk-lad button, .wk-lkb
 .wk-3w li > i svg { width: 18px; height: 18px; }
 .wk-3w li b { font-size: .74rem; }
 .wk-3w li em { font-style: normal; font-size: .68rem; font-weight: 800; font-variant-numeric: tabular-nums; opacity: .8; }
+.wk-3w ol.z { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.wk-3w li em { line-height: 1.35; }
+.wk-inl { padding: 6px 0; font: inherit; font-weight: 800; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .wk-3w li.ok { background: color-mix(in srgb, var(--mint) 55%, var(--white)); }
 .wk-3w li.ok::after { background: var(--mint-d); }
 .wk-3w li.ok > i { color: var(--white); background: var(--mint-d); }
@@ -2270,8 +2273,6 @@ html.rm :is(.wk-spot, .wk-spot::after, .wk-spr .wk-ring, .wk-lad button, .wk-lkb
 html.rm :is(.wk-what i, .wk-jp b.pop, .wk-dice.roll svg, .wk-seg button svg, .wk-panel, .wk-pod .kk-p.p1 .kk-step::after, .wk-3w li::after, .how-w, .how-q button.no) { animation: none; }
 
 /* V3 · Feinschliff: freie Karten kompakt, schnellster Weg, Überhol-Prognose, Lesefortschritt */
-.wk-via { display: flex; align-items: center; gap: 8px; margin: 0; padding: 9px 12px; border-radius: 14px; font-size: .82rem; background: color-mix(in srgb, var(--mint) 55%, var(--white)); }
-.wk-via svg { width: 18px; height: 18px; flex: none; color: var(--mint-d); }
 .wk-fast { margin-top: 4px; padding: 4px 10px 4px 6px; border-radius: var(--r-pill); align-self: start; width: max-content; max-width: 100%; color: var(--ink); background: var(--yellow); font-weight: 800; opacity: 1 !important; }
 .wk-fast svg { color: var(--cherry) !important; }
 .wk-spot.s-frei .wk-spr::before, .wk-spot.s-lost .wk-spr::before { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 3px solid color-mix(in srgb, var(--c) 75%, transparent); animation: wkBeat 2s var(--ease) infinite; }
@@ -2540,7 +2541,7 @@ html.gated #app { content-visibility: hidden; }
 .gt-bg i { position: absolute; border-radius: 50%; opacity: .55; will-change: transform; } /* Perf: kein blur(60px) mehr – der Radialverlauf ist schon weich, blur kostete jedes Frame */
 .gt-o1 { width: 60vmax; height: 60vmax; left: -20vmax; top: -22vmax; background: radial-gradient(circle, var(--cherry), transparent 65%); animation: gtFloat 14s ease-in-out infinite alternate; }
 .gt-o2 { width: 50vmax; height: 50vmax; right: -18vmax; bottom: -16vmax; background: radial-gradient(circle, var(--purple), transparent 65%); animation: gtFloat 17s ease-in-out -6s infinite alternate-reverse; }
-.gt-o3 { width: 34vmax; height: 34vmax; left: 30%; top: 38%; background: radial-gradient(circle, var(--yellow), transparent 65%); opacity: .28 !important; animation: gtFloat 11s ease-in-out -3s infinite alternate; }
+.gt-o3 { width: 34vmax; height: 34vmax; left: 30%; top: 38%; background: radial-gradient(circle, var(--pink), transparent 65%); opacity: .14 !important; animation: gtFloat 11s ease-in-out -3s infinite alternate; }
 @keyframes gtFloat { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(6vmax, 4vmax, 0) scale(1.15); } }
 /* Tür: zwei Flügel, Lichtspalt in der Mitte – öffnet sich nach dem Login */
 .gt-door { position: absolute; top: 0; bottom: 0; width: 50.5%; background: linear-gradient(180deg, rgba(255, 255, 255, .03), rgba(0, 0, 0, .25)), var(--ink); transition: transform 1s cubic-bezier(.7, 0, .2, 1); }
@@ -2553,8 +2554,15 @@ html.gated #app { content-visibility: hidden; }
 .gt-logo { width: min(64vw, 260px); }
 .gt-logo svg { width: 100%; height: auto; display: block; }
 .gt-kick { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 6px 14px; border-radius: var(--r-pill); border: 1.5px solid rgba(255, 220, 69, .5); color: var(--yellow); font-size: .74rem; font-weight: 900; letter-spacing: .16em; text-transform: uppercase; background: rgba(255, 220, 69, .08); }
-.gt-kick i { width: 8px; height: 8px; border-radius: 50%; background: var(--cherry); box-shadow: 0 0 0 0 rgba(238, 38, 82, .7); animation: gtDot 1.6s ease-out infinite; }
-@keyframes gtDot { 0% { transform: scale(1); opacity: 1; } 70% { transform: scale(2.2); opacity: 0; } 100% { transform: scale(1); opacity: 0; } }
+.gt-kick i { width: 8px; height: 8px; border-radius: 50%; background: var(--cherry); box-shadow: 0 0 0 0 rgba(238, 38, 82, .7); animation: gtDot 1.6s ease-out 3; } /* §100 endlich statt endlos: der kleine Punkt löste dauernd Stil-Neuberechnungen aus */
+@keyframes gtDot { 0% { transform: scale(1); opacity: 1; } 60% { transform: scale(2.2); opacity: 0; } 61% { transform: scale(.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+/* §100 Einladung an der Tür: Ticket statt „Nur für Mitglieder“ */
+.gt-inv { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; width: min(100%, 360px); padding: 11px 16px 11px 12px; border-radius: 20px; text-align: left; color: var(--ink); background: linear-gradient(135deg, var(--cream), var(--yellow)); box-shadow: 0 16px 34px -18px rgba(255, 220, 69, .9); }
+.gt-inv b { display: block; font-size: 1.02rem; line-height: 1.2; }
+.gt-inv small { display: block; margin-top: 2px; font-size: .8rem; font-weight: 700; line-height: 1.35; }
+.gt-ic { display: flex; }
+.gt-ic i { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; font: 400 .95rem/1 var(--f-d); font-style: normal; color: var(--gold-x); background: radial-gradient(circle at 35% 30%, var(--gold-l), var(--gold) 58%, var(--gold-d)); box-shadow: 0 0 0 2px var(--cream); }
+.gt-ic i + i { margin-left: -6px; }
 .gt-h { margin: 0; font-family: var(--f-d); font-size: clamp(2.5rem, 11vw, 4.2rem); line-height: .94; text-transform: uppercase; letter-spacing: .012em; }
 .gt-h em { display: block; font-style: normal; background: linear-gradient(100deg, var(--yellow), var(--pink) 55%, var(--cherry)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .gt-p { margin: 0; max-width: 40ch; font-size: 1rem; line-height: 1.5; opacity: .88; }
@@ -4266,12 +4274,14 @@ div.ib-empty small { max-width: 30ch; color: var(--muted); font-size: .86rem; li
 .kks-fri b { font-size: .92rem; }
 .kks-fri small { font-size: .76rem; opacity: .8; }
 .kks-fri svg { width: 20px; height: 20px; color: var(--yellow); }
-.tv-fri { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: min(100%, 300px); margin: 0; padding: 0; list-style: none; }
-.tv-fri li { display: grid; justify-items: center; gap: 2px; padding: 10px 6px; border-radius: 16px; background: color-mix(in srgb, var(--c) 30%, rgba(255, 248, 236, .9)); animation: wkIn 420ms var(--ease-x) calc(var(--i) * 90ms) both; }
-.tv-fri span { font-size: 1.6rem; }
-.tv-fri b { font-weight: 900; font-size: .9rem; }
-.tv-fri small { font-size: .7rem; text-align: center; line-height: 1.2; color: var(--muted); }
-@media (prefers-reduced-motion: reduce) { .tv-fri li { animation: none; } }
+.tv-fri { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; width: min(100%, 360px); margin: 0; padding: 0; list-style: none; }
+.tv-fri li { display: grid; justify-items: center; align-content: center; gap: 4px; padding: 16px 8px 14px; border-radius: 22px; color: var(--ink); background: linear-gradient(170deg, color-mix(in srgb, var(--c) 46%, var(--cream)), var(--cream) 72%); box-shadow: 0 22px 34px -24px rgba(0, 0, 0, .9); }
+.tour-st.on .tv-fri li { animation: tvPop 460ms var(--ease-x) calc(var(--i) * 70ms) both; }
+@keyframes tvPop { 0% { transform: scale(.94) translateY(8px); } 60% { transform: scale(1.03); } 100% { transform: none; } }
+.tv-fri span { font-size: 2.6rem; line-height: 1; }
+.tv-fri b { font: 400 1.7rem/1 var(--f-d); letter-spacing: .01em; }
+.tv-fri small { font-size: .82rem; font-weight: 700; text-align: center; line-height: 1.2; }
+@media (max-height: 740px) { .tv-fri { gap: 8px; } .tv-fri li { padding: 10px 6px; } .tv-fri span { font-size: 2rem; } .tv-fri b { font-size: 1.45rem; } }
 /* ==========================================================================
    §75 · 2-€-CLUB (Kundenansicht) · Münze, Willkommens-Tickets, Gutschein-Tasche
    ========================================================================== */
@@ -4527,12 +4537,9 @@ div.ib-empty small { max-width: 30ch; color: var(--muted); font-size: .86rem; li
 @media (max-width: 359px) { .pt-le { width: 28px; height: 28px; } .pt-lad-t { top: 14px; } .pt-lad .pt-lgs b { font-size: .58rem; } .pt-lg .pt-lge { grid-row: auto; width: 22px; height: 22px; } }
 @media (prefers-reduced-motion: reduce) { .pt-lgs li.on .pt-le { animation: none; } .pt-lad-t::after { transition: none; } }
 .rm .pt-lgs li.on .pt-le { animation: none; }
-.tv-wall span .wk-emb { width: 1.1em; height: 1.1em; margin-right: 3px; vertical-align: -.2em; }
 .kk-tp .wk-emb { width: 16px; height: 16px; }
 .pt-bt small { white-space: nowrap; }
 @media (max-width: 359px) { .pt-lg { display: flex; align-items: center; gap: 8px; padding: 6px 10px; } .pt-lg small { display: none; } .pt-lg b { font-size: .9rem; } .pt-lg em { margin-left: auto; } .pt-lad .pt-lgs b { overflow: visible; text-overflow: clip; font-size: .54rem; letter-spacing: -.02em; } .pt-lad { padding: 10px 6px 8px; } }
-.tv-wall span { display: flex; align-items: center; gap: 6px; box-shadow: inset 3px 0 0 var(--lc, transparent); }
-.tv-wall span .wk-emb { width: 20px; height: 20px; margin: 0; flex: none; }
 /* Punkte-Shop (Seite 2, ersetzt die Wand) */
 .ps { display: grid; gap: 16px; padding-bottom: 8px; }
 .ps .pt-box { margin-top: 0; }
@@ -4645,8 +4652,6 @@ div.ib-empty small { max-width: 30ch; color: var(--muted); font-size: .86rem; li
 .pt-nc:active { transform: scale(.95); }
 .ps-me { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(145deg, var(--gold-l), var(--gold)); box-shadow: 0 0 18px -4px rgba(255, 220, 69, .7); }
 .ps-me .ic-cur { width: 24px; height: 24px; }
-.tv-wall span i { font-style: normal; font-size: 1.1rem; }
-.tv-wall span em { margin-left: auto; font-style: normal; font-size: .74rem; font-weight: 850; color: var(--yellow); }
 @media (max-width: 359px) { .pt-ring { width: 80px; height: 80px; } .pt-ring i { font-size: 1.5rem; } .pt-hero { padding: 14px; } .pt-nowr { margin: 0 -14px; padding: 2px 14px 6px; } }
 @media (prefers-reduced-motion: reduce) { .pt-rf, .pt-ring i, .pt-nc { animation: none; } }
 .rm .pt-rf, .rm .pt-ring i, .rm .pt-nc { animation: none; }
@@ -4760,6 +4765,20 @@ div.ib-empty small { max-width: 30ch; color: var(--muted); font-size: .86rem; li
 @media (prefers-reduced-motion: reduce) { .st-c *, .st-c.on .st-fx > *, .st-c.on .st-stamps i { transition: none !important; animation: none !important; transform: none !important; opacity: 1 !important; } }
 html.q-rm .st-c * { transition: none !important; animation: none !important; }
 /* §76b Ziele, Teilen-Menü, Feier, Willkommen, Startseite */
+/* §100 „Freunde schalten Challenges frei“ */
+.rf-un { display: grid; gap: 10px; padding: 14px; border-radius: var(--r-s); background: color-mix(in srgb, var(--pink) 34%, var(--white)); }
+.rf-un.ok { background: color-mix(in srgb, var(--mint) 55%, var(--white)); }
+.rf-un p { display: flex; align-items: center; gap: 8px; margin: 0; font-size: .92rem; }
+.rf-un p i { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--white); }
+.rf-un p svg { width: 14px; height: 14px; }
+.rf-ur { display: flex; align-items: center; gap: 10px; }
+.rf-ur > span { position: relative; flex: 1; min-width: 0; display: grid; justify-items: center; gap: 1px; padding: 9px 6px 13px; border-radius: 14px; overflow: hidden; background: var(--white); }
+.rf-ur b { font-family: var(--f-d); font-weight: 400; font-size: 1.5rem; line-height: 1; }
+.rf-ur b small { font-size: .95rem; opacity: .65; }
+.rf-ur > span > small { font-size: .78rem; font-weight: 800; }
+.rf-ur em { font-style: normal; font-size: .78rem; font-weight: 800; opacity: .75; }
+.rf-ur i { position: absolute; left: 0; bottom: 0; width: 100%; height: 5px; background: linear-gradient(90deg, var(--purple), var(--cherry)); transform: scaleX(var(--p)); transform-origin: left; }
+.rf-ur .ok i { background: var(--mint-d); }
 .rf-goal { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; align-items: center; padding: 12px; border-radius: var(--r-s); background: rgba(255, 255, 255, .7); }
 .rf-gi { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-size: 1.35rem; background: var(--cream-2); }
 .rf-gt { display: grid; gap: 3px; min-width: 0; }
@@ -4823,6 +4842,12 @@ html.q-rm .st-c * { transition: none !important; animation: none !important; }
 #chBody .chx-won { position: absolute; top: 10px; right: 10px; display: inline-flex; align-items: center; gap: 3px; font-size: .7rem; font-weight: 800; padding: 3px 8px; border-radius: 99px; background: var(--mint); color: var(--ink); }
 #chBody .chx-won svg { width: 12px; height: 12px; }
 #chBody .chx-t.won { border-color: var(--mint); }
+#chBody .chx-way { display: grid; gap: 12px; margin: 0 0 16px; padding: 14px; border-radius: 20px; background: var(--cream); color: var(--ink); }
+#chBody .chx-way.ok { background: color-mix(in srgb, var(--mint) 70%, var(--cream)); }
+.chx-wo { display: flex; align-items: center; gap: 10px; margin: 0; }
+.chx-wo i { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; color: var(--white); background: var(--mint-d); }
+.chx-wo i svg { width: 18px; height: 18px; }
+.chx-wo span { display: grid; } .chx-wo small { font-size: .78rem; }
 #chBody .chx-steps { list-style: none; margin: 0 0 16px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; counter-reset: none; }
 #chBody .chx-steps li { display: grid; justify-items: center; gap: 2px; text-align: center; color: var(--cream); padding: 10px 4px; }
 #chBody .chx-steps i { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 900; background: var(--yellow); color: var(--ink); margin-bottom: 4px; }

@@ -100,7 +100,7 @@ const SPLUI_URL = '/spl-ui.js?v=' + createHash('sha256').update(splUi).digest('h
    Der Text steht nur als String im Starter und wird nur bei window.__splOn geschrieben; spl-ui.js bleibt für ältere, zwischengespeicherte Seiten. */
 const splInline = JSON.stringify(splash).replace(/<\/(script)/gi, '<\\/$1').replace(/<!--/g, '<\\!--');
 if (/<\/script/i.test(splInline)) throw new Error('Splash: schließendes script-Tag im Starter');
-const splStub = `<script>window.__splUrl='';window.__sdReady=function(){};window.__splAfter=function(f){f()};(function(){var a=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true,s=false;try{s=sessionStorage.getItem('sd.spl')==='1'}catch(e){}var w=a||!(/^#\\/?admin/.test(location.hash)||/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent)||(navigator.connection&&navigator.connection.saveData));if(window.__splOn=/[?&]splash\\b/.test(location.search)||(w&&!s))document.write('<style id="splPre">body{background:radial-gradient(110% 70% at 50% 8%,#1E3B69 0%,#0F2242 40%,#081429 72%,#040A18 100%) fixed!important}</style>'+${splInline})})()</script>`;
+const splStub = `<script>window.__splUrl='';window.__sdReady=function(){};window.__splAfter=function(f){f()};(function(){var a=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true,s=false;try{s=sessionStorage.getItem('sd.spl')==='1'}catch(e){}var w=a||!(/^#\\/?admin/.test(location.hash)||/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent)||(navigator.connection&&navigator.connection.saveData));if(window.__splOn=/[?&]splash\\b/.test(location.search)||(w&&!s))document.write('<style id="splPre">body{background:#220E18!important}</style>'+${splInline})})()</script>`;
 const cssMain = ['v3/base.css', 'v3/components.css', 'v3/app.css'].map(r).join('\n'), cssBiz = r('v3/biz.css');
 const cssSrc = cssMain + '\n' + cssBiz; /* Wächter prüft beide */
 /* vorsichtige Verkleinerung: Kommentare und Leerraum um { } ; (Strings/URLs bleiben unberührt, siehe Prüfung) */
@@ -134,7 +134,7 @@ function splitLate(src) {
   while (i < src.length) {
     const ob = src.indexOf('{', i); if (ob < 0) { crit.push(src.slice(i)); break; }
     const head = src.slice(i, ob), end = block(ob), body = src.slice(ob + 1, end), all = src.slice(i, end + 1);
-    if (/^@media/.test(head)) {
+    if (/^@(?:media|supports)/.test(head)) {
       const inner = splitLate(body);
       if (inner.crit) crit.push(head + '{' + inner.crit + '}'); if (inner.late) late.push(head + '{' + inner.late + '}');
     } else if (head[0] !== '@' && isLate(head)) late.push(all); else crit.push(all);
@@ -142,7 +142,15 @@ function splitLate(src) {
   }
   return { crit: crit.join(''), late: late.join('') };
 }
-const { crit: css, late: cssLate } = splitLate(cssAll);
+const { crit: css1, late: late1 } = splitLate(cssAll);
+/* §100: @keyframes, die nur späte Regeln benutzen, wandern mit – der Name darf weder in den frühen Regeln noch in Skript/HTML vorkommen */
+const kfMove = (() => {
+  const L = [], re = /@keyframes ([\w-]+)\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, src = [...css1.matchAll(re)], rest = css1.replace(re, ''), other = ['js', '.'].flatMap((d) => readdirSync(new URL('v3/' + d, import.meta.url)).filter((f) => /\.(js|html)$/.test(f)).map((f) => r('v3/' + d + '/' + f))).join('\n');
+  let crit = css1; const has = (t, n) => new RegExp('(?<![\\w-])' + n + '(?![\\w-])').test(t);
+  for (const m of src) if (has(late1, m[1]) && !has(rest, m[1]) && !has(other, m[1])) { crit = crit.replace(m[0], ''); L.push(m[0]); }
+  return { crit, late: late1 + L.join(''), n: L.length };
+})();
+const css = kfMove.crit, cssLate = kfMove.late; console.log('Keyframes in die späten Styles verschoben:', kfMove.n);
 /* LCP: die späten Styles stehen nicht im Dokument (≈ 46 KB weniger HTML vor dem ersten Bild), sondern in /late.js?v=<Prüfsumme>.
    CSP erlaubt nur Inline-Stile, deshalb schreibt das Skript den Text in den leeren <style id="cssLate">. */
 const howOut = (await (await import('terser')).minify(howBundle0, { compress: { passes: 2 }, mangle: !process.env.NOMANGLE, format: { comments: false } })).code;
@@ -178,8 +186,8 @@ let html = `<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>DEIN CANDYSHOP · Dein Mix. Dein Drink. · Click &amp; Collect</title>
-<meta name="description" content="DEIN CANDYSHOP – Drinks, Candy und Snacks aus aller Welt. Click &amp; Collect im Laden. Demo-Prototyp.">
+<title>DEIN CANDYSHOP · Candy, Drinks &amp; Club-Karte</title>
+<meta name="description" content="DEIN CANDYSHOP – Candy, Drinks und Snacks aus aller Welt. Kostenlose Club-Karte: Stempel sammeln, Gratis-Snack holen. Demo-Prototyp.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#FFF8EC">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -189,17 +197,17 @@ let html = `<!DOCTYPE html>
 <meta name="application-name" content="DEIN CANDYSHOP">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/app-icons/apple-touch-icon.png?v=cs1">
-<link rel="apple-touch-startup-image" media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3)" href="/app-icons/start/splash-1290x2796.png">
-<link rel="apple-touch-startup-image" media="(device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3)" href="/app-icons/start/splash-1179x2556.png">
-<link rel="apple-touch-startup-image" media="(device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3)" href="/app-icons/start/splash-1206x2622.png">
-<link rel="apple-touch-startup-image" media="(device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3)" href="/app-icons/start/splash-1320x2868.png">
-<link rel="apple-touch-startup-image" media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3)" href="/app-icons/start/splash-1170x2532.png">
-<link rel="apple-touch-startup-image" media="(device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3)" href="/app-icons/start/splash-1284x2778.png">
-<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3)" href="/app-icons/start/splash-1125x2436.png">
-<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2)" href="/app-icons/start/splash-828x1792.png">
-<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:3)" href="/app-icons/start/splash-1242x2688.png">
-<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2)" href="/app-icons/start/splash-750x1334.png">
-<link rel="apple-touch-startup-image" media="(device-width:320px) and (device-height:568px) and (-webkit-device-pixel-ratio:2)" href="/app-icons/start/splash-640x1136.png">
+<link rel="apple-touch-startup-image" media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3)" href="/app-icons/start/splash-1290x2796.png?v=r1">
+<link rel="apple-touch-startup-image" media="(device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3)" href="/app-icons/start/splash-1179x2556.png?v=r1">
+<link rel="apple-touch-startup-image" media="(device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3)" href="/app-icons/start/splash-1206x2622.png?v=r1">
+<link rel="apple-touch-startup-image" media="(device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3)" href="/app-icons/start/splash-1320x2868.png?v=r1">
+<link rel="apple-touch-startup-image" media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3)" href="/app-icons/start/splash-1170x2532.png?v=r1">
+<link rel="apple-touch-startup-image" media="(device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3)" href="/app-icons/start/splash-1284x2778.png?v=r1">
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3)" href="/app-icons/start/splash-1125x2436.png?v=r1">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2)" href="/app-icons/start/splash-828x1792.png?v=r1">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:3)" href="/app-icons/start/splash-1242x2688.png?v=r1">
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2)" href="/app-icons/start/splash-750x1334.png?v=r1">
+<link rel="apple-touch-startup-image" media="(device-width:320px) and (device-height:568px) and (-webkit-device-pixel-ratio:2)" href="/app-icons/start/splash-640x1136.png?v=r1">
 <link rel="icon" type="image/png" sizes="48x48" href="/app-icons/favicon-48.png?v=cs1">
 <meta name="color-scheme" content="light">
 <style>${fonts}

@@ -530,15 +530,22 @@ function selfTest() {
     const C0 = (id) => WK_CH.find((c) => c.id === id);
     ok('Probemonat: genau die 4 Challenges (Chip, Sauer oder normal, Fisch, Box), Stufen 1–4', WK_CH.length === 4 && WK_CH.map((c) => c.id).sort().join() === 'box,chip,duell,fisch' && WK_CH.map((c) => c.st).join() === '1,2,3,4' && WK_CH.every((c) => WK_DT.some((F) => F.id === c.id && F.e === c.e)));
     ok('20 Challenges „Demnächst“, alle verschieden', WK_SOON.length === 20 && new Set(WK_SOON.map((x) => x[0])).size === 20 && WK_SOON.every((x) => !WK_CH.some((c) => c.n === x[0])));
-    ok('Fisch: ab 1 Stempel, gratis, 15-€-Gutschein, 16+, Allergie-Hinweis', (() => { const c = WK_CH.find((x) => x.id === 'fisch'); return c.un.length === 3 && c.un[0][0].join() === 'stamps,1' && /^15-€-Gutschein oder 1 Stempel/.test(c.prize) && c.w === 1500 && c.ein === 0 && c.age === 16 && !!c.food; })() && C0('box').w === 2000 && C0('chip').w === 1000);
+    ok('Fisch: ab 1 Stempel, gratis, 15-€-Gutschein, 16+, Allergie-Hinweis', (() => { const c = WK_CH.find((x) => x.id === 'fisch'); return wkUn(c).length === 4 && c.un[0][0].join() === 'stamps,1' && /^15-€-Gutschein oder 1 Stempel/.test(c.prize) && c.w === 1500 && c.ein === 0 && c.age === 16 && !!c.food; })() && C0('box').w === 2000 && C0('chip').w === 1000);
     ok('Probemonat: Teilnahme gratis (Box/Bonbon wären mit Einsatz Glücksspiel), nur mit Freischaltung', WK_FREE && WK_CH.every((c) => c.ein === 0 && c.dir === 0));
     ok('Keine Vapes in Challenges oder Preisen', WK_CH.every((c) => !/vape|liquid|nikotin/i.test(c.n + c.d + c.prize + c.food)));
     ok('Kein Extrem-Chili, kein Wetttrinken', WK_CH.every((c) => !/one chip|wetttrinken|energy/i.test(c.d)) && /verboten/.test(WK_CH.find((c) => c.id === 'chip').r.join()));
-    const ST = (o) => Object.assign({ stamps: 0, cards: 0, inv: 0, spend: 0, liga: 0, buys: 0 }, o), C = (id) => WK_CH.find((c) => c.id === id);
+    const ST = (o) => Object.assign({ stamps: 0, cards: 0, inv: 0, reg: 0, spend: 0, liga: 0, buys: 0 }, o), C = (id) => WK_CH.find((c) => c.id === id);
     ok('Freischaltung: 0 Stempel → gesperrt, 1 Stempel → frei (alle 4)', WK_CH.every((c) => !wkUnlock(c, ST()).ok && wkUnlock(c, ST({ stamps: 1 })).ok));
-    ok('Freischaltung ODER: 2 Einladungen statt Stempel, 1 reicht nicht', wkUnlock(C('box'), ST({ inv: 2 })).ok && !wkUnlock(C('box'), ST({ inv: 1 })).ok);
+    ok('Freischaltung ODER: 2 Freunde mit Stempel statt eigenem Stempel, 1 reicht nicht', wkUnlock(C('box'), ST({ inv: 2 })).ok && !wkUnlock(C('box'), ST({ inv: 1 })).ok);
     ok('Abzeichen Akademie-Absolvent nur nach bestandenem Quiz', !!WK_BADGES.aka && (() => { const o = S.wk.aka; S.wk.aka = 0; const a1 = wkBadges().includes('aka'); S.wk.aka = 1; const a2 = wkBadges().includes('aka'); S.wk.aka = o; return !a1 && a2; })());
-    ok('3 Wege je Challenge: Stempel, Einkaufswert, 2 Einladungen', WK_CH.every((c) => c.un.length === 3 && c.un.map((p) => p[0][0]).join() === 'stamps,spend,inv' && c.un[2][0][1] === 2 && c.k));
+    ok('3 Wege je Challenge: Stempel, Einkaufswert, Freunde (2 mit Stempel oder 5 angemeldet)', WK_CH.every((c) => wkUn(c).map((p) => p[0].join('')).join() === 'stamps1,spend500,inv2,reg5' && wkWay(wkUnlock(c, ST())).length === 3 && c.k));
+    ok('Freunde-Regel: 5 angemeldete Freunde schalten frei, 4 nicht', wkUnlock(C('box'), ST({ reg: 5 })).ok && !wkUnlock(C('box'), ST({ reg: 4, inv: 1 })).ok);
+    { const q = S.settings, a = [q.invBuy, q.invReg]; q.invBuy = 0; q.invReg = 3;
+      ok('Freunde-Regel: Inhaber stellt beide Zahlen ein, 0 = Weg aus', wkUnlock(C('box'), ST({ reg: 3 })).ok && !wkUnlock(C('box'), ST({ inv: 9 })).ok && wkFrTxt() === '3 angemeldete Freunde');
+      q.invReg = 0; ok('Freunde-Regel: beide aus → nur noch 2 Wege, Texte ohne Freunde', wkUn(C('box')).length === 2 && /2 Wege/.test(wk3w(wkUnlock(C('box'), ST()))) && !/Freund/.test(wkWegTxt())); [q.invBuy, q.invReg] = a;
+      const m0 = me(), k0 = S.cust.length, r0 = refRegs(); S.cust.push({ id: 'c-f1', name: 'Fr Eins', no: '4711 0901', stamps: 0, rewards: 0, log: [], favs: [], refIn: refCode(m0) }, { id: 'c-f2', name: 'Fr Zwei', no: '4711 0902', stamps: 0, rewards: 0, log: [], favs: [], refIn: 'SD-NIX000' }); invalidateCust();
+      ok('Freunde-Regel: zählt nur Konten mit meinem Code', refRegs() === Math.max(r0, 1) && refRegs('c-f1') === 0); S.cust.length = k0; invalidateCust();
+      ok('Einladungs-Code: gültige Form erkannt, Müll abgelehnt', refOk('sd-mia827') && refOk('SD JOERG123') && !refOk('SD-1') && !refOk('MIA827') && refFmt('sdmia827') === 'SD-MIA827'); }
     ok('Freischaltung Betrag: ab 5 € Einkaufswert', !wkUnlock(C('chip'), ST({ spend: 499 })).ok && wkUnlock(C('chip'), ST({ spend: 500 })).ok);
     ok('Schaffbar: höchstens 8 Stempel, 50 € Einkauf, 5 € Einsatz', WK_CH.every((c) => c.un[0][0][1] <= 8 && c.un[1][0][1] <= 5000 && c.ein <= 500));
     S.wk.ch = {}; S.wk.bud = []; S.wk.led = S.wk.led.filter((e) => e.k !== 'try'); S.cust.find((c) => c.id === 'c-darius').stamps = 2;
@@ -899,7 +906,7 @@ function init() {
   liquidPress();
   document.documentElement.classList.toggle('rm', !!S.ui.rm);
   icons();
-  $('#logoMark').innerHTML = wordmark(); gateBoot(); renderHdrAv(); inboxFavSales(); renderBell(); kkCheck(true);
+  $('#logoMark').innerHTML = wordmark(); refFromUrl(); /* §100 vor der Tür: Einladung steht sofort drauf */ gateBoot(); renderHdrAv(); inboxFavSales(); renderBell(); kkCheck(true);
   /* Perf: hinter der geschlossenen Club-Tür sieht niemand die App – Startseite und Wand-Knopf zeichnet erst renderAll() beim Öffnen
      (alle Wege zu gateClose rufen vorher renderAll) */
   const gatedBoot = document.documentElement.classList.contains('gated');
@@ -909,7 +916,6 @@ function init() {
   /* §75 2-€-Club: Comeback, Geburtstag, Ablauf-Erinnerung – beim Start (nach dem ersten Bild) und stündlich, nur App-Postfach */
   const tick = () => { if (clubTick().length) emit('club'); refCelebrate(); };
   setTimeout(tick, 2500); setInterval(tick, 3600000);
-  refFromUrl();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) renderHeroLive(); });
   wireDialogs(); wireToast(); Reward.wire(); wireBus(); wireClicks(); wireSync(); wireVis(); wireNet();
   Pager.init(); AnimGate.init();

@@ -123,78 +123,96 @@ function celeTilt(c) {
   c.addEventListener('pointerleave', () => { const mc = $('#celeCard .mcard', c); if (mc) { mc.style.setProperty('--rx', '0deg'); mc.style.setProperty('--ry', '0deg'); } });
 }
 
-/* ---------- Onboarding: 3 Schritte (§93), jederzeit überspringbar ----------
-   Die Karte sieht man schon im Erfolgsmoment; „Deine Vorteile“ steckt im Stempel-Schritt. */
-const TOUR0 = [
-  ['stamp', 'Stempel & Punkte', '1 Stempel pro Tag ab 10 € – 6 Stempel = Gratis-Snack. Jeder Einkauf bringt Punkte, die du gegen Rabatt tauschst.', 'Füll die Karte voll'],
-  ['coin', 'Coins & Prämien', 'Jeder Einkauf bringt Coins. Tausch sie unter „Ich“ gegen Prämien.', 'Tipp auf die Dose'],
-  ['done', 'Du bist startklar!', 'Fragen oder ein Anliegen? Alles findest du jederzeit unter „Ich“ → Hilfe & Support.', '']
-];
-/* §73 ohne Coins: Schritt 3 erklärt die Freitags-Challenges statt der Coin-Dose */
-const TOUR_FRI = ['fri', 'Freitags um bis zu 25 €', 'Jeden Freitag 17–19 Uhr: Challenge im Laden, Gutschein gewinnen. Mitmachen gratis, ab 1 Stempel.', 'Ab 1 Stempel dabei'];
-const TOUR = new Proxy(TOUR0, { get: (t, k) => { const v = t[k]; if (Array.isArray(v) && v[0] === 'coin' && !COINS()) return TOUR_FRI; if (Array.isArray(v) && v[0] === 'card' && !COINS()) return [v[0], v[1], v[2].replace('Stempel und Coins', 'Stempel und Gutscheine'), v[3]]; if (Array.isArray(v) && v[0] === 'wall' && !MKT()) return ['wall', 'Comeback & Geburtstag', 'Warst du ' + S.settings.cbDays + ' Tage nicht da, wartet ein 2-€-Comeback-Gutschein. Zum Geburtstag gibt’s auch 2 €.', 'Extra-2-€']; return v; } });
-const TOUR_C = ['var(--yellow)', 'var(--cherry)', 'var(--mint)'];
-let tourI = 0;
+/* ---------- Onboarding (§93: 3 Schritte · §100: zum Anfassen) ----------
+   Alle Schritte liegen nebeneinander in einer Leiste mit nativem Einrasten (scroll-snap): Wischen folgt dem Finger, lässt sich
+   jederzeit umkehren und läuft auf der Grafikkarte. Jeder Schritt hat EINE Sache zum Ausprobieren; überspringen geht immer. */
+function tourSteps() {
+  const st = S.settings, mx = Math.max(...WK_DT.map((F) => F.wv[2])), nm = esc(first(meName() || '')), fr = st.ref !== false;
+  return [
+    ['stamp', (nm ? `Hey ${nm}! ` : '') + '<span>So sammelst du</span>', `1 Stempel pro Tag ab ${eTag(st.stampMin)} Einkauf. ${st.stampsReq} Stempel = ${rwG()}. Punkte gibt’s bei jedem Einkauf dazu.`, 'Probier’s aus: Tipp die Kreise voll', 'var(--yellow)'],
+    COINS() ? ['coin', 'Coins <span>& Prämien</span>', 'Jeder Einkauf bringt Coins. Tausch sie unter „Ich“ gegen Prämien.', 'Tipp auf die Dose', 'var(--cherry)']
+      : MKT() ? ['fri', `Freitags um <span>bis zu ${dtE(mx)}</span>`, 'Jeden Freitag 17–19 Uhr im Laden: Challenge schaffen, Gutschein gewinnen. Mitmachen ist im Probemonat gratis.', 'Frei ab ' + (wkFr().length ? '1 Stempel oder über Freunde' : '1 Stempel'), 'var(--cherry)']
+        : ['cb', 'Extra-2-€ <span>obendrauf</span>', `Warst du ${st.cbDays} Tage nicht da, wartet ein Comeback-Gutschein. Zum Geburtstag gibt’s auch ${eTag(PROMO_VAL)}.`, '', 'var(--cherry)'],
+    ['done', (nm ? nm + ', du' : 'Du') + ' bist <span>startklar!</span>', fr ? `Kauft dein Freund zum ersten Mal ab ${eTag(st.vMin)} ein, bekommt ihr beide ${eTag(PROMO_VAL)}.` : 'Zeig deine Karte einfach beim Bezahlen.', '', 'var(--mint)']
+  ];
+}
+let tourI = 0, tourTgt = null;
 function tourArt(k) {
-  const m = me(), no = (m && m.no) || '0000 0000';
-  if (k === 'card') return m ? `<button type="button" class="tv-card" data-tv-flip aria-label="Karte umdrehen – hinten ist dein Club-Code"><span class="mcard mc-pv"><span class="face front">${cardFront(m)}</span><span class="face back">${cardBack(m)}</span></span></button>` : '';
-  if (k === 'stamp') return `<div class="tv-st" role="group" aria-label="Stempelkarte zum Ausprobieren">${Array.from({ length: S.settings.stampsReq }, (_, i) => `<button type="button" data-tv-st="${i}" aria-label="Stempel ${i + 1}" aria-pressed="false"><span>${IC_STAMP}</span></button>`).join('')}<div class="tv-snack" aria-hidden="true">🍿</div></div>`;
+  const q = S.settings.stampsReq;
+  if (k === 'stamp') return `<div class="tv-c3"><div class="tv-ci"><div class="tv-cf"><p><b>DEIN <span>CANDYSHOP</span></b><small>Zum Ausprobieren</small></p><div class="tv-st" role="group" aria-label="Stempelkarte zum Ausprobieren" style="--c:${q % 4 ? 3 : 4}">${Array.from({ length: q }, (_, i) => `<button type="button" data-tv-st="${i}" aria-label="Stempel ${i + 1}" aria-pressed="false"><em>${i + 1}</em><span>${IC_STAMP}</span></button>`).join('')}</div></div>
+      <div class="tv-cb" inert><i aria-hidden="true">${ICON.gift}</i><small>Karte voll</small><b>${rwG()}</b><span>So sieht’s aus, wenn du ${q} Stempel hast.</span><button type="button" data-tv-re>Nochmal</button></div></div><span class="sr" aria-live="polite" id="tvLive"></span></div>`;
   if (k === 'fri') return `<ul class="tv-fri" aria-label="Die 4 Freitags-Challenges">${WK_DT.slice().sort((a, b) => b.wv[2] - a.wv[2]).map((F, i) => `<li style="--c:${F.c};--i:${i}"><span aria-hidden="true">${VI(F.id)}</span><b>bis ${dtE(F.wv[2])}</b><small>${esc(F.n)}</small></li>`).join('')}</ul>`;
   if (k === 'coin') return `<div class="tv-coin">${Array.from({ length: 7 }, (_, i) => `<i aria-hidden="true" style="--i:${i};--x:${(i * 37) % 100 - 50}px"></i>`).join('')}<button type="button" class="tv-can" data-tv-can aria-label="Coin-Dose schütteln"><b id="tvCnt">0</b><small>Coins</small></button></div>`;
-  if (k === 'wall') { const w = typeof wkWeekCh === 'function' ? wkWeekCh().c : null;
-    return `<div class="tv-wall2" aria-hidden="true"><div class="tv-wall">${PTS_FREE.map((f, i) => `<span style="--i:${i};--lc:#FFDC45"><i aria-hidden="true">${VI(f.id)}</i>${esc(f.n)}<em>${num(f.p)} P</em></span>`).join('')}<i class="tv-me">${esc((meName() || 'D')[0].toUpperCase())}</i></div>${w ? `<span class="tv-wk"><i>${VI(w.id)}</i><span><small>Mutprobe der Woche</small><b>${esc(w.n)}</b></span></span>` : ''}</div>`; }
-  const bal = kkBal();
-  return `<div class="tv-loot" role="list" aria-label="Dein Startpaket">${COINS() ? `<span role="listitem" style="--i:0"><i class="cc-coin" aria-hidden="true"></i><b>${bal || 50}</b><small>Coins</small></span>` : `<span role="listitem" style="--i:0"><i aria-hidden="true">${IC_STAMP}</i><b>${me() ? me().stamps : 0}/${S.settings.stampsReq}</b><small>Stempel</small></span>`}<span role="listitem" style="--i:1"><i aria-hidden="true">${ICON.check}</i><b>Aktiv</b><small>Club-Karte</small></span><span role="listitem" style="--i:2"><i aria-hidden="true">${ICON.shield}</i><b>Starter</b><small>Deine Liga</small></span></div><p class="tv-path" aria-hidden="true"><span>${ICON.user}Ich</span><em>${ICON.chevR}</em><span class="on">${ICON.help}Hilfe &amp; Support</span></p><div class="tv-end"><button type="button" class="tv-t" data-tv-go="faq"><i>${ICON.help || ''}</i><b>FAQ lesen</b><small>Alle Antworten</small></button><button type="button" class="tv-t" data-tv-go="mail"><i>${ICON.mail || ''}</i><b>Support</b><small>Per E-Mail</small></button><button type="button" class="tv-t" data-tv-go="loc"><i>${ICON.store || ''}</i><b>Im Laden</b><small>Frag uns direkt</small></button></div>`;
+  const duo = (a, b) => `<div class="tv-duo" aria-hidden="true"><i>${eTag(PROMO_VAL)}<small>${a}</small></i><i>${eTag(PROMO_VAL)}<small>${b}</small></i>${'<s></s>'.repeat(8)}</div>`;
+  if (k === 'cb') return duo('Comeback', 'Geburtstag');
+  const help = `<div class="tv-end"><button type="button" data-tv-go="faq">${ICON.help}FAQ</button><button type="button" data-tv-go="mail">${ICON.mail}Support</button><button type="button" data-tv-go="spot">${ICON.user}Zeig mir, wo</button></div>`;
+  if (S.settings.ref === false) return `<div class="tv-loot" role="list" aria-label="Dein Startpaket"><span role="listitem"><i aria-hidden="true">${IC_STAMP}</i><b>${me() ? me().stamps : 0}/${q}</b><small>Stempel</small></span><span role="listitem"><i aria-hidden="true">${ICON.check}</i><b>Aktiv</b><small>Club-Karte</small></span><span role="listitem"><i aria-hidden="true">${ICON.gift}</i><b>${S.settings.welc}× ${eTag(PROMO_VAL)}</b><small>Willkommen</small></span></div>${help}`;
+  return `${duo('für dich', 'für Freunde')}${refUnHTML()}<button type="button" class="btn btn-y tv-inv" data-rf-share>${ICON.users}Freunde einladen</button>${help}`;
 }
-function tourRender(dir) {
-  const d = $('#dlgTour'), s = TOUR[tourI], last = tourI === TOUR.length - 1, nm = esc(meName() || '');
+/* Stand der Leiste → Balken, Beschriftung, Knöpfe; nur der sichtbare Schritt ist bedienbar */
+function tourSync(first) {
+  const d = $('#dlgTour'), P = $$('.tour-st', d), last = tourI === P.length - 1;
+  P.forEach((x, i) => { x.inert = i !== tourI; });
   $$('.tour-bar i', d).forEach((x, i) => { x.classList.toggle('on', i < tourI); x.classList.toggle('cur', i === tourI); });
-  $('.tour-n', d).textContent = `Schritt ${tourI + 1} von ${TOUR.length}`;
-  d.style.setProperty('--ta', TOUR_C[tourI]); d.dataset.step = s[0];
-  const big = $('.tour-big', d); if (big) { big.textContent = '0' + (tourI + 1); big.classList.remove('in'); void big.offsetWidth; big.classList.add('in'); }
-  const h = tourI === 0 && nm ? `Hey ${nm}! <span>So sammelst du</span>` : last && nm ? `${nm}, du bist <span>startklar!</span>` : s[1];
-  const b = $('.tour-body', d);
-  b.innerHTML = `<div class="tour-st ${dir > 0 ? 'fw' : dir < 0 ? 'bw' : ''}"><div class="tour-art t-${s[0]}">${tourArt(s[0])}</div>${s[3] ? `<span class="tour-hint">${s[3]}</span>` : ''}<h2 class="tour-h" id="tourH">${h}</h2><p class="tour-p">${s[2]}</p></div>`;
-  if (dir) buzz(6);
-  $('[data-tour-prev]', d).hidden = tourI === 0;
-  $('[data-tour-next] span', d).textContent = last ? 'Zeig mir wo' : 'Weiter';
-  $('[data-tour-skip]', d).hidden = last;
-  if (s[0] === 'coin') { const c = $('#tvCnt'); if (c) countUp(c, kkBal() || 50); }
-  if (s[0] === 'stamp' && !RM()) $$('[data-tv-st]', d).forEach((x, i) => { if (i < 2) setTimeout(() => tvStamp(x, true), 500 + i * 260); });
-  if (last && !RM()) { const cv = $('#tourFx'); if (cv) setTimeout(() => confetti(cv), 250); }
+  $('.tour-n', d).textContent = `Schritt ${tourI + 1} von ${P.length}`;
+  d.style.setProperty('--ta', P[tourI].dataset.c); d.dataset.step = P[tourI].dataset.k; d.setAttribute('aria-labelledby', 'tourH' + tourI);
+  $('[data-tour-prev]', d).hidden = tourI === 0; $('[data-tour-skip]', d).hidden = last;
+  $('[data-tour-next] span', d).textContent = last ? 'Los geht’s' : 'Weiter';
+  if (!first) buzz(6);
+  if (P[tourI].classList.contains('on')) return;
+  P[tourI].classList.add('on'); const k = P[tourI].dataset.k;
+  if (k === 'coin') { const c = $('#tvCnt'); if (c) countUp(c, kkBal() || 50); }
+  if (k === 'stamp' && !RM()) [0, 1].forEach((i) => setTimeout(() => { const x = $(`[data-tv-st="${i}"]`, d); if (x && !x.classList.contains('on')) tvStamp(x, true, true); }, 700 + i * 320));
+  if (last && !RM()) { const cv = $('#tourFx'); if (cv) setTimeout(() => { if (d.open) confetti(cv); }, 420); }
 }
-function tvStamp(btn, on) { btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', on ? 'true' : 'false'); const all = $$('[data-tv-st]'); if (all.every((x) => x.classList.contains('on'))) { btn.closest('.tv-st').classList.add('full'); buzz(14); } }
-function tvBurst(cn) {
-  const a = cn.getBoundingClientRect(), x0 = a.left + a.width / 2, y0 = a.top + 10, box = document.createElement('div'); box.className = 'cc-burst'; box.setAttribute('aria-hidden', 'true');
+function tourGo(i) {
+  const d = $('#dlgTour'), b = $('.tour-body', d), n = $$('.tour-st', d).length; if (i < 0 || i >= n || i === tourI) return;
+  tourI = tourTgt = i; tourSync(); b.scrollTo({ left: i * b.clientWidth, behavior: RM() ? 'auto' : 'smooth' });
+}
+/* Stempel setzen: Aufdruck + kleiner Ruck der Karte; volle Karte dreht sich zum Gutschein */
+function tvStamp(btn, on, auto) {
+  btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', on ? 'true' : 'false'); const c = btn.closest('.tv-c3'), all = $$('[data-tv-st]', c), n = all.filter((x) => x.classList.contains('on')).length;
+  if (on && !RM() && c.animate) c.animate([{ transform: 'none' }, { transform: 'translateY(5px) scale(.985) rotate(.6deg)', offset: .3 }, { transform: 'none' }], { duration: 280, easing: 'cubic-bezier(.23, 1, .32, 1)' });
+  if (!auto) buzz(on ? 12 : 4);
+  if (n < all.length) return;
+  setTimeout(() => { if ($$('.on', c).length < all.length) return; tvFlip(c, true); buzz([14, 40, 20]); if (!RM()) tvBurst(c, 60); }, RM() ? 0 : 380);
+}
+function tvFlip(c, full) {
+  c.classList.toggle('full', full); $('.tv-cf', c).inert = full; $('.tv-cb', c).inert = !full; const l = $('#tvLive'); if (l) l.textContent = full ? `Karte voll: ${rwG()}.` : '';
+  if (!full) $$('[data-tv-st]', c).forEach((x) => { x.classList.remove('on'); x.setAttribute('aria-pressed', 'false'); });
+}
+function tvBurst(cn, dy = 10) {
+  const a = cn.getBoundingClientRect(), x0 = a.left + a.width / 2, y0 = a.top + dy, box = document.createElement('div'); box.className = 'cc-burst fall'; box.setAttribute('aria-hidden', 'true');
   box.innerHTML = Array.from({ length: 10 }, (_, i) => { const ang = Math.PI + (i / 9) * Math.PI, r = 60 + (i % 3) * 30; return `<i style="left:${x0}px;top:${y0}px;--sx:${Math.round(Math.cos(ang) * r)}px;--sy:${Math.round(Math.sin(ang) * r * 1.3)}px;--dx:0px;--dy:0px;--d:${i * 35}ms"></i>`; }).join('');
   (cn.closest('dialog') || document.body).appendChild(box); setTimeout(() => box.remove(), 1800);
 }
 function tourOpen() { lateWait().then(tourOpen0); }
 function tourOpen0() {
-  let d = $('#dlgTour');
+  let d = $('#dlgTour'); const T = tourSteps();
   if (!d) {
-    document.body.insertAdjacentHTML('beforeend', `<dialog class="tour" id="dlgTour" aria-labelledby="tourH"><canvas id="tourFx" aria-hidden="true"></canvas>
-      <span class="tour-big" aria-hidden="true"></span><div class="tour-glow" aria-hidden="true"></div>
-      <div class="tour-top"><div class="tour-bar" aria-hidden="true">${TOUR.map(() => '<i></i>').join('')}</div><span class="tour-n" aria-live="polite"></span><button type="button" class="tour-skip" data-tour-skip>Überspringen</button></div>
-      <div class="tour-body"></div>
+    document.body.insertAdjacentHTML('beforeend', `<dialog class="tour" id="dlgTour" aria-labelledby="tourH0"><canvas id="tourFx" aria-hidden="true"></canvas><div class="tour-glow" aria-hidden="true"></div>
+      <div class="tour-top"><div class="tour-bar" aria-hidden="true">${T.map(() => '<i></i>').join('')}</div><span class="tour-n" aria-live="polite"></span><button type="button" class="tour-skip" data-tour-skip>Überspringen</button></div>
+      <div class="tour-body" tabindex="0" role="group" aria-label="Schritte – wischen oder Pfeiltasten"></div>
       <div class="tour-nav"><button type="button" class="btn btn-g" data-tour-prev>Zurück</button><button type="button" class="btn btn-p" data-tour-next><span>Weiter</span>${ICON.arrow}</button></div></dialog>`);
-    d = $('#dlgTour');
+    d = $('#dlgTour'); const b = $('.tour-body', d);
+    const hint = () => setTimeout(() => toast('FAQ & Support findest du jederzeit unter „Ich“.', 'help', { label: 'Zeigen', fn: helpSpot }), RM() ? 0 : 320);
     d.addEventListener('close', () => { S.tour = 1; save(); });
     d.addEventListener('click', (e) => {
-      const t = e.target;
-      if (t.closest('[data-tour-skip]')) { closeDlg(d); setTimeout(() => toast('FAQ & Support findest du jederzeit unter „Ich“.', 'help', { label: 'Zeigen', fn: helpSpot }), RM() ? 0 : 320); return; }
-      if (t.closest('[data-tour-next]')) { if (tourI >= TOUR.length - 1) { closeDlg(d); setTimeout(helpSpot, RM() ? 0 : 280); } else { tourI++; tourRender(1); } return; }
-      if (t.closest('[data-tour-prev]')) { if (tourI > 0) { tourI--; tourRender(-1); } return; }
-      const f = t.closest('[data-tv-flip]'); if (f) { f.classList.toggle('flip'); return; }
-      const st = t.closest('[data-tv-st]'); if (st) { tvStamp(st, !st.classList.contains('on')); return; }
-      const cn = t.closest('[data-tv-can]'); if (cn) { cn.classList.remove('shk'); void cn.offsetWidth; cn.classList.add('shk'); buzz([6, 40, 6]); if (!RM()) tvBurst(cn); return; }
-      const g = t.closest('[data-tv-go]'); if (g) { const k = g.dataset.tvGo; closeDlg(d); setTimeout(() => { if (k === 'faq') openFaq(''); else if (k === 'mail') openContact(); else { renderLoc(); openDlg($('#dlgLoc')); } }, RM() ? 0 : 260); }
+      const c = (q) => e.target.closest(q);
+      if (c('[data-tour-skip]')) { closeDlg(d); hint(); return; }
+      if (c('[data-tour-next]')) { if (tourI >= $$('.tour-st', d).length - 1) { closeDlg(d); hint(); } else tourGo(tourI + 1); return; }
+      if (c('[data-tour-prev]')) { tourGo(tourI - 1); return; }
+      const st = c('[data-tv-st]'); if (st) { tvStamp(st, !st.classList.contains('on')); return; }
+      if (c('[data-tv-re]')) { tvFlip(c('.tv-c3'), false); return; }
+      const cn = c('[data-tv-can]'); if (cn) { cn.classList.remove('shk'); void cn.offsetWidth; cn.classList.add('shk'); buzz([6, 40, 6]); if (!RM()) tvBurst(cn); return; }
+      const g = c('[data-tv-go]'); if (g) { const k = g.dataset.tvGo; closeDlg(d); setTimeout(() => { if (k === 'faq') openFaq(''); else if (k === 'mail') openContact(); else helpSpot(); }, RM() ? 0 : 260); }
     });
-    d.addEventListener('keydown', (e) => { if (e.target.closest('input')) return; if (e.key === 'ArrowRight') { e.preventDefault(); $('[data-tour-next]', d).click(); } else if (e.key === 'ArrowLeft' && tourI > 0) { e.preventDefault(); tourI--; tourRender(-1); } });
-    let sx = null; d.addEventListener('pointerdown', (e) => { sx = e.pointerType === 'mouse' ? null : [e.clientX, e.clientY]; }, { passive: true });
-    d.addEventListener('pointerup', (e) => { if (!sx) return; const dx = e.clientX - sx[0], dy = e.clientY - sx[1]; sx = null; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { if (dx < 0 && tourI < TOUR.length - 1) { tourI++; tourRender(1); } else if (dx > 0 && tourI > 0) { tourI--; tourRender(-1); } } }, { passive: true });
+    d.addEventListener('keydown', (e) => { if (e.target.closest('input')) return; const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (k) { e.preventDefault(); tourGo(tourI + k); } });
+    b.addEventListener('pointerdown', () => { tourTgt = null; }, { passive: true });
+    b.addEventListener('scroll', () => { const x = b.scrollLeft / (b.clientWidth || 1), i = Math.round(x); if (tourTgt != null) { if (Math.abs(x - tourTgt) < .02) tourTgt = null; return; } if (i !== tourI) { tourI = i; tourSync(); } }, { passive: true });
   }
-  tourI = 0; tourRender(0); openDlg(d);
+  $('.tour-body', d).innerHTML = T.map(([k, h, p, hi, c], i) => `<section class="tour-st" data-k="${k}" data-c="${c}"><div class="tour-art t-${k}">${tourArt(k)}</div><div class="tour-tx">${hi ? `<span class="tour-hint">${hi}</span>` : ''}<h2 class="tour-h" id="tourH${i}">${h}</h2><p class="tour-p">${p}</p></div></section>`).join('');
+  tourI = 0; tourTgt = null; openDlg(d); $('.tour-body', d).scrollLeft = 0; tourSync(true);
   setTimeout(() => { const n = $('[data-tour-next]', d); if (n) n.focus({ preventScroll: true }); }, 60);
 }
 /* §51: Ende des Onboardings – zeigt, WO FAQ & Support in der App sitzen: Seite „Ich“, Hilfe-Karte leuchtet, Sprechblase erklärt */

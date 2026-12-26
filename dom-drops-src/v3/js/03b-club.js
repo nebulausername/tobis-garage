@@ -63,7 +63,7 @@ const isSbSession = () => !!(SB.on && S.session === sbSid(SB.user.id));
 
 /* Konto auf diesem Gerät einrichten: eigener Club-Stand je Konto (Wechsel speichert den alten Stand) */
 function clubAdopt(uid, name, email, card) {
-  const sid = sbSid(uid), nm = String(name || 'Krieger').slice(0, 60);
+  const sid = sbSid(uid), nm = String(name || 'Mitglied').slice(0, 60);
   if (S.session !== sid) {
     const prev = typeof S.session === 'string' && S.session.startsWith('sb-') ? S.session.slice(3) : '';
     if (prev) Store.set('sd.u.' + prev, S);
@@ -86,7 +86,7 @@ function clubAdopt(uid, name, email, card) {
 async function clubSync() {
   if (!SB.on) return null;
   const m = await SB.rpc('sd_me');
-  if (m && m.member) clubAdopt(SB.user.id, m.name || SB.user.name, m.email || SB.user.email, m.card);
+  if (m && m.member) { clubAdopt(SB.user.id, m.name || SB.user.name, m.email || SB.user.email, m.card); refAttach(); setTimeout(() => refSync(false), 0); }
   return m;
 }
 function clubAfterLogin() { renderAll(); renderHdrAv(); renderBell(); gateClose(); }
@@ -120,7 +120,7 @@ function gateHTML() {
   return `<div class="gt-bg" aria-hidden="true"><i class="gt-o1"></i><i class="gt-o2"></i><i class="gt-o3"></i><span class="gt-door gt-dl"></span><span class="gt-door gt-dr"></span><span class="gt-beam"></span><span class="gt-flash"></span><span class="gt-burst"></span><span class="gt-seal"><span class="gt-sl">${ICON.lock}</span><span class="gt-su">${ICON.unlock}</span></span><b class="gt-wel">Willkommen im Club</b></div>
     <div class="gt-in">
       <div class="gt-logo" aria-hidden="true">${wordmark({ fg: '#FFF8EC', acc: '#FFDC45' })}</div>
-      <p class="gt-kick"><i aria-hidden="true"></i>Nur für Mitglieder</p>
+      ${refInvHTML() || '<p class="gt-kick"><i aria-hidden="true"></i>Nur für Mitglieder</p>'}
       <h1 class="gt-h" id="gateH">Hinter dieser Tür <em>wartet dein Club.</em></h1>
       <div class="gt-card" aria-hidden="true" data-gate="reg">${cardPreview('Dein Name', '•••• ••••', 0, 'Deine Club-Karte · gratis').replace(/<\/div><\/div>$/, '<i class="gt-glare"></i></div></div>')}<span class="gt-lock">${ICON.lock}<span>Mit Konto freischalten</span></span></div>
       <p class="gt-p"><b>So geht’s:</b> Karte beim Bezahlen zeigen – ab ${eTag(st.stampMin)} Einkauf gibt’s einen Stempel (einer pro Tag). Volle Karte = ${rwG()}.</p>

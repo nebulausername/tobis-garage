@@ -500,7 +500,7 @@ html:is(.rm, .q-rm) .hm-card.glow.pulse::after { opacity: .7; }
 .sms-x { min-height: 44px; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
 
 .cele-card { position: relative; width: min(84vw, 340px); aspect-ratio: 1.586; border-radius: 22px; overflow: hidden; box-shadow: 0 30px 60px -24px rgba(34, 14, 24, .75); transform-style: preserve-3d; }
-.cele-card .mcard, .tv-card .mcard { max-width: none; }
+.cele-card .mcard { max-width: none; }
 .mc-pv { cursor: inherit; }
 .mc-pv .face { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3); }
 .cele-card:empty { display: none; }
@@ -533,50 +533,65 @@ html.rm .sms, html.rm .sms-bub { transition: none; } html.rm .cele.on .cele-card
 .tour-bar i.cur { box-shadow: 0 0 12px rgba(255, 220, 69, .55); }
 .tour { --ta: var(--pink); isolation: isolate; overflow: hidden; }
 .tour-glow { position: absolute; inset: 0; background: radial-gradient(70% 42% at 50% 36%, color-mix(in srgb, var(--ta) 42%, transparent), transparent 70%); opacity: .55; pointer-events: none; z-index: 0; transition: background 600ms var(--ease); }
-.tour-big { position: absolute; right: 0; max-width: 100%; overflow: hidden; top: calc(var(--safe-t) + 40px); font: 400 clamp(9rem, 46vw, 15rem)/.8 var(--f-d); color: transparent; -webkit-text-stroke: 2px rgba(255, 248, 236, .1); pointer-events: none; z-index: 0; letter-spacing: -.02em; }
-.tour-big.in { animation: tourBig 700ms var(--ease-x) both; }
-@keyframes tourBig { from { opacity: 0; transform: translateY(24px) scale(.94); } }
 .tour-h span { display: block; color: var(--yellow); }
 .tour-nav .btn-p svg { width: 18px; height: 18px; margin-left: 6px; transition: transform var(--d-btn) var(--ease); }
 .tour-nav .btn-p:hover svg { transform: translateX(3px); }
 .tour-nav .btn-p { box-shadow: 0 12px 30px -10px rgba(var(--glow-r) / .8); }
 .tour-n { font-size: .74rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; opacity: .8; }
 .tour-skip { min-height: 44px; padding: 0 14px; border-radius: var(--r-pill); font-weight: 800; color: var(--cream); background: rgba(255, 248, 236, .12); }
-.tour-skip[hidden] { display: none; }
-.tour-body { position: relative; z-index: 1; display: grid; place-items: center; padding: 8px 22px; overflow-y: auto; }
-.tour-st { display: grid; justify-items: center; gap: 12px; text-align: center; max-width: 30rem; }
-.tour-st.fw { animation: tourFw 460ms var(--ease-x) both; } .tour-st.bw { animation: tourBw 460ms var(--ease-x) both; }
-@keyframes tourFw { from { opacity: 0; transform: translate3d(48px, 0, 0); filter: blur(6px); } }
-@keyframes tourBw { from { opacity: 0; transform: translate3d(-48px, 0, 0); filter: blur(6px); } }
-.tour-art { min-height: 190px; display: grid; place-items: center; }
-.tour-hint { font-size: .72rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--yellow); }
+.tour-skip[hidden] { visibility: hidden; } /* Platz bleibt – sonst springt der Inhalt im letzten Schritt */
+.tour-body { position: relative; z-index: 1; display: flex; min-height: 0; overflow: auto hidden; scroll-snap-type: x mandatory; overscroll-behavior: contain; scrollbar-width: none; }
+.tour-body::-webkit-scrollbar { display: none; }
+.tour-body:focus-visible { outline: 3px solid var(--yellow); outline-offset: -6px; border-radius: 18px; }
+.tour-st { flex: 0 0 100%; min-width: 0; box-sizing: border-box; scroll-snap-align: start; scroll-snap-stop: always; overflow: hidden auto; scrollbar-width: none; display: grid; grid-template-rows: minmax(min-content, 1fr) auto; justify-items: center; gap: 18px; padding: 8px 22px 10px; }
+.tour-tx { display: grid; justify-items: center; gap: 10px; text-align: center; max-width: 30rem; }
+.tour-art { width: 100%; display: grid; place-content: center; justify-items: center; gap: 14px; }
+/* Bild wandert beim Wischen etwas langsamer als der Text (scroll-gekoppelt, ohne Skript; ältere Browser: ohne Tiefe) */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .tour-st { view-timeline: --tst inline; }
+    .tour-st > .tour-art { animation: tourPar linear both; animation-timeline: --tst; }
+  }
+}
+@keyframes tourPar { 0% { opacity: 0; transform: translate3d(30%, 0, 0) scale(.84); } 50% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translate3d(-30%, 0, 0) scale(.84); } }
+.tour-hint { padding: 7px 14px; border-radius: var(--r-pill); font-size: .84rem; font-weight: 800; color: var(--yellow); background: rgba(255, 220, 69, .12); }
 .tour-h { font-family: var(--f-d); font-weight: 400; text-transform: uppercase; font-size: clamp(2.3rem, 10vw, 3.6rem); line-height: .92; letter-spacing: .015em; }
 .tour-p { font-size: 1.08rem; line-height: 1.45; opacity: .9; }
 .tour-nav { position: relative; z-index: 1; display: flex; gap: 10px; justify-content: center; padding: 12px 18px calc(var(--safe-b) + 18px); }
-.tour-nav .btn { min-width: 8.5rem; }
+.tour-nav .btn { min-height: 54px; }
+.tour-nav .btn-p { flex: 1 1 auto; max-width: 22rem; justify-content: center; }
+.tour-nav .btn-g { min-width: 7rem; }
 .tour-nav .btn-g { color: var(--cream); border-color: rgba(255, 248, 236, .5); background: transparent; box-shadow: none; }
 .tour-nav [hidden] { display: none; }
-/* Schritt 1: Karte dreht sich */
-.tv-card { position: relative; display: block; width: min(84vw, 340px); padding: 0; border-radius: 22px; perspective: 1200px; box-shadow: 0 30px 60px -24px rgba(0, 0, 0, .8); }
-.tv-card .mcard { display: block; }
-.tv-card.flip .mcard { --flip: 180deg; }
-
-
-
-
-
-.t-card .tv-card { animation: tvFloat 3.2s var(--ease) infinite alternate; }
-@keyframes tvFloat { to { translate: 0 -8px; } }
-/* Schritt 2: Stempel tippen */
-.tv-st { position: relative; display: grid; grid-template-columns: repeat(3, 64px); gap: 10px; padding: 16px; border-radius: 22px; background: var(--cream); }
-.tv-st button { width: 64px; height: 64px; border-radius: 50%; border: 2.5px dashed rgba(34, 14, 24, .3); display: grid; place-items: center; color: var(--ink); }
-.tv-st button span { width: 30px; height: 30px; opacity: 0; transform: scale(2) rotate(-20deg); transition: opacity 200ms var(--ease), transform 360ms var(--spring, var(--ease-x)); }
-.tv-st button span svg { width: 100%; height: 100%; }
-.tv-st button.on { border-style: solid; border-color: var(--ink); background: var(--yellow); }
-.tv-st button.on span { opacity: 1; transform: none; }
-.tv-snack { position: absolute; left: 50%; top: 50%; font-size: 3.4rem; transform: translate(-50%, -50%) scale(0); pointer-events: none; }
-.tv-st.full .tv-snack { animation: tvSnack 900ms var(--ease-x) forwards; }
-@keyframes tvSnack { 60% { transform: translate(-50%, -50%) scale(1.4) rotate(12deg); } to { transform: translate(-50%, -50%) scale(1.1); } }
+/* Schritt 1: Stempelkarte zum Ausprobieren – volle Karte dreht sich zum Gutschein */
+.tv-c3 { width: min(86vw, 350px); perspective: 1100px; }
+.tv-ci { display: grid; transform-style: preserve-3d; transition: transform 720ms cubic-bezier(.77, 0, .175, 1); }
+.tv-ci > * { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 26px; }
+.tv-c3.full .tv-ci { transform: rotateY(180deg); }
+.tv-cf { display: grid; gap: 18px; padding: 18px 18px 22px; background: radial-gradient(120% 90% at 0% 0%, rgba(255, 255, 255, .22), transparent 55%), linear-gradient(135deg, var(--purple), var(--violet-x)); box-shadow: 0 34px 60px -30px rgba(0, 0, 0, .9), inset 0 0 0 1px rgba(255, 255, 255, .16); }
+.tv-cf p { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; white-space: nowrap; }
+.tv-cf p b { font: 400 1.25rem/1 var(--f-d); letter-spacing: .03em; } .tv-cf p span { color: var(--yellow); }
+.tv-cf small { padding: 4px 10px; border-radius: var(--r-pill); font-size: .72rem; font-weight: 800; background: rgba(255, 255, 255, .16); }
+.tv-st { display: grid; grid-template-columns: repeat(var(--c, 3), 1fr); gap: 14px; justify-items: center; }
+.tv-st button { position: relative; width: 78px; max-width: 100%; aspect-ratio: 1; border-radius: 50%; border: 2.5px dashed rgba(255, 255, 255, .5); display: grid; place-items: center; color: var(--ink); -webkit-tap-highlight-color: transparent; transition: transform var(--d-btn) var(--ease-x); }
+.tv-st button:active { transform: scale(.95); }
+.tv-st button > * { grid-area: 1 / 1; }
+.tv-st em { font: 400 1.5rem/1 var(--f-d); font-style: normal; color: var(--cream); opacity: .75; }
+.tv-st span { display: grid; place-items: center; width: calc(100% + 5px); height: calc(100% + 5px); margin: -2.5px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--gold-l), var(--gold) 60%, var(--gold-d)); opacity: 0; transform: scale(1.7) rotate(-24deg); transition: opacity 120ms ease, transform 340ms cubic-bezier(.2, 1.5, .4, 1); }
+.tv-st span svg { width: 54%; height: 54%; }
+.tv-st .on { border-color: transparent; }
+.tv-st .on em { opacity: 0; }
+.tv-st .on span { opacity: 1; transform: rotate(-6deg); }
+.tv-st button::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--yellow); opacity: 0; pointer-events: none; }
+.tv-st .on::after { animation: tvRing 480ms 90ms cubic-bezier(.23, 1, .32, 1); }
+@keyframes tvRing { from { opacity: .9; transform: scale(.9); } to { opacity: 0; transform: scale(1.5); } }
+.tv-cb { transform: rotateY(180deg); display: grid; place-content: center; justify-items: center; gap: 4px; padding: 18px; text-align: center; color: var(--ink); background: radial-gradient(120% 90% at 20% 0%, var(--cream), transparent 60%), linear-gradient(135deg, var(--gold-l), var(--yellow) 45%, var(--gold)); box-shadow: 0 34px 60px -30px rgba(0, 0, 0, .9); }
+.tv-cb i { display: grid; place-items: center; width: 62px; height: 62px; border-radius: 50%; color: var(--cream); background: var(--cherry); }
+.tv-cb i svg { width: 32px; height: 32px; }
+.tv-cb small { margin-top: 6px; font-size: .78rem; font-weight: 800; }
+.tv-cb b { font: 400 2.5rem/1 var(--f-d); text-transform: uppercase; }
+.tv-cb span { font-size: .92rem; font-weight: 700; }
+.tv-cb button { min-height: 44px; padding: 0 14px; font-weight: 800; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 /* Schritt 3: Coins regnen */
 .tv-coin { position: relative; width: 220px; height: 190px; }
 .tv-coin i { position: absolute; left: 50%; top: 0; width: 34px; height: 34px; margin-left: calc(-17px + var(--x)); border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--cream), var(--yellow) 45%, rgba(178, 120, 0, 1)); border: 2px solid var(--ink); animation: tvDrop 1.6s calc(var(--i) * 180ms) var(--ease) infinite; }
@@ -584,17 +599,23 @@ html.rm .sms, html.rm .sms-bub { transition: none; } html.rm .cele.on .cele-card
 .tv-can { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); color: var(--cream); box-shadow: 0 18px 40px -12px rgba(var(--glow-y) / .7); width: 120px; padding: 12px 0; border-radius: 18px 18px 26px 26px; background: var(--cherry); border: 2.5px solid var(--ink); display: grid; justify-items: center; }
 .tv-can b { font: 400 2rem/1 var(--f-d); color: var(--yellow); }
 .tv-can small { font-weight: 800; font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; }
-/* Schritt 4: Ligen-Leiter */
-.tv-wall { position: relative; display: grid; gap: 6px; width: 220px; }
-.tv-wall span { display: block; padding: 8px 14px; border-radius: 12px; background: rgba(255, 248, 236, calc(.08 + var(--i) * .04)); font-weight: 800; text-align: left; order: calc(10 - var(--i)); }
-.tv-me { position: absolute; right: 10px; bottom: 6px; width: 26px; height: 26px; border-radius: 50%; background: var(--yellow); box-shadow: 0 0 0 4px rgba(255, 220, 69, .3); animation: tvClimb 2.8s var(--ease-x) infinite; }
-@keyframes tvClimb { 0%, 10% { transform: translate3d(0, 0, 0); } 90%, 100% { transform: translate3d(0, -164px, 0); } }
-/* Schritt 5: Hilfe-Kacheln */
-.tv-end { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: min(100%, 26rem); }
-.tv-t { display: grid; justify-items: center; gap: 4px; padding: 14px 8px; border-radius: 18px; background: rgba(255, 248, 236, .1); border: 1.5px solid rgba(255, 248, 236, .22); color: var(--cream); transition: transform var(--d-btn) var(--ease), background-color var(--d-btn) var(--ease); }
-.tv-t:hover { background: rgba(255, 248, 236, .18); } .tv-t:active { transform: scale(.96); }
-.tv-t i { width: 30px; height: 30px; color: var(--yellow); } .tv-t i svg { width: 100%; height: 100%; }
-.tv-t small { opacity: .75; font-size: .74rem; }
+/* Schritt 3: zwei 2-€-Münzen stoßen an */
+.tv-duo { position: relative; display: flex; justify-content: center; gap: 6px; padding: 6px 0; }
+.tv-duo > i { display: grid; place-content: center; justify-items: center; width: clamp(96px, 29vw, 124px); aspect-ratio: 1; border-radius: 50%; font: 400 2.3rem/1 var(--f-d); font-style: normal; color: var(--gold-x); background: radial-gradient(circle at 35% 28%, var(--gold-l), var(--gold) 58%, var(--gold-d)); box-shadow: inset 0 0 0 5px rgba(255, 248, 236, .45), 0 24px 40px -22px rgba(0, 0, 0, .9); }
+.tv-duo > i small { margin-top: 3px; font: 800 .74rem/1 var(--f-t); color: var(--ink); }
+.tv-duo > s { position: absolute; left: 50%; top: 50%; width: 5px; height: 16px; margin: -8px -2.5px; border-radius: 9px; background: var(--yellow); opacity: 0; }
+.on .tv-duo > i:nth-child(1) { animation: tvClinkL 900ms var(--ease-x) both; } .on .tv-duo > i:nth-child(2) { animation: tvClinkR 900ms var(--ease-x) both; }
+@keyframes tvClinkL { 0% { transform: translateX(-70px) rotate(-150deg); } 48% { transform: translateX(3px) rotate(0); } 66% { transform: translateX(-9px) rotate(-7deg); } 100% { transform: none; } }
+@keyframes tvClinkR { 0% { transform: translateX(70px) rotate(150deg); } 48% { transform: translateX(-3px) rotate(0); } 66% { transform: translateX(9px) rotate(7deg); } 100% { transform: none; } }
+.on .tv-duo > s { animation: tvSpark 420ms 330ms cubic-bezier(.23, 1, .32, 1); }
+.tv-duo > s:nth-of-type(1) { --a: -62deg; } .tv-duo > s:nth-of-type(2) { --a: -38deg; } .tv-duo > s:nth-of-type(3) { --a: -14deg; } .tv-duo > s:nth-of-type(4) { --a: 14deg; } .tv-duo > s:nth-of-type(5) { --a: 38deg; } .tv-duo > s:nth-of-type(6) { --a: 62deg; } .tv-duo > s:nth-of-type(7) { --a: 166deg; } .tv-duo > s:nth-of-type(8) { --a: 194deg; }
+@keyframes tvSpark { from { opacity: 1; transform: rotate(var(--a)) translateY(-26px) scaleY(.4); } to { opacity: 0; transform: rotate(var(--a)) translateY(-84px) scaleY(1); } }
+.t-done { width: min(100%, 360px); }
+.tour .rf-un { width: 100%; box-sizing: border-box; color: var(--ink); }
+.tv-inv { width: 100%; min-height: 54px; }
+.tv-end { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 14px; }
+.tv-end button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 800; font-size: .86rem; color: var(--cream); text-decoration: underline; text-underline-offset: 3px; }
+.tv-end svg { width: 17px; height: 17px; color: var(--yellow); }
 @media (prefers-reduced-motion: reduce) { .tour *, .tour *::before { animation: none !important; transition: none !important; } }
 html.rm .tour * { animation: none !important; transition: none !important; }
 
@@ -640,6 +661,8 @@ html.rm .tour * { animation: none !important; transition: none !important; }
 .cc-burst { position: fixed; inset: 0; pointer-events: none; z-index: 2; }
 .cc-burst i { position: fixed; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--cream), var(--yellow) 45%, #E0A400 100%); box-shadow: inset 0 0 0 2px rgba(34, 14, 24, .3), 0 6px 14px -6px rgba(34, 14, 24, .5); opacity: 0; animation: coinFly 1100ms var(--d) cubic-bezier(.5, 0, .3, 1) forwards; }
 @keyframes coinFly { 0% { opacity: 0; transform: translate(0, 0) scale(.4); } 18% { opacity: 1; transform: translate(var(--sx), var(--sy)) scale(1.15); } 40% { transform: translate(var(--sx), var(--sy)) scale(1); } 100% { opacity: .9; transform: translate(var(--dx), var(--dy)) scale(.55); } }
+.cc-burst.fall i { animation-name: coinFall; }
+@keyframes coinFall { 0% { opacity: 0; transform: scale(.4); } 22% { opacity: 1; transform: translate(var(--sx), var(--sy)) scale(1.1); } 100% { opacity: 0; transform: translate(calc(var(--sx) * 1.25), calc(var(--sy) + 190px)) scale(.8); } }
 #celeGo { position: relative; overflow: hidden; }
 #celeGo::after { content: ""; position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; background: var(--yellow); transform: scaleX(0); transform-origin: left; opacity: 0; }
 .cele.on.auto #celeGo::after { opacity: 1; animation: celeBar var(--auto, 5000ms) linear forwards; }
@@ -655,11 +678,6 @@ html.rm .tour * { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) { .cele.on::before { animation: none; opacity: .6; } .cc-burst { display: none; } }
 
 /* §51: Onboarding-Ende zeigt, wo Hilfe sitzt */
-.tv-path { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 12px; font-weight: 800; font-size: .9rem; }
-.tv-path span { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: var(--r-pill); background: rgba(255, 255, 255, .14); }
-.tv-path span.on { background: var(--yellow); color: var(--ink); }
-.tv-path svg { width: 16px; height: 16px; }
-.tv-path em svg { width: 14px; height: 14px; opacity: .7; }
 .spot-tip { position: relative; display: grid; gap: 4px; justify-items: start; margin-bottom: 4px; padding: 14px 16px 16px; border-radius: 20px; background: var(--yellow); color: var(--ink); box-shadow: 0 18px 34px -18px rgba(34, 14, 24, .55); animation: spotIn 460ms var(--ease-x) both; }
 .spot-tip::after { content: ""; position: absolute; left: 36px; bottom: -8px; width: 18px; height: 18px; border-radius: 3px; background: var(--yellow); transform: rotate(45deg); }
 .spot-k { display: inline-flex; align-items: center; gap: 6px; font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
@@ -678,23 +696,14 @@ html.rm .tour * { animation: none !important; transition: none !important; }
 .tv-can.shk { animation: tvShk 520ms var(--ease); }
 @keyframes tvShk { 20% { transform: translateX(-50%) rotate(-9deg) scale(1.06); } 45% { transform: translateX(-50%) rotate(8deg) scale(1.06); } 70% { transform: translateX(-50%) rotate(-4deg); } }
 .tv-coin .cc-burst { z-index: 2; }
-.tv-me { display: grid; place-items: center; color: var(--ink); font: 800 .8rem/1 var(--f-t); }
-.tv-wall2 { display: grid; justify-items: center; gap: 14px; }
-.tv-wk { display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px 8px 8px; border-radius: var(--r-pill); background: var(--cream); color: var(--ink); text-align: left; box-shadow: 0 14px 30px -14px rgba(0, 0, 0, .8); animation: tvWk 2.6s var(--ease) infinite alternate; }
-.tv-wk > i { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--cherry); font-style: normal; font-size: 1.2rem; }
-.tv-wk small { display: block; font-size: .66rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--cherry-d); }
-.tv-wk b { font-weight: 800; font-size: .95rem; }
-@keyframes tvWk { from { transform: translateY(0) rotate(-1.5deg); } to { transform: translateY(-6px) rotate(1.5deg); } }
 .tv-loot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: min(100%, 26rem); margin-bottom: 14px; }
-.tv-loot > span { display: grid; justify-items: center; gap: 2px; padding: 12px 6px 10px; border-radius: 18px; background: linear-gradient(160deg, rgba(255, 220, 69, .22), rgba(255, 248, 236, .06)); border: 1.5px solid rgba(255, 220, 69, .45); animation: tvLoot 620ms calc(200ms + var(--i) * 140ms) var(--spring) both; }
+.tv-loot > span { display: grid; justify-items: center; gap: 2px; padding: 12px 6px 10px; border-radius: 18px; background: linear-gradient(160deg, rgba(255, 220, 69, .22), rgba(255, 248, 236, .06)); border: 1.5px solid rgba(255, 220, 69, .45); }
 .tv-loot > span > i { width: 28px; height: 28px; display: grid; place-items: center; color: var(--yellow); }
 .tv-loot > span > i svg { width: 24px; height: 24px; }
 .tv-loot .cc-coin { position: static; width: 26px; height: 26px; }
 .tv-loot b { font: 400 1.35rem/1.05 var(--f-d); color: var(--yellow); letter-spacing: .02em; }
 .tv-loot small { font-size: .7rem; font-weight: 700; opacity: .8; }
-@keyframes tvLoot { from { opacity: 0; transform: translateY(18px) scale(.7); } }
-.t-done .tv-end { margin-top: 2px; }
-@media (max-height: 760px) { .tour-art { min-height: 150px; } .tv-loot { margin-bottom: 8px; } .tv-loot > span { padding: 8px 4px; } .tv-t { padding: 10px 6px; } .tour-h { font-size: clamp(2rem, 9vw, 3rem); } .tour-big { font-size: clamp(7rem, 38vw, 11rem); } }
+@media (max-height: 740px) { .tour-st { gap: 12px; } .tour-art { gap: 10px; } .tour-h { font-size: clamp(1.9rem, 8.6vw, 3rem); } .tour-p { font-size: 1rem; } .tv-c3 { width: min(74vw, 300px); } .tv-cf { gap: 12px; padding: 14px 14px 16px; } .tv-cf p b { font-size: 1.05rem; } .tv-st { gap: 10px; } .tv-duo > i { width: 84px; font-size: 1.8rem; } }
 
 /* §91 · Registrierung: Formular nach oben, Einwilligung + Absenden ohne Scrollen sichtbar (390×844 und 1280×800).
    Kein klebender Knopf: Er würde die Einwilligungs-Zeile verdecken. Die Karten-Vorschau zeigt sich nur, wenn Platz ist. */

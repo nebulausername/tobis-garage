@@ -10,6 +10,41 @@ function refCode(c) {
   return 'SD-' + nm + dg;
 }
 const refFind = (code) => { const k = refNorm(code); return k.length >= 5 ? S.cust.find((c) => refNorm(refCode(c)) === k) || null : null; };
+/* Gültige Form eines Codes – im echten Betrieb kennt dieses Gerät die Werber:in nicht, der Server prüft */
+const refOk = (code) => /^SD[A-Z]{1,5}\d{3}$/.test(refNorm(code));
+const refFmt = (code) => 'SD-' + refNorm(code).slice(2);
+/* §100 angemeldete Freunde: Server-Zahl (sd_ref_mine) oder – in der Vorführung – Konten auf diesem Gerät, die meinen Code tragen */
+function refRegs(rid = S.me) {
+  const r = custRef(rid); if (!r) return 0; const k = refNorm(refCode(r));
+  const loc = S.cust.filter((c) => c.id !== rid && (c.refBy === rid || (c.refIn && refNorm(c.refIn) === k))).length;
+  return rid === S.me ? Math.max(loc, S.wk.reg ? S.wk.reg.n : 0, S.wk.inv.filter((x) => x.ok).length) : loc;
+}
+/* Server: Code zum neuen Konto eintragen, danach die eigene Zahl holen (höchstens alle 60 s) */
+const RF = { at: 0, uid: '', busy: null, off: false };
+async function refJoin(code) {
+  const r = await SB.rpc('sd_ref_join', { p_code: code });
+  return r && r.ok ? '' : (r && r.reason) || 'unknown';
+}
+function refSync(force) {
+  if (!REAL || !SB.on || RF.off || S.settings.ref === false) return Promise.resolve(false);
+  if (RF.busy) return RF.busy;
+  const uid = SB.user.id; if (RF.uid !== uid) { RF.uid = uid; RF.at = 0; }
+  if (!force && Date.now() - RF.at < 60000) return Promise.resolve(false);
+  const mine = () => isSbSession() && SB.user.id === uid, code = S.ui.refIn;
+  RF.busy = (code ? refJoin(code).then((why) => { if (!mine() || why === 'auth') return; S.ui.refIn = ''; if (why === 'old' || why === 'self') custRef(S.me).refIn = ''; save(); }) : Promise.resolve()).then(() => SB.rpc('sd_ref_mine')).then((r) => {
+    if (!r || !mine()) return false; const n = Math.max(0, int(r.n, 0)), was = S.wk.reg ? S.wk.reg.n : -1, need = S.settings.invReg;
+    if (n === was) return false; S.wk.reg = { n };
+    if (was >= 0 && n > was) inboxAdd((n - was === 1 ? 'Ein Freund hat' : (n - was) + ' Freunde haben') + ' sich über deinen Code angemeldet.' + (MKT() && need > 0 ? (n >= need ? ' Challenges sind frei!' : ' ' + n + ' von ' + need + ' bis zu den Challenges.') : ''), 'users', { kick: 'Freunde werben' });
+    commit('club'); return true;
+  }).catch((e) => { if (wlMissing(e)) RF.off = true; return false; }).then((x) => { RF.at = Date.now(); RF.busy = null; return x; });
+  return RF.busy;
+}
+/* Nach Registrierung/Anmeldung: gemerkten Einladungs-Code an die neue Karte hängen */
+function refAttach() {
+  const m = custRef(S.me), code = S.ui.refIn; if (!m || !code) return false;
+  if (S.settings.ref === false || refNorm(refCode(m)) === refNorm(code) || m.refBy || visitsBefore(m.id) > 0) { S.ui.refIn = ''; save(); return false; }
+  m.refIn = refFmt(code); if (!REAL) S.ui.refIn = ''; save(); return true;
+}
 const refMonthOf = (rid, t = Date.now(), skip) => S.orders.filter((o) => o !== skip && o.ref === rid && monthOf(o.createdAt) === monthOf(t)).length;
 const refList = (rid = S.me) => S.orders.filter((o) => o.ref === rid).sort((a, b) => b.createdAt - a.createdAt);
 /* Prüft einen Code für den (ersten) Einkauf von cid. why: none | off | unknown | self | old | min | max */
@@ -52,11 +87,18 @@ function refHTML() {
     <div class="rf-act"><button type="button" class="btn btn-y" data-rf-share>${ICON.share}Code teilen</button><button type="button" class="btn btn-k" data-rf-qr>${ICON.qr}QR zeigen</button></div>
     <ol class="rf-flow" aria-label="So geht’s">${[[ICON.share, 'Code teilen'], [ICON.bag, 'Freund kauft ab ' + eur(st.vMin)], [ICON.gift, 'Beide +' + eTag(PROMO_VAL)]].map(([ic, t], i) => `<li style="--i:${i}"><i aria-hidden="true">${ic}</i><span>${t}</span></li>`).join('')}</ol>
     <div class="rf-st"><span class="rf-dots" role="img" aria-label="${mon} von ${st.refMax} Empfehlungen diesen Monat">${Array.from({ length: st.refMax }, (_, i) => `<i class="${i < mon ? 'on' : ''}"></i>`).join('')}</span><span><b>${mon}/${st.refMax}</b> diesen Monat · <b>${L.length}</b> geworben · <b>${eur(earned)}</b> verdient</span></div>
+    ${refUnHTML()}
     ${refGoalHTML(L.length)}
     ${L.length ? `<ul class="rf-l">${L.slice(0, 5).map((o) => `<li>${ICON.users}<span><b>${esc(first(o.name))}</b><small>${new Date(o.createdAt).toLocaleDateString('de-DE', { day: 'numeric', month: 'short' })} · erster Einkauf</small></span><em>+${eTag(PROMO_VAL)}</em></li>`).join('')}</ul>` : ''}
-    ${isNew ? `<form class="rf-in" data-rf-in novalidate><label for="rfIn">Hast du einen Code von Freunden?</label><span><input class="b-inp" id="rfIn" name="code" autocapitalize="characters" autocomplete="off" placeholder="z. B. SD-MIA123" value="${esc(pend)}"><button type="submit" class="btn btn-sm btn-k">Merken</button></span><small id="rfInMsg" aria-live="polite">${pend && refFind(pend) ? 'Gemerkt – an der Theke wird er bei deinem ersten Einkauf angerechnet.' : 'Gilt bei deinem ersten Einkauf ab ' + eur(st.vMin) + '.'}</small></form>` : ''}
-    <details class="rf-fine"><summary>Bedingungen${ICON.chevD}</summary><p class="kk-note">Nur für Neukund:innen · höchstens ${st.refMax} pro Monat · Gutschein ab ${eur(st.vMin)}, ${st.vDays} Tage gültig · nicht für Vapes, Alkohol oder Energy-Drinks. Demo: auf diesem Gerät, die Theke bestätigt den ersten Einkauf.</p></details>
+    ${isNew ? `<form class="rf-in" data-rf-in novalidate><label for="rfIn">Hast du einen Code von Freunden?</label><span><input class="b-inp" id="rfIn" name="code" autocapitalize="characters" autocomplete="off" placeholder="z. B. SD-MIA123" value="${esc(pend)}"><button type="submit" class="btn btn-sm btn-k">Merken</button></span><small id="rfInMsg" aria-live="polite">${pend && (refFind(pend) || (REAL && refOk(pend))) ? 'Gemerkt – an der Theke wird er bei deinem ersten Einkauf angerechnet.' : 'Gilt bei deinem ersten Einkauf ab ' + eur(st.vMin) + '.'}</small></form>` : ''}
+    <details class="rf-fine"><summary>Bedingungen${ICON.chevD}</summary><p class="kk-note">Nur für Neukund:innen · höchstens ${st.refMax} pro Monat · Gutschein ab ${eur(st.vMin)}, ${st.vDays} Tage gültig · nicht für Vapes, Alkohol oder Energy-Drinks. Den ersten Einkauf bestätigt die Theke. ${REAL ? 'Anmeldungen über deinen Link zählt der Server.' : 'Demo: auf diesem Gerät.'}</p></details>
   </section>`;
+}
+/* §100 Fortschritt „Challenges freischalten“: zwei Balken, einer reicht */
+function refUnHTML() {
+  const F = MKT() ? wkFr() : []; if (!F.length) return '';
+  const st = wkStats(), X = F.map(([k, n]) => ({ k, n, h: Math.min(st[k], n) })), ok = X.some((x) => x.h >= x.n);
+  return `<div class="rf-un${ok ? ' ok' : ''}"><p><i aria-hidden="true">${ok ? ICON.unlock : ICON.lock}</i><b>${ok ? 'Challenges über Freunde freigeschaltet' : 'Freunde schalten Challenges frei'}</b></p><div class="rf-ur">${X.map((x, i) => `${i ? '<em>oder</em>' : ''}<span class="${x.h >= x.n ? 'ok' : ''}" style="--p:${(x.h / x.n).toFixed(3)}"><b>${x.h}<small>/${x.n}</small></b><small>${x.k === 'inv' ? 'mit Stempel' : 'angemeldet'}</small><i aria-hidden="true"></i></span>`).join('')}</div></div>`;
 }
 async function refCopy(btn) {
   const code = refCode(me());
@@ -67,9 +109,18 @@ function refQr() {
   const code = refCode(me());
   confirmDlg({ title: 'Freunde werben', html: `<div class="rw-code rw-code-big">${QR.svg(refUrl(code), 'Empfehlungs-Link mit Code ' + code)}<span><small>Freund scannt oder nennt an der Theke</small><b>${esc(code)}</b><em>Beide bekommen ${eTag(PROMO_VAL)} · erster Einkauf ab ${eur(S.settings.vMin)}</em></span></div><p class="kk-note">Demo · auf diesem Gerät.</p>`, actions: [{ k: 'n', label: 'Fertig', cls: 'btn-k' }] });
 }
-function refSaveIn(f) {
+async function refSaveIn(f) {
   const v = String(f.elements.code.value || '').trim(), msg = $('#rfInMsg'), m = custRef(S.me); if (!m) return;
   if (!v) { delete m.refIn; S.ui.refIn = ''; save(); if (msg) msg.textContent = 'Kein Code gemerkt.'; return; }
+  /* echter Betrieb: Der Code gehört meist zu einem anderen Handy – der Server prüft und zählt ihn */
+  if (REAL && SB.on && !refFind(v)) {
+    const no = (t) => { if (msg) { msg.textContent = t; msg.classList.add('w'); } buzz([8, 30, 8]); };
+    if (!refOk(v)) return no(refWhy('unknown'));
+    let why; try { why = await refJoin(v); } catch (e) { return no(e.message); }
+    if (why && why !== 'done') return no(why === 'self' ? refWhy('self') : why === 'old' ? 'Codes gelten nur in den ersten 14 Tagen nach der Anmeldung.' : refWhy('unknown'));
+    m.refIn = refFmt(v); S.ui.refIn = ''; f.elements.code.value = m.refIn; save(); if (msg) { msg.classList.remove('w'); msg.textContent = 'Gemerkt – nenn den Code bei deinem ersten Einkauf an der Theke.'; }
+    toast('Code gemerkt – beim ersten Einkauf ab ' + eur(S.settings.vMin) + ' gibt’s 2 € für euch beide.', 'gift'); return;
+  }
   const ck = refCheck(v, m.id, NaN);
   if (!ck.ok) { if (msg) { msg.textContent = refWhy(ck.why); msg.classList.add('w'); } buzz([8, 30, 8]); return; }
   m.refIn = refCode(ck.r); f.elements.code.value = m.refIn; save(); if (msg) { msg.classList.remove('w'); msg.textContent = 'Gemerkt – empfohlen von ' + first(ck.r.name) + '. An der Theke wird er bei deinem ersten Einkauf angerechnet.'; }
@@ -78,10 +129,19 @@ function refSaveIn(f) {
 /* Link ?ref=CODE: Code für den ersten Einkauf vormerken */
 function refFromUrl() {
   let q = ''; try { q = new URLSearchParams(location.search).get('ref') || ''; } catch (e) { return; }
-  const r = q && refFind(q); if (!r) return;
-  const m = custRef(S.me); S.ui.refIn = refCode(r);
-  if (m && m.id !== r.id && !m.refBy && visitsBefore(m.id) === 0) m.refIn = refCode(r);
-  save(); if (m && m.id === r.id) return; setTimeout(() => refWelcome(r), 1800);
+  if (!q || S.settings.ref === false) return;
+  const r = refFind(q); if (!r && !(REAL && refOk(q))) return;
+  const m = custRef(S.me), code = refFmt(q), on = REAL ? isSbSession() : !!user();
+  if (on && m && (refNorm(refCode(m)) === refNorm(q) || m.refBy || visitsBefore(m.id) > 0)) { S.ui.refIn = ''; save(); if (r && r.id === m.id) return; }
+  else { S.ui.refIn = code; if (on && m) m.refIn = code; save(); }
+  /* ohne Konto übernimmt die Einladung auf der Club-Tür (gateHTML), sonst der Willkommens-Dialog */
+  if (on) setTimeout(() => refWelcome(r, code), 1800);
+}
+/* Einladung für Besucher ohne Konto: Karte oben auf der Club-Tür */
+function refInvHTML() {
+  const code = S.ui.refIn; if (!code || S.settings.ref === false) return '';
+  const r = refFind(code), nm = r ? esc(first(r.name)) : '';
+  return `<div class="gt-inv"><span class="gt-ic" aria-hidden="true"><i>${eTag(PROMO_VAL)}</i><i>${eTag(PROMO_VAL)}</i></span><span><b>${nm ? nm + ' lädt dich ein' : 'Du bist eingeladen'}</b><small>${eTag(PROMO_VAL)} für dich, ${eTag(PROMO_VAL)} für ${nm || 'deinen Freund'} – beim ersten Einkauf ab ${eTag(S.settings.vMin)}.</small></span></div>`;
 }
 
 /* ---------- §76b Ausbau: Teilen-Menü, Ziele, Feier-Moment, Willkommen für Freunde, Startseiten-Karte ---------- */
@@ -131,14 +191,14 @@ function refCelebrate(tries = 0) {
   buzz([14, 40, 20]); announce((nw.length === 1 ? names[0] : nw.length + ' Freunde') + ' hat mit deinem Code eingekauft. ' + eTag(PROMO_VAL) + ' für dich.');
 }
 /* Willkommen für Freunde, die über einen Link kommen */
-function refWelcome(r, tries = 0) {
-  if (anyOpen()) { if (tries < 20) setTimeout(() => refWelcome(r, tries + 1), 1500); return; }
-  const st = S.settings, code = refCode(r);
-  confirmDlg({ title: first(r.name) + ' schenkt dir 2 €', html: `<div class="rf-wel"><span class="rf-coins" aria-hidden="true"><i>2 €</i><b>+</b><i>2 €</i></span>
+function refWelcome(r, code, tries = 0) {
+  if (anyOpen()) { if (tries < 20) setTimeout(() => refWelcome(r, code, tries + 1), 1500); return; }
+  const st = S.settings, nm = r ? first(r.name) : '';
+  confirmDlg({ title: (nm || 'Dein Freund') + ' schenkt dir ' + eTag(PROMO_VAL), html: `<div class="rf-wel"><span class="rf-coins" aria-hidden="true"><i>2 €</i><b>+</b><i>2 €</i></span>
       <p>Nenn beim <b>ersten Einkauf ab ${eur(st.vMin)}</b> an der Theke den Code – dann bekommt ihr <b>beide einen ${rwG()}</b> fürs nächste Mal.</p>
-      <div class="rf-code"><span><small>Code von ${esc(first(r.name))}</small><b>${esc(code)}</b></span></div>
+      <div class="rf-code"><span><small>${nm ? 'Code von ' + esc(nm) : 'Dein Einladungs-Code'}</small><b>${esc(code)}</b></span></div>
       <ol class="rf-steps"><li><b>1</b><span>Club-Karte holen (kostenlos)</span></li><li><b>2</b><span>Im Laden ab ${eur(st.vMin)} einkaufen</span></li><li><b>3</b><span>Code nennen – 2 € für euch beide</span></li></ol>
-      <p class="kk-note">Der Code ist schon gemerkt. Nicht für Vapes, Alkohol oder Energy-Drinks. Demo · auf diesem Gerät.</p></div>`,
+      <p class="kk-note">Der Code ist schon gemerkt. Nicht für Vapes, Alkohol oder Energy-Drinks.${REAL ? '' : ' Demo · auf diesem Gerät.'}</p></div>`,
     actions: [{ k: 'y', label: 'Zu meiner Club-Karte', cls: 'btn-y' }, { k: 'n', label: 'Später', cls: 'btn-k' }] }).then((k) => { if (k === 'y') Pager.go(4); });
 }
 /* Startseite: kompakte Karte, ein Tipp öffnet das Teilen-Menü */
