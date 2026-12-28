@@ -494,3 +494,17 @@ Grenze: Buchungen liegen weiter auf dem Gerät. Live heißt gleiche Uhr, gleiche
 **Geprüft:** Selbsttest 265/265, axe ohne Befund auf Tür, Tour, „Ich“, Warteliste und Händlerübersicht. Dazu ein Vergleich aller berechneten Styles vor und nach dem Aufräumen auf fünf Seiten und in den wichtigsten Dialogen.
 
 **Grenzen:** Im Demo-Modus bleiben Wartelisten-Einträge auf dem Gerät. Bei echten Konten liegen sie auf dem Server und sind nur für das Inhaberkonto lesbar.
+
+## 17 · §103 Gewinn-Regeln und Gewinn-Rechner
+
+**Ziel:** Der Laden verdient am Club, ohne dass Kunden etwas verlieren.
+
+| Teil | Umsetzung |
+|---|---|
+| Punkte | 5 pro Euro, ab 25 € doppelt, mindestens 20 je Einkaufstag (`ptsFor`). Vorher fest 20/200/400. Kein Einkauf bringt weniger als vorher. |
+| Budgets | Startwerte 100 € Gutscheine und 60 € Challenges im Monat (vorher 300/250). Umstellung nur, wenn die alten Vorgaben nie geändert wurden. |
+| Doppel-Tag | Ein fester Wochentag mit 2 Stempeln, Standard aus. Weiter höchstens einmal Stempel am Tag. |
+| Gewinn-Rechner | Händlerbereich, erreichbar über Einstellungen und „Rechnet sich der Club?“ (`06k-gewinn.js`). Vergleicht aktuelle Regeln mit einer Empfehlung, übernehmbar mit Bestätigung und Rückgängig. |
+| Regeltexte | Hilfe nannte falsche Werte für Willkommen, Geburtstag, Freunde und Gratis-Snack. Berichtigt, dazu der Hinweis auf das Monatsbudget. |
+
+**Grenzen:** Der Rechner schätzt. Budgets zählen voll, Punkte gelten als vollständig eingelöst. Ob mehr Kunden kommen, zeigt nur der Betrieb. Stempel und Punkte liegen weiter nur auf dem Gerät.

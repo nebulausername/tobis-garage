@@ -26,6 +26,9 @@ const PROMO_VAL = 200;
 /* Punkte-Tausch: [Punkte, Rabatt in Cent] · Liga-Bonus in % je Liga (Starter … Legende) – siehe 04i-pts.js */
 const PTS_TAUSCH = [[500, 100], [1000, 250], [2000, 600]];
 const PTS_BONUS = [0, 10, 20, 30, 50];
+/* §103 Regel siehe buyPts – steht hier oben, weil sie schon beim Laden des Startstands gebraucht wird */
+const PTS_MINI = 20, PTS_EUR = 5;
+const ptsFor = (cents, dbl = 2500) => cents > 0 ? Math.max(PTS_MINI, Math.floor(cents * PTS_EUR * (cents >= dbl ? 2 : 1) / 100)) : 0;
 const VKIND = { card: 'Stempelkarte', welc: 'Willkommen', cb: 'Comeback', bday: 'Geburtstag', ref: 'Empfehlung', pts: 'Punkte-Rabatt' };
 /* Aktions-Gutscheine zählen zum Monatsdeckel – volle Karte und Punkte-Rabatt (vom Kunden erspart) nie */
 const V_PROMO = (k) => k !== 'card' && k !== 'pts';
@@ -215,7 +218,7 @@ const base = (id) => ALLP.find((p) => p.id === id);
 const SEED_STOCK = { 'melon-soda': 24, 'honey-butter-chips': 6, 'korean-strawberry-soda': 9, 'wasabi-crunch': 7, 'sour-apple-cubes': 8 };
 const SKU_C = { candy: 'CA', drinks: 'DR', snacks: 'SN', vape: 'VP' };
 function defaultSettings() {
-  return { name: 'DEIN CANDYSHOP', address: 'Musterstraße 1, 12345 Musterstadt', hours: 'Mo–Sa 12–20 Uhr', open: 720, close: 1200, stampMin: 1000, stampsReq: 6, rewardMax: 300, coins: false, mkt: true, welc: 3, welcHi: 2000, ref: true, refMax: 5, invBuy: 2, invReg: 5, chWait: true, vMin: 1000, vDays: 14, cbDays: 21, cap: 30000, margin: 35, goalRev: 50000, goalPick: 28, chBudget: 25000, supportMail: 'hallo@dein-candyshop.example', fxTiers: [1000, 2500, 4000], fxSound: false };
+  return { name: 'DEIN CANDYSHOP', address: 'Musterstraße 1, 12345 Musterstadt', hours: 'Mo–Sa 12–20 Uhr', open: 720, close: 1200, stampMin: 1000, stampsReq: 6, rewardMax: 300, coins: false, mkt: true, welc: 3, welcHi: 2000, ref: true, refMax: 5, invBuy: 2, invReg: 5, chWait: true, vMin: 1000, vDays: 14, cbDays: 21, cap: 10000, margin: 35, goalRev: 50000, goalPick: 28, chBudget: 6000, dblDay: -1, c4: 1, supportMail: 'hallo@dein-candyshop.example', fxTiers: [1000, 2500, 4000], fxSound: false };
 }
 /* Uhrzeit "17:30" für heute in Europe/Berlin (Demo-Zeitstempel) */
 let BERLIN_F = null;
@@ -287,13 +290,16 @@ function validate(s) {
   /* WK1: Abholrabatt, Schwelle und Vorbereitungszeit gibt es nicht mehr */
   ['pct', 'threshold', 'prep'].forEach((k) => delete st[k]); delete o.cart; delete o.reward;
   st.stampMin = clamp(int(st.stampMin, 1000), 100, 100000);
-  st.stampsReq = clamp(int(st.stampsReq, 6), 2, 12); st.rewardMax = clamp(int(st.rewardMax, 300), 0, 5000); st.rw2 = 1; st.chBudget = clamp(int(st.chBudget, 25000), 0, 500000); if (typeof st.supportMail !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(st.supportMail)) st.supportMail = 'hallo@dein-candyshop.example'; /* Umbenennung: alte gespeicherte Ladendaten auf DEIN CANDYSHOP umstellen */ if (/^S(ö|oe)mmerda Drinks$/i.test(st.name || '')) st.name = 'DEIN CANDYSHOP'; if (/Lange Stra(ß|ss)e 64/i.test(st.address || '')) st.address = 'Musterstraße 1, 12345 Musterstadt'; if (/soemmerda-drinks/.test(st.supportMail)) st.supportMail = 'hallo@dein-candyshop.example';
+  st.stampsReq = clamp(int(st.stampsReq, 6), 2, 12); st.rewardMax = clamp(int(st.rewardMax, 300), 0, 5000); st.rw2 = 1; st.chBudget = clamp(int(st.chBudget, 6000), 0, 500000); if (typeof st.supportMail !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(st.supportMail)) st.supportMail = 'hallo@dein-candyshop.example'; /* Umbenennung: alte gespeicherte Ladendaten auf DEIN CANDYSHOP umstellen */ if (/^S(ö|oe)mmerda Drinks$/i.test(st.name || '')) st.name = 'DEIN CANDYSHOP'; if (/Lange Stra(ß|ss)e 64/i.test(st.address || '')) st.address = 'Musterstraße 1, 12345 Musterstadt'; if (/soemmerda-drinks/.test(st.supportMail)) st.supportMail = 'hallo@dein-candyshop.example';
   /* §75 2-€-Club (einmalig je Gerät): 1 Stempel pro 10 €, 5 Stempel = 2 €, Coins aus, Marketing-Paket an.
      Gesammelte Stempel bleiben (höchstens 4, damit niemand eine Karte geschenkt bekommt), offene Gutscheine bleiben gültig. */
   let c2cap = false;
   if (raw0.c2 !== 1) { st.stampMin = 1000; st.stampsReq = 5; st.rewardMax = 200; st.coins = false; st.mkt = true; st.c2 = 1; st.cv = 2; c2cap = true; }
   /* Stempel-Regel des Ladens (einmalig je Gerät, nach dem 2-€-Club): 1 Stempel pro Tag ab 10 €, 6 Stempel = Gratis-Snack (bis 3 €, ohne Mindesteinkauf) */
   if (raw0.c3 !== 1) { st.stampMin = 1000; st.stampsReq = 6; st.rewardMax = 300; st.c3 = 1; }
+  /* §103 Sparsame Startwerte (einmalig, nur wenn die alten Vorgaben 300 € / 250 € nie geändert wurden) */
+  if (raw0.c4 !== 1) { if (st.cap === 30000) st.cap = 10000; if (st.chBudget === 25000) st.chBudget = 6000; st.c4 = 1; }
+  st.dblDay = clamp(int(st.dblDay, -1), -1, 6);
   st.coins = st.coins === true; st.mkt = st.mkt !== false;
   /* Feier-Stufen an der Theke (Cent, aufsteigend) und Ton */
   { const t = Array.isArray(st.fxTiers) ? st.fxTiers.map((x) => clamp(int(x, 0), 100, 100000)) : []; st.fxTiers = t.length === 3 && t[0] < t[1] && t[1] < t[2] && t.join() !== '1000,2000,4000' ? t : [1000, 2500, 4000]; st.fxSound = st.fxSound === true; }
@@ -302,7 +308,7 @@ function validate(s) {
   st.invBuy = clamp(int(st.invBuy, 2), 0, 20); st.invReg = clamp(int(st.invReg, 5), 0, 50);
   st.chWait = st.chWait !== false; delete st.chGoal; delete st.chWaitN;
   st.welc = clamp(int(st.welc, 3), 0, 5); st.welcHi = clamp(int(st.welcHi, 2000), 0, 100000); st.vMin = clamp(int(st.vMin, 1000), 0, 100000);
-  st.vDays = clamp(int(st.vDays, 14), 3, 90); st.cbDays = clamp(int(st.cbDays, 21), 0, 120); st.cap = clamp(int(st.cap, 30000), 0, 1000000); st.margin = clamp(int(st.margin, 35), 5, 80);
+  st.vDays = clamp(int(st.vDays, 14), 3, 90); st.cbDays = clamp(int(st.cbDays, 21), 0, 120); st.cap = clamp(int(st.cap, 10000), 0, 1000000); st.margin = clamp(int(st.margin, 35), 5, 80);
   st.goalRev = clamp(int(st.goalRev, 50000), 1000, 1000000); st.goalPick = clamp(int(st.goalPick, 28), 1, 500);
   st.open = clamp(int(st.open, 720), 0, 1410); st.close = clamp(int(st.close, 1200), st.open + 30, 1439);
   ['prod', 'cadj', 'votes', 'ui', 'plog', 'mute', 'wb'].forEach((k) => { if (!o[k] || typeof o[k] !== 'object' || Array.isArray(o[k])) o[k] = d[k]; });
@@ -374,9 +380,9 @@ function wkInit(s) {
     reg: k.reg && Number.isFinite(k.reg.n) ? { n: clamp(Math.floor(k.reg.n), 0, 99999) } : null,
     dt2: !!k.dt2, dtb: !!k.dtb, wl: k.wl && typeof k.wl === 'object' && Number.isFinite(k.wl.t) ? { t: k.wl.t, fav: Array.isArray(k.wl.fav) ? k.wl.fav.filter((x) => typeof x === 'string').slice(0, 8) : [], why: wlTxt(k.wl.why, 140), say: wlTxt(k.wl.say, 80) } : null, tm: Array.isArray(k.tm) ? k.tm.filter((x) => x && typeof x.id === 'string' && typeof x.f === 'string' && /^\d{4}-\d\d-\d\d$/.test(x.d)).slice(-60).map(dtMig).filter(Boolean) : [] };
   if (!s.wk.init) {
-    /* Startstand aus den vorhandenen (Demo-)Einkäufen: je Einkaufstag 20/200/400 Punkte nach Warenwert, volle Karten +50 */
+    /* Startstand aus den vorhandenen (Demo-)Einkäufen: je Einkaufstag Punkte nach Warenwert (ptsFor), volle Karten +50 */
     const mine = (s.orders || []).filter((o) => o.cust === s.me && o.status === 'done' && o.totals && o.totals.eligible > 0), days = new Set();
-    mine.forEach((o) => { const d = berlin(new Date(o.createdAt)).date; if (days.has(d)) return; days.add(d); const e = o.totals.eligible; s.wk.led.push({ id: 'w-' + o.id, t: o.createdAt, p: e >= 4000 ? 400 : e >= 2500 ? 200 : 20, why: 'Einkauf ' + o.code, k: 'buy', ref: o.id }); });
+    mine.forEach((o) => { const d = berlin(new Date(o.createdAt)).date; if (days.has(d)) return; days.add(d); const e = o.totals.eligible; s.wk.led.push({ id: 'w-' + o.id, t: o.createdAt, p: ptsFor(e), why: 'Einkauf ' + o.code, k: 'buy', ref: o.id }); });
     s.wk.init = true;
   }
 }
@@ -533,16 +539,20 @@ const order = (id) => S.orders.find((o) => o.id === id || o.code === id);
 /* Feier-Stufe eines Einkaufs nach dem Warenwert, der zählt (ohne Vape/Pfand): 0 Basis · 1 Kirsch-Kick · 2 Lila-Welle · 3 Gold-Krone */
 const FX_TIER = ['Basis', 'Kirsch-Kick', 'Lila-Welle', 'Gold-Krone'];
 const fxTier = (cents) => { const t = S.settings.fxTiers || [1000, 2500, 4000]; return cents >= t[2] ? 3 : cents >= t[1] ? 2 : cents >= t[0] ? 1 : 0; };
-/* Punkte-Treppe (Wand-Rang) je Einkaufstag – dieselben Schwellen wie die Feier, damit es eine einzige Treppe gibt:
-   unter 25 € +20 · ab 25 € +200 · ab 40 € +400. Zählt der beste Einkauf des Tages (zweiter Einkauf stockt auf, nie doppelt). */
-const BUY_PTS = [20, 20, 200, 400];
-const buyPts = (cents) => cents > 0 ? BUY_PTS[fxTier(cents)] : 0;
+/* §103 Punkte je Einkaufstag: 5 pro Euro, ab der Lila-Welle (25 €) doppelt, mindestens 20 – niemand bekommt weniger als vorher (20/200/400).
+   Zählt der beste Einkauf des Tages (zweiter Einkauf stockt auf, nie doppelt). */
+const buyPts = (cents) => ptsFor(cents, S.settings.fxTiers[1]);
+const ptsRule = () => PTS_EUR + ' Punkte pro Euro, ab ' + eurK(S.settings.fxTiers[1]) + ' doppelt';
+/* §103 Doppelte Stempel an einem festen, schwachen Wochentag (0 = Sonntag … 6 = Samstag, −1 = aus) */
+const dblOn = (t = Date.now()) => { const k = S.settings.dblDay; return k >= 0 && new Date(berlin(new Date(t)).date + 'T12:00:00Z').getUTCDay() === k; };
+const stampN = (t) => (dblOn(t) ? 2 : 1);
+const dblTxt = () => (S.settings.dblDay >= 0 ? WDL[S.settings.dblDay] + 's gibt es 2 Stempel statt 1' : '');
 const eurK = (c) => (c % 100 ? eur(c) : c / 100 + '\u00a0€');
 /* Nächstes lohnendes Ziel für einen Warenwert: erst der Stempel, dann der Punkte-Sprung. null = ganz oben */
 function nextGoal(cents, noStamp) {
   const t = S.settings.fxTiers, min = S.settings.stampMin;
   if (!noStamp && cents < min) return { k: 'stamp', gap: min - cents, at: min };
-  for (const i of [1, 2]) if (cents < t[i]) return { k: 'pts', gap: t[i] - cents, at: t[i], from: buyPts(cents), to: BUY_PTS[i + 1] };
+  for (const i of [1, 2]) if (cents < t[i]) return { k: 'pts', gap: t[i] - cents, at: t[i], from: buyPts(cents), to: buyPts(t[i]) };
   return null;
 }
 const goalTxt = (g) => !g ? '' : g.k === 'stamp' ? `Noch <b>${eur(g.gap)}</b> bis ${eurK(g.at)} – dann gibt’s <b>einen Stempel</b>` : `Noch <b>${eur(g.gap)}</b> bis ${eurK(g.at)} – dann <b>${g.to} statt ${g.from} Punkte</b>`;
@@ -576,7 +586,7 @@ function complete(o) {
   const c = custRef(o.cust), st = S.settings, paid = o.totals.eligible - (o.totals.vou || 0); let stamped = 0;
   if (c) {
     /* Stempel-Regel: 1 Stempel pro Tag ab Mindestwert (bezahlter Warenwert ohne Vape/Pfand) */
-    const nPrev = visitsBefore(o.cust, o), n = !o.stamp && paid >= st.stampMin && !stampedToday(o.cust, o.createdAt) ? 1 : 0;
+    const nPrev = visitsBefore(o.cust, o), n = !o.stamp && paid >= st.stampMin && !stampedToday(o.cust, o.createdAt) ? stampN(o.createdAt) : 0;
     if (n > 0) {
       const v = addStamps(c, n, o.id); o.stamp = true; o.stamps = n; stamped = n; if (v) o.card = v.id;
       if (c.id === S.me) S.pending = (S.pending || 0) + n;
@@ -594,7 +604,7 @@ function complete(o) {
     /* Ankunft auf dem Kunden-Handy: Kapsel oben, Konfetti der Stufe, Coins fliegen in den Zähler */
     const full = !!o.card, tier = full ? 3 : fxTier(o.totals.eligible);
     S.ui.arr = { t: Date.now(), code: o.code, tier, full, stamp: stamped, coins, pts, cents: o.totals.total };
-    notify((full ? 'Karte voll · Gratis-Snack bereit' : stamped ? '+1 Stempel' : 'Einkauf gebucht') + ' · ' + eur(o.totals.total), (tier ? FX_TIER[tier] + '-Einkauf · ' : '') + [COINS() ? '+' + coins + ' Coins' : '', pts ? '+' + pts + ' Punkte' : ''].filter(Boolean).join(' · '), full ? 'gift' : 'star', 'buy', 'buy-' + o.id);
+    notify((full ? 'Karte voll · Gratis-Snack bereit' : stamped ? '+' + stamped + ' Stempel' : 'Einkauf gebucht') + ' · ' + eur(o.totals.total), (tier ? FX_TIER[tier] + '-Einkauf · ' : '') + [COINS() ? '+' + coins + ' Coins' : '', pts ? '+' + pts + ' Punkte' : ''].filter(Boolean).join(' · '), full ? 'gift' : 'star', 'buy', 'buy-' + o.id);
   }
   return stamped;
 }

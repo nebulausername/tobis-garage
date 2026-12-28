@@ -1,6 +1,6 @@
 /* ==========================================================================
    PUNKTE-KONTO · Punkte sehen und gegen Vorteile tauschen (ohne Ligen)
-   - Gesammelt wird wie bisher (Einkauf 20/200/400, Challenges, volle Karte).
+   - Gesammelt wird wie bisher (Einkauf nach ptsRule, Challenges, volle Karte).
    - Einlösbar ist, was noch nicht getauscht wurde. Getauscht wird gegen einen
      Code (Gutschein-Art „pts“), den die Theke wie jeden Gutschein anrechnet.
    - Gleicher Kurs für alle.

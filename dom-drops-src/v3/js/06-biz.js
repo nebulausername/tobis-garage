@@ -3,7 +3,7 @@
    ========================================================================== */
 const Biz = (() => {
   const V = { sel: new Set(), page: 'overview', period: '30', custom: null, cmp: true, ov: null, of: 'open', oq: '', pf: 'all', pq: '', cq: '', cf: 'all', cn: 40, drawer: null, hit: null, pushed: false, draft: null };
-  const TITLES = { overview: 'Übersicht', orders: 'Theke', products: 'Sortiment', customers: 'Kundenclub', wait: 'Warteliste', funnel: 'Neukunden-Weg', settings: 'Einstellungen', report: 'Tagesabschluss', msgs: 'Nachrichten' };
+  const TITLES = { overview: 'Übersicht', orders: 'Theke', products: 'Sortiment', customers: 'Kundenclub', wait: 'Warteliste', funnel: 'Neukunden-Weg', settings: 'Einstellungen', report: 'Tagesabschluss', msgs: 'Nachrichten', gewinn: 'Gewinn-Rechner' };
   const body = () => $('#bizBody');
   const isOpen = () => $('#dlgBiz').open;
   let tT2 = 0;
@@ -50,7 +50,7 @@ const Biz = (() => {
   function chrome() {
     /* §89 · Warteliste gehört zum Kundenclub: unten leuchtet „Kunden“ */
     $$('[data-bp]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.bp === V.page || (V.page === 'wait' && b.dataset.bp === 'customers' && !!b.closest('#bizBnav')) || (V.page === 'funnel' && b.dataset.bp === 'customers'))));
-    $('#bzMore').setAttribute('aria-current', String(['report', 'msgs', 'settings'].includes(V.page)));
+    $('#bzMore').setAttribute('aria-current', String(['report', 'msgs', 'gewinn', 'settings'].includes(V.page)));
     $('#bzTitle').innerHTML = `<span>${TITLES[V.page]}</span>`;
     const openN = reqs().length + openVs().length, lowN = products_().filter((p) => p.active && p.out).length, unread = S.notifs.filter((n) => !n.read).length;
     $('#bzOrdN').textContent = openN; $('#bzOrdN').hidden = !openN;
@@ -67,7 +67,7 @@ const Biz = (() => {
     chrome(); stg++;
     /* Beim Öffnen: Übersicht in Etappen – erst das Gerüst (sofort bedienbar), dann je Abschnitt ein eigener Task */
     const staged = V.page === 'overview' && V.stage; V.stage = false;
-    const R = { overview, orders, products, customers: () => ccTabs() + customers(), wait: () => ccTabs() + wlPageHTML(V), funnel: () => ccTabs() + BizFunnel.page(V), settings, report: BizX.report, msgs: BizMsg.page }[V.page];
+    const R = { overview, orders, products, customers: () => ccTabs() + customers(), wait: () => ccTabs() + wlPageHTML(V), funnel: () => ccTabs() + BizFunnel.page(V), settings, report: BizX.report, msgs: BizMsg.page, gewinn: BizGewinn.page }[V.page];
     const keep = keepUI();
     amRun(() => { body().innerHTML = '<div class="bz-wrap' + (V.enter ? ' enter' : '') + '">' + (staged ? overview(true) : safe(R)) + '</div>'; }); V.enter = false; keep();
     if (V.page === 'overview') { if (staged) fillStaged(stg); else wireChart(); }
@@ -222,6 +222,7 @@ const Biz = (() => {
     const t0 = dayStart(R.b), t1 = dayStart(R.a) + DAY, inR = (t) => t >= t0 && t < t1;
     const iss = S.vouchers.filter((v) => inR(v.at || 0)), red = S.vouchers.filter((v) => v.status === 'redeemed' && inR(v.redeemedAt || 0));
     const nRed = k.rewards + red.length, vou = k.rewards * s.rewardMax + red.reduce((a, v) => a + vVal(v), 0);
+    const ptsR = red.filter((v) => v.kind === 'pts'), ptsN = ptsR.length, ptsV = ptsR.reduce((a, v) => a + vVal(v), 0);
     const coin = COINS() ? Math.round(rev * .06 * (1 - m)) : 0, pot = MKT() ? Math.round(s.chBudget * days / 30) : 0;
     const cost = vou + pot + coin, q = gross ? cost / gross : 0, qv = rev ? vou / rev : 0;
     const v = q <= .15 ? ['up', 'Rechnet sich gut'] : q <= .25 ? ['eq', 'Okay – im Blick behalten'] : ['dn', 'Zu teuer – Belohnungen senken'];
@@ -236,8 +237,9 @@ const Biz = (() => {
         <p class="roi-be">${ICON.info}<span>Jeder eingelöste Aktions-Gutschein bringt dir <b>mindestens ${eur(per)} Gewinn</b> (${eur(s.vMin)} Einkauf × ${s.margin} % Marge − ${eur(PROMO_VAL)}). Neue Kund:innen im Zeitraum: <b>${nw.length ? pc(nwB / nw.length) : '–'}</b> kamen wieder (${nwB} von ${nw.length}).</span></p></div>
       <div class="roi-k"><div><b>${num(k.rewards + iss.length)}</b><small>Gutscheine ausgegeben</small></div><div><b>${num(nRed)}</b><small>eingelöst</small></div><div><b>${eur(promoSpent())}</b><small>Aktionen diesen Monat · Deckel ${eur(s.cap)}</small></div></div>
       <div class="roi-g"><div class="roi-l h"><span>Club-Umsatz<small>Rohertrag bei ${s.margin} % Marge: ${eur(gross)}</small></span><b>${eur(rev)}</b></div>
-        ${line('Gutscheine & Punkte-Rabatte', vou, nRed + ' eingelöst · voller Wert')}${MKT() ? line('Challenge-Topf', pot, 'Marketing-Paket · höchstens ' + eur(s.chBudget) + ' pro Monat') : ''}${COINS() ? line('Coins-Prämien', coin, 'grob 6 % vom Club-Umsatz, zum Einkaufspreis') : ''}
+        ${line('Gutscheine', vou - ptsV, (nRed - ptsN) + ' eingelöst · voller Wert')}${line('Punkte-Rabatte', ptsV, ptsN + ' eingelöst · zählen nicht zum Monatsdeckel')}${MKT() ? line('Challenge-Topf', pot, 'Marketing-Paket · höchstens ' + eur(s.chBudget) + ' pro Monat') : ''}${COINS() ? line('Coins-Prämien', coin, 'grob 6 % vom Club-Umsatz, zum Einkaufspreis') : ''}
         <div class="roi-l t"><span>Kosten gesamt</span><b>${eur(cost)}</b></div></div>
+      <button type="button" class="bbtn gw-link" data-bp="gewinn">${ICON.euro}Gewinn-Rechner öffnen</button>
       <p class="fine">Ampel Gutscheine: bis 3 % vom Club-Umsatz grün, bis 5 % gelb. ${per < 150 ? '<b>Achtung:</b> Gewinn je Gutschein unter 1,50 € – Mindesteinkauf erhöhen oder Wert senken. ' : ''}Demodaten (Beispiel-Historie + Buchungen auf diesem Gerät) · Werte unter Einstellungen.</p></details>`;
   }
   /* Assistent · Hinweise, lokal aus Demodaten berechnet (Regeln + Statistik, kein externer Dienst) */
@@ -412,13 +414,13 @@ const Biz = (() => {
     if (!x.ok) { goTxt('Einkauf buchen', false); out.innerHTML = x.isNew && x.nn.length < 2 ? 'Vornamen des neuen Mitglieds eingeben.' : Number.isFinite(x.amt) && x.amt > 0 ? '<span class="w">Vape/Pfand muss zwischen 0 und dem Betrag liegen.</span>' : 'Betrag eingeben, z. B. 12,50' + (x.v ? ' · Gutschein ' + eur(vVal(x.v)) + ' gilt ab ' + eur(vMinOf(x.v)) : ''); return; }
     /* §75: Vorschau wie an der Kasse – Gutschein, Kundin zahlt, Stempel, Karte voll, Willkommen */
     const st = S.settings, el = x.amt - x.ex, c = custRef(x.cid), short = x.v && el < vMinOf(x.v);
-    const vou = x.v && !short ? Math.min(vVal(x.v), el) : 0; goTxt('Buchen · ' + eur(x.amt - vou), true); const paid = el - vou, today = stampedToday(x.cid), n = paid >= st.stampMin && !today ? 1 : 0, have = c ? c.stamps : 0, full = have + n >= st.stampsReq;
+    const vou = x.v && !short ? Math.min(vVal(x.v), el) : 0; goTxt('Buchen · ' + eur(x.amt - vou), true); const paid = el - vou, today = stampedToday(x.cid), n = paid >= st.stampMin && !today ? stampN() : 0, have = c ? c.stamps : 0, full = have + n >= st.stampsReq;
     const nPrev = visitsBefore(x.cid), welc = st.welc > 0 && nPrev < st.welc && el > 0, hi = welc && st.welcHi > 0 && el >= st.welcHi;
     const L = [];
     if (short) L.push(`<span class="w">Gutschein erst ab ${eur(vMinOf(x.v))} – es fehlen ${eur(vMinOf(x.v) - el)}.</span>`);
     L.push(`Zählt: <b>${eur(el)}</b>` + (vou ? ` · Gutschein <b>−${eur(vou)}</b>` : ''));
     L.push(`Kunde zahlt <b class="tk-pay">${eur(x.amt - vou)}</b>`);
-    L.push(n ? `<b>+1 Stempel</b>` + (full ? ` · <b>Karte voll → Gratis-Snack</b>` : ` · ${have + n}/${st.stampsReq}`) : today ? 'heute schon gestempelt' : `kein Stempel (erst ab ${eur(st.stampMin)} · es fehlen ${eur(st.stampMin - paid)})`);
+    L.push(n ? `<b>+${n} Stempel</b>` + (full ? ` · <b>Karte voll → Gratis-Snack</b>` : ` · ${have + n}/${st.stampsReq}`) : today ? 'heute schon gestempelt' : `kein Stempel (erst ab ${eur(st.stampMin)} · es fehlen ${eur(st.stampMin - paid)})`);
     if (paid > 0) { const g = nextGoal(paid, true); L.push(`<b>+${buyPts(paid)} Punkte</b>` + (g ? ` · noch ${eur(g.gap)} bis ${g.to}` : '')); }
     if (x.ref) { const ck = refCheck(x.ref, x.cid, el); L.push(ck.ok ? `🤝 Empfohlen von <b>${esc(first(ck.r.name))}</b>: beide bekommen <b>${eTag(PROMO_VAL)}</b>` : `<span class="w">Empfehlungscode: ${esc(refWhy(ck.why))}</span>`); }
     else if (st.ref && nPrev === 0) L.push('Neukund:in? Nach einem Empfehlungscode fragen – dann gibt’s ' + eTag(PROMO_VAL) + ' für beide.');
@@ -743,6 +745,7 @@ const Biz = (() => {
     const f = (n, l, v, a = '') => `<label>${l}<input class="b-inp" name="${n}" value="${esc(v)}" ${a}></label>`;
     return `<div class="bz-h"><div><h2>Einstellungen</h2><p>Änderungen gelten sofort für neue Einkäufe an der Theke.</p></div></div>
       <button type="button" class="bcard mx-go" data-bp="msgs"><span class="mx-ti">${ICON.mail}</span><span><b>Nachrichten-Zentrale</b><small>App, E-Mail und SMS an Kundschaft und Team einstellen</small></span>${ICON.arrow}</button>
+      <button type="button" class="bcard mx-go" data-bp="gewinn"><span class="mx-ti">${ICON.euro}</span><span><b>Gewinn-Rechner</b><small>Lohnt sich der Club? Zahlen eintippen, faire Regeln übernehmen</small></span>${ICON.arrow}</button>
       <label class="set-q"><span class="sr">Einstellung suchen</span>${ICON.search}<input id="bzSq" class="b-inp" type="search" autocomplete="off" enterkeyhint="search" placeholder="Einstellung suchen, z. B. Stempel" value="${esc(V.sq || '')}" aria-describedby="bzSqN"></label><p class="set-qn" id="bzSqN" aria-live="polite"></p>
       <div class="set-nav ftabs" role="group" aria-label="Zu einem Bereich springen">${['Geschäft', 'Theke', 'Tagesziele', 'Club', 'Feier', 'Pakete'].map((l, i) => `<button type="button" data-setgo="${i}">${l}</button>`).join('')}</div>
       <form id="bzSet" novalidate style="display:grid;gap:14px">
@@ -750,14 +753,14 @@ const Biz = (() => {
         <section class="bcard"><h3>Theke</h3><div class="bform"><label data-k="öffnungszeiten uhrzeit">Geöffnet ab (Beispiel)<input class="b-inp" type="time" name="open" value="${hm(s.open)}" step="1800"></label><label data-k="öffnungszeiten uhrzeit">Geöffnet bis (Beispiel)<input class="b-inp" type="time" name="close" value="${hm(s.close)}" step="1800"></label></div></section>
         <section class="bcard"><h3>Tagesziele</h3><div class="bform">${f('goalRev', 'Umsatzziel pro Tag (€)', eurIn(s.goalRev), 'inputmode="decimal"')}${f('goalPick', 'Einkäufe pro Tag', s.goalPick, 'inputmode="numeric"')}</div></section>
         <section class="bcard c2-set"><h3>Club <small>1 Stempel pro Tag · volle Karte = Gratis-Snack · Punkte gegen Rabatt</small></h3>
-          <dl class="c2-sum" aria-label="So läuft der Club gerade">${[['Stempel', '1 pro Tag ab ' + eur(s.stampMin)], ['Volle Karte', s.stampsReq + ' Stempel = Snack bis ' + eur(s.rewardMax)], ['Willkommen', s.welc ? s.welc + '× ' + eur(PROMO_VAL) : 'aus'], ['Comeback', s.cbDays ? 'nach ' + s.cbDays + ' Tagen' : 'aus'], ['Höchstens im Monat', eur(s.cap) + ' Gutscheine'], ['Punkte-Tausch', PTS_TAUSCH.map((t) => num(t[0]) + ' P = ' + eur(t[1])).join('<br>')]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>
-          <div class="bform">${f('stampMin', 'Stempel ab Warenwert (€)', eurIn(s.stampMin), 'inputmode="decimal"')}${f('stampsReq', 'Stempel bis Gratis-Snack', s.stampsReq, 'inputmode="numeric"')}${f('rewardMax', 'Gratis-Snack bis Warenwert (€)', eurIn(s.rewardMax), 'inputmode="decimal"')}${f('vMin', 'Aktions-Gutscheine ab Einkauf (€)', eurIn(s.vMin), 'inputmode="decimal"')}${f('welc', 'Willkommens-Besuche (0 = aus)', s.welc, 'inputmode="numeric"')}${f('welcHi', 'Doppelt (' + eur(PROMO_VAL * 2) + ') ab Einkauf (€)', eurIn(s.welcHi), 'inputmode="decimal"')}${f('vDays', 'Gutschein gültig (Tage)', s.vDays, 'inputmode="numeric"')}${f('cbDays', 'Comeback nach … Tagen (0 = aus)', s.cbDays, 'inputmode="numeric"')}${f('cap', 'Monatsdeckel Aktions-Gutscheine (€)', eurIn(s.cap), 'inputmode="decimal"')}${f('margin', 'Rohmarge im Schnitt (%)', s.margin, 'inputmode="numeric"')}</div>
+          <dl class="c2-sum" aria-label="So läuft der Club gerade">${[['Stempel', '1 pro Tag ab ' + eur(s.stampMin) + (dblTxt() ? '<br>' + dblTxt() : '')], ['Volle Karte', s.stampsReq + ' Stempel = Snack bis ' + eur(s.rewardMax)], ['Willkommen', s.welc ? s.welc + '× ' + eur(PROMO_VAL) : 'aus'], ['Comeback', s.cbDays ? 'nach ' + s.cbDays + ' Tagen' : 'aus'], ['Höchstens im Monat', eur(s.cap) + ' Gutscheine'], ['Punkte-Tausch', PTS_TAUSCH.map((t) => num(t[0]) + ' P = ' + eur(t[1])).join('<br>')]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>
+          <div class="bform">${f('stampMin', 'Stempel ab Warenwert (€)', eurIn(s.stampMin), 'inputmode="decimal"')}${f('stampsReq', 'Stempel bis Gratis-Snack', s.stampsReq, 'inputmode="numeric"')}${f('rewardMax', 'Gratis-Snack bis Warenwert (€)', eurIn(s.rewardMax), 'inputmode="decimal"')}${f('vMin', 'Aktions-Gutscheine ab Einkauf (€)', eurIn(s.vMin), 'inputmode="decimal"')}${f('welc', 'Willkommens-Besuche (0 = aus)', s.welc, 'inputmode="numeric"')}${f('welcHi', 'Doppelt (' + eur(PROMO_VAL * 2) + ') ab Einkauf (€)', eurIn(s.welcHi), 'inputmode="decimal"')}<label data-k="doppelt stempel schwacher tag">Tag mit 2 Stempeln<select class="b-inp" name="dblDay">${[[-1, 'aus'], [1, 'Montag'], [2, 'Dienstag'], [3, 'Mittwoch'], [4, 'Donnerstag'], [5, 'Freitag'], [6, 'Samstag'], [0, 'Sonntag']].map(([k, l]) => `<option value="${k}"${s.dblDay === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>${f('vDays', 'Gutschein gültig (Tage)', s.vDays, 'inputmode="numeric"')}${f('cbDays', 'Comeback nach … Tagen (0 = aus)', s.cbDays, 'inputmode="numeric"')}${f('cap', 'Monatsdeckel Aktions-Gutscheine (€)', eurIn(s.cap), 'inputmode="decimal"')}${f('margin', 'Rohmarge im Schnitt (%)', s.margin, 'inputmode="numeric"')}</div>
           <div class="bform"><label class="full bset-sw"><input type="checkbox" name="ref" ${s.ref !== false ? 'checked' : ''}><span><b>Freunde werben</b><small>Neukund:in nennt beim ersten Einkauf ab ${eur(s.vMin)} einen Empfehlungscode → beide bekommen ${eur(PROMO_VAL)}. Zählt zum Monatsdeckel.</small></span></label>${f('refMax', 'Empfehlungen pro Person und Monat', s.refMax, 'inputmode="numeric"')}</div>
           <div class="bform">${f('invBuy', 'Challenge frei ab … Freunden mit Stempel (0 = aus)', s.invBuy, 'inputmode="numeric"')}${f('invReg', '… oder ab … angemeldeten Freunden (0 = aus)', s.invReg, 'inputmode="numeric"')}</div>
           <p class="c2-hint">„Mit Stempel“ bestätigt deine Theke beim ersten Einkauf. „Angemeldet“ zählt Registrierungen über den Einladungs-Link – das lässt sich mit erfundenen E-Mail-Adressen leichter austricksen. Bei Missbrauch höher setzen oder auf 0.</p>
           <div class="bform"><label class="full bset-sw"><input type="checkbox" name="chWait" ${s.chWait !== false ? 'checked' : ''}><span><b>Challenges: erst Warteliste</b><small>Kund:innen sehen alles, können sich aber nur vormerken. Haken weg = Challenges starten.</small></span></label></div>
           <p class="c2-hint">Vapes, Alkohol, Energy-Drinks und Pfand zählen nie für Stempel oder Mindesteinkauf. 1 Gutschein pro Einkauf. Der Deckel gilt für Willkommen, Comeback, Geburtstag und Empfehlungen – volle Karten und Punkte-Rabatte werden immer ausgegeben.</p></section>
-        <section class="bcard"><h3>Feier & Punkte-Treppe <small>Ab diesem Warenwert: größere Feier · Punkte je Einkaufstag 20 → 200 (Lila-Welle) → 400 (Gold-Krone)</small></h3><div class="bform">${f('fx1', 'Kirsch-Kick ab (€)', eurIn(s.fxTiers[0]), 'inputmode="decimal"')}${f('fx2', 'Lila-Welle + 200 Punkte ab (€)', eurIn(s.fxTiers[1]), 'inputmode="decimal"')}${f('fx3', 'Gold-Krone + 400 Punkte ab (€)', eurIn(s.fxTiers[2]), 'inputmode="decimal"')}<label class="full bchk"><input type="checkbox" name="fxSound"${s.fxSound ? ' checked' : ''}><span>Ton bei der Feier (kurzer Klang je Stufe)</span></label></div></section>
+        <section class="bcard"><h3>Feier & Punkte <small>Ab diesem Warenwert: größere Feier · ${PTS_EUR} Punkte pro Euro, ab der Lila-Welle doppelt</small></h3><div class="bform">${f('fx1', 'Kirsch-Kick ab (€)', eurIn(s.fxTiers[0]), 'inputmode="decimal"')}${f('fx2', 'Lila-Welle + doppelte Punkte ab (€)', eurIn(s.fxTiers[1]), 'inputmode="decimal"')}${f('fx3', 'Gold-Krone ab (€)', eurIn(s.fxTiers[2]), 'inputmode="decimal"')}<label class="full bchk"><input type="checkbox" name="fxSound"${s.fxSound ? ' checked' : ''}><span>Ton bei der Feier (kurzer Klang je Stufe)</span></label></div></section>
         <section class="bcard"><h3>Pakete</h3><div class="bform">
           <label class="full bset-sw"><input type="checkbox" name="mkt" ${s.mkt !== false ? 'checked' : ''}><span><b>Marketing-Paket</b><small>Challenges, Drehtage (Videos), Punkte und Vorteile. Aus = die App zeigt nur Entdecken · Sortiment · Ich, Stempel, Punkte und Gutscheine laufen weiter.</small></span></label>
           ${f('chBudget', 'Challenge-Topf pro Monat (€)', eurIn(s.chBudget), 'inputmode="decimal"')}
@@ -771,7 +774,7 @@ const Biz = (() => {
   /* §88 · Einstellungen: Jede Änderung wird gemerkt (auch beim Seitenwechsel), die Speichern-Leiste erscheint nur, wenn etwas geändert ist */
   const setFields = (f) => [...f.elements].filter((e) => e.name && e.type !== 'submit' && e.type !== 'button');
   function setDirty(f) {
-    const ch = {}; setFields(f).forEach((e) => { if (e.type === 'checkbox' ? e.checked !== e.defaultChecked : e.value !== e.defaultValue) ch[e.name] = e.type === 'checkbox' ? e.checked : e.value; });
+    const ch = {}; setFields(f).forEach((e) => { if (e.type === 'checkbox' ? e.checked !== e.defaultChecked : e.tagName === 'SELECT' ? !e.selectedOptions[0].defaultSelected : e.value !== e.defaultValue) ch[e.name] = e.type === 'checkbox' ? e.checked : e.value; });
     const n = Object.keys(ch).length; V.sdraft = n ? ch : null; f.classList.toggle('dirty', !!n);
     const el = f.querySelector('.set-n'); if (el) el.textContent = n ? n + (n === 1 ? ' ungespeicherte Änderung' : ' ungespeicherte Änderungen') : '';
   }
@@ -795,7 +798,7 @@ const Biz = (() => {
   }
   function saveSettings(f) {
     const fd = new FormData(f), err = $('#bzSErr'), t = (v) => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(v)); return m ? +m[1] * 60 + +m[2] : NaN; };
-    const n = { name: String(fd.get('name')).trim(), address: String(fd.get('address')).trim(), hours: String(fd.get('hours')).trim(), supportMail: String(fd.get('supportMail') || '').trim(), open: t(fd.get('open')), close: t(fd.get('close')), stampMin: parseEur(fd.get('stampMin')), stampsReq: int(fd.get('stampsReq'), -1), rewardMax: parseEur(fd.get('rewardMax')), goalRev: parseEur(fd.get('goalRev')), goalPick: int(fd.get('goalPick'), -1), chBudget: parseEur(fd.get('chBudget')), margin: int(fd.get('margin'), -1), coins: fd.get('coins') === 'on', mkt: fd.get('mkt') === 'on', guest: fd.get('guest') === 'on',
+    const n = { name: String(fd.get('name')).trim(), address: String(fd.get('address')).trim(), hours: String(fd.get('hours')).trim(), supportMail: String(fd.get('supportMail') || '').trim(), open: t(fd.get('open')), close: t(fd.get('close')), stampMin: parseEur(fd.get('stampMin')), stampsReq: int(fd.get('stampsReq'), -1), rewardMax: parseEur(fd.get('rewardMax')), dblDay: clamp(int(fd.get('dblDay'), -1), -1, 6), goalRev: parseEur(fd.get('goalRev')), goalPick: int(fd.get('goalPick'), -1), chBudget: parseEur(fd.get('chBudget')), margin: int(fd.get('margin'), -1), coins: fd.get('coins') === 'on', mkt: fd.get('mkt') === 'on', guest: fd.get('guest') === 'on',
       vMin: parseEur(fd.get('vMin')), welc: int(fd.get('welc'), -1), welcHi: parseEur(fd.get('welcHi')), vDays: int(fd.get('vDays'), -1), cbDays: int(fd.get('cbDays'), -1), cap: parseEur(fd.get('cap')), ref: fd.get('ref') === 'on', refMax: int(fd.get('refMax'), -1), invBuy: int(fd.get('invBuy'), -1), invReg: int(fd.get('invReg'), -1), fxTiers: [parseEur(fd.get('fx1')), parseEur(fd.get('fx2')), parseEur(fd.get('fx3'))], fxSound: !!fd.get('fxSound'), chWait: fd.get('chWait') === 'on' };
     if (n.name.length < 2 || n.address.length < 5) return (err.textContent = 'Name und Adresse ausfüllen.');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(n.supportMail)) return (err.textContent = 'Support-E-Mail prüfen (z. B. hallo@laden.de).');
@@ -1002,6 +1005,7 @@ const Biz = (() => {
       if ((b = c('[data-dtauto]'))) { const d = b.dataset.dtauto, live = dtLive(), snap = live ? null : JSON.stringify(S); b.disabled = true; dtThekeAuto(d).then((m) => { invalidateCust(); commit('club', 'user'); render(); bzToast('Drehtag · ' + m, 'check', live ? null : undoAct(snap, 'Vergabe')); }); return; }
       if (c('[data-dtkre]')) { DT.adm = null; render(); return; }
       if (c('[data-wlf],[data-wl-more],[data-wlkre],[data-wl-copy],[data-wl-csv],[data-wl-launch],[data-wl-pause]')) { wlAdmClick(e, V); return; }
+      if (c('[data-gw-apply]')) { BizGewinn.apply(V, undoAct); return; }
       if (c('[data-fnd],[data-fnre]')) { BizFunnel.click(e, V); return; }
       if ((b = c('[data-wkres]'))) { const [id, w, pz] = b.dataset.wkres.split('|'); return wkRes(id, w === '1', pz); }
       if ((b = c('[data-rdv]'))) return rdv(b.dataset.rdv);
@@ -1064,6 +1068,7 @@ const Biz = (() => {
       if (t.id === 'bzOq' || t.id === 'bzPq' || t.id === 'bzCq' || t.id === 'bzWq') { V[{ bzOq: 'oq', bzPq: 'pq', bzCq: 'cq', bzWq: 'wq' }[t.id]] = t.value; if (t.id === 'bzCq') V.cn = 40; renderFind(t); }
       if (t.closest('#bzPForm')) { const f = t.closest('form'), p = prod(f.dataset.id); if (p) { const fd = new FormData(f), q = pDraft(p, fd), cost = fd.get('cost') ? parseEur(fd.get('cost')) : p.cost, mg = marg(q.priceInCents, cost), el = $('#bzPMg'); $('#bzPv').innerHTML = pvHTML(q); if (el && cost >= 0) { el.className = 'full mg ' + (mg < .15 ? 'bad' : 'ok'); el.textContent = 'Marge ' + Math.round(mg * 100) + ' %' + (mg < .15 ? ' · unter 15 %' : ''); } delete f.dataset.mok; } }
       if (BizMsg.input(t)) return;
+      if (t.closest('#bzGw')) return BizGewinn.input();
       if (t.closest('#bzPromo')) BizX.promoPv(t.closest('form'));
       if (t.closest('#bzBuy')) buyPv(t.closest('form'));
       if (t.closest('#bzSet')) setDirty(t.closest('form'));

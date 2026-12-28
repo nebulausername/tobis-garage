@@ -458,14 +458,14 @@ function selfTest() {
       ok('Punkte: Einkauf nach Treppe, volle Karte +50 (einmalig)', bp > 0 && bp <= buyPts(b5.order.totals.eligible) && d1 === bp + 50 && (wkOnBuy(b5.order), wkOnCard(vs()[0]), wkRuhm() - r0 === d1), d1); }
     complete(b5.order); ok('Doppeltes Verbuchen: kein zweiter Gutschein', vs().length === 1);
     ok('Feier-Stufen nach Warenwert 10/25/40 €', fxTier(999) === 0 && fxTier(1000) === 1 && fxTier(2499) === 1 && fxTier(2500) === 2 && fxTier(4000) === 3 && FX_TIER[3] === 'Gold-Krone');
-    ok('Punkte-Treppe: 20 · ab 25 € 200 · ab 40 € 400', buyPts(0) === 0 && buyPts(950) === 20 && buyPts(2490) === 20 && buyPts(2500) === 200 && buyPts(4000) === 400);
+    ok('Punkte: 5 pro Euro, ab 25 € doppelt, nie weniger als früher (20/200/400)', buyPts(0) === 0 && buyPts(100) === 20 && buyPts(950) === 47 && buyPts(2490) === 124 && buyPts(2500) === 250 && buyPts(4000) === 400);
     { const g = nextGoal(1950), g0 = nextGoal(450), gs = nextGoal(450, true), gt = nextGoal(5000);
-      ok('Nächstes Ziel: 19,50 € → noch 5,50 € bis 25 € für 200 statt 20 Punkte', g && g.k === 'pts' && g.gap === 550 && g.from === 20 && g.to === 200 && g0.k === 'stamp' && g0.gap === 550 && gs.k === 'pts' && gt === null); }
+      ok('Nächstes Ziel: 19,50 € → noch 5,50 € bis 25 € für 250 statt 97 Punkte', g && g.k === 'pts' && g.gap === 550 && g.from === 97 && g.to === 250 && g0.k === 'stamp' && g0.gap === 550 && gs.k === 'pts' && gt === null); }
     { const sv = JSON.stringify(S.wk), d0 = Date.now(), mk = (c, id) => ({ id, code: id, cust: S.me, createdAt: d0, totals: { eligible: c } });
       S.wk.led = S.wk.led.filter((e) => !(e.k === 'buy' && berlin(new Date(e.t)).date === berlin(new Date(d0)).date));
       const a1 = wkOnBuy(mk(1200, 'st-a')), a2 = wkOnBuy(mk(3000, 'st-b')), a3 = wkOnBuy(mk(900, 'st-c'));
       S.wk = JSON.parse(sv);
-      ok('Punkte: bester Einkauf des Tages zählt (20, dann +180 aufgestockt, dann 0)', a1 === 20 && a2 === 180 && a3 === 0); }
+      ok('Punkte: bester Einkauf des Tages zählt (60, dann +240 aufgestockt, dann 0)', a1 === 60 && a2 === 240 && a3 === 0); }
     ok('Feier fällig, bis gespeichert', celebrationDue() && (celebrationDue().celebrated = true, !celebrationDue()));
     ok('Wunsch-Snack am Gutschein (keine Reservierung)', wishReward('peach-rings') && vs()[0].wish === 'peach-rings' && avail('peach-rings') > 0);
     const pr0 = JSON.stringify(S.prod), rd = redeemVoucher(vs()[0].id, 'peach-rings');
@@ -478,6 +478,9 @@ function selfTest() {
       const a2 = bookBuy({ custId: 'c-leon', amount: 9900 });
       ok('Stempel-Regel: höchstens 1 Stempel pro Tag (zweiter Einkauf 99 € → 0)', !a2.stamped && lz.stamps === 1, a2.stamped);
       ok('Vapes zählen nicht', bookBuy({ custId: 'c-leon', amount: 3000, ex: 2500 }).stamped === 0);
+      { const d0 = st.dblDay, wd = new Date(berlin(new Date()).date + 'T12:00:00Z').getUTCDay(), l1 = lz.stamps, od = S.orders; S.orders = S.orders.filter((o) => o.cust !== 'c-leon'); lz.stamps = 0; st.dblDay = wd;
+        const x1 = bookBuy({ custId: 'c-leon', amount: 5000 }), x2 = bookBuy({ custId: 'c-leon', amount: 5000 }); st.dblDay = (wd + 1) % 7; const off = stampN(); st.dblDay = d0;
+        ok('Doppel-Tag: 2 Stempel, nur einmal am Tag, an anderen Tagen 1', x1.stamped === 2 && x2.stamped === 0 && off === 1, x1.stamped + '/' + x2.stamped + '/' + off); S.orders = od; lz.stamps = l1; }
       S.cust.push({ id: 'c-zz', name: 'Neu', no: '4711 9999', stamps: 0, rewards: 0, log: [], favs: [] }); invalidateCust();
       const zv = () => S.vouchers.filter((v) => v.cust === 'c-zz' && v.kind === 'welc');
       const w1 = bookBuy({ custId: 'c-zz', amount: 500 });

@@ -195,8 +195,8 @@ function kkAvHTML(r) {
 /* §102 „So sammelst du“: vier Sätze unter „Dein Stand“ */
 function clubHowHTML() {
   const st = S.settings;
-  const steps = [['QR-Code zeigen', 'bei jedem Einkauf an der Theke'], ['1 Stempel pro Tag ab ' + eTag(st.stampMin), st.stampsReq + ' Stempel = Gratis-Snack bis ' + eTag(st.rewardMax)]]
-    .concat(MKT() ? [['Punkte gibt’s dazu', `${BUY_PTS[0]} je Einkaufstag · ab ${eTag(st.fxTiers[1])} ${BUY_PTS[2]} · ab ${eTag(st.fxTiers[2])} ${BUY_PTS[3]}`], ['Punkte werden Rabatt', PTS_TAUSCH.map((t) => num(t[0]) + ' = ' + eTag(t[1])).join(' · ')]] : []);
+  const steps = [['QR-Code zeigen', 'bei jedem Einkauf an der Theke'], ['1 Stempel pro Tag ab ' + eTag(st.stampMin), st.stampsReq + ' Stempel = Gratis-Snack bis ' + eTag(st.rewardMax) + (dblTxt() ? ' · ' + dblTxt() : '')]]
+    .concat(MKT() ? [['Punkte gibt’s dazu', ptsRule() + ' · der beste Einkauf des Tages zählt'], ['Punkte werden Rabatt', PTS_TAUSCH.map((t) => num(t[0]) + ' = ' + eTag(t[1])).join(' · ')]] : []);
   return `<details class="kks-how"><summary>So sammelst du${ICON.chevD}</summary><ol class="kks-steps">${steps.map(([a, b], i) => `<li><i>${i + 1}</i><span><b>${a}</b><small>${b}</small></span></li>`).join('')}</ol><p class="kks-no">Vapes, Alkohol, Energy-Drinks und Pfand zählen nicht.</p></details>`;
 }
 /* §75/§102 Einfach-Modus (Coins aus): leerer Zustand + Freitags-Spiel, sobald die Challenges laufen (vorher steht die Warteliste in „Jetzt dran“) */
