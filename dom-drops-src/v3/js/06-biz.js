@@ -79,11 +79,17 @@ const Biz = (() => {
   }
   /* Ein Fehler in einem Abschnitt darf nie die ganze Seite leer lassen: Hinweis statt weißer Karte, der Rest läuft weiter */
   function safe(f) {
-    try { return f(); } catch (e) {
-      console.error('Händlerbereich:', e);
-      return `<section class="bcard bz-err" role="alert"><i>${ICON.alert || ICON.info}</i><div><b>Dieser Bereich lädt gerade nicht</b><small>Deine Daten sind nicht betroffen.</small></div><button type="button" class="bbtn" data-bz-retry>Neu laden</button></section>`;
+    try { return f(); } catch (e0) {
+      /* §104: erst den Speicherstand reparieren und noch einmal versuchen – meistens merkt niemand etwas */
+      try { const n = healState(S); invalidateCust(); const h = f(); if (n) { addLog(n + ' unvollständige Einträge repariert', 'System'); save(); } return h; } catch (e) {
+        console.error('Händlerbereich:', e);
+        /* höchstens ein Hinweis je Aufbau, nie eine Wand aus Fehlerkarten; der Grund steht dabei, damit man ihn melden kann */
+        if (Date.now() - errT < 3000) return ''; errT = Date.now();
+        return `<section class="bcard bz-err" role="alert"><i>${ICON.alert || ICON.info}</i><div><b>Ein Teil fehlt gerade</b><small>Der Rest funktioniert, deine Daten sind sicher. Grund: ${esc(String(e && e.message || e).slice(0, 90))}</small></div><button type="button" class="bbtn" data-bz-retry>Neu laden</button></section>`;
+      }
     }
   }
+  let errT = 0;
   /* Neu zeichnen, ohne dass Leisten zurückspringen oder der Tastatur-Fokus verloren geht */
   function keepUI() {
     if (V.enter) return () => {};
@@ -155,7 +161,7 @@ const Biz = (() => {
   /* ==========================================================================
      ÜBERSICHT
      ========================================================================== */
-  const OVS = ['today', 'todo', 'kpi', 'charts', 'more', 'roi'], OVH = { today: 520, todo: 560, kpi: 460, charts: 620, more: 720, roi: 80 };
+  const OVS = ['today', 'gw', 'todo', 'kpi', 'charts', 'more', 'roi'], OVH = { today: 520, gw: 84, todo: 560, kpi: 460, charts: 620, more: 720, roi: 80 };
   function overview(staged) {
     return OVS.map((k) => (staged ? `<div class="bz-ph" data-ovs="${k}" style="min-height:${OVH[k]}px" aria-hidden="true"><i></i><i></i><i></i></div>` : safe(() => ovSec(k)))).join('');
   }
@@ -175,6 +181,7 @@ const Biz = (() => {
     const card = (ic, l, v, d) => `<div class="bkpi"><small>${ICON[ic]}${l}</small><b>${v}</b>${d}</div>`;
     const ring = (v, col, big, sub) => { const C = 2 * Math.PI * 34; return `<div class="ring"><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="34" fill="none" stroke="#F3E8DC" stroke-width="10"/><circle cx="42" cy="42" r="34" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(C * clamp(v, 0, 1)).toFixed(1)} ${C.toFixed(1)}"/></svg><div><b>${big}</b><p>${sub}</p></div></div>`; };
     if (key === 'today') { const nx = nextStrip(), hq = BizX.hero(); V.lv = { nx, hq }; lvD = todayISO(); return nx + hq; }
+    if (key === 'gw') return `<button type="button" class="bcard mx-go" data-bp="gewinn"><span class="mx-ti">${ICON.euro}</span><span><b>Gewinn-Rechner</b><small>Zahlen eintippen und sehen, was der Club bringt</small></span>${ICON.arrow}</button>`;
     if (key === 'todo') { V.lv = Object.assign(V.lv || {}, { td: BizToday.sig() }); } if (key === 'todo') return '<div class="bgrid ov-2">' + BizToday.panel() + assistant() + '</div>';
     const k = kpis(R);
     if (key === 'roi') return roiPanel(R, k);

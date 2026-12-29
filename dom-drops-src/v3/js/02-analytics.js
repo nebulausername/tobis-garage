@@ -54,7 +54,7 @@ function custs() {
   const H = genHistory(), key = _HK + H.orders.length + '|' + JSON.stringify(S.cadj) + '|' + S.cust.map((c) => c.id + c.stamps + c.name).join();
   if (_C && _CK === key) return _C;
   const byC = {}; H.orders.forEach((o) => { if (o.c) (byC[o.c] = byC[o.c] || []).push(o); });
-  const list = S.cust.map((c) => Object.assign({}, c, { gen: false, hist: byC[c.id] || [] }));
+  const list = S.cust.filter(Boolean).map((c) => Object.assign({}, c, { gen: false, hist: byC[c.id] || [] }));
   H.mem.forEach((m) => {
     if (m.named) return;
     const hs = byC[m.id] || []; let st = 0, rw = 0;
@@ -80,10 +80,10 @@ function range(p, custom) {
 /* Vergleich, der fair ist: ein einzelner Tag gegen denselben Wochentag der Vorwoche (nie gegen den Ruhetag davor); läuft der letzte Tag noch,
    zählt auch der Vergleichstag nur bis zur selben Uhrzeit (cut). none = so weit reichen die Daten nicht zurück. */
 const prevRange = (R) => { const n = R.b - R.a + 1, k = n === 1 ? 7 : n, P = { a: R.a + k, b: R.b + k, hourly: R.hourly, none: R.b + k > GEN.days - 1 }; if (R.a === 0) P.cut = berlin().min; return P; };
-const agoOf = (ts) => { const d = berlin(new Date(ts)).date.split('-').map(Number); return Math.round((dayStart(0) - Date.UTC(d[0], d[1] - 1, d[2])) / DAY); };
+const agoOf = (ts) => { if (!Number.isFinite(+new Date(ts))) return 99999; /* ohne Datum: zählt in keinem Zeitraum */ const d = berlin(new Date(ts)).date.split('-').map(Number); return Math.round((dayStart(0) - Date.UTC(d[0], d[1] - 1, d[2])) / DAY); };
 /* Einkäufe dieser Demo werden mit dem Demodatensatz zusammengeführt */
 function liveRows() {
-  return S.orders.filter((o) => o.status !== 'cancelled' && o.src !== 'seed-hist').map((o) => ({ ago: agoOf(o.createdAt), t: o.createdAt, h: Math.floor(berlin(new Date(o.createdAt)).min / 60), m: berlin(new Date(o.createdAt)).min, c: o.cust, L: o.lines.map((l) => [l.id, l.qty, l.price, l.dep, (prod(l.id) || base(l.id) || {}).category]), sub: o.totals.sub, disc: o.totals.discount || 0, dep: o.totals.dep || 0, total: o.totals.total, stamp: o.status === 'done' && o.stamp, rw: o.reward && o.status === 'done' ? o.reward.id : null, done: o.status === 'done', live: true, code: o.code }));
+  return S.orders.filter((o) => o && o.totals && Array.isArray(o.lines) && Number.isFinite(o.createdAt) && o.status !== 'cancelled' && o.src !== 'seed-hist').map((o) => ({ ago: agoOf(o.createdAt), t: o.createdAt, h: Math.floor(berlin(new Date(o.createdAt)).min / 60), m: berlin(new Date(o.createdAt)).min, c: o.cust, L: o.lines.map((l) => [l.id, l.qty, l.price, l.dep, (prod(l.id) || base(l.id) || {}).category]), sub: o.totals.sub, disc: o.totals.discount || 0, dep: o.totals.dep || 0, total: o.totals.total, stamp: o.status === 'done' && o.stamp, rw: o.reward && o.status === 'done' ? o.reward.id : null, done: o.status === 'done', live: true, code: o.code }));
 }
 /* Während eines Händler-Aufbaus (amRun) gilt jede Auswertung je Zeitraum nur einmal gerechnet; danach ist der Speicher leer, Buchungen sind also nie veraltet */
 let _AM = null;

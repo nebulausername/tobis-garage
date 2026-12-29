@@ -286,6 +286,7 @@ function validate(s) {
   o.settings = Object.assign({}, d.settings, s.settings || {});
   /* Platzhalter aus älteren Ständen durch die echte Ladenadresse ersetzen */
   if (/adresse folgt/i.test(o.settings.address || '')) o.settings.address = d.settings.address;
+  try { healState(o); } catch (e) { /* die Prüfungen unten greifen trotzdem */ }
   const st = o.settings, raw0 = s.settings || {};
   /* WK1: Abholrabatt, Schwelle und Vorbereitungszeit gibt es nicht mehr */
   ['pct', 'threshold', 'prep'].forEach((k) => delete st[k]); delete o.cart; delete o.reward;
@@ -385,6 +386,29 @@ function wkInit(s) {
     mine.forEach((o) => { const d = berlin(new Date(o.createdAt)).date; if (days.has(d)) return; days.add(d); const e = o.totals.eligible; s.wk.led.push({ id: 'w-' + o.id, t: o.createdAt, p: ptsFor(e), why: 'Einkauf ' + o.code, k: 'buy', ref: o.id }); });
     s.wk.init = true;
   }
+}
+/* §104 Selbstheilung: Ein einziger unvollständiger Datensatz (alter Stand, abgebrochenes Speichern) durfte früher die ganze Händler-Übersicht lahmlegen.
+   Repariert, was sich eindeutig herleiten lässt, und lässt nur weg, was nicht mehr lesbar ist. Liefert die Zahl der Eingriffe. */
+function healState(o) {
+  let n = 0; const obj = (x) => !!x && typeof x === 'object' && !Array.isArray(x), fin = Number.isFinite;
+  const arr = (k, ok) => { const a = Array.isArray(o[k]) ? o[k] : null; if (!a) { o[k] = []; n++; return; } if (!a.every(ok)) { const b = a.filter(ok); n += a.length - b.length; o[k] = b; } };
+  arr('orders', (x) => {
+    if (!obj(x) || !x.id) return false;
+    if (!fin(x.createdAt)) { const h = Array.isArray(x.history) && x.history.find((e) => e && fin(e.t)); if (!h) return false; x.createdAt = h.t; n++; }
+    const L = Array.isArray(x.lines) ? x.lines.filter((l) => obj(l) && l.id) : []; if (!Array.isArray(x.lines) || L.length !== x.lines.length) { x.lines = L; n++; }
+    const t = obj(x.totals) ? x.totals : null, sum = L.reduce((a, l) => a + int(l.price, 0) * int(l.qty, 1), 0), dep = L.reduce((a, l) => a + int(l.dep, 0) * int(l.qty, 1), 0);
+    if (!t && !L.length) return false;
+    const u = t || (x.totals = {}), set = (k, v) => { if (!fin(u[k])) { u[k] = v; n++; } };
+    set('dep', dep); set('sub', fin(u.total) ? Math.max(0, u.total - u.dep) : sum); set('total', u.sub + u.dep); set('eligible', u.sub);
+    if (typeof x.name !== 'string') { x.name = 'Gast'; n++; } if (typeof x.code !== 'string') { x.code = String(x.id); n++; }
+    return true;
+  });
+  arr('cust', (c) => { if (!obj(c) || typeof c.id !== 'string') return false; if (typeof c.name !== 'string' || !c.name) { c.name = 'Mitglied'; n++; } if (!fin(c.stamps)) { c.stamps = 0; n++; } ['log', 'favs'].forEach((k) => { if (!Array.isArray(c[k])) { c[k] = []; n++; } }); return true; });
+  arr('users', obj); arr('vouchers', (v) => obj(v) && typeof v.id === 'string' && typeof v.cust === 'string');
+  ['custom', 'promos', 'inbox', 'notifs', 'log'].forEach((k) => arr(k, obj));
+  const ds = defaultSettings(); if (!obj(o.settings)) { o.settings = {}; n++; } Object.keys(ds).forEach((k) => { if (o.settings[k] == null || (typeof ds[k] === 'number' && !fin(o.settings[k]))) { o.settings[k] = ds[k]; n++; } });
+  if (!obj(o.ui)) { o.ui = {}; n++; }
+  return n;
 }
 function migrate() {
   const old = Store.get('domdrops.v2'), s = defaults();

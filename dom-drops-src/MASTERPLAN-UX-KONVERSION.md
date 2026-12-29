@@ -508,3 +508,11 @@ Grenze: Buchungen liegen weiter auf dem Gerät. Live heißt gleiche Uhr, gleiche
 | Regeltexte | Hilfe nannte falsche Werte für Willkommen, Geburtstag, Freunde und Gratis-Snack. Berichtigt, dazu der Hinweis auf das Monatsbudget. |
 
 **Grenzen:** Der Rechner schätzt. Budgets zählen voll, Punkte gelten als vollständig eingelöst. Ob mehr Kunden kommen, zeigt nur der Betrieb. Stempel und Punkte liegen weiter nur auf dem Gerät.
+
+## 18 · §104 Händler-Übersicht fällt nicht mehr aus
+
+**Ursachen:** (1) Ein unvollständiger Einkauf oder Kunde im Gerätespeicher ließ jede Auswertung abstürzen. (2) Eine noch offene ältere Seite bekam nach einem Update den neuen Händlerteil.
+
+**Lösung:** `healState` repariert den Speicherstand beim Laden und bei einem Fehler, danach wird der Bereich neu gezeichnet. Seite und Händlerteil tragen dieselbe Build-Kennung (`BIZ_SIG`), bei Abweichung lädt die Seite einmal neu. Netz-Aussetzer beim Nachladen werden einmal wiederholt. Falls doch etwas fehlt, erscheint höchstens ein Hinweis mit Grund.
+
+**Gewinn-Rechner** steht jetzt im Menü und oben in der Übersicht.

@@ -37,7 +37,10 @@ for (const x of SB.through.filter((x) => bizLive.includes(x.identifier.name)).so
 const stripJs = (x) => x.replace(/^[ \t]*\/\*[\s\S]*?\*\/[ \t]*\n/gm, '').replace(/^[ \t]+/gm, '');
 const terserOpt = { compress: { passes: 2 }, mangle: !process.env.NOMANGLE, format: { comments: false } };
 const bizPlaceholderCss = '%%BIZCSS%%';
-const bizBundle0 = `(() => {\n'use strict';\nconst __K = self.__SD;\nconst { ${bizFix.join(', ')} } = __K;\n{ const st = document.createElement('style'); st.id = 'bizCss'; st.textContent = ${JSON.stringify(bizPlaceholderCss)}; document.body.append(st); }\n${stripJs(bizSrc)}\n__K.Biz = Biz; __K.BizX = BizX; __K.Scan = Scan;\n})();`;
+/* §104 Kennung des Builds: alte, noch offene Seite + neuer Händlerteil → die Seite lädt sich einmal neu, statt mit fehlenden Teilen zu laufen */
+const BIZ_SIG = createHash('sha256').update(v3js + bizSrc0).digest('hex').slice(0, 12);
+const bizGuard = `if (self.__SD.SIG !== '${BIZ_SIG}') { let g = '${BIZ_SIG}'; try { g = sessionStorage.getItem('sd.bizSig'); sessionStorage.setItem('sd.bizSig', '${BIZ_SIG}'); } catch (e) { /* privat: nicht neu laden */ } if (g !== '${BIZ_SIG}' && navigator.onLine) { const go = () => { location.hash = '#admin'; location.reload(); }; (self.caches ? caches.keys().then((K) => Promise.all(K.filter((k) => k.startsWith('sd-')).map((k) => caches.open(k).then((c) => c.delete('/'))))) : Promise.resolve()).then(go, go); return; } }`;
+const bizBundle0 = `(() => {\n'use strict';\n${bizGuard}\nconst __K = self.__SD;\nconst { ${bizFix.join(', ')} } = __K;\n{ const st = document.createElement('style'); st.id = 'bizCss'; st.textContent = ${JSON.stringify(bizPlaceholderCss)}; document.body.append(st); }\n${stripJs(bizSrc)}\n__K.Biz = Biz; __K.BizX = BizX; __K.Scan = Scan; __K.BSIG = '${BIZ_SIG}';\n})();`;
 new Function(bizBundle0);
 /* Lernseite (v3/how.js) wandert in /late.js: gleiche Schnittstellen-Prüfung wie beim Händlerteil */
 const howSrc0 = r('v3/how.js'), SH = scope(howSrc0);
@@ -53,7 +56,7 @@ for (const x of SH.through.filter((x) => howLive.includes(x.identifier.name)).so
 const howBundle0 = `(() => {\n'use strict';\nif (!self.__SDH) return;\nconst __K = self.__SDH();\nconst { ${howFix.join(', ')} } = __K;\n${stripJs(howSrc)}\nself.__SDH_X = { open: howOpen, to: howTo, quiz: howQuiz, faq: faqOpen };\n})();`;
 new Function(howBundle0);
 const howScopeSrc = `const howScope = () => ({ ${howLive.map((n) => `get ${n}() { return ${n}; }`).concat(howFix).join(', ')} });\n`;
-const js0 = (bizSrcUrl) => pre + '\n;(() => {\n\'use strict\';\n' + `const BIZ_SRC = ${JSON.stringify(bizSrcUrl)};\nconst SCAN_SRC = ${JSON.stringify(SCAN_URL)};\nconst bizScope = () => ({ ${bizLive.map((n) => `get ${n}() { return ${n}; }`).concat(bizFix).join(', ')} });\n` + howScopeSrc + snow + '\n' + v3js + '\nself.__SDH = howScope;\n})();';
+const js0 = (bizSrcUrl) => pre + '\n;(() => {\n\'use strict\';\n' + `const BIZ_SRC = ${JSON.stringify(bizSrcUrl)};\nconst BIZ_SIG = '${BIZ_SIG}';\nconst SCAN_SRC = ${JSON.stringify(SCAN_URL)};\nconst bizScope = () => ({ ${bizLive.map((n) => `get ${n}() { return ${n}; }`).concat(bizFix).join(', ')} });\n` + howScopeSrc + snow + '\n' + v3js + '\nself.__SDH = howScope;\n})();';
 /* Worker für den Winterzauber-Schnee (OffscreenCanvas) – gleiche Engine wie der Fallback in der App */
 const worker = `/* DEIN CANDYSHOP · Schnee-Worker (generiert von dom-drops-src/build.mjs aus v3/snow-engine.js) */
 'use strict';

@@ -7,11 +7,15 @@ let Biz = { isOpen: () => false, drawerOpen: () => false, close() {}, render() {
 function loadBiz() {
   return bizP || (bizP = new Promise((ok, no) => {
     const fail = () => { bizP = null; no(new Error('Händlerbereich konnte nicht geladen werden – Verbindung prüfen.')); };
-    self.__SD = bizScope();
-    const s = document.createElement('script'); s.src = BIZ_SRC; s.async = true;
-    s.onload = () => { const k = self.__SD; if (!k.Biz) { s.remove(); return fail(); } ({ Biz, BizX, Scan } = k); Biz.wire(); ok(Biz); };
-    s.onerror = () => { s.remove(); fail(); };
-    document.head.append(s);
+    /* §104: Seite und Händlerteil müssen aus demselben Build stammen (BIZ_SIG). Passt es nicht oder reißt die Verbindung ab: einmal am Zwischenspeicher vorbei neu holen */
+    const get = (again) => {
+      self.__SD = bizScope(); self.__SD.SIG = BIZ_SIG;
+      const s = document.createElement('script'); s.src = BIZ_SRC + (again ? '&r=' + Date.now() : ''); s.async = true;
+      s.onload = () => { const k = self.__SD; if (!k.Biz || k.BSIG !== BIZ_SIG) { s.remove(); if (!again) return get(true); if (!k.Biz) return fail(); } ({ Biz, BizX, Scan } = k); Biz.wire(); ok(Biz); };
+      s.onerror = () => { s.remove(); if (again) fail(); else setTimeout(() => get(true), 600); };
+      document.head.append(s);
+    };
+    get(false);
   }));
 }
 /* §95: dauert das Nachladen länger als 200 ms, zeigt das vorhandene Startbild „Dashboard wird geöffnet“ – sonst passiert sichtbar nichts */
