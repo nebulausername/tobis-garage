@@ -249,7 +249,7 @@ function confirmDlg({ title, html, actions }) {
 let flying = 0;
 function fly(src, p) {
   const host = src.closest && src.closest('.pc, .li, .mrow, .pd, .rel');
-  const art = host ? host.querySelector('.pc-art svg, .li-art svg, .ma svg, .pd-stage svg, svg') : null;
+  const art = host ? host.querySelector(':is(.pc-art, .li-art, .ma, .pd-stage) > :is(svg, img), .rel > :is(svg, img)') : null;
   const tgt = $('#btnBag .bag-ic');
   if (RM() || !art || !tgt || flying > 5) { bump(); return; }
   const a = art.getBoundingClientRect(), b = tgt.getBoundingClientRect();
@@ -267,7 +267,12 @@ function fly(src, p) {
 }
 /* Haptik: nur wenn in „Mein Bereich“ eingeschaltet und das Gerät es kann (Android) */
 /* H6: Produktbild als reine Deko (z. B. in Knöpfen, deren Name schon im Text steht) – sonst liest der Screenreader den Namen doppelt */
-const artDeco = (p, o) => ART.product(p, o).replace(/ role="img" aria-label="[^"]*"/, ' aria-hidden="true"');
+const artDeco = (p, o) => ART.product(p, o).replace(/ role="img" aria-label="[^"]*"/, ' aria-hidden="true"').replace(/ alt="[^"]*"/, ' alt=""');
+/* §105 Foto fehlt (offline, gelöscht) → gezeichnetes Bild an derselben Stelle */
+document.addEventListener('error', (e) => { const i = e.target; if (!i || !i.dataset || !i.dataset.ph) return; const p = base(i.dataset.ph) || prod(i.dataset.ph); if (p) i.outerHTML = ART.product(p, { plain: true, draw: true }); }, true);
+/* Produkte mit Bild (eigenes Foto des Ladens oder Beispielfoto), ohne 18+ */
+const hasPh = (p) => !!(p.img || p.photo);
+const phLive = () => promoLive().filter((p) => p.category !== 'vape' && hasPh(p));
 function buzz(p) { if (!S.ui.haptic || RM() || !navigator.vibrate) return; try { navigator.vibrate(p); } catch (e) { /* nicht unterstützt */ } }
 function bump() { buzz(12); const el = $('#btnBag'); if (!el || RM()) return; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
 function sparks(host, n = 7) {

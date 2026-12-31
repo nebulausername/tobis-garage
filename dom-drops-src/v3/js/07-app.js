@@ -224,6 +224,7 @@ function wireClicks() {
     if (c('#meLogin')) { openAuth('login', () => Pager.go(4)); return; }
     if (c('#meLogout') && REAL) { clubLogout(); return; }
     if (c('#meDel')) { clubDelete(); return; }
+    if ((b = c('[data-gt-pick]'))) { gatePickTap(b); return; }
     if ((b = c('[data-gate]'))) { Funnel.ev(b.dataset.gate === 'reg' ? 'gate_cta' : 'gate_login'); openAuth(b.dataset.gate, () => Pager.go(4)); return; }
     if (c('#meLogout')) { S.session = null; commit('user'); renderHdrAv(); $$('dialog[open]').forEach((d) => d.id !== 'dlgBiz' && closeDlg(d)); gateOpen(); toast('Abgemeldet. Bis bald im Club!', 'logout'); return; }
     /* Suche */
@@ -745,6 +746,8 @@ function selfTest() {
       const b0 = kkBal(), o = bookBuy({ custId: S.me, lines: [{ id: 'melon-soda', qty: 6 }] }).order;
       ok('Einkauf schreibt Coins gut (einmalig)', kkBal() - b0 === kkPts(o) && kkPts(o) > 0 && (kkOrder(o), kkBal() - b0 === kkPts(o)), kkBal() - b0);
       S.settings.coins = c0; }
+    ok('§105 Fotos: 7 Beispielfotos, keine Vapes, eigenes Foto des Ladens gewinnt', CATALOG.filter((p) => p.photo).length === 7 && !VAPE.some((p) => p.photo) && ART.product(base('melon-soda')).includes('/app-icons/p/melon-soda-m.webp') && ART.product(Object.assign({}, base('melon-soda'), { img: 'data:image/png;base64,AAAA' })).includes('data:image/png'));
+    ok('§105 Fotos: fällt eins aus, zeichnet die App das Produkt', ART.product(base('melon-soda'), { plain: true, draw: true }).startsWith('<svg'));
     ok('Produktfoto: nur echte Bild-data-URLs', okImg('data:image/jpeg;base64,AAAA') && !okImg('javascript:alert(1)') && !okImg('data:image/svg+xml;base64,AAAA') && ART.product({ img: 'data:image/png;base64,AAAA' }).startsWith('<img') && validate(Object.assign(JSON.parse(JSON.stringify(S)), { prod: { x: { img: 'x" onerror="alert(1)' } } })).prod.x.img === undefined);
     const k = kpis(range('30')), near = (v, g, tol) => Math.abs(v - g) / g <= tol;
     ok('KPI Umsatz ≈ 13.450 € (ohne Abholrabatt)', near(k.revenue, 1345000, .06), eur(k.revenue)); ok('KPI Einkäufe ≈ 684', near(k.orders, 684, .06), k.orders);

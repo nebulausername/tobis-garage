@@ -130,6 +130,7 @@ function tourSteps() {
   const st = S.settings, mx = Math.max(...WK_DT.map((F) => F.wv[2])), nm = esc(first(meName() || '')), fr = st.ref !== false;
   return [
     ['stamp', (nm ? `Hey ${nm}! ` : '') + '<span>So sammelst du</span>', `1 Stempel pro Tag ab ${eTag(st.stampMin)} Einkauf. ${st.stampsReq} Stempel = ${rwG()}. Punkte gibt’s bei jedem Einkauf dazu.`, 'Probier’s aus: Tipp die Kreise voll', 'var(--yellow)'],
+    ...(phLive().length >= 3 ? [['fav', 'Was <span>magst du?</span>', 'Wir merken’s dir: Deine Lieblinge liegen oben beim Herz – praktisch für den nächsten Einkauf.', 'Tipp an, was dir schmeckt', 'var(--pink)']] : []),
     COINS() ? ['coin', 'Coins <span>& Prämien</span>', 'Jeder Einkauf bringt Coins. Tausch sie unter „Ich“ gegen Prämien.', 'Tipp auf die Dose', 'var(--cherry)']
       : MKT() ? ['fri', `Freitags um <span>bis zu ${dtE(mx)}</span>`, chWait() ? 'Vier Challenges im Laden, 17–19 Uhr. Schaffst du eine, gewinnst du einen Gutschein.' : 'Jeden Freitag 17–19 Uhr im Laden: Challenge schaffen, Gutschein gewinnen. Mitmachen ist im Probemonat gratis.', chWait() ? 'Startet, sobald genug dabei sind' : 'Frei ab ' + (wkFr().length ? '1 Stempel oder über Freunde' : '1 Stempel'), 'var(--cherry)']
         : ['cb', 'Extra-2-€ <span>obendrauf</span>', `Warst du ${st.cbDays} Tage nicht da, wartet ein Comeback-Gutschein. Zum Geburtstag gibt’s auch ${eTag(PROMO_VAL)}.`, '', 'var(--cherry)'],
@@ -141,6 +142,7 @@ function tourArt(k) {
   const q = S.settings.stampsReq;
   if (k === 'stamp') return `<div class="tv-c3"><div class="tv-ci"><div class="tv-cf"><p><b>DEIN <span>CANDYSHOP</span></b><small>Zum Ausprobieren</small></p><div class="tv-st" role="group" aria-label="Stempelkarte zum Ausprobieren" style="--c:${q % 4 ? 3 : 4}">${Array.from({ length: q }, (_, i) => `<button type="button" data-tv-st="${i}" aria-label="Stempel ${i + 1}" aria-pressed="false"><em>${i + 1}</em><span>${IC_STAMP}</span></button>`).join('')}</div></div>
       <div class="tv-cb" inert><i aria-hidden="true">${ICON.gift}</i><small>Karte voll</small><b>${rwG()}</b><span>So sieht’s aus, wenn du ${q} Stempel hast.</span><button type="button" data-tv-re>Nochmal</button></div></div><span class="sr" aria-live="polite" id="tvLive"></span></div>`;
+  if (k === 'fav') return `<div class="tv-fav" role="group" aria-label="Lieblinge auswählen">${phLive().slice(0, 6).map((p, i) => `<button type="button" data-tv-fav="${p.id}" aria-pressed="${S.favs.includes(p.id)}" aria-label="${esc(p.name)}" style="--i:${i};--bg:${p.color}">${ART.product(p, { plain: true, sz: '130px', load: 'eager' })}<i aria-hidden="true">${ICON.heart}</i><b aria-hidden="true">${esc(p.name)}</b></button>`).join('')}</div><small class="tv-ex">Beispielbilder</small>`;
   if (k === 'fri') return `<ul class="tv-fri${chWait() ? ' mini' : ''}" aria-label="Die 4 Freitags-Challenges">${WK_DT.slice().sort((a, b) => b.wv[2] - a.wv[2]).map((F, i) => `<li style="--c:${F.c};--i:${i}"><span aria-hidden="true">${VI(F.id)}</span><b>bis ${dtE(F.wv[2])}</b><small>${esc(F.n)}</small></li>`).join('')}</ul>${chWait() ? tvWlHTML() : ''}`;
   if (k === 'coin') return `<div class="tv-coin">${Array.from({ length: 7 }, (_, i) => `<i aria-hidden="true" style="--i:${i};--x:${(i * 37) % 100 - 50}px"></i>`).join('')}<button type="button" class="tv-can" data-tv-can aria-label="Coin-Dose schütteln"><b id="tvCnt">0</b><small>Coins</small></button></div>`;
   const duo = (a, b) => `<div class="tv-duo" aria-hidden="true"><i>${eTag(PROMO_VAL)}<small>${a}</small></i><i>${eTag(PROMO_VAL)}<small>${b}</small></i>${'<s></s>'.repeat(8)}</div>`;
@@ -148,7 +150,9 @@ function tourArt(k) {
   const help = `<div class="tv-end"><button type="button" data-tv-go="faq">${ICON.help}FAQ</button><button type="button" data-tv-go="mail">${ICON.mail}Support</button><button type="button" data-tv-go="spot">${ICON.user}Zeig mir, wo</button></div>`;
   /* §102 Zum Schluss nur, was als Nächstes zu tun ist */
   const left = Math.max(0, q - (me() ? me().stamps : 0)), rows = [[ICON.qr, 'QR-Code zeigen', 'an der Theke, bei jedem Einkauf'], [IC_STAMP, `Noch ${left} Stempel`, 'dann gibt’s den ' + rwG()]];
-  if (S.settings.ref !== false) rows.push([ICON.users, `Freund mitbringen: beide ${eTag(PROMO_VAL)}`, 'nach dem ersten Einkauf ab ' + eTag(S.settings.vMin)]);
+  const lv = phLive().filter((p) => S.favs.includes(p.id)); /* §105 persönlich: der eigene Liebling statt einer allgemeinen Zeile (Einladen steht als Knopf darunter) */
+  if (lv.length) rows.push([ICON.heart, esc(lv[0].name), lv.length > 1 ? '+ ' + (lv.length - 1) + ' weitere gemerkt' : 'gemerkt für deinen Einkauf']);
+  else if (S.settings.ref !== false) rows.push([ICON.users, `Freund mitbringen: beide ${eTag(PROMO_VAL)}`, 'nach dem ersten Einkauf ab ' + eTag(S.settings.vMin)]);
   return `<ol class="tv-next">${rows.map(([ic, t, d], i) => `<li style="--i:${i}"><i aria-hidden="true">${ic}</i><span><b>${t}</b><small>${d}</small></span></li>`).join('')}</ol>${S.settings.ref === false ? '' : `<button type="button" class="btn btn-y tv-inv" data-rf-share>${ICON.users}Freund einladen</button>`}${help}`;
 }
 /* Stand der Leiste → Balken, Beschriftung, Knöpfe; nur der sichtbare Schritt ist bedienbar */
@@ -161,6 +165,7 @@ function tourSync(first) {
   $('[data-tour-prev]', d).hidden = tourI === 0; $('[data-tour-skip]', d).hidden = last;
   $('[data-tour-next] span', d).textContent = last ? 'Los geht’s' : 'Weiter';
   if (!first) buzz(6);
+  if (last) { const sg = S.favs.join(), a = $('.tour-art', P[tourI]); if (a && a.dataset.sg !== sg) { a.dataset.sg = sg; a.innerHTML = tourArt('done'); } }
   if (P[tourI].classList.contains('on')) return;
   P[tourI].classList.add('on'); const k = P[tourI].dataset.k;
   if (k === 'coin') { const c = $('#tvCnt'); if (c) countUp(c, kkBal() || 50); }
@@ -205,6 +210,7 @@ function tourOpen0() {
       if (c('[data-tour-next]')) { if (tourI >= $$('.tour-st', d).length - 1) { closeDlg(d); hint(); } else tourGo(tourI + 1); return; }
       if (c('[data-tour-prev]')) { tourGo(tourI - 1); return; }
       const st = c('[data-tv-st]'); if (st) { tvStamp(st, !st.classList.contains('on')); return; }
+      const fv = c('[data-tv-fav]'); if (fv) { const on = toggleFav(fv.dataset.tvFav); fv.setAttribute('aria-pressed', String(on)); buzz(on ? 12 : 4); if (on && !RM()) tvBurst(fv); return; }
       if (c('[data-tv-say]')) { tvWlSay(); return; }
       const wj = c('[data-tv-wl]'); if (wj) { tvWlGo(wj); return; }
       if (c('[data-tv-own]')) { wlJoin('', 'say'); return; }

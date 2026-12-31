@@ -308,7 +308,8 @@ function renderHomeMore() {
   const bal = kkBal(), nx = kkNext();
   const ok = (p) => !p.adult && p.category !== 'vape';
   const news = promoLive().filter((p) => p.isNew);
-  const pool = (news.length >= 3 ? news : news.concat(promoLive().filter((p) => !p.isNew && p.isFeatured))).filter(ok).slice(0, 8);
+  /* §105 Fotos zuerst: Neues mit Foto, Beliebtes mit Foto, dann der Rest */
+  const pool = [...new Set([...news.filter(hasPh), ...phLive().filter((p) => p.isFeatured), ...news, ...promoLive().filter((p) => p.isFeatured)])].filter(ok).slice(0, 10);
   const promos = promoLive().filter((p) => p.promo && ok(p)).slice(0, 3), m = me(), req = S.settings.stampsReq, v = openVoucher();
   const xm = XMAS.card(), pw = PWA.card(), stL = Math.max(0, req - m.stamps);
   const C = {
@@ -319,7 +320,7 @@ function renderHomeMore() {
     xmas: () => xm, pwa: () => pw,
     cats: () => `<section class="hm-sec"><div class="hm-h"><h2 class="eb">Stöbern</h2><button type="button" class="link" data-go="sortiment">Alle Produkte</button></div><div class="hm-cats">${HM_CATS.map((id) => CATS3.find((c) => c.id === id)).map((c) => [c, promoLive().filter((p) => c.test(p)).length]).filter(([, n]) => n).map(([c, n], k) => `<button type="button" class="s-cat" data-hcat="${c.id}" style="--c:${c.bg};--k:${Math.min(k, 7)}"><i>${c.svg}</i><b>${esc(c.label)}</b><small>${n} Sorte${n === 1 ? '' : 'n'}</small></button>`).join('')}</div></section>`,
     rail: () => `<section class="hm-sec"><div class="hm-h"><h2 class="eb">Neu &amp; beliebt</h2><span class="rail-n"><button type="button" class="rail-b glow l1" data-rail="-1" aria-label="Neu &amp; beliebt zurückblättern">${ICON.arrow}</button><button type="button" class="rail-b glow l1" data-rail="1" aria-label="Neu &amp; beliebt weiterblättern">${ICON.arrow}</button></span><button type="button" class="link" data-go="sortiment">Alle ansehen</button></div>
-      <div class="hm-rail" data-noswipe>${pool.map((p) => { return `<button type="button" class="hm-p" data-open="${p.id}"><span class="hm-art" style="background:${p.color}">${artDeco(p, { plain: true })}</span><b>${esc(p.name)}</b><small>${eur(p.priceInCents)}${COINS() ? ' · +' + Math.floor(p.priceInCents * KK_PER_EURO / 100) + ' ' + capSVG('mini-cap') : ''}</small></button>`; }).join('')}</div></section>`,
+      <div class="hm-rail" data-noswipe>${pool.map((p) => { return `<button type="button" class="hm-p" data-open="${p.id}"><span class="hm-art" style="background:${p.color}">${artDeco(p, { plain: true, sz: '180px' })}</span><b>${esc(p.name)}</b><small>${eur(p.priceInCents)}${COINS() ? ' · +' + Math.floor(p.priceInCents * KK_PER_EURO / 100) + ' ' + capSVG('mini-cap') : ''}</small></button>`; }).join('')}</div></section>`,
     kk: () => `<button type="button" class="hm-card hm-kk" data-go="ich" data-kktab-go="rew"><span class="hm-cap">${capSVG()}</span><span class="eb">Coins</span><b class="d">${bal.toLocaleString('de-DE')}</b><small>${nx ? 'Noch ' + (nx.p - bal) + ' bis „' + esc(nx.t) + '“' : 'Alle Prämien frei'}</small><span class="hm-go">Prämien ansehen ${ICON.arrow}</span></button>`,
     vt: () => (typeof ptsHomeHTML === 'function' ? ptsHomeHTML() : ''),
     how: () => storyHTML(),

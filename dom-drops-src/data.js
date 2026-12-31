@@ -1,9 +1,12 @@
 /* ==========================================================================
    4 · PRODUCT DATA · Beispieldaten (Sortiment, Preise und Bestand sind Demo-Werte)
    ========================================================================== */
+/* §105 · Produkte mit Beispielfoto (/app-icons/p/<id>-s|m|l.webp, 256/512/860 px). Erzeugte Bilder, keine echten Waren – in der App als „Beispielbild“
+   gekennzeichnet. Lädt der Inhaber ein eigenes Foto hoch, gewinnt immer seines. */
+const PHOTOS = ['sour-ribbons', 'peach-rings', 'blue-raspberry-gummies', 'melon-soda', 'korean-strawberry-soda', 'japanese-peach-soda', 'bbq-monster-chips'];
 const CATALOG = (() => {
   const P = (id, name, category, country, description, priceInCents, weight, flavor, color, illustration, stock, isNew, isFeatured, tags) =>
-    ({ id, name, category, country, description, priceInCents, depositInCents: category === 'drinks' ? 25 : 0, weight, flavor, color, illustration, stock, isNew, isFeatured, tags, active: true });
+    ({ id, name, category, country, description, priceInCents, depositInCents: category === 'drinks' ? 25 : 0, weight, flavor, color, illustration, stock, isNew, isFeatured, tags, active: true, photo: PHOTOS.includes(id) });
   const pouch = (c1, c2, gum, g, motif, label, extra) => Object.assign({ type: 'pouch', c1, c2, gum, g, motif, label }, extra || {});
   const can = (c1, c2, motif, label, extra) => Object.assign({ type: 'can', c1, c2, motif, label }, extra || {});
   const bag = (c1, c2, motif, label, extra) => Object.assign({ type: 'bag', c1, c2, motif, label }, extra || {});

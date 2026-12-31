@@ -688,7 +688,7 @@ html.rm .tour * { animation: none !important; transition: none !important; }
   .auth-shell[data-mode="reg"] .liq { height: clamp(96px, 13svh, 132px); transition: height .35s var(--ease); }
   .auth-shell[data-mode="reg"] .liq-mhead { bottom: 14px; }
   .auth-shell[data-mode="reg"] .liq-mhead b { font-size: clamp(1.7rem, 7.6vw, 2.2rem); }
-  .auth-shell[data-mode="reg"] .auth-pane[data-pane="reg"] { padding-top: 1.2rem; gap: .7rem; }
+  .auth-shell[data-mode="reg"] .auth-pane[data-pane="reg"] { padding-top: 1.9rem; gap: .7rem; }
 }
 /* Namensgleichheit: .fl heißen auch die Geschmacks-Chips (app.css). Im Anmelde-Dialog sind .fl reine Feld-Hüllen –
    ohne diese Rücksetzung bekam jedes Feld 23 px Polster und einen Rahmen dazu. */

@@ -160,8 +160,14 @@ const ART = (() => {
       <rect x="38" y="26" width="56" height="136" rx="3" fill="url(#${id})"/>
     </svg>`;
   }
+  /* §105 Beispielfoto: Größe wählt der Browser (sz = Breite im Layout); fällt ein Foto aus, zeichnet 03-shell das SVG */
+  function photo(p, o) {
+    const u = '/app-icons/p/' + p.id, sz = (o && o.sz) || (o && o.plain ? '96px' : '(min-width: 900px) 230px, 46vw');
+    return '<img class="p-photo p-ph" data-ph="' + p.id + '" src="' + u + '-m.webp" srcset="' + u + '-s.webp 256w, ' + u + '-m.webp 512w, ' + u + '-l.webp 860w" sizes="' + sz + '" width="512" height="512" alt="' + (o && o.plain ? '' : esc(p.name) + ', Beispielbild') + '" loading="' + ((o && o.load) || 'lazy') + '" decoding="async" draggable="false">';
+  }
   function product(p, o) {
     if (p.img && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.img)) return '<img class="p-photo" src="' + p.img + '" alt="" decoding="async" draggable="false">';
+    if (p.photo && !(o && o.draw)) return photo(p, o);
     const t = p.illustration && p.illustration.type;
     return t === 'can' ? can(p, o) : t === 'bag' ? bag(p) : t === 'box' ? box(p) : pouch(p);
   }

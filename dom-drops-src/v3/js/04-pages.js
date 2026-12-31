@@ -186,7 +186,7 @@ function filtered() {
   const c = CATS3.find((x) => x.id === F.cat) || CATS3[0];
   const ad = !!c.adult;
   let L = (F.q ? searchList(F.q, ad) : ad ? adultLive() : shopLive()).filter((p) => c.test(p) && (!F.max || p.priceInCents <= F.max) && (!F.country || p.country === F.country));
-  const s = { feat: (a, b) => (b.isFeatured - a.isFeatured) || (b.isNew - a.isNew), new: (a, b) => (b.isNew - a.isNew), asc: (a, b) => a.priceInCents - b.priceInCents, desc: (a, b) => b.priceInCents - a.priceInCents }[F.sort];
+  const s = { feat: (a, b) => (hasPh(b) - hasPh(a)) || (b.isFeatured - a.isFeatured) || (b.isNew - a.isNew), new: (a, b) => (b.isNew - a.isNew), asc: (a, b) => a.priceInCents - b.priceInCents, desc: (a, b) => b.priceInCents - a.priceInCents }[F.sort];
   return F.q && F.sort === 'feat' ? L : L.slice().sort(s);
 }
 function renderCats() {
@@ -215,7 +215,7 @@ function pcArtObserve(g) {
 }
 function card(p, i, eager) {
   const fav = S.favs.includes(p.id), nm = esc(p.name), lz = !eager && i >= ART_EAGER();
-  return `<article class="pc${fav ? ' inbag' : ''}" data-id="${p.id}" style="--bg:${p.color};--i:${Math.min(i, 14)}">
+  return `<article class="pc${fav ? ' inbag' : ''}${hasPh(p) ? ' ph' : ''}" data-id="${p.id}" style="--bg:${p.color};--i:${Math.min(i, 14)}">
     <div class="pc-tags">${p.adult ? '<span class="tag tag-18">18+</span>' : ''}${p.promo ? `<span class="tag tag-sale">−${p.promo.pct} %</span>` : ''}${p.isNew ? '<span class="tag tag-new">Neu</span>' : ''}</div>
     <button class="pc-fav" type="button" data-fav="${p.id}" aria-pressed="${fav}" aria-label="${nm} liken">${ICON.heart}</button>
     <button class="pc-art" type="button" data-open="${p.id}"${lz ? ` data-art="${p.id}"` : ''}><span class="sr">Details zu ${nm}</span>${lz ? '' : artDeco(p)}</button>
@@ -282,9 +282,9 @@ let PD = { id: null };
 function related(p) { return (p.adult ? adultLive() : shopLive()).filter((x) => x.id !== p.id).map((x) => [x, (x.category === p.category ? 2 : 0) + (x.tags || []).filter((t) => (p.tags || []).includes(t)).length + (x.country === p.country ? 1 : 0)]).sort((a, b) => b[1] - a[1]).slice(0, 3).map((x) => x[0]); }
 /* H6: Favorit sitzt neben (nicht in) der drehbaren Dose (role=slider) – keine verschachtelten Bedienelemente */
 function pdHTML(p) {
-  const isCan = p.illustration.type === 'can';
+  const isCan = p.illustration.type === 'can' && !hasPh(p); /* §105 Fotos drehen sich nicht */
   return `<div class="pd">
-    <div class="pd-sw"><div class="pd-stage${isCan ? ' spin' : ''}" style="--bg:${p.color}" ${isCan ? 'tabindex="0" role="slider" aria-label="Dose drehen" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0"' : ''}>${ART.product(p)}${isCan ? '<span class="pd-hint">' + ICON.rotate + 'Zum Drehen wischen</span>' : ''}</div><button class="pd-fav" type="button" data-fav="${p.id}" aria-pressed="${S.favs.includes(p.id)}" aria-label="${esc(p.name)} liken">${ICON.heart}</button></div>
+    <div class="pd-sw"><div class="pd-stage${isCan ? ' spin' : ''}${hasPh(p) ? ' ph' : ''}" style="--bg:${p.color}" ${isCan ? 'tabindex="0" role="slider" aria-label="Dose drehen" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0"' : ''}>${ART.product(p, { sz: '(min-width: 760px) 480px, 100vw', load: 'eager' })}${p.photo && !p.img ? '<span class="pd-ex">Beispielbild</span>' : ''}${isCan ? '<span class="pd-hint">' + ICON.rotate + 'Zum Drehen wischen</span>' : ''}</div><button class="pd-fav" type="button" data-fav="${p.id}" aria-pressed="${S.favs.includes(p.id)}" aria-label="${esc(p.name)} liken">${ICON.heart}</button></div>
     <div class="pd-info">
       <h2 id="pdTitle">${esc(p.name)}</h2>
       <div class="pd-meta"><span>Herkunft: ${esc(p.country)}</span><span>${esc(p.flavor || '')}</span><span>Inhalt: ${esc(p.weight)}</span>${p.isNew ? '<span>Neu</span>' : ''}${p.adult || !COINS() ? '' : `<span class="pd-kk" title="${KK_PER_EURO} Coins pro Euro Warenwert beim Kauf im Laden, ohne Pfand">${capSVG()}≈ +${Math.floor(p.priceInCents * KK_PER_EURO / 100)} Coins</span>`}</div>
@@ -303,18 +303,18 @@ function openProduct(id, srcEl) {
   const p = prod(id); if (!p) return;
   PD = { id };
   const d = $('#dlgProd'), fill = () => { $('#pdKick').textContent = (CATL[p.category] || '') + ' · ' + p.country; $('#pdBody').innerHTML = pdHTML(p); };
-  const tile = srcEl && srcEl.closest('.pc, .hm-p'), art = tile ? tile.querySelector('.pc-art svg, .hm-art svg') : null; /* H4: auch Rail-Kacheln der Startseite */
+  const tile = srcEl && srcEl.closest('.pc, .hm-p'), art = tile ? tile.querySelector(':is(.pc-art, .hm-art) > :is(svg, img)') : null; /* H4: auch Rail-Kacheln der Startseite */
   const canVT = document.startViewTransition && !RM() && art && !d.open;
   if (canVT) {
     art.style.viewTransitionName = 'dd-art';
     try {
-      const vt = document.startViewTransition(() => { art.style.viewTransitionName = ''; fill(); const s = $('#pdBody .pd-stage > svg'); if (s) s.style.viewTransitionName = 'dd-art'; openDlg(d); });
-      vt.finished.finally(() => { const s = $('#pdBody .pd-stage > svg'); if (s) s.style.viewTransitionName = ''; art.style.viewTransitionName = ''; if (p.illustration.type === 'can') canSpin($('#pdBody .pd-stage')); pdDblLike($('#pdBody .pd-stage'), id); });
+      const vt = document.startViewTransition(() => { art.style.viewTransitionName = ''; fill(); const s = $('#pdBody .pd-stage > :is(svg, img)'); if (s) s.style.viewTransitionName = 'dd-art'; openDlg(d); });
+      vt.finished.finally(() => { const s = $('#pdBody .pd-stage > :is(svg, img)'); if (s) s.style.viewTransitionName = ''; art.style.viewTransitionName = ''; if (p.illustration.type === 'can' && !hasPh(p)) canSpin($('#pdBody .pd-stage')); pdDblLike($('#pdBody .pd-stage'), id); });
       return;
     } catch (e) { art.style.viewTransitionName = ''; }
   }
   fill(); if (d.open) $('#pdBody').scrollTop = 0; else openDlg(d);
-  if (p.illustration.type === 'can') canSpin($('#pdBody .pd-stage'));
+  if (p.illustration.type === 'can' && !hasPh(p)) canSpin($('#pdBody .pd-stage'));
   pdDblLike($('#pdBody .pd-stage'), id);
 }
 /* Doppeltipp aufs Bild = Like (nur an, nie aus) – Drehen per Wischen bleibt unberührt */

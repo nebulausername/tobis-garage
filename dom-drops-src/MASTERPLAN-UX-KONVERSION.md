@@ -516,3 +516,21 @@ Grenze: Buchungen liegen weiter auf dem Gerät. Live heißt gleiche Uhr, gleiche
 **Lösung:** `healState` repariert den Speicherstand beim Laden und bei einem Fehler, danach wird der Bereich neu gezeichnet. Seite und Händlerteil tragen dieselbe Build-Kennung (`BIZ_SIG`), bei Abweichung lädt die Seite einmal neu. Netz-Aussetzer beim Nachladen werden einmal wiederholt. Falls doch etwas fehlt, erscheint höchstens ein Hinweis mit Grund.
 
 **Gewinn-Rechner** steht jetzt im Menü und oben in der Übersicht.
+
+## 19 · §105 Willkommensseite, Onboarding und Produktfotos
+
+**Ist:** Die Tür zeigte kein einziges Produkt, erklärte den Ablauf im Fließtext und war am PC eine schmale Spalte zwischen leeren Rändern. Der Lichtspalt lief durch Logo und Text.
+
+| Schritt | Ziel | Umsetzung |
+|---|---|---|
+| 1 Nutzen zuerst | In drei Sekunden klar, was es gibt | Überschrift „Naschen, stempeln, gratis snacken.“, ein Satz mit Stempelzahl und Startbonus, Knopf „Club-Karte holen – gratis“ |
+| 2 Appetit | Produkte statt Technik zeigen | 7 Fotos: Fächer hinter der Club-Karte, Regal zum Blättern, unscharfer Laden als Hintergrund |
+| 3 Mitmachen vor dem Konto | Erste Handlung ohne Formular | Lieblinge an der Tür antippen (`gatePick`), nach dem Anmelden liegen sie bei den Favoriten |
+| 4 So geht’s | Ablauf in drei Kacheln | Karte zeigen, 1 Stempel, Gratis-Snack |
+| 5 Onboarding persönlich | Tour bringt ein eigenes Ergebnis | Neuer Schritt „Was magst du?“, der letzte Schritt nennt den eigenen Liebling |
+| 6 Sortiment | Fotos wirken überall gleich | Karten, Detailseite, Suche, Favoriten, Startseite, Händlerbereich; Produkte mit Foto zuerst |
+| 7 PC und Handy quer | Platz nutzen | Zwei Spalten: links Text und Knöpfe, rechts Bühne |
+
+**Technik:** `PHOTOS` in `data.js`, `photo()` in `svg.js`, Dateien `/app-icons/p/<id>-s|m|l.webp` (256/512/860 px, `srcset`, verzögert geladen). Ein eigenes Foto des Ladens gewinnt immer. Fehlt eine Datei, zeichnet die App das Produkt. Ein neues Foto unter gleichem Namen braucht einen neuen Dateinamen, weil der Service Worker `/app-icons/` dauerhaft speichert.
+
+**Grenzen:** Die 7 Fotos sind erzeugte Beispielbilder, keine Aufnahmen echter Ware, und in der App so beschriftet. Vor dem echten Betrieb ersetzt der Laden sie durch eigene Fotos. Dosen mit Foto lassen sich nicht mehr drehen. Ob mehr Besucher ein Konto anlegen, zeigt erst der Neukunden-Weg im Betrieb.

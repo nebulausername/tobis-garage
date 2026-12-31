@@ -89,7 +89,7 @@ async function clubSync() {
   if (m && m.member) { clubAdopt(SB.user.id, m.name || SB.user.name, m.email || SB.user.email, m.card); refAttach(); setTimeout(() => refSync(false), 0); }
   return m;
 }
-function clubAfterLogin() { renderAll(); renderHdrAv(); renderBell(); gateClose(); }
+function clubAfterLogin() { gatePickApply(); renderAll(); renderHdrAv(); renderBell(); gateClose(); }
 async function clubLogout() {
   if (!S.session) return;
   const uid = SB.on ? SB.user.id : '';
@@ -114,22 +114,39 @@ async function clubDelete() {
 
 /* ---------- Club-Tür ---------- */
 let gateOn = false;
+/* §105 Schon vor der Tür Lieblinge antippen: wird gemerkt und nach dem Anmelden zu den Favoriten gelegt */
+const gatePick = new Set();
+function gatePickApply() { if (!gatePick.size) return; let n = 0; gatePick.forEach((id) => { if (prod(id) && !S.favs.includes(id)) { S.favs.unshift(id); n++; } }); gatePick.clear(); if (n) commit('favs'); }
+function gatePickTap(b) {
+  const id = b.dataset.gtPick, on = !gatePick.has(id); if (on) gatePick.add(id); else gatePick.delete(id);
+  b.setAttribute('aria-pressed', String(on)); buzz(on ? 10 : 4);
+  const t = $('#gtPickN'), n = gatePick.size; if (t) t.textContent = n ? (n === 1 ? '1 gemerkt' : n + ' gemerkt') + ' – liegt nach dem Anmelden bei deinen Favoriten.' : 'Tipp an, was du magst.';
+}
 function gateHTML() {
-  const st = S.settings;
-  const perk = (ic, t, s) => `<li class="gt-c"><span class="gt-ci" aria-hidden="true">${ICON[ic] || ''}</span><b>${t}</b><small>${s}</small></li>`;
-  return `<div class="gt-bg" aria-hidden="true"><i class="gt-o1"></i><i class="gt-o2"></i><i class="gt-o3"></i><span class="gt-door gt-dl"></span><span class="gt-door gt-dr"></span><span class="gt-beam"></span><span class="gt-flash"></span><span class="gt-burst"></span><span class="gt-seal"><span class="gt-sl">${ICON.lock}</span><span class="gt-su">${ICON.unlock}</span></span><b class="gt-wel">Willkommen im Club</b></div>
+  const st = S.settings, L = phLive().slice(0, 7), fan = L.length >= 3 ? L.slice(0, 5) : [];
+  const step = (ic, t, s) => `<li class="gt-c"><span class="gt-ci" aria-hidden="true">${ic}</span><b>${t}</b><small>${s}</small></li>`;
+  return `<div class="gt-bg" aria-hidden="true"><img class="gt-shop" src="/app-icons/p/shop.webp" alt="" decoding="async"><i class="gt-o1"></i><i class="gt-o2"></i><span class="gt-door gt-dl"></span><span class="gt-door gt-dr"></span><span class="gt-beam"></span><span class="gt-flash"></span><span class="gt-burst"></span><span class="gt-seal"><span class="gt-sl">${ICON.lock}</span><span class="gt-su">${ICON.unlock}</span></span><b class="gt-wel">Willkommen im Club</b></div>
     <div class="gt-in">
       <div class="gt-logo" aria-hidden="true">${wordmark({ fg: '#FFF8EC', acc: '#FFDC45' })}</div>
-      ${refInvHTML() || '<p class="gt-kick"><i aria-hidden="true"></i>Nur für Mitglieder</p>'}
-      <h1 class="gt-h" id="gateH">Hinter dieser Tür <em>wartet dein Club.</em></h1>
-      <div class="gt-card" aria-hidden="true" data-gate="reg">${cardPreview('Dein Name', '•••• ••••', 0, 'Deine Club-Karte · gratis').replace(/<\/div><\/div>$/, '<i class="gt-glare"></i></div></div>')}<span class="gt-lock">${ICON.lock}<span>Mit Konto freischalten</span></span></div>
-      <p class="gt-p"><b>So geht’s:</b> Karte beim Bezahlen zeigen – ab ${eTag(st.stampMin)} Einkauf gibt’s einen Stempel (einer pro Tag). Volle Karte = ${rwG()}.</p>
-      <div class="gt-a">
-        <button type="button" class="btn btn-y gt-go" data-gate="reg"><span>Jetzt Mitglied werden</span>${ICON.arrow || ''}</button>
-        <button type="button" class="btn gt-in2" data-gate="login">Ich bin schon Mitglied · Anmelden</button>
+      <div class="gt-tx">${refInvHTML()}
+        <h1 class="gt-h" id="gateH">Naschen, stempeln, <em>gratis snacken.</em></h1>
+        <p class="gt-p">Deine Club-Karte fürs Handy: ${st.stampsReq} Stempel = 1 ${rwG()}. Zum Start gibt’s ${st.welc}× ${eTag(PROMO_VAL)} dazu.</p>
       </div>
-      <p class="gt-trust"><span>${ICON.check}kostenlos</span><span>${ICON.check}in 30 Sekunden</span><span>${ICON.check}jederzeit löschbar</span></p>
-      <ul class="gt-cards" aria-label="Das wartet im Club">${perk('gift', st.welc + '× ' + eTag(PROMO_VAL), 'Startbonus')}${perk('card', st.stampsReq + ' Stempel', '= ' + rwG())}${MKT() ? perk('flame', 'Challenges', 'bis 25 € Gutschein') : perk('star', 'Comeback', '+ Geburtstag')}</ul>
+      <div class="gt-stage${fan.length ? '' : ' nofan'}" aria-hidden="true" data-gate="reg">
+        ${fan.length ? `<div class="gt-fan">${fan.map((p, i) => `<span style="--i:${i};--bg:${p.color}">${ART.product(p, { plain: true, sz: '(min-width: 900px) 190px, 128px', load: i < 3 ? 'eager' : 'lazy' })}</span>`).join('')}</div>` : ''}
+        <div class="gt-card">${cardPreview('Dein Name', '•••• ••••', 0, 'Deine Club-Karte · gratis').replace(/<\/div><\/div>$/, '<i class="gt-glare"></i></div></div>')}<span class="gt-lock">${ICON.lock}<span>Mit Konto freischalten</span></span></div>
+      </div>
+      <div class="gt-a">
+        <button type="button" class="btn btn-y gt-go" data-gate="reg"><span>Club-Karte holen – gratis</span>${ICON.arrow || ''}</button>
+        <button type="button" class="btn gt-in2" data-gate="login">Ich bin schon Mitglied · Anmelden</button>
+        <p class="gt-trust"><span>${ICON.check}in 30 Sekunden</span><span>${ICON.check}ohne App-Store</span><span>${ICON.check}jederzeit löschbar</span></p>
+      </div>
+      ${L.length >= 3 ? `<section class="gt-shelf" aria-labelledby="gtShH"><div class="gt-sh"><h2 id="gtShH">Das liegt im Regal</h2><small>Beispielbilder</small></div>
+        <div class="gt-rail" tabindex="0" role="group" aria-label="Produkte – wischen zum Blättern">${L.map((p) => `<button type="button" class="gt-ph" data-gt-pick="${p.id}" aria-pressed="${gatePick.has(p.id)}" aria-label="${esc(p.name)} merken" style="--bg:${p.color}">${ART.product(p, { plain: true, sz: '150px' })}<i aria-hidden="true">${ICON.heart}</i><b>${esc(p.name)}</b></button>`).join('')}</div>
+        <p class="gt-pn" id="gtPickN" role="status">${gatePick.size ? gatePick.size + ' gemerkt' : 'Tipp an, was du magst.'}</p></section>` : ''}
+      <section class="gt-how" aria-labelledby="gtHowH"><h2 id="gtHowH">So geht’s</h2>
+        <ol class="gt-cards">${step(ICON.qr, 'Karte zeigen', 'beim Bezahlen')}${step(IC_STAMP, '1 Stempel', 'pro Tag ab ' + eTag(st.stampMin))}${step(ICON.gift, rwG(), 'bei ' + st.stampsReq + ' Stempeln')}</ol>
+        <ul class="gt-perk" aria-label="Außerdem im Club"><li>${st.welc}× ${eTag(PROMO_VAL)} Startbonus</li>${MKT() ? '<li>Freitags-Challenges bis 25 €</li>' : ''}<li>${eTag(PROMO_VAL)} zum Geburtstag</li></ul></section>
       <nav class="gt-f" aria-label="Infos ohne Konto">${guestOn() ? '<button type="button" data-guest>Sortiment ansehen</button>' : ''}<button type="button" data-open-loc>Standort &amp; Zeiten</button><button type="button" data-faq="">FAQ</button><button type="button" data-contact>Kontakt</button></nav>
     </div>`;
 }
@@ -205,6 +222,7 @@ function gateOpen() {
 }
 function gateClose() {
   const g = $('#gate'); document.documentElement.classList.remove('gated');
+  gatePickApply();
   Pager.measure(); Laden.measure(); AnimGate.scan(); AnimGate.settle(1400);
   ['#app', '#nav', '#hdr', '#vp'].forEach((s) => { const el = $(s); if (el) el.inert = false; });
   gateOn = false; if (!g || g.hidden) return;
