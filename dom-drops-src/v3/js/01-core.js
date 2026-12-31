@@ -164,14 +164,15 @@ function wordmark(o = {}) {
 /* Candy-Swirl für den Mix-Button */
 const MIXSVG = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="#FFF8EC"/><path d="M20 20m-12 0a12 12 0 1 1 24 0 9 9 0 1 1-18 0 6 6 0 1 1 12 0 3 3 0 1 1-6 0" fill="none" stroke="#D91E3A" stroke-width="3.6" stroke-linecap="round"/><circle cx="20" cy="20" r="16" fill="none" stroke="#220E18" stroke-width="2.2"/><path d="M11 11.5a12 12 0 0 1 6-3.6" stroke="#fff" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>';
 
-/* Hero-Sticker: Wand der Krieger (statt Abholrabatt) */
+/* Hero-Sticker: Freitags-Challenge, ohne Marketing-Paket der Gratis-Snack (§106: vorher „Wand der Krieger“, die Seite gibt es für Kunden nicht mehr) */
 function stickerSVG() {
+  const [a1, b1, c1, z1] = MKT() ? ['FREITAGS', 'CHALLENGE', 'TRAUST DU DICH?', 17] : ['KARTE VOLL?', 'GRATIS', 'SNACK FÜR DICH', 23];
   let d = ''; const N = 14;
   for (let i = 0; i < N * 2; i++) { const a = Math.PI * i / N, r = i % 2 ? 46 : 50; d += (i ? 'L' : 'M') + (60 + Math.cos(a) * r).toFixed(1) + ' ' + (60 + Math.sin(a) * r).toFixed(1); }
-  return `<svg viewBox="0 0 120 120" role="img" aria-label="Wand der Krieger: Traust du dich?"><path d="${d}Z" fill="#FFDC45" stroke="#220E18" stroke-width="2.4" stroke-linejoin="round"/>
-    <text x="60" y="47" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="11" fill="#D91E3A" letter-spacing=".8">WAND DER</text>
-    <text x="60" y="68" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="21" fill="#220E18">KRIEGER</text>
-    <text x="60" y="84" text-anchor="middle" font-family="Bricolage,sans-serif" font-weight="800" font-size="9" fill="#220E18">TRAUST DU DICH?</text></svg>`;
+  return `<svg viewBox="0 0 120 120" role="img" aria-label="${a1} ${b1} ${c1}"><path d="${d}Z" fill="#FFDC45" stroke="#220E18" stroke-width="2.4" stroke-linejoin="round"/>
+    <text x="60" y="47" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="11" fill="#D91E3A" letter-spacing=".8">${a1}</text>
+    <text x="60" y="68" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="${z1}" fill="#220E18">${b1}</text>
+    <text x="60" y="84" text-anchor="middle" font-family="Bricolage,sans-serif" font-weight="800" font-size="9" fill="#220E18">${c1}</text></svg>`;
 }
 
 /* ==========================================================================

@@ -27,7 +27,7 @@ function authPrefill() {
   if (!REAL) { const c = $('#rgPriv'); if (c) c.checked = true; }
   const dv = devAcct(), L = REAL ? (dv ? { mail: dv.mail, pw: dv.pw } : PROBE) : DEMO_U;
   setVal('liMail', L.mail); if (L.pw) setVal('liPw', L.pw);
-  [['formReg', REAL ? 'Beispieldaten eingetragen – du kannst alles ändern. Nur noch Alter & Speicherung bestätigen.' : 'Beispieldaten eingetragen – du kannst alles ändern.'],
+  [['formReg', REAL ? 'Beispieldaten eingetragen – du kannst alles ändern. Nur noch Alter & Speicherung bestätigen.' : 'Beispieldaten eingetragen'],
     ['formLogin', REAL ? (dv ? 'Dein Konto auf diesem Gerät ist eingetragen.' : 'Probe-Mitglied eingetragen: ein öffentliches Test-Konto zum Ausprobieren.') : 'Demo-Konto eingetragen.']].forEach(([fid, t]) => {
     const f = $('#' + fid); if (!f) return;
     let n = $('.pf-note', f); if (!n) { f.insertAdjacentHTML('afterbegin', `<p class="pf-note"><i aria-hidden="true">${ICON.flash || ''}</i><span></span><button type="button" data-pf-clear="${fid}">Felder leeren</button></p>`); n = $('.pf-note', f); }
@@ -132,7 +132,7 @@ function tourSteps() {
     ['stamp', (nm ? `Hey ${nm}! ` : '') + '<span>So sammelst du</span>', `1 Stempel pro Tag ab ${eTag(st.stampMin)} Einkauf. ${st.stampsReq} Stempel = ${rwG()}. Punkte gibt’s bei jedem Einkauf dazu.`, 'Probier’s aus: Tipp die Kreise voll', 'var(--yellow)'],
     ...(phLive().length >= 3 ? [['fav', 'Was <span>magst du?</span>', 'Wir merken’s dir: Deine Lieblinge liegen oben beim Herz – praktisch für den nächsten Einkauf.', 'Tipp an, was dir schmeckt', 'var(--pink)']] : []),
     COINS() ? ['coin', 'Coins <span>& Prämien</span>', 'Jeder Einkauf bringt Coins. Tausch sie unter „Ich“ gegen Prämien.', 'Tipp auf die Dose', 'var(--cherry)']
-      : MKT() ? ['fri', `Freitags um <span>bis zu ${dtE(mx)}</span>`, chWait() ? 'Vier Challenges im Laden, 17–19 Uhr. Schaffst du eine, gewinnst du einen Gutschein.' : 'Jeden Freitag 17–19 Uhr im Laden: Challenge schaffen, Gutschein gewinnen. Mitmachen ist im Probemonat gratis.', chWait() ? 'Startet, sobald genug dabei sind' : 'Frei ab ' + (wkFr().length ? '1 Stempel oder über Freunde' : '1 Stempel'), 'var(--cherry)']
+      : MKT() ? ['fri', `Freitags um <span>bis zu ${dtE(mx)}</span>`, chWait() ? 'Schaff eine Challenge im Laden und gewinn einen Gutschein. Immer 17–19 Uhr.' : 'Jeden Freitag 17–19 Uhr im Laden: Challenge schaffen, Gutschein gewinnen. Mitmachen ist im Probemonat gratis.', chWait() ? 'Startet, sobald genug dabei sind' : 'Frei ab ' + (wkFr().length ? '1 Stempel oder über Freunde' : '1 Stempel'), 'var(--cherry)']
         : ['cb', 'Extra-2-€ <span>obendrauf</span>', `Warst du ${st.cbDays} Tage nicht da, wartet ein Comeback-Gutschein. Zum Geburtstag gibt’s auch ${eTag(PROMO_VAL)}.`, '', 'var(--cherry)'],
     ['done', (nm ? nm + ', du' : 'Du') + ' bist <span>startklar!</span>', 'Mehr musst du nicht wissen. Der Rest steht jederzeit unter „Ich“.', '', 'var(--mint)']
   ];

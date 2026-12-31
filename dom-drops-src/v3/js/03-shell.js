@@ -302,7 +302,7 @@ function renderBag(el, lines, o = {}) {
   const seen = new Set();
   keys.forEach((k, i) => {
     seen.add(k); let it = el._m.get(k);
-    if (!it) { const p = prod(k.split('#')[0]) || base(k.split('#')[0]); if (!p) return; it = document.createElement('div'); it.className = 'bv-it' + (o.anim === false || RM() ? '' : ' enter'); it.innerHTML = ART.product(p, { plain: true }); box.appendChild(it); el._m.set(k, it); setTimeout(() => it.classList.remove('enter'), 600); }
+    if (!it) { const p = prod(k.split('#')[0]) || base(k.split('#')[0]); if (!p) return; it = document.createElement('div'); it.className = 'bv-it' + (o.anim === false || RM() ? '' : ' enter'); it.innerHTML = ART.product(p, { plain: true, draw: !p.img }); box.appendChild(it); el._m.set(k, it); setTimeout(() => it.classList.remove('enter'), 600); }
     const [x, y, r] = pos[i]; it.style.setProperty('--x', x + '%'); it.style.setProperty('--y', y + '%'); it.style.setProperty('--r', r + 'deg'); it.style.zIndex = Math.abs(x) < 25 ? 1 : 2;
   });
   el._m.forEach((it, k) => { if (!seen.has(k)) { el._m.delete(k); it.classList.add('leave'); setTimeout(() => it.remove(), 360); } });

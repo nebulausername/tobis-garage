@@ -91,7 +91,7 @@ function kkCheck(quiet) {
   Object.keys(S.kk.draws).filter((k) => k < kkMonth() && !S.kk.draws[k].res).forEach((k) => kkReveal(k));
   if (!got.length) return false;
   const sum = got.reduce((a, g) => a + g[1], 0); S.kk.pop = (S.kk.pop || 0) + sum; save();
-  if (!quiet) { toast('+' + sum + ' Coins · Mission ' + got.map((g) => '„' + g[0] + '“').join(', '), 'star'); buzz([12, 40, 18]); setTimeout(() => { const r = $('.kk-mring') || $('#meKk'); if (r && r.getClientRects().length) sparks(r, 8); }, 120); }
+  if (!quiet && COINS()) { toast('+' + sum + ' Coins · Mission ' + got.map((g) => '„' + g[0] + '“').join(', '), 'star'); buzz([12, 40, 18]); setTimeout(() => { const r = $('.kk-mring') || $('#meKk'); if (r && r.getClientRects().length) sparks(r, 8); }, 120); }
   return true;
 }
 
@@ -266,7 +266,7 @@ function homeOrder(x) {
   /* Stempelkarte immer oben, direkt darunter die Vorteile (Punkte gegen Gratis-Sachen); Challenges nur mit Marketing-Paket */
   const mk = MKT();
   /* §95: x.pwa === 'top' → App-Hinweis direkt unter der Stempelkarte (nach dem ersten Einkauf); true → wie bisher weiter unten */
-  return ['rw', x.pwa === 'top' && 'pwa', 'vt', mk && 'play', x.promo && 'promo', x.xmas && 'xmas', 'cats', 'rail', mk && 'wk', S.settings.ref && 'ref', COINS() && 'kk', 'how', x.pwa === true && 'pwa', 'loc'].filter(Boolean);
+  return ['rw', x.pwa === 'top' && 'pwa', 'vt', mk && 'play', x.promo && 'promo', x.xmas && 'xmas', 'cats', 'rail', mk && !chWait() && 'wk', S.settings.ref && 'ref', COINS() && 'kk', 'how', x.pwa === true && 'pwa', 'loc'].filter(Boolean);
 }
 /* §84 · Glow-Tab-Leiste auf Entdecken: erscheint erst unter dem Hero, springt zu den Blöcken, die Pille folgt beim Scrollen */
 const HJ = [['vt', 'gift', 'Vorteile'], ['play wk', 'flame', 'Spiel'], ['cats', 'grid', 'Stöbern'], ['rail', 'sparkle', 'Neu'], ['loc', 'pin', 'Laden']];
@@ -281,7 +281,7 @@ function homeJump() {
     nav.insertAdjacentHTML('beforeend', tabs.map(([k, ic, t], i) => `<button type="button" data-hj="${k}"${i ? '' : ' aria-current="true"'}><i aria-hidden="true">${ICON[ic]}</i><span>${t}</span></button>`).join(''));
     nav.style.setProperty('--i', 0); nav.dataset.cur = tabs.length ? tabs[0][0] : '';
   }
-  if (nav.dataset.on) return; nav.dataset.on = '1';
+  if (nav.dataset.on) return; nav.dataset.on = '1'; nav.classList.add('mj-mini'); /* §106 schlank: verdeckt beim Lesen weniger */
   let rq = 0, lockK = '', lockT = 0;
   const spy = () => {
     rq = 0; const hero = $('.home', pg), show = hero ? hero.getBoundingClientRect().bottom < 90 : pg.scrollTop > 400;
@@ -303,6 +303,7 @@ function homeJump() {
   pg.addEventListener('scroll', () => { if (!rq) rq = requestAnimationFrame(spy); }, { passive: true });
 }
 const HM_CATS = ['drinks', 'candy', 'snacks', 'japan', 'usa', 'sour', 'spicy', 'new'];
+const hmShort = () => `<section class="hm-short" aria-label="So läuft’s"><button type="button" class="st-film" data-film><span class="st-fi" aria-hidden="true">${ICON.play}</span><span><b>Film ab</b><small>40 Sekunden</small></span></button><button type="button" class="st-film" data-go="so-gehts"><span class="st-fi" aria-hidden="true">${ICON.help}</span><span><b>So geht’s</b><small>Alles erklärt</small></span></button></section>`;
 function renderHomeMore() {
   const el = $('#homeMore'); if (!el || !S.kk) return;
   const bal = kkBal(), nx = kkNext();
@@ -323,7 +324,8 @@ function renderHomeMore() {
       <div class="hm-rail" data-noswipe>${pool.map((p) => { return `<button type="button" class="hm-p" data-open="${p.id}"><span class="hm-art" style="background:${p.color}">${artDeco(p, { plain: true, sz: '180px' })}</span><b>${esc(p.name)}</b><small>${eur(p.priceInCents)}${COINS() ? ' · +' + Math.floor(p.priceInCents * KK_PER_EURO / 100) + ' ' + capSVG('mini-cap') : ''}</small></button>`; }).join('')}</div></section>`,
     kk: () => `<button type="button" class="hm-card hm-kk" data-go="ich" data-kktab-go="rew"><span class="hm-cap">${capSVG()}</span><span class="eb">Coins</span><b class="d">${bal.toLocaleString('de-DE')}</b><small>${nx ? 'Noch ' + (nx.p - bal) + ' bis „' + esc(nx.t) + '“' : 'Alle Prämien frei'}</small><span class="hm-go">Prämien ansehen ${ICON.arrow}</span></button>`,
     vt: () => (typeof ptsHomeHTML === 'function' ? ptsHomeHTML() : ''),
-    how: () => storyHTML(),
+    /* §106 Mitglieder kennen den Club schon: statt „Rein in den Club“ nur noch Film und Hilfe */
+    how: () => (user() ? hmShort() : storyHTML()),
     loc: () => routeCard(),
     ref: () => refHomeHTML(),
   };

@@ -10,7 +10,7 @@ function renderHome() {
   HSLOT.forEach(([x, y, r, s, dp, id], i) => {
     const p = prod(id) || base(id); if (!p) return;
     const el = document.createElement('div'); el.className = 'sp'; el.style.cssText = `left:${x}%;top:${y}%;width:${(19 * s).toFixed(1)}%;--r:${r}deg;--dp:${dp * 6};--i:${i};--fd:${(i * .7).toFixed(1)}s`;
-    el.innerHTML = '<div>' + ART.product(p, { plain: true }) + '</div>';
+    el.innerHTML = '<div>' + ART.product(p, { plain: true, draw: !p.img }) + '</div>'; /* §106 aus der Tüte ragen gezeichnete Packungen, keine rechteckigen Fotos */
     (i < 3 ? $('#sceneFront') : $('#sceneBack')).appendChild(el);
   });
   $$('[data-sp]').forEach((s) => (s.innerHTML = ART.SP));
@@ -36,7 +36,7 @@ let heroSig = '';
 function renderHeroLive() {
   const el = $('#homeStat'); if (!el) return;
   const s = shopStatus(), u = user(), m = me(), req = S.settings.stampsReq, left = Math.max(0, req - m.stamps);
-  const ov = openVoucher(), sub = u ? 'Hey ' + first(u.name) + ' – ' + (ov ? 'dein ' + vName(ov) + ' wartet auf dich.' : `noch ${left} Stempel bis zum ${rwG()}.`) : MKT() ? 'Drinks & Snacks aus aller Welt – bei uns gibt’s immer 2 €. Und freitags Challenges um bis zu 25 €.' : 'Drinks & Snacks aus aller Welt – bei uns gibt’s immer 2 €.';
+  const ov = openVoucher(), sub = u ? 'Hey ' + first(u.name) + ' – ' + (ov ? 'dein ' + vName(ov) + ' wartet auf dich.' : `noch ${left} bis zum ${rwG()}.`) : MKT() ? 'Drinks & Snacks aus aller Welt – bei uns gibt’s immer 2 €. Und freitags Challenges um bis zu 25 €.' : 'Drinks & Snacks aus aller Welt – bei uns gibt’s immer 2 €.';
   const tod = heroTod(), stp = stampPill();
   const sig = [s.st, s.txt, sub, tod, stp].join('|'); if (sig === heroSig) return; heroSig = sig;
   $('#scene').dataset.tod = tod; const sb = $('#homeStp'); sb.innerHTML = stp; sb.hidden = !stp; mainLight();
@@ -665,7 +665,7 @@ function renderPm() {
       <button type="button" data-pm="coins">${capSVG('ic-cur')}<b>${num(bal)}</b><span>Coins</span></button>
       <button type="button" data-pm="wand">${IC_RUHM}<b>${num(L.r)}</b><span>Punkte</span></button>
     </div>
-    <ul class="pm-l"><li><button type="button" class="pm-r pm-edit" data-av-edit><i>${ICON.edit}</i><span><b>Profil bearbeiten</b><small>Bild, Rahmen, Krieger-Name</small></span>${ICON.chevR}</button></li>${rows}${row('ich', 'user', 'Mein Bereich', 'Wallet, Einkäufe, Abzeichen', '')}${row('faq', 'help', 'Hilfe & FAQ', '', '')}</ul>
+    <ul class="pm-l"><li><button type="button" class="pm-r pm-edit" data-av-edit><i>${ICON.edit}</i><span><b>Profil bearbeiten</b><small>Bild, Rahmen, Spitzname</small></span>${ICON.chevR}</button></li>${rows}${row('ich', 'user', 'Mein Bereich', 'Wallet, Einkäufe, Abzeichen', '')}${row('faq', 'help', 'Hilfe & FAQ', '', '')}</ul>
     <button type="button" class="pm-out" data-pm="out">${ICON.logout}Abmelden${u.email ? ` <small>${esc(u.email)}</small>` : ''}</button>`;
   icons(box);
 }
@@ -696,7 +696,7 @@ function renderAvSheet() {
     ${avsHTML(a)}`;
   else if (PE.tab === 'rahmen') body = `<p class="pe-hint">${ICON.shield}<span>Rahmen schaltest du mit Challenges und Abzeichen frei.</span></p>
     <div class="avs-fr" role="radiogroup" aria-label="Rahmen"><button type="button" class="avs-f" role="radio" data-avfr="" aria-checked="${!fr}"><i style="--fr:transparent"></i><span>Ohne</span></button>${avFrames().map((f) => `<button type="button" class="avs-f${f.ok ? '' : ' lock'}" role="radio" data-avfr="${f.id}" aria-checked="${!!(fr && fr.id === f.id)}"${f.ok ? '' : ' aria-disabled="true"'}><i style="--fr:${f.c}">${f.ok ? '' : ICON.lock}</i><span>${esc(f.n)}</span>${f.ok ? '' : `<small>${esc(f.how)}</small>`}</button>`).join('')}</div>`;
-  else body = `<form class="pe-nick" id="peNick"><label for="peNickIn"><b>Krieger-Name</b><small>So stehst du an der Wand. Dein echter Name wird nie gezeigt.</small></label>
+  else body = `<form class="pe-nick" id="peNick"><label for="peNickIn"><b>Spitzname</b><small>So heißt du bei den Challenges. Andere sehen nur diesen Namen.</small></label>
       <div class="pe-nrow"><input id="peNickIn" maxlength="16" autocomplete="nickname" placeholder="z. B. Sour Hunter" value="${esc(nick)}"><button class="btn btn-p" type="submit">${ICON.check}<span>Speichern</span></button></div></form>
     <h3 class="avs-h">${ICON.lock}Konto</h3>
     <dl class="pe-acc"><div><dt>Name</dt><dd>${esc(u ? u.name : meName())}</dd></div>${u && u.email ? `<div><dt>E-Mail</dt><dd>${esc(u.email)}</dd></div>` : ''}<div><dt>Club-Nummer</dt><dd>${esc(m.no || '')}</dd></div></dl>
@@ -713,16 +713,16 @@ function peClick(c) {
   if (c('[data-pcreset]')) { Object.assign(PE.crop, { z: 1, x: 0, y: 0 }); pcApply(); return true; }
   if (c('[data-pccancel]')) { PE.crop = null; renderAvSheet(); return true; }
   if (c('[data-pcok]')) { pcSave(); return true; }
-  if (c('[data-pewand]')) { if (!S.kk.nick) { PE.tab = 'name'; renderAvSheet(); toast('Wähl zuerst einen Krieger-Namen.', 'info'); const i = $('#peNickIn'); if (i) i.focus(); return true; } S.kk.opt = !S.kk.opt; commit('club'); renderAvSheet(); toast(S.kk.opt ? 'Du stehst wieder an der Wand.' : 'Du bist an der Wand ausgeblendet.', S.kk.opt ? 'trophy' : 'check'); return true; }
+  if (c('[data-pewand]')) { if (!S.kk.nick) { PE.tab = 'name'; renderAvSheet(); toast('Wähl zuerst einen Spitznamen.', 'info'); const i = $('#peNickIn'); if (i) i.focus(); return true; } S.kk.opt = !S.kk.opt; commit('club'); renderAvSheet(); toast(S.kk.opt ? 'Du stehst wieder an der Wand.' : 'Du bist an der Wand ausgeblendet.', S.kk.opt ? 'trophy' : 'check'); return true; }
   return false;
 }
 function peSubmit(e) {
   if (e.target.id !== 'peNick') return false; e.preventDefault();
   const v = String($('#peNickIn').value || '').replace(/[^\p{L}\p{N} ._-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16);
-  if (v.length < 2) { toast('Mindestens 2 Zeichen für den Krieger-Namen.', 'info'); return true; }
+  if (v.length < 2) { toast('Mindestens 2 Zeichen für den Spitznamen.', 'info'); return true; }
   if (v.toLowerCase() !== String(S.kk.nick || '').toLowerCase() && KK_NICKS.some((n) => n.toLowerCase() === v.toLowerCase())) { toast('Der Name ist schon vergeben. Probier einen anderen.', 'info'); return true; }
   const was = S.kk.opt; S.kk.nick = v; S.kk.opt = true; if (S.wk) S.wk.ren = false; commit('club'); renderAvSheet(); renderHdrAv();
-  toast(was ? 'Neuer Krieger-Name: ' + v : 'Willkommen an der Wand, ' + v + '!', 'trophy'); return true;
+  toast('Dein Spitzname: ' + v, 'check'); return true;
 }
 function avFromFile(f) {
   if (!f || !/^image\//.test(f.type)) { toast('Wähl ein Foto (JPG, PNG oder WebP).', 'info'); return; }
@@ -810,7 +810,7 @@ function renderMe() {
           <small class="me-supm">${esc(set.supportMail)}${/\.example$/.test(set.supportMail) ? ' · Demo-Adresse' : ''}</small></section>
         <section class="card me-more2" aria-labelledby="hBen"><h2 id="hBen">Mehr</h2>
           <div class="me-tiles">${[
-            ['data-av-edit', 'camera', 'Avatar', 'Krieger-Avatar: Motiv, Rahmen oder Foto'],
+            ['data-av-edit', 'camera', 'Avatar', 'Avatar: Motiv, Rahmen oder Foto'],
             ['id="meFavs"', 'heart', 'Favoriten', 'Favoriten' + (S.favs.length ? ', ' + S.favs.length + ' Likes' : ''), S.favs.length],
             ['data-go="so-gehts"', 'help', 'So geht’s', 'So funktioniert’s: Anmelden, Stempel, Punkte, Challenges'],
             ['data-tour', 'flash', 'Tour 30 s', 'Kurze Tour, 30 Sekunden'],

@@ -534,3 +534,20 @@ Grenze: Buchungen liegen weiter auf dem Gerät. Live heißt gleiche Uhr, gleiche
 **Technik:** `PHOTOS` in `data.js`, `photo()` in `svg.js`, Dateien `/app-icons/p/<id>-s|m|l.webp` (256/512/860 px, `srcset`, verzögert geladen). Ein eigenes Foto des Ladens gewinnt immer. Fehlt eine Datei, zeichnet die App das Produkt. Ein neues Foto unter gleichem Namen braucht einen neuen Dateinamen, weil der Service Worker `/app-icons/` dauerhaft speichert.
 
 **Grenzen:** Die 7 Fotos sind erzeugte Beispielbilder, keine Aufnahmen echter Ware, und in der App so beschriftet. Vor dem echten Betrieb ersetzt der Laden sie durch eigene Fotos. Dosen mit Foto lassen sich nicht mehr drehen. Ob mehr Besucher ein Konto anlegen, zeigt erst der Neukunden-Weg im Betrieb.
+
+## 20 · §106 Startseite, Registrierung und Onboarding aufgeräumt
+
+Durchgang als neuer Kunde auf 390 × 844 und 375 × 667, dann behoben:
+
+| Befund | Umsetzung |
+|---|---|
+| Mitglieder sahen „Rein in den Club – Karte holen“ und eine selbstlaufende Story | Für Angemeldete nur noch zwei Knöpfe „Film ab“ und „So geht’s“ (`hmShort`) |
+| Startseite sagte „Du bist dabei! Jetzt mitspielen“, Challenges-Seite „Startet bald“ | Läuft die Warteliste, sagt die Startseite dasselbe; „Mutprobe der Woche“ kommt erst nach dem Start |
+| Sprungleiste verdeckte viel Inhalt | Auf der Startseite immer die schlanke Form |
+| „Wisch mich“ lag auf dem Bild | Steht neben „Standort & Infos“, am PC und im Querformat ausgeblendet |
+| Produktfotos steckten als Rechtecke in der Tüte (seit §105) | Tüte zeigt gezeichnete Packungen |
+| Sticker „Wand der Krieger“, Feld „Krieger-Name“ | „Freitags-Challenge“ und „Spitzname“ |
+| Filter im Sortiment lagen beim Scrollen auf den Produkten | Ruhiger Verlauf dahinter |
+| Meldung „+15 Coins“ im Onboarding, obwohl Coins aus sind | Meldung nur noch bei eingeschalteten Coins |
+| Registrierung: Knopf unter dem Bildrand | Doppelte Überschrift entfernt (für Screenreader noch da), Texte gekürzt |
+| Onboarding Schritt 3 auf niedrigen Handys abgeschnitten | Text gekürzt, Preis-Kacheln dort ausgeblendet |

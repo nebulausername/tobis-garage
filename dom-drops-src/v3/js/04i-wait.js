@@ -141,7 +141,7 @@ function wlDone(neu) {
 let tvWlI = 0;
 function tvWlHTML() {
   const m = wlMe(), say = m ? wlMsg().say : WL_SAYS[tvWlI % WL_SAYS.length];
-  return `<div class="tv-wl">${m ? (say ? wlSayCard(say, 'tv') : '') : `<button type="button" class="tv-say" data-tv-say aria-label="Ansage: ${esc(say)} Antippen für den nächsten Spruch">${wlSayCard(say, 'tv')}<em aria-hidden="true">Tippen: nächster Spruch</em></button>`}
+  return `<div class="tv-wl">${m ? (say ? wlSayCard(say, 'tv') : '') : `<button type="button" class="tv-say" data-tv-say>${wlSayCard(say, 'tv')}<em aria-hidden="true">Tippen: nächster Spruch</em></button>`}
     ${m ? `<p class="tv-wlok"><i aria-hidden="true">${ICON.check}</i><span><b>Du stehst auf der Warteliste</b><small>Ändern geht jederzeit unter „Challenges“.</small></span></p>`
     : `<button type="button" class="btn btn-y tv-wlb" data-tv-wl>Damit auf die Warteliste</button><button type="button" class="tv-wlo" data-tv-own>Eigenen Spruch schreiben</button><small class="tv-wln">${wlLive() ? 'Nur der Laden sieht deinen Namen, deine Kartennummer und den Spruch.' : 'Demo: bleibt auf diesem Gerät.'}</small>`}</div>`;
 }

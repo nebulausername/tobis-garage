@@ -4064,7 +4064,7 @@ div.ib-empty small { max-width: 30ch; color: var(--muted); font-size: .86rem; li
 .tv-fri.mini { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
 .tv-fri.mini li { align-content: start; padding: 10px 3px 9px; border-radius: 17px; gap: 3px; }
 .tv-fri.mini span { font-size: 1.75rem; } .tv-fri.mini b { font-size: 1.12rem; white-space: nowrap; } .tv-fri.mini small { display: none; }
-@media (max-height: 640px) { .tv-fri.mini { display: none; } }
+@media (max-height: 740px) { .tv-fri.mini { display: none; } } /* §106 sonst war der Text darunter abgeschnitten */
 @media (max-height: 740px) { .tv-fri { gap: 8px; } .tv-fri li { padding: 10px 6px; } .tv-fri span { font-size: 2rem; } .tv-fri b { font-size: 1.45rem; } }
 /* ==========================================================================
    §75 · 2-€-CLUB (Kundenansicht) · Münze, Willkommens-Tickets, Gutschein-Tasche
@@ -5021,7 +5021,7 @@ html:is(.rm, .q-rm) :is(.wk-an.pop .wk-an-t, .wk-an.cel) { animation: none; }
 .rm .hm-tick { overflow-x: auto; scrollbar-width: none; }
 
 /* Entdecken 3.0 – Candy-Schrift (Lilita One), 3D-Bonbon-Kante, Gummi-Einflug */
-#pg-entdecken .home-h { font-family: var(--f-c); font-size: clamp(3rem, 16.2vw, 6.2rem); line-height: .92; letter-spacing: .005em; }
+#pg-entdecken .home-h { font-family: var(--f-c); font-size: clamp(3rem, 15.4vw, 6.2rem); line-height: .92; letter-spacing: .005em; }
 #pg-entdecken .home-h > span:first-child { color: var(--ink); text-shadow: 0 .045em 0 rgba(34, 14, 24, .18); }
 #pg-entdecken .home-h > span:last-child { color: var(--cherry); text-shadow: 0 .03em 0 rgb(160, 14, 40), 0 .06em 0 rgb(120, 8, 30), 0 .1em .12em rgba(120, 8, 30, .35); }
 .ready #pg-entdecken .home-h .w { animation: hJelly 760ms cubic-bezier(.3, 1.4, .5, 1) backwards; animation-delay: calc(var(--w) * 90ms + 60ms); transform-origin: 50% 100%; }
@@ -5465,3 +5465,27 @@ html:is(.rm, .q-rm) .hb-bell.has:not(.ring)::before { animation: none; }
 .tv-ex { font-size: .74rem; font-weight: 700; opacity: .7; }
 @media (max-height: 740px) { .tv-fav { width: min(74vw, 300px); gap: 8px; } }
 @media (prefers-reduced-motion: reduce) { .tour-st.on .tv-fav button { animation: none; } .pc.ph .pc-art .p-photo { transition: none; } }
+
+/* ==========================================================================
+   §106 · Startseite aufgeräumt
+   ========================================================================== */
+/* „Wisch mich“ steht neben „Standort & Infos“ statt mitten auf dem Bild */
+@media (max-width: 899px) and (min-height: 501px) {
+  .home > .scene + .rv { grid-column: 1; grid-row: 4; }
+  .home > .swipe-me { grid-row: 4; align-self: end; justify-self: end; margin: 0; min-height: 44px; padding: 3px 3px 3px 12px; gap: 8px; }
+  .home > .swipe-me .sm-tx small { display: none; }
+  .home > .swipe-me .sm-tx b { font-size: 1.05rem; }
+  .home > .swipe-me .hint-btn { width: 38px; height: 38px; }
+  .home:has(.hero-tk:not([hidden])) > .swipe-me { display: none; }
+}
+.home-sub.hi { text-wrap: balance; }
+.hm-jump.mj-mini button { min-height: 44px; }
+.hm-short { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.hm-short .st-fi svg { width: 20px; height: 20px; }
+.hm-short [data-go] .st-fi svg { fill: none; stroke: currentColor; }
+/* Sortiment: Filterzeile liegt beim Scrollen auf ruhigem Grund statt auf den Produkten */
+.shop-top.stuck::before { content: ''; position: absolute; inset: -40px 0 -14px; z-index: -1; pointer-events: none; background: linear-gradient(var(--cream) 0 82%, rgba(255, 248, 236, 0)); }
+/* „Wisch mich“ nur, wo man wischt: am PC mit Maus gibt es den Pfeil am Rand, im Querformat läge es auf dem Bild */
+@media (min-width: 900px) and (hover: hover) and (pointer: fine), (orientation: landscape) and (max-height: 500px) { .home > .swipe-me { display: none; } }
+@media (max-width: 359px) { .home > .swipe-me .sm-hand { display: none; } }
+.wk-plh .wk-plv small { color: var(--ink); }
