@@ -1780,3 +1780,11 @@ html:is(.rm, .q-rm) .tk-cv { transition: none; }
 .gw-how > summary { display: flex; justify-content: space-between; align-items: center; min-height: 44px; font-weight: 800; cursor: pointer; list-style: none; } .gw-how > summary::-webkit-details-marker { display: none; } .gw-how summary svg { width: 20px; height: 20px; }
 .gw-how ul { display: grid; gap: 8px; margin: 8px 0 0; padding-left: 18px; list-style: disc; font-size: .88rem; line-height: 1.5; }
 .gw-link { margin: 12px 0 4px; }
+/* §107 Challenges freischalten: je Challenge drei Zahlen */
+.bset-un { border: 0; margin: 14px 0 0; padding: 0; min-width: 0; }
+.bset-un legend { padding: 0; font-weight: 800; } .bset-un legend small { display: block; font-weight: 600; color: var(--b-mut); } .bset-un + .c2-hint { margin-bottom: 16px; }
+.bset-un table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+.bset-un th, .bset-un td { padding: 5px 4px; vertical-align: middle; }
+.bset-un thead th { font-size: .76rem; font-weight: 700; color: var(--b-mut); text-align: center; vertical-align: bottom; }
+.bset-un thead th:first-child, .bset-un tbody th { text-align: left; } .bset-un tbody th { font-size: .88rem; line-height: 1.2; } .bset-un tbody th small { display: block; font-weight: 600; color: var(--b-mut); }
+.bset-un td { width: 23%; } .bset-un .b-inp { width: 100%; min-width: 0; text-align: center; padding-inline: 4px; }

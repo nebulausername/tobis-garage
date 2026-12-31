@@ -15,6 +15,10 @@ const eur = (c) => EUR_F.format(c / 100);
 /* Prämie der vollen Stempelkarte als Gutschein (Wert = S.settings.rewardMax, Standard 2 €) */
 /* §75 2-€-Club: Coins (Punktesystem) sind standardmäßig aus und im Händlerbereich zuschaltbar (Einfach-Modus).
    Das Marketing-Paket (Challenges, Drehtage, Wand) ist standardmäßig an und ebenfalls abschaltbar. */
+/* §107 Freischaltung je Challenge: [Stempel, gültige Einladungen, angemeldete Freunde] – einer der Wege reicht, 0 = Weg aus.
+   Gleiche Startwerte stehen auf dem Server (sd_dreh_cfg); der Laden stellt sie unter „Einstellungen“ ein. */
+const UNL = { duell: [1, 1, 5], box: [2, 1, 5], chip: [3, 2, 10], fisch: [5, 3, 10] }, UNL_MAX = [12, 20, 50];
+const unlFix = (u) => Object.fromEntries(Object.entries(UNL).map(([k, d]) => [k, d.map((v, i) => { const x = u && Array.isArray(u[k]) ? u[k][i] : v; return Number.isInteger(x) ? Math.max(0, Math.min(UNL_MAX[i], x)) : v; })]));
 const COINS = () => !!(S.settings && S.settings.coins);
 const MKT = () => !(S.settings && S.settings.mkt === false);
 const CLUB_GETS = () => (COINS() ? 'Stempel, Coins und Punkte' : 'Stempel und Punkte');
@@ -219,7 +223,7 @@ const base = (id) => ALLP.find((p) => p.id === id);
 const SEED_STOCK = { 'melon-soda': 24, 'honey-butter-chips': 6, 'korean-strawberry-soda': 9, 'wasabi-crunch': 7, 'sour-apple-cubes': 8 };
 const SKU_C = { candy: 'CA', drinks: 'DR', snacks: 'SN', vape: 'VP' };
 function defaultSettings() {
-  return { name: 'DEIN CANDYSHOP', address: 'Musterstraße 1, 12345 Musterstadt', hours: 'Mo–Sa 12–20 Uhr', open: 720, close: 1200, stampMin: 1000, stampsReq: 6, rewardMax: 300, coins: false, mkt: true, welc: 3, welcHi: 2000, ref: true, refMax: 5, invBuy: 2, invReg: 5, chWait: true, vMin: 1000, vDays: 14, cbDays: 21, cap: 10000, margin: 35, goalRev: 50000, goalPick: 28, chBudget: 6000, dblDay: -1, c4: 1, supportMail: 'hallo@dein-candyshop.example', fxTiers: [1000, 2500, 4000], fxSound: false };
+  return { name: 'DEIN CANDYSHOP', address: 'Musterstraße 1, 12345 Musterstadt', hours: 'Mo–Sa 12–20 Uhr', open: 720, close: 1200, stampMin: 1000, stampsReq: 6, rewardMax: 300, coins: false, mkt: true, welc: 3, welcHi: 2000, ref: true, refMax: 5, un: unlFix(null), chWait: true, vMin: 1000, vDays: 14, cbDays: 21, cap: 10000, margin: 35, goalRev: 50000, goalPick: 28, chBudget: 6000, dblDay: -1, c4: 1, supportMail: 'hallo@dein-candyshop.example', fxTiers: [1000, 2500, 4000], fxSound: false };
 }
 /* Uhrzeit "17:30" für heute in Europe/Berlin (Demo-Zeitstempel) */
 let BERLIN_F = null;
@@ -306,8 +310,7 @@ function validate(s) {
   /* Feier-Stufen an der Theke (Cent, aufsteigend) und Ton */
   { const t = Array.isArray(st.fxTiers) ? st.fxTiers.map((x) => clamp(int(x, 0), 100, 100000)) : []; st.fxTiers = t.length === 3 && t[0] < t[1] && t[1] < t[2] && t.join() !== '1000,2000,4000' ? t : [1000, 2500, 4000]; st.fxSound = st.fxSound === true; }
   st.ref = st.ref !== false; st.refMax = clamp(int(st.refMax, 5), 1, 20);
-  /* §100 Freunde-Regel für Challenges: so viele Freunde mit Stempel ODER so viele angemeldete (0 = Weg aus) */
-  st.invBuy = clamp(int(st.invBuy, 2), 0, 20); st.invReg = clamp(int(st.invReg, 5), 0, 50);
+  st.un = unlFix(st.un); delete st.invBuy; delete st.invReg; /* §107 je Challenge statt einer Regel für alle */
   st.chWait = st.chWait !== false; delete st.chGoal; delete st.chWaitN;
   st.welc = clamp(int(st.welc, 3), 0, 5); st.welcHi = clamp(int(st.welcHi, 2000), 0, 100000); st.vMin = clamp(int(st.vMin, 1000), 0, 100000);
   st.vDays = clamp(int(st.vDays, 14), 3, 90); st.cbDays = clamp(int(st.cbDays, 21), 0, 120); st.cap = clamp(int(st.cap, 10000), 0, 1000000); st.margin = clamp(int(st.margin, 35), 5, 80);
@@ -354,14 +357,14 @@ function kkInit(s) {
     s.kk.init = true;
   }
 }
-/* Drehtage v3: p = 3 Challenges nach Priorität, d = Freitag, fa = zugeteilte Challenge. Ältere offene Einträge
+/* Drehtage v3: p = 1 bis 3 Challenges nach Priorität, d = Freitag, fa = zugeteilte Challenge. Ältere offene Einträge
    (Wunschtermine Mo–Do) passen nicht mehr und fallen weg; erledigte bleiben für Treue und Punkte erhalten. */
 function dtMig(x) {
   const o = Object.assign({}, x), ids = ['box', 'chip', 'duell', 'fisch'], fin = ['da', 'gewonnen', 'nicht_da', 'abgelehnt', 'abgesagt'];
   if (typeof o.film !== 'boolean') o.film = o.film === 'ja' || o.film === 'haende';
   const m = { ok: o.w ? 'warteliste' : 'zugesagt', won: 'gewonnen', no: 'nicht_da' };
   if (m[o.st]) o.st = m[o.st]; if (!['angefragt', 'zugesagt', 'warteliste', 'neu_waehlen', 'abgelehnt', 'abgesagt', 'da', 'gewonnen', 'nicht_da'].includes(o.st)) o.st = 'angefragt';
-  const v3 = Array.isArray(o.p) && o.p.length === 3 && o.p.every((f) => ids.includes(f));
+  const v3 = Array.isArray(o.p) && o.p.length >= 1 && o.p.length <= 3 && o.p.every((f) => ids.includes(f));
   if (!v3) {
     if (!fin.includes(o.st) || !ids.includes(o.f)) return null;
     o.p = [o.f].concat(ids.filter((f) => f !== o.f).slice(0, 2)); o.d = o.day || o.d; o.fa = ['da', 'gewonnen', 'nicht_da'].includes(o.st) ? o.f : null;
@@ -380,7 +383,7 @@ function wkInit(s) {
     red: Array.isArray(k.red) ? k.red.filter((x) => x && Number.isFinite(x.p) && Number.isFinite(x.t) && typeof x.vid === 'string').slice(-200) : [],
     bud: Array.isArray(k.bud) ? k.bud.filter((x) => x && Number.isFinite(x.c) && Number.isFinite(x.t)).slice(-400) : [],
     reg: k.reg && Number.isFinite(k.reg.n) ? { n: clamp(Math.floor(k.reg.n), 0, 99999) } : null,
-    dt2: !!k.dt2, dtb: !!k.dtb, wl: k.wl && typeof k.wl === 'object' && Number.isFinite(k.wl.t) ? { t: k.wl.t, fav: Array.isArray(k.wl.fav) ? k.wl.fav.filter((x) => typeof x === 'string').slice(0, 8) : [], why: wlTxt(k.wl.why, 140), say: wlTxt(k.wl.say, 80) } : null, tm: Array.isArray(k.tm) ? k.tm.filter((x) => x && typeof x.id === 'string' && typeof x.f === 'string' && /^\d{4}-\d\d-\d\d$/.test(x.d)).slice(-60).map(dtMig).filter(Boolean) : [] };
+    fr: Array.isArray(k.fr) ? k.fr.filter((x) => typeof x === 'string') : null, dt2: !!k.dt2, dtb: !!k.dtb, wl: k.wl && typeof k.wl === 'object' && Number.isFinite(k.wl.t) ? { t: k.wl.t, fav: Array.isArray(k.wl.fav) ? k.wl.fav.filter((x) => typeof x === 'string').slice(0, 8) : [], why: wlTxt(k.wl.why, 140), say: wlTxt(k.wl.say, 80) } : null, tm: Array.isArray(k.tm) ? k.tm.filter((x) => x && typeof x.id === 'string' && typeof x.f === 'string' && /^\d{4}-\d\d-\d\d$/.test(x.d)).slice(-60).map(dtMig).filter(Boolean) : [] };
   if (!s.wk.init) {
     /* Startstand aus den vorhandenen (Demo-)Einkäufen: je Einkaufstag Punkte nach Warenwert (ptsFor), volle Karten +50 */
     const mine = (s.orders || []).filter((o) => o.cust === s.me && o.status === 'done' && o.totals && o.totals.eligible > 0), days = new Set();

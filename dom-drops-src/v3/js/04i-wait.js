@@ -16,7 +16,7 @@ const wlMe = () => (S.wk && S.wk.wl && typeof S.wk.wl === 'object' ? S.wk.wl : n
 function wlFavs() { const m = wlMe(); return m && Array.isArray(m.fav) ? m.fav.filter(dtF) : []; }
 /* §102 Ansage (stärkster Satz) und Grund – beides freiwillig, nur für den Laden */
 const WL_SAY = 80, WL_WHY = 140;
-const WL_SAYS = ['Ich habe nur vor Gott Angst.', 'Aufgeben kenne ich nicht.', 'Sauer? Ich lache dabei.', 'Nicht reden. Machen.'];
+const WL_SAYS = ['Ich bin nicht mutig. Ich hab nur Hunger.', 'Angst? Kenn ich nur aus Filmen.', 'Sauer? Ich lache dabei.', 'Druckt schon mal meinen Gutschein.'];
 const WL_WHYS = ['Ich will gewinnen', 'Einfach für den Spaß', 'Ich will mich beweisen', 'Mit meinen Freunden'];
 const wlMsg = () => { const m = wlMe(); return { why: wlTxt(m && m.why, WL_WHY), say: wlTxt(m && m.say, WL_SAY) }; };
 /* Kontaktdaten und Links bleiben draußen (Schutz, viele sind jung) – der Server prüft dasselbe noch einmal */
@@ -191,7 +191,7 @@ function wlAdmLoad(force) {
     .then(() => { WL.admAt = Date.now(); WL.admBusy = null; if (typeof Biz !== 'undefined' && Biz.isOpen() && (Biz.V.page === 'wait' || $('#tkWl'))) Biz.render(); return true; });
   return WL.admBusy;
 }
-const WLD_SAY = ['Ich habe nur vor Gott Angst.', 'Mein zweiter Name ist Sauer.', 'Aufgeben kenne ich nicht.', 'Letzter Platz? Nie gehört.', 'Ich übe seit der Grundschule.', 'Nicht reden. Machen.', 'Ich gewinne auch mit verbundenen Augen.'];
+const WLD_SAY = ['Ich bin nicht mutig. Ich hab nur Hunger.', 'Mein zweiter Name ist Sauer.', 'Aufgeben kenne ich nicht.', 'Letzter Platz? Nie gehört.', 'Ich übe seit der Grundschule.', 'Nicht reden. Machen.', 'Ich gewinne auch mit verbundenen Augen.'];
 const WLD_WHY = ['Ich will es meinem Bruder zeigen.', 'Einfach für den Spaß mit meinen Freunden.', 'Ich will den Gutschein gewinnen.', 'Ich will mich beweisen.', 'Weil ich saure Sachen liebe.'];
 function wlDemoData() {
   const rows = Array.from({ length: 15 }, (_, k) => { const h = kkH('wl:' + k) >>> 0; return { name: WK_WARRIORS[h % WK_WARRIORS.length], card: String(1000 + (h % 9000)), fav: WK_DT.filter((F, i) => (h >>> (i + 3)) & 1).map((F) => F.id), say: k % 3 === 2 ? '' : WLD_SAY[k % WLD_SAY.length], why: k % 4 === 3 ? '' : WLD_WHY[k % WLD_WHY.length], at: Date.now() - (k * 29 + (h % 9) + 2) * 36e5, ex: true }; });

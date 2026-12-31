@@ -91,7 +91,7 @@ function wireBus() {
   /* Theken-Einkauf angekommen: Kapsel, sobald nichts mehr offen ist (Seitenwechsel, Dialog zu, App wieder sichtbar, Sync) */
   const arrSoon = () => setTimeout(arrivalCheck, 380);
   on('club', arrSoon); document.addEventListener('close', arrSoon, true); document.addEventListener('visibilitychange', arrSoon);
-  on('page', () => { arrSoon(); flushSoon(); if (Pager.cur() > 0 && !S.ui.hintSeen) { S.ui.hintSeen = true; save(); Hint.compact(); } setTimeout(stampWhenVisible, 80); if (Pager.cur() === 2) setTimeout(wkBadgeCheck, 350); });
+  on('page', () => { arrSoon(); flushSoon(); if (Pager.cur() === 3 && MKT() && S.me) setTimeout(chNewFree, 260); if (Pager.cur() > 0 && !S.ui.hintSeen) { S.ui.hintSeen = true; save(); Hint.compact(); } setTimeout(stampWhenVisible, 80); if (Pager.cur() === 2) setTimeout(wkBadgeCheck, 350); });
 }
 
 /* ---------- Altersfreigabe (Selbstauskunft) – echte Prüfung erfolgt an der Theke ---------- */
@@ -534,24 +534,25 @@ function selfTest() {
     const C0 = (id) => WK_CH.find((c) => c.id === id);
     ok('Probemonat: genau die 4 Challenges (Chip, Sauer oder normal, Fisch, Box), Stufen 1–4', WK_CH.length === 4 && WK_CH.map((c) => c.id).sort().join() === 'box,chip,duell,fisch' && WK_CH.map((c) => c.st).join() === '1,2,3,4' && WK_CH.every((c) => WK_DT.some((F) => F.id === c.id && F.e === c.e)));
     ok('20 Challenges „Demnächst“, alle verschieden', WK_SOON.length === 20 && new Set(WK_SOON.map((x) => x[0])).size === 20 && WK_SOON.every((x) => !WK_CH.some((c) => c.n === x[0])));
-    ok('Fisch: ab 1 Stempel, gratis, 15-€-Gutschein, 16+, Allergie-Hinweis', (() => { const c = WK_CH.find((x) => x.id === 'fisch'); return wkUn(c).length === 4 && c.un[0][0].join() === 'stamps,1' && /^15-€-Gutschein oder 1 Stempel/.test(c.prize) && c.w === 1500 && c.ein === 0 && c.age === 16 && !!c.food; })() && C0('box').w === 2000 && C0('chip').w === 1000);
+    ok('Fisch: ab 5 Stempeln, gratis, 10-€-Gutschein, 16+, Allergie-Hinweis', (() => { const c = WK_CH.find((x) => x.id === 'fisch'); return UNL.fisch[0] === 5 && /^10-€-Gutschein oder 1 Stempel/.test(c.prize) && c.w === 1000 && c.ein === 0 && c.age === 16 && !!c.food; })() && C0('box').w === 600 && C0('chip').w === 800 && C0('duell').w === 500);
     ok('Probemonat: Teilnahme gratis (Box/Bonbon wären mit Einsatz Glücksspiel), nur mit Freischaltung', WK_FREE && WK_CH.every((c) => c.ein === 0 && c.dir === 0));
     ok('Keine Vapes in Challenges oder Preisen', WK_CH.every((c) => !/vape|liquid|nikotin/i.test(c.n + c.d + c.prize + c.food)));
     ok('Kein Extrem-Chili, kein Wetttrinken', WK_CH.every((c) => !/one chip|wetttrinken|energy/i.test(c.d)) && /verboten/.test(WK_CH.find((c) => c.id === 'chip').r.join()));
     const ST = (o) => Object.assign({ stamps: 0, cards: 0, inv: 0, reg: 0, spend: 0, liga: 0, buys: 0 }, o), C = (id) => WK_CH.find((c) => c.id === id);
-    ok('Freischaltung: 0 Stempel → gesperrt, 1 Stempel → frei (alle 4)', WK_CH.every((c) => !wkUnlock(c, ST()).ok && wkUnlock(c, ST({ stamps: 1 })).ok));
-    ok('Freischaltung ODER: 2 Freunde mit Stempel statt eigenem Stempel, 1 reicht nicht', wkUnlock(C('box'), ST({ inv: 2 })).ok && !wkUnlock(C('box'), ST({ inv: 1 })).ok);
+    const un0 = S.settings.un; S.settings.un = unlFix(null);
+    ok('Freischaltung: je Challenge eigene Stempel-Hürde (1/2/3/5), einer weniger reicht nicht', WK_CH.every((c) => { const n = UNL[c.id][0]; return !wkUnlock(c, ST({ stamps: n - 1 })).ok && wkUnlock(c, ST({ stamps: n })).ok; }) && WK_CH.map((c) => UNL[c.id][0]).join() === '1,2,3,5');
+    ok('Freischaltung ODER: gültige Einladungen statt Stempel (1/1/2/3), einer weniger reicht nicht', WK_CH.every((c) => { const n = UNL[c.id][1]; return wkUnlock(c, ST({ inv: n })).ok && !wkUnlock(c, ST({ inv: n - 1 })).ok; }) && WK_CH.map((c) => UNL[c.id][1]).join() === '1,1,2,3');
     ok('Abzeichen Akademie-Absolvent nur nach bestandenem Quiz', !!WK_BADGES.aka && (() => { const o = S.wk.aka; S.wk.aka = 0; const a1 = wkBadges().includes('aka'); S.wk.aka = 1; const a2 = wkBadges().includes('aka'); S.wk.aka = o; return !a1 && a2; })());
-    ok('3 Wege je Challenge: Stempel, Einkaufswert, Freunde (2 mit Stempel oder 5 angemeldet)', WK_CH.every((c) => wkUn(c).map((p) => p[0].join('')).join() === 'stamps1,spend500,inv2,reg5' && wkWay(wkUnlock(c, ST())).length === 3 && c.k));
-    ok('Freunde-Regel: 5 angemeldete Freunde schalten frei, 4 nicht', wkUnlock(C('box'), ST({ reg: 5 })).ok && !wkUnlock(C('box'), ST({ reg: 4, inv: 1 })).ok);
-    { const q = S.settings, a = [q.invBuy, q.invReg]; q.invBuy = 0; q.invReg = 3;
-      ok('Freunde-Regel: Inhaber stellt beide Zahlen ein, 0 = Weg aus', wkUnlock(C('box'), ST({ reg: 3 })).ok && !wkUnlock(C('box'), ST({ inv: 9 })).ok && wkFrTxt() === '3 angemeldete Freunde');
-      q.invReg = 0; ok('Freunde-Regel: beide aus → nur noch 2 Wege, Texte ohne Freunde', wkUn(C('box')).length === 2 && /2 Wege/.test(wk3w(wkUnlock(C('box'), ST()))) && !/Freund/.test(wkWegTxt())); [q.invBuy, q.invReg] = a;
+    ok('Schwerer heißt nie leichter frei: Hürden und Gewinne steigen mit der Stufe', WK_CH.every((c, i) => !i || (c.st > WK_CH[i - 1].st && UNL[c.id].every((n, k) => n >= UNL[WK_CH[i - 1].id][k]) && c.w > WK_CH[i - 1].w)) && WK_CH.every((c) => dtF(c.id).wv[2] === c.w));
+    ok('Ohne Einkauf: 5 bzw. 10 angemeldete Freunde schalten frei, einer weniger nicht', WK_CH.map((c) => UNL[c.id][2]).join() === '5,5,10,10' && WK_CH.every((c) => { const n = UNL[c.id][2]; return wkUnlock(c, ST({ reg: n })).ok && !wkUnlock(c, ST({ reg: n - 1 })).ok; }));
+    { const q = S.settings, rf = q.ref;
+      q.un = unlFix({ box: [0, 4, 3], fisch: [99, -2, 'x'] }); ok('Freischaltung: Inhaber stellt je Challenge ein, 0 = Weg aus, unsinnige Werte werden begrenzt', !wkUnlock(C('box'), ST({ stamps: 9 })).ok && wkUnlock(C('box'), ST({ reg: 3 })).ok && !wkUnlock(C('box'), ST({ inv: 3 })).ok && q.un.fisch.join() === '12,0,10' && q.un.duell.join() === '1,1,5' && wkNeedTxt('box') === '4 Einladungen'); q.un = unlFix(null);
+      q.ref = false; ok('Ohne Freunde-werben: nur noch Stempel, Texte ohne Einladungen', wkUn(C('box')).length === 1 && !/Einladung|Freund/.test(wkNeedTxt('box') + wkWegTxt() + chNextHTML())); q.ref = rf;
       const m0 = me(), k0 = S.cust.length, r0 = refRegs(); S.cust.push({ id: 'c-f1', name: 'Fr Eins', no: '4711 0901', stamps: 0, rewards: 0, log: [], favs: [], refIn: refCode(m0) }, { id: 'c-f2', name: 'Fr Zwei', no: '4711 0902', stamps: 0, rewards: 0, log: [], favs: [], refIn: 'SD-NIX000' }); invalidateCust();
       ok('Freunde-Regel: zählt nur Konten mit meinem Code', refRegs() === Math.max(r0, 1) && refRegs('c-f1') === 0); S.cust.length = k0; invalidateCust();
       ok('Einladungs-Code: gültige Form erkannt, Müll abgelehnt', refOk('sd-mia827') && refOk('SD JOERG123') && !refOk('SD-1') && !refOk('MIA827') && refFmt('sdmia827') === 'SD-MIA827'); }
-    ok('Freischaltung Betrag: ab 5 € Einkaufswert', !wkUnlock(C('chip'), ST({ spend: 499 })).ok && wkUnlock(C('chip'), ST({ spend: 500 })).ok);
-    ok('Schaffbar: höchstens 8 Stempel, 50 € Einkauf, 5 € Einsatz', WK_CH.every((c) => c.un[0][0][1] <= 8 && c.un[1][0][1] <= 5000 && c.ein <= 500));
+    ok('Freischaltung: Einkaufswert allein schaltet nichts frei', WK_CH.every((c) => !wkUnlock(c, ST({ spend: 5000, buys: 9 })).ok));
+    ok('Schaffbar: höchstens 8 Stempel, 5 € Einsatz', WK_CH.every((c) => UNL[c.id][0] <= 8 && c.ein <= 500));
     S.wk.ch = {}; S.wk.bud = []; S.wk.led = S.wk.led.filter((e) => e.k !== 'try'); S.cust.find((c) => c.id === 'c-darius').stamps = 2;
     ok('Preis: freigeschaltet → 0 €, gesperrt → nicht anfragbar', (() => { const a = wkPrice(C('duell'), ST({ stamps: 1 })), b = wkPrice(C('duell'), ST()); return a.now === 0 && a.kind === 'club' && a.ok && !b.ok; })());
     ok('Anfrage nur wenn frei, nicht doppelt', wkRequest('duell') && !wkRequest('duell') && (() => { const c = C('fisch'), u0 = c.un; c.un = [[['stamps', 99]], [['spend', 999999]], [['inv', 99]]]; const r = !wkRequest('fisch'); c.un = u0; return r; })());
@@ -592,28 +593,33 @@ function selfTest() {
     ok('Wand: Gestern-Stand ergibt ▲▼ ohne Lücken', (() => { const r = wkMoves(wkBoard('saison')); return r.every((x) => Number.isInteger(x.mv)) && r.reduce((a, x) => a + x.mv, 0) === 0 || !!S.kk.opt; })());
     /* §66–§68 Drehtage (Freitag 17–19 Uhr, 3 Challenges nach Priorität, 3 Absagen = gesperrt) */
     ok('Drehtage: 4 Challenges, alle freitags 17 Uhr, ohne Vapes, Extrem-Chili, Alkohol oder Energy', WK_DT.length === 4 && WK_DT.every((F) => F.wd === 4 && F.h === 1020) && WK_DT.every((F) => !/vape|nikotin|liquid|one chip|alkohol|\bbier|energy/i.test(F.n + F.k + F.r.join() + F.lv.flat().join())) && /kein Extrem-Chili/.test(dtF('chip').r.join()));
-    ok('Drehtage: Gutscheine mit Video bis 25 € (Box 20 €, Chip 10 €, Mittel meist 10 €), ohne Video bis 5 € (Schnitt 3 €)', Math.max(...WK_DT.flatMap((F) => F.wv)) === 2500 && WK_DT.filter((F) => F.wv[1] === 1000).length >= 2 && dtF('box').wv[2] === 2000 && dtF('chip').wv[2] === 1000 && DT_WO.join() === '200,300,500' && Math.round(DT_WO.reduce((a, b) => a + b) / 3) === 333 && WK_DT.every((F) => F.wv[0] < F.wv[1] && F.wv[1] < F.wv[2]));
+    ok('Drehtage: Gutscheine mit Video 5/6/8/10 €, ohne Video bis 3 €, mit Video immer mehr, je Stufe steigend', WK_CH.map((c) => dtF(c.id).wv[2]).join() === '500,600,800,1000' && DT_WO.join() === '100,200,300' && WK_DT.every((F) => F.wv[0] < F.wv[1] && F.wv[1] < F.wv[2] && F.wv.every((v, k) => v > DT_WO[k])) && dtTop() === '10\u00a0€');
     { const fr = dtFridays(); ok('Drehtage: Vorschläge = diese, nächste, übernächste Woche Freitag; Feiertage gesperrt', fr.length === 3 && fr.every((d) => new Date(d + 'T12:00:00Z').getUTCDay() === 5) && dtAdd(fr[0], 7) === fr[1] && dtAdd(fr[1], 7) === fr[2] && fr[0] >= berlin().date && fr[0] <= dtAdd(berlin().date, 7) && /Weihnachtstag/.test(dtDayWhy('2026-12-25')) && !!dtDayWhy(dtAdd(fr[0], 1)), fr.join()); }
     { const tm0 = S.wk.tm.slice(), n0 = S.notifs.slice(), i0 = S.inbox.slice(), d20 = S.wk.dt2, b0 = S.wk.dtb, V = dtFridays().filter((d) => !DT_OFF[d.slice(5)]), V0 = V[0];
       S.wk.tm = []; S.wk.dt2 = false; S.wk.dtb = false;
       const st0 = wkStats();
-      ok('Drehtage: Probemonat ohne Stempel gesperrt, ab 1 Stempel offen', DT_STAMPS === 1 && (st0.stamps >= 1 || st0.cards >= 1 || /ab 1 Stempel/.test(dtReserve(['box', 'chip', 'fisch'], V0, { film: true, stufe: 1 }).why || '')));
+      { const c0 = S.cust.find((c) => c.id === S.me), s1 = c0.stamps, r0 = c0.rewards, i1 = S.wk.inv, g0 = S.wk.reg, v1 = S.vouchers; c0.stamps = 0; c0.rewards = 0; S.wk.inv = []; S.wk.reg = { n: 0 }; S.vouchers = S.vouchers.filter((v) => v.cust !== c0.id); invalidateCust();
+        const zu = dtReserve(['duell'], V0).why || ''; c0.stamps = 1; invalidateCust(); const st1 = wkStats(), box = dtReserve(['box'], V0).why || '';
+        if (!st1.cards) ok('Drehtage: ohne Stempel gesperrt, mit 1 Stempel nur die leichteste frei', /ab 1 Stempel oder 1 Einladung/.test(zu) && dtOpen('duell') && !dtOpen('box') && !dtOpen('fisch') && /noch gesperrt: frei ab 2 Stempeln/.test(box), [zu, box].join('|'));
+        renderChallenges(); ok('Challenge-Karten: Reihenfolge nach Stufe, Stempel ODER Einladungen mit eigenem „?“, kein Knopf im Knopf', $$('#chBody .chx-c').map((x) => x.dataset.chc).join() === 'duell,box,chip,fisch' && $$('#chBody .chx-q[data-invinfo]').length === 4 && !$('#chBody button button') && $$('#chBody .chx-c.free, #chBody .chx-c.won').length >= 1 && /1 Stempel[^]*oder[^]*1 Einladung/.test($('#chBody [data-chc="duell"] .chx-ws').textContent) && /5 Stempel[^]*oder[^]*3 Einladungen/.test($('#chBody [data-chc="fisch"] .chx-ws').textContent));
+        const h = invInfoHTML('chip'); ok('„?“ erklärt: zählt erst, wenn der Freund mit dem Code bezahlt hat, oder 10 Angemeldete', /Erst wenn dein Freund mit deinem Code bezahlt hat/.test(h) && /<b>10 Freunde<\/b> über deinen Link angemeldet/.test(h) && (h.match(/<tr/g) || []).length === 6);
+        c0.stamps = s1; c0.rewards = r0; S.wk.inv = i1; S.wk.reg = g0; S.vouchers = v1; invalidateCust(); }
       S.wk.dt2 = true;
-      ok('Drehtage: genau 3 verschiedene Challenges + gültiger Freitag nötig', !dtReserve(['box', 'chip'], V0).ok && !dtReserve(['box', 'box', 'chip'], V0).ok && !dtReserve(['box', 'chip', 'vape'], V0).ok && !dtReserve(['box', 'chip', 'fisch'], dtAdd(V0, 1)).ok && /Weihnachtstag/.test(dtReserve(['box', 'chip', 'fisch'], '2026-12-25').why || 'x Weihnachtstag'));
+      ok('Drehtage: 1 bis 3 verschiedene Challenges + gültiger Freitag nötig', !dtReserve([], V0).ok && !dtReserve(['box', 'chip', 'duell', 'fisch'], V0).ok && !dtPrioWhy(['box']) && !dtReserve(['box', 'box', 'chip'], V0).ok && !dtReserve(['box', 'chip', 'vape'], V0).ok && !dtReserve(['box', 'chip', 'fisch'], dtAdd(V0, 1)).ok && /Weihnachtstag/.test(dtReserve(['box', 'chip', 'fisch'], '2026-12-25').why || 'x Weihnachtstag'));
       ok('Drehtage: alte Einträge – offene Wunschtermine fallen weg, Ergebnisse bleiben', dtMig({ id: 'a', f: 'box', d: '2026-01-05', p: ['2026-01-05', '2026-01-12', '2026-01-19'], st: 'angefragt', film: true }) === null && dtMig({ id: 'a', f: 'box', d: '2026-01-05', st: 'da', film: 'ja' }).fa === 'box' && dtMig({ id: 'a', f: 'box', d: '2026-01-05', st: 'da', film: 'ja' }).p.length === 3 && dtMig({ id: 'b', f: 'fisch', d: V0, p: ['fisch', 'box', 'chip'], st: 'angefragt', film: true, stufe: 2 }).p.join() === 'fisch,box,chip');
       const r1 = V0 && dtReserve(['fisch', 'chip', 'box'], V0, { film: true, stufe: 2 });
-      ok('Drehtage: Anfrage = 3 Prioritäten + Freitag + Stufe, Wert erst nach Zuteilung, eine je Freitag', !V0 || (r1.ok && r1.b.p.join() === 'fisch,chip,box' && r1.b.d === V0 && r1.b.fa === null && r1.b.wert === 0 && dtSpan(r1.b.p, true, 2) === '10–25 €' && /schon eine Anfrage/.test(dtReserve(['box', 'chip', 'duell'], V0).why || '')), r1 && r1.why);
+      ok('Drehtage: Anfrage = 3 Prioritäten + Freitag + Stufe, Wert erst nach Zuteilung, eine je Freitag', !V0 || (r1.ok && r1.b.p.join() === 'fisch,chip,box' && r1.b.d === V0 && r1.b.fa === null && r1.b.wert === 0 && dtSpan(r1.b.p, true, 2) === '6–10\u00a0€' && /schon eine Anfrage/.test(dtReserve(['box', 'chip', 'duell'], V0).why || '')), r1 && r1.why);
       if (V.length >= 3) { const a2 = dtReserve(['box', 'chip', 'duell'], V[1]), a3 = dtReserve(['box', 'chip', 'duell'], V[2]); ok('Drehtage: höchstens 2 offene Anfragen', a2.ok && !a3.ok && /2 offene/.test(a3.why), a3.why); dtCancel(a2.b && a2.b.id); }
       const t0 = dtTreueLocal(); ok('Drehtage: Treue = Stempel×10 + Karten×60 (+15 je Teilnahme)', t0.score === t0.stamps * 10 + t0.cards * 60 + t0.da * 15 - t0.nicht_da * 30, JSON.stringify(t0));
       if (r1 && r1.ok) {
-        const p0 = wkRuhm(), rw0 = S.kk.rw.length, bud0 = wkBud().cost, pk = wkBud().left >= 2500;
+        const p0 = wkRuhm(), rw0 = S.kk.rw.length, bud0 = wkBud().cost, pk = wkBud().left >= 1000;
         const bad = dtLocalSet(r1.b.id, 'zugesagt', 'duell'); dtLocalSet(r1.b.id, 'zugesagt', 'fisch'); const zs = [r1.b.st, r1.b.fa, r1.b.wert].join('|');
-        ok('Drehtage: Theke teilt nur eine der 3 Challenges zu, Wert folgt der Zuteilung, Zusage in der Glocke', /Wunsch-Challenges/.test(bad) && zs === 'zugesagt|fisch|2500' && S.inbox.some((x) => x.kick === 'Zusage!'), [bad, zs].join());
+        ok('Drehtage: Theke teilt nur eine der gewählten Challenges zu, Wert folgt der Zuteilung, Zusage in der Glocke', /Wunsch-Challenges/.test(bad) && zs === 'zugesagt|fisch|1000' && S.inbox.some((x) => x.kick === 'Zusage!'), [bad, zs].join());
         const cl = dtLocalSet(r1.b.id, 'call'); ok('Drehtage: „Jetzt rufen“ → Kunde bekommt „Du bist dran!“', /gerufen/.test(cl) && r1.b.called > 0 && S.inbox.some((x) => x.kick === 'Du bist dran!'), cl);
         dtLocalSet(r1.b.id, 'film'); const g1 = dtLocalSet(r1.b.id, 'gewonnen'), g2 = dtLocalSet(r1.b.id, 'gewonnen');
-        ok('Drehtage: gefilmt + gewonnen = Punkte einmalig, Gutschein der zugeteilten Challenge aus dem Topf', !!g1 && g2 === null && wkRuhm() - p0 === WK_RUHM.film + WK_RUHM.try + DT_WIN && S.kk.rw.length - rw0 === (pk ? 1 : 0) && wkBud().cost - bud0 === (pk ? 2500 : 0), [wkRuhm() - p0, S.kk.rw.length - rw0, wkBud().cost - bud0, pk].join());
+        ok('Drehtage: gefilmt + gewonnen = Punkte einmalig, Gutschein der zugeteilten Challenge aus dem Topf', !!g1 && g2 === null && wkRuhm() - p0 === WK_RUHM.film + WK_RUHM.try + DT_WIN && S.kk.rw.length - rw0 === (pk ? 1 : 0) && wkBud().cost - bud0 === (pk ? 1000 : 0), [wkRuhm() - p0, S.kk.rw.length - rw0, wkBud().cost - bud0, pk].join());
         const r2 = dtReserve(['box', 'duell', 'chip'], V0, { film: false, stufe: 1 });
-        ok('Drehtage: ohne Video-Zustimmung kein „Gefilmt“', r2.ok && (dtLocalSet(r2.b.id, 'zugesagt', 'box'), dtLocalSet(r2.b.id, 'film') === null && !r2.b.filmed && r2.b.wert === 300), r2.why);
+        ok('Drehtage: ohne Video-Zustimmung kein „Gefilmt“', r2.ok && (dtLocalSet(r2.b.id, 'zugesagt', 'box'), dtLocalSet(r2.b.id, 'film') === null && !r2.b.filmed && r2.b.wert === 200), r2.why);
         if (r2.ok) {
           dtLocalSet(r2.b.id, 'angefragt'); dtLocalSet(r2.b.id, 'neu_waehlen'); const nw = r2.b.st + '|' + r2.b.fa;
           const e2 = dtRepick(r2.b, ['chip', 'duell', 'box'], V0);
@@ -637,10 +643,10 @@ function selfTest() {
       S.wk.wl = { t: Date.now(), fav: ['box', 'nope'] }; renderChallenges();
       ok('Warteliste: eingetragen, keine Platznummer, Favorit markiert, unbekannte Favoriten fallen weg', /Warteliste/.test($('#chBody .chx-in').textContent) && !/Platz/.test($('#chBody').textContent) && wlFavs().join() === 'box' && !!$('#chBody .chx-t[data-dti="box"] .fav'));
       ok('Warteliste: ohne Spruch lädt die Seite zur Ansage ein', !!$('#chBody [data-wl-edit="say"]') && !$('#chBody .wk-an'));
-      S.wk.wl = { t: Date.now(), fav: ['box'], say: 'Nur vor Gott <b>Angst</b>', why: 'Spaß' }; renderChallenges();
-      ok('Warteliste: Ansage steht auf der Karte und wird nie als HTML gelesen', $('#chBody .wk-an-t').textContent === 'Nur vor Gott <b>Angst</b>' && !$('#chBody .wk-an-t b') && !$('#chBody .wk-an-add'));
+      S.wk.wl = { t: Date.now(), fav: ['box'], say: 'Vor <b>nichts</b> Angst', why: 'Spaß' }; renderChallenges();
+      ok('Warteliste: Ansage steht auf der Karte und wird nie als HTML gelesen', $('#chBody .wk-an-t').textContent === 'Vor <b>nichts</b> Angst' && !$('#chBody .wk-an-t b') && !$('#chBody .wk-an-add'));
       ok('Warteliste: Text wird bereinigt und gekürzt', wlTxt('  a\n\tb\u200B  c ', 80) === 'a b c' && Array.from(wlTxt('😀'.repeat(200), 80)).length === 80 && wlTxt(null, 80) === '');
-      ok('Warteliste: Telefonnummern, E-Mail und Links werden abgelehnt, normale Sätze nicht', ['Ruf 0151 234 5678', 'a@b.de', 'www.x.y', 'schau auf tiktok.com'].every(wlBad) && ['Ich habe nur vor Gott Angst.', 'Ich war 2024 schon 3. bei 25 €', 'Nicht reden.Machen'].every((t) => !wlBad(t)));
+      ok('Warteliste: Telefonnummern, E-Mail und Links werden abgelehnt, normale Sätze nicht', ['Ruf 0151 234 5678', 'a@b.de', 'www.x.y', 'schau auf tiktok.com'].every(wlBad) && ['Ich bin nicht mutig. Ich hab nur Hunger.', 'Ich war 2024 schon 3. bei 25 €', 'Nicht reden.Machen'].every((t) => !wlBad(t)));
       { const k = wkInit; const t = { wk: { wl: { t: 5, fav: ['box'], say: 'S'.repeat(200), why: 7 }, init: true } }; k(t); ok('Warteliste: Ansage übersteht das Laden, falsche Typen fallen weg', t.wk.wl.say.length === 80 && t.wk.wl.why === ''); }
       { const th = document.createElement('div'); th.innerHTML = wlPageHTML({ wq: '', wf: '', wm: true }); ok('Warteliste-Seite: Filter „Mit Nachricht“ zeigt nur Einträge mit Text', th.querySelectorAll('.wlp-l li').length > 0 && Array.from(th.querySelectorAll('.wlp-l li')).every((l) => l.querySelector('.wlp-m')) && !th.querySelector('.wlp-m b b')); }
       S.settings.ref = false; renderChallenges(); ok('Warteliste: ohne Freunde-werben kein „Freunde holen“', !$('#chBody .chx-wla [data-rf-share]'));
@@ -652,7 +658,7 @@ function selfTest() {
         ok('Warteliste-Seite: Suche ohne Treffer sagt es freundlich', !tq.querySelector('.wlp-l') && /Niemand passt/.test(tq.textContent));
         ok('Warteliste: Hinweis sagt ehrlich, wo der Eintrag liegt', /Demo: Gespeichert auf diesem Gerät/.test(wlWhere()) && !wlLive()); }
       S.wk.wl = wl0; S.settings.ref = rf0; }
-    S.settings.chWait = cw0; renderChallenges();
+    S.settings.chWait = cw0; S.settings.un = un0; renderChallenges();
     ok('Liga-Wappen: 5 verschiedene Formen', new Set(WK_LIGEN.map((l, i) => wkEmblem(i))).size === 5);
     MX.fl = ['sour']; MX.budget = 1000; MX.lines = []; buildMix(); ok('Mix bleibt im Budget (10 €)', mixLines().length > 0 && mixTot().total <= 1000, eur(mixTot().total));
     MX.fl = ['surprise']; MX.budget = 3000; MX.lines = []; buildMix(); ok('Mix bleibt im Budget (30 €)', mixTot().total <= 3000, eur(mixTot().total));
@@ -818,7 +824,7 @@ function selfTest() {
         S.settings.mkt = m0; S.settings.coins = c0; }
       { const h = zcHTML(), hh = zcHomeHTML(); if ($('#homeMore') && !$('#homeMore [data-open]')) { try { dirty(); renderHomeMore(); } catch (e) { /* Startseite noch nicht bereit */ } }
         ok('Stempel-Münze: Plätze = Stempel pro Karte, Text „Gratis-Snack“', (h.match(/class="zc-s[ "]/g) || []).length === S.settings.stampsReq && /Gratis-Snack/.test(h) && /data-zc-coin/.test(hh), h.length); }
-      ok('Startseite: „Spiel um bis zu 25 €“ ist die erste Karte, mit Knopf zu den Freitags-Challenges', (() => { const f = $('#homeMore > .hm-play'); return !!f && /Spiel um bis zu 25/.test(f.textContent) && !!$('[data-wkplay]', f); })());
+      ok('Startseite: „Spiel um bis zu 10 €“ ist die erste Karte, mit Knopf zu den Freitags-Challenges', (() => { const f = $('#homeMore > .hm-play'); return !!f && /Spiel um bis zu 10/.test(f.textContent) && !!$('[data-wkplay]', f); })());
       const hm = $('#homeMore'), ids = hm ? [...hm.querySelectorAll('[data-open]')].map((b) => b.dataset.open) : [];
       ok('Karten: keine Vapes in Startseiten-Karten (' + ids.length + ' Produkte geprüft)', !!hm && ids.length > 0 && ids.every((id) => { const p = prod(id); return p && !p.adult && p.category !== 'vape'; })); }
     /* Hero-Status (H2): Statuszeile aus Öffnungszeiten und Ruhetag (Di 15.12., So 20.12., Sa 19.12.2026) */

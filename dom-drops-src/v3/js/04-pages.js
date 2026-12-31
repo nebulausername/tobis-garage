@@ -749,7 +749,7 @@ function meNow() {
     : { k: 'stamp', ic: 'star', t: 'Noch ' + left + ' Stempel bis zum ' + rwG(), s: left === 1 ? 'Ein Einkauf ab ' + eur(sm) + ' reicht.' : 'Noch ' + left + ' Einkaufstage ab ' + eur(sm) + ' – 1 Stempel pro Tag.', b: 'Karte zeigen', a: 'data-me-to="hCard"' };
   if (rw && COINS()) return { k: 'kk', ic: 'gift', t: 'Einlösbar: ' + rw.t, s: 'Für ' + rw.p + ' Coins · du hast ' + bal + '.', b: 'Zu den Coins', a: 'data-me-to="meWallet"' };
   if (req) return { k: 'req', ic: 'clock', t: 'Angefragt: ' + req.n, s: 'Der Laden meldet sich mit einem Termin. Bis dahin: üben!', b: 'Details', a: `data-chopen="${req.id}"` };
-  if (!st.stamps) return { k: 'stamp', ic: 'store', t: 'Hol dir deinen ersten Stempel', s: '1 Stempel pro Tag ab ' + eur(sm) + ' Einkauf.' + (chWait() ? '' : ' Danach gehen die Challenges auf.'), b: 'So geht’s', a: 'data-go="so-gehts"' };
+  if (!st.stamps) return { k: 'stamp', ic: 'store', t: 'Hol dir deinen ersten Stempel', s: '1 Stempel pro Tag ab ' + eur(sm) + ' Einkauf.' + (chWait() ? '' : ' Damit geht die erste Challenge auf.'), b: 'So geht’s', a: 'data-go="so-gehts"' };
   /* §102 Solange die Warteliste läuft, kann niemand antreten – also Warteliste, Ansage oder Freunde statt „Antreten“ */
   if (chWait()) {
     if (!wlMe()) return { k: 'ch', ic: 'flame', t: 'Challenges starten bald', s: 'Freitags im Laden. Trag dich ein und sag, warum du es schaffst.', b: 'Auf die Warteliste', a: 'data-wl-join' };

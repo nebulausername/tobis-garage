@@ -1,6 +1,6 @@
 /* ==========================================================================
    §66–§68 DREHTAGE · jeden Freitag 17–19 Uhr · 4 Challenges · Gutschein je nach Gewinnstufe
-   Ablauf: Probemonat ab 1 Stempel → 3 Challenges nach Priorität (①②③) → einen der nächsten 3 Freitage →
+   Ablauf: Freischaltung je Challenge (§107) → 1 bis 3 Challenges nach Priorität (①②③) → einen der nächsten 3 Freitage →
    mit/ohne Video + Gewinnstufe → Anfrage → Laden teilt eine der 3 Challenges zu (nach Treue, mit Video +20 Vorrang).
    Sind alle 3 voll: „Neu wählen“. Am Freitag ruft die Theke („Jetzt rufen“), Dreh ca. 10–25 Min.
    Absagen nach Zusage nur bis 16:30 Uhr; 3 Absagen nach Zusage oder Nicht-Erscheinen = dauerhaft gesperrt (Konto).
@@ -9,35 +9,35 @@
    Vorführmodus (?demo): alles auf diesem Gerät, Anfragen anderer sind Beispieldaten.
    Regeln: freiwillig, Abbruch jederzeit, kein Extrem-Chili, nur das Personal filmt; Gutscheine nie für Vapes, Alkohol, Energy.
    ========================================================================== */
-const DT_WO = [200, 300, 500]; /* ohne Video: 2 / 3 / 5 € (Schnitt 3 €) */
+const DT_WO = [100, 200, 300]; /* ohne Video: 1 / 2 / 3 € · §107 Werte gesenkt (gleich wie sd_dreh_cfg) */
 const WK_DT = [
   { id: 'chip', wd: 4, n: 'Schärfster Chip', e: '🌶️', c: '#FF8A6B', h: 1020, cap: 3, age: 16, k: 'Die Hot-Chip-Leiter – wie weit kommst du?',
     food: 'Scharfe Chips mit Chili (Capsaicin); kann Senf, Sellerie, Soja und Gluten enthalten',
     r: ['3 Stufen, jede schärfer – nur normale Chips aus dem Handel, kein Extrem-Chili', 'Zwischen den Stufen nichts trinken – Milch steht bereit, Abbruch jederzeit okay'],
-    lv: [['Leicht', 'Stufe 1 + 2, je 60 Sekunden ohne Trinken'], ['Mittel', 'Alle 3 Stufen, je 60 Sekunden'], ['Profi', 'Alle 3 Stufen, je 90 Sekunden']], wv: [300, 500, 1000] },
+    lv: [['Leicht', 'Stufe 1 + 2, je 60 Sekunden ohne Trinken'], ['Mittel', 'Alle 3 Stufen, je 60 Sekunden'], ['Profi', 'Alle 3 Stufen, je 90 Sekunden']], wv: [300, 500, 800] },
   { id: 'duell', wd: 4, n: 'Sauer oder normal?', e: '🍬', c: '#FFF07A', h: 1020, cap: 4, duo: true, age: 0, k: 'Errate, welchen Bonbon dein Gegner gegessen hat',
     food: 'Saure und normale Bonbons (Zucker, Zitronensäure, Farbstoffe)',
     r: ['Das Personal lost verdeckt aus: saurer oder normaler Bonbon', 'Pokerface! Du tippst: sauer oder normal? Dann wird getauscht'],
-    lv: [['Leicht', 'Beste aus 3 Runden'], ['Mittel', 'Beste aus 5 Runden'], ['Profi', 'Beste aus 7 Runden']], wv: [500, 1000, 1500] },
+    lv: [['Leicht', 'Beste aus 3 Runden'], ['Mittel', 'Beste aus 5 Runden'], ['Profi', 'Beste aus 7 Runden']], wv: [200, 300, 500] },
   { id: 'fisch', wd: 4, n: 'Stinkendster Fisch der Welt', e: '🐟', c: '#BDF5D0', h: 1020, cap: 2, age: 16, k: 'Surströmming – gilt als stinkendster Fisch der Welt',
     food: 'Surströmming: fermentierter Hering (Fisch, Salz) auf Knäckebrot (Weizen, Roggen)',
     r: ['Die Dose öffnet nur das Personal – draußen an der frischen Luft', 'Eimer und Wasser stehen bereit – Aufgeben ist keine Schande'],
-    lv: [['Leicht', '30 Sekunden durchhalten'], ['Mittel', '60 Sekunden durchhalten'], ['Profi', '90 Sekunden durchhalten']], wv: [1000, 1500, 2500] },
+    lv: [['Leicht', '30 Sekunden durchhalten'], ['Mittel', '60 Sekunden durchhalten'], ['Profi', '90 Sekunden durchhalten']], wv: [400, 700, 1000] },
   { id: 'box', wd: 4, n: 'Die richtige Box', e: '📦', c: '#C9B8FF', h: 1020, cap: 3, age: 0, k: 'Nur eine Box hat den Gutschein – welche nimmst du?',
     food: '',
     r: ['Verschlossene Boxen – nur in einer liegt der Gutschein, das Personal mischt vor der Kamera', 'Du darfst die Boxen anheben und schütteln – dann entscheidest du dich'],
-    lv: [['Leicht', '1 aus 3 Boxen'], ['Mittel', '1 aus 4 Boxen'], ['Profi', '1 aus 5 Boxen – um 20 €']], wv: [500, 1000, 2000] }
+    lv: [['Leicht', '1 aus 3 Boxen'], ['Mittel', '1 aus 4 Boxen'], ['Profi', '1 aus 5 Boxen – um 6 €']], wv: [300, 400, 600] }
 ];
-const DT_MAX = 2, DT_WIN = 100, DT_VID = 20, DT_STAMPS = 1, DT_STRIKES = 3; /* Probemonat: ab 1 Stempel */ /* DT_VID: Vorrang mit Video (wie sd_dreh_auto) */
+const DT_MAX = 2, DT_WIN = 100, DT_VID = 20, DT_STRIKES = 3; /* DT_VID: Vorrang mit Video (wie sd_dreh_auto) */
 const DT_H = 1020, DT_END = 1140, DT_CXL = 990; /* Freitag 17:00–19:00, absagen bis 16:30 (wie sd_dreh_cancel) */
 const DT_WD = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'], DT_WDL = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
 /* Feste Feier- und Sondertage ohne Dreh (gleiche Liste prüft der Server in sd_dreh_off) */
 const DT_OFF = { '01-01': 'Neujahr', '05-01': 'Tag der Arbeit', '10-03': 'Tag der Deutschen Einheit', '12-24': 'Heiligabend', '12-25': '1. Weihnachtstag', '12-26': '2. Weihnachtstag', '12-31': 'Silvester' };
 const DT_ST = {
-  angefragt: ['Angefragt', 'Wir teilen dir eine deiner 3 Challenges zu – nach Treue und Andrang. Du bekommst vor dem Freitag Bescheid.'],
+  angefragt: ['Angefragt', 'Wir teilen dir eine deiner Challenges zu – nach Treue und Andrang. Du bekommst vor dem Freitag Bescheid.'],
   zugesagt: ['Zugesagt', 'Du bist dabei! Komm Freitag zwischen 17 und 19 Uhr vorbei – wir sagen dir Bescheid, wann du dran bist. Vor Ort erfährst du, wie lange es noch dauert.'],
   warteliste: ['Warteliste', 'Gerade ist alles voll. Sagt jemand ab, rückst du nach – du bekommst eine Nachricht.'],
-  neu_waehlen: ['Neu wählen', 'Deine 3 Challenges sind an diesem Freitag leider voll. Wähl bitte neu – andere Challenges oder einen anderen Freitag.'],
+  neu_waehlen: ['Neu wählen', 'Deine Challenges sind an diesem Freitag leider voll. Wähl bitte neu – andere Challenges oder einen anderen Freitag.'],
   abgelehnt: ['Diesmal nicht', 'Diesmal hat es nicht geklappt. Sammel weiter Stempel – deine Treue zählt beim nächsten Mal.'],
   abgesagt: ['Abgesagt', 'Du hast abgesagt.'], da: ['Mitgemacht', 'Danke fürs Mitmachen!'], gewonnen: ['Gewonnen', 'Stark – du hast gewonnen!'], nicht_da: ['Nicht gekommen', 'Du warst nicht da – das zählt als Absage.']
 };
@@ -67,11 +67,16 @@ const DT_WK = ['Diese Woche', 'Nächste Woche', 'Übernächste Woche', 'In 3 Woc
 const dtWk = (iso) => DT_WK[Math.min(3, Math.round((Date.parse(dtMon(iso)) - Date.parse(dtMon(berlin().date))) / 6048e5))] || '';
 const dtFa = (b) => dtF(b.fa) || null;
 const dtDone = (b) => dtPast(b.d, true);
-/* Volle Stempelkarten (für Treue) + Stempel gesamt (Voraussetzung Probemonat: ab 1 Stempel).
-   Vorführung: Vorschau mit 1 Stempel per Knopf (gekennzeichnet) */
+/* Volle Stempelkarten (für Treue) + Stempel gesamt (für die Freischaltung).
+   Vorführung: Vorschau mit allen Challenges per Knopf (gekennzeichnet) */
 const dtCards = () => wkStats().cards || 0;
-const dtStamps = () => { const n = wkStats().stamps || 0; return !dtLive() && S.wk && S.wk.dt2 ? Math.max(n, DT_STAMPS) : n; };
-const dtLocked = () => dtStamps() < DT_STAMPS && dtCards() < 1;
+const dtMinSt = () => Math.min(...WK_CH.map((c) => wkUnl(c.id)[0] || 99)), dtMaxSt = () => Math.max(1, ...WK_CH.map((c) => wkUnl(c.id)[0]));
+const dtStamps = () => { const n = wkStats().stamps || 0; return !dtLive() && S.wk && S.wk.dt2 ? Math.max(n, dtMaxSt()) : n; };
+const dtStats = () => Object.assign(wkStats(), { stamps: dtStamps() });
+/* §107 je Challenge: frei über Stempel, gültige Einladungen oder angemeldete Freunde */
+const dtOpen = (id) => { const c = WK_CH.find((x) => x.id === id); return !!c && wkUnlock(c, dtStats()).ok; };
+const dtLocked = () => !WK_DT.some((F) => dtOpen(F.id));
+const dtTop = () => dtE(Math.max(...WK_DT.map((F) => F.wv[2])));
 /* Absagen nach Zusage + Nicht-Erscheinen; ab 3 dauerhaft gesperrt (Server: sd_dreh_block) */
 const dtStrikes = () => (dtLive() ? DT.strikes | 0 : dtList().filter((x) => x.strike || x.st === 'nicht_da').length);
 const dtBlocked = () => (dtLive() ? !!DT.blocked : !!(S.wk && S.wk.dtb) || dtStrikes() >= DT_STRIKES);
@@ -109,7 +114,7 @@ const dtPrize = (b) => { const F = dtFa(b); return F ? dtWert(F, b.film && b.fil
 function dtTell(b, prev) {
   const F = dtFa(b) || dtF((b.p || [])[0]); if (!F || b.st === prev) return;
   if (b.st === 'zugesagt') inboxAdd('Du bist dabei: ' + F.n + ' · ' + dtWhen(b.d) + '. Es geht um ' + dtE(b.wert) + '. Wir sagen dir vor Ort Bescheid, wann du dran bist – der Dreh dauert ca. 10–25 Min.', 'cal', { big: F.e, kick: 'Zusage!' });
-  else if (b.st === 'neu_waehlen') inboxAdd('Drehtag ' + dtWhen(b.d) + ': Deine 3 Challenges sind leider voll. Wähl jetzt neu – andere Challenges oder ein anderer Freitag.', 'cal', { big: '🔁', kick: 'Neu wählen' });
+  else if (b.st === 'neu_waehlen') inboxAdd('Drehtag ' + dtWhen(b.d) + ': Deine Challenges sind leider voll. Wähl jetzt neu – andere Challenges oder ein anderer Freitag.', 'cal', { big: '🔁', kick: 'Neu wählen' });
   else if (b.st === 'warteliste') inboxAdd('Drehtag ' + dtWhen(b.d) + ': Gerade ist alles voll – du stehst auf der Warteliste und rückst nach, wenn jemand absagt.', 'cal', { big: '⏳', kick: 'Warteliste' });
   else if (b.st === 'abgelehnt') inboxAdd('Drehtag: Diesmal hat es nicht geklappt. Sammel weiter Stempel – nächstes Mal bist du weiter vorn!', 'cal', { big: F.e, kick: 'Diesmal nicht' });
   else if (b.st === 'gewonnen') inboxAdd('Gewonnen beim ' + F.n + '! +' + (WK_RUHM.try + DT_WIN) + ' Punkte und ' + dtE(dtPrize(b)) + '-Gutschein – an der Theke.', 'trophy', { big: F.e, kick: 'Sieg!' });
@@ -124,7 +129,7 @@ function dtSync(force) {
   if (!force && Date.now() - DT.at < 20000) return Promise.resolve(false);
   DT.busy = Promise.all([SB.rpc('sd_dreh_mine'), SB.rpc('sd_dreh_slots')]).then(([mine, slots]) => {
     const old = new Map(dtList().map((x) => [x.id, x]));
-    S.wk.tm = (mine && mine.rows || []).map((r) => { const o = old.get(r.id) || {}, p = (r.prios || []).filter(dtF); if (p.length !== 3) return null;
+    S.wk.tm = (mine && mine.rows || []).map((r) => { const o = old.get(r.id) || {}, p = (r.prios || []).filter(dtF); if (!p.length) return null;
       return { id: r.id, p, fa: r.fmt || null, f: r.fmt || p[0], d: r.day, day: r.day, st: r.status, film: !!r.film, stufe: r.stufe | 0, wert: r.wert || 0, filmed: !!r.filmed, mit: r.mit || '', called: r.called ? Date.parse(r.called) || 1 : 0, cs: o.cs || 0, t: Date.parse(r.at) || Date.now(), rem: o.rem || 0 }; }).filter(Boolean);
     DT.treue = mine && mine.treue || null; DT.strikes = mine && mine.strikes | 0; DT.blocked = !!(mine && mine.blocked); DT.cnt = {};
     (slots || []).forEach((x) => { DT.cnt[x.fmt + '|' + x.day] = { cap: x.cap, ok: x.ok, req: x.req }; });
@@ -146,11 +151,12 @@ function dtDayWhy(iso) {
   if (!dtFridays().includes(iso)) return 'Wähl einen der nächsten 3 Freitage.';
   return '';
 }
-function dtPrioWhy(p) { return Array.isArray(p) && p.length === 3 && new Set(p).size === 3 && p.every(dtF) ? '' : 'Bitte 3 verschiedene Challenges nach Priorität wählen.'; }
+function dtPrioWhy(p) { return Array.isArray(p) && p.length >= 1 && p.length <= 3 && new Set(p).size === p.length && p.every(dtF) ? '' : 'Bitte 1 bis 3 verschiedene Challenges wählen.'; }
 function dtCheck(p, day, self) {
   if (dtBlocked()) return 'Du bist für Drehtage gesperrt (3× abgesagt oder nicht gekommen).';
-  if (dtLocked()) return 'Drehtage gibt es ab ' + DT_STAMPS + ' Stempel.';
+  if (dtLocked()) return 'Noch ist keine Challenge frei: ' + WK_CH[0].n + ' gibt es ' + wkNeedTxt(WK_CH[0].id) + '.';
   const w = dtPrioWhy(p) || dtDayWhy(day); if (w) return w;
+  const zu = p.find((f) => !dtOpen(f)); if (zu) return '„' + dtF(zu).n + '“ ist noch gesperrt: frei ' + wkNeedTxt(zu) + '.';
   if (dtOnDay(day, self)) return 'Für diesen Freitag hast du schon eine Anfrage.';
   if (!self && dtUp().length >= DT_MAX) return 'Du hast schon ' + DT_MAX + ' offene Anfragen. Sag eine ab, damit alle drankommen.';
   return '';
@@ -168,7 +174,7 @@ async function dtRequest(p, day, o = {}) {
   const why = dtCheck(p, day); if (why) return { ok: false, why };
   const t = dtTreueLocal(), mit = String(o.mit || '').trim().slice(0, 24);
   try {
-    const r = await SB.rpc('sd_dreh_request', { p_day: day, p_prios: p, p_film: !!o.film, p_stufe: o.stufe | 0, p_mit: mit || null, p_stamps: t.stamps, p_cards: t.cards });
+    const r = await SB.rpc('sd_dreh_request', { p_day: day, p_prios: p, p_film: !!o.film, p_stufe: o.stufe | 0, p_mit: mit || null, p_stamps: t.stamps, p_cards: t.cards, p_inv: Math.min(200, wkStats().inv) });
     if (!r || !r.ok) return { ok: false, why: (r && r.reason) || 'Das hat nicht geklappt. Bitte versuch es nochmal.' };
     const b = { id: r.id, p: p.slice(), fa: null, f: p[0], d: day, day, st: r.status, film: !!o.film, stufe: o.stufe | 0, wert: 0, filmed: false, mit, called: 0, t: Date.now() };
     S.wk.tm = dtList().filter((x) => x.id !== b.id).concat(b); DT.treue = r.treue || DT.treue;
@@ -206,7 +212,7 @@ function dtLocalSet(id, a, fmt) {
   if (a === 'call') { if (b.st !== 'zugesagt') return 'Nur zugesagte Teilnehmer rufen.'; b.called = Date.now(); b.cs = 0; dtTellCall(b); return who + ' wird gerufen 📣'; }
   if (!DT_ST[a] || a === 'abgesagt' || prev === 'gewonnen') return null;
   if (a === 'zugesagt') {
-    const F = dtF(fmt); if (!F || !(b.p || []).includes(fmt)) return 'Bitte eine der 3 Wunsch-Challenges wählen.';
+    const F = dtF(fmt); if (!F || !(b.p || []).includes(fmt)) return 'Bitte eine der Wunsch-Challenges wählen.';
     if (prev === 'zugesagt' && b.fa === fmt) return null;
     const c = dtCount(fmt, b.d); if (c && c.ok >= F.cap) return 'Diese Challenge ist an dem Freitag voll.';
     b.fa = fmt; b.f = fmt; b.wert = dtWert(F, b.film, b.stufe || 0);
@@ -253,17 +259,17 @@ function dtHTML(o = {}) {
   const info = `<ul class="wk-dtinfo"><li>${ICON.cal}<span><b>Jeden Freitag</b><small>17–19 Uhr</small></span></li><li>${ICON.clock}<span><b>ca. 10–25 Min.</b><small>meist nur Warten</small></span></li><li>${ICON.bell}<span><b>Wir rufen dich</b><small>wenn du dran bist</small></span></li></ul>`;
   const frs = `<ol class="wk-dtfr" aria-label="Die nächsten 3 Freitage">${fr.map((d) => { const hol = DT_OFF[d.slice(5)], m = dtOnDay(d), req = WK_DT.reduce((a, F) => { const c = dtCount(F.id, d); return a + (c ? c.req + c.ok : 0); }, 0), cap = WK_DT.reduce((a, F) => a + F.cap, 0);
     return `<li class="${hol ? 'off' : m ? 'mine' : req > cap ? 'hot' : ''}"><small>${dtWk(d)}</small><b>Fr ${dtDay(d)}</b><em>${hol ? esc(hol) + ' · kein Dreh' : m ? DT_ST[m.st][0] : req > cap ? 'Sehr gefragt' : live && !dtCount('box', d) ? '…' : 'Plätze frei'}</em></li>`; }).join('')}</ol>`;
-  const card = (F, i) => `<li class="wk-dts${lock ? ' s-lock' : ''}" style="--c:${F.c};--i:${i}">
+  const card = (F, i) => { const zu = lock || blk || !dtOpen(F.id); return `<li class="wk-dts${zu ? ' s-lock' : ''}" style="--c:${F.c};--i:${i}">
       <span class="wk-dte" aria-hidden="true">${F.e}</span><span class="wk-dti"><small>${esc(F.k)}${F.age ? ' · ab ' + F.age : ''}</small><b>${esc(F.n)}</b>
       <span class="wk-dtv2"><strong>bis ${dtE(F.wv[2])}</strong> mit Video <span>· ohne bis ${dtE(DT_WO[2])}</span></span></span>
       <span class="wk-dtcap">${F.cap} Plätze je Freitag</span>
-      <span class="wk-dtcb"><button type="button" class="btn btn-sm btn-g" data-dti="${F.id}" aria-label="${esc(F.n)}: Regeln und Gewinnstufen">${ICON.info}Regeln</button><button type="button" class="btn btn-sm ${lock || blk ? 'btn-g' : 'btn-y'}" data-dtb="${F.id}" aria-label="${esc(F.n)} als Favorit ① wählen">${lock || blk ? ICON.lock : ICON.flame}Als ① wählen</button></span></li>`;
+      <span class="wk-dtcb"><button type="button" class="btn btn-sm btn-g" data-dti="${F.id}" aria-label="${esc(F.n)}: Regeln und Gewinnstufen">${ICON.info}Regeln</button><button type="button" class="btn btn-sm ${zu ? 'btn-g' : 'btn-y'}" data-dtb="${F.id}" aria-label="${esc(F.n)}${zu ? ': noch gesperrt, so schaltest du sie frei' : ' als Favorit ① wählen'}">${zu ? ICON.lock + 'Freischalten' : ICON.flame + 'Als ① wählen'}</button></span></li>`; };
   const mine = up.length ? `<div class="wk-dtm"><b>Deine Anfragen</b><ul>${up.map((b) => { const F = dtFa(b);
     return `<li><button type="button" data-dtm="${b.id}" style="--c:${(F || dtF(b.p[0])).c}"><span class="wk-dtme" aria-hidden="true">${F ? F.e : dtEm(b.p)}</span><span><b>${dtWhen(b.d)} ${dtPill(b.st)}</b><small>${F ? esc(F.n) + ' · ' + dtE(b.wert) : b.p.map((f, k) => DT_NUM[k] + ' ' + esc(dtF(f).n)).join(' · ') + ' · bis ' + dtE(b.film ? dtMaxV(b.p) : DT_WO[2])}${b.st === 'zugesagt' && b.called && b.d === berlin().date ? ' · 📣 Du bist dran!' : ''}</small></span>${ICON.chevR}</button></li>`; }).join('')}</ul></div>` : '';
   const gate = blk ? `<div class="wk-dtgate wk-dtblk" role="status"><p><b>${ICON.lock}Du bist für Drehtage gesperrt</b><span>Du hast ${DT_STRIKES}× nach einer Zusage abgesagt oder bist nicht gekommen. Andere Challenges und deine Punkte bleiben dir natürlich.</span></p></div>`
-    : lock ? `<div class="wk-dtgate"><p><b>${ICON.lock}Probemonat: ab ${DT_STAMPS} Stempel bist du dabei</b><span>Du hast ${stn} von ${DT_STAMPS} · 1 Stempel pro Tag ab ${eur(S.settings.stampMin)}.</span></p><span class="wk-dtgb" style="--p:${Math.min(100, Math.round(stn / DT_STAMPS * 100))}%" aria-hidden="true"><i></i></span>${live ? '' : '<button type="button" class="btn btn-sm btn-y" data-dtdemo2>Demo: mit 1 Stempel ansehen</button>'}</div>` : '';
+    : lock ? `<div class="wk-dtgate"><p><b>${ICON.lock}Die erste Challenge ist frei ${wkNeedTxt(WK_CH[0].id)}</b><span>Du hast ${stn} von ${dtMinSt()} · 1 Stempel pro Tag ab ${eur(S.settings.stampMin)}.</span></p><span class="wk-dtgb" style="--p:${Math.min(100, Math.round(stn / dtMinSt() * 100))}%" aria-hidden="true"><i></i></span>${live ? '' : '<button type="button" class="btn btn-sm btn-y" data-dtdemo2>Demo: freigeschaltet ansehen</button>'}</div>` : '';
   const strike = sk && !blk ? `<p class="wk-dtstrike" role="status">${ICON.alert}<span><b>${sk} von ${DT_STRIKES} Absagen</b> – bei ${DT_STRIKES} bist du dauerhaft gesperrt. Kannst du nicht, sag bis 16:30 Uhr ab.</span></p>` : '';
-  const go = !blk && up.length < DT_MAX ? `<button type="button" class="btn btn-y wk-dtgo" data-dtb="">${lock ? ICON.lock : ICON.sparkle}<span><b>${lock ? 'So kommst du rein' : 'Jetzt mitmachen'}</b><small>${lock ? 'Probemonat: ab ' + DT_STAMPS + ' Stempel' : '3 Challenges wählen → Freitag wählen → fertig'}</small></span></button>` : '';
+  const go = !blk && up.length < DT_MAX ? `<button type="button" class="btn btn-y wk-dtgo" data-dtb="">${lock ? ICON.lock : ICON.sparkle}<span><b>${lock ? 'So kommst du rein' : 'Jetzt mitmachen'}</b><small>${lock ? 'Erste Challenge ' + wkNeedTxt(WK_CH[0].id) : 'Challenges wählen → Freitag wählen → fertig'}</small></span></button>` : '';
   if (o.parts) return { gate, strike, mine, go, frs, lock, blk, up, maxV,
     list: WK_DT.map(card).join(''),
     treue: `<div class="wk-dtt"><p><span aria-hidden="true">🙌</span><span><b>Viele wollen mitmachen.</b> Wer öfter einkauft, kommt zuerst dran.</span></p><button type="button" class="wk-dtts" data-dttreue aria-label="Deine Treue: ${tr.score} Punkte. So wird sie berechnet"><small>Deine Treue</small><b>${tr.score}</b><i aria-hidden="true">?</i></button></div>`,
@@ -272,27 +278,32 @@ function dtHTML(o = {}) {
   return `<section class="wk-dt" aria-labelledby="wkDtH"><div class="wk-dth"><span class="wk-dtic" aria-hidden="true">${ICON.camera}</span><span><small>Probemonat · jeden Freitag 17–19 Uhr</small><h3 id="wkDtH">Spiel um bis zu ${dtE(maxV)}</h3></span><button type="button" class="wk-q" data-dthelp aria-label="Wie funktionieren Drehtage?">?</button></div>
     ${info}
     <p class="wk-dtprobe"><span aria-hidden="true">🧪</span><span><b>Probemonat: diese 4 Challenges, Teilnahme gratis.</b> Danach kommen neue dazu – die beliebtesten bleiben. Was dir am meisten Spaß macht, bestimmst du mit.</span></p>
-    <div class="wk-dtt"><p><span aria-hidden="true">🙌</span><span><b>Gerade wollen sehr viele mitmachen!</b> Darum vergeben wir die Plätze nach Treue: Wer öfter bei uns einkauft und Stempel sammelt, kommt zuerst dran. Du wählst 3 Challenges nach Priorität – eine davon teilen wir dir zu.</span></p>
+    <div class="wk-dtt"><p><span aria-hidden="true">🙌</span><span><b>Gerade wollen sehr viele mitmachen!</b> Darum vergeben wir die Plätze nach Treue: Wer öfter bei uns einkauft und Stempel sammelt, kommt zuerst dran. Du wählst bis zu 3 Challenges nach Priorität – eine davon teilen wir dir zu.</span></p>
       <button type="button" class="wk-dtts" data-dttreue aria-label="Deine Treue: ${tr.score} Punkte. So wird sie berechnet"><small>Deine Treue</small><b>${tr.score}</b><i aria-hidden="true">?</i></button></div>
     ${gate}${strike}${mine}${go}${frs}<ol class="wk-dtl">${WK_DT.map(card).join('')}</ol>
     ${live && DT.err ? `<p class="wk-dterr">${ICON.alert}<span>${esc(DT.err)}</span><button type="button" class="btn btn-sm btn-g" data-dtre>Nochmal laden</button></p>` : ''}
     <p class="kk-note">${live ? 'Live: Anfragen gehen direkt an den Laden. Stempel zählen so, wie sie in deiner App stehen – an der Theke wird das geprüft. „Du bist dran“ siehst du, solange die App offen ist.' : 'Demo · auf diesem Gerät: Anfragen und Belegung anderer sind Beispieldaten.'} Absagen bis 30 Min. vorher (16:30 Uhr) · 3 Absagen = dauerhaft gesperrt. Gutscheine gelten fürs Sortiment, nicht für Vapes, Alkohol oder Energy-Drinks.</p></section>`;
 }
 const dtLvTable = (F) => `<table class="wk-dttb wk-dtlv"><thead><tr><th scope="col">Stufe</th><th scope="col">Ziel</th><th scope="col">🎥 Mit</th><th scope="col">Ohne</th></tr></thead><tbody>${F.lv.map((l, i) => `<tr><th scope="row">${l[0]}</th><td>${esc(l[1])}</td><td><b>${dtE(F.wv[i])}</b></td><td>${dtE(DT_WO[i])}</td></tr>`).join('')}</tbody></table>`;
+/* §107 im Regel-Fenster: was fehlt noch, mit allen drei Wegen */
+function dtUnHTML(id) {
+  const st = dtStats(), ok = dtOpen(id), [s, v, r] = wkUnl(id), row = (n, h, t) => (n ? `<li class="${h >= n ? 'ok' : ''}"><i aria-hidden="true">${h >= n ? ICON.check : ICON.lock}</i><span>${t}</span><em>${Math.min(h, n)} von ${n}</em></li>` : '');
+  return `<div class="dt-un${ok ? ' ok' : ''}"><p><b>${ok ? 'Frei für dich' : 'So schaltest du sie frei'}</b><small>ein Weg reicht</small></p><ul>${row(s, st.stamps, 'Stempel')}${row(v, st.inv, 'Einladungen, die mit deinem Code bezahlt haben')}${row(r, st.reg, 'Freunde, die sich angemeldet haben')}</ul></div>`;
+}
 function dtSheet(F) {
   return `<div class="wk-sheet" style="--c:${F.c}"><p class="wk-dtwhen">${ICON.cal}<span><b>Jeden Freitag, 17–19 Uhr</b><small>Dreh ca. 10–25 Min., meist nur Warten · ${esc(S.settings.name)} · kostenlos${F.age ? ' · ab ' + F.age : ''} · ${F.cap} Plätze</small></span></p>
-    <p>${esc(F.k)}.</p><h3 class="wk-h">Ablauf</h3><ul>${F.r.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+    <p>${esc(F.k)}.</p>${dtUnHTML(F.id)}<h3 class="wk-h">Ablauf</h3><ul>${F.r.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
     <h3 class="wk-h">Du wählst deine Gewinnstufe</h3>${dtLvTable(F)}
     <p class="kk-note">Mitmachen bringt immer +${WK_RUHM.try} Punkte, ein Sieg +${DT_WIN}. Gutschein fürs Sortiment – nicht für Vapes, Alkohol oder Energy-Drinks.</p>
     ${F.food ? `<h3 class="wk-h">Allergie-Hinweis</h3><p class="wk-allerg">${ICON.alert}${esc(F.food)}</p>` : ''}</div>`;
 }
-/* Schritt 1: 3 Challenges in Reihenfolge antippen */
+/* Schritt 1: 1 bis 3 freigeschaltete Challenges in Reihenfolge antippen */
 function dtPickHTML(sel, again) {
   return `<div class="wk-sheet wk-dtpick" data-dtsel="${sel.join(',')}">${again ? `<p class="wk-dtagain" role="alert">${ICON.info}${esc(again)}</p>` : ''}
     <ol class="wk-dtstep" aria-label="Schritt 1 von 3"><li class="on">Challenges</li><li>Freitag</li><li>Video &amp; Stufe</li></ol>
-    <p>Tipp 3 Challenges <b>in deiner Reihenfolge</b> an – ① ist dein Favorit. Wir teilen dir eine davon zu, je nach Treue und Andrang.</p>
-    <ul class="wk-dtpl wk-dtpc4">${WK_DT.map((F) => { const k = sel.indexOf(F.id);
-      return `<li><button type="button" data-dtp="${F.id}" aria-pressed="${k > -1}" class="${k > -1 ? 'on' : ''}" style="--c:${F.c}"><span class="wk-dtpn" aria-hidden="true">${k > -1 ? DT_NUM[k] : ''}</span><span class="wk-dtpe" aria-hidden="true">${VI(F.id)}</span><b>${esc(F.n)}</b><small>${esc(F.k)}${F.age ? ' · ab ' + F.age : ''}</small><em>bis ${dtE(F.wv[2])}</em></button></li>`; }).join('')}</ul>
+    <p>Tipp bis zu 3 Challenges <b>in deiner Reihenfolge</b> an – ① ist dein Favorit. Wir teilen dir eine davon zu, je nach Treue und Andrang.</p>
+    <ul class="wk-dtpl wk-dtpc4">${WK_DT.map((F) => { const k = sel.indexOf(F.id), zu = !dtOpen(F.id);
+      return `<li><button type="button" data-dtp="${F.id}"${zu ? ' disabled' : ''} aria-pressed="${k > -1}" class="${k > -1 ? 'on' : zu ? 'zu' : ''}" style="--c:${F.c}"><span class="wk-dtpn" aria-hidden="true">${k > -1 ? DT_NUM[k] : ''}</span><span class="wk-dtpe" aria-hidden="true">${VI(F.id)}</span><b>${esc(F.n)}</b><small>${zu ? 'Noch gesperrt · frei ' + wkNeedTxt(F.id) : esc(F.k) + (F.age ? ' · ab ' + F.age : '')}</small><em>bis ${dtE(F.wv[2])}</em></button></li>`; }).join('')}</ul>
     <p class="wk-dtpc" aria-live="polite">${sel.length}/3 gewählt</p>
     <details class="wk-dtdet"><summary>Gewinnstufen &amp; Allergie-Hinweise</summary>${WK_DT.map((F) => `<h4>${VI(F.id)} ${esc(F.n)}</h4>${dtLvTable(F)}${F.food ? `<p class="wk-allerg">${ICON.alert}${esc(F.food)}</p>` : ''}`).join('')}</details></div>`;
 }
@@ -302,17 +313,17 @@ function dtPickClick(e) {
   if (k > -1) sel.splice(k, 1); else if (sel.length < 3) sel.push(d); else { if (!RM()) { b.classList.remove('juice'); void b.offsetWidth; b.classList.add('juice'); } announce('Du hast schon 3 Challenges. Tipp eine an, um sie zu entfernen.'); return true; }
   w.dataset.dtsel = sel.join(',');
   $$('[data-dtp]', w).forEach((x) => { const j = sel.indexOf(x.dataset.dtp); x.classList.toggle('on', j > -1); x.setAttribute('aria-pressed', j > -1); x.querySelector('.wk-dtpn').textContent = j > -1 ? DT_NUM[j] : ''; });
-  const pc = $('.wk-dtpc', w); pc.textContent = sel.length + '/3 gewählt' + (sel.length === 3 ? ' ✓' : ''); pc.classList.toggle('ok', sel.length === 3);
+  const pc = $('.wk-dtpc', w); pc.textContent = sel.length + '/3 gewählt' + (sel.length ? ' ✓' : ''); pc.classList.toggle('ok', sel.length > 0);
   if (k < 0 && !RM()) { b.classList.remove('juice'); void b.offsetWidth; b.classList.add('juice'); if (sel.length === 3) sparks(b, 10); } buzz(sel.length === 3 ? [10, 30, 20] : 10);
   return true;
 }
 async function dtPick(init, title) {
-  let sel = (init || []).filter(dtF).slice(0, 3), again = '';
+  let sel = (init || []).filter((f) => dtF(f) && dtOpen(f)).slice(0, 3), again = '';
   for (let k = 0; k < 4; k++) {
     if (await confirmDlg({ title, html: dtPickHTML(sel, again), actions: [{ k: 'y', label: 'Weiter', cls: 'btn-p' }, { k: 'n', label: 'Abbrechen', cls: 'btn-g' }] }) !== 'y') return null;
     const w = $('#cfmBody .wk-dtpick'); sel = w && w.dataset.dtsel ? w.dataset.dtsel.split(',') : [];
-    if (sel.length === 3) return sel;
-    again = 'Wähl bitte genau 3 Challenges (' + sel.length + ' von 3).';
+    if (sel.length) return sel;
+    again = 'Wähl bitte mindestens 1 Challenge.';
   }
   return null;
 }
@@ -348,7 +359,7 @@ function dtForm(p, again) {
       <span class="wk-dtvl"><span>⚡ <b>+${DT_VID} Vorrang</b> bei der Platzvergabe – du kommst eher dran</span><span>⭐ <b>+${WK_RUHM.film} Punkte</b> extra, auch wenn du verlierst</span><span>📲 Dein Auftritt auf unserem Kanal</span></span></label>
     <label class="wk-dtn"><input type="radio" name="dtfilm" value="0"><span class="wk-dtfi" aria-hidden="true">🙈</span><span class="wk-dtnt"><b>Ohne Video</b><small>Du spielst trotzdem mit · Gutschein bis ${dtE(DT_WO[2])}</small></span>
       <span class="wk-dtloss" aria-live="polite">Du verpasst bis zu <b>${dtE(hi - DT_WO[2])}</b> mehr, ${WK_RUHM.film} Punkte und ${DT_VID} Vorrang – wer mit Video anfragt, zieht bei der Platzvergabe an dir vorbei.</span></label></fieldset>
-    <fieldset class="wk-dtf wk-dtlvs"><legend>Deine Gewinnstufe – je schwerer, desto mehr</legend><div class="wk-dtlvg">${[0, 1, 2].map(tier).join('')}</div><p class="wk-dtlvn">Der genaue Wert hängt davon ab, welche deiner 3 Challenges wir dir zuteilen.</p></fieldset>
+    <fieldset class="wk-dtf wk-dtlvs"><legend>Deine Gewinnstufe – je schwerer, desto mehr</legend><div class="wk-dtlvg">${[0, 1, 2].map(tier).join('')}</div><p class="wk-dtlvn">Der genaue Wert hängt davon ab, welche deiner Challenges wir dir zuteilen.</p></fieldset>
     <p class="kk-note">Gefilmt wird nur vom Personal mit dem Laden-Handy. Unter 16 sind nur deine Hände im Bild – und nur mit Okay deiner Eltern. Du kannst jederzeit an der Theke widerrufen, dann wird nichts gepostet.</p>
     ${duo ? `<label class="wk-dtmit"><span>Gegner fürs Bonbon-Duell mitbringen? (optional)</span><input class="inp" id="dtMit" maxlength="24" autocomplete="off" placeholder="Spitzname, z. B. Sour Queen"><small>Allein? Kein Problem – wir losen dir jemanden zu.</small></label>` : ''}
     <p><b>Mit „Anfrage senden“ bestätigst du:</b></p><ul>${age ? `<li>Ich bin mindestens <b>${age} Jahre</b> alt (Ausweis wird im Laden geprüft).</li>` : ''}${Fs.some((F) => F.food) ? `<li>Ich habe <b>keine Allergie oder Unverträglichkeit</b> gegen: ${Fs.filter((F) => F.food).map((F) => esc(F.food)).join(' · ')}.</li>` : ''}<li>Ich darf jederzeit abbrechen – Mitmachen zählt trotzdem.</li><li>Kann ich nicht, sage ich <b>spätestens 30 Min. vorher (16:30 Uhr)</b> in der App ab. Nach <b>3 Absagen</b> (oder Nicht-Erscheinen) bin ich dauerhaft gesperrt.</li></ul></div>`;
@@ -363,9 +374,9 @@ document.addEventListener('change', (e) => {
   if (i.name === 'dtday') { buzz(10); return; }
   if (i.name === 'dtstufe' || i.value === '1') { sparks(card, i.name === 'dtstufe' ? 6 + 4 * +i.value : 18); buzz([10, 30, 22]); } else buzz(30);
 });
-function dtLockInfo() {
-  const c = dtStamps();
-  confirmDlg({ title: 'Ab ' + DT_STAMPS + ' Stempel', html: `<div class="wk-sheet"><p>Im Probemonat kannst du schon ab <b>${DT_STAMPS} Stempel</b> bei Drehtagen mitmachen. Du hast gerade <b>${c} von ${DT_STAMPS}</b>.</p><p>Pro ${eur(S.settings.stampMin)} Einkauf gibt’s einen Stempel – zeig dazu an der Theke deine Club-Karte. Bei ${S.settings.stampsReq} Stempeln ist die Karte voll und du bekommst einen ${rwG()}.</p></div>`, actions: [{ k: 'n', label: 'Verstanden', cls: 'btn-k' }] });
+function dtLockInfo(id) {
+  const F = dtF(id) || dtF(WK_CH[0].id);
+  confirmDlg({ title: F.e + ' Noch gesperrt', html: `<div class="wk-sheet"><p><b>${esc(F.n)}</b> ist frei ${wkNeedTxt(F.id)}.</p>${dtUnHTML(F.id)}<p>1 Stempel gibt’s pro Tag ab ${eur(S.settings.stampMin)} Einkauf. Zeig dazu an der Theke deine Club-Karte.</p></div>`, actions: [{ k: 'n', label: 'Verstanden', cls: 'btn-k' }] });
 }
 function dtBlockInfo() {
   confirmDlg({ title: 'Drehtage gesperrt', html: `<div class="wk-sheet"><p>Du hast ${DT_STRIKES}× nach einer Zusage abgesagt oder bist nicht gekommen. Damit alle eine faire Chance haben, ist die Teilnahme an Drehtagen für dein Konto dauerhaft gesperrt.</p><p>Alle anderen Challenges, deine Punkte und Prämien bleiben dir.</p></div>`, actions: [{ k: 'n', label: 'Verstanden', cls: 'btn-k' }] });
@@ -373,9 +384,9 @@ function dtBlockInfo() {
 async function dtBook(pre) {
   if (!user()) { toast('Melde dich kurz an – deine Anfrage hängt an deiner Club-Karte.', 'info'); openAuth('login', () => dtBook(pre)); return; }
   if (dtBlocked()) return dtBlockInfo();
-  if (dtLocked()) return dtLockInfo();
+  if (dtLocked() || (dtF(pre) && !dtOpen(pre))) return dtLockInfo(pre);
   if (dtUp().length >= DT_MAX) { toast('Du hast schon ' + DT_MAX + ' offene Anfragen. Sag eine ab, damit alle drankommen.', 'info'); return; }
-  const p = await dtPick(dtF(pre) ? [pre] : [], 'Deine 3 Challenges'); if (!p) return;
+  const p = await dtPick(dtF(pre) ? [pre] : [], 'Deine Challenges'); if (!p) return;
   const day = await dtDayPick(p, null, null); if (!day) return;
   let film = null, st = 1, mv = '';
   for (let k = 0; k < 3 && !film; k++) {
@@ -408,7 +419,7 @@ async function dtOpenMine(b) {
   const k = await confirmDlg({ title: F ? F.e + ' ' + F.n : 'Drehtag-Anfrage', html, actions: acts });
   if (k === 'c') return dtIcs(b.id);
   if (k === 'r') {
-    const p = await dtPick(b.st === 'neu_waehlen' ? [] : b.p, 'Deine 3 Challenges'); if (!p) return;
+    const p = await dtPick(b.st === 'neu_waehlen' ? [] : b.p, 'Deine Challenges'); if (!p) return;
     const day = await dtDayPick(p, b.d, b.id); if (!day) return;
     const err = await dtRepick(b, p, day); if (err) { toast(err, 'info'); return; }
     commit('club'); toast(dtWhen(day) + ' · ' + p.map((f, i) => DT_NUM[i] + ' ' + dtF(f).e).join(' ') + ' gesendet.', 'cal', null, { big: dtF(p[0]).e, kick: 'Wunsch aktualisiert' }); return;
@@ -419,13 +430,13 @@ async function dtOpenMine(b) {
   commit('club'); toast(r.blocked ? 'Abgesagt. Das war die ' + DT_STRIKES + '. Absage – Drehtage sind für dein Konto jetzt gesperrt.' : r.strike ? 'Abgesagt – danke! Absagen: ' + r.strikes + ' von ' + DT_STRIKES + '.' : 'Anfrage zurückgezogen.', 'info');
 }
 function dtHelp() {
-  confirmDlg({ title: 'So funktionieren Drehtage', html: `<div class="wk-sheet"><ol class="wk-dthow"><li><b>Probemonat: ab ${DT_STAMPS} Stempel</b> bist du dabei – ein Einkauf ab ${eur(S.settings.stampMin)} reicht.</li><li><b>3 Challenges nach Priorität.</b> ① ist dein Favorit. Wir teilen dir eine davon zu. Ist alles voll, wählst du neu.</li><li><b>Freitag wählen.</b> Diese, nächste oder übernächste Woche – immer <b>17–19 Uhr</b>. Höchstens ${DT_MAX} offene Anfragen.</li><li><b>Gewinnstufe wählen.</b> Leicht, Mittel oder Profi – je schwerer, desto mehr. Mit Video Gutschein bis 25 € (meist 10 €), ohne Video bis 5 € (meist 3 €).</li><li><b>Zusage nach Treue.</b> Weil gerade sehr viele mitmachen wollen, kommen die treuesten Club-Mitglieder zuerst dran. Mit Video gibt’s +${DT_VID} Vorrang.</li><li><b>Am Freitag.</b> Komm zwischen 17 und 19 Uhr – wir sagen dir Bescheid, wann du dran bist. Der Dreh dauert ca. 10–25 Min., das meiste ist Warten. Vor Ort sagen wir dir, wie lange es dauert.</li><li><b>Mitmachen.</b> +${WK_RUHM.try} Punkte, egal wie es ausgeht. Sieg: Gutschein + ${DT_WIN} Punkte.</li><li><b>Kannst du nicht?</b> Sag spätestens 30 Min. vorher ab (16:30 Uhr). Wer nach Zusage ${DT_STRIKES}× absagt oder nicht kommt, ist dauerhaft gesperrt.</li></ol><p class="kk-note">${ICON.shield} Fair Play: freiwillig, Abbruch jederzeit, kein Extrem-Chili, Allergie-Check vorher. Gefilmt wird nur vom Personal. Gutscheine nicht für Vapes, Alkohol oder Energy-Drinks.</p></div>`, actions: [{ k: 'n', label: 'Verstanden', cls: 'btn-k' }] });
+  confirmDlg({ title: 'So funktionieren Drehtage', html: `<div class="wk-sheet"><ol class="wk-dthow"><li><b>Freischalten.</b> Jede Challenge hat ihre eigene Hürde: ${wkWegTxt()}. Die leichteste ist frei ${wkNeedTxt(WK_CH[0].id)}.</li><li><b>Bis zu 3 Challenges nach Priorität.</b> ① ist dein Favorit. Wir teilen dir eine davon zu. Ist alles voll, wählst du neu.</li><li><b>Freitag wählen.</b> Diese, nächste oder übernächste Woche – immer <b>17–19 Uhr</b>. Höchstens ${DT_MAX} offene Anfragen.</li><li><b>Gewinnstufe wählen.</b> Leicht, Mittel oder Profi – je schwerer, desto mehr. Mit Video Gutschein bis ${dtTop()}, ohne Video bis ${dtE(DT_WO[2])}.</li><li><b>Zusage nach Treue.</b> Weil gerade sehr viele mitmachen wollen, kommen die treuesten Club-Mitglieder zuerst dran. Mit Video gibt’s +${DT_VID} Vorrang.</li><li><b>Am Freitag.</b> Komm zwischen 17 und 19 Uhr – wir sagen dir Bescheid, wann du dran bist. Der Dreh dauert ca. 10–25 Min., das meiste ist Warten. Vor Ort sagen wir dir, wie lange es dauert.</li><li><b>Mitmachen.</b> +${WK_RUHM.try} Punkte, egal wie es ausgeht. Sieg: Gutschein + ${DT_WIN} Punkte.</li><li><b>Kannst du nicht?</b> Sag spätestens 30 Min. vorher ab (16:30 Uhr). Wer nach Zusage ${DT_STRIKES}× absagt oder nicht kommt, ist dauerhaft gesperrt.</li></ol><p class="kk-note">${ICON.shield} Fair Play: freiwillig, Abbruch jederzeit, kein Extrem-Chili, Allergie-Check vorher. Gefilmt wird nur vom Personal. Gutscheine nicht für Vapes, Alkohol oder Energy-Drinks.</p></div>`, actions: [{ k: 'n', label: 'Verstanden', cls: 'btn-k' }] });
 }
 function dtTreueInfo() {
   const t = dtTreue(), r = (l, v, p) => `<tr><th scope="row">${l}</th><td>${v}</td><td>${p >= 0 ? '+' : '−'}${Math.abs(p)}</td></tr>`;
   confirmDlg({ title: 'Deine Treue: ' + t.score, html: `<div class="wk-sheet"><p>Je höher deine Treue, desto eher bekommst du eine deiner Wunsch-Challenges. So setzt sie sich zusammen:</p>
     <table class="wk-dttb"><tbody>${r('Stempel auf der Karte', t.stamps + ' × 10', t.stamps * 10)}${r('Volle Stempelkarten', t.cards + ' × 60', t.cards * 60)}${r('Monate im Club', (t.months || 0) + ' × 5', (t.months || 0) * 5)}${r('Bei Drehtagen dabei', t.da + ' × 15', t.da * 15)}${t.nicht_da ? r('Nicht gekommen', t.nicht_da + ' × 30', -t.nicht_da * 30) : ''}</tbody><tfoot><tr><th scope="row">Treue</th><td></td><td>${t.score}</td></tr></tfoot></table>
-    <p class="wk-dtfair">🎥 <span><b>Mit Video anfragen = +${DT_VID} Vorrang</b> bei der Platzvergabe, dazu Gutscheine bis 25 €.</span></p><p class="kk-note">Tipp: Pro ${eur(S.settings.stampMin)} Einkauf gibt’s einen Stempel – zeig dazu deine Club-Karte. Kannst du nicht, sag bis 16:30 Uhr ab: Nicht-Erscheinen kostet Treue und zählt als Absage.</p></div>`, actions: [{ k: 'n', label: 'Verstanden', cls: 'btn-k' }] });
+    <p class="wk-dtfair">🎥 <span><b>Mit Video anfragen = +${DT_VID} Vorrang</b> bei der Platzvergabe, dazu Gutscheine bis ${dtTop()}.</span></p><p class="kk-note">Tipp: Pro ${eur(S.settings.stampMin)} Einkauf gibt’s einen Stempel – zeig dazu deine Club-Karte. Kannst du nicht, sag bis 16:30 Uhr ab: Nicht-Erscheinen kostet Treue und zählt als Absage.</p></div>`, actions: [{ k: 'n', label: 'Verstanden', cls: 'btn-k' }] });
 }
 function dtClick(e) {
   const c = (s) => e.target.closest(s); let b;
@@ -435,7 +446,7 @@ function dtClick(e) {
   if ((b = c('[data-dtb]'))) { dtBook(b.dataset.dtb); return true; }
   if (c('[data-dthelp]')) { dtHelp(); return true; }
   if (c('[data-dttreue]')) { dtTreueInfo(); return true; }
-  if (c('[data-dtdemo2]')) { S.wk.dt2 = true; commit('club'); toast('Demo-Vorschau: so sieht es mit 1 Stempel aus.', 'info'); return true; }
+  if (c('[data-dtdemo2]')) { S.wk.dt2 = true; commit('club'); toast('Demo-Vorschau: so sieht es aus, wenn alles frei ist.', 'info'); return true; }
   if (c('[data-dtre]')) { DT.err = ''; renderChallenges(); dtSync(true); return true; }
   return false;
 }

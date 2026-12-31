@@ -100,7 +100,7 @@ function celeExtras(kind) {
     if (RM()) out.textContent = no.slice(0, 4) + ' ' + no.slice(4);
     else { let k = 0; const t0 = performance.now(); const f = (now) => { k = Math.min(1, (now - t0 - 900) / 900); const s = no.split('').map((d, i) => (k >= (i + 1) / no.length ? d : String(Math.floor(Math.random() * 10)))).join(''); out.textContent = s.slice(0, 4) + ' ' + s.slice(4); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
   }
-  if (chips) chips.innerHTML = (!COINS() ? (kind === 'reg' ? `<span class="cc-chip y">🎟 ${S.settings.welc}× ${eTag(PROMO_VAL)} Willkommen</span>` : MKT() ? `<span class="cc-chip y">🎯 Freitags bis 25 €</span>` : '') : kind === 'reg' ? `<span class="cc-chip y" id="ccCoins"><i class="cc-coin" aria-hidden="true"></i><span>+<b data-v="0">${RM() ? 50 : 0}</b></span>Willkommens-Coins</span>` : `<span class="cc-chip"><i class="cc-coin" aria-hidden="true"></i>${kkBal()} Coins</span>`) + `<span class="cc-chip">${m ? m.stamps : 0}/${S.settings.stampsReq} Stempel</span>`;
+  if (chips) chips.innerHTML = (!COINS() ? (kind === 'reg' ? `<span class="cc-chip y">🎟 ${S.settings.welc}× ${eTag(PROMO_VAL)} Willkommen</span>` : MKT() ? `<span class="cc-chip y">🎯 Freitags bis ${dtTop()}</span>` : '') : kind === 'reg' ? `<span class="cc-chip y" id="ccCoins"><i class="cc-coin" aria-hidden="true"></i><span>+<b data-v="0">${RM() ? 50 : 0}</b></span>Willkommens-Coins</span>` : `<span class="cc-chip"><i class="cc-coin" aria-hidden="true"></i>${kkBal()} Coins</span>`) + `<span class="cc-chip">${m ? m.stamps : 0}/${S.settings.stampsReq} Stempel</span>`;
   celeTilt(c);
   if (kind === 'reg' && !RM() && COINS()) setTimeout(() => coinBurst(c), 2350);
 }

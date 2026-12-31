@@ -146,7 +146,7 @@ function gateHTML() {
         <p class="gt-pn" id="gtPickN" role="status">${gatePick.size ? gatePick.size + ' gemerkt' : 'Tipp an, was du magst.'}</p></section>` : ''}
       <section class="gt-how" aria-labelledby="gtHowH"><h2 id="gtHowH">So geht’s</h2>
         <ol class="gt-cards">${step(ICON.qr, 'Karte zeigen', 'beim Bezahlen')}${step(IC_STAMP, '1 Stempel', 'pro Tag ab ' + eTag(st.stampMin))}${step(ICON.gift, rwG(), 'bei ' + st.stampsReq + ' Stempeln')}</ol>
-        <ul class="gt-perk" aria-label="Außerdem im Club"><li>${st.welc}× ${eTag(PROMO_VAL)} Startbonus</li>${MKT() ? '<li>Freitags-Challenges bis 25 €</li>' : ''}<li>${eTag(PROMO_VAL)} zum Geburtstag</li></ul></section>
+        <ul class="gt-perk" aria-label="Außerdem im Club"><li>${st.welc}× ${eTag(PROMO_VAL)} Startbonus</li>${MKT() ? '<li>Freitags-Challenges bis ${dtTop()}</li>' : ''}<li>${eTag(PROMO_VAL)} zum Geburtstag</li></ul></section>
       <nav class="gt-f" aria-label="Infos ohne Konto">${guestOn() ? '<button type="button" data-guest>Sortiment ansehen</button>' : ''}<button type="button" data-open-loc>Standort &amp; Zeiten</button><button type="button" data-faq="">FAQ</button><button type="button" data-contact>Kontakt</button></nav>
     </div>`;
 }

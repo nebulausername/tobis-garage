@@ -32,9 +32,9 @@ function refSync(force) {
   if (!force && Date.now() - RF.at < 60000) return Promise.resolve(false);
   const mine = () => isSbSession() && SB.user.id === uid, code = S.ui.refIn;
   RF.busy = (code ? refJoin(code).then((why) => { if (!mine() || why === 'auth') return; S.ui.refIn = ''; if (why === 'old' || why === 'self') custRef(S.me).refIn = ''; save(); }) : Promise.resolve()).then(() => SB.rpc('sd_ref_mine')).then((r) => {
-    if (!r || !mine()) return false; const n = Math.max(0, int(r.n, 0)), was = S.wk.reg ? S.wk.reg.n : -1, need = S.settings.invReg;
-    if (n === was) return false; S.wk.reg = { n };
-    if (was >= 0 && n > was) inboxAdd((n - was === 1 ? 'Ein Freund hat' : (n - was) + ' Freunde haben') + ' sich über deinen Code angemeldet.' + (MKT() && need > 0 ? (n >= need ? ' Challenges sind frei!' : ' ' + n + ' von ' + need + ' bis zu den Challenges.') : ''), 'users', { kick: 'Freunde werben' });
+    if (!r || !mine()) return false; const n = Math.max(0, int(r.n, 0)), was = S.wk.reg ? S.wk.reg.n : -1, zu = MKT() ? WK_CH.filter((c) => !wkUnlock(c).ok) : [];
+    if (n === was) return false; S.wk.reg = { n }; const neu = zu.find((c) => wkUnlock(c).ok), nx = zu.find((c) => !wkUnlock(c).ok && wkUnl(c.id)[2]);
+    if (was >= 0 && n > was) inboxAdd((n - was === 1 ? 'Ein Freund hat' : (n - was) + ' Freunde haben') + ' sich über deinen Code angemeldet.' + (neu ? ' „' + neu.n + '“ ist jetzt frei!' : nx ? ' ' + n + ' von ' + wkUnl(nx.id)[2] + ' für „' + nx.n + '“.' : ''), 'users', { kick: 'Freunde werben' });
     commit('club'); return true;
   }).catch((e) => { if (wlMissing(e)) RF.off = true; return false; }).then((x) => { RF.at = Date.now(); RF.busy = null; return x; });
   return RF.busy;
@@ -94,11 +94,13 @@ function refHTML() {
       <p class="kk-note">Nur für Neukund:innen · höchstens ${st.refMax} pro Monat · Gutschein ab ${eur(st.vMin)}, ${st.vDays} Tage gültig · nicht für Vapes, Alkohol oder Energy-Drinks. Den ersten Einkauf bestätigt die Theke. ${REAL ? 'Anmeldungen über deinen Link zählt der Server.' : 'Demo: auf diesem Gerät.'}</p></div></details>
   </section>`;
 }
-/* §100 Fortschritt „Challenges freischalten“: zwei Balken, einer reicht */
+/* §107 Fortschritt zur nächsten Challenge: gültige Einladungen oder angemeldete Freunde, einer der Balken reicht */
 function refUnHTML() {
-  const F = MKT() ? wkFr() : []; if (!F.length) return '';
-  const st = wkStats(), X = F.map(([k, n]) => ({ k, n, h: Math.min(st[k], n) })), ok = X.some((x) => x.h >= x.n);
-  return `<div class="rf-un${ok ? ' ok' : ''}"><p><i aria-hidden="true">${ok ? ICON.unlock : ICON.lock}</i><b>${ok ? 'Challenges über Freunde freigeschaltet' : 'Freunde schalten Challenges frei'}</b></p><div class="rf-ur">${X.map((x, i) => `${i ? '<em>oder</em>' : ''}<span class="${x.h >= x.n ? 'ok' : ''}" style="--p:${(x.h / x.n).toFixed(3)}"><b>${x.h}<small>/${x.n}</small></b><small>${x.k === 'inv' ? 'mit Stempel' : 'angemeldet'}</small><i aria-hidden="true"></i></span>`).join('')}</div></div>`;
+  if (!MKT() || !wkFrOn()) return '';
+  const st = wkStats(), c = WK_CH.find((x) => !wkUnlock(x, st).ok), q = `<button type="button" class="wk-q" data-invinfo="${c ? c.id : ''}" aria-label="Wann zählt eine Einladung?">?</button>`;
+  if (!c) return `<div class="rf-un ok"><p><i aria-hidden="true">${ICON.unlock}</i><b>Alle Challenges sind frei</b>${q}</p></div>`;
+  const u = wkUnl(c.id), X = [['gültig', u[1], st.inv], ['angemeldet', u[2], st.reg]].filter((x) => x[1] > 0);
+  return X.length ? `<div class="rf-un"><p><i aria-hidden="true">${ICON.lock}</i><b>Schaltet „${esc(c.n)}“ frei</b>${q}</p><div class="rf-ur">${X.map(([t, n, h], i) => `${i ? '<em>oder</em>' : ''}<span class="${h >= n ? 'ok' : ''}" style="--p:${Math.min(1, h / n).toFixed(3)}"><b>${Math.min(h, n)}<small>/${n}</small></b><small>${t}</small><i aria-hidden="true"></i></span>`).join('')}</div></div>` : '';
 }
 async function refCopy(btn) {
   const code = refCode(me());

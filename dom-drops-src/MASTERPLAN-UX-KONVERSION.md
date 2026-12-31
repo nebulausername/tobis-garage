@@ -551,3 +551,26 @@ Durchgang als neuer Kunde auf 390 × 844 und 375 × 667, dann behoben:
 | Meldung „+15 Coins“ im Onboarding, obwohl Coins aus sind | Meldung nur noch bei eingeschalteten Coins |
 | Registrierung: Knopf unter dem Bildrand | Doppelte Überschrift entfernt (für Screenreader noch da), Texte gekürzt |
 | Onboarding Schritt 3 auf niedrigen Handys abgeschnitten | Text gekürzt, Preis-Kacheln dort ausgeblendet |
+
+## 21. §107 Challenges: niedrigere Gutscheine, klare Freischaltung, „?“ an den Einladungen
+
+**Ziel:** Auf einen Blick sehen, was man gewinnt, was fehlt und was als Einladung zählt.
+
+| Challenge | Stempel | oder gültige Einladungen | oder angemeldet | Gutschein mit Video | ohne Video |
+|---|---|---|---|---|---|
+| Sauer oder normal? | 1 | 1 | 5 | 2 / 3 / 5 € | 1 / 2 / 3 € |
+| Die richtige Box | 2 | 1 | 5 | 3 / 4 / 6 € | 1 / 2 / 3 € |
+| Schärfster Chip | 3 | 2 | 10 | 3 / 5 / 8 € | 1 / 2 / 3 € |
+| Stinkendster Fisch | 5 | 3 | 10 | 4 / 7 / 10 € | 1 / 2 / 3 € |
+
+- **Regel:** Ein Weg reicht. „Gültig“ ist eine Einladung erst, wenn der Freund mit dem Code bezahlt hat. Der Weg über angemeldete Freunde kommt ohne Einkauf aus. Der reine Einkaufswert (5 €) schaltet nichts mehr frei.
+- **Karte:** Stufe, Name, Stand (Frei / noch …), Gewinn; darunter beide Wege mit Fortschritt. Das „?“ ist ein eigener Knopf (44 × 44 px) neben den Einladungen.
+- **Fenster „Wann zählt eine Einladung?“:** 4 Schritte, der Weg ohne Einkauf, Tabelle aller Challenges mit eigenem Stand, Knopf „Freund einladen“.
+- **Nächstes Ziel:** Unter den Karten steht nur die nächste gesperrte Challenge. Neu Freigeschaltetes wird einmal kurz gefeiert (nicht bei reduzierter Bewegung).
+- **Anfrage:** 1 bis 3 freigeschaltete Challenges statt genau 3, weil am Anfang erst eine frei ist.
+- **Inhaber:** Einstellungen → Club: drei Zahlen je Challenge, 0 = Weg aus.
+- **Server:** Werte und Hürden stehen in `sd_dreh_cfg`, die Prüfung in `sd_dreh_freicheck` (Datei `supabase/sd_dreh_107.sql`). Geänderte Hürden in den Einstellungen gelten auf diesem Gerät; für alle Geräte muss `sd_dreh_cfg` mitgeändert werden.
+
+**Offene Grenzen:** Stempel und bezahlte Einladungen meldet die App, das Personal prüft an der Theke. Bucht die Theke den Einkauf auf einem anderen Gerät, sieht der Einladende die gültige Einladung noch nicht auf seinem Handy. Dafür müssten Einkäufe auf den Server. Anmeldungen zählt der Server.
+**Rechtlich offen:** Box und Bonbon sind überwiegend Zufall. Ein Einkauf als Voraussetzung sollte vor dem Start fachlich geprüft werden; der Weg ohne Einkauf (angemeldete Freunde) bleibt deshalb bestehen.
+**Sprüche:** „Ich habe nur vor Gott Angst.“ ist ersetzt durch „Ich bin nicht mutig. Ich hab nur Hunger.“
